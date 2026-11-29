@@ -547,6 +547,18 @@ namespace Gibbed.Borderlands2.SaveEdit
                     continue;
                 }
 
+                // "All Parts" also copies the gun itself (type, balance,
+                // manufacturer, grade, level) so the parts land on a real
+                // gun instead of a blank one that cannot have them.
+                if (this.SelectedSyncPartsAspect == "All Parts")
+                {
+                    target.WeaponType = source.WeaponType;
+                    target.Balance = source.Balance;
+                    target.Manufacturer = source.Manufacturer;
+                    target.ManufacturerGradeIndex = source.ManufacturerGradeIndex;
+                    target.GameStage = source.GameStage;
+                }
+
                 foreach (var aspect in aspects)
                 {
                     SyncPart(source, target, aspect);
