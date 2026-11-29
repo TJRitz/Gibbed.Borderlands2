@@ -579,66 +579,38 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private static void SyncPart(BackpackWeaponViewModel source, BackpackWeaponViewModel target, string aspect)
         {
-            // A part is only copied when it appears in the target weapon's
-            // own part list (built from its balance). That is the same list
-            // the editor shows in the part dropdowns, so a part that does
-            // not fit the target weapon is skipped instead of breaking
-            // the save.
+            // Parts copy unconditionally, even if a part does not normally
+            // fit the target weapon. That is the point of the button (and
+            // of hybrid guns): the editor's own part dropdowns are the
+            // place for validity checking, not the sync.
             switch (aspect)
             {
                 case "Body":
-                    if (target.BodyPartAssets.Contains(source.BodyPart) == true)
-                    {
-                        target.BodyPart = source.BodyPart;
-                    }
+                    target.BodyPart = source.BodyPart;
                     break;
                 case "Grip":
-                    if (target.GripPartAssets.Contains(source.GripPart) == true)
-                    {
-                        target.GripPart = source.GripPart;
-                    }
+                    target.GripPart = source.GripPart;
                     break;
                 case "Barrel":
-                    if (target.BarrelPartAssets.Contains(source.BarrelPart) == true)
-                    {
-                        target.BarrelPart = source.BarrelPart;
-                    }
+                    target.BarrelPart = source.BarrelPart;
                     break;
                 case "Sight":
-                    if (target.SightPartAssets.Contains(source.SightPart) == true)
-                    {
-                        target.SightPart = source.SightPart;
-                    }
+                    target.SightPart = source.SightPart;
                     break;
                 case "Stock":
-                    if (target.StockPartAssets.Contains(source.StockPart) == true)
-                    {
-                        target.StockPart = source.StockPart;
-                    }
+                    target.StockPart = source.StockPart;
                     break;
                 case "Elemental":
-                    if (target.ElementalPartAssets.Contains(source.ElementalPart) == true)
-                    {
-                        target.ElementalPart = source.ElementalPart;
-                    }
+                    target.ElementalPart = source.ElementalPart;
                     break;
                 case "Accessory 1":
-                    if (target.Accessory1PartAssets.Contains(source.Accessory1Part) == true)
-                    {
-                        target.Accessory1Part = source.Accessory1Part;
-                    }
+                    target.Accessory1Part = source.Accessory1Part;
                     break;
                 case "Accessory 2":
-                    if (target.Accessory2PartAssets.Contains(source.Accessory2Part) == true)
-                    {
-                        target.Accessory2Part = source.Accessory2Part;
-                    }
+                    target.Accessory2Part = source.Accessory2Part;
                     break;
                 case "Material":
-                    if (target.MaterialPartAssets.Contains(source.MaterialPart) == true)
-                    {
-                        target.MaterialPart = source.MaterialPart;
-                    }
+                    target.MaterialPart = source.MaterialPart;
                     break;
                 case "Prefix":
                     // Prefix and title have no per-balance part list in the
