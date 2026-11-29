@@ -391,6 +391,48 @@ namespace Gibbed.Borderlands2.SaveEdit
             return Keyboard.FocusedElement is TextBoxBase;
         }
 
+        // Modified 2026-11-29: plain C / D / B act on the ticked slots.
+        // WPF KeyGesture does not allow a bare letter key (None+C throws
+        // NotSupportedException at startup), so these are handled from the
+        // backpack list's KeyDown event instead of via [Shortcut].
+        // Modifiers are ignored here so the Ctrl versions keep working.
+        public IEnumerable<IResult> OnBackpackKeyDown(KeyEventArgs e)
+        {
+            if (e == null)
+            {
+                yield break;
+            }
+
+            if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Shift)) != ModifierKeys.None)
+            {
+                yield break;
+            }
+
+            if (IsTypingInTextField() == true)
+            {
+                yield break;
+            }
+
+            switch (e.Key)
+            {
+                case Key.C:
+                    e.Handled = true;
+                    foreach (var result in CopyTickedSlotCodes())
+                    {
+                        yield return result;
+                    }
+                    break;
+                case Key.D:
+                    e.Handled = true;
+                    DuplicateTickedSlots();
+                    break;
+                case Key.B:
+                    e.Handled = true;
+                    BankTickedSlots();
+                    break;
+            }
+        }
+
         public void DoNewWeapon(int assetLibrarySetId)
         {
             var weapon = new BackpackWeapon()

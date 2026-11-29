@@ -191,12 +191,13 @@
                      slots (bulk actions). They only fire when the backpack list has
                      focus, so they do not steal keys while typing in a text field;
                      the actions also check for a focused text box. The Ctrl
-                     versions still work on the selected slot only. -->
+                     versions still work on the selected slot only.
+                     NOTE: WPF KeyGesture does not allow a bare letter key
+                     (None+C throws at startup), so C / D / B are handled from
+                     KeyDown in the ViewModel instead of via [Shortcut]. -->
                 <c:Message.Attach>
+                    [Event KeyDown] = [Action OnBackpackKeyDown($eventArgs)];
                     [Shortcut Delete] = [Action DeleteTickedSlots];
-                    [Shortcut C] = [Action CopyTickedSlotCodes];
-                    [Shortcut D] = [Action DuplicateTickedSlots];
-                    [Shortcut B] = [Action BankTickedSlots];
                     [Shortcut Control+C] = [Action CopySelectedSlotCode];
                     [Shortcut Control+D] = [Action DuplicateSelectedSlot];
                     [Shortcut Control+B] = [Action BankSelectedSlot];
