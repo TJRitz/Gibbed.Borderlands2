@@ -380,7 +380,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // same package naming as the other classes; if a code ever fails to
         // match, the skill still shows up (see SkillEntryViewModel) in its
         // tree's "Other skills" row, so a wrong code can never hide a skill.
-        private sealed class SkillDefinition
+        internal sealed class SkillDefinition
         {
             public string Code;
             public string DisplayName;
@@ -390,7 +390,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             public bool IsActionSkill;
         }
 
-        private sealed class ClassInfo
+        internal sealed class ClassInfo
         {
             public string Name;
             public string Class;
