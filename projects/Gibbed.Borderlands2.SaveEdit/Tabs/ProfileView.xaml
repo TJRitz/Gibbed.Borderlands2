@@ -71,7 +71,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Rank / Tokens, first value (0x0188):" />
-                    <xctk:UIntegerUpDown Grid.Row="0"
+                    <xctk:IntegerUpDown Grid.Row="0"
                                          Grid.Column="1"
                                          Margin="3"
                                          Minimum="0"
@@ -80,7 +80,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Rank / Tokens, second value (0x0189):" />
-                    <xctk:UIntegerUpDown Grid.Row="1"
+                    <xctk:IntegerUpDown Grid.Row="1"
                                          Grid.Column="1"
                                          Margin="3"
                                          Minimum="0"
