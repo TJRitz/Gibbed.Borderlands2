@@ -23,11 +23,14 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.ComponentModel.Composition;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using Caliburn.Micro;
 using Caliburn.Micro.Contrib.Results;
@@ -45,7 +48,9 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Modified 2026-11-29: aspects offered by the "Sync Parts" dropdown.
         // "All Parts" is the first entry and means every part below.
-        private static readonly string[] _SyncPartsAspects = new[]
+        // Weapons and items have different parts, so there are two lists;
+        // the second dropdown (sync target) picks which one is shown.
+        private static readonly string[] _SyncWeaponAspects = new[]
         {
             "All Parts",
             "Body",
@@ -59,6 +64,30 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Material",
             "Prefix",
             "Title",
+        };
+
+        private static readonly string[] _SyncItemAspects = new[]
+        {
+            "All Parts",
+            "Alpha",
+            "Beta",
+            "Gamma",
+            "Delta",
+            "Epsilon",
+            "Zeta",
+            "Eta",
+            "Theta",
+            "Material",
+            "Prefix",
+            "Title",
+        };
+
+        // Modified 2026-11-29: what the "Sync Parts" button copies between —
+        // weapons or items. Picking a target changes the aspect list above.
+        private static readonly string[] _SyncPartsTargetTypes = new[]
+        {
+            "Weapons",
+            "Items",
         };
 
         static BackpackViewModel()
@@ -109,6 +138,20 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _NewItemDropDownIsOpen;
 
         private string _SelectedSyncPartsAspect = "All Parts";
+        private string _SelectedSyncPartsTarget = "Weapons";
+
+        // Modified 2026-11-29: one shared Random for unique IDs (#154).
+        // Creating a new Random per item seeds from the clock, so items
+        // pasted in a batch (within the same ~15 ms tick) all got the SAME
+        // unique ID. A single shared Random gives each item a different one.
+        private static readonly Random _UniqueIdRandom = new Random();
+
+        // Modified 2026-11-29: tick order for targeted sync. The first
+        // ticked slot of the chosen kind is the sync source, so the order
+        // the boxes were ticked in is recorded here (slot -> tick number).
+        private readonly Dictionary<IBackpackSlotViewModel, int> _TickOrders =
+            new Dictionary<IBackpackSlotViewModel, int>();
+        private int _TickCounter;
         #endregion
 
         #region Properties
@@ -188,9 +231,15 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Modified 2026-11-29: aspects offered by the "Sync Parts" dropdown.
+        // Which list is shown depends on the sync target (weapons or items).
         public IEnumerable<string> SyncPartsAspects
         {
-            get { return _SyncPartsAspects; }
+            get
+            {
+                return this._SelectedSyncPartsTarget == "Items"
+                    ? _SyncItemAspects
+                    : _SyncWeaponAspects;
+            }
         }
 
         public string SelectedSyncPartsAspect
@@ -201,6 +250,49 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._SelectedSyncPartsAspect = value;
                 this.NotifyOfPropertyChange(nameof(SelectedSyncPartsAspect));
             }
+        }
+
+        // Modified 2026-11-29: what the "Sync Parts" button copies between.
+        public IEnumerable<string> SyncPartsTargetTypes
+        {
+            get { return _SyncPartsTargetTypes; }
+        }
+
+        public string SelectedSyncPartsTarget
+        {
+            get { return this._SelectedSyncPartsTarget; }
+            set
+            {
+                this._SelectedSyncPartsTarget = value;
+                // The aspect list depends on the target, so reset to All Parts.
+                this._SelectedSyncPartsAspect = "All Parts";
+                this.NotifyOfPropertyChange(nameof(SelectedSyncPartsTarget));
+                this.NotifyOfPropertyChange(nameof(SyncPartsAspects));
+                this.NotifyOfPropertyChange(nameof(SelectedSyncPartsAspect));
+            }
+        }
+
+        // Modified 2026-11-29: the ticked slots, in the order they were ticked.
+        // The first ticked slot of a kind is the sync source for that kind.
+        public IEnumerable<IBackpackSlotViewModel> TickedSlots
+        {
+            get
+            {
+                return this._Slots.Where(vm => vm.IsTicked == true)
+                                  .OrderBy(vm => this.GetTickOrder(vm));
+            }
+        }
+
+        private int GetTickOrder(IBackpackSlotViewModel slot)
+        {
+            int order;
+            if (this._TickOrders.TryGetValue(slot, out order) == true)
+            {
+                return order;
+            }
+
+            // Not tracked (should not happen) — sort it last.
+            return int.MaxValue;
         }
         #endregion
 
@@ -213,14 +305,96 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._BrokenItems = new List<KeyValuePair<PackedItemData, Exception>>();
             this._NewWeapon = new DelegateCommand<int>(this.DoNewWeapon);
             this._NewItem = new DelegateCommand<int>(this.DoNewItem);
+
+            // Modified 2026-11-29: keep slot numbers and tick order up to date.
+            this._Slots.CollectionChanged += this.OnSlotsChanged;
+        }
+
+        // Modified 2026-11-29: keep each slot's Index (its number in the
+        // backpack) up to date, and record the order tick boxes were ticked
+        // in (for targeted sync: first ticked of a kind is the source).
+        private void OnSlotsChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.Action == NotifyCollectionChangedAction.Reset)
+            {
+                this._TickOrders.Clear();
+            }
+
+            if (e.NewItems != null)
+            {
+                foreach (var item in e.NewItems.OfType<IBackpackSlotViewModel>())
+                {
+                    ((PropertyChangedBase)item).PropertyChanged += this.OnSlotPropertyChanged;
+                }
+            }
+
+            if (e.OldItems != null)
+            {
+                foreach (var item in e.OldItems.OfType<IBackpackSlotViewModel>())
+                {
+                    ((PropertyChangedBase)item).PropertyChanged -= this.OnSlotPropertyChanged;
+                    this._TickOrders.Remove(item);
+                }
+            }
+
+            this.UpdateSlotIndexes();
+        }
+
+        private void OnSlotPropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(IBackpackSlotViewModel.IsTicked))
+            {
+                return;
+            }
+
+            var slot = (IBackpackSlotViewModel)sender;
+            if (slot.IsTicked == true)
+            {
+                this._TickOrders[slot] = ++this._TickCounter;
+            }
+            else
+            {
+                this._TickOrders.Remove(slot);
+            }
+        }
+
+        private void UpdateSlotIndexes()
+        {
+            var index = 1;
+            foreach (var slot in this._Slots)
+            {
+                slot.Index = index++;
+            }
+        }
+
+        // Modified 2026-11-29: a fresh unique ID that does not collide with
+        // any ID already in the backpack. Uses the shared Random (#154).
+        private int GetFreshUniqueId()
+        {
+            int uniqueId;
+            do
+            {
+                uniqueId = _UniqueIdRandom.Next(int.MinValue, int.MaxValue);
+            }
+            while (this.Slots.Any(vm => vm.BackpackSlot.UniqueId == uniqueId));
+            return uniqueId;
+        }
+
+        // Modified 2026-11-29: the single-key shortcuts (C / D / B / Delete)
+        // must not fire while the user is typing in a text field. The
+        // shortcuts live on the backpack list, so they normally only fire
+        // when the list has focus, but this is a safety net in case focus
+        // is ever on a text box when a key is pressed.
+        private static bool IsTypingInTextField()
+        {
+            return Keyboard.FocusedElement is TextBoxBase;
         }
 
         public void DoNewWeapon(int assetLibrarySetId)
         {
             var weapon = new BackpackWeapon()
             {
-                UniqueId = new Random().Next(int.MinValue, int.MaxValue),
-                // TODO: check other item unique IDs to prevent rare collisions
+                UniqueId = this.GetFreshUniqueId(),
                 AssetLibrarySetId = assetLibrarySetId,
             };
             var viewModel = new BackpackWeaponViewModel(weapon);
@@ -233,8 +407,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             var item = new BackpackItem()
             {
-                UniqueId = new Random().Next(int.MinValue, int.MaxValue),
-                // TODO: check other item unique IDs to prevent rare collisions
+                UniqueId = this.GetFreshUniqueId(),
                 AssetLibrarySetId = assetLibrarySetId,
             };
             var viewModel = new BackpackItemViewModel(item);
@@ -278,6 +451,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                     // strip whitespace
                     codes = Regex.Replace(codes, @"\s+", "");
 
+                    // #154: one Random for the whole batch, and track the IDs
+                    // used so far. A fresh Random per item seeds from the
+                    // clock, so items pasted in the same tick all got the
+                    // same unique ID. The HashSet also keeps pasted IDs
+                    // distinct from each other and from the backpack.
+                    var usedUniqueIds = new HashSet<int>(
+                        this.Slots.Select(vm => vm.BackpackSlot.UniqueId));
+
                     foreach (var match in _CodeSignature.Matches(codes).Cast<Match>()
                                                         .Where(m => m.Success == true))
                     {
@@ -296,8 +477,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                             continue;
                         }
 
-                        // TODO: check other item unique IDs to prevent rare collisions
-                        packable.UniqueId = new Random().Next(int.MinValue, int.MaxValue);
+                        int uniqueId;
+                        do
+                        {
+                            uniqueId = _UniqueIdRandom.Next(int.MinValue, int.MaxValue);
+                        }
+                        while (usedUniqueIds.Contains(uniqueId));
+                        usedUniqueIds.Add(uniqueId);
+                        packable.UniqueId = uniqueId;
 
                         if (packable is BackpackWeapon weapon)
                         {
@@ -335,6 +522,36 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Modified 2026-11-29: encode one slot to a BL2(...) code string.
+        // The unique ID is zeroed first, so the code does not carry it.
+        private static string EncodeSlotToCode(IBackpackSlot slot)
+        {
+            // just a hack until I add a way to override the unique ID in Encode()
+            var copy = (IPackableSlot)slot.Clone();
+            copy.UniqueId = 0;
+
+            var data = BackpackDataHelper.Encode(copy, Platform.PC);
+            var sb = new StringBuilder();
+            sb.Append("BL2(");
+            sb.Append(Convert.ToBase64String(data, Base64FormattingOptions.None));
+            sb.Append(")");
+            return sb.ToString();
+        }
+
+        private static void CopyTextToClipboard(string text)
+        {
+            var dobj = new DataObject();
+            dobj.SetText(text);
+            if (MyClipboard.SetDataObject(dobj, false) != MyClipboard.Result.Success)
+            {
+                MessageBox.Show(
+                    "Clipboard failure.",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
         public IEnumerable<IResult> CopySelectedSlotCode()
         {
             yield return new DelegateResult(
@@ -354,34 +571,66 @@ namespace Gibbed.Borderlands2.SaveEdit
                         return;
                     }
 
-                    // just a hack until I add a way to override the unique ID in Encode()
-                    var copy = (IPackableSlot)this.SelectedSlot.BackpackSlot.Clone();
-                    copy.UniqueId = 0;
-
-                    var data = BackpackDataHelper.Encode(copy, Platform.PC);
-                    var sb = new StringBuilder();
-                    sb.Append("BL2(");
-                    sb.Append(Convert.ToBase64String(data, Base64FormattingOptions.None));
-                    sb.Append(")");
-
-                    /*
-                    if (MyClipboard.SetText(sb.ToString()) != MyClipboard.Result.Success)
-                    {
-                        MessageBox.Show("Clipboard failure.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
-                    */
-
-                    var dobj = new DataObject();
-                    dobj.SetText(sb.ToString());
-                    if (MyClipboard.SetDataObject(dobj, false) != MyClipboard.Result.Success)
-                    {
-                        MessageBox.Show(
-                            "Clipboard failure.",
-                            "Error",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Error);
-                    }
+                    CopyTextToClipboard(EncodeSlotToCode(this.SelectedSlot.BackpackSlot));
                 });
+        }
+
+        // Modified 2026-11-29: copy the codes of all ticked slots at once
+        // (one code per line, so they paste back as a batch). If nothing is
+        // ticked, it copies just the selected slot's code.
+        public IEnumerable<IResult> CopyTickedSlotCodes()
+        {
+            yield return new DelegateResult(
+                () =>
+                {
+                    if (IsTypingInTextField() == true)
+                    {
+                        return;
+                    }
+
+                    var targets = this.TickedSlots.ToList();
+                    if (targets.Count == 0 &&
+                        this.SelectedSlot != null &&
+                        this.SelectedSlot.BackpackSlot != null)
+                    {
+                        targets.Add(this.SelectedSlot);
+                    }
+
+                    var codes = targets
+                        .Where(vm => vm.BackpackSlot != null)
+                        .Select(vm => EncodeSlotToCode(vm.BackpackSlot));
+                    CopyTextToClipboard(string.Join(Environment.NewLine, codes));
+                });
+        }
+
+        // Modified 2026-11-29: duplicate one slot and return its new view model.
+        private IBackpackSlotViewModel DuplicateSlot(IBackpackSlotViewModel slot)
+        {
+            var copy = (IBackpackSlot)slot.BackpackSlot.Clone();
+            copy.UniqueId = this.GetFreshUniqueId();
+
+            if (copy is BackpackWeapon weapon)
+            {
+                weapon.QuickSlot = QuickWeaponSlot.None;
+                weapon.Mark = PlayerMark.Standard;
+
+                var viewModel = new BackpackWeaponViewModel(weapon);
+                this.Slots.Add(viewModel);
+                return viewModel;
+            }
+            else if (copy is BackpackItem item)
+            {
+                item.Equipped = false;
+                item.Mark = PlayerMark.Standard;
+
+                var viewModel = new BackpackItemViewModel(item);
+                this.Slots.Add(viewModel);
+                return viewModel;
+            }
+            else
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public void DuplicateSelectedSlot()
@@ -391,31 +640,50 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var copy = (IBackpackSlot)this.SelectedSlot.BackpackSlot.Clone();
-            copy.UniqueId = new Random().Next(int.MinValue, int.MaxValue);
-            // TODO: check other item unique IDs to prevent rare collisions
+            this.SelectedSlot = this.DuplicateSlot(this.SelectedSlot);
+        }
 
-            if (copy is BackpackWeapon weapon)
+        // Modified 2026-11-29: duplicate all ticked slots at once. If nothing
+        // is ticked, it duplicates just the selected slot.
+        public void DuplicateTickedSlots()
+        {
+            if (IsTypingInTextField() == true)
             {
-                weapon.QuickSlot = QuickWeaponSlot.None;
-                weapon.Mark = PlayerMark.Standard;
-
-                var viewModel = new BackpackWeaponViewModel(weapon);
-                this.Slots.Add(viewModel);
-                this.SelectedSlot = viewModel;
+                return;
             }
-            else if (copy is BackpackItem item)
-            {
-                item.Equipped = false;
-                item.Mark = PlayerMark.Standard;
 
-                var viewModel = new BackpackItemViewModel(item);
-                this.Slots.Add(viewModel);
-                this.SelectedSlot = viewModel;
-            }
-            else
+            var targets = this.TickedSlots.ToList();
+            if (targets.Count == 0)
             {
-                throw new NotSupportedException();
+                this.DuplicateSelectedSlot();
+                return;
+            }
+
+            IBackpackSlotViewModel lastCopy = null;
+            foreach (var target in targets)
+            {
+                lastCopy = this.DuplicateSlot(target);
+            }
+
+            if (lastCopy != null)
+            {
+                this.SelectedSlot = lastCopy;
+            }
+        }
+
+        // Modified 2026-11-29: move one slot to the bank.
+        private void BankSlot(IBackpackSlotViewModel slot)
+        {
+            var backpackSlot = slot.BackpackSlot;
+            this.Slots.Remove(slot);
+
+            if (backpackSlot is BaseWeapon weapon)
+            {
+                this.Bank.Slots.Add(new BaseWeaponViewModel(new BaseWeapon(weapon)));
+            }
+            else if (backpackSlot is BaseItem item)
+            {
+                this.Bank.Slots.Add(new BaseItemViewModel(new BaseItem(item)));
             }
         }
 
@@ -426,16 +694,34 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var slot = this.SelectedSlot.BackpackSlot;
-            this.Slots.Remove(this.SelectedSlot);
+            this.BankSlot(this.SelectedSlot);
+        }
 
-            if (slot is BaseWeapon weapon)
+        // Modified 2026-11-29: move all ticked slots to the bank at once.
+        // If nothing is ticked, it banks just the selected slot.
+        public void BankTickedSlots()
+        {
+            if (IsTypingInTextField() == true)
             {
-                this.Bank.Slots.Add(new BaseWeaponViewModel(new BaseWeapon(weapon)));
+                return;
             }
-            else if (slot is BaseItem item)
+
+            var targets = this.TickedSlots.ToList();
+            if (targets.Count == 0)
             {
-                this.Bank.Slots.Add(new BaseItemViewModel(new BaseItem(item)));
+                this.BankSelectedSlot();
+                return;
+            }
+
+            foreach (var target in targets)
+            {
+                this.BankSlot(target);
+            }
+
+            if (this.SelectedSlot != null &&
+                this.Slots.Contains(this.SelectedSlot) == false)
+            {
+                this.SelectedSlot = this.Slots.FirstOrDefault();
             }
         }
 
@@ -448,6 +734,34 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             this.Slots.Remove(this.SelectedSlot);
             this.SelectedSlot = this.Slots.FirstOrDefault();
+        }
+
+        // Modified 2026-11-29: delete all ticked slots at once. If nothing
+        // is ticked, it deletes just the selected slot.
+        public void DeleteTickedSlots()
+        {
+            if (IsTypingInTextField() == true)
+            {
+                return;
+            }
+
+            var targets = this.TickedSlots.ToList();
+            if (targets.Count == 0)
+            {
+                this.DeleteSelectedSlot();
+                return;
+            }
+
+            foreach (var target in targets)
+            {
+                this.Slots.Remove(target);
+            }
+
+            if (this.SelectedSlot != null &&
+                this.Slots.Contains(this.SelectedSlot) == false)
+            {
+                this.SelectedSlot = this.Slots.FirstOrDefault();
+            }
         }
 
         public void SyncEquippedLevels()
@@ -506,47 +820,62 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // Modified 2026-11-29: added Sync Parts feature.
-        // Copies the selected weapon's parts onto every other weapon in
-        // the backpack, for the aspect chosen in the dropdown ("All Parts"
-        // copies every part). Items are skipped; only weapons have parts.
-        // Fixed 2026-11-29: the first version silently did nothing when
-        // no weapon was selected (or an item was selected) and gave no
-        // feedback at all, so a dead click looked identical to a working
-        // one. Now it falls back to the first weapon in the backpack as
-        // the source, and always pops up a message saying what happened.
+        // Modified 2026-11-29: Sync Parts now works for items too, and uses
+        // ticked slots for targeted sync. The first ticked slot of the
+        // chosen kind (weapons or items, from the second dropdown) is the
+        // source; every other ticked slot of that kind is a target. If
+        // nothing of that kind is ticked, the selected slot (or the first
+        // slot of that kind) is the source and every other slot of that
+        // kind is a target — the v5 behaviour, so nothing breaks.
         public void SyncPartsFromSelectedSlot()
         {
-            var source = this.SelectedSlot as BackpackWeaponViewModel;
-            if (source == null)
+            if (this.SelectedSyncPartsTarget == "Items")
             {
-                source = this.Slots.OfType<BackpackWeaponViewModel>().FirstOrDefault();
+                this.SyncItemParts();
             }
-
-            if (source == null)
+            else
             {
-                MessageBox.Show(
-                    "There are no weapons in the backpack to sync parts from.",
-                    "Sync Parts",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-                return;
+                this.SyncWeaponParts();
+            }
+        }
+
+        private void SyncWeaponParts()
+        {
+            var tickedWeapons = this.TickedSlots.OfType<BackpackWeaponViewModel>().ToList();
+
+            BackpackWeaponViewModel source;
+            List<BackpackWeaponViewModel> targets;
+            if (tickedWeapons.Count > 0)
+            {
+                source = tickedWeapons.First();
+                targets = tickedWeapons.Skip(1).ToList();
+            }
+            else
+            {
+                source = this.SelectedSlot as BackpackWeaponViewModel
+                    ?? this.Slots.OfType<BackpackWeaponViewModel>().FirstOrDefault();
+                if (source == null)
+                {
+                    MessageBox.Show(
+                        "There are no weapons in the backpack to sync parts from.",
+                        "Sync Parts",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                    return;
+                }
+
+                targets = this.Slots.OfType<BackpackWeaponViewModel>()
+                                    .Where(vm => ReferenceEquals(vm, source) == false)
+                                    .ToList();
             }
 
             var aspects = this.SelectedSyncPartsAspect == "All Parts"
-                ? _SyncPartsAspects.Skip(1)
+                ? _SyncWeaponAspects.Skip(1)
                 : new[] { this.SelectedSyncPartsAspect };
 
             var synced = 0;
-            foreach (var viewModel in this.Slots)
+            foreach (var target in targets)
             {
-                var target = viewModel as BackpackWeaponViewModel;
-                if (target == null ||
-                    ReferenceEquals(target, source) == true)
-                {
-                    continue;
-                }
-
                 // "All Parts" also copies the gun itself (type, balance,
                 // manufacturer, grade, level) so the parts land on a real
                 // gun instead of a blank one that cannot have them.
@@ -579,8 +908,89 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 MessageBox.Show(
                     string.Format(
-                        "Synced {0} to {1} other weapon{2}.",
+                        "Synced {0} from '{1}' to {2} other weapon{3}.",
                         this.SelectedSyncPartsAspect,
+                        source.DisplayName,
+                        synced,
+                        synced == 1 ? string.Empty : "s"),
+                    "Sync Parts",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+        }
+
+        private void SyncItemParts()
+        {
+            var tickedItems = this.TickedSlots.OfType<BackpackItemViewModel>().ToList();
+
+            BackpackItemViewModel source;
+            List<BackpackItemViewModel> targets;
+            if (tickedItems.Count > 0)
+            {
+                source = tickedItems.First();
+                targets = tickedItems.Skip(1).ToList();
+            }
+            else
+            {
+                source = this.SelectedSlot as BackpackItemViewModel
+                    ?? this.Slots.OfType<BackpackItemViewModel>().FirstOrDefault();
+                if (source == null)
+                {
+                    MessageBox.Show(
+                        "There are no items in the backpack to sync parts from.",
+                        "Sync Parts",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                    return;
+                }
+
+                targets = this.Slots.OfType<BackpackItemViewModel>()
+                                    .Where(vm => ReferenceEquals(vm, source) == false)
+                                    .ToList();
+            }
+
+            var aspects = this.SelectedSyncPartsAspect == "All Parts"
+                ? _SyncItemAspects.Skip(1)
+                : new[] { this.SelectedSyncPartsAspect };
+
+            var synced = 0;
+            foreach (var target in targets)
+            {
+                // "All Parts" also copies the item itself (item, balance,
+                // manufacturer, grade, level) so the parts land on a real
+                // item instead of a blank one that cannot have them.
+                if (this.SelectedSyncPartsAspect == "All Parts")
+                {
+                    target.Item = source.Item;
+                    target.Balance = source.Balance;
+                    target.Manufacturer = source.Manufacturer;
+                    target.ManufacturerGradeIndex = source.ManufacturerGradeIndex;
+                    target.GameStage = source.GameStage;
+                }
+
+                foreach (var aspect in aspects)
+                {
+                    SyncItemPart(source, target, aspect);
+                }
+
+                synced++;
+            }
+
+            if (synced == 0)
+            {
+                MessageBox.Show(
+                    "There are no other items in the backpack to sync parts to.",
+                    "Sync Parts",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            else
+            {
+                MessageBox.Show(
+                    string.Format(
+                        "Synced {0} from '{1}' to {2} other item{3}.",
+                        this.SelectedSyncPartsAspect,
+                        source.DisplayName,
                         synced,
                         synced == 1 ? string.Empty : "s"),
                     "Sync Parts",
@@ -628,6 +1038,51 @@ namespace Gibbed.Borderlands2.SaveEdit
                     // Prefix and title have no per-balance part list in the
                     // editor (they are free-form, validated only as known
                     // weapon-part assets), so they are always copied.
+                    target.PrefixPart = source.PrefixPart;
+                    break;
+                case "Title":
+                    target.TitlePart = source.TitlePart;
+                    break;
+            }
+        }
+
+        private static void SyncItemPart(BackpackItemViewModel source, BackpackItemViewModel target, string aspect)
+        {
+            // Item parts copy unconditionally, like weapon parts: the
+            // editor's own part dropdowns are the place for validity
+            // checking, not the sync. Note the part meanings differ per
+            // item type (a class mod's Alpha is not a shield's Alpha), so
+            // sync like-with-like for sensible results.
+            switch (aspect)
+            {
+                case "Alpha":
+                    target.AlphaPart = source.AlphaPart;
+                    break;
+                case "Beta":
+                    target.BetaPart = source.BetaPart;
+                    break;
+                case "Gamma":
+                    target.GammaPart = source.GammaPart;
+                    break;
+                case "Delta":
+                    target.DeltaPart = source.DeltaPart;
+                    break;
+                case "Epsilon":
+                    target.EpsilonPart = source.EpsilonPart;
+                    break;
+                case "Zeta":
+                    target.ZetaPart = source.ZetaPart;
+                    break;
+                case "Eta":
+                    target.EtaPart = source.EtaPart;
+                    break;
+                case "Theta":
+                    target.ThetaPart = source.ThetaPart;
+                    break;
+                case "Material":
+                    target.MaterialPart = source.MaterialPart;
+                    break;
+                case "Prefix":
                     target.PrefixPart = source.PrefixPart;
                     break;
                 case "Title":

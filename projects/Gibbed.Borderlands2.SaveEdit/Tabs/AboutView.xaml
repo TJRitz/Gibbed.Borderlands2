@@ -41,8 +41,11 @@
                           Offset="1" />
         </LinearGradientBrush>
     </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -100,5 +103,28 @@
                    Margin="4">
             <Run Text="Modified build — adds a " /><Run Text="Sync Parts" FontWeight="Bold" /><Run Text=" button to the Backpack tab (copies the selected weapon's parts to every other weapon). Not affiliated with or endorsed by gibbed." />
         </TextBlock>
+        <!-- Modified 2026-11-29: our own About/Updates area — what this fork adds. -->
+        <TextBlock Grid.Row="4"
+                   TextWrapping="Wrap"
+                   Margin="4">
+            <Run Text="What's new in this fork (TJRitz)" FontWeight="Bold" FontSize="15" />
+            <LineBreak />
+            <Run Text="— Sync Parts button (Backpack tab): copy a weapon's parts — or just one part — to every other weapon. Pick the part (or All Parts) and hit Sync Parts. Now works for items too (class mods, shields, grenade mods, relics), and you can tick a source and targets to sync just those." />
+            <LineBreak />
+            <Run Text="— Reload button: re-load the currently open save from disk." />
+            <LineBreak />
+            <Run Text="— Batch paste fix: pasting several item codes at once now gives each item its own unique ID." />
+            <LineBreak />
+            <Run Text="— Backpack rework: tick boxes to select several items at once; Delete, Duplicate, Copy Code and Add to Bank buttons; single-key shortcuts (C / D / B / Delete); a count next to each item type; every item numbered." />
+        </TextBlock>
+        <TextBlock Grid.Row="5"
+                   TextWrapping="Wrap"
+                   TextAlignment="Center"
+                   FontSize="15"
+                   FontWeight="Bold"
+                   Margin="4">
+            <Run Text="Made with love by TJ and Aurora " /><Run Text="&#x2764;&#xFE0F;" />
+        </TextBlock>
     </Grid>
+    </ScrollViewer>
 </UserControl>

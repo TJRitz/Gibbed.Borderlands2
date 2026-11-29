@@ -122,19 +122,57 @@
                     <Label Content="Sync All" />
                 </StackPanel>
             </Button>
-            <!-- Modified 2026-11-29: Sync Parts dropdown + button (SyncPartsFromSelectedSlot). -->
+            <!-- Modified 2026-11-29: Sync Parts target + aspect dropdowns, and bulk-action buttons. -->
             <Separator />
+            <ComboBox Width="90"
+                      VerticalAlignment="Center"
+                      ItemsSource="{Binding Path=SyncPartsTargetTypes}"
+                      SelectedItem="{Binding Path=SelectedSyncPartsTarget, Mode=TwoWay}"
+                      ToolTip="Sync weapons or items" />
             <ComboBox Width="120"
                       VerticalAlignment="Center"
                       ItemsSource="{Binding Path=SyncPartsAspects}"
                       SelectedItem="{Binding Path=SelectedSyncPartsAspect, Mode=TwoWay}"
-                      ToolTip="Which part to copy from the selected weapon" />
+                      ToolTip="Which part to copy (the list depends on weapons or items above)" />
             <Button x:Name="SyncPartsFromSelectedSlot"
-                    ToolTip="Copy the selected weapon's parts to all other weapons in the backpack">
+                    ToolTip="Copy the selected part from the first ticked slot to all other ticked slots of the same kind (or to all slots of that kind if none are ticked)">
                 <StackPanel Orientation="Horizontal">
                     <Image Height="24"
                            Source="..\Resources\fugue\control-double-090.png" />
                     <Label Content="Sync Parts" />
+                </StackPanel>
+            </Button>
+            <Separator />
+            <Button ToolTip="Copy the codes of all ticked slots (or the selected slot if none are ticked)">
+                <c:Message.Attach>CopyTickedSlotCodes</c:Message.Attach>
+                <StackPanel Orientation="Horizontal">
+                    <Image Height="24"
+                           Source="..\Resources\fugue\printer.png" />
+                    <Label Content="Copy Code" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="DuplicateTickedSlots"
+                    ToolTip="Duplicate all ticked slots (or the selected slot if none are ticked)">
+                <StackPanel Orientation="Horizontal">
+                    <Image Height="24"
+                           Source="..\Resources\fugue\document-copy.png" />
+                    <Label Content="Duplicate" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="BankTickedSlots"
+                    ToolTip="Move all ticked slots to the bank (or the selected slot if none are ticked)">
+                <StackPanel Orientation="Horizontal">
+                    <Image Height="24"
+                           Source="..\Resources\bank.png" />
+                    <Label Content="Add to Bank" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="DeleteTickedSlots"
+                    ToolTip="Delete all ticked slots (or the selected slot if none are ticked)">
+                <StackPanel Orientation="Horizontal">
+                    <Image Height="24"
+                           Source="..\Resources\fugue\document-delete.png" />
+                    <Label Content="Delete" />
                 </StackPanel>
             </Button>
         </ToolBar>
@@ -149,8 +187,16 @@
                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                       SelectedValue="{Binding Path=SelectedSlot}"
                       SelectionMode="Single">
+                <!-- Modified 2026-11-29: plain C / D / B / Delete work on the ticked
+                     slots (bulk actions). They only fire when the backpack list has
+                     focus, so they do not steal keys while typing in a text field;
+                     the actions also check for a focused text box. The Ctrl
+                     versions still work on the selected slot only. -->
                 <c:Message.Attach>
-                    [Shortcut Delete] = [Action DeleteSelectedSlot];
+                    [Shortcut Delete] = [Action DeleteTickedSlots];
+                    [Shortcut C] = [Action CopyTickedSlotCodes];
+                    [Shortcut D] = [Action DuplicateTickedSlots];
+                    [Shortcut B] = [Action BankTickedSlots];
                     [Shortcut Control+C] = [Action CopySelectedSlotCode];
                     [Shortcut Control+D] = [Action DuplicateSelectedSlot];
                     [Shortcut Control+B] = [Action BankSelectedSlot];
@@ -165,8 +211,12 @@
                                             <Expander IsExpanded="True">
                                                 <Expander.Header>
                                                     <TextBlock FontSize="15"
-                                                               FontWeight="Bold"
-                                                               Text="{Binding Path=Name}" />
+                                                               FontWeight="Bold">
+                                                        <Run Text="{Binding Path=Name}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
                                                 </Expander.Header>
                                                 <ItemsPresenter />
                                             </Expander>
@@ -180,6 +230,15 @@
                 <ListView.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Orientation="Horizontal">
+                            <CheckBox IsChecked="{Binding Path=IsTicked, Mode=TwoWay}"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,4,0"
+                                      ToolTip="Tick to select this slot for bulk actions and targeted sync" />
+                            <TextBlock VerticalAlignment="Center"
+                                       Margin="0,0,4,0">
+                                <Run Text="{Binding Path=Index}" />
+                                <Run Text="." />
+                            </TextBlock>
                             <TextBlock Text="{Binding Path=DisplayName}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
