@@ -122,6 +122,21 @@
                     <Label Content="Sync All" />
                 </StackPanel>
             </Button>
+            <!-- Modified 2026-11-29: Sync Parts dropdown + button (SyncPartsFromSelectedSlot). -->
+            <Separator />
+            <ComboBox Width="120"
+                      VerticalAlignment="Center"
+                      ItemsSource="{Binding Path=SyncPartsAspects}"
+                      SelectedItem="{Binding Path=SelectedSyncPartsAspect, Mode=TwoWay}"
+                      ToolTip="Which part to copy from the selected weapon" />
+            <Button x:Name="SyncPartsFromSelectedSlot"
+                    ToolTip="Copy the selected weapon's parts to all other weapons in the backpack">
+                <StackPanel Orientation="Horizontal">
+                    <Image Height="24"
+                           Source="..\Resources\fugue\control-double-090.png" />
+                    <Label Content="Sync Parts" />
+                </StackPanel>
+            </Button>
         </ToolBar>
         <Grid>
             <Grid.ColumnDefinitions>
