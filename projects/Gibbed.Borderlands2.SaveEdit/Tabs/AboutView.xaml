@@ -46,6 +46,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <TextBlock Grid.Row="0"
                    TextWrapping="Wrap"
@@ -92,6 +93,12 @@
             <LineBreak />
             <LineBreak />
             <Run Text="For anyone else I missed, you know who you are!" />
+        </TextBlock>
+        <!-- Modified 2026-11-29: marks this as an altered build (see license clause 2). -->
+        <TextBlock Grid.Row="3"
+                   TextWrapping="Wrap"
+                   Margin="4">
+            <Run Text="Modified build — adds a " /><Run Text="Sync Parts" FontWeight="Bold" /><Run Text=" button to the Backpack tab (copies the selected weapon's parts to every other weapon). Not affiliated with or endorsed by gibbed." />
         </TextBlock>
     </Grid>
 </UserControl>
