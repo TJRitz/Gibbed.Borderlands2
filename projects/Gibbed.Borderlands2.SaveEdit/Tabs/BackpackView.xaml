@@ -122,33 +122,6 @@
                     <Label Content="Sync All" />
                 </StackPanel>
             </Button>
-            <!-- Modified 2026-11-29: Sync Parts three-box picker (kind, type,
-                 part), all lowercase. Box 1 picks weapons or items, box 2
-                 picks the type within that kind, box 3 picks the part. -->
-            <Separator />
-            <ComboBox Width="80"
-                      VerticalAlignment="Center"
-                      ItemsSource="{Binding Path=SyncPartsKinds}"
-                      SelectedItem="{Binding Path=SelectedSyncPartsKind, Mode=TwoWay}"
-                      ToolTip="sync weapons or items" />
-            <ComboBox Width="130"
-                      VerticalAlignment="Center"
-                      ItemsSource="{Binding Path=SyncPartsTypes}"
-                      SelectedItem="{Binding Path=SelectedSyncPartsType, Mode=TwoWay}"
-                      ToolTip="which type to sync" />
-            <ComboBox Width="120"
-                      VerticalAlignment="Center"
-                      ItemsSource="{Binding Path=SyncPartsAspects}"
-                      SelectedItem="{Binding Path=SelectedSyncPartsAspect, Mode=TwoWay}"
-                      ToolTip="which part to copy (the list depends on weapons or items above)" />
-            <Button x:Name="SyncPartsFromSelectedSlot"
-                    ToolTip="Copy the selected part from the first ticked slot to all other ticked slots of the same kind and type (or to all slots of that kind and type if none are ticked)">
-                <StackPanel Orientation="Horizontal">
-                    <Image Height="24"
-                           Source="..\Resources\fugue\control-double-090.png" />
-                    <Label Content="Sync Parts" />
-                </StackPanel>
-            </Button>
             <Separator />
             <Button ToolTip="Copy the codes of all ticked slots (or the selected slot if none are ticked)">
                 <c:Message.Attach>CopyTickedSlotCodes</c:Message.Attach>
@@ -180,6 +153,37 @@
                     <Image Height="24"
                            Source="..\Resources\fugue\document-delete.png" />
                     <Label Content="Delete" />
+                </StackPanel>
+            </Button>
+        </ToolBar>
+        <!-- Modified 2026-11-29: Sync Parts picker on its own row so the three
+             boxes and the Sync Parts button are always visible. The main toolbar
+             is too crowded and used to push them into its overflow menu. -->
+        <ToolBar Name="SyncPartsBar"
+                 DockPanel.Dock="Top">
+            <Label Content="sync parts:"
+                   VerticalAlignment="Center" />
+            <ComboBox Width="80"
+                      VerticalAlignment="Center"
+                      ItemsSource="{Binding Path=SyncPartsKinds}"
+                      SelectedItem="{Binding Path=SelectedSyncPartsKind, Mode=TwoWay}"
+                      ToolTip="sync weapons or items" />
+            <ComboBox Width="130"
+                      VerticalAlignment="Center"
+                      ItemsSource="{Binding Path=SyncPartsTypes}"
+                      SelectedItem="{Binding Path=SelectedSyncPartsType, Mode=TwoWay}"
+                      ToolTip="which type to sync" />
+            <ComboBox Width="120"
+                      VerticalAlignment="Center"
+                      ItemsSource="{Binding Path=SyncPartsAspects}"
+                      SelectedItem="{Binding Path=SelectedSyncPartsAspect, Mode=TwoWay}"
+                      ToolTip="which part to copy (the list depends on weapons or items above)" />
+            <Button x:Name="SyncPartsFromSelectedSlot"
+                    ToolTip="Copy the selected part from the first ticked slot to all other ticked slots of the same kind and type (or to all slots of that kind and type if none are ticked)">
+                <StackPanel Orientation="Horizontal">
+                    <Image Height="24"
+                           Source="..\Resources\fugue\control-double-090.png" />
+                    <Label Content="Sync Parts" />
                 </StackPanel>
             </Button>
         </ToolBar>

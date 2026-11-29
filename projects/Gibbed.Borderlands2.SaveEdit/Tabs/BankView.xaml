@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -115,10 +115,14 @@
                     <Label Content="Sync All" />
                 </StackPanel>
             </Button>
-            <!-- Modified 2026-11-29: Sync Parts three-box picker (kind, type,
-                 part), all lowercase. Box 1 picks weapons or items, box 2
-                 picks the type within that kind, box 3 picks the part. -->
-            <Separator />
+        </ToolBar>
+        <!-- Modified 2026-11-29: Sync Parts picker on its own row so the three
+             boxes and the Sync Parts button are always visible. The main toolbar
+             is too crowded and used to push them into its overflow menu. -->
+        <ToolBar Name="SyncPartsBar"
+                 DockPanel.Dock="Top">
+            <Label Content="sync parts:"
+                   VerticalAlignment="Center" />
             <ComboBox Width="80"
                       VerticalAlignment="Center"
                       ItemsSource="{Binding Path=SyncPartsKinds}"

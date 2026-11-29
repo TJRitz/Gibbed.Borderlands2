@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -307,6 +307,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._SelectedSyncPartsKind; }
             set
             {
+                // Guard: never let a null (pushed back by a ComboBox while its
+                // list is being replaced) blank the box.
+                if (value == null)
+                {
+                    value = "weapon";
+                }
                 this._SelectedSyncPartsKind = value;
                 this._SelectedSyncPartsType = this.SyncPartsTypes.First();
                 this._SelectedSyncPartsAspect = "all parts";
@@ -333,6 +339,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._SelectedSyncPartsType; }
             set
             {
+                // Guard: when the kind changes, the type list is replaced and the
+                // ComboBox briefly clears its selection, pushing null back through
+                // the TwoWay binding. Never let that blank the box — fall back to
+                // the first type for the current kind instead.
+                if (value == null)
+                {
+                    value = this.SyncPartsTypes.First();
+                }
                 this._SelectedSyncPartsType = value;
                 this.NotifyOfPropertyChange(nameof(SelectedSyncPartsType));
             }
@@ -353,6 +367,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._SelectedSyncPartsAspect; }
             set
             {
+                // Guard: same as the type box — never let a null pushed back while
+                // the list is being replaced blank the box.
+                if (value == null)
+                {
+                    value = "all parts";
+                }
                 this._SelectedSyncPartsAspect = value;
                 this.NotifyOfPropertyChange(nameof(SelectedSyncPartsAspect));
             }
