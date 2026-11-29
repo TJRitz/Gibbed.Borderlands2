@@ -32,5 +32,18 @@ namespace Gibbed.Borderlands2.SaveEdit
         public AboutViewModel()
         {
         }
+
+        // Modified 2026-11-29: sanity checker on/off switch (#116).
+        // Checked means the checker is off: modded parts are left exactly
+        // as they are for saves and codes opened or pasted afterwards.
+        public bool DisableSanityChecker
+        {
+            get { return SanityCheckerSettings.IsEnabled == false; }
+            set
+            {
+                SanityCheckerSettings.IsEnabled = value == false;
+                this.NotifyOfPropertyChange(nameof(DisableSanityChecker));
+            }
+        }
     }
 }

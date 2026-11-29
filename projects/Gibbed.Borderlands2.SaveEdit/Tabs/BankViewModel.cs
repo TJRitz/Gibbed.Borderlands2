@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -23,6 +23,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel.Composition;
 using System.Linq;
 using System.Text;
@@ -42,6 +43,90 @@ namespace Gibbed.Borderlands2.SaveEdit
     internal class BankViewModel : PropertyChangedBase
     {
         private static readonly DownloadablePackageDefinition[] _DefaultDownloadablePackages;
+
+        // Modified 2026-11-29: the three Sync Parts dropdowns (kind, type,
+        // part), all lowercase. Box 1 picks weapons or items; box 2 picks
+        // the type within that kind; box 3 picks the part to copy.
+        // "all parts" is the first part entry and means every part below.
+        private static readonly string[] _SyncPartsKinds = new[]
+        {
+            "weapon",
+            "item",
+        };
+
+        private static readonly string[] _SyncWeaponTypes = new[]
+        {
+            "shotgun",
+            "pistol",
+            "smg",
+            "sniper",
+            "assault rifle",
+            "rocket launcher",
+        };
+
+        private static readonly string[] _SyncItemTypes = new[]
+        {
+            "shield",
+            "class mod",
+            "grenade mod",
+            "relic",
+            "customization",
+            "mission item",
+            "personal",
+        };
+
+        private static readonly string[] _SyncWeaponAspects = new[]
+        {
+            "all parts",
+            "grip",
+            "barrel",
+            "sight",
+            "stock",
+            "elemental",
+            "accessory #1",
+            "accessory #2",
+            "material",
+            "prefix",
+            "title",
+            "game stage",
+        };
+
+        // "all parts" copies the whole weapon (v5 behaviour): the identity
+        // (type, balance, manufacturer, grade, level) plus every part,
+        // body included, so a blank target still becomes a complete gun.
+        private static readonly string[] _SyncWeaponAllParts = new[]
+        {
+            "body",
+            "grip",
+            "barrel",
+            "sight",
+            "stock",
+            "elemental",
+            "accessory #1",
+            "accessory #2",
+            "material",
+            "prefix",
+            "title",
+            "game stage",
+        };
+
+        // Item parts. "all parts" is the first entry; it copies the whole
+        // item (identity plus these parts) the same way as weapons.
+        private static readonly string[] _SyncItemAspects = new[]
+        {
+            "all parts",
+            "alpha",
+            "beta",
+            "gamma",
+            "delta",
+            "epsilon",
+            "zeta",
+            "eta",
+            "theta",
+            "material",
+            "prefix",
+            "title",
+        };
 
         static BankViewModel()
         {
@@ -86,6 +171,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _NewWeaponDropDownIsOpen;
         private readonly ICommand _NewItem;
         private bool _NewItemDropDownIsOpen;
+
+        private string _SelectedSyncPartsKind = "weapon";
+        private string _SelectedSyncPartsType = "shotgun";
+        private string _SelectedSyncPartsAspect = "all parts";
         #endregion
 
         #region Properties
@@ -158,6 +247,77 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(NewItemDropDownIsOpen));
             }
         }
+
+        // Modified 2026-11-29: the three Sync Parts dropdowns (kind, type,
+        // part). Changing the kind changes the type and part lists, so both
+        // reset; changing the type does not change the part list.
+        public IEnumerable<string> SyncPartsKinds
+        {
+            get { return _SyncPartsKinds; }
+        }
+
+        public string SelectedSyncPartsKind
+        {
+            get { return this._SelectedSyncPartsKind; }
+            set
+            {
+                this._SelectedSyncPartsKind = value;
+                this._SelectedSyncPartsType = this.SyncPartsTypes.First();
+                this._SelectedSyncPartsAspect = "all parts";
+                this.NotifyOfPropertyChange(nameof(SelectedSyncPartsKind));
+                this.NotifyOfPropertyChange(nameof(SyncPartsTypes));
+                this.NotifyOfPropertyChange(nameof(SelectedSyncPartsType));
+                this.NotifyOfPropertyChange(nameof(SyncPartsAspects));
+                this.NotifyOfPropertyChange(nameof(SelectedSyncPartsAspect));
+            }
+        }
+
+        public IEnumerable<string> SyncPartsTypes
+        {
+            get
+            {
+                return this._SelectedSyncPartsKind == "item"
+                    ? _SyncItemTypes
+                    : _SyncWeaponTypes;
+            }
+        }
+
+        public string SelectedSyncPartsType
+        {
+            get { return this._SelectedSyncPartsType; }
+            set
+            {
+                this._SelectedSyncPartsType = value;
+                this.NotifyOfPropertyChange(nameof(SelectedSyncPartsType));
+            }
+        }
+
+        public IEnumerable<string> SyncPartsAspects
+        {
+            get
+            {
+                return this._SelectedSyncPartsKind == "item"
+                    ? _SyncItemAspects
+                    : _SyncWeaponAspects;
+            }
+        }
+
+        public string SelectedSyncPartsAspect
+        {
+            get { return this._SelectedSyncPartsAspect; }
+            set
+            {
+                this._SelectedSyncPartsAspect = value;
+                this.NotifyOfPropertyChange(nameof(SelectedSyncPartsAspect));
+            }
+        }
+
+        // Modified 2026-11-29: the ticked slots, in the order they were ticked.
+        // The first ticked slot of a kind is the sync source for that kind.
+        public IEnumerable<IBaseSlotViewModel> TickedSlots
+        {
+            get { return BankSlotTick.GetTickedSlots(this.Slots); }
+        }
         #endregion
 
         [ImportingConstructor]
@@ -167,6 +327,28 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._BrokenSlots = new List<KeyValuePair<BankSlot, Exception>>();
             this._NewWeapon = new DelegateCommand<int>(this.DoNewWeapon);
             this._NewItem = new DelegateCommand<int>(this.DoNewItem);
+
+            // Modified 2026-11-29: forget ticks for slots that leave the bank.
+            this._Slots.CollectionChanged += this.OnSlotsChanged;
+        }
+
+        // Modified 2026-11-29: forget tick order for slots that leave the
+        // bank (unbanked, deleted, or replaced on import) so a stale tick
+        // can never point at a slot that is no longer here.
+        private void OnSlotsChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.Action == NotifyCollectionChangedAction.Reset)
+            {
+                BankSlotTick.ForgetAll();
+            }
+
+            if (e.OldItems != null)
+            {
+                foreach (var item in e.OldItems.OfType<IBaseSlotViewModel>())
+                {
+                    BankSlotTick.ForgetSlot(item);
+                }
+            }
         }
 
         public void DoNewWeapon(int assetLibrarySetId)
@@ -419,6 +601,376 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Modified 2026-11-29: the lowercase sync type of a weapon slot
+        // ("shotgun", "pistol", "smg", "sniper", "assault rifle",
+        // "rocket launcher"), from its WeaponType. Null when the weapon
+        // has no known type (a blank/new weapon).
+        private static string GetWeaponSyncType(BaseWeaponViewModel weapon)
+        {
+            if (weapon == null)
+            {
+                return null;
+            }
+
+            if (InfoManager.WeaponTypes.TryGetValue(weapon.WeaponType, out var definition) == false)
+            {
+                return null;
+            }
+
+            switch (definition.Type)
+            {
+                case WeaponType.Shotgun:
+                    return "shotgun";
+                case WeaponType.Pistol:
+                    return "pistol";
+                case WeaponType.SMG:
+                    return "smg";
+                case WeaponType.SniperRifle:
+                    return "sniper";
+                case WeaponType.AssaultRifle:
+                    return "assault rifle";
+                case WeaponType.RocketLauncher:
+                    return "rocket launcher";
+                default:
+                    return null;
+            }
+        }
+
+        // Modified 2026-11-29: the lowercase sync type of an item slot
+        // ("shield", "class mod", "grenade mod", "relic", "customization",
+        // "mission item", "personal"), from its item class. Null when the
+        // item has no known type (a blank/unknown item).
+        private static string GetItemSyncType(BaseItemViewModel item)
+        {
+            if (item == null)
+            {
+                return null;
+            }
+
+            if (InfoManager.Items.TryGetValue(item.Item, out var definition) == false)
+            {
+                return null;
+            }
+
+            switch (definition.Type)
+            {
+                case ItemType.Shield:
+                    return "shield";
+                case ItemType.ClassMod:
+                case ItemType.CrossDLCClassMod:
+                    return "class mod";
+                case ItemType.GrenadeMod:
+                    return "grenade mod";
+                case ItemType.Artifact:
+                    return "relic";
+                case ItemType.UsableCustomizationItem:
+                    return "customization";
+                case ItemType.MissionItem:
+                    return "mission item";
+                case ItemType.UsableItem:
+                    return "personal";
+                default:
+                    return null;
+            }
+        }
+
+        // Modified 2026-11-29: Sync Parts for the bank, mirroring the
+        // backpack. The first ticked slot of the chosen kind and type is
+        // the source; every other ticked slot of that kind and type is a
+        // target. If nothing of that kind and type is ticked, the selected
+        // slot (or the first slot of that kind and type) is the source and
+        // every other slot of that kind and type is a target.
+        public void SyncPartsFromSelectedSlot()
+        {
+            if (this.SelectedSyncPartsKind == "item")
+            {
+                this.SyncItemParts();
+            }
+            else
+            {
+                this.SyncWeaponParts();
+            }
+        }
+
+        private void SyncWeaponParts()
+        {
+            var selectedType = this.SelectedSyncPartsType;
+            var matching = this.Slots.OfType<BaseWeaponViewModel>()
+                                     .Where(vm => GetWeaponSyncType(vm) == selectedType)
+                                     .ToList();
+            var tickedMatching = this.TickedSlots.OfType<BaseWeaponViewModel>()
+                                                 .Where(vm => GetWeaponSyncType(vm) == selectedType)
+                                                 .ToList();
+
+            BaseWeaponViewModel source;
+            List<BaseWeaponViewModel> targets;
+            if (tickedMatching.Count > 0)
+            {
+                source = tickedMatching.First();
+                targets = tickedMatching.Skip(1).ToList();
+            }
+            else
+            {
+                var selected = this.SelectedSlot as BaseWeaponViewModel;
+                source = selected != null && GetWeaponSyncType(selected) == selectedType
+                    ? selected
+                    : matching.FirstOrDefault();
+                if (source == null)
+                {
+                    MessageBox.Show(
+                        string.Format(
+                            "There are no {0}s in the bank to sync parts from.",
+                            selectedType),
+                        "Sync Parts",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                    return;
+                }
+
+                targets = matching.Where(vm => ReferenceEquals(vm, source) == false)
+                                  .ToList();
+            }
+
+            // "all parts" copies the whole weapon (v5 behaviour): the
+            // identity plus every part, body included. Any other choice
+            // copies just that one part, and the target keeps its own gun.
+            var aspects = this.SelectedSyncPartsAspect == "all parts"
+                ? _SyncWeaponAllParts
+                : new[] { this.SelectedSyncPartsAspect };
+
+            var synced = 0;
+            foreach (var target in targets)
+            {
+                if (this.SelectedSyncPartsAspect == "all parts")
+                {
+                    target.WeaponType = source.WeaponType;
+                    target.Balance = source.Balance;
+                    target.Manufacturer = source.Manufacturer;
+                    target.ManufacturerGradeIndex = source.ManufacturerGradeIndex;
+                    target.GameStage = source.GameStage;
+                }
+
+                foreach (var aspect in aspects)
+                {
+                    SyncPart(source, target, aspect);
+                }
+
+                synced++;
+            }
+
+            if (synced == 0)
+            {
+                MessageBox.Show(
+                    string.Format(
+                        "There are no other {0}s in the bank to sync parts to.",
+                        selectedType),
+                    "Sync Parts",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            else
+            {
+                MessageBox.Show(
+                    string.Format(
+                        "Synced {0} from '{1}' to {2} other {3}{4}.",
+                        this.SelectedSyncPartsAspect,
+                        source.DisplayName,
+                        synced,
+                        selectedType,
+                        synced == 1 ? string.Empty : "s"),
+                    "Sync Parts",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+        }
+
+        private void SyncItemParts()
+        {
+            var selectedType = this.SelectedSyncPartsType;
+            var matching = this.Slots.OfType<BaseItemViewModel>()
+                                     .Where(vm => GetItemSyncType(vm) == selectedType)
+                                     .ToList();
+            var tickedMatching = this.TickedSlots.OfType<BaseItemViewModel>()
+                                                 .Where(vm => GetItemSyncType(vm) == selectedType)
+                                                 .ToList();
+
+            BaseItemViewModel source;
+            List<BaseItemViewModel> targets;
+            if (tickedMatching.Count > 0)
+            {
+                source = tickedMatching.First();
+                targets = tickedMatching.Skip(1).ToList();
+            }
+            else
+            {
+                var selected = this.SelectedSlot as BaseItemViewModel;
+                source = selected != null && GetItemSyncType(selected) == selectedType
+                    ? selected
+                    : matching.FirstOrDefault();
+                if (source == null)
+                {
+                    MessageBox.Show(
+                        string.Format(
+                            "There are no {0}s in the bank to sync parts from.",
+                            selectedType),
+                        "Sync Parts",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                    return;
+                }
+
+                targets = matching.Where(vm => ReferenceEquals(vm, source) == false)
+                                  .ToList();
+            }
+
+            // "all parts" copies the whole item (v5 behaviour): the
+            // identity plus every part. Any other choice copies just
+            // that one part, and the target keeps its own item.
+            var aspects = this.SelectedSyncPartsAspect == "all parts"
+                ? _SyncItemAspects.Skip(1)
+                : new[] { this.SelectedSyncPartsAspect };
+
+            var synced = 0;
+            foreach (var target in targets)
+            {
+                if (this.SelectedSyncPartsAspect == "all parts")
+                {
+                    target.Item = source.Item;
+                    target.Balance = source.Balance;
+                    target.Manufacturer = source.Manufacturer;
+                    target.ManufacturerGradeIndex = source.ManufacturerGradeIndex;
+                    target.GameStage = source.GameStage;
+                }
+
+                foreach (var aspect in aspects)
+                {
+                    SyncItemPart(source, target, aspect);
+                }
+
+                synced++;
+            }
+
+            if (synced == 0)
+            {
+                MessageBox.Show(
+                    string.Format(
+                        "There are no other {0}s in the bank to sync parts to.",
+                        selectedType),
+                    "Sync Parts",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            else
+            {
+                MessageBox.Show(
+                    string.Format(
+                        "Synced {0} from '{1}' to {2} other {3}{4}.",
+                        this.SelectedSyncPartsAspect,
+                        source.DisplayName,
+                        synced,
+                        selectedType,
+                        synced == 1 ? string.Empty : "s"),
+                    "Sync Parts",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+        }
+
+        private static void SyncPart(BaseWeaponViewModel source, BaseWeaponViewModel target, string aspect)
+        {
+            // Parts copy unconditionally, even if a part does not normally
+            // fit the target weapon. That is the point of the button (and
+            // of hybrid guns): the editor's own part dropdowns are the
+            // place for validity checking, not the sync.
+            switch (aspect)
+            {
+                case "body":
+                    target.BodyPart = source.BodyPart;
+                    break;
+                case "grip":
+                    target.GripPart = source.GripPart;
+                    break;
+                case "barrel":
+                    target.BarrelPart = source.BarrelPart;
+                    break;
+                case "sight":
+                    target.SightPart = source.SightPart;
+                    break;
+                case "stock":
+                    target.StockPart = source.StockPart;
+                    break;
+                case "elemental":
+                    target.ElementalPart = source.ElementalPart;
+                    break;
+                case "accessory #1":
+                    target.Accessory1Part = source.Accessory1Part;
+                    break;
+                case "accessory #2":
+                    target.Accessory2Part = source.Accessory2Part;
+                    break;
+                case "material":
+                    target.MaterialPart = source.MaterialPart;
+                    break;
+                case "prefix":
+                    // Prefix and title have no per-balance part list in the
+                    // editor (they are free-form, validated only as known
+                    // weapon-part assets), so they are always copied.
+                    target.PrefixPart = source.PrefixPart;
+                    break;
+                case "title":
+                    target.TitlePart = source.TitlePart;
+                    break;
+                case "game stage":
+                    target.GameStage = source.GameStage;
+                    break;
+            }
+        }
+
+        private static void SyncItemPart(BaseItemViewModel source, BaseItemViewModel target, string aspect)
+        {
+            // Item parts copy unconditionally, like weapon parts: the
+            // editor's own part dropdowns are the place for validity
+            // checking, not the sync. Note the part meanings differ per
+            // item type (a class mod's alpha is not a shield's alpha), so
+            // sync like-with-like for sensible results.
+            switch (aspect)
+            {
+                case "alpha":
+                    target.AlphaPart = source.AlphaPart;
+                    break;
+                case "beta":
+                    target.BetaPart = source.BetaPart;
+                    break;
+                case "gamma":
+                    target.GammaPart = source.GammaPart;
+                    break;
+                case "delta":
+                    target.DeltaPart = source.DeltaPart;
+                    break;
+                case "epsilon":
+                    target.EpsilonPart = source.EpsilonPart;
+                    break;
+                case "zeta":
+                    target.ZetaPart = source.ZetaPart;
+                    break;
+                case "eta":
+                    target.EtaPart = source.EtaPart;
+                    break;
+                case "theta":
+                    target.ThetaPart = source.ThetaPart;
+                    break;
+                case "material":
+                    target.MaterialPart = source.MaterialPart;
+                    break;
+                case "prefix":
+                    target.PrefixPart = source.PrefixPart;
+                    break;
+                case "title":
+                    target.TitlePart = source.TitlePart;
+                    break;
+            }
+        }
+
         public void ImportData(WillowTwoPlayerSaveGame saveGame, Platform platform)
         {
             this.Slots.Clear();
@@ -486,6 +1038,80 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this._BrokenSlots.ForEach(kv => saveGame.BankSlots.Add(kv.Key));
+        }
+    }
+
+    // Modified 2026-11-29: the bank's tick boxes. Bank slots are plain
+    // BaseWeaponViewModel / BaseItemViewModel (IBaseSlotViewModel), which
+    // have no IsTicked of their own, so the tick lives here instead: an
+    // attached property on the row's CheckBox, backed by one shared
+    // record of which slots are ticked and in what order. The bank list
+    // is not virtualized (see BankView.xaml), so a row's CheckBox is
+    // never recycled onto another slot and the record cannot go stale.
+    // The BankViewModel forgets slots that leave the bank; import clears
+    // the whole record.
+    internal static class BankSlotTick
+    {
+        private static readonly Dictionary<IBaseSlotViewModel, int> _TickOrders =
+            new Dictionary<IBaseSlotViewModel, int>();
+        private static int _TickCounter;
+
+        public static readonly DependencyProperty IsTickedProperty =
+            DependencyProperty.RegisterAttached(
+                "IsTicked",
+                typeof(bool),
+                typeof(BankSlotTick),
+                new PropertyMetadata(false, OnIsTickedChanged));
+
+        public static bool GetIsTicked(DependencyObject obj)
+        {
+            return (bool)obj.GetValue(IsTickedProperty);
+        }
+
+        public static void SetIsTicked(DependencyObject obj, bool value)
+        {
+            obj.SetValue(IsTickedProperty, value);
+        }
+
+        private static void OnIsTickedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var element = d as FrameworkElement;
+            if (element == null)
+            {
+                return;
+            }
+
+            var slot = element.DataContext as IBaseSlotViewModel;
+            if (slot == null)
+            {
+                return;
+            }
+
+            if ((bool)e.NewValue == true)
+            {
+                _TickOrders[slot] = ++_TickCounter;
+            }
+            else
+            {
+                _TickOrders.Remove(slot);
+            }
+        }
+
+        internal static IEnumerable<IBaseSlotViewModel> GetTickedSlots(IEnumerable<IBaseSlotViewModel> slots)
+        {
+            return slots.Where(vm => _TickOrders.ContainsKey(vm) == true)
+                        .OrderBy(vm => _TickOrders[vm]);
+        }
+
+        internal static void ForgetSlot(IBaseSlotViewModel slot)
+        {
+            _TickOrders.Remove(slot);
+        }
+
+        internal static void ForgetAll()
+        {
+            _TickOrders.Clear();
+            _TickCounter = 0;
         }
     }
 }

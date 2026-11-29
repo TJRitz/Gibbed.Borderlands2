@@ -1,0 +1,248 @@
+<!--
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+
+// Mission tab — added 2026-11-29 for the TJRitz fork (mission tab #127,
+// mission checkboxes/delete #7).
+-->
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.MissionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="480">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="White" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <UserControl.Resources>
+        <CollectionViewSource x:Key="GroupedMissingMissions"
+                              Source="{Binding Path=MissingMissions}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+    </UserControl.Resources>
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top"
+                   Margin="3"
+                   Text="open a save to see its missions.">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility"
+                            Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Path=HasPlaythroughs}"
+                                     Value="False">
+                            <Setter Property="Visibility"
+                                    Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        <Expander DockPanel.Dock="Bottom"
+                  Header="add a mission you're missing"
+                  IsExpanded="True">
+            <Grid Margin="3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox Grid.Column="0"
+                          Margin="3"
+                          ItemsSource="{Binding Source={StaticResource GroupedMissingMissions}}"
+                          SelectedValuePath="Path"
+                          SelectedValue="{Binding Path=SelectedMissingMissionCode, Mode=TwoWay}"
+                          ToolTip="every mission that is not already in this playthrough — pick one to add it">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Path=Name}" />
+                                <TextBlock Foreground="Gray"
+                                           FontSize="11"
+                                           Margin="6,0,0,0"
+                                           Text="{Binding Path=Path, Mode=OneWay}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                    <ComboBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.ContainerStyle>
+                                <Style TargetType="{x:Type GroupItem}">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate>
+                                                <Expander IsExpanded="True">
+                                                    <Expander.Header>
+                                                        <TextBlock FontSize="15"
+                                                                   FontWeight="Bold"
+                                                                   Text="{Binding Path=Name, Mode=OneWay}" />
+                                                    </Expander.Header>
+                                                    <ItemsPresenter />
+                                                </Expander>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </GroupStyle.ContainerStyle>
+                        </GroupStyle>
+                    </ComboBox.GroupStyle>
+                </ComboBox>
+                <ComboBox Grid.Column="1"
+                          Margin="3"
+                          MinWidth="110"
+                          ItemsSource="{Binding Path=NewMissionStatuses}"
+                          SelectedItem="{Binding Path=NewMissionStatusName, Mode=TwoWay}"
+                          ToolTip="status the new mission starts with" />
+                <Button Grid.Column="2"
+                        Margin="3"
+                        Content="add mission"
+                        ToolTip="add the picked mission to this playthrough">
+                    <cal:Message.Attach>[Event Click] = [Action DoAddMissingMission]</cal:Message.Attach>
+                </Button>
+            </Grid>
+        </Expander>
+        <TabControl ItemsSource="{Binding Path=Playthroughs}"
+                    SelectedItem="{Binding Path=SelectedPlaythrough, Mode=TwoWay}">
+            <TabControl.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Path=HeaderText, Mode=OneWay}" />
+                </DataTemplate>
+            </TabControl.ItemTemplate>
+            <TabControl.ContentTemplate>
+                <DataTemplate>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Bottom"
+                                    Orientation="Horizontal"
+                                    Margin="0,4,0,0">
+                            <Button Margin="3"
+                                    Content="delete ticked"
+                                    ToolTip="delete every ticked mission in this playthrough">
+                                <cal:Message.Attach>[Event Click] = [Action DoDeleteTicked]</cal:Message.Attach>
+                            </Button>
+                            <Button Margin="3"
+                                    Content="tick all"
+                                    ToolTip="tick every mission in this playthrough">
+                                <cal:Message.Attach>[Event Click] = [Action DoTickAll]</cal:Message.Attach>
+                            </Button>
+                            <Button Margin="3"
+                                    Content="untick all"
+                                    ToolTip="untick every mission in this playthrough">
+                                <cal:Message.Attach>[Event Click] = [Action DoUntickAll]</cal:Message.Attach>
+                            </Button>
+                            <Button Margin="3"
+                                    Content="clear pending rewards"
+                                    ToolTip="clear the waiting mission rewards for this playthrough — the missions stay">
+                                <cal:Message.Attach>[Event Click] = [Action DoClearPendingRewards]</cal:Message.Attach>
+                            </Button>
+                            <TextBlock Margin="6,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="Gray"
+                                       Text="{Binding Path=PendingRewardText, Mode=OneWay}" />
+                        </StackPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Margin="3"
+                                           Text="no missions in this playthrough yet — add one below.">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility"
+                                                    Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Path=HasMissions}"
+                                                             Value="False">
+                                                    <Setter Property="Visibility"
+                                                            Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <ItemsControl ItemsSource="{Binding Path=Groups}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Expander IsExpanded="True">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="15"
+                                                               FontWeight="Bold">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=Count, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsControl ItemsSource="{Binding Path=Missions}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid Margin="2">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <CheckBox Grid.Column="0"
+                                                                          IsChecked="{Binding Path=IsTicked, Mode=TwoWay}"
+                                                                          VerticalAlignment="Center"
+                                                                          Margin="0,0,6,0"
+                                                                          ToolTip="tick to select this mission for deleting" />
+                                                                <StackPanel Grid.Column="1">
+                                                                    <TextBlock FontWeight="Bold"
+                                                                               Text="{Binding Path=DisplayName}" />
+                                                                    <TextBlock Foreground="Gray"
+                                                                               FontSize="11"
+                                                                               Text="{Binding Path=DetailText, Mode=OneWay}" />
+                                                                </StackPanel>
+                                                                <ComboBox Grid.Column="2"
+                                                                          Margin="6,0"
+                                                                          MinWidth="130"
+                                                                          ItemsSource="{Binding Path=StatusNames}"
+                                                                          SelectedItem="{Binding Path=StatusName, Mode=TwoWay}"
+                                                                          ToolTip="mission status" />
+                                                                <TextBlock Grid.Column="3"
+                                                                           Margin="6,0,0,0"
+                                                                           VerticalAlignment="Center"
+                                                                           Foreground="Gray"
+                                                                           Text="{Binding Path=ObjectivesText, Mode=OneWay}" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Expander>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </DataTemplate>
+            </TabControl.ContentTemplate>
+        </TabControl>
+    </DockPanel>
+</UserControl>

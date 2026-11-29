@@ -1,0 +1,193 @@
+/* Borderlands 2 Save Editor -- TJRitz fork addition (2026-11-29).
+ *
+ * Profile tab: Badass Rank / Tokens editing for profile.bin.
+ *
+ * This is a new file written for the fork, not part of the original
+ * software. Based on Gibbed's Borderlands 2 Save Editor
+ * (Copyright (c) 2019 Rick), released under the zlib license:
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+
+using System;
+using System.ComponentModel.Composition;
+using System.Windows;
+using Caliburn.Micro;
+using Gibbed.Borderlands2.FileFormats;
+
+namespace Gibbed.Borderlands2.SaveEdit
+{
+    [Export(typeof(ProfileViewModel))]
+    internal class ProfileViewModel : PropertyChangedBase
+    {
+        #region Fields
+        private uint _BadassFirstValue;
+        private uint _BadassSecondValue;
+        private bool _HasBadassFirstValue;
+        private bool _HasBadassSecondValue;
+        private int _RecordCount;
+        private bool _IsLoaded;
+        #endregion
+
+        #region Properties
+        /// <summary>
+        /// First value of the Badass Rank / Tokens pair (property 0x0188).
+        /// ORDER UNCONFIRMED: this is either Badass Rank or Badass Tokens.
+        /// See ProfileData for why the assignment cannot be made here.
+        /// </summary>
+        public uint BadassFirstValue
+        {
+            get { return this._BadassFirstValue; }
+            set
+            {
+                if (this._BadassFirstValue != value)
+                {
+                    this._BadassFirstValue = value;
+                    this.NotifyOfPropertyChange(nameof(BadassFirstValue));
+                    this.NotifyOfPropertyChange(nameof(HasVeryHighBadassValue));
+                    this.NotifyOfPropertyChange(nameof(VeryHighBadassWarningVisibility));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Second value of the Badass Rank / Tokens pair (property 0x0189).
+        /// ORDER UNCONFIRMED: this is either Badass Rank or Badass Tokens.
+        /// </summary>
+        public uint BadassSecondValue
+        {
+            get { return this._BadassSecondValue; }
+            set
+            {
+                if (this._BadassSecondValue != value)
+                {
+                    this._BadassSecondValue = value;
+                    this.NotifyOfPropertyChange(nameof(BadassSecondValue));
+                    this.NotifyOfPropertyChange(nameof(HasVeryHighBadassValue));
+                    this.NotifyOfPropertyChange(nameof(VeryHighBadassWarningVisibility));
+                }
+            }
+        }
+
+        /// <summary>
+        /// True when either Badass value is above VeryHighBadassThreshold.
+        /// Very high Badass Rank values are known to cause trouble in-game;
+        /// because the Rank/Tokens order is unconfirmed, either value
+        /// being very high is worth warning about.
+        /// </summary>
+        public bool HasVeryHighBadassValue
+        {
+            get
+            {
+                return this._BadassFirstValue > VeryHighBadassThreshold ||
+                       this._BadassSecondValue > VeryHighBadassThreshold;
+            }
+        }
+
+        public Visibility VeryHighBadassWarningVisibility
+        {
+            get
+            {
+                return this.HasVeryHighBadassValue == true
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
+        public int RecordCount
+        {
+            get { return this._RecordCount; }
+            set
+            {
+                if (this._RecordCount != value)
+                {
+                    this._RecordCount = value;
+                    this.NotifyOfPropertyChange(nameof(RecordCount));
+                }
+            }
+        }
+
+        public bool IsLoaded
+        {
+            get { return this._IsLoaded; }
+            set
+            {
+                if (this._IsLoaded != value)
+                {
+                    this._IsLoaded = value;
+                    this.NotifyOfPropertyChange(nameof(IsLoaded));
+                }
+            }
+        }
+        #endregion
+
+        /// <summary>
+        /// Values above this count as "very high" for the warning. The
+        /// reference profile holds 10,080 in both fields and completing
+        /// every challenge legitimately earns 24,578 Badass Rank, so
+        /// 100,000 is well past anything a normal playthrough produces.
+        /// </summary>
+        public const uint VeryHighBadassThreshold = 100000;
+
+        [ImportingConstructor]
+        public ProfileViewModel()
+        {
+        }
+
+        public void ImportData(ProfileData profile)
+        {
+            if (profile == null)
+            {
+                throw new ArgumentNullException(nameof(profile));
+            }
+
+            uint value;
+            this._HasBadassFirstValue = profile.TryGetIntValue(
+                ProfileData.BadassFirstPropertyId, out value);
+            this.BadassFirstValue = value;
+            this._HasBadassSecondValue = profile.TryGetIntValue(
+                ProfileData.BadassSecondPropertyId, out value);
+            this.BadassSecondValue = value;
+            this.RecordCount = profile.Records.Count;
+            this.IsLoaded = true;
+        }
+
+        public void ExportData(ProfileData profile)
+        {
+            if (profile == null)
+            {
+                throw new ArgumentNullException(nameof(profile));
+            }
+
+            // Only write back records that were present when the profile
+            // was opened; never invent a record the file did not have.
+            if (this._HasBadassFirstValue == true)
+            {
+                profile.SetIntValue(ProfileData.BadassFirstPropertyId,
+                                    this._BadassFirstValue);
+            }
+            if (this._HasBadassSecondValue == true)
+            {
+                profile.SetIntValue(ProfileData.BadassSecondPropertyId,
+                                    this._BadassSecondValue);
+            }
+        }
+    }
+}

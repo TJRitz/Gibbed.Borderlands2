@@ -50,6 +50,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <TextBlock Grid.Row="0"
                    TextWrapping="Wrap"
@@ -116,8 +117,22 @@
             <Run Text="— Batch paste fix: pasting several item codes at once now gives each item its own unique ID." />
             <LineBreak />
             <Run Text="— Backpack rework: tick boxes to select several items at once; Delete, Duplicate, Copy Code and Add to Bank buttons; single-key shortcuts (C / D / B / Delete); a count next to each item type; every item numbered." />
+            <LineBreak />
+            <Run Text="— sanity checker toggle (below): turn the part checks off so modded parts stay exactly as they are." />
         </TextBlock>
-        <TextBlock Grid.Row="5"
+        <!-- Modified 2026-11-29: sanity checker on/off switch (#116). -->
+        <StackPanel Grid.Row="5"
+                    Margin="4">
+            <CheckBox Content="disable sanity checker (keep modded parts as-is)"
+                      IsChecked="{Binding Path=DisableSanityChecker}" />
+            <TextBlock TextWrapping="Wrap"
+                       Margin="20,2,0,0"
+                       FontSize="11"
+                       Opacity="0.7">
+                <Run Text="applies to saves and codes opened or pasted after changing it — items already open keep the lists they were built with." />
+            </TextBlock>
+        </StackPanel>
+        <TextBlock Grid.Row="6"
                    TextWrapping="Wrap"
                    TextAlignment="Center"
                    FontSize="15"

@@ -1,0 +1,212 @@
+<!--
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+
+// New file added 2026-11-29 (TJRitz fork): Skills tab view. Three skill
+// trees side by side, action skill above them, like the game.
+-->
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.SkillsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="600">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="White" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <UserControl.Resources>
+        <Style x:Key="SkillTileStyle"
+               TargetType="{x:Type Button}">
+            <Setter Property="Margin"
+                    Value="2" />
+            <Setter Property="Padding"
+                    Value="4" />
+            <Setter Property="MinHeight"
+                    Value="48" />
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Stretch" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Path=IsMaxed}"
+                             Value="True">
+                    <Setter Property="Background"
+                            Value="#FFC8E6C9" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Path=HasPoints}"
+                             Value="False">
+                    <Setter Property="Opacity"
+                            Value="0.6" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="RemovePointStyle"
+               TargetType="{x:Type Button}">
+            <Setter Property="Height"
+                    Value="18" />
+            <Setter Property="Margin"
+                    Value="2,0,2,4" />
+            <Setter Property="Padding"
+                    Value="0" />
+            <Setter Property="FontSize"
+                    Value="11" />
+            <Setter Property="Opacity"
+                    Value="0.7" />
+            <Setter Property="ToolTip"
+                    Value="Remove a point" />
+        </Style>
+        <DataTemplate x:Key="SkillCellTemplate">
+            <StackPanel>
+                <Button Style="{StaticResource SkillTileStyle}"
+                        ToolTip="{Binding Path=ToolTipText}"
+                        Click="SkillTile_Click"
+                        MouseRightButtonUp="SkillTile_RightClick">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Path=DisplayName}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   FontSize="11" />
+                        <TextBlock Text="{Binding Path=GradeText}"
+                                   TextAlignment="Center"
+                                   FontWeight="Bold"
+                                   FontSize="12" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource RemovePointStyle}"
+                        Content="−"
+                        Click="RemovePoint_Click" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="SkillTierTemplate">
+            <StackPanel>
+                <TextBlock Text="{Binding Path=Header}"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           Foreground="Gray"
+                           Margin="2,6,2,0" />
+                <ItemsControl ItemsSource="{Binding Path=Skills}"
+                              ItemTemplate="{StaticResource SkillCellTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="SkillTreeTemplate">
+            <Border BorderBrush="Gray"
+                    BorderThickness="1"
+                    Margin="4"
+                    Padding="6">
+                <StackPanel>
+                    <TextBlock Text="{Binding Path=DisplayName}"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               TextAlignment="Center" />
+                    <TextBlock TextAlignment="Center"
+                               FontSize="11"
+                               Foreground="Gray">
+                        <TextBlock.Text>
+                            <Binding Path="PointsSpent"
+                                     StringFormat="points in tree: {0}" />
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <ItemsControl ItemsSource="{Binding Path=Tiers}"
+                                  ItemTemplate="{StaticResource SkillTierTemplate}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Orientation="Vertical">
+            <TextBlock Text="{Binding Path=ClassDisplayName}"
+                       FontSize="16"
+                       FontWeight="Bold"
+                       Margin="4" />
+            <StackPanel Orientation="Horizontal"
+                        Margin="4,0,4,4">
+                <TextBlock Margin="0,0,16,0">
+                    <TextBlock.Text>
+                        <Binding Path="UnspentPoints"
+                                 StringFormat="unspent points: {0}" />
+                    </TextBlock.Text>
+                </TextBlock>
+                <TextBlock>
+                    <TextBlock.Text>
+                        <Binding Path="TotalPointsSpent"
+                                 StringFormat="points spent: {0}" />
+                    </TextBlock.Text>
+                </TextBlock>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal"
+                        Margin="4,0,4,4">
+                <Button Content="add all skills"
+                        Margin="0,0,8,0"
+                        Padding="8,2,8,2"
+                        ToolTip="Sets every regular skill to 5 and the action skill and 1-point skills to 1. Internal skills are left alone.">
+                    <cal:Message.Attach>[Event Click] = [Action DoAddAllSkills]</cal:Message.Attach>
+                </Button>
+                <TextBlock Text="Click a skill to add a point. Right-click a skill (or use its − button) to remove one. Points spent here do not change unspent points; unspent points are edited on the Character tab."
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center"
+                           FontSize="11"
+                           Foreground="Gray" />
+            </StackPanel>
+            <TextBlock Text="This save has no skills."
+                       Visibility="{Binding Path=NoSkillsVisibility}"
+                       Margin="4"
+                       FontStyle="Italic" />
+            <StackPanel Orientation="Vertical"
+                        Visibility="{Binding Path=ContentVisibility}">
+                <Border BorderBrush="Gray"
+                        BorderThickness="1"
+                        Margin="4"
+                        Padding="6"
+                        Visibility="{Binding Path=ActionSkillVisibility}">
+                    <StackPanel>
+                        <TextBlock Text="Action skill"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   TextAlignment="Center" />
+                        <ContentControl Content="{Binding Path=ActionSkill}"
+                                        ContentTemplate="{StaticResource SkillCellTemplate}"
+                                        HorizontalAlignment="Center"
+                                        Width="160" />
+                    </StackPanel>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Path=Trees}"
+                              ItemTemplate="{StaticResource SkillTreeTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

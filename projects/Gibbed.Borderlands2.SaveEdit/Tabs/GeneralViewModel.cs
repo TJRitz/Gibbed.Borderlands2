@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -25,10 +25,13 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel.Composition;
 using System.IO;
+using System.Linq;
+using System.Text;
 using System.Windows;
 using Caliburn.Micro;
 using Caliburn.Micro.Contrib;
 using Caliburn.Micro.Contrib.Results;
+using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 using Gibbed.Gearbox.WPF;
@@ -335,6 +338,133 @@ namespace Gibbed.Borderlands2.SaveEdit
                         .WithButton(MessageBoxButton.OK)
                         .WithIcon(MessageBoxImage.Information);
             }
+        }
+
+        // Added 2026-11-29: JSON import/export of the backpack and bank
+        // (#178). Export writes one versioned .json backup file; import
+        // rebuilds the backpack and bank from it, replacing the current
+        // contents. The dialogs are the project's standard save/open file
+        // results, with a .json filter.
+        public IEnumerable<IResult> DoExportJson()
+        {
+            string fileName = null;
+
+            yield return new MySaveFileResult()
+                .PromptForOverwrite()
+                .FilterFiles(
+                    ffc => ffc.AddFilter("json", true)
+                              .WithDescription("JSON Files")
+                              .AddAllFilesFilter())
+                .WithFileDo(s => fileName = s);
+
+            if (fileName == null)
+            {
+                yield break;
+            }
+
+            var backpackCount = 0;
+            var bankCount = 0;
+            var succeeded = false;
+
+            yield return new DelegateResult(() =>
+            {
+                backpackCount = this.Shell.Backpack.Slots.Count;
+                bankCount = this.Shell.Bank.Slots.Count;
+                var json = JsonImportExport.ExportToJson(
+                    this.Shell.Backpack.Slots,
+                    this.Shell.Bank.Slots);
+                File.WriteAllText(fileName, json, new UTF8Encoding(false));
+                succeeded = true;
+            })
+                .Rescue().Execute(
+                    x => new MyMessageBox($"Failed to export: {x.Message}", "Error")
+                             .WithIcon(MessageBoxImage.Error).AsCoroutine());
+
+            if (succeeded == true)
+            {
+                yield return
+                    new MyMessageBox(
+                        $"Exported {backpackCount} backpack and {bankCount} bank slots to {fileName}.")
+                        .WithButton(MessageBoxButton.OK)
+                        .WithIcon(MessageBoxImage.Information);
+            }
+        }
+
+        public IEnumerable<IResult> DoImportJson()
+        {
+            string fileName = null;
+
+            yield return new MyOpenFileResult()
+                .FilterFiles(
+                    ffc => ffc.AddFilter("json", true)
+                              .WithDescription("JSON Files")
+                              .AddAllFilesFilter())
+                .WithFileDo(s => fileName = s);
+
+            if (fileName == null)
+            {
+                yield break;
+            }
+
+            JsonImportExport.ImportResult importResult = null;
+            var succeeded = false;
+
+            yield return new DelegateResult(() =>
+            {
+                var json = File.ReadAllText(fileName, new UTF8Encoding(false));
+                importResult = JsonImportExport.ImportFromJson(json, null);
+                succeeded = true;
+            })
+                .Rescue<JsonImportException>().Execute(
+                    x => new MyMessageBox($"Failed to import: {x.Message}", "Error")
+                             .WithIcon(MessageBoxImage.Error).AsCoroutine())
+                .Rescue().Execute(
+                    x =>
+                    new MyMessageBox(
+                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
+                        "Error")
+                        .WithIcon(MessageBoxImage.Error).AsCoroutine());
+
+            if (succeeded == false || importResult == null)
+            {
+                yield break;
+            }
+
+            // Import replaces the current contents: the file is the backup.
+            this.Shell.Backpack.Slots.Clear();
+            foreach (var slot in importResult.BackpackSlots)
+            {
+                if (slot is BackpackWeapon weapon)
+                {
+                    this.Shell.Backpack.Slots.Add(new BackpackWeaponViewModel(weapon));
+                }
+                else if (slot is BackpackItem item)
+                {
+                    this.Shell.Backpack.Slots.Add(new BackpackItemViewModel(item));
+                }
+            }
+            this.Shell.Backpack.SelectedSlot = this.Shell.Backpack.Slots.FirstOrDefault();
+
+            this.Shell.Bank.Slots.Clear();
+            foreach (var slot in importResult.BankSlots)
+            {
+                if (slot is BaseWeapon weapon)
+                {
+                    this.Shell.Bank.Slots.Add(new BaseWeaponViewModel(weapon));
+                }
+                else if (slot is BaseItem item)
+                {
+                    this.Shell.Bank.Slots.Add(new BaseItemViewModel(item));
+                }
+            }
+            this.Shell.Bank.SelectedSlot = this.Shell.Bank.Slots.FirstOrDefault();
+
+            yield return
+                new MyMessageBox(
+                    $"Imported {importResult.BackpackCount} backpack and {importResult.BankCount} bank slots " +
+                    $"({importResult.SkippedCount} skipped). The previous backpack and bank contents were replaced.")
+                    .WithButton(MessageBoxButton.OK)
+                    .WithIcon(MessageBoxImage.Information);
         }
 
         public void ImportData(WillowTwoPlayerSaveGame saveGame, Platform platform)

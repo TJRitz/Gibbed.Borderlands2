@@ -1,0 +1,116 @@
+<!--
+/* Borderlands 2 Save Editor - TJRitz fork addition (2026-11-29).
+ *
+ * Profile tab: Badass Rank / Tokens editing for profile.bin.
+ *
+ * This is a new file written for the fork, not part of the original
+ * software. Based on Gibbed's Borderlands 2 Save Editor
+ * (Copyright (c) 2019 Rick), released under the zlib license:
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+-->
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.ProfileView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             mc:Ignorable="d">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="White" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <StackPanel>
+        <Expander Header="Profile"
+                  IsExpanded="True">
+            <StackPanel>
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           FontWeight="Bold"
+                           Text="profile.bin is shared across ALL characters on this account. Editing it affects every character, not just the one currently open." />
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           Text="Back up profile.bin before saving. Deleting profile.bin wipes Badass Rank, Badass Tokens, golden keys, unlocked heads/skins, and Claptrap's stash." />
+                <TextBlock Margin="3"
+                           Text="{Binding Path=RecordCount, StringFormat='Property records in this profile: {0}'}" />
+            </StackPanel>
+        </Expander>
+        <Expander Header="Badass Rank / Tokens"
+                  IsExpanded="True">
+            <StackPanel>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0.50*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Row="0"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Rank / Tokens, first value (0x0188):" />
+                    <xctk:UIntegerUpDown Grid.Row="0"
+                                         Grid.Column="1"
+                                         Margin="3"
+                                         Minimum="0"
+                                         Value="{Binding Path=BadassFirstValue, UpdateSourceTrigger=PropertyChanged}" />
+                    <Label Grid.Row="1"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Rank / Tokens, second value (0x0189):" />
+                    <xctk:UIntegerUpDown Grid.Row="1"
+                                         Grid.Column="1"
+                                         Margin="3"
+                                         Minimum="0"
+                                         Value="{Binding Path=BadassSecondValue, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           FontWeight="Bold"
+                           Text="Order unconfirmed: one of these two values is Badass Rank and the other is Badass Tokens. In the test profile both are 10,080, so the file alone cannot tell them apart -- verify in-game after saving." />
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           Text="Community guidance (PS4 scene): keep Badass Rank at 0 and set Tokens to about 9,999,999 instead -- high Rank values cause trouble in-game." />
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           FontWeight="Bold"
+                           Visibility="{Binding Path=VeryHighBadassWarningVisibility}"
+                           Text="Warning: one or both values are above 100,000. Very high Badass Rank values are known to cause trouble; since the Rank/Tokens order here is unconfirmed, check in-game which value changed before pushing either one higher." />
+            </StackPanel>
+        </Expander>
+        <Expander Header="Not edited here"
+                  FontStyle="Italic"
+                  IsExpanded="False">
+            <StackPanel>
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           Text="Golden Keys are not editable here: the property holding the key count has not been confirmed, and guessing would edit the wrong value. Bonus-stat percentages are not editable either, for the same reason." />
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           Text="Saving this profile preserves everything else byte-for-byte: keybindings, redeemed SHiFT codes, unlocked heads/skins, and Claptrap's stash are never rewritten, only the two values above." />
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+</UserControl>

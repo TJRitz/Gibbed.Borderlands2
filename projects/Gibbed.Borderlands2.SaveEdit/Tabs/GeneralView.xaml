@@ -129,5 +129,29 @@
                 </WrapPanel>
             </Grid>
         </Expander>
+        <Expander Header="Backpack Backup"
+                  IsExpanded="True">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0.50*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <WrapPanel Orientation="Horizontal"
+                           Grid.Row="0"
+                           Grid.Column="1">
+                    <Button Margin="3"
+                            Content="export json">
+                        <c:Message.Attach>[Event Click] = [Action DoExportJson]</c:Message.Attach>
+                    </Button>
+                    <Button Margin="3"
+                            Content="import json">
+                        <c:Message.Attach>[Event Click] = [Action DoImportJson]</c:Message.Attach>
+                    </Button>
+                </WrapPanel>
+            </Grid>
+        </Expander>
     </StackPanel>
 </UserControl>
