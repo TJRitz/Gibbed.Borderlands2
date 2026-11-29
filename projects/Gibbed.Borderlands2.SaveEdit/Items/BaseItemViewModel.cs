@@ -78,7 +78,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             };
             this._ItemTypeFilters = itemTypeFilters;
 
-            this.ItemAssets = CreateAssetList(resources.Distinct().Select(t => t.ResourcePath));
+            this.ItemAssets = SanityCheckerSettings.IncludeCurrentValue(
+                CreateAssetList(resources.Distinct().Select(t => t.ResourcePath)),
+                this.Item);
             this.BuildBalanceAssets();
             this.UpdateDisplayName();
 
@@ -656,13 +658,17 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             if (InfoManager.Items.TryGetValue(this.Item, out var item) == true)
             {
-                this.BalanceAssets = CreateAssetList(InfoManager.ItemBalance.Items
-                    .Where(kv => kv.Value.IsSuitableFor(item) == true)
-                    .Select(kv => kv.Key));
+                this.BalanceAssets = SanityCheckerSettings.IncludeCurrentValue(
+                    CreateAssetList(InfoManager.ItemBalance.Items
+                        .Where(kv => kv.Value.IsSuitableFor(item) == true)
+                        .Select(kv => kv.Key)),
+                    this.Balance);
             }
             else
             {
-                this.BalanceAssets = CreateAssetList(null);
+                this.BalanceAssets = SanityCheckerSettings.IncludeCurrentValue(
+                    CreateAssetList(null),
+                    this.Balance);
             }
 
             this.BuildPartAssets();
@@ -675,31 +681,31 @@ namespace Gibbed.Borderlands2.SaveEdit
                 InfoManager.ItemBalance.TryGetValue(this.Balance, out var itemBalance) == false ||
                 this.Balance == "None")
             {
-                this.ManufacturerAssets = _NoneAssets;
-                this.AlphaPartAssets = _NoneAssets;
-                this.AlphaPartAssets = _NoneAssets;
-                this.BetaPartAssets = _NoneAssets;
-                this.GammaPartAssets = _NoneAssets;
-                this.DeltaPartAssets = _NoneAssets;
-                this.EpsilonPartAssets = _NoneAssets;
-                this.ZetaPartAssets = _NoneAssets;
-                this.EtaPartAssets = _NoneAssets;
-                this.ThetaPartAssets = _NoneAssets;
-                this.MaterialPartAssets = _NoneAssets;
+                this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Manufacturer);
+                this.AlphaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.AlphaPart);
+                this.AlphaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.AlphaPart);
+                this.BetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.BetaPart);
+                this.GammaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.GammaPart);
+                this.DeltaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.DeltaPart);
+                this.EpsilonPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.EpsilonPart);
+                this.ZetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.ZetaPart);
+                this.EtaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.EtaPart);
+                this.ThetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.ThetaPart);
+                this.MaterialPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.MaterialPart);
             }
             else
             {
                 var balance = itemBalance.Create(item);
-                this.ManufacturerAssets = CreateAssetList(balance.Manufacturers);
-                this.AlphaPartAssets = CreateAssetList(balance.Parts.AlphaParts);
-                this.BetaPartAssets = CreateAssetList(balance.Parts.BetaParts);
-                this.GammaPartAssets = CreateAssetList(balance.Parts.GammaParts);
-                this.DeltaPartAssets = CreateAssetList(balance.Parts.DeltaParts);
-                this.EpsilonPartAssets = CreateAssetList(balance.Parts.EpsilonParts);
-                this.ZetaPartAssets = CreateAssetList(balance.Parts.ZetaParts);
-                this.EtaPartAssets = CreateAssetList(balance.Parts.EtaParts);
-                this.ThetaPartAssets = CreateAssetList(balance.Parts.ThetaParts);
-                this.MaterialPartAssets = CreateAssetList(balance.Parts.MaterialParts);
+                this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Manufacturers), this.Manufacturer);
+                this.AlphaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.AlphaParts), this.AlphaPart);
+                this.BetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.BetaParts), this.BetaPart);
+                this.GammaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.GammaParts), this.GammaPart);
+                this.DeltaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.DeltaParts), this.DeltaPart);
+                this.EpsilonPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.EpsilonParts), this.EpsilonPart);
+                this.ZetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.ZetaParts), this.ZetaPart);
+                this.EtaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.EtaParts), this.EtaPart);
+                this.ThetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.ThetaParts), this.ThetaPart);
+                this.MaterialPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.MaterialParts), this.MaterialPart);
             }
         }
         #endregion

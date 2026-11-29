@@ -51,9 +51,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             this._Weapon = weapon ?? throw new ArgumentNullException(nameof(weapon));
 
-            this.WeaponTypeAssets = CreateAssetList(InfoManager.WeaponBalance.Items
-                .Where(kv => kv.Value.WeaponType != null)
-                .Select(kv => kv.Value.WeaponType.ResourcePath));
+            this.WeaponTypeAssets = SanityCheckerSettings.IncludeCurrentValue(
+                CreateAssetList(InfoManager.WeaponBalance.Items
+                    .Where(kv => kv.Value.WeaponType != null)
+                    .Select(kv => kv.Value.WeaponType.ResourcePath)),
+                this.WeaponType);
             this.BuildBalanceAssets();
             this.UpdateDisplayName();
         }
@@ -472,13 +474,17 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             if (InfoManager.WeaponTypes.TryGetValue(this.WeaponType, out var weaponType) == false)
             {
-                this.BalanceAssets = CreateAssetList(null);
+                this.BalanceAssets = SanityCheckerSettings.IncludeCurrentValue(
+                    CreateAssetList(null),
+                    this.Balance);
             }
             else
             {
-                this.BalanceAssets = CreateAssetList(InfoManager.WeaponBalance.Items
-                    .Where(bd => bd.Value.IsSuitableFor(weaponType) == true)
-                    .Select(kv => kv.Key));
+                this.BalanceAssets = SanityCheckerSettings.IncludeCurrentValue(
+                    CreateAssetList(InfoManager.WeaponBalance.Items
+                        .Where(bd => bd.Value.IsSuitableFor(weaponType) == true)
+                        .Select(kv => kv.Key)),
+                    this.Balance);
             }
 
             this.BuildPartAssets();
@@ -491,31 +497,31 @@ namespace Gibbed.Borderlands2.SaveEdit
                 InfoManager.WeaponBalance.TryGetValue(this.Balance, out var weaponTypeBalance) == false ||
                 this.Balance == "None")
             {
-                this.ManufacturerAssets = _NoneAssets;
-                this.BodyPartAssets = _NoneAssets;
-                this.BodyPartAssets = _NoneAssets;
-                this.GripPartAssets = _NoneAssets;
-                this.BarrelPartAssets = _NoneAssets;
-                this.SightPartAssets = _NoneAssets;
-                this.StockPartAssets = _NoneAssets;
-                this.ElementalPartAssets = _NoneAssets;
-                this.Accessory1PartAssets = _NoneAssets;
-                this.Accessory2PartAssets = _NoneAssets;
-                this.MaterialPartAssets = _NoneAssets;
+                this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Manufacturer);
+                this.BodyPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.BodyPart);
+                this.BodyPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.BodyPart);
+                this.GripPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.GripPart);
+                this.BarrelPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.BarrelPart);
+                this.SightPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.SightPart);
+                this.StockPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.StockPart);
+                this.ElementalPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.ElementalPart);
+                this.Accessory1PartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Accessory1Part);
+                this.Accessory2PartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Accessory2Part);
+                this.MaterialPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.MaterialPart);
             }
             else
             {
                 var balance = weaponTypeBalance.Create(weaponType);
-                this.ManufacturerAssets = CreateAssetList(balance.Manufacturers);
-                this.BodyPartAssets = CreateAssetList(balance.Parts.BodyParts);
-                this.GripPartAssets = CreateAssetList(balance.Parts.GripParts);
-                this.BarrelPartAssets = CreateAssetList(balance.Parts.BarrelParts);
-                this.SightPartAssets = CreateAssetList(balance.Parts.SightParts);
-                this.StockPartAssets = CreateAssetList(balance.Parts.StockParts);
-                this.ElementalPartAssets = CreateAssetList(balance.Parts.ElementalParts);
-                this.Accessory1PartAssets = CreateAssetList(balance.Parts.Accessory1Parts);
-                this.Accessory2PartAssets = CreateAssetList(balance.Parts.Accessory2Parts);
-                this.MaterialPartAssets = CreateAssetList(balance.Parts.MaterialParts);
+                this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Manufacturers), this.Manufacturer);
+                this.BodyPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.BodyParts), this.BodyPart);
+                this.GripPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.GripParts), this.GripPart);
+                this.BarrelPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.BarrelParts), this.BarrelPart);
+                this.SightPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.SightParts), this.SightPart);
+                this.StockPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.StockParts), this.StockPart);
+                this.ElementalPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.ElementalParts), this.ElementalPart);
+                this.Accessory1PartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.Accessory1Parts), this.Accessory1Part);
+                this.Accessory2PartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.Accessory2Parts), this.Accessory2Part);
+                this.MaterialPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.MaterialParts), this.MaterialPart);
             }
         }
         #endregion
