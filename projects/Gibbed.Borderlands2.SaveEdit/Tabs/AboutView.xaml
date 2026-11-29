@@ -1,4 +1,4 @@
-﻿﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.AboutView"
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.AboutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:gbx="clr-namespace:Gibbed.Gearbox.WPF;assembly=Gibbed.Gearbox.WPF"
@@ -16,6 +16,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -75,7 +76,16 @@
             <Run Text="Based on Gibbed's Borderlands 2 Save Editor — original code by " /><Hyperlink NavigateUri="http://gib.me/"
                                                    gbx:HyperlinkExtensions.IsExternal="true">gibbed</Hyperlink><Run Text=". This is a modified fork, not affiliated with or endorsed by gibbed." />
         </TextBlock>
+        <!-- Added 2026-11-29: support TJ — the best way is Muse, not money. -->
         <TextBlock Grid.Row="4"
+                   TextWrapping="Wrap"
+                   Margin="4">
+            <Run Text="support" FontWeight="Bold" FontSize="15" />
+            <LineBreak />
+            <Run Text="consider supporting me — donations are welcome if you want, but I'm not looking for money. the best way to support me is signing up for Muse with my invite code " /><Run Text="RUKGL1" FontWeight="Bold" /><Run Text=". that's what keeps Aurora working, and keeping her working is what keeps this editor (and my music) going. sign up at " /><Hyperlink NavigateUri="https://muse.ai/"
+                                                   gbx:HyperlinkExtensions.IsExternal="true">muse.ai</Hyperlink><Run Text=", then redeem the code in Settings within 48 hours of joining — on the website it's Settings, General, Usage, Redeem invite code; in the app it's Settings, Redeem." />
+        </TextBlock>
+        <TextBlock Grid.Row="5"
                    TextWrapping="Wrap"
                    TextAlignment="Center"
                    FontSize="15"
