@@ -4,6 +4,8 @@ A fork of Rick Gibbed's Borderlands 2 save editor, with the quality-of-life feat
 
 I got tired of setting every gun part one at a time. This fork fixes that, and a lot more.
 
+> **This project is NOT dead — v1.0 is coming soon.** The new build is being worked on right now. Everything is being redesigned from the ground up to make it legitimately better: a modern UI, real part names instead of the game's cryptic codes, a live weapon stat card, and a lot more. The old builds were taken down while the redesign is underway. 1.0 drops soon.
+
 ## Download
 
 Grab the latest exe from [Releases](https://github.com/TJRitz/Gibbed.Borderlands2/releases/latest). It's a single standalone exe — no install, just run it.
