@@ -87,6 +87,16 @@
                 </StackPanel>
                 <Button.ToolTip>Open (Ctrl+O)</Button.ToolTip>
             </Button>
+            <!-- Modified 2026-11-29: Reload button (#122). Re-loads the open save
+                 from disk. No refresh icon ships with the editor, so this one is
+                 text-only. Disabled when no save is open. -->
+            <Button IsEnabled="{Binding Path=SavePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
+                <c:Message.Attach>[Event Click] = [Action ReloadSave]</c:Message.Attach>
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Reload" />
+                </StackPanel>
+                <Button.ToolTip>Reload the open save from disk</Button.ToolTip>
+            </Button>
             <Button IsEnabled="{Binding Path=SavePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
                 <c:Message.Attach>[Event Click] = [Action WriteSave]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">

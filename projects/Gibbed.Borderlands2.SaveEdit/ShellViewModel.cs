@@ -531,6 +531,83 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Modified 2026-11-29: Reload button (#122). Re-loads the currently
+        // open save from disk, discarding any unsaved changes in the editor.
+        // If the file on disk cannot be read, the editor keeps the save it
+        // already has open instead of wiping it.
+        public IEnumerable<IResult> ReloadSave()
+        {
+            if (this.SaveFile == null || string.IsNullOrEmpty(this.SavePath) == true)
+            {
+                yield return new MyMessageBox("No save file is open to reload.", "Reload")
+                    .WithIcon(MessageBoxImage.Information);
+                yield break;
+            }
+
+            var result = MessageBoxResult.No;
+            yield return new MyMessageBox(
+                    "Reload the save from disk? Any unsaved changes will be lost.",
+                    "Reload")
+                .WithButton(MessageBoxButton.YesNo)
+                .WithDefaultResult(MessageBoxResult.No)
+                .WithResultDo(r => result = r)
+                .WithIcon(MessageBoxImage.Question);
+            if (result != MessageBoxResult.Yes)
+            {
+                yield break;
+            }
+
+            var savePath = this.SavePath;
+            var platform = this.SaveFile.Platform;
+            SaveFile saveFile = null;
+            var reloaded = false;
+
+            yield return new DelegateResult(
+                () =>
+                {
+                    using (var input = File.OpenRead(savePath))
+                    {
+                        saveFile = SaveFile.Deserialize(input, platform, DeserializeSettings.None);
+                    }
+
+                    FileFormats.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
+                        saveFile.SaveGame);
+
+                    this.General.ImportData(saveFile.SaveGame, saveFile.Platform);
+                    this.Character.ImportData(saveFile.SaveGame);
+                    this.Vehicle.ImportData(saveFile.SaveGame);
+                    this.CurrencyOnHand.ImportData(saveFile.SaveGame);
+                    this.Backpack.ImportData(saveFile.SaveGame, saveFile.Platform);
+                    this.Bank.ImportData(saveFile.SaveGame, saveFile.Platform);
+                    this.FastTravel.ImportData(saveFile.SaveGame);
+                    this.SavePath = savePath;
+                    this.SaveFile = saveFile;
+                    this.MaybeSwitchToGeneral();
+                    reloaded = true;
+                })
+                .Rescue<DllNotFoundException>().Execute(
+                    x => new MyMessageBox($"Failed to reload save: {x.Message}", "Error")
+                             .WithIcon(MessageBoxImage.Error).AsCoroutine())
+                .Rescue<FileFormats.SaveFormatException>().Execute(
+                    x => new MyMessageBox($"Failed to reload save: {x.Message}", "Error")
+                             .WithIcon(MessageBoxImage.Error).AsCoroutine())
+                .Rescue<FileFormats.SaveCorruptionException>().Execute(
+                    x => new MyMessageBox($"Failed to reload save: {x.Message}", "Error")
+                             .WithIcon(MessageBoxImage.Error).AsCoroutine())
+                .Rescue().Execute(
+                    x =>
+                    new MyMessageBox(
+                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
+                        "Error")
+                        .WithIcon(MessageBoxImage.Error).AsCoroutine());
+
+            if (reloaded == true)
+            {
+                yield return new MyMessageBox("Save reloaded from disk.", "Reload")
+                    .WithIcon(MessageBoxImage.Information);
+            }
+        }
+
         public IEnumerable<IResult> WriteSave()
         {
             if (this.SaveFile == null || string.IsNullOrEmpty(this.SavePath) == true)
