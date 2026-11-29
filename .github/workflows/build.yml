@@ -1,0 +1,40 @@
+name: Build SaveEdit (Sync Parts)
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: microsoft/setup-msbuild@v2
+      - name: Restore NuGet packages
+        run: msbuild -t:Restore "Borderlands 2.sln"
+      - name: Build SaveEdit Packaging
+        run: msbuild "Borderlands 2.sln" /p:Configuration="SaveEdit Packaging" /p:Platform="Any CPU" /m
+      - name: Stage exe
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path upload -Filter Gibbed.Borderlands2.SaveEdit.exe -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "Built exe not found under upload\" }
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item $exe.FullName out\Gibbed.Borderlands2.SaveEdit.exe
+          Get-Item out\Gibbed.Borderlands2.SaveEdit.exe | Format-List Length,FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gibbed.Borderlands2.SaveEdit
+          path: out/Gibbed.Borderlands2.SaveEdit.exe
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "sync-parts-build-${{ github.run_number }}" out\Gibbed.Borderlands2.SaveEdit.exe --title "Sync Parts build ${{ github.run_number }}" --notes "Gibbed Borderlands 2 SaveEdit with the Sync Parts button (backpack tab only). Built from this fork."
