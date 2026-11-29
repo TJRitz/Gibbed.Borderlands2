@@ -213,9 +213,9 @@
                                                 <Expander.Header>
                                                     <TextBlock FontSize="15"
                                                                FontWeight="Bold">
-                                                        <Run Text="{Binding Path=Name}" />
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
                                                         <Run Text=" (" />
-                                                        <Run Text="{Binding Path=ItemCount}" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
                                                         <Run Text=")" />
                                                     </TextBlock>
                                                 </Expander.Header>
@@ -237,7 +237,7 @@
                                       ToolTip="Tick to select this slot for bulk actions and targeted sync" />
                             <TextBlock VerticalAlignment="Center"
                                        Margin="0,0,4,0">
-                                <Run Text="{Binding Path=Index}" />
+                                <Run Text="{Binding Path=Index, Mode=OneWay}" />
                                 <Run Text="." />
                             </TextBlock>
                             <TextBlock Text="{Binding Path=DisplayName}"
