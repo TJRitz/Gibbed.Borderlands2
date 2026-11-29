@@ -117,6 +117,23 @@
                 </StackPanel>
                 <Button.ToolTip>Save As (Ctrl+Shift+S)</Button.ToolTip>
             </Button>
+            <!-- Added 2026-11-29: profile.bin open/save (Badass Rank /
+                 Tokens tab). The profile is a separate file from the save,
+                 so it has its own open/save actions. -->
+            <Button>
+                <c:Message.Attach>[Event Click] = [Action ReadProfile]</c:Message.Attach>
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Open Profile" />
+                </StackPanel>
+                <Button.ToolTip>Open profile.bin (Badass Rank / Tokens)</Button.ToolTip>
+            </Button>
+            <Button IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
+                <c:Message.Attach>[Event Click] = [Action WriteProfile]</c:Message.Attach>
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Save Profile" />
+                </StackPanel>
+                <Button.ToolTip>Save profile.bin</Button.ToolTip>
+            </Button>
         </ToolBar>
         <TabControl TabStripPlacement="Top">
             <TabItem IsSelected="{Binding Path=IsGeneralSelected}">
@@ -217,6 +234,43 @@
                 <ContentControl x:Name="Bank"
                                 IsEnabled="{Binding Path=SaveFile, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}" />
             </TabItem>
+            <!-- Added 2026-11-29: Mission tab (#127) + mission
+                 checkboxes/delete (#7). Label-only header; no suitable
+                 icon ships with the editor. -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Label VerticalAlignment="Center"
+                               Content="Missions" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ContentControl x:Name="Mission"
+                                IsEnabled="{Binding Path=SaveFile, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}" />
+            </TabItem>
+            <!-- Added 2026-11-29: Skills tab. -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Label VerticalAlignment="Center"
+                               Content="Skills" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ContentControl x:Name="Skills"
+                                IsEnabled="{Binding Path=SaveFile, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}" />
+            </TabItem>
+            <!-- Added 2026-11-29: Profile tab (Badass Rank / Tokens via
+                 profile.bin). Gated on a profile being open, like the
+                 save tabs are gated on a save being open. -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Label VerticalAlignment="Center"
+                               Content="Profile" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ContentControl x:Name="Profile"
+                                IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}" />
+            </TabItem>
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
@@ -226,44 +280,57 @@
                                Content="Raw" />
                     </StackPanel>
                 </TabItem.Header>
+                <!-- Raw tab: fields are grouped into collapsible categories
+                     (General, Missions, Inventory, Challenges, World, Misc) via
+                     PropertyDefinition Category + IsCategorized below. SkillData
+                     and MissionPlaythroughs are intentionally NOT listed here:
+                     they are edited in the Skills and Mission tabs. -->
                 <xctk:PropertyGrid AutoGenerateProperties="False"
                                    SelectedObject="{Binding Path=SaveFile.SaveGame}"
                                    ShowTitle="False"
+                                   IsCategorized="True"
                                    IsEnabled="{Binding Path=SaveFile, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
                     <xctk:PropertyGrid.PropertyDefinitions>
-                        <xctk:PropertyDefinition TargetProperties="PlaythroughsCompleted" />
-                        <xctk:PropertyDefinition TargetProperties="SkillData" />
-                        <xctk:PropertyDefinition TargetProperties="ResourceData" />
-                        <xctk:PropertyDefinition TargetProperties="ItemData" />
-                        <xctk:PropertyDefinition TargetProperties="InventorySlotData" />
-                        <xctk:PropertyDefinition TargetProperties="WeaponData" />
-                        <xctk:PropertyDefinition TargetProperties="MissionPlaythroughs" />
-                        <xctk:PropertyDefinition TargetProperties="PlotMissionNumber" />
-                        <xctk:PropertyDefinition TargetProperties="UsedMarketingCodes" />
-                        <xctk:PropertyDefinition TargetProperties="MarketingCodesNeedingNotification" />
-                        <xctk:PropertyDefinition TargetProperties="TotalPlayTime" />
-                        <xctk:PropertyDefinition TargetProperties="LastSavedDate" />
-                        <xctk:PropertyDefinition TargetProperties="DLCExpansionData" />
-                        <xctk:PropertyDefinition TargetProperties="RegionGameStages" />
-                        <xctk:PropertyDefinition TargetProperties="WorldDiscoveryList" />
-                        <xctk:PropertyDefinition TargetProperties="BlackMarketUpgrades" />
-                        <xctk:PropertyDefinition TargetProperties="ActiveMissionNumber" />
-                        <xctk:PropertyDefinition TargetProperties="ChallengeList" />
-                        <xctk:PropertyDefinition TargetProperties="LevelChallengeUnlocks" />
-                        <xctk:PropertyDefinition TargetProperties="OneOffLevelChallengeCompletion" />
-                        <xctk:PropertyDefinition TargetProperties="NumChallengePrestiges" />
-                        <xctk:PropertyDefinition TargetProperties="LockoutList" />
-                        <xctk:PropertyDefinition TargetProperties="FullyExploredAreas" />
-                        <xctk:PropertyDefinition TargetProperties="NumGoldenKeysNotified" />
-                        <xctk:PropertyDefinition TargetProperties="LastPlaythroughNumber" />
-                        <xctk:PropertyDefinition TargetProperties="ShowNewPlaythroughNotification" />
-                        <xctk:PropertyDefinition TargetProperties="ReceivedDefaultWeapon" />
-                        <xctk:PropertyDefinition TargetProperties="QueuedTrainingMessages" />
-                        <xctk:PropertyDefinition TargetProperties="AwesomeSkillDisabled" />
-                        <xctk:PropertyDefinition TargetProperties="MaxBankSlots" />
-                        <xctk:PropertyDefinition TargetProperties="VehicleSteeringMode" />
-                        <xctk:PropertyDefinition TargetProperties="PlayerHasPlayedInPlaythroughThree" />
-                        <xctk:PropertyDefinition TargetProperties="LastOverpowerChoice" />
+                        <!-- General: playthrough progress and session info -->
+                        <xctk:PropertyDefinition TargetProperties="PlaythroughsCompleted" Category="General" />
+                        <xctk:PropertyDefinition TargetProperties="LastPlaythroughNumber" Category="General" />
+                        <xctk:PropertyDefinition TargetProperties="PlayerHasPlayedInPlaythroughThree" Category="General" />
+                        <xctk:PropertyDefinition TargetProperties="LastOverpowerChoice" Category="General" />
+                        <xctk:PropertyDefinition TargetProperties="TotalPlayTime" Category="General" />
+                        <xctk:PropertyDefinition TargetProperties="LastSavedDate" Category="General" />
+                        <xctk:PropertyDefinition TargetProperties="ReceivedDefaultWeapon" Category="General" />
+                        <xctk:PropertyDefinition TargetProperties="ShowNewPlaythroughNotification" Category="General" />
+                        <xctk:PropertyDefinition TargetProperties="AwesomeSkillDisabled" Category="General" />
+                        <xctk:PropertyDefinition TargetProperties="VehicleSteeringMode" Category="General" />
+                        <!-- Missions: plot/active mission numbers (full mission list is in the Mission tab) -->
+                        <xctk:PropertyDefinition TargetProperties="PlotMissionNumber" Category="Missions" />
+                        <xctk:PropertyDefinition TargetProperties="ActiveMissionNumber" Category="Missions" />
+                        <!-- Inventory: ammo pools, legacy item/weapon lists, bank slots, SDU upgrades -->
+                        <xctk:PropertyDefinition TargetProperties="ResourceData" Category="Inventory" />
+                        <xctk:PropertyDefinition TargetProperties="ItemData" Category="Inventory" />
+                        <xctk:PropertyDefinition TargetProperties="InventorySlotData" Category="Inventory" />
+                        <xctk:PropertyDefinition TargetProperties="WeaponData" Category="Inventory" />
+                        <xctk:PropertyDefinition TargetProperties="MaxBankSlots" Category="Inventory" />
+                        <xctk:PropertyDefinition TargetProperties="BlackMarketUpgrades" Category="Inventory" />
+                        <!-- Challenges -->
+                        <xctk:PropertyDefinition TargetProperties="ChallengeList" Category="Challenges" />
+                        <xctk:PropertyDefinition TargetProperties="LevelChallengeUnlocks" Category="Challenges" />
+                        <xctk:PropertyDefinition TargetProperties="OneOffLevelChallengeCompletion" Category="Challenges" />
+                        <xctk:PropertyDefinition TargetProperties="NumChallengePrestiges" Category="Challenges" />
+                        <!-- World: regions, discovery, lockouts, DLC -->
+                        <xctk:PropertyDefinition TargetProperties="RegionGameStages" Category="World" />
+                        <xctk:PropertyDefinition TargetProperties="WorldDiscoveryList" Category="World" />
+                        <xctk:PropertyDefinition TargetProperties="FullyExploredAreas" Category="World" />
+                        <xctk:PropertyDefinition TargetProperties="LockoutList" Category="World" />
+                        <xctk:PropertyDefinition TargetProperties="DLCExpansionData" Category="World" />
+                        <!-- Misc -->
+                        <xctk:PropertyDefinition TargetProperties="UsedMarketingCodes" Category="Misc" />
+                        <xctk:PropertyDefinition TargetProperties="MarketingCodesNeedingNotification" Category="Misc" />
+                        <xctk:PropertyDefinition TargetProperties="NumGoldenKeysNotified"
+                                                 Category="Misc"
+                                                 DisplayName="Golden Keys Notified (notification counter, not key count)"
+                                                 Description="Notification counter, NOT the golden key count. The real golden key count lives in profile.bin, not in this save file." />
+                        <xctk:PropertyDefinition TargetProperties="QueuedTrainingMessages" Category="Misc" />
                     </xctk:PropertyGrid.PropertyDefinitions>
                     <xctk:PropertyGrid.EditorDefinitions>
                         <xctk:EditorTemplateDefinition TargetProperties="StatsData">

@@ -36,6 +36,7 @@ using Gibbed.Gearbox.WPF;
 using DeserializeSettings = Gibbed.Borderlands2.FileFormats.SaveFile.DeserializeSettings;
 using GameGuid = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.Guid;
 using SaveFile = Gibbed.Borderlands2.FileFormats.SaveFile;
+using ProfileFile = Gibbed.Borderlands2.FileFormats.ProfileFile;
 using SystemGuid = System.Guid;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -52,6 +53,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         private BankViewModel _Bank;
         private FastTravelViewModel _FastTravel;
         private AboutViewModel _About;
+        private MissionViewModel _Mission;
+        private SkillsViewModel _Skills;
+        private ProfileViewModel _Profile;
 
         [Import(typeof(GeneralViewModel))]
         public GeneralViewModel General
@@ -148,12 +152,51 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(About));
             }
         }
+
+        // Added 2026-11-29: Mission tab (#127), Skills tab, Profile tab.
+        [Import(typeof(MissionViewModel))]
+        public MissionViewModel Mission
+        {
+            get { return this._Mission; }
+
+            set
+            {
+                this._Mission = value;
+                this.NotifyOfPropertyChange(nameof(Mission));
+            }
+        }
+
+        [Import(typeof(SkillsViewModel))]
+        public SkillsViewModel Skills
+        {
+            get { return this._Skills; }
+
+            set
+            {
+                this._Skills = value;
+                this.NotifyOfPropertyChange(nameof(Skills));
+            }
+        }
+
+        [Import(typeof(ProfileViewModel))]
+        public ProfileViewModel Profile
+        {
+            get { return this._Profile; }
+
+            set
+            {
+                this._Profile = value;
+                this.NotifyOfPropertyChange(nameof(Profile));
+            }
+        }
         #endregion
 
         #region Fields
         private SaveLoad _SaveLoad;
         private string _SavePath;
         private SaveFile _SaveFile;
+        private string _ProfilePath;
+        private ProfileFile _ProfileFile;
         private readonly ICommand _NewSaveFromPlayerClass;
 
         private bool _IsGeneralSelected;
@@ -195,6 +238,33 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this._SaveFile = value;
                     this.NotifyOfPropertyChange(nameof(SaveFile));
+                }
+            }
+        }
+
+        // Added 2026-11-29: profile.bin open state (Badass Rank / Tokens tab).
+        public string ProfilePath
+        {
+            get { return this._ProfilePath; }
+            private set
+            {
+                if (this._ProfilePath != value)
+                {
+                    this._ProfilePath = value;
+                    this.NotifyOfPropertyChange(nameof(ProfilePath));
+                }
+            }
+        }
+
+        public ProfileFile ProfileFile
+        {
+            get { return this._ProfileFile; }
+            private set
+            {
+                if (this._ProfileFile != value)
+                {
+                    this._ProfileFile = value;
+                    this.NotifyOfPropertyChange(nameof(ProfileFile));
                 }
             }
         }
@@ -294,6 +364,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.Backpack.ImportData(saveFile.SaveGame, saveFile.Platform);
             this.Bank.ImportData(saveFile.SaveGame, saveFile.Platform);
             this.FastTravel.ImportData(saveFile.SaveGame);
+            this.Mission.ImportData(saveFile.SaveGame);
+            this.Skills.ImportData(saveFile.SaveGame);
             this.SavePath = null;
             this.SaveFile = saveFile;
             this.MaybeSwitchToGeneral();
@@ -365,6 +437,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                         this.Backpack.ImportData(saveFile.SaveGame, saveFile.Platform);
                         this.Bank.ImportData(saveFile.SaveGame, saveFile.Platform);
                         this.FastTravel.ImportData(saveFile.SaveGame);
+                        this.Mission.ImportData(saveFile.SaveGame);
+                        this.Skills.ImportData(saveFile.SaveGame);
                         this.SavePath = fileName;
                         this.SaveFile = saveFile;
                         this.MaybeSwitchToGeneral();
@@ -580,6 +654,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.Backpack.ImportData(saveFile.SaveGame, saveFile.Platform);
                     this.Bank.ImportData(saveFile.SaveGame, saveFile.Platform);
                     this.FastTravel.ImportData(saveFile.SaveGame);
+                    this.Mission.ImportData(saveFile.SaveGame);
+                    this.Skills.ImportData(saveFile.SaveGame);
                     this.SavePath = savePath;
                     this.SaveFile = saveFile;
                     this.MaybeSwitchToGeneral();
@@ -665,6 +741,93 @@ namespace Gibbed.Borderlands2.SaveEdit
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
+        // Added 2026-11-29: profile.bin open (Badass Rank / Tokens tab).
+        // The profile is a separate file from the save, so it has its own
+        // open/save actions. profile.bin lives next to the saves, so the
+        // dialog starts in the same SaveData folder.
+        public IEnumerable<IResult> ReadProfile()
+        {
+            string fileName = null;
+
+            var ofr = new MyOpenFileResult("Open Profile")
+                .FilterFiles(
+                    ffc => ffc.AddFilter("bin", true)
+                              .WithDescription("Profile Files"))
+                .WithFileDo(s => fileName = s);
+
+            if (string.IsNullOrEmpty(this.SaveLoad.SavePath) == false &&
+                Directory.Exists(this.SaveLoad.SavePath) == true)
+            {
+                ofr = ofr.In(this.SaveLoad.SavePath);
+            }
+
+            yield return ofr;
+
+            if (fileName == null)
+            {
+                yield break;
+            }
+
+            ProfileFile profileFile = null;
+
+            yield return new DelegateResult(
+                () =>
+                {
+                    using (var input = File.OpenRead(fileName))
+                    {
+                        profileFile = ProfileFile.Deserialize(input, DeserializeSettings.None);
+                    }
+
+                    this.Profile.ImportData(profileFile.Profile);
+                    this.ProfilePath = fileName;
+                    this.ProfileFile = profileFile;
+                })
+                .Rescue<DllNotFoundException>().Execute(
+                    x => new MyMessageBox($"Failed to load profile: {x.Message}", "Error")
+                             .WithIcon(MessageBoxImage.Error).AsCoroutine())
+                .Rescue<FileFormats.SaveFormatException>().Execute(
+                    x => new MyMessageBox($"Failed to load profile: {x.Message}", "Error")
+                             .WithIcon(MessageBoxImage.Error).AsCoroutine())
+                .Rescue<FileFormats.SaveCorruptionException>().Execute(
+                    x => new MyMessageBox($"Failed to load profile: {x.Message}", "Error")
+                             .WithIcon(MessageBoxImage.Error).AsCoroutine())
+                .Rescue().Execute(
+                    x =>
+                    new MyMessageBox(
+                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
+                        "Error")
+                        .WithIcon(MessageBoxImage.Error).AsCoroutine());
+        }
+
+        // Added 2026-11-29: profile.bin save (Badass Rank / Tokens tab).
+        public IEnumerable<IResult> WriteProfile()
+        {
+            if (this.ProfileFile == null || string.IsNullOrEmpty(this.ProfilePath) == true)
+            {
+                yield break;
+            }
+
+            var profilePath = this.ProfilePath;
+            var profileFile = this.ProfileFile;
+
+            yield return new DelegateResult(
+                () =>
+                {
+                    this.Profile.ExportData(profileFile.Profile);
+                    using (var output = File.Create(profilePath))
+                    {
+                        profileFile.Serialize(output);
+                    }
+                })
+                .Rescue()
+                .Execute(
+                    x =>
+                    new MyMessageBox(
+                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
+                        "Error")
+                        .WithIcon(MessageBoxImage.Error).AsCoroutine());
+        }
+
         private void WriteSave(string savePath, SaveFile saveFile)
         {
             this.General.ExportData(saveFile.SaveGame, out var platform);
@@ -674,6 +837,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.Backpack.ExportData(saveFile.SaveGame, platform);
             this.Bank.ExportData(saveFile.SaveGame, platform);
             this.FastTravel.ExportData(saveFile.SaveGame);
+            this.Mission.ExportData(saveFile.SaveGame);
+            this.Skills.ExportData(saveFile.SaveGame);
 
             if (saveFile.SaveGame != null &&
                 saveFile.SaveGame.WeaponData != null)
