@@ -94,9 +94,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             "game stage",
         };
 
-        // "all parts" also copies the body (v5 behaviour) even though
-        // "body" is not a standalone dropdown choice, so a blank target
-        // still becomes a complete gun.
+        // "all parts" asks what to copy: "everything" copies the body too
+        // (v5 behaviour) even though "body" is not a standalone dropdown
+        // choice, so a blank target still becomes a complete gun;
+        // "main parts" copies just the parts below, no body and no
+        // identity change (the target keeps its own gun).
         private static readonly string[] _SyncWeaponAllParts = new[]
         {
             "body",
@@ -113,6 +115,28 @@ namespace Gibbed.Borderlands2.SaveEdit
             "game stage",
         };
 
+        // The "main parts" half of the "all parts" choice: every weapon
+        // part except the body. Game stage is included (it is a part in
+        // the dropdown); the identity (type, balance, manufacturer,
+        // grade) is not copied with main parts.
+        private static readonly string[] _SyncWeaponMainParts = new[]
+        {
+            "grip",
+            "barrel",
+            "sight",
+            "stock",
+            "elemental",
+            "accessory #1",
+            "accessory #2",
+            "material",
+            "prefix",
+            "title",
+            "game stage",
+        };
+
+        // Item parts. "all parts" is the first entry; "everything" also
+        // copies the item itself, while "main parts" copies just these
+        // parts (alpha through title) with no identity change.
         private static readonly string[] _SyncItemAspects = new[]
         {
             "all parts",
@@ -1004,7 +1028,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         // nothing of that kind and type is ticked, the selected slot (or
         // the first slot of that kind and type) is the source and every
         // other slot of that kind and type is a target — the v5 behaviour,
-        // narrowed by type.
+        // narrowed by type. When the part is "all parts", a prompt asks
+        // whether to copy everything or just the main parts before
+        // anything is synced.
         public void SyncPartsFromSelectedSlot()
         {
             if (this.SelectedSyncPartsKind == "item")
@@ -1015,6 +1041,51 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this.SyncWeaponParts();
             }
+        }
+
+        // Modified 2026-11-29: "all parts" asks what to copy before it
+        // syncs anything. "everything" is the v5 behaviour (identity +
+        // every part, body included); "main parts" copies just the parts,
+        // no body and no identity change. Returns true for everything,
+        // false for main parts, null when the user cancels or closes the
+        // box (then nothing is synced). All text is lowercase.
+        private static bool? AskAllPartsScope(string kind, string type, string sourceName)
+        {
+            string everythingNote;
+            string mainPartsNote;
+            if (kind == "item")
+            {
+                everythingNote = "the whole " + type + ", every slot";
+                mainPartsNote = "alpha, beta, gamma, delta, epsilon, zeta, eta, theta, material, prefix, title";
+            }
+            else
+            {
+                everythingNote = "the whole " + type + ", body and all";
+                mainPartsNote = "grip, barrel, sight, stock, elemental, accessories, material, prefix, title, game stage";
+            }
+
+            var result = MessageBox.Show(
+                string.Format(
+                    "copy everything from '{0}' or just the main parts?\n\n" +
+                    "yes = everything ({1})\n" +
+                    "no = main parts only ({2})",
+                    sourceName,
+                    everythingNote,
+                    mainPartsNote),
+                "sync parts",
+                MessageBoxButton.YesNoCancel,
+                MessageBoxImage.Question);
+            if (result == MessageBoxResult.Yes)
+            {
+                return true;
+            }
+
+            if (result == MessageBoxResult.No)
+            {
+                return false;
+            }
+
+            return null;
         }
 
         private void SyncWeaponParts()
@@ -1056,17 +1127,34 @@ namespace Gibbed.Borderlands2.SaveEdit
                                   .ToList();
             }
 
+            // "all parts" asks what to copy first (only when there is
+            // actually something to sync to). Cancel syncs nothing.
+            var copyEverything = true;
+            var syncedAspect = this.SelectedSyncPartsAspect;
+            if (this.SelectedSyncPartsAspect == "all parts" && targets.Count > 0)
+            {
+                var scope = AskAllPartsScope("weapon", selectedType, source.DisplayName);
+                if (scope == null)
+                {
+                    return;
+                }
+
+                copyEverything = scope.Value;
+                syncedAspect = copyEverything ? "everything" : "main parts";
+            }
+
             var aspects = this.SelectedSyncPartsAspect == "all parts"
-                ? _SyncWeaponAllParts
+                ? (copyEverything ? _SyncWeaponAllParts : _SyncWeaponMainParts)
                 : new[] { this.SelectedSyncPartsAspect };
 
             var synced = 0;
             foreach (var target in targets)
             {
-                // "all parts" also copies the gun itself (type, balance,
+                // "everything" also copies the gun itself (type, balance,
                 // manufacturer, grade, level) so the parts land on a real
                 // gun instead of a blank one that cannot have them.
-                if (this.SelectedSyncPartsAspect == "all parts")
+                // "main parts" leaves the target's own gun alone.
+                if (this.SelectedSyncPartsAspect == "all parts" && copyEverything)
                 {
                     target.WeaponType = source.WeaponType;
                     target.Balance = source.Balance;
@@ -1098,7 +1186,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 MessageBox.Show(
                     string.Format(
                         "Synced {0} from '{1}' to {2} other {3}{4}.",
-                        this.SelectedSyncPartsAspect,
+                        syncedAspect,
                         source.DisplayName,
                         synced,
                         selectedType,
@@ -1148,6 +1236,25 @@ namespace Gibbed.Borderlands2.SaveEdit
                                   .ToList();
             }
 
+            // "all parts" asks what to copy first (only when there is
+            // actually something to sync to). Cancel syncs nothing.
+            // "main parts" for items is the same part list as
+            // "everything" (alpha through title); the only difference
+            // is that "everything" also copies the item itself.
+            var copyEverything = true;
+            var syncedAspect = this.SelectedSyncPartsAspect;
+            if (this.SelectedSyncPartsAspect == "all parts" && targets.Count > 0)
+            {
+                var scope = AskAllPartsScope("item", selectedType, source.DisplayName);
+                if (scope == null)
+                {
+                    return;
+                }
+
+                copyEverything = scope.Value;
+                syncedAspect = copyEverything ? "everything" : "main parts";
+            }
+
             var aspects = this.SelectedSyncPartsAspect == "all parts"
                 ? _SyncItemAspects.Skip(1)
                 : new[] { this.SelectedSyncPartsAspect };
@@ -1155,10 +1262,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             var synced = 0;
             foreach (var target in targets)
             {
-                // "all parts" also copies the item itself (item, balance,
+                // "everything" also copies the item itself (item, balance,
                 // manufacturer, grade, level) so the parts land on a real
                 // item instead of a blank one that cannot have them.
-                if (this.SelectedSyncPartsAspect == "all parts")
+                // "main parts" leaves the target's own item alone.
+                if (this.SelectedSyncPartsAspect == "all parts" && copyEverything)
                 {
                     target.Item = source.Item;
                     target.Balance = source.Balance;
@@ -1190,7 +1298,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 MessageBox.Show(
                     string.Format(
                         "Synced {0} from '{1}' to {2} other {3}{4}.",
-                        this.SelectedSyncPartsAspect,
+                        syncedAspect,
                         source.DisplayName,
                         synced,
                         selectedType,
