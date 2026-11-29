@@ -352,13 +352,16 @@
                     </xctk:PropertyGrid.EditorDefinitions>
                 </xctk:PropertyGrid>
             </TabItem>
+            <!-- Modified 2026-11-29: the About tab is now the Updates tab —
+                 our own page (TJRitz fork). Gibbed's original About text was
+                 replaced; the credit to him lives on the Updates page. -->
             <TabItem IsSelected="{Binding Path=IsAboutSelected}">
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <Image Height="24"
                                Source="Resources\question mark.png" />
                         <Label VerticalAlignment="Center"
-                               Content="About" />
+                               Content="Updates" />
                     </StackPanel>
                 </TabItem.Header>
                 <ContentControl x:Name="About" />
