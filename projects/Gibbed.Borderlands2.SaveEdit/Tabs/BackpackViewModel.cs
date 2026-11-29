@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+ï»¿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -510,11 +510,26 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Copies the selected weapon's parts onto every other weapon in
         // the backpack, for the aspect chosen in the dropdown ("All Parts"
         // copies every part). Items are skipped; only weapons have parts.
+        // Fixed 2026-11-29: the first version silently did nothing when
+        // no weapon was selected (or an item was selected) and gave no
+        // feedback at all, so a dead click looked identical to a working
+        // one. Now it falls back to the first weapon in the backpack as
+        // the source, and always pops up a message saying what happened.
         public void SyncPartsFromSelectedSlot()
         {
             var source = this.SelectedSlot as BackpackWeaponViewModel;
             if (source == null)
             {
+                source = this.Slots.OfType<BackpackWeaponViewModel>().FirstOrDefault();
+            }
+
+            if (source == null)
+            {
+                MessageBox.Show(
+                    "There are no weapons in the backpack to sync parts from.",
+                    "Sync Parts",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
                 return;
             }
 
@@ -522,6 +537,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 ? _SyncPartsAspects.Skip(1)
                 : new[] { this.SelectedSyncPartsAspect };
 
+            var synced = 0;
             foreach (var viewModel in this.Slots)
             {
                 var target = viewModel as BackpackWeaponViewModel;
@@ -535,6 +551,29 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     SyncPart(source, target, aspect);
                 }
+
+                synced++;
+            }
+
+            if (synced == 0)
+            {
+                MessageBox.Show(
+                    "There are no other weapons in the backpack to sync parts to.",
+                    "Sync Parts",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            else
+            {
+                MessageBox.Show(
+                    string.Format(
+                        "Synced {0} to {1} other weapon{2}.",
+                        this.SelectedSyncPartsAspect,
+                        synced,
+                        synced == 1 ? string.Empty : "s"),
+                    "Sync Parts",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
             }
         }
 
