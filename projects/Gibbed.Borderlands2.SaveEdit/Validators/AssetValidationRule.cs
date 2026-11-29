@@ -54,6 +54,14 @@ namespace Gibbed.Borderlands2.SaveEdit.Validators
 
         public override ValidationResult Validate(object value, CultureInfo ultureInfo)
         {
+            // Modified 2026-11-29: when the sanity checker is disabled
+            // (#116), everything counts as valid, so modded parts are
+            // never flagged.
+            if (SanityCheckerSettings.IsEnabled == false)
+            {
+                return new ValidationResult(true, null);
+            }
+
             if (this.AssetLibrarySetId == -1)
             {
                 throw new InvalidOperationException();

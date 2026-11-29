@@ -30,6 +30,13 @@ namespace Gibbed.Borderlands2.SaveEdit.Validators
     {
         public override ValidationResult Validate(object value, CultureInfo ultureInfo)
         {
+            // Modified 2026-11-29: when the sanity checker is disabled
+            // (#116), everything counts as valid.
+            if (SanityCheckerSettings.IsEnabled == false)
+            {
+                return new ValidationResult(true, null);
+            }
+
             if (value == null ||
                 (value is int) == false ||
                 InfoManager.AssetLibraryManager.GetSet((int)value) == null)
