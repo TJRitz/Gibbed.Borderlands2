@@ -29,5 +29,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         IBackpackSlot BackpackSlot { get; }
         string DisplayName { get; }
         string DisplayGroup { get; }
+
+        // Modified 2026-11-29: multi-select tick box (backpack rework).
+        // IsTicked is the tick box to the left of the item name; Index is
+        // the item's number in the backpack (1-based, across all types).
+        bool IsTicked { get; set; }
+        int Index { get; set; }
     }
 }

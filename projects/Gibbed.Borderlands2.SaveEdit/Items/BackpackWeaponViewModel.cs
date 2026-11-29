@@ -29,6 +29,10 @@ namespace Gibbed.Borderlands2.SaveEdit
     {
         private readonly BackpackWeapon _BackpackWeapon;
 
+        // Modified 2026-11-29: multi-select tick box + item number (backpack rework).
+        private bool _IsTicked;
+        private int _Index;
+
         public BackpackWeaponViewModel(BackpackWeapon weapon)
             : base(weapon)
         {
@@ -64,6 +68,26 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this._BackpackWeapon.Mark = value;
                 this.NotifyOfPropertyChange(nameof(Mark));
+            }
+        }
+
+        public bool IsTicked
+        {
+            get { return this._IsTicked; }
+            set
+            {
+                this._IsTicked = value;
+                this.NotifyOfPropertyChange(nameof(IsTicked));
+            }
+        }
+
+        public int Index
+        {
+            get { return this._Index; }
+            set
+            {
+                this._Index = value;
+                this.NotifyOfPropertyChange(nameof(Index));
             }
         }
         #endregion

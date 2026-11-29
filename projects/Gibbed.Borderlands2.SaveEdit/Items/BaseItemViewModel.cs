@@ -186,6 +186,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this._Item.Item = value;
                 this.NotifyOfPropertyChange(nameof(Item));
+                // Modified 2026-11-29: the item's type (and so its group in
+                // the backpack list) comes from this, so tell the list when
+                // it changes (e.g. after an "All Parts" item sync).
+                this.NotifyOfPropertyChange(nameof(DisplayGroup));
                 this.BuildBalanceAssets();
                 this.UpdateDisplayName();
             }
