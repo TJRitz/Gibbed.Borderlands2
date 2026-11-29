@@ -260,16 +260,33 @@
             </TabItem>
             <!-- Added 2026-11-29: Profile tab (Badass Rank / Tokens via
                  profile.bin). Gated on a profile being open, like the
-                 save tabs are gated on a save being open. -->
+                 save tabs are gated on a save being open.
+                 Clicking the tab asks for profile.bin the first time,
+                 and the top-right row always offers a browse button. -->
             <TabItem>
+                <c:Message.Attach>[Event Selected] = [Action OpenProfileIfNeeded]</c:Message.Attach>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <Label VerticalAlignment="Center"
                                Content="Profile" />
                     </StackPanel>
                 </TabItem.Header>
-                <ContentControl x:Name="Profile"
-                                IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}" />
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                Margin="0,4,4,0">
+                        <TextBlock VerticalAlignment="Center"
+                                   Margin="0,0,8,0"
+                                   Text="{Binding Path=ProfilePath, TargetNullValue='choose profile bin here'}" />
+                        <Button>
+                            <c:Message.Attach>[Event Click] = [Action ReadProfile]</c:Message.Attach>
+                            <Label Content="browse" />
+                        </Button>
+                    </StackPanel>
+                    <ContentControl x:Name="Profile"
+                                    IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}" />
+                </DockPanel>
             </TabItem>
             <TabItem>
                 <TabItem.Header>
