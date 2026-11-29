@@ -27,7 +27,7 @@ Grab the latest exe from [Releases](https://github.com/TJRitz/Gibbed.Borderlands
 - **UniqueID batch-paste fix** — pasting several codes at once no longer gives them all the same ID.
 
 ### About / Updates
-- About page kept from Gibbed's editor, plus an Updates area.
+- About page replaced with our own updates area.
 - Made with love by TJ and Aurora.
 
 ## Coming next
