@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.AboutView"
+﻿﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.AboutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:gbx="clr-namespace:Gibbed.Gearbox.WPF;assembly=Gibbed.Gearbox.WPF"
@@ -13,34 +13,6 @@
                     Value="White" />
         </Style>
     </d:DesignerProperties.DesignStyle>
-    <UserControl.Resources>
-        <LinearGradientBrush x:Key="Gibbed"
-                             EndPoint="1,0.5"
-                             StartPoint="0,0.5">
-            <GradientStop Color="Lime"
-                          Offset="0" />
-            <GradientStop Color="Magenta"
-                          Offset="1" />
-        </LinearGradientBrush>
-        <LinearGradientBrush x:Key="Rainbow"
-                             EndPoint="1,0.5"
-                             StartPoint="0,0.5">
-            <GradientStop Color="Red"
-                          Offset="0" />
-            <GradientStop Color="Orange"
-                          Offset="0.17" />
-            <GradientStop Color="Yellow"
-                          Offset="0.33" />
-            <GradientStop Color="Green"
-                          Offset="0.5" />
-            <GradientStop Color="Blue"
-                          Offset="0.67" />
-            <GradientStop Color="Indigo"
-                          Offset="0.84" />
-            <GradientStop Color="Violet"
-                          Offset="1" />
-        </LinearGradientBrush>
-    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
     <Grid>
         <Grid.RowDefinitions>
@@ -49,79 +21,43 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
+        <!-- Modified 2026-11-29: this tab is now OUR Updates page (TJRitz fork).
+             Gibbed's original About text was replaced — the fork's credit to him
+             lives in the line at the bottom instead. -->
         <TextBlock Grid.Row="0"
                    TextWrapping="Wrap"
+                   TextAlignment="Center"
                    Margin="4">
-            <Run Text="Developed by " /><Hyperlink NavigateUri="http://gib.me/"
-                                                   Foreground="{StaticResource Gibbed}"
-                                                   gbx:HyperlinkExtensions.IsExternal="true"><Run Text="gibbed"
-                                                                                                  Foreground="{StaticResource Gibbed}" /></Hyperlink><Run Text=" for use with Borderlands 2." />
+            <Run Text="TJRitz's Borderlands 2 Save Editor" FontWeight="Bold" FontSize="17" />
+            <LineBreak />
+            <Run Text="updates by TJ and Aurora" FontSize="13" />
         </TextBlock>
         <TextBlock Grid.Row="1"
                    TextWrapping="Wrap"
-                   TextAlignment="Center"
-                   FontSize="15"
-                   FontWeight="Bold"
                    Margin="4">
-            <Run Text="Like what " /><Run Text="gibbed"
-                                          Foreground="{StaticResource Gibbed}" /><Run Text=" has done?" />
+            <Run Text="What's new" FontWeight="Bold" FontSize="15" />
             <LineBreak />
-            <Run Text="Consider supporting the developer on " /><Hyperlink NavigateUri="https://patreon.com/gibbed"
-                                                                           gbx:HyperlinkExtensions.IsExternal="true">Patreon</Hyperlink><Run Text=", " /><Hyperlink NavigateUri="https://ko-fi.com/gibbed"
-                                                                                                                                                                    gbx:HyperlinkExtensions.IsExternal="true">Ko-fi</Hyperlink><Run Text=", " /><Hyperlink NavigateUri="https://paypal.me/gibbed"
-                                                                                                                                                                                                                                                           gbx:HyperlinkExtensions.IsExternal="true">PayPal</Hyperlink><Run Text="," />
+            <Run Text="— Sync Parts (Backpack and Bank): three boxes — kind, type, part — all lowercase. Pick a part (or All Parts) and hit Sync Parts. Works for weapons and items (class mods, shields, grenade mods, relics). Tick a source and targets to sync just those." />
             <LineBreak />
-            <Run Text="or by using the Epic Support-A-Creator Tag &quot;" /><Run Foreground="{StaticResource Gibbed}"
-                                                                                 Text="GIBBED" /><Run Text="&quot;." />
-        </TextBlock>
-        <TextBlock Grid.Row="2"
-                   TextWrapping="Wrap"
-                   Margin="4">
-            <Run Text="With special thanks to..." />
+            <Run Text="— Mission Tab: every mission by its real name, grouped by playthrough and episode. Change a mission's status, tick rows to delete them, add a missing mission, clear pending rewards." />
             <LineBreak />
+            <Run Text="— Skills Tab: all six classes. Left-click to add a point, right-click to remove one. Add all skills fills every tree." />
             <LineBreak />
-            <Run Text="The following people who went out of their way to support the developer:" />
+            <Run Text="— Profile tab: Badass Rank and tokens from your profile.bin." />
             <LineBreak />
-            <Run Text="— Erratum Mendelrock, Derch, imchillyb, MadWarrior, Man of Low Moral Fiber, SandyS1, spiff, Xhulifactor, and others who choose to remain anonymous." />
-            <LineBreak />
-            <LineBreak />
-            <Run Text="The following people who in some way contributed to the development of this save editor:" />
-            <LineBreak />
-            <Run Text="— cake, Crimor, dis_astranagant, DOMIN8, duncanfogg, evil0z, FasuXe, Foran, hi-ban, Jordan, Jusupov, Kryptos, Kyle873, Namidairo, NeuroticTurtle, pclifford, Septarius, Shyke, TechnoJacker, and zylche." />
-            <LineBreak />
-            <LineBreak />
-            <Run Text="And of course Gearbox Software, for creating Borderlands to begin with!" />
-            <LineBreak />
-            <LineBreak />
-            <Run Text="For anyone else I missed, you know who you are!" />
-        </TextBlock>
-        <!-- Modified 2026-11-29: marks this as an altered build (see license clause 2). -->
-        <TextBlock Grid.Row="3"
-                   TextWrapping="Wrap"
-                   Margin="4">
-            <Run Text="Modified build — adds a " /><Run Text="Sync Parts" FontWeight="Bold" /><Run Text=" button to the Backpack tab (copies the selected weapon's parts to every other weapon). Not affiliated with or endorsed by gibbed." />
-        </TextBlock>
-        <!-- Modified 2026-11-29: our own About/Updates area — what this fork adds. -->
-        <TextBlock Grid.Row="4"
-                   TextWrapping="Wrap"
-                   Margin="4">
-            <Run Text="What's new in this fork (TJRitz)" FontWeight="Bold" FontSize="15" />
-            <LineBreak />
-            <Run Text="— Sync Parts button (Backpack tab): copy a weapon's parts — or just one part — to every other weapon. Pick the part (or All Parts) and hit Sync Parts. Now works for items too (class mods, shields, grenade mods, relics), and you can tick a source and targets to sync just those." />
+            <Run Text="— JSON import/export: back up your backpack and bank to a file, load it back later." />
             <LineBreak />
             <Run Text="— Reload button: re-load the currently open save from disk." />
             <LineBreak />
             <Run Text="— Batch paste fix: pasting several item codes at once now gives each item its own unique ID." />
             <LineBreak />
-            <Run Text="— Backpack rework: tick boxes to select several items at once; Delete, Duplicate, Copy Code and Add to Bank buttons; single-key shortcuts (C / D / B / Delete); a count next to each item type; every item numbered." />
+            <Run Text="— Backpack rework: tick boxes to select several items at once; Copy Code, Duplicate, Add to Bank and Delete buttons; single-key shortcuts (C / D / B / Delete); a count next to each item type; every item numbered." />
             <LineBreak />
-            <Run Text="— sanity checker toggle (below): turn the part checks off so modded parts stay exactly as they are." />
+            <Run Text="— Opens maximized, so you can see everything." />
         </TextBlock>
         <!-- Modified 2026-11-29: sanity checker on/off switch (#116). -->
-        <StackPanel Grid.Row="5"
+        <StackPanel Grid.Row="2"
                     Margin="4">
             <CheckBox Content="disable sanity checker (keep modded parts as-is)"
                       IsChecked="{Binding Path=DisableSanityChecker}" />
@@ -132,7 +68,14 @@
                 <Run Text="applies to saves and codes opened or pasted after changing it — items already open keep the lists they were built with." />
             </TextBlock>
         </StackPanel>
-        <TextBlock Grid.Row="6"
+        <TextBlock Grid.Row="3"
+                   TextWrapping="Wrap"
+                   TextAlignment="Center"
+                   Margin="4">
+            <Run Text="Based on Gibbed's Borderlands 2 Save Editor — original code by " /><Hyperlink NavigateUri="http://gib.me/"
+                                                   gbx:HyperlinkExtensions.IsExternal="true">gibbed</Hyperlink><Run Text=". This is a modified fork, not affiliated with or endorsed by gibbed." />
+        </TextBlock>
+        <TextBlock Grid.Row="4"
                    TextWrapping="Wrap"
                    TextAlignment="Center"
                    FontSize="15"
