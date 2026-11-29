@@ -43,6 +43,24 @@ namespace Gibbed.Borderlands2.SaveEdit
     {
         private static readonly DownloadablePackageDefinition[] _DefaultDownloadablePackages;
 
+        // Modified 2026-11-29: aspects offered by the "Sync Parts" dropdown.
+        // "All Parts" is the first entry and means every part below.
+        private static readonly string[] _SyncPartsAspects = new[]
+        {
+            "All Parts",
+            "Body",
+            "Grip",
+            "Barrel",
+            "Sight",
+            "Stock",
+            "Elemental",
+            "Accessory 1",
+            "Accessory 2",
+            "Material",
+            "Prefix",
+            "Title",
+        };
+
         static BackpackViewModel()
         {
             _DefaultDownloadablePackages = new[] { DownloadablePackageDefinition.Default };
@@ -89,6 +107,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _NewWeaponDropDownIsOpen;
         private readonly ICommand _NewItem;
         private bool _NewItemDropDownIsOpen;
+
+        private string _SelectedSyncPartsAspect = "All Parts";
         #endregion
 
         #region Properties
@@ -164,6 +184,22 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this._NewItemDropDownIsOpen = value;
                 this.NotifyOfPropertyChange(nameof(NewItemDropDownIsOpen));
+            }
+        }
+
+        // Modified 2026-11-29: aspects offered by the "Sync Parts" dropdown.
+        public IEnumerable<string> SyncPartsAspects
+        {
+            get { return _SyncPartsAspects; }
+        }
+
+        public string SelectedSyncPartsAspect
+        {
+            get { return this._SelectedSyncPartsAspect; }
+            set
+            {
+                this._SelectedSyncPartsAspect = value;
+                this.NotifyOfPropertyChange(nameof(SelectedSyncPartsAspect));
             }
         }
         #endregion
@@ -467,6 +503,113 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     throw new NotSupportedException();
                 }
+            }
+        }
+
+        // Modified 2026-11-29: added Sync Parts feature.
+        // Copies the selected weapon's parts onto every other weapon in
+        // the backpack, for the aspect chosen in the dropdown ("All Parts"
+        // copies every part). Items are skipped; only weapons have parts.
+        public void SyncPartsFromSelectedSlot()
+        {
+            var source = this.SelectedSlot as BackpackWeaponViewModel;
+            if (source == null)
+            {
+                return;
+            }
+
+            var aspects = this.SelectedSyncPartsAspect == "All Parts"
+                ? _SyncPartsAspects.Skip(1)
+                : new[] { this.SelectedSyncPartsAspect };
+
+            foreach (var viewModel in this.Slots)
+            {
+                var target = viewModel as BackpackWeaponViewModel;
+                if (target == null ||
+                    ReferenceEquals(target, source) == true)
+                {
+                    continue;
+                }
+
+                foreach (var aspect in aspects)
+                {
+                    SyncPart(source, target, aspect);
+                }
+            }
+        }
+
+        private static void SyncPart(BackpackWeaponViewModel source, BackpackWeaponViewModel target, string aspect)
+        {
+            // A part is only copied when it appears in the target weapon's
+            // own part list (built from its balance). That is the same list
+            // the editor shows in the part dropdowns, so a part that does
+            // not fit the target weapon is skipped instead of breaking
+            // the save.
+            switch (aspect)
+            {
+                case "Body":
+                    if (target.BodyPartAssets.Contains(source.BodyPart) == true)
+                    {
+                        target.BodyPart = source.BodyPart;
+                    }
+                    break;
+                case "Grip":
+                    if (target.GripPartAssets.Contains(source.GripPart) == true)
+                    {
+                        target.GripPart = source.GripPart;
+                    }
+                    break;
+                case "Barrel":
+                    if (target.BarrelPartAssets.Contains(source.BarrelPart) == true)
+                    {
+                        target.BarrelPart = source.BarrelPart;
+                    }
+                    break;
+                case "Sight":
+                    if (target.SightPartAssets.Contains(source.SightPart) == true)
+                    {
+                        target.SightPart = source.SightPart;
+                    }
+                    break;
+                case "Stock":
+                    if (target.StockPartAssets.Contains(source.StockPart) == true)
+                    {
+                        target.StockPart = source.StockPart;
+                    }
+                    break;
+                case "Elemental":
+                    if (target.ElementalPartAssets.Contains(source.ElementalPart) == true)
+                    {
+                        target.ElementalPart = source.ElementalPart;
+                    }
+                    break;
+                case "Accessory 1":
+                    if (target.Accessory1PartAssets.Contains(source.Accessory1Part) == true)
+                    {
+                        target.Accessory1Part = source.Accessory1Part;
+                    }
+                    break;
+                case "Accessory 2":
+                    if (target.Accessory2PartAssets.Contains(source.Accessory2Part) == true)
+                    {
+                        target.Accessory2Part = source.Accessory2Part;
+                    }
+                    break;
+                case "Material":
+                    if (target.MaterialPartAssets.Contains(source.MaterialPart) == true)
+                    {
+                        target.MaterialPart = source.MaterialPart;
+                    }
+                    break;
+                case "Prefix":
+                    // Prefix and title have no per-balance part list in the
+                    // editor (they are free-form, validated only as known
+                    // weapon-part assets), so they are always copied.
+                    target.PrefixPart = source.PrefixPart;
+                    break;
+                case "Title":
+                    target.TitlePart = source.TitlePart;
+                    break;
             }
         }
 
