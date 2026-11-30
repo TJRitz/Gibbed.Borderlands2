@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -596,9 +596,9 @@
                                  Value="True">
                             <Setter TargetName="Border"
                                     Property="Background"
-                                    Value="{DynamicResource TjAccentDark}" />
+                                    Value="{DynamicResource TjSurface}" />
                             <Setter Property="Foreground"
-                                    Value="{DynamicResource TjAccentText}" />
+                                    Value="{DynamicResource TjText}" />
                         </Trigger>
                         <Trigger Property="IsEnabled"
                                  Value="False">

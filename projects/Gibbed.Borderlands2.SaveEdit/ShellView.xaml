@@ -142,20 +142,6 @@
                       Visibility="{Binding Path=IsSectionPickerVisible, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                <!-- Added 2026-11-30: the selection box shows the current
-                     section as plain accent text on the dark control
-                     background, with NO highlight bar. Without this the
-                     closed box renders the selected ComboBoxItem with its
-                     IsSelected colours (TjAccentDark background +
-                     TjAccentText foreground), which on Weeknd themes is
-                     dark-on-dark and invisible — and Terry hates the
-                     highlight bar on the section picker anyway. -->
-                <ComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Content}"
-                                   Foreground="{DynamicResource TjText}" />
-                    </DataTemplate>
-                </ComboBox.SelectionBoxItemTemplate>
                 <!-- Added 2026-11-29: each item hides when its section is
                      hidden in the Settings tab. The item stays in the list
                      at its index, so the SelectedIndex binding to the tab
