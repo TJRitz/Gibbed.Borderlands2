@@ -818,6 +818,23 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
+            // Added 2026-11-30 (TJRitz fork): the running-game trap
+            // (see GameRunningCheck) — if Borderlands 2 is running it
+            // will write its in-memory character back over this file
+            // when it saves or quits, wiping the edit. Warn first.
+            if (GameRunningCheck.IsBorderlands2Running() == true)
+            {
+                if (MessageBox.Show(
+                        GameRunningCheck.SaveWarning(this.SavePath),
+                        "Borderlands 2 is running",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning,
+                        MessageBoxResult.No) != MessageBoxResult.Yes)
+                {
+                    return;
+                }
+            }
+
             try
             {
                 this.WriteSave(this.SavePath, this.SaveFile);
@@ -857,6 +874,25 @@ namespace Gibbed.Borderlands2.SaveEdit
                         .WithResultDo(r => result = r)
                         .WithIcon(MessageBoxImage.Question);
                 if (result != MessageBoxResult.Yes)
+                {
+                    yield break;
+                }
+            }
+
+            // Added 2026-11-30 (TJRitz fork): the running-game trap
+            // (see GameRunningCheck) — same warning as SaveNow.
+            if (GameRunningCheck.IsBorderlands2Running() == true)
+            {
+                var saveAnyway = MessageBoxResult.No;
+                yield return
+                    new MyMessageBox(
+                        GameRunningCheck.SaveWarning(savePath),
+                        "Borderlands 2 is running")
+                        .WithButton(MessageBoxButton.YesNo)
+                        .WithDefaultResult(MessageBoxResult.No)
+                        .WithResultDo(r => saveAnyway = r)
+                        .WithIcon(MessageBoxImage.Warning);
+                if (saveAnyway != MessageBoxResult.Yes)
                 {
                     yield break;
                 }
@@ -911,6 +947,28 @@ namespace Gibbed.Borderlands2.SaveEdit
                         .WithResultDo(r => result = r)
                         .WithIcon(MessageBoxImage.Question);
                 if (result != MessageBoxResult.Yes)
+                {
+                    yield break;
+                }
+            }
+
+            // Added 2026-11-30 (TJRitz fork): the running-game trap,
+            // but only when the target file already exists — saving to
+            // a new file name is safe (the game never writes to a slot
+            // it is not playing), so a new name gets no warning.
+            if (GameRunningCheck.IsBorderlands2Running() == true &&
+                File.Exists(savePath) == true)
+            {
+                var saveAnyway = MessageBoxResult.No;
+                yield return
+                    new MyMessageBox(
+                        GameRunningCheck.SaveWarning(savePath),
+                        "Borderlands 2 is running")
+                        .WithButton(MessageBoxButton.YesNo)
+                        .WithDefaultResult(MessageBoxResult.No)
+                        .WithResultDo(r => saveAnyway = r)
+                        .WithIcon(MessageBoxImage.Warning);
+                if (saveAnyway != MessageBoxResult.Yes)
                 {
                     yield break;
                 }
@@ -1015,13 +1073,59 @@ namespace Gibbed.Borderlands2.SaveEdit
             var profilePath = this.ProfilePath;
             var profileFile = this.ProfileFile;
 
+            // Added 2026-11-30 (TJRitz fork): the running-game trap
+            // applies to profile.bin too — the game rewrites it on quit
+            // (Badass Rank, Golden Keys), so warn before overwriting it.
+            if (GameRunningCheck.IsBorderlands2Running() == true)
+            {
+                var saveAnyway = MessageBoxResult.No;
+                yield return
+                    new MyMessageBox(
+                        GameRunningCheck.ProfileWarning(profilePath),
+                        "Borderlands 2 is running")
+                        .WithButton(MessageBoxButton.YesNo)
+                        .WithDefaultResult(MessageBoxResult.No)
+                        .WithResultDo(r => saveAnyway = r)
+                        .WithIcon(MessageBoxImage.Warning);
+                if (saveAnyway != MessageBoxResult.Yes)
+                {
+                    yield break;
+                }
+            }
+
             yield return new DelegateResult(
                 () =>
                 {
                     this.Profile.ExportData(profileFile.Profile);
-                    using (var output = File.Create(profilePath))
+
+                    // Added 2026-11-30 (TJRitz fork): serialize into
+                    // memory first, then write the bytes in one go — the
+                    // old File.Create-then-Serialize left a truncated
+                    // profile.bin on disk if Serialize threw halfway.
+                    byte[] writtenBytes;
+                    using (var buffer = new MemoryStream())
                     {
-                        profileFile.Serialize(output);
+                        profileFile.Serialize(buffer);
+                        writtenBytes = buffer.ToArray();
+                    }
+
+                    File.WriteAllBytes(profilePath, writtenBytes);
+
+                    // Added 2026-11-30 (TJRitz fork): verify the write
+                    // landed — re-read the file and check it is
+                    // byte-for-byte what was written, then load it back
+                    // with the game's own check (SHA1) to prove it is a
+                    // valid profile.
+                    var onDiskBytes = File.ReadAllBytes(profilePath);
+                    if (onDiskBytes.SequenceEqual(writtenBytes) == false)
+                    {
+                        throw new InvalidOperationException(
+                            "Profile save failed verification: the file on disk does not match what was written.");
+                    }
+
+                    using (var input = new MemoryStream(onDiskBytes))
+                    {
+                        ProfileFile.Deserialize(input, DeserializeSettings.IgnoreReencodeMismatch);
                     }
                 })
                 .Rescue()
@@ -1064,15 +1168,52 @@ namespace Gibbed.Borderlands2.SaveEdit
                     Blacklisting.IsBlacklistedBalance(wd.Balance) == true);
             }
 
-            using (var output = File.Create(savePath))
+            // Added 2026-11-30 (TJRitz fork): serialize into memory
+            // FIRST, then write the bytes to disk in one go. The old
+            // code did File.Create(savePath) and serialized straight
+            // into it, so if Serialize threw halfway the save was left
+            // truncated on disk. Buffering means a failed serialize
+            // leaves the old file untouched.
+            byte[] writtenBytes;
+            using (var buffer = new MemoryStream())
             {
                 FileFormats.SaveExpansion.AddExpansionSavedataToUnloadableItemData(
                     saveFile.SaveGame);
                 saveFile.Platform = platform;
-                saveFile.Serialize(output);
+                saveFile.Serialize(buffer);
                 FileFormats.SaveExpansion
                            .ExtractExpansionSavedataFromUnloadableItemData(
                                saveFile.SaveGame);
+                writtenBytes = buffer.ToArray();
+            }
+
+            File.WriteAllBytes(savePath, writtenBytes);
+
+            // Added 2026-11-30 (TJRitz fork): verify the write landed —
+            // re-read the file from disk and check it is byte-for-byte
+            // what was written, then load it back with the game's own
+            // checks (SHA1 + CRC32) to prove it is a valid save. If
+            // anything is off, say so loudly instead of pretending the
+            // save worked.
+            var onDiskBytes = File.ReadAllBytes(savePath);
+            if (onDiskBytes.SequenceEqual(writtenBytes) == false)
+            {
+                throw new InvalidOperationException(
+                    "Save failed verification: the file on disk does not match what was written.");
+            }
+
+            using (var input = new MemoryStream(onDiskBytes))
+            {
+                // IgnoreReencodeMismatch on purpose: the byte compare
+                // above already proves the write landed exactly, and
+                // SHA1 + CRC32 are the checks the game itself runs. The
+                // re-encode check is the editor's own strictness about
+                // its protobuf round-trip, which is not what is being
+                // verified here.
+                SaveFile.Deserialize(
+                    input,
+                    saveFile.Platform,
+                    DeserializeSettings.IgnoreReencodeMismatch);
             }
         }
     }
