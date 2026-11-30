@@ -145,7 +145,7 @@
                  gated on a save or profile, so the picker has to be
                  reachable on launch. -->
             <ComboBox x:Name="SectionPicker"
-                      SelectedIndex="12"
+                      SelectedIndex="13"
                       Width="180"
                       Margin="8,0,0,0"
                       VerticalAlignment="Center"
@@ -170,6 +170,8 @@
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBackpack, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Bank"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBank, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Hybrid"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideHybrid, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Missions"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideMissions, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Skills"
@@ -320,6 +322,19 @@
                     </StackPanel>
                 </TabItem.Header>
                 <ContentControl x:Name="Bank"
+                                IsEnabled="{Binding Path=SaveFile, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}" />
+            </TabItem>
+            <!-- Added 2026-11-30: Hybrid tab — build any weapon from any
+                 parts. Label-only header; no suitable icon ships with the
+                 editor. Gated on a save being open, like Backpack and Bank. -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Label VerticalAlignment="Center"
+                               Content="Hybrid" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ContentControl x:Name="Hybrid"
                                 IsEnabled="{Binding Path=SaveFile, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}" />
             </TabItem>
             <!-- Added 2026-11-29: Mission tab (#127) + mission

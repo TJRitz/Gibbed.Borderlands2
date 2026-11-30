@@ -58,6 +58,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Fast Travel",
             "Backpack",
             "Bank",
+            "Hybrid",
             "Missions",
             "Skills",
             "Profile",
@@ -975,6 +976,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this.SetHidden("Bank", value);
                     this.NotifyOfPropertyChange(nameof(HideBank));
+                }
+            }
+        }
+
+        public bool HideHybrid
+        {
+            get { return this.GetHidden("Hybrid"); }
+            set
+            {
+                if (this.GetHidden("Hybrid") != value)
+                {
+                    this.SetHidden("Hybrid", value);
+                    this.NotifyOfPropertyChange(nameof(HideHybrid));
                 }
             }
         }

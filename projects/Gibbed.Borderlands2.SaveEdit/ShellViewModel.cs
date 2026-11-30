@@ -51,6 +51,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private CurrencyOnHandViewModel _CurrencyOnHand;
         private BackpackViewModel _Backpack;
         private BankViewModel _Bank;
+        private HybridViewModel _Hybrid;
         private FastTravelViewModel _FastTravel;
         private AboutViewModel _About;
         private ErrorLogViewModel _ErrorLog;
@@ -117,6 +118,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this._Backpack = value;
                 this.NotifyOfPropertyChange(nameof(Backpack));
+            }
+        }
+
+        // Added 2026-11-30: Hybrid tab — build any weapon from any parts.
+        [Import(typeof(HybridViewModel))]
+        public HybridViewModel Hybrid
+        {
+            get { return this._Hybrid; }
+
+            set
+            {
+                this._Hybrid = value;
+                this.NotifyOfPropertyChange(nameof(Hybrid));
             }
         }
 
@@ -769,6 +783,30 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 yield return new MyMessageBox("Save reloaded from disk.", "Reload")
                     .WithIcon(MessageBoxImage.Information);
+            }
+        }
+
+        // Added 2026-11-30: Hybrid tab's Save button writes the file right
+        // now (the same write the toolbar Save does, without the coroutine
+        // wrapper around it).
+        public void SaveNow()
+        {
+            if (this.SaveFile == null || string.IsNullOrEmpty(this.SavePath) == true)
+            {
+                return;
+            }
+
+            try
+            {
+                this.WriteSave(this.SavePath, this.SaveFile);
+            }
+            catch (Exception e)
+            {
+                MessageBox.Show(
+                    $"An exception was thrown (press Ctrl+C to copy):\n\n{e}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 

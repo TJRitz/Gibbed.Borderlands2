@@ -350,6 +350,10 @@
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"
                       IsChecked="{Binding Path=HideBank, Mode=TwoWay}" />
+            <CheckBox Content="Hybrid"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideHybrid, Mode=TwoWay}" />
             <CheckBox Content="Missions"
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"

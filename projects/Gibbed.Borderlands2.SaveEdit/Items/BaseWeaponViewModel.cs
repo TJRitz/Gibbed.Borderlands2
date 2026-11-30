@@ -312,7 +312,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         #endregion
 
         #region Assets
-        private static IEnumerable<string> CreateAssetList(IEnumerable<string> items)
+        internal static IEnumerable<string> CreateAssetList(IEnumerable<string> items)
         {
             var list = new List<string>()
             {

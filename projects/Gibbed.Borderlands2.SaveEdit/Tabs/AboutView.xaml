@@ -103,6 +103,10 @@
             <LineBreak />
             <Run Text="— Bank Sync Parts and Backpack Sync Parts." />
             <LineBreak />
+            <Run Text="— Sync Parts: new 'level' aspect for weapons and items." />
+            <LineBreak />
+            <Run Text="— Hybrid item builder: build any weapon from any parts, no checker." />
+            <LineBreak />
             <Run Text="— Character tab cleaned up, level capped at 80 and Overpower at 10." />
             <LineBreak />
             <Run Text="— Bank toolbar buttons: Copy Code, Duplicate, Add to Backpack, Delete." />
@@ -137,11 +141,9 @@
                    Foreground="{DynamicResource TjText}">
             <Run Text="Coming next" FontWeight="Bold" FontSize="15" />
             <LineBreak />
-            <Run Text="— Hybrid item builder: build any item from parts." />
-            <LineBreak />
             <Run Text="— Weapon/item browser with a live stat card and god-roll detector." />
             <LineBreak />
-            <Run Text="— Our own Sync All and Sync Equipped buttons, capped at 80 OP10." />
+            <Run Text="— Our own Sync All button, capped at 80 OP10." />
             <LineBreak />
             <Run Text="— Bulk-add: add all legendaries, all gemstones, and more at once." />
             <LineBreak />

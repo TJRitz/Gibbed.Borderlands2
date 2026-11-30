@@ -691,7 +691,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Modified 2026-11-29: encode one slot to a BL2(...) code string.
         // The unique ID is zeroed first, so the code does not carry it.
-        private static string EncodeSlotToCode(IBackpackSlot slot)
+        internal static string EncodeSlotToCode(IBackpackSlot slot)
         {
             // just a hack until I add a way to override the unique ID in Encode()
             var copy = (IPackableSlot)slot.Clone();
@@ -705,7 +705,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             return sb.ToString();
         }
 
-        private static void CopyTextToClipboard(string text)
+        internal static void CopyTextToClipboard(string text)
         {
             var dobj = new DataObject();
             dobj.SetText(text);
