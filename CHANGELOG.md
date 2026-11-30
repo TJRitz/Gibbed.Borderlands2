@@ -38,6 +38,9 @@ those lines into that version's section.
 - Hybrid part dropdowns grouped by weapon family: Pistols, SMGs, Shotguns, Sniper Rifles, Assault Rifles, Launchers — no more one endless list.
 - Hybrid dropdowns are select-only now: click anywhere to open one and pick — no typing.
 - Hybrid dropdowns show real part names (Dahl Assault Rifle, Jakobs Sniper Rifle) instead of asset paths.
+- Backpack and Bank dropdowns show real part names too, and the Type box shows the weapon's name and its DLC (Peak Opener Assault Rifle — Commander Lilith and the Fight for Sanctuary).
+- New Weapon and New Item: pick a DLC set, then pick the weapon or item by its real name — the editor loads all its parts for you, prefix and title included.
+- Open in Hybrid Editor button on Backpack and Bank: open the selected weapon in the Hybrid editor to mix its parts freely (weapons only).
 - Character tab cleaned up, level capped at 80 and Overpower at 10.
 - Bank toolbar buttons: Copy Code, Duplicate, Add to Backpack, Delete.
 - New TJ icon.

@@ -13,6 +13,7 @@
              mc:Ignorable="d">
     <UserControl.Resources>
         <local:PartDisplayNameConverter x:Key="PartDisplayNameConverter" />
+        <local:PartDisplayNameWithDlcConverter x:Key="PartDisplayNameWithDlcConverter" />
     </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
@@ -72,11 +73,11 @@
                     <ComboBox.Text>
                         <Binding Path="Weapon.WeaponType"
                                  UpdateSourceTrigger="PropertyChanged"
-                                 Converter="{StaticResource PartDisplayNameConverter}" />
+                                 Converter="{StaticResource PartDisplayNameWithDlcConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
                                        Foreground="{DynamicResource TjText}" />
                         </DataTemplate>
                     </gbx:MyComboBox.ItemTemplate>
@@ -109,11 +110,11 @@
                     <ComboBox.Text>
                         <Binding Path="Weapon.Balance"
                                  UpdateSourceTrigger="PropertyChanged"
-                                 Converter="{StaticResource PartDisplayNameConverter}" />
+                                 Converter="{StaticResource PartDisplayNameWithDlcConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
                                        Foreground="{DynamicResource TjText}" />
                         </DataTemplate>
                     </gbx:MyComboBox.ItemTemplate>

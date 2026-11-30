@@ -256,6 +256,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _IsGeneralSelected;
         private bool _IsFirstAboutSelection;
         private bool _IsAboutSelected;
+        private bool _steamCloudWarningShown;
+        private bool _IsHybridSelected;
         #endregion
 
         #region Properties
@@ -372,6 +374,21 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this._IsFirstAboutSelection = false;
                     this._IsAboutSelected = value;
                     this.NotifyOfPropertyChange(nameof(IsAboutSelected));
+                }
+            }
+        }
+
+        // Added 2026-11-30: Open in Hybrid Editor jumps to the
+        // Hybrid tab with a weapon loaded (mirrors IsGeneralSelected).
+        public bool IsHybridSelected
+        {
+            get { return this._IsHybridSelected; }
+            set
+            {
+                if (this._IsHybridSelected != value)
+                {
+                    this._IsHybridSelected = value;
+                    this.NotifyOfPropertyChange(nameof(IsHybridSelected));
                 }
             }
         }
@@ -1127,6 +1144,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     {
                         ProfileFile.Deserialize(input, DeserializeSettings.IgnoreReencodeMismatch);
                     }
+
+                    this.ShowSteamCloudWarningIfNeeded();
                 })
                 .Rescue()
                 .Execute(
@@ -1135,6 +1154,32 @@ namespace Gibbed.Borderlands2.SaveEdit
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
+        }
+
+        // Added 2026-11-30 (TJRitz fork): Steam Cloud can undo a
+        // save after the editor wrote it (see SteamCloudCheck) —
+        // when the game launches, Steam may download its older
+        // cloud copy over the edited file. Warn once per session,
+        // right after the first successful save, with the remedy.
+        // Informational only: it never blocks saving.
+        private void ShowSteamCloudWarningIfNeeded()
+        {
+            if (this._steamCloudWarningShown == true)
+            {
+                return;
+            }
+
+            this._steamCloudWarningShown = true;
+            if (SteamCloudCheck.IsSteamCloudEnabledForBorderlands2() == false)
+            {
+                return;
+            }
+
+            MessageBox.Show(
+                SteamCloudCheck.CloudWarning(),
+                "Steam Cloud can undo this save",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
 
         private void WriteSave(string savePath, SaveFile saveFile)
@@ -1215,6 +1260,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     saveFile.Platform,
                     DeserializeSettings.IgnoreReencodeMismatch);
             }
+
+            this.ShowSteamCloudWarningIfNeeded();
         }
     }
 }

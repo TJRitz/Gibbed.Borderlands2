@@ -25,6 +25,7 @@
     <EmbeddedResource Include="Resources\Dumps\Item Balance Part Lists.json" />
     <EmbeddedResource Include="Resources\Dumps\Item Name Parts.json" />
     <EmbeddedResource Include="Resources\Dumps\Item Part Lists.json" />
+    <EmbeddedResource Include="Resources\Dumps\Item Parts.json" />
     <EmbeddedResource Include="Resources\Dumps\Items.json" />
     <EmbeddedResource Include="Resources\Dumps\Player Classes.json" />
     <EmbeddedResource Include="Resources\Dumps\Travel Stations.json" />
@@ -32,6 +33,7 @@
     <EmbeddedResource Include="Resources\Dumps\Weapon Balance Part Lists.json" />
     <EmbeddedResource Include="Resources\Dumps\Weapon Name Parts.json" />
     <EmbeddedResource Include="Resources\Dumps\Weapon Part Lists.json" />
+    <EmbeddedResource Include="Resources\Dumps\Weapon Parts.json" />
     <EmbeddedResource Include="Resources\Dumps\Weapon Types.json" />
     <EmbeddedResource Include="Resources\Platform Configurations.json" />
   </ItemGroup>

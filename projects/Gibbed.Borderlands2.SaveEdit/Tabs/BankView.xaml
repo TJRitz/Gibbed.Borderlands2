@@ -53,7 +53,8 @@
         </c:Message.Attach>
         <ToolBar Name="ButtonBar"
                  DockPanel.Dock="Top">
-            <xctk:DropDownButton IsEnabled="{Binding Path=HasDownloadablePackages}"
+            <xctk:DropDownButton x:Name="NewWeaponDropDownButton"
+                                 IsEnabled="{Binding Path=HasDownloadablePackages}"
                                  IsOpen="{Binding Path=NewWeaponDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="New Weapon" />
@@ -73,7 +74,8 @@
                     </ItemsControl>
                 </xctk:DropDownButton.DropDownContent>
             </xctk:DropDownButton>
-            <xctk:DropDownButton IsEnabled="{Binding Path=HasDownloadablePackages}"
+            <xctk:DropDownButton x:Name="NewItemDropDownButton"
+                                 IsEnabled="{Binding Path=HasDownloadablePackages}"
                                  IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="New Item" />
@@ -129,7 +131,134 @@
                     <Label Content="Delete" />
                 </StackPanel>
             </Button>
+            <Button x:Name="OpenSelectedSlotInHybrid"
+                    IsEnabled="{Binding Path=CanOpenSelectedSlotInHybrid}"
+                    ToolTip="Open the selected weapon in the Hybrid editor, all its parts loaded, so you can mix them freely (weapons only — the Hybrid editor builds weapons)">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Open in Hybrid Editor" />
+                </StackPanel>
+            </Button>
         </ToolBar>
+        <!-- Pick-a-weapon popup: the second step of the New Weapon flow.
+             Lists every weapon in the chosen set by its real in-game
+             name; picking one builds the whole weapon (PickerBuilder).
+             StaysOpen=False so clicking anywhere else closes it. -->
+        <Popup PlacementTarget="{Binding ElementName=NewWeaponDropDownButton}"
+               Placement="Bottom"
+               StaysOpen="False"
+               IsOpen="{Binding Path=NewWeaponPickerIsOpen, Mode=TwoWay}">
+            <Border Background="{DynamicResource TjSurface}"
+                    BorderBrush="{DynamicResource TjBorder}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8"
+                    MinWidth="320"
+                    MaxWidth="480">
+                <StackPanel>
+                    <TextBlock Text="{Binding Path=NewWeaponPickerSetName, StringFormat='Weapons — {0}'}"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}"
+                               Margin="0,0,0,6" />
+                    <ScrollViewer MaxHeight="420"
+                                  VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Path=NewWeaponPickerEntries}">
+                            <ItemsControl.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource TjSurfaceMuted}"
+                                                    Padding="6,2">
+                                                <TextBlock Text="{Binding Path=Name}"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource TjText}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                </GroupStyle>
+                            </ItemsControl.GroupStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.PickNewWeapon}"
+                                            CommandParameter="{Binding}"
+                                            HorizontalContentAlignment="Left"
+                                            Margin="0,1"
+                                            Padding="6,3">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Path=DisplayName}"
+                                                       Foreground="{DynamicResource TjText}" />
+                                            <TextBlock Text="{Binding Path=Detail}"
+                                                       Foreground="{DynamicResource TjText}"
+                                                       Opacity="0.7"
+                                                       FontSize="11" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+        </Popup>
+        <!-- Pick-a-item popup: the second step of the New Item flow.
+             Lists every item in the chosen set by its real in-game
+             name; picking one builds the whole item (PickerBuilder).
+             StaysOpen=False so clicking anywhere else closes it. -->
+        <Popup PlacementTarget="{Binding ElementName=NewItemDropDownButton}"
+               Placement="Bottom"
+               StaysOpen="False"
+               IsOpen="{Binding Path=NewItemPickerIsOpen, Mode=TwoWay}">
+            <Border Background="{DynamicResource TjSurface}"
+                    BorderBrush="{DynamicResource TjBorder}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8"
+                    MinWidth="320"
+                    MaxWidth="480">
+                <StackPanel>
+                    <TextBlock Text="{Binding Path=NewItemPickerSetName, StringFormat='Items — {0}'}"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}"
+                               Margin="0,0,0,6" />
+                    <ScrollViewer MaxHeight="420"
+                                  VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Path=NewItemPickerEntries}">
+                            <ItemsControl.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource TjSurfaceMuted}"
+                                                    Padding="6,2">
+                                                <TextBlock Text="{Binding Path=Name}"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource TjText}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                </GroupStyle>
+                            </ItemsControl.GroupStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.PickNewItem}"
+                                            CommandParameter="{Binding}"
+                                            HorizontalContentAlignment="Left"
+                                            Margin="0,1"
+                                            Padding="6,3">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Path=DisplayName}"
+                                                       Foreground="{DynamicResource TjText}" />
+                                            <TextBlock Text="{Binding Path=Detail}"
+                                                       Foreground="{DynamicResource TjText}"
+                                                       Opacity="0.7"
+                                                       FontSize="11" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+        </Popup>
         <!-- Modified 2026-11-29: Sync Parts picker on its own row so the three
              boxes and the Sync Parts button are always visible. The main toolbar
              is too crowded and used to push them into its overflow menu. -->

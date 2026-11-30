@@ -342,9 +342,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         // A display name is only shown for a path the dropdowns actually
         // contain. That keeps half-typed or pasted text exact while the
         // user is still typing it: a partial path must not be rewritten
-        // into friendly words mid-keystroke.
+        // into friendly words mid-keystroke. The registry is built
+        // once for the whole app (see EnsureDisplayNameRegistry):
+        // the Backpack/Bank dropdowns use this converter too, so
+        // their paths must be registered even if the Hybrid tab was
+        // never opened.
         internal static bool IsKnownPath(string path)
         {
+            EnsureDisplayNameRegistry();
             return _KnownPaths.Contains(path);
         }
 
@@ -357,7 +362,19 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             _KnownPaths.Add(path);
 
-            var displayName = FriendlyPartName(path);
+            RegisterName(FriendlyPartName(path), path);
+
+            // A typed name with the " — DLC" suffix resolves too.
+            var withDlc = PickerBuilder.FriendlyPartNameWithDlc(path);
+            if (string.IsNullOrEmpty(withDlc) == false &&
+                string.Equals(withDlc, FriendlyPartName(path), StringComparison.Ordinal) == false)
+            {
+                RegisterName(withDlc, path);
+            }
+        }
+
+        private static void RegisterName(string displayName, string path)
+        {
             if (string.IsNullOrEmpty(displayName) == true)
             {
                 return;
@@ -390,7 +407,168 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return false;
             }
 
+            EnsureDisplayNameRegistry();
             return _DisplayNameToPath.TryGetValue(displayName, out path);
+        }
+
+        // The display-name registry for the whole app, built once on
+        // first use: every path any dropdown can show — all weapon
+        // and item types, all balances, the union of every part list
+        // (weapons and items), and every name part. The Hybrid tab's
+        // own registration covers only its lists; the Backpack/Bank
+        // dropdowns are per-weapon/per-item subsets of these same
+        // unions, so one build covers them all. The flag is set
+        // before the build so a nested lookup cannot re-enter it.
+        private static bool _DisplayNameRegistryBuilt;
+
+        internal static void EnsureDisplayNameRegistry()
+        {
+            if (_DisplayNameRegistryBuilt == true)
+            {
+                return;
+            }
+
+            _DisplayNameRegistryBuilt = true;
+
+            foreach (var type in InfoManager.WeaponTypes.Items.Select(kv => kv.Key))
+            {
+                RegisterDisplayName(type);
+            }
+
+            foreach (var balance in InfoManager.WeaponBalance.Items.Select(kv => kv.Key))
+            {
+                RegisterDisplayName(balance);
+            }
+
+            var manufacturers = new HashSet<string>();
+            var bodies = new HashSet<string>();
+            var grips = new HashSet<string>();
+            var barrels = new HashSet<string>();
+            var sights = new HashSet<string>();
+            var stocks = new HashSet<string>();
+            var elementals = new HashSet<string>();
+            var accessories1 = new HashSet<string>();
+            var accessories2 = new HashSet<string>();
+            var materials = new HashSet<string>();
+
+            foreach (var balance in InfoManager.WeaponBalance.Items.Select(kv => kv.Value))
+            {
+                foreach (var weaponType in InfoManager.WeaponTypes.Items.Select(kv => kv.Value))
+                {
+                    if (balance.IsSuitableFor(weaponType) == false)
+                    {
+                        continue;
+                    }
+
+                    var resolved = balance.Create(weaponType);
+                    if (resolved.Manufacturers != null)
+                    {
+                        manufacturers.UnionWith(resolved.Manufacturers);
+                    }
+
+                    if (resolved.Parts == null)
+                    {
+                        continue;
+                    }
+
+                    AddParts(bodies, resolved.Parts.BodyParts);
+                    AddParts(grips, resolved.Parts.GripParts);
+                    AddParts(barrels, resolved.Parts.BarrelParts);
+                    AddParts(sights, resolved.Parts.SightParts);
+                    AddParts(stocks, resolved.Parts.StockParts);
+                    AddParts(elementals, resolved.Parts.ElementalParts);
+                    AddParts(accessories1, resolved.Parts.Accessory1Parts);
+                    AddParts(accessories2, resolved.Parts.Accessory2Parts);
+                    AddParts(materials, resolved.Parts.MaterialParts);
+                }
+            }
+
+            foreach (var asset in manufacturers
+                .Concat(bodies).Concat(grips).Concat(barrels)
+                .Concat(sights).Concat(stocks).Concat(elementals)
+                .Concat(accessories1).Concat(accessories2).Concat(materials))
+            {
+                RegisterDisplayName(asset);
+            }
+
+            foreach (var namePart in InfoManager.WeaponNameParts.Items.Select(kv => kv.Key))
+            {
+                RegisterDisplayName(namePart);
+            }
+
+            foreach (var item in InfoManager.Items.Items.Select(kv => kv.Key))
+            {
+                RegisterDisplayName(item);
+            }
+
+            foreach (var balance in InfoManager.ItemBalance.Items.Select(kv => kv.Key))
+            {
+                RegisterDisplayName(balance);
+            }
+
+            var alpha = new HashSet<string>();
+            var beta = new HashSet<string>();
+            var gamma = new HashSet<string>();
+            var delta = new HashSet<string>();
+            var epsilon = new HashSet<string>();
+            var zeta = new HashSet<string>();
+            var eta = new HashSet<string>();
+            var theta = new HashSet<string>();
+            var itemMaterials = new HashSet<string>();
+
+            foreach (var balance in InfoManager.ItemBalance.Items.Select(kv => kv.Value))
+            {
+                foreach (var item in PickerBuilder.ResolveItemPaths(balance))
+                {
+                    if (InfoManager.Items.TryGetValue(item, out var itemDef) == false)
+                    {
+                        continue;
+                    }
+
+                    ItemBalanceDefinition resolved;
+                    try
+                    {
+                        resolved = balance.Create(itemDef);
+                    }
+                    catch (ResourceNotFoundException)
+                    {
+                        continue;
+                    }
+
+                    if (resolved.Manufacturers != null)
+                    {
+                        manufacturers.UnionWith(resolved.Manufacturers);
+                    }
+
+                    if (resolved.Parts == null)
+                    {
+                        continue;
+                    }
+
+                    AddParts(alpha, resolved.Parts.AlphaParts);
+                    AddParts(beta, resolved.Parts.BetaParts);
+                    AddParts(gamma, resolved.Parts.GammaParts);
+                    AddParts(delta, resolved.Parts.DeltaParts);
+                    AddParts(epsilon, resolved.Parts.EpsilonParts);
+                    AddParts(zeta, resolved.Parts.ZetaParts);
+                    AddParts(eta, resolved.Parts.EtaParts);
+                    AddParts(theta, resolved.Parts.ThetaParts);
+                    AddParts(itemMaterials, resolved.Parts.MaterialParts);
+                }
+            }
+
+            foreach (var asset in manufacturers
+                .Concat(alpha).Concat(beta).Concat(gamma)
+                .Concat(delta).Concat(epsilon).Concat(zeta)
+                .Concat(eta).Concat(theta).Concat(itemMaterials))
+            {
+                RegisterDisplayName(asset);
+            }
+
+            foreach (var namePart in InfoManager.ItemNameParts.Items.Select(kv => kv.Key))
+            {
+                RegisterDisplayName(namePart);
+            }
         }
 
         // "GD_Weap_AssaultRifle.A_Weapons.WT_Dahl_AssaultRifle" +
@@ -964,7 +1142,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         /// Hybrid dropdowns: GD_Weap_Pistol -> Pistols, GD_Weap_SMG ->
         /// SMGs, GD_Weap_Shotgun -> Shotguns, GD_Weap_SniperRifle(s) ->
         /// Sniper Rifles, GD_Weap_AssaultRifle -> Assault Rifles,
-        /// GD_Weap_Launcher(s) -> Launchers. Anything else -> Other.
+        /// GD_Weap_Launcher(s) -> Launchers. Resolves through the data
+        /// first, so DLC weapons land in their real family instead of
+        /// "Other" (the Peak Opener is an assault rifle even though its
+        /// package is GD_Anemone_Weapons). Anything else -> Other.
         /// </summary>
         private sealed class WeaponFamilyGroupConverter : IValueConverter
         {
@@ -978,6 +1159,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (path == "None")
                 {
                     return "None";
+                }
+                // Resolved through the data first: a type's own Type,
+                // a balance's resolved type, a part's class code or a
+                // class word in the path.
+                var family = PickerBuilder.FamilyNameForPath(path);
+                if (family != null)
+                {
+                    return family;
                 }
                 if (path.StartsWith("GD_Weap_Pistol", StringComparison.OrdinalIgnoreCase) == true)
                 {
@@ -1073,6 +1262,42 @@ namespace Gibbed.Borderlands2.SaveEdit
             BackpackViewModel.CopyTextToClipboard(
                 BackpackViewModel.EncodeSlotToCode(this._Weapon));
         }
+
+        // Load a weapon from the Backpack or Bank into the Hybrid
+        // editor, so it can be mixed freely and made broken. Copies
+        // field by field into the same BackpackWeapon the Hybrid tab
+        // is already bound to: replacing the object would orphan the
+        // UI bindings. The UniqueId is NOT copied — the Hybrid copy
+        // gets a fresh one when it is added back, so the original
+        // slot and the Hybrid copy never share an id. Grade and game
+        // stage come along (they are part of the gun as built).
+        public void LoadWeapon(BaseWeapon weapon)
+        {
+            if (weapon == null)
+            {
+                return;
+            }
+
+            var viewModel = this._WeaponViewModel;
+            viewModel.AssetLibrarySetId = weapon.AssetLibrarySetId;
+            viewModel.WeaponType = weapon.WeaponType;
+            viewModel.Balance = weapon.Balance;
+            viewModel.Manufacturer = weapon.Manufacturer;
+            viewModel.ManufacturerGradeIndex = weapon.ManufacturerGradeIndex;
+            viewModel.BodyPart = weapon.BodyPart;
+            viewModel.GripPart = weapon.GripPart;
+            viewModel.BarrelPart = weapon.BarrelPart;
+            viewModel.SightPart = weapon.SightPart;
+            viewModel.StockPart = weapon.StockPart;
+            viewModel.ElementalPart = weapon.ElementalPart;
+            viewModel.Accessory1Part = weapon.Accessory1Part;
+            viewModel.Accessory2Part = weapon.Accessory2Part;
+            viewModel.MaterialPart = weapon.MaterialPart;
+            viewModel.PrefixPart = weapon.PrefixPart;
+            viewModel.TitlePart = weapon.TitlePart;
+            viewModel.GameStage = weapon.GameStage;
+            this.NotifyOfPropertyChange(string.Empty);
+        }
         #endregion
 
         private int GetFreshUniqueId()
@@ -1134,6 +1359,60 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             // A typed friendly name resolves only when it names one path.
+            if (HybridViewModel.TryResolveDisplayName(text, out var path) == true)
+            {
+                return path;
+            }
+
+            return text;
+        }
+    }
+
+    /// <summary>
+    /// Like PartDisplayNameConverter, but the name also carries the
+    /// DLC when it is exact: "Torgue 5 Peak Opener — Commander Lilith
+    /// and the Fight for Sanctuary", "Peak Opener Assault Rifle —
+    /// Commander Lilith and the Fight for Sanctuary". Used by the
+    /// Type and Balance dropdowns (Hybrid, Backpack, Bank), where
+    /// Terry wants the name, the type, and the DLC in plain words.
+    /// A typed name with or without the " — DLC" suffix resolves
+    /// through the same shared registry.
+    /// </summary>
+    public sealed class PartDisplayNameWithDlcConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var path = value as string;
+            if (string.IsNullOrEmpty(path) == true || path == "None")
+            {
+                return PickerBuilder.FriendlyPartNameWithDlc(path);
+            }
+
+            if (HybridViewModel.IsKnownPath(path) == false)
+            {
+                return path;
+            }
+
+            return PickerBuilder.FriendlyPartNameWithDlc(path);
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var text = value as string;
+            if (string.IsNullOrEmpty(text) == true || text == "None")
+            {
+                return text;
+            }
+
+            // A full asset path (picked from the list, or pasted)
+            // passes through untouched — paths always contain a '.'.
+            if (text.IndexOf('.') >= 0)
+            {
+                return text;
+            }
+
+            // A typed friendly name resolves only when it names one
+            // path — with or without the " — DLC" suffix.
             if (HybridViewModel.TryResolveDisplayName(text, out var path) == true)
             {
                 return path;

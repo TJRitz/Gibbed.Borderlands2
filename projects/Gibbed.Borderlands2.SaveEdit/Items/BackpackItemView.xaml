@@ -29,6 +29,7 @@
              xmlns:v="clr-namespace:Gibbed.Borderlands2.SaveEdit.Validators"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              mc:Ignorable="d">
     <d:DesignerProperties.DesignStyle>
         <Style TargetType="UserControl">
@@ -38,6 +39,8 @@
     </d:DesignerProperties.DesignStyle>
     <UserControl.Resources>
         <gbx:ContainsToVisiblityConverter x:Key="ContainsToVisiblityConverter1" />
+        <local:PartDisplayNameConverter x:Key="PartDisplayNameConverter" />
+        <local:PartDisplayNameWithDlcConverter x:Key="PartDisplayNameWithDlcConverter" />
         <v:ItemValidationRule x:Key="ItemValidator" />
         <v:BalanceValidationRule x:Key="BalanceValidator" />
         <v:ManufacturerValidationRule x:Key="ManufacturerValidator" />
@@ -118,25 +121,31 @@
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding Path="ItemAssets"
                                  Mode="OneWay" />
-                        <Binding ElementName="ItemComboBox"
-                                 Path="Text"
+                        <Binding Path="Item"
                                  Mode="OneWay" />
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="ItemComboBox"
-                            IsEditable="true"
+                            IsEditable="false"
                             ItemsSource="{Binding Path=FilteredItemAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="Item"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameWithDlcConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="ItemValidator" />
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
+                                   Foreground="{DynamicResource TjText}" />
+                    </DataTemplate>
+                </gbx:MyComboBox.ItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
         <Label Grid.Row="3"
@@ -156,25 +165,31 @@
                         <Binding ElementName="BalanceComboBox"
                                  Path="ItemsSource"
                                  Mode="OneWay" />
-                        <Binding ElementName="BalanceComboBox"
-                                 Path="Text"
+                        <Binding Path="Balance"
                                  Mode="OneWay" />
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="BalanceComboBox"
-                            IsEditable="true"
+                            IsEditable="false"
                             ItemsSource="{Binding Path=BalanceAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="Balance"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameWithDlcConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="BalanceValidator" />
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
+                                   Foreground="{DynamicResource TjText}" />
+                    </DataTemplate>
+                </gbx:MyComboBox.ItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
         <Label Grid.Row="4"
@@ -185,18 +200,25 @@
                    Grid.Column="1"
                    LastChildFill="True">
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="ManufacturerComboBox"
-                            IsEditable="true"
+                            IsEditable="false"
                             ItemsSource="{Binding Path=ManufacturerAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="Manufacturer"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="ManufacturerValidator" />
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                   Foreground="{DynamicResource TjText}" />
+                    </DataTemplate>
+                </gbx:MyComboBox.ItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
         <Label Grid.Row="5"
@@ -225,25 +247,31 @@
                         <Binding ElementName="AlphaPartComboBox"
                                  Path="ItemsSource"
                                  Mode="OneWay" />
-                        <Binding ElementName="AlphaPartComboBox"
-                                 Path="Text"
+                        <Binding Path="AlphaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="AlphaPartComboBox"
-                            IsEditable="true"
+                            IsEditable="false"
                             ItemsSource="{Binding Path=AlphaPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="AlphaPart"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                   Foreground="{DynamicResource TjText}" />
+                    </DataTemplate>
+                </gbx:MyComboBox.ItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
         <Label Grid.Row="7"
@@ -263,25 +291,31 @@
                         <Binding ElementName="BetaPartComboBox"
                                  Path="ItemsSource"
                                  Mode="OneWay" />
-                        <Binding ElementName="BetaPartComboBox"
-                                 Path="Text"
+                        <Binding Path="BetaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="BetaPartComboBox"
-                            IsEditable="true"
+                            IsEditable="false"
                             ItemsSource="{Binding Path=BetaPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="BetaPart"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                   Foreground="{DynamicResource TjText}" />
+                    </DataTemplate>
+                </gbx:MyComboBox.ItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
         <Label Grid.Row="8"
@@ -301,25 +335,31 @@
                         <Binding ElementName="GammaPartComboBox"
                                  Path="ItemsSource"
                                  Mode="OneWay" />
-                        <Binding ElementName="GammaPartComboBox"
-                                 Path="Text"
+                        <Binding Path="GammaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="GammaPartComboBox"
-                            IsEditable="true"
+                            IsEditable="false"
                             ItemsSource="{Binding Path=GammaPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="GammaPart"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                   Foreground="{DynamicResource TjText}" />
+                    </DataTemplate>
+                </gbx:MyComboBox.ItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
         <Label Grid.Row="9"
@@ -339,25 +379,31 @@
                         <Binding ElementName="DeltaPartComboBox"
                                  Path="ItemsSource"
                                  Mode="OneWay" />
-                        <Binding ElementName="DeltaPartComboBox"
-                                 Path="Text"
+                        <Binding Path="DeltaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="DeltaPartComboBox"
-                            IsEditable="true"
+                            IsEditable="false"
                             ItemsSource="{Binding Path=DeltaPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="DeltaPart"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                   Foreground="{DynamicResource TjText}" />
+                    </DataTemplate>
+                </gbx:MyComboBox.ItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
         <Label Grid.Row="10"
@@ -377,25 +423,31 @@
                         <Binding ElementName="EpsilonPartComboBox"
                                  Path="ItemsSource"
                                  Mode="OneWay" />
-                        <Binding ElementName="EpsilonPartComboBox"
-                                 Path="Text"
+                        <Binding Path="EpsilonPart"
                                  Mode="OneWay" />
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="EpsilonPartComboBox"
-                            IsEditable="true"
+                            IsEditable="false"
                             ItemsSource="{Binding Path=EpsilonPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="EpsilonPart"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                   Foreground="{DynamicResource TjText}" />
+                    </DataTemplate>
+                </gbx:MyComboBox.ItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
         <Label Grid.Row="11"
@@ -415,25 +467,31 @@
                         <Binding ElementName="ZetaPartComboBox"
                                  Path="ItemsSource"
                                  Mode="OneWay" />
-                        <Binding ElementName="ZetaPartComboBox"
-                                 Path="Text"
+                        <Binding Path="ZetaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="ZetaPartComboBox"
-                            IsEditable="true"
+                            IsEditable="false"
                             ItemsSource="{Binding Path=ZetaPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="ZetaPart"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                   Foreground="{DynamicResource TjText}" />
+                    </DataTemplate>
+                </gbx:MyComboBox.ItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
         <Label Grid.Row="12"
@@ -453,25 +511,31 @@
                         <Binding ElementName="EtaPartComboBox"
                                  Path="ItemsSource"
                                  Mode="OneWay" />
-                        <Binding ElementName="EtaPartComboBox"
-                                 Path="Text"
+                        <Binding Path="EtaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="EtaPartComboBox"
-                            IsEditable="true"
+                            IsEditable="false"
                             ItemsSource="{Binding Path=EtaPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="EtaPart"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                   Foreground="{DynamicResource TjText}" />
+                    </DataTemplate>
+                </gbx:MyComboBox.ItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
         <Label Grid.Row="13"
@@ -491,25 +555,31 @@
                         <Binding ElementName="ThetaPartComboBox"
                                  Path="ItemsSource"
                                  Mode="OneWay" />
-                        <Binding ElementName="ThetaPartComboBox"
-                                 Path="Text"
+                        <Binding Path="ThetaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="ThetaPartComboBox"
-                            IsEditable="true"
+                            IsEditable="false"
                             ItemsSource="{Binding Path=ThetaPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="ThetaPart"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                   Foreground="{DynamicResource TjText}" />
+                    </DataTemplate>
+                </gbx:MyComboBox.ItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
         <Label Grid.Row="14"
@@ -529,25 +599,31 @@
                         <Binding ElementName="MaterialPartComboBox"
                                  Path="ItemsSource"
                                  Mode="OneWay" />
-                        <Binding ElementName="MaterialPartComboBox"
-                                 Path="Text"
+                        <Binding Path="MaterialPart"
                                  Mode="OneWay" />
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="MaterialPartComboBox"
-                            IsEditable="true"
+                            IsEditable="false"
                             ItemsSource="{Binding Path=MaterialPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="MaterialPart"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                   Foreground="{DynamicResource TjText}" />
+                    </DataTemplate>
+                </gbx:MyComboBox.ItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
         <Label Grid.Row="15"
@@ -563,7 +639,8 @@
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="PrefixPart"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
@@ -584,7 +661,8 @@
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="TitlePart"
-                             UpdateSourceTrigger="PropertyChanged">
+                             UpdateSourceTrigger="PropertyChanged"
+                             Converter="{StaticResource PartDisplayNameConverter}">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>

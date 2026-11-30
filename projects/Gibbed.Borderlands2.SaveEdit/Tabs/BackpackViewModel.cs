@@ -32,6 +32,7 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using Caliburn.Micro;
 using Caliburn.Micro.Contrib.Results;
@@ -163,6 +164,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         #region Imports
         private CharacterViewModel _Character;
         private BankViewModel _Bank;
+        private ShellViewModel _Shell;
 
         [Import(typeof(CharacterViewModel))]
         public CharacterViewModel Character
@@ -185,6 +187,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(Bank));
             }
         }
+
+        [Import(typeof(ShellViewModel))]
+        public ShellViewModel Shell
+        {
+            get { return this._Shell; }
+            set
+            {
+                this._Shell = value;
+                this.NotifyOfPropertyChange(nameof(Shell));
+            }
+        }
         #endregion
 
         #region Fields
@@ -201,6 +214,21 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _NewWeaponDropDownIsOpen;
         private readonly ICommand _NewItem;
         private bool _NewItemDropDownIsOpen;
+
+        // The pick-a-gun / pick-an-item popup: after the DLC set
+        // is chosen, this lists every weapon/item in that set by
+        // its real in-game name; picking one builds the whole
+        // weapon/item, parts and all (see PickerBuilder).
+        private readonly ICommand _PickNewWeapon;
+        private bool _NewWeaponPickerIsOpen;
+        private int _NewWeaponPickerSetId;
+        private string _NewWeaponPickerSetName;
+        private ICollectionView _NewWeaponPickerEntries;
+        private readonly ICommand _PickNewItem;
+        private bool _NewItemPickerIsOpen;
+        private int _NewItemPickerSetId;
+        private string _NewItemPickerSetName;
+        private ICollectionView _NewItemPickerEntries;
 
         private string _SelectedSyncPartsKind = "weapon";
         private string _SelectedSyncPartsType = "shotgun";
@@ -263,6 +291,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this._SelectedSlot = value;
                 this.NotifyOfPropertyChange(nameof(SelectedSlot));
+                this.NotifyOfPropertyChange(nameof(CanOpenSelectedSlotInHybrid));
             }
         }
 
@@ -294,6 +323,84 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._NewItemDropDownIsOpen = value;
                 this.NotifyOfPropertyChange(nameof(NewItemDropDownIsOpen));
             }
+        }
+
+        public ICommand PickNewWeapon
+        {
+            get { return this._PickNewWeapon; }
+        }
+
+        public bool NewWeaponPickerIsOpen
+        {
+            get { return this._NewWeaponPickerIsOpen; }
+            set
+            {
+                this._NewWeaponPickerIsOpen = value;
+                this.NotifyOfPropertyChange(nameof(NewWeaponPickerIsOpen));
+            }
+        }
+
+        public string NewWeaponPickerSetName
+        {
+            get { return this._NewWeaponPickerSetName; }
+            set
+            {
+                this._NewWeaponPickerSetName = value;
+                this.NotifyOfPropertyChange(nameof(NewWeaponPickerSetName));
+            }
+        }
+
+        public ICollectionView NewWeaponPickerEntries
+        {
+            get { return this._NewWeaponPickerEntries; }
+            set
+            {
+                this._NewWeaponPickerEntries = value;
+                this.NotifyOfPropertyChange(nameof(NewWeaponPickerEntries));
+            }
+        }
+
+        public ICommand PickNewItem
+        {
+            get { return this._PickNewItem; }
+        }
+
+        public bool NewItemPickerIsOpen
+        {
+            get { return this._NewItemPickerIsOpen; }
+            set
+            {
+                this._NewItemPickerIsOpen = value;
+                this.NotifyOfPropertyChange(nameof(NewItemPickerIsOpen));
+            }
+        }
+
+        public string NewItemPickerSetName
+        {
+            get { return this._NewItemPickerSetName; }
+            set
+            {
+                this._NewItemPickerSetName = value;
+                this.NotifyOfPropertyChange(nameof(NewItemPickerSetName));
+            }
+        }
+
+        public ICollectionView NewItemPickerEntries
+        {
+            get { return this._NewItemPickerEntries; }
+            set
+            {
+                this._NewItemPickerEntries = value;
+                this.NotifyOfPropertyChange(nameof(NewItemPickerEntries));
+            }
+        }
+
+        // The Hybrid editor builds weapons only (it has no
+        // Alpha-Theta item fields), so the button is enabled
+        // for a selected weapon and disabled for an item.
+        public bool CanOpenSelectedSlotInHybrid
+        {
+            get { return this.SelectedSlot is BackpackWeaponViewModel; }
         }
 
         // Modified 2026-11-29: the three Sync Parts dropdowns (kind, type,
@@ -430,6 +537,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._BrokenItems = new List<KeyValuePair<PackedItemData, Exception>>();
             this._NewWeapon = new DelegateCommand<int>(this.DoNewWeapon);
             this._NewItem = new DelegateCommand<int>(this.DoNewItem);
+            this._PickNewWeapon = new DelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewWeapon);
+            this._PickNewItem = new DelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewItem);
 
             // Modified 2026-11-29: keep slot numbers and tick order up to date.
             this._Slots.CollectionChanged += this.OnSlotsChanged;
@@ -559,28 +668,82 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void DoNewWeapon(int assetLibrarySetId)
         {
-            var weapon = new BackpackWeapon()
+            // The second step of the pick-a-gun flow: list every
+            // weapon in this set by its real in-game name. Picking
+            // one builds the whole gun (DoPickNewWeapon).
+            this._NewWeaponPickerSetId = assetLibrarySetId;
+            this.NewWeaponPickerSetName = PickerBuilder.DlcDisplayName(assetLibrarySetId) ?? "Base Game";
+            this.NewWeaponPickerEntries = PickerBuilder.GetWeaponPickerEntries(assetLibrarySetId);
+            this.NewWeaponPickerIsOpen = true;
+            this.NewWeaponDropDownIsOpen = false;
+        }
+
+        public void DoPickNewWeapon(PickerBuilder.PickerEntry entry)
+        {
+            if (entry == null)
             {
-                UniqueId = this.GetFreshUniqueId(),
-                AssetLibrarySetId = assetLibrarySetId,
-            };
-            var viewModel = new BackpackWeaponViewModel(weapon);
+                return;
+            }
+
+            var weapon = PickerBuilder.BuildWeapon(entry.BalancePath, this._NewWeaponPickerSetId);
+            if (weapon == null)
+            {
+                return;
+            }
+
+            weapon.UniqueId = this.GetFreshUniqueId();
+            var viewModel = new BackpackWeaponViewModel(new BackpackWeapon(weapon));
             this.Slots.Add(viewModel);
             this.SelectedSlot = viewModel;
-            this.NewWeaponDropDownIsOpen = false;
+            this.NewWeaponPickerIsOpen = false;
         }
 
         public void DoNewItem(int assetLibrarySetId)
         {
-            var item = new BackpackItem()
+            // The second step of the pick-an-item flow: list every
+            // item in this set by its real in-game name. Picking
+            // one builds the whole item (DoPickNewItem).
+            this._NewItemPickerSetId = assetLibrarySetId;
+            this.NewItemPickerSetName = PickerBuilder.DlcDisplayName(assetLibrarySetId) ?? "Base Game";
+            this.NewItemPickerEntries = PickerBuilder.GetItemPickerEntries(assetLibrarySetId);
+            this.NewItemPickerIsOpen = true;
+            this.NewItemDropDownIsOpen = false;
+        }
+
+        public void DoPickNewItem(PickerBuilder.PickerEntry entry)
+        {
+            if (entry == null)
             {
-                UniqueId = this.GetFreshUniqueId(),
-                AssetLibrarySetId = assetLibrarySetId,
-            };
-            var viewModel = new BackpackItemViewModel(item);
+                return;
+            }
+
+            var item = PickerBuilder.BuildItem(entry.BalancePath, entry.ItemPath, this._NewItemPickerSetId);
+            if (item == null)
+            {
+                return;
+            }
+
+            item.UniqueId = this.GetFreshUniqueId();
+            var viewModel = new BackpackItemViewModel(new BackpackItem(item));
             this.Slots.Add(viewModel);
             this.SelectedSlot = viewModel;
-            this.NewItemDropDownIsOpen = false;
+            this.NewItemPickerIsOpen = false;
+        }
+
+        // Added 2026-11-30: open the selected weapon in the Hybrid
+        // editor, all its parts loaded, so its parts can be mixed
+        // freely. Items cannot be opened there — the Hybrid editor
+        // builds weapons only (see CanOpenSelectedSlotInHybrid).
+        public void OpenSelectedSlotInHybrid()
+        {
+            var weapon = this.SelectedSlot?.BackpackSlot as BackpackWeapon;
+            if (weapon == null || this.Shell == null || this.Shell.Hybrid == null)
+            {
+                return;
+            }
+
+            this.Shell.Hybrid.LoadWeapon(weapon);
+            this.Shell.IsHybridSelected = true;
         }
 
         private static readonly Regex _CodeSignature =

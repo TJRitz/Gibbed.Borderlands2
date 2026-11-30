@@ -32,9 +32,11 @@ namespace Gibbed.Borderlands2.GameInfo
         public static InfoDictionary<WeaponTypeDefinition> WeaponTypes { get; private set; }
         public static InfoDictionary<WeaponNamePartDefinition> WeaponNameParts { get; private set; }
         public static InfoDictionary<WeaponBalanceDefinition> WeaponBalance { get; private set; }
+        public static InfoDictionary<WeaponPartDefinition> WeaponParts { get; private set; }
         public static InfoDictionary<ItemDefinition> Items { get; private set; }
         public static InfoDictionary<ItemNamePartDefinition> ItemNameParts { get; private set; }
         public static InfoDictionary<ItemBalanceDefinition> ItemBalance { get; private set; }
+        public static InfoDictionary<ItemPartDefinition> ItemParts { get; private set; }
         public static InfoDictionary<CustomizationDefinition> Customizations { get; private set; }
         public static InfoDictionary<TravelStationDefinition> TravelStations { get; private set; }
         public static InfoDictionary<FastTravelStationOrdering> FastTravelStationOrdering { get; private set; }
@@ -51,10 +53,12 @@ namespace Gibbed.Borderlands2.GameInfo
             WeaponTypes = Loaders.WeaponTypeDefinitionLoader.Load();
             WeaponNameParts = Loaders.WeaponNamePartDefinitionLoader.Load();
             WeaponBalance = Loaders.WeaponBalanceDefinitionLoader.Load(WeaponTypes);
+            WeaponParts = Loaders.WeaponPartDefinitionLoader.Load();
 
             Items = Loaders.ItemDefinitionLoader.Load();
             ItemNameParts = Loaders.ItemNamePartDefinitionLoader.Load();
             ItemBalance = Loaders.ItemBalanceDefinitionLoader.Load(Items);
+            ItemParts = Loaders.ItemPartDefinitionLoader.Load();
 
             Customizations = Loaders.CustomizationDefinitionLoader.Load(DownloadableContents);
 

@@ -126,6 +126,12 @@
             <LineBreak />
             <Run Text="— Hybrid dropdowns show real part names (Dahl Assault Rifle, Jakobs Sniper Rifle) instead of asset paths." />
             <LineBreak />
+            <Run Text="— Backpack and Bank dropdowns show real part names too, and the Type box shows the weapon's name and its DLC (Peak Opener Assault Rifle — Commander Lilith and the Fight for Sanctuary)." />
+            <LineBreak />
+            <Run Text="— New Weapon and New Item: pick a DLC set, then pick the weapon or item by its real name — the editor loads all its parts for you, prefix and title included." />
+            <LineBreak />
+            <Run Text="— Open in Hybrid Editor button on Backpack and Bank: open the selected weapon in the Hybrid editor to mix its parts freely (weapons only)." />
+            <LineBreak />
             <Run Text="— Character tab cleaned up, level capped at 80 and Overpower at 10." />
             <LineBreak />
             <Run Text="— Bank toolbar buttons: Copy Code, Duplicate, Add to Backpack, Delete." />
