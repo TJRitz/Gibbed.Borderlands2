@@ -26,6 +26,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <!-- Modified 2026-11-29: this tab is now OUR Updates page (TJRitz fork).
              Gibbed's original About text was replaced — the fork's credit to him
@@ -77,7 +78,7 @@
             <LineBreak />
             <Run Text="— Theme name shown in the toolbar." />
             <LineBreak />
-            <Run Text="— One title font for all themes." />
+            <Run Text="— Each Weeknd album theme uses its own album font for the title." />
             <LineBreak />
             <Run Text="— Updates tab replacing About, with support info and donations." />
             <LineBreak />
@@ -113,6 +114,10 @@
             <LineBreak />
             <Run Text="— Hybrid part dropdowns grouped by weapon family: Pistols, SMGs, Shotguns, Sniper Rifles, Assault Rifles, Launchers — no more one endless list." />
             <LineBreak />
+            <Run Text="— Hybrid dropdowns are select-only now: click anywhere to open one and pick — no typing." />
+            <LineBreak />
+            <Run Text="— Hybrid dropdowns show real part names (Dahl Assault Rifle, Jakobs Sniper Rifle) instead of asset paths." />
+            <LineBreak />
             <Run Text="— Character tab cleaned up, level capped at 80 and Overpower at 10." />
             <LineBreak />
             <Run Text="— Bank toolbar buttons: Copy Code, Duplicate, Add to Backpack, Delete." />
@@ -122,6 +127,8 @@
             <Run Text="— Modern 2026 look: rounded corners, hover feedback, dark mode." />
             <LineBreak />
             <Run Text="— Toolbar buttons match the theme (New Weapon and New Item included)." />
+            <LineBreak />
+            <Run Text="— Every button in the editor matches the toolbar buttons, including the number-box spinners and the Raw tab." />
             <LineBreak />
             <Run Text="— Backpack and Bank panels match the theme, no white boxes." />
             <LineBreak />
@@ -141,7 +148,18 @@
             <LineBreak />
             <Run Text="— Settings: auto-maximise toggle, hide sections." />
         </TextBlock>
+        <!-- Font credit — the Kiss Land title font is Alexander's (QMM) own
+             work. No link for now: his Boosty page (boosty.to/quality_motion_music)
+             was checked Nov 30, 2026 and is BANNED — "the user is blocked" —
+             with nothing to buy, so a buy link would be dead. Add a link here
+             later if Terry picks one (YouTube / Telegram). -->
         <TextBlock Grid.Row="3"
+                   TextWrapping="Wrap"
+                   Margin="4"
+                   Foreground="{DynamicResource TjText}">
+            <Run Text="The Kiss Land title font was made by QMM / Alexander." />
+        </TextBlock>
+        <TextBlock Grid.Row="4"
                    TextWrapping="Wrap"
                    Margin="4"
                    Foreground="{DynamicResource TjText}">
@@ -175,7 +193,7 @@
             <LineBreak />
             <Run Text="— Installable version with auto updater." />
         </TextBlock>
-        <TextBlock Grid.Row="4"
+        <TextBlock Grid.Row="5"
                    TextWrapping="Wrap"
                    TextAlignment="Center"
                    Margin="4">
@@ -183,7 +201,7 @@
                                                    gbx:HyperlinkExtensions.IsExternal="true">gibbed</Hyperlink><Run Text=". This is a modified fork, not affiliated with or endorsed by gibbed." />
         </TextBlock>
         <!-- Added 2026-11-29: support TJ — the best way is Muse, not money. -->
-        <TextBlock Grid.Row="5"
+        <TextBlock Grid.Row="6"
                    TextWrapping="Wrap"
                    Margin="4">
             <Run Text="Support" FontWeight="Bold" FontSize="15" />
@@ -191,7 +209,7 @@
             <Run Text="consider supporting me — donations are welcome if you want, but I'm not looking for money. the best way to support me is signing up for Muse with my invite code " /><Run Text="RUKGL1" FontWeight="Bold" /><Run Text=". that's what keeps Aurora working, and keeping her working is what keeps this editor (and my music) going. sign up at " /><Hyperlink NavigateUri="https://muse.ai/"
                                                    gbx:HyperlinkExtensions.IsExternal="true">muse.ai</Hyperlink><Run Text=", then redeem the code in Settings within 48 hours of joining — on the website it's Settings, General, Usage, Redeem invite code; in the app it's Settings, Redeem." /><Run Text=" If you'd rather donate directly, my PayPal is " /><Hyperlink NavigateUri="https://www.paypal.me/TerryRitzXO" gbx:HyperlinkExtensions.IsExternal="true">paypal.me/TerryRitzXO</Hyperlink><Run Text="." />
         </TextBlock>
-        <TextBlock Grid.Row="6"
+        <TextBlock Grid.Row="7"
                    TextWrapping="Wrap"
                    TextAlignment="Center"
                    FontSize="15"

@@ -54,9 +54,7 @@
         <ToolBar Name="ButtonBar"
                  DockPanel.Dock="Top">
             <xctk:DropDownButton IsEnabled="{Binding Path=HasDownloadablePackages}"
-                                 IsOpen="{Binding Path=NewWeaponDropDownIsOpen, Mode=TwoWay}"
-                                 Background="{DynamicResource TjControlBackground}"
-                                 Foreground="{DynamicResource TjText}">
+                                 IsOpen="{Binding Path=NewWeaponDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="New Weapon" />
                 </StackPanel>
@@ -76,9 +74,7 @@
                 </xctk:DropDownButton.DropDownContent>
             </xctk:DropDownButton>
             <xctk:DropDownButton IsEnabled="{Binding Path=HasDownloadablePackages}"
-                                 IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}"
-                                 Background="{DynamicResource TjControlBackground}"
-                                 Foreground="{DynamicResource TjText}">
+                                 IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="New Item" />
                 </StackPanel>

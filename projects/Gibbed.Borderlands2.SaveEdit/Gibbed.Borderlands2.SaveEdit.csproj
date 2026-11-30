@@ -96,6 +96,11 @@
     <Resource Include="Themes\Weeknd\Fonts\Kiss Land (FONT) by QMM.ttf" />
     <Resource Include="Themes\Weeknd\Fonts\AfterHoursFont.otf" />
     <Resource Include="Themes\Weeknd\Fonts\DawnFM.ttf" />
+    <Resource Include="Themes\Weeknd\Fonts\Helvetica-Bold.ttf" />
+    <Resource Include="Themes\Weeknd\Fonts\frisans-std-black.otf" />
+    <Resource Include="Themes\Weeknd\Fonts\Engravers Bold Regular.ttf" />
+    <Resource Include="Themes\Weeknd\Fonts\impact.ttf" />
+    <Resource Include="Themes\Weeknd\Fonts\Mars Attacks.ttf" />
     <Resource Include="Themes\Weeknd\Images\HouseOfBalloonsBackground.jpg" />
     <Resource Include="Themes\Weeknd\Images\ThursdayBackground.jpg" />
     <Resource Include="Themes\Weeknd\Images\EchoesOfSilenceBackground.jpg" />

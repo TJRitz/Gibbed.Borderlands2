@@ -11,6 +11,7 @@ using System.ComponentModel;
 using System.ComponentModel.Composition;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 using System.Windows.Data;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.FileFormats.Items;
@@ -188,6 +189,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return ShortPartName(this.Weapon.TitlePart); }
         }
 
+        // Friendly name for a picked part (the preview uses this, so
+        // it shows "Dahl Assault Rifle" instead of the asset path).
+        // Null or "None" stays the "—" the preview has always shown.
         private static string ShortPartName(string path)
         {
             if (string.IsNullOrEmpty(path) == true || path == "None")
@@ -195,6 +199,407 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return "—";
             }
 
+            return FriendlyPartName(path);
+        }
+        #endregion
+
+        #region Friendly part names (display names for the dropdowns)
+        // Real display names in the fork's data, and what covers what:
+        // - WeaponNameParts has the real in-game word for every prefix
+        //   and title ("Mama", "Callipeen", "World Burn", ...).
+        // - WeaponTypes has the real class name for every weapon type
+        //   ("Assault Rifle", "Sub-Machine Gun", ...); the manufacturer
+        //   (or unique name) comes from the path, so "Dahl Assault
+        //   Rifle" and "Peak Opener Assault Rifle" stay distinct.
+        // - Balances and parts have NO display name in the data, so
+        //   those are prettified from the path itself (see below).
+        // FriendlyPartName never throws and never returns null: unknown
+        // shapes fall back to the raw last segment of the path.
+
+        // Leading tokens stripped from part names: the part-kind code
+        // and slot ("SR_Barrel_Dahl" -> "Dahl", "AR_Accessory_Bayonet_1"
+        // -> "Bayonet 1", "Mat_Jakobs_5_Brothers" -> "Jakobs 5 Brothers",
+        // "L_Barrel_Torgue_WorldBurn" -> "Torgue World Burn").
+        private static readonly HashSet<string> _PartKindTokens =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "AR", "SR", "SG", "SMG", "RL", "L",
+                "WT", "WeaponType",
+                "Body", "Grip", "Barrel", "Sight", "Stock",
+                "Accessory", "Material", "Mat", "Elemental",
+                "Pistol", "Sniper", "Sniperl", "Shotgun", "Launcher",
+                "BottomSpike", "Blades", "Claw", "Dynamite", "Exhaust",
+            };
+
+        // Parent segments that mark a path as a part even when its last
+        // segment does not start with a part-kind token (e.g. the
+        // Buzzaxe and Seraph barrels, "Sage_HarpoonGun_Barrel").
+        // No balance in the data has one of these as its parent.
+        private static readonly HashSet<string> _PartSlotParents =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "Body", "Grip", "Barrel", "Sight", "Stock",
+                "Accessory", "elemental", "ManufacturerMaterials",
+                "Exhaust",
+            };
+
+        // Slot words a part's last segment can end in, or follow its
+        // class code ("AR_Barrel_Dahl", "RL_Sight_Bandit").
+        private static readonly HashSet<string> _PartSlotTokens =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "Body", "Grip", "Barrel", "Sight", "Stock",
+                "Accessory", "Elemental",
+            };
+
+        // Class codes that start a part's last segment.
+        private static readonly HashSet<string> _PartClassTokens =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "AR", "SR", "SG", "SMG", "RL", "L",
+                "Sniper", "Sniperl", "Pistol", "Shotgun",
+            };
+
+        // First tokens of the Buzzaxe's odd parts ("Blades_Buzzaxe",
+        // "Grip_Buzzaxe", "BottomSpike_Buzzaxe", ...).
+        private static readonly HashSet<string> _BuzzaxePartTokens =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "Grip", "BottomSpike", "Blades", "Claw", "Dynamite",
+            };
+
+        // Leading tokens dropped from non-part names ("WT_Dahl_..." ->
+        // "Dahl ...", "Title__SniperRifle" -> "Sniper Rifle").
+        private static readonly HashSet<string> _LeadingDropTokens =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "WT", "WeaponType", "Title", "Prefix", "Weapon",
+            };
+
+        // Trailing tokens dropped from non-part names (raid balances
+        // end in "_Balance", one in "_Balance_NODROP").
+        private static readonly HashSet<string> _TrailingDropTokens =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "Balance", "NODROP",
+            };
+
+        // Class codes expanded at the start of a balance name
+        // ("SG_Torgue_7_..." -> "Shotgun Torgue 7 ...").
+        private static readonly Dictionary<string, string[]> _ClassExpansions =
+            new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "AR", new[] { "Assault", "Rifle" } },
+                { "SG", new[] { "Shotgun" } },
+                { "SR", new[] { "Sniper", "Rifle" } },
+                { "RL", new[] { "Rocket", "Launcher" } },
+                { "SMG", new[] { "Sub-Machine", "Gun" } },
+                { "Sniper", new[] { "Sniper", "Rifle" } },
+            };
+
+        // Friendly name -> asset path, for text typed into a box. Only
+        // names that belong to exactly one path resolve; a name shared
+        // by several parts (e.g. "Dahl" — a body, a grip, a barrel...)
+        // never guesses a path. Populated from the dropdown lists in
+        // EnsureAssets.
+        private static readonly Dictionary<string, string> _DisplayNameToPath =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private static readonly HashSet<string> _AmbiguousDisplayNames =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private static readonly HashSet<string> _KnownPaths =
+            new HashSet<string>(StringComparer.Ordinal);
+
+        internal static string FriendlyPartName(string path)
+        {
+            if (string.IsNullOrEmpty(path) == true)
+            {
+                return string.Empty;
+            }
+
+            if (path == "None")
+            {
+                return "None";
+            }
+
+            // Real in-game names first: prefix/title words.
+            if (InfoManager.WeaponNameParts.TryGetValue(path, out var namePart) == true &&
+                string.IsNullOrEmpty(namePart.Name) == false)
+            {
+                return namePart.Name;
+            }
+
+            // Real in-game names for weapon types: the type's own name
+            // plus the manufacturer (or unique name) from the path.
+            if (InfoManager.WeaponTypes.TryGetValue(path, out var weaponType) == true &&
+                string.IsNullOrEmpty(weaponType.Name) == false)
+            {
+                return FriendlyWeaponTypeName(path, weaponType.Name);
+            }
+
+            return FriendlyNameFromPath(path);
+        }
+
+        // A display name is only shown for a path the dropdowns actually
+        // contain. That keeps half-typed or pasted text exact while the
+        // user is still typing it: a partial path must not be rewritten
+        // into friendly words mid-keystroke.
+        internal static bool IsKnownPath(string path)
+        {
+            return _KnownPaths.Contains(path);
+        }
+
+        internal static void RegisterDisplayName(string path)
+        {
+            if (string.IsNullOrEmpty(path) == true || path == "None")
+            {
+                return;
+            }
+
+            _KnownPaths.Add(path);
+
+            var displayName = FriendlyPartName(path);
+            if (string.IsNullOrEmpty(displayName) == true)
+            {
+                return;
+            }
+
+            if (_AmbiguousDisplayNames.Contains(displayName) == true)
+            {
+                return;
+            }
+
+            if (_DisplayNameToPath.TryGetValue(displayName, out var existing) == true)
+            {
+                if (existing != path)
+                {
+                    _DisplayNameToPath.Remove(displayName);
+                    _AmbiguousDisplayNames.Add(displayName);
+                }
+
+                return;
+            }
+
+            _DisplayNameToPath.Add(displayName, path);
+        }
+
+        internal static bool TryResolveDisplayName(string displayName, out string path)
+        {
+            if (string.IsNullOrEmpty(displayName) == true)
+            {
+                path = null;
+                return false;
+            }
+
+            return _DisplayNameToPath.TryGetValue(displayName, out path);
+        }
+
+        // "GD_Weap_AssaultRifle.A_Weapons.WT_Dahl_AssaultRifle" +
+        // "Assault Rifle" -> "Dahl Assault Rifle";
+        // "GD_Weap_SMG.A_Weapons.WT_SMG_Dahl" + "Sub-Machine Gun" ->
+        // "Dahl Sub-Machine Gun" (the class word is last there);
+        // "GD_Anemone_Weapons.AssaultRifle.PeakOpener.WT_PeakOpener" +
+        // "Assault Rifle" -> "Peak Opener Assault Rifle".
+        private static string FriendlyWeaponTypeName(string path, string typeName)
+        {
+            var tokens = SplitTokens(LastSegment(path));
+            if (tokens.Count > 0 &&
+                (string.Equals(tokens[0], "WT", StringComparison.OrdinalIgnoreCase) == true ||
+                 string.Equals(tokens[0], "WeaponType", StringComparison.OrdinalIgnoreCase) == true))
+            {
+                tokens.RemoveAt(0);
+            }
+
+            var typeWords = typeName.Split(
+                new[] { ' ', '-' }, StringSplitOptions.RemoveEmptyEntries);
+            var initials = new StringBuilder();
+            foreach (var word in typeWords)
+            {
+                initials.Append(word[0]);
+            }
+
+            var prefixWords = new List<string>();
+            foreach (var token in tokens)
+            {
+                if (IsTypeWord(token, typeWords, initials.ToString()) == true)
+                {
+                    continue;
+                }
+
+                prefixWords.Add(SplitCamelCase(token));
+            }
+
+            if (prefixWords.Count == 0)
+            {
+                return typeName;
+            }
+
+            return string.Join(" ", prefixWords) + " " + typeName;
+        }
+
+        // A token belongs to the type name when it is the type's
+        // initials ("SMG" for "Sub-Machine Gun") or its words are a
+        // leading run of the type's words ("Sniper" of "Sniper Rifle",
+        // "AssaultRifle" of "Assault Rifle").
+        private static bool IsTypeWord(string token, string[] typeWords, string initials)
+        {
+            if (string.Equals(token, initials, StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return true;
+            }
+
+            var words = SplitCamelCase(token).Split(
+                new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length == 0 || words.Length > typeWords.Length)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < words.Length; i++)
+            {
+                if (string.Equals(words[i], typeWords[i], StringComparison.OrdinalIgnoreCase) == false)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // Friendly name from the path alone, for balances and parts
+        // (no display names exist for those in the data). Parts lose
+        // their kind/slot prefixes ("SR_Body_Hyperion_2" ->
+        // "Hyperion 2"); balances keep their class word, expanded
+        // ("SG_Torgue_7_..." -> "Shotgun Torgue 7 ...",
+        // "Sniper_Jakobs_4_VeryRare" -> "Sniper Rifle Jakobs 4 Very
+        // Rare"). Never throws; unknown shapes fall back to the raw
+        // last segment.
+        private static string FriendlyNameFromPath(string path)
+        {
+            var last = LastSegment(path);
+            var parent = ParentSegment(path);
+            var tokens = SplitTokens(last);
+            if (tokens.Count == 0)
+            {
+                return last;
+            }
+
+            var words = new List<string>();
+            if (IsPartPath(last, parent) == true)
+            {
+                var index = 0;
+                while (index < tokens.Count &&
+                       _PartKindTokens.Contains(tokens[index]) == true)
+                {
+                    index++;
+                }
+
+                if (index > 0 && index < tokens.Count)
+                {
+                    tokens.RemoveRange(0, index);
+                }
+
+                foreach (var token in tokens)
+                {
+                    words.Add(SplitCamelCase(token));
+                }
+            }
+            else
+            {
+                var index = 0;
+                while (index < tokens.Count &&
+                       _LeadingDropTokens.Contains(tokens[index]) == true)
+                {
+                    index++;
+                }
+
+                if (index > 0 && index < tokens.Count)
+                {
+                    tokens.RemoveRange(0, index);
+                }
+
+                while (tokens.Count > 1 &&
+                       _TrailingDropTokens.Contains(tokens[tokens.Count - 1]) == true)
+                {
+                    tokens.RemoveAt(tokens.Count - 1);
+                }
+
+                for (var i = 0; i < tokens.Count; i++)
+                {
+                    if (i == 0 &&
+                        _ClassExpansions.TryGetValue(tokens[i], out var expansion) == true)
+                    {
+                        words.AddRange(expansion);
+                    }
+                    else
+                    {
+                        words.Add(SplitCamelCase(tokens[i]));
+                    }
+                }
+            }
+
+            var result = string.Join(" ", words).Trim();
+            return string.IsNullOrEmpty(result) == true ? last : result;
+        }
+
+        private static bool IsPartPath(string lastSegment, string parentSegment)
+        {
+            var tokens = SplitTokens(lastSegment);
+            if (tokens.Count == 0)
+            {
+                return false;
+            }
+
+            // The part lives under a slot folder ("...Barrel....",
+            // "...ManufacturerMaterials....", "...Exhaust....").
+            if (_PartSlotParents.Contains(parentSegment) == true)
+            {
+                return true;
+            }
+
+            // ... or its last segment ends in a slot word
+            // ("Sage_HarpoonGun_Barrel", "Orchid_Boss_Ahab_Barrel").
+            if (_PartSlotTokens.Contains(tokens[tokens.Count - 1]) == true)
+            {
+                return true;
+            }
+
+            // ... or it starts with "Mat_"/"Material_".
+            var firstToken = tokens[0];
+            if (string.Equals(firstToken, "Mat", StringComparison.OrdinalIgnoreCase) == true ||
+                string.Equals(firstToken, "Material", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return true;
+            }
+
+            // ... or it is a class code plus a slot word
+            // ("AR_Barrel_Dahl", "RL_Sight_Bandit",
+            // "Pistol_Elemental_Fire"). Balances share the class codes
+            // but never follow them with a slot word, which is what
+            // tells the two apart.
+            if (tokens.Count >= 2 &&
+                _PartClassTokens.Contains(firstToken) == true &&
+                _PartSlotTokens.Contains(tokens[1]) == true)
+            {
+                return true;
+            }
+
+            // ... or it is one of the Buzzaxe's odd parts.
+            if (_BuzzaxePartTokens.Contains(firstToken) == true)
+            {
+                return true;
+            }
+
+            if (string.Equals(parentSegment, "Buzzaxe", StringComparison.OrdinalIgnoreCase) == true &&
+                string.Equals(lastSegment, "Buzzaxe", StringComparison.OrdinalIgnoreCase) == false)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        private static string LastSegment(string path)
+        {
             var index = path.LastIndexOf('.');
             if (index >= 0 && index + 1 < path.Length)
             {
@@ -202,6 +607,67 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             return path;
+        }
+
+        private static string ParentSegment(string path)
+        {
+            var last = path.LastIndexOf('.');
+            if (last <= 0)
+            {
+                return string.Empty;
+            }
+
+            var previous = path.LastIndexOf('.', last - 1);
+            if (previous < 0)
+            {
+                return path.Substring(0, last);
+            }
+
+            return path.Substring(previous + 1, last - previous - 1);
+        }
+
+        private static List<string> SplitTokens(string segment)
+        {
+            var tokens = new List<string>();
+            foreach (var token in segment.Split(
+                new[] { '_' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                tokens.Add(token);
+            }
+
+            return tokens;
+        }
+
+        // "AssaultRifle" -> "Assault Rifle", "VeryRare" -> "Very Rare",
+        // "Bayonet1" -> "Bayonet 1". All-caps tokens ("SMG", "DD")
+        // and single words pass through unchanged.
+        private static string SplitCamelCase(string token)
+        {
+            if (string.IsNullOrEmpty(token) == true)
+            {
+                return token;
+            }
+
+            var result = new StringBuilder(token.Length + 4);
+            for (var i = 0; i < token.Length; i++)
+            {
+                var c = token[i];
+                if (i > 0)
+                {
+                    var previous = token[i - 1];
+                    if (((char.IsLower(previous) == true || char.IsDigit(previous) == true) &&
+                         char.IsUpper(c) == true) ||
+                        (char.IsLetter(previous) == true && char.IsDigit(c) == true) ||
+                        (char.IsDigit(previous) == true && char.IsLetter(c) == true))
+                    {
+                        result.Append(' ');
+                    }
+                }
+
+                result.Append(c);
+            }
+
+            return result.ToString();
         }
         #endregion
 
@@ -455,6 +921,34 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._MaterialGroupedAssets = GroupedAssets(this._MaterialPartAssets);
             this._PrefixGroupedAssets = GroupedAssets(this._PrefixPartAssets);
             this._TitleGroupedAssets = GroupedAssets(this._TitlePartAssets);
+
+            // Friendly-name lookup for typed text (see
+            // PartDisplayNameConverter): every path in every dropdown
+            // registers its display name, so a typed friendly name that
+            // belongs to exactly one path resolves back to that path.
+            foreach (var assets in new[]
+            {
+                this._WeaponTypeAssets,
+                this._BalanceAssets,
+                this._ManufacturerAssets,
+                this._BodyPartAssets,
+                this._GripPartAssets,
+                this._BarrelPartAssets,
+                this._SightPartAssets,
+                this._StockPartAssets,
+                this._ElementalPartAssets,
+                this._Accessory1PartAssets,
+                this._Accessory2PartAssets,
+                this._MaterialPartAssets,
+                this._PrefixPartAssets,
+                this._TitlePartAssets,
+            })
+            {
+                foreach (var asset in assets)
+                {
+                    RegisterDisplayName(asset);
+                }
+            }
         }
 
         private static ICollectionView GroupedAssets(IEnumerable<string> assets)
@@ -591,6 +1085,61 @@ namespace Gibbed.Borderlands2.SaveEdit
             while (this.Backpack != null &&
                    this.Backpack.Slots.Any(vm => vm.BackpackSlot.UniqueId == uniqueId));
             return uniqueId;
+        }
+    }
+
+    /// <summary>
+    /// Shows a friendly name for a full asset path in the Hybrid tab
+    /// dropdowns — the open list and the closed box — and converts text
+    /// typed into a box back to a path. Picking an item still writes
+    /// the full asset path: the combo's Text binding carries the path,
+    /// and a picked or pasted path passes through ConvertBack
+    /// untouched. Only a typed friendly name that belongs to exactly
+    /// one path resolves; anything else is left exactly as typed.
+    /// </summary>
+    public sealed class PartDisplayNameConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var path = value as string;
+            if (string.IsNullOrEmpty(path) == true || path == "None")
+            {
+                return HybridViewModel.FriendlyPartName(path);
+            }
+
+            // Only rewrite text the dropdowns actually contain. A
+            // half-typed or pasted path that is not a listed item must
+            // stay exactly as typed while the user is still typing it.
+            if (HybridViewModel.IsKnownPath(path) == false)
+            {
+                return path;
+            }
+
+            return HybridViewModel.FriendlyPartName(path);
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var text = value as string;
+            if (string.IsNullOrEmpty(text) == true || text == "None")
+            {
+                return text;
+            }
+
+            // A full asset path (picked from the list, or pasted)
+            // passes through untouched — paths always contain a '.'.
+            if (text.IndexOf('.') >= 0)
+            {
+                return text;
+            }
+
+            // A typed friendly name resolves only when it names one path.
+            if (HybridViewModel.TryResolveDisplayName(text, out var path) == true)
+            {
+                return path;
+            }
+
+            return text;
         }
     }
 }

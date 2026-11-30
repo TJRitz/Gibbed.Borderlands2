@@ -222,6 +222,7 @@
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Kiss Land">
                                     <Setter Property="FontFamily" Value="pack://application:,,,/Themes/Weeknd/Fonts/#Kiss Land (FONT) by QMM" />
                                     <Setter Property="FontWeight" Value="Normal" />
+                                    <Setter Property="FontSize" Value="28" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>

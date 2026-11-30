@@ -14,7 +14,7 @@ those lines into that version's section.
 
 - 31 looks: 5 preset themes, 12 Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus a Custom theme to pick your own colours. Pick a theme set first, then a theme.
 - Theme name shown in the toolbar.
-- One title font for all themes.
+- Each Weeknd album theme uses its own album font for the title.
 - Updates tab replacing About, with support info and donations.
 - Auto updater: check for new versions and install them from the Updates section.
 - Save As button next to Save, and every save you open gets a backup copy in a backups folder next to the exe.
@@ -32,11 +32,14 @@ those lines into that version's section.
 - Sync Parts: new "level" aspect for weapons and items.
 - Hybrid item builder: build any weapon from any parts, no checker.
 - Hybrid part dropdowns grouped by weapon family: Pistols, SMGs, Shotguns, Sniper Rifles, Assault Rifles, Launchers — no more one endless list.
+- Hybrid dropdowns are select-only now: click anywhere to open one and pick — no typing.
+- Hybrid dropdowns show real part names (Dahl Assault Rifle, Jakobs Sniper Rifle) instead of asset paths.
 - Character tab cleaned up, level capped at 80 and Overpower at 10.
 - Bank toolbar buttons: Copy Code, Duplicate, Add to Backpack, Delete.
 - New TJ icon.
 - Modern 2026 look: rounded corners, hover feedback, dark mode.
 - Toolbar buttons match the theme (New Weapon and New Item included).
+- Every button in the editor matches the toolbar buttons, including the number-box spinners and the Raw tab.
 - Backpack and Bank panels match the theme, no white boxes.
 - Every number box in the app (grade, game stage, level, currency, keys and more) matches the theme on all 30 themes, no white boxes.
 - Raw tab rework: readable rows, whole-block expand, collections shown as read-only labels.

@@ -9,7 +9,11 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:gbx="clr-namespace:Gibbed.Gearbox.WPF;assembly=Gibbed.Gearbox.WPF"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              mc:Ignorable="d">
+    <UserControl.Resources>
+        <local:PartDisplayNameConverter x:Key="PartDisplayNameConverter" />
+    </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
@@ -61,14 +65,21 @@
                 <gbx:MyComboBox Grid.Row="1"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=WeaponTypeAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.WeaponType"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                     <gbx:MyComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -91,14 +102,21 @@
                 <gbx:MyComboBox Grid.Row="2"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=BalanceAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.Balance"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                     <gbx:MyComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -121,14 +139,21 @@
                 <gbx:MyComboBox Grid.Row="3"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=ManufacturerAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.Manufacturer"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                 </gbx:MyComboBox>
                 <Label Grid.Row="4"
                        Grid.Column="0"
@@ -149,14 +174,21 @@
                 <gbx:MyComboBox Grid.Row="5"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=BodyPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.BodyPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                     <gbx:MyComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -179,14 +211,21 @@
                 <gbx:MyComboBox Grid.Row="6"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=GripPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.GripPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                     <gbx:MyComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -209,14 +248,21 @@
                 <gbx:MyComboBox Grid.Row="7"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=BarrelPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.BarrelPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                     <gbx:MyComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -239,14 +285,21 @@
                 <gbx:MyComboBox Grid.Row="8"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=SightPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.SightPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                     <gbx:MyComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -269,14 +322,21 @@
                 <gbx:MyComboBox Grid.Row="9"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=StockPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.StockPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                     <gbx:MyComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -299,14 +359,21 @@
                 <gbx:MyComboBox Grid.Row="10"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=ElementalPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.ElementalPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                     <gbx:MyComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -329,14 +396,21 @@
                 <gbx:MyComboBox Grid.Row="11"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=Accessory1PartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.Accessory1Part"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                     <gbx:MyComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -359,14 +433,21 @@
                 <gbx:MyComboBox Grid.Row="12"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=Accessory2PartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.Accessory2Part"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                     <gbx:MyComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -389,14 +470,21 @@
                 <gbx:MyComboBox Grid.Row="13"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=MaterialPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.MaterialPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                     <gbx:MyComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -419,14 +507,21 @@
                 <gbx:MyComboBox Grid.Row="14"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=PrefixPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.PrefixPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                     <gbx:MyComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -449,14 +544,21 @@
                 <gbx:MyComboBox Grid.Row="15"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false"
                                 ItemsSource="{Binding Path=TitlePartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
                         <Binding Path="Weapon.TitlePart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                                 UpdateSourceTrigger="PropertyChanged"
+                                 Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </DataTemplate>
+                    </gbx:MyComboBox.ItemTemplate>
                     <gbx:MyComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>

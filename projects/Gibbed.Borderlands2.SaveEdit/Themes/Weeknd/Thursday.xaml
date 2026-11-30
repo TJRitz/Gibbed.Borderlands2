@@ -91,7 +91,7 @@
          through softly tinted. Only the Weeknd themes define this; on the
          presets it is absent and the overlay renders transparent. -->
     <!-- Title font and era background (album themes only) -->
-    <FontFamily x:Key="TjTitleFont">Segoe UI</FontFamily>
+    <FontFamily x:Key="TjTitleFont">pack://application:,,,/Themes/Weeknd/Fonts/#Helvetica</FontFamily>
     <FontWeight x:Key="TjTitleFontWeight">Bold</FontWeight>
     <SolidColorBrush x:Key="TjBackgroundImage"
                      Color="#262300" />
