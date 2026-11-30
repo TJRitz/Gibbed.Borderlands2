@@ -682,8 +682,6 @@
                             <Setter TargetName="FocusRing"
                                     Property="Opacity"
                                     Value="1" />
-                            <Setter Property="Foreground"
-                                    Value="{DynamicResource TjAccentText}" />
                         </Trigger>
                         <Trigger Property="IsDropDownOpen"
                                  Value="True">
@@ -728,9 +726,9 @@
                                  Value="True">
                             <Setter TargetName="Border"
                                     Property="Background"
-                                    Value="{DynamicResource TjAccent}" />
+                                    Value="{DynamicResource TjSurfaceMuted}" />
                             <Setter Property="Foreground"
-                                    Value="{DynamicResource TjAccentText}" />
+                                    Value="{DynamicResource TjText}" />
                         </Trigger>
                         <Trigger Property="IsSelected"
                                  Value="True">

@@ -149,8 +149,10 @@
                       Width="180"
                       Margin="8,0,0,0"
                       VerticalAlignment="Center"
+                      Focusable="False"
                       Visibility="{Binding Path=IsSectionPickerVisible, Converter={StaticResource BooleanToVisibilityConverter1}}"
-                                    Background="{DynamicResource TjControlBackground}">
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <!-- Added 2026-11-29: each item hides when its section is
                      hidden in the Settings tab. The item stays in the list
                      at its index, so the SelectedIndex binding to the tab
