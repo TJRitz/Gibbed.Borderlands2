@@ -156,6 +156,7 @@
                  BankViewModel.cs), so rows must never be recycled onto
                  another slot. The bank list is small; this costs nothing. -->
             <ListView Grid.Column="0"
+                      Background="{DynamicResource TjBackground}"
                       VirtualizingStackPanel.IsVirtualizing="False"
                       ItemsSource="{Binding Source={StaticResource SlotCollectionViewSource}}"
                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
