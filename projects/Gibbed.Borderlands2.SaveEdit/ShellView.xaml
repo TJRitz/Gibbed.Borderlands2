@@ -51,7 +51,10 @@
          Custom the TjBackgroundImage key does not exist, so it renders
          transparent and nothing changes. The tab views are opaque, so
          the backdrop only shows at transparent gaps and window edges. -->
-    <Grid>
+    <!-- Added 2026-11-30 (TJRitz fork): the text size setting lives on
+         this root Grid - FontSize inherits down through every tab, so
+         Small / Medium / Large re-scales the whole editor live. -->
+    <Grid FontSize="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=UiFontSize}">
         <Border Background="{DynamicResource TjBackgroundImage}" />
     <DockPanel>
         <c:Message.Attach>
@@ -141,14 +144,15 @@
                  section to show; replaces the crowded tab strip. Always
                  visible, even with nothing open — the Settings tab is not
                  gated on a save or profile, so the picker has to be
-                 reachable on launch. -->
+                 reachable on launch. Hidden in Tabs mode (2026-11-30),
+                 where the tab strip below replaces it. -->
             <ComboBox x:Name="SectionPicker"
                       SelectedIndex="13"
                       Width="180"
                       Margin="8,0,0,0"
                       VerticalAlignment="Center"
                       Focusable="False"
-                      Visibility="{Binding Path=IsSectionPickerVisible, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                      Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsNavigationDropdown, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <!-- Added 2026-11-29: each item hides when its section is
@@ -236,6 +240,104 @@
                 </TextBlock>
             </Border>
         </Grid>
+        <!-- Added 2026-11-30 (TJRitz fork): the Tabs navigation strip -
+             the old tab row, back as text tabs. Shown instead of the
+             section dropdown when Settings > navigation is "Tabs".
+             SelectedIndex is bound to the dropdown's, so the two stay in
+             sync and the strip switches sections through the same
+             mechanism. Hidden sections get no tab (the dropdown keeps
+             them in the list at their index, as before). Sixteen tabs
+             don't fit on screen, so the strip scrolls sideways. -->
+        <ListBox x:Name="SectionTabStrip"
+                 DockPanel.Dock="Top"
+                 Margin="4,2,4,0"
+                 Padding="2"
+                 Background="{DynamicResource TjBackground}"
+                 BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                 Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsNavigationTabs, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                 SelectedIndex="{Binding ElementName=SectionPicker, Path=SelectedIndex, Mode=TwoWay}">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="{x:Type ListBoxItem}">
+                    <Setter Property="Background"
+                            Value="{DynamicResource TjButtonBackground}" />
+                    <Setter Property="Foreground"
+                            Value="{DynamicResource TjText}" />
+                    <Setter Property="BorderBrush"
+                            Value="{DynamicResource TjBorder}" />
+                    <Setter Property="BorderThickness"
+                            Value="1" />
+                    <Setter Property="Padding"
+                            Value="10,4" />
+                    <Setter Property="Margin"
+                            Value="2,0" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                <Border Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="6"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter />
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Style.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource TjButtonHover}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource TjAccentDark}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjAccentText}" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBoxItem Content="General"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideGeneral, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Character"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideCharacter, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Vehicle"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideVehicle, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Currency"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideCurrency, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Fast Travel"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideFastTravel, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Backpack"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBackpack, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Bank"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBank, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Hybrid"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideHybrid, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Missions"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideMissions, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Skills"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideSkills, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Profile"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProfile, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Black Market"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBlackMarket, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Raw"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideRaw, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Updates"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideUpdates, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Error Log"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideErrorLog, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Settings" />
+        </ListBox>
         <TabControl x:Name="SectionTabs"
                     TabStripPlacement="Top"
                     SelectedIndex="{Binding ElementName=SectionPicker, Path=SelectedIndex, Mode=TwoWay}">

@@ -111,8 +111,44 @@
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
                     </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="text size:"
+                               Width="110"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <ComboBox Width="180"
+                                  ItemsSource="{Binding Path=UiSizeOptions}"
+                                  SelectedItem="{Binding Path=UiSize, Mode=TwoWay}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
                     <TextBlock Text="thirty-one looks. five presets, twelve Weeknd album themes, six Vault Hunters, seven manufacturers, or Custom to pick your own colours."
                                Margin="0,2,0,0"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Added 2026-11-30 (TJRitz fork): how you move between
+                 sections - the dropdown in the top bar, or a row of text
+                 tabs instead. -->
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="navigation"
+                               Style="{StaticResource SettingsCardHeadingStyle}" />
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="navigation:"
+                               Width="110"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <ComboBox Width="180"
+                                  ItemsSource="{Binding Path=NavigationStyleOptions}"
+                                  SelectedItem="{Binding Path=NavigationStyle, Mode=TwoWay}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <TextBlock Text="dropdown is the section picker in the top bar. tabs brings back a row of section tabs instead - scroll sideways to see them all."
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
                 </StackPanel>
             </Border>
@@ -306,6 +342,21 @@
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="title font:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <ComboBox Width="180"
+                                  ItemsSource="{Binding Path=AvailableFonts}"
+                                  SelectedItem="{Binding Path=CustomTitleFont, Mode=TwoWay}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="the big theme name at the top right"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
                     <Button x:Name="ResetCustomTheme"
                             Content="reset custom colours to Borderlands Orange"
                             Margin="0,6,0,0"
@@ -393,6 +444,22 @@
                               Margin="0,2,0,2"
                               Foreground="{DynamicResource TjText}"
                               IsChecked="{Binding Path=AutoMaximize, Mode=TwoWay}" />
+                    <CheckBox Content="check for updates on startup"
+                              Margin="0,2,0,2"
+                              Foreground="{DynamicResource TjText}"
+                              IsChecked="{Binding Path=CheckForUpdatesOnStartup, Mode=TwoWay}" />
+                    <CheckBox Content="back up saves when opening them"
+                              Margin="0,2,0,2"
+                              Foreground="{DynamicResource TjText}"
+                              IsChecked="{Binding Path=AutoBackupOnOpen, Mode=TwoWay}" />
+                    <CheckBox Content="remember the last folder you opened a save from"
+                              Margin="0,2,0,2"
+                              Foreground="{DynamicResource TjText}"
+                              IsChecked="{Binding Path=RememberLastFolder, Mode=TwoWay}" />
+                    <CheckBox Content="ask before overwriting a save"
+                              Margin="0,2,0,2"
+                              Foreground="{DynamicResource TjText}"
+                              IsChecked="{Binding Path=ConfirmBeforeOverwrite, Mode=TwoWay}" />
                 </StackPanel>
             </Border>
 

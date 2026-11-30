@@ -23,7 +23,9 @@
 // Settings tab — added 2026-11-29 for the TJRitz fork. App-level settings
 // (not per-save): a named theme (five presets, eleven Weeknd album themes,
 // or Custom with the user's own colours picked in the Settings tab), which
-// sections are hidden from the section dropdown, and auto-maximize. Settings persist to
+// sections are hidden from the section dropdown, and auto-maximize. Added 2026-11-30:
+// update check on startup, backups on open, last folder, overwrite prompt, text size,
+// Custom title font, and dropdown/tabs navigation. Settings persist to
 // SaveEdit.settings.json next to the exe, using the hand-rolled
 // Helpers/Json.cs (net40, no JSON library). A missing or corrupt file
 // falls back to defaults. The shell reads the static accessors
@@ -37,6 +39,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.Composition;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Windows.Media;
 using Caliburn.Micro;
@@ -112,6 +115,22 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Custom",
         };
 
+        // Added 2026-11-30 (TJRitz fork): the option lists for the new
+        // settings. Declared up here with _ThemeOptionValues so
+        // EnsureLoaded can validate saved values against them.
+        private static readonly string[] _UiSizeOptions = new[]
+        {
+            "Small",
+            "Medium",
+            "Large",
+        };
+
+        private static readonly string[] _NavigationStyleOptions = new[]
+        {
+            "Dropdown",
+            "Tabs",
+        };
+
         // The 15 brushes every theme defines, in the order the Settings
         // tab lists them. The Custom theme is these brushes with the
         // user's colours; its defaults are the Borderlands Orange values.
@@ -162,6 +181,18 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static HashSet<string> _HiddenSections = new HashSet<string>();
         private static bool _AutoMaximize = true;
 
+        // Added 2026-11-30 (TJRitz fork): the new settings. Defaults are
+        // the least surprising ones: update check and backups on, folder
+        // remembered, overwrite prompt off (nobody asked for a new popup).
+        private static bool _CheckForUpdatesOnStartup = true;
+        private static bool _AutoBackupOnOpen = true;
+        private static bool _RememberLastFolder = true;
+        private static bool _ConfirmBeforeOverwrite = false;
+        private static string _UiSize = "Medium";
+        private static string _CustomTitleFont = "Segoe UI";
+        private static string _LastFolder = "";
+        private static string _NavigationStyle = "Dropdown";
+
         public static SettingsViewModel Current { get; private set; }
 
         public SettingsViewModel()
@@ -195,6 +226,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             _CustomColors = DefaultCustomColors();
             _HiddenSections = new HashSet<string>();
             _AutoMaximize = true;
+            _CheckForUpdatesOnStartup = true;
+            _AutoBackupOnOpen = true;
+            _RememberLastFolder = true;
+            _ConfirmBeforeOverwrite = false;
+            _UiSize = "Medium";
+            _CustomTitleFont = "Segoe UI";
+            _LastFolder = "";
+            _NavigationStyle = "Dropdown";
 
             try
             {
@@ -264,6 +303,66 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     _AutoMaximize = ((JsonBool)value).Value;
                 }
+
+                if (root.TryGetValue("checkForUpdatesOnStartup", out value) == true &&
+                    value is JsonBool)
+                {
+                    _CheckForUpdatesOnStartup = ((JsonBool)value).Value;
+                }
+
+                if (root.TryGetValue("autoBackupOnOpen", out value) == true &&
+                    value is JsonBool)
+                {
+                    _AutoBackupOnOpen = ((JsonBool)value).Value;
+                }
+
+                if (root.TryGetValue("rememberLastFolder", out value) == true &&
+                    value is JsonBool)
+                {
+                    _RememberLastFolder = ((JsonBool)value).Value;
+                }
+
+                if (root.TryGetValue("confirmBeforeOverwrite", out value) == true &&
+                    value is JsonBool)
+                {
+                    _ConfirmBeforeOverwrite = ((JsonBool)value).Value;
+                }
+
+                if (root.TryGetValue("uiSize", out value) == true &&
+                    value is JsonString)
+                {
+                    string size = ((JsonString)value).Value;
+                    if (Array.IndexOf(_UiSizeOptions, size) >= 0)
+                    {
+                        _UiSize = size;
+                    }
+                }
+
+                if (root.TryGetValue("customTitleFont", out value) == true &&
+                    value is JsonString)
+                {
+                    string font = ((JsonString)value).Value;
+                    if (string.IsNullOrEmpty(font) == false)
+                    {
+                        _CustomTitleFont = font;
+                    }
+                }
+
+                if (root.TryGetValue("lastFolder", out value) == true &&
+                    value is JsonString)
+                {
+                    _LastFolder = ((JsonString)value).Value;
+                }
+
+                if (root.TryGetValue("navigationStyle", out value) == true &&
+                    value is JsonString)
+                {
+                    string style = ((JsonString)value).Value;
+                    if (Array.IndexOf(_NavigationStyleOptions, style) >= 0)
+                    {
+                        _NavigationStyle = style;
+                    }
+                }
             }
             catch
             {
@@ -299,6 +398,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 root.Add("hiddenSections", hidden);
 
                 root.Add("autoMaximize", new JsonBool(_AutoMaximize));
+                root.Add("checkForUpdatesOnStartup", new JsonBool(_CheckForUpdatesOnStartup));
+                root.Add("autoBackupOnOpen", new JsonBool(_AutoBackupOnOpen));
+                root.Add("rememberLastFolder", new JsonBool(_RememberLastFolder));
+                root.Add("confirmBeforeOverwrite", new JsonBool(_ConfirmBeforeOverwrite));
+                root.Add("uiSize", new JsonString(_UiSize));
+                root.Add("customTitleFont", new JsonString(_CustomTitleFont));
+                root.Add("lastFolder", new JsonString(_LastFolder));
+                root.Add("navigationStyle", new JsonString(_NavigationStyle));
 
                 File.WriteAllText(
                     SettingsPath,
@@ -442,6 +549,119 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 EnsureLoaded();
                 return _AutoMaximize;
+            }
+        }
+
+        public static bool CurrentCheckForUpdatesOnStartup
+        {
+            get
+            {
+                EnsureLoaded();
+                return _CheckForUpdatesOnStartup;
+            }
+        }
+
+        public static bool CurrentAutoBackupOnOpen
+        {
+            get
+            {
+                EnsureLoaded();
+                return _AutoBackupOnOpen;
+            }
+        }
+
+        public static bool CurrentRememberLastFolder
+        {
+            get
+            {
+                EnsureLoaded();
+                return _RememberLastFolder;
+            }
+        }
+
+        public static bool CurrentConfirmBeforeOverwrite
+        {
+            get
+            {
+                EnsureLoaded();
+                return _ConfirmBeforeOverwrite;
+            }
+        }
+
+        public static string CurrentUiSize
+        {
+            get
+            {
+                EnsureLoaded();
+                return _UiSize;
+            }
+        }
+
+        // Base font size for the whole editor: Small 11, Medium 12 (the
+        // WPF default), Large 14. The shell root binds its FontSize to
+        // this, so it inherits everywhere.
+        public static double CurrentUiFontSize
+        {
+            get
+            {
+                EnsureLoaded();
+                switch (_UiSize)
+                {
+                    case "Small":
+                        return 11;
+                    case "Large":
+                        return 14;
+                    default:
+                        return 12;
+                }
+            }
+        }
+
+        public static string CurrentCustomTitleFont
+        {
+            get
+            {
+                EnsureLoaded();
+                return _CustomTitleFont;
+            }
+        }
+
+        public static string CurrentLastFolder
+        {
+            get
+            {
+                EnsureLoaded();
+                return _LastFolder;
+            }
+        }
+
+        // Remembers the folder a save was opened from or saved to, so the
+        // next Open/Save dialog can start there. Called by SaveLoad; it
+        // records the folder whether or not remembering is turned on, so
+        // turning it back on later picks up where you left off.
+        public static void SetLastFolder(string folder)
+        {
+            EnsureLoaded();
+            if (folder == null)
+            {
+                folder = "";
+            }
+
+            if (_LastFolder == folder)
+            {
+                return;
+            }
+
+            _LastFolder = folder;
+            Save();
+        }
+
+        public static string CurrentNavigationStyle
+        {
+            get
+            {
+                EnsureLoaded();
+                return _NavigationStyle;
             }
         }
 
@@ -858,6 +1078,226 @@ namespace Gibbed.Borderlands2.SaveEdit
                 _AutoMaximize = value;
                 this.NotifyOfPropertyChange(nameof(AutoMaximize));
                 Save();
+            }
+        }
+
+        // Added 2026-11-30 (TJRitz fork): the new settings. Each one
+        // saves itself as soon as it changes, like AutoMaximize above.
+
+        public bool CheckForUpdatesOnStartup
+        {
+            get
+            {
+                EnsureLoaded();
+                return _CheckForUpdatesOnStartup;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (_CheckForUpdatesOnStartup == value)
+                {
+                    return;
+                }
+
+                _CheckForUpdatesOnStartup = value;
+                this.NotifyOfPropertyChange(nameof(CheckForUpdatesOnStartup));
+                Save();
+            }
+        }
+
+        public bool AutoBackupOnOpen
+        {
+            get
+            {
+                EnsureLoaded();
+                return _AutoBackupOnOpen;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (_AutoBackupOnOpen == value)
+                {
+                    return;
+                }
+
+                _AutoBackupOnOpen = value;
+                this.NotifyOfPropertyChange(nameof(AutoBackupOnOpen));
+                Save();
+            }
+        }
+
+        public bool RememberLastFolder
+        {
+            get
+            {
+                EnsureLoaded();
+                return _RememberLastFolder;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (_RememberLastFolder == value)
+                {
+                    return;
+                }
+
+                _RememberLastFolder = value;
+                this.NotifyOfPropertyChange(nameof(RememberLastFolder));
+                Save();
+            }
+        }
+
+        public bool ConfirmBeforeOverwrite
+        {
+            get
+            {
+                EnsureLoaded();
+                return _ConfirmBeforeOverwrite;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (_ConfirmBeforeOverwrite == value)
+                {
+                    return;
+                }
+
+                _ConfirmBeforeOverwrite = value;
+                this.NotifyOfPropertyChange(nameof(ConfirmBeforeOverwrite));
+                Save();
+            }
+        }
+
+        public string[] UiSizeOptions
+        {
+            get { return _UiSizeOptions; }
+        }
+
+        public string UiSize
+        {
+            get
+            {
+                EnsureLoaded();
+                return _UiSize;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (value == null ||
+                    Array.IndexOf(_UiSizeOptions, value) < 0 ||
+                    _UiSize == value)
+                {
+                    return;
+                }
+
+                _UiSize = value;
+                this.NotifyOfPropertyChange(nameof(UiSize));
+                this.NotifyOfPropertyChange(nameof(UiFontSize));
+                Save();
+            }
+        }
+
+        // The shell root binds its FontSize to this, so changing the size
+        // re-scales the whole editor live. Small 11, Medium 12 (the WPF
+        // default), Large 14.
+        public double UiFontSize
+        {
+            get { return CurrentUiFontSize; }
+        }
+
+        // Every font family installed on this PC, for the Custom theme
+        // title font picker. Sorted, so Segoe UI is easy to find again.
+        public string[] AvailableFonts
+        {
+            get
+            {
+                return Fonts.SystemFontFamilies
+                    .Select(f => f.Source)
+                    .OrderBy(name => name)
+                    .ToArray();
+            }
+        }
+
+        public string CustomTitleFont
+        {
+            get
+            {
+                EnsureLoaded();
+                return _CustomTitleFont;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (string.IsNullOrEmpty(value) == true ||
+                    _CustomTitleFont == value)
+                {
+                    return;
+                }
+
+                _CustomTitleFont = value;
+                this.NotifyOfPropertyChange(nameof(CustomTitleFont));
+                Save();
+                if (_Theme == "Custom")
+                {
+                    ThemeManager.ApplyTheme("Custom");
+                }
+            }
+        }
+
+        public string[] NavigationStyleOptions
+        {
+            get { return _NavigationStyleOptions; }
+        }
+
+        public string NavigationStyle
+        {
+            get
+            {
+                EnsureLoaded();
+                return _NavigationStyle;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (value == null ||
+                    Array.IndexOf(_NavigationStyleOptions, value) < 0 ||
+                    _NavigationStyle == value)
+                {
+                    return;
+                }
+
+                _NavigationStyle = value;
+                this.NotifyOfPropertyChange(nameof(NavigationStyle));
+                this.NotifyOfPropertyChange(nameof(IsNavigationTabs));
+                this.NotifyOfPropertyChange(nameof(IsNavigationDropdown));
+                Save();
+            }
+        }
+
+        // True when the tab strip replaces the section dropdown, so the
+        // shell can show one navigation and hide the other.
+        public bool IsNavigationTabs
+        {
+            get
+            {
+                EnsureLoaded();
+                return _NavigationStyle == "Tabs";
+            }
+        }
+
+        public bool IsNavigationDropdown
+        {
+            get
+            {
+                EnsureLoaded();
+                return _NavigationStyle != "Tabs";
             }
         }
 

@@ -209,6 +209,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
+            // Added 2026-11-30 (TJRitz fork): the Custom theme's title
+            // font is the user's own pick from the Settings tab. Other
+            // themes keep their own TjTitleFont. An unknown name just
+            // falls back to the default font at render time.
+            string titleFont = SettingsViewModel.CurrentCustomTitleFont;
+            if (string.IsNullOrEmpty(titleFont) == false)
+            {
+                dictionary["TjTitleFont"] = new FontFamily(titleFont);
+            }
+
             return dictionary;
         }
     }

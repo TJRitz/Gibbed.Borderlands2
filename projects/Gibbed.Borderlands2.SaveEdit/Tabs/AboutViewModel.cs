@@ -132,6 +132,48 @@ namespace Gibbed.Borderlands2.SaveEdit
             thread.Start();
         }
 
+        // Added 2026-11-30 (TJRitz fork): the silent startup check.
+        // Same network call as the manual check, but it only touches the
+        // status line when a new version is actually available - "up to
+        // date" and "could not check" stay silent, so launch stays quiet.
+        // The Updates tab manual check still works exactly as before.
+        public void CheckForUpdatesOnStartup()
+        {
+            if (this._Checking == true)
+            {
+                return;
+            }
+
+            this._Checking = true;
+            this.NotifyOfPropertyChange(nameof(CanCheckForUpdates));
+
+            var thread = new Thread(() =>
+            {
+                var info = AutoUpdater.CheckForUpdate();
+                Application.Current.Dispatcher.BeginInvoke(new System.Action(() =>
+                {
+                    this._Checking = false;
+                    this.NotifyOfPropertyChange(nameof(CanCheckForUpdates));
+
+                    if (info == null)
+                    {
+                        return;
+                    }
+
+                    if (AutoUpdater.IsNewer(info.Tag) == false)
+                    {
+                        return;
+                    }
+
+                    this._DownloadUrl = info.DownloadUrl;
+                    this.IsUpdateAvailable = true;
+                    this.UpdateStatus = "Version " + AutoUpdater.DisplayVersion(info.Tag) + " is available.";
+                }));
+            });
+            thread.IsBackground = true;
+            thread.Start();
+        }
+
         public void UpdateNow()
         {
             if (this._Updating == true || string.IsNullOrEmpty(this._DownloadUrl) == true)

@@ -109,6 +109,26 @@ namespace Gibbed.Borderlands2.SaveEdit
                 ThemeManager.ApplyCurrentTheme();
                 base.OnStartup(sender, e);
                 GameInfo.InfoManager.Touch();
+
+                // Added 2026-11-30 (TJRitz fork): silent update check
+                // on launch. It only ever speaks up on the Updates tab,
+                // and only when a new version is actually available - a
+                // quiet launch stays quiet. Turn it off in Settings
+                // ("check for updates on startup"). Never breaks startup.
+                try
+                {
+                    if (SettingsViewModel.CurrentCheckForUpdatesOnStartup == true)
+                    {
+                        var shell = this._Container.GetExportedValue<ShellViewModel>();
+                        if (shell != null && shell.About != null)
+                        {
+                            shell.About.CheckForUpdatesOnStartup();
+                        }
+                    }
+                }
+                catch
+                {
+                }
             }
             catch (CompositionException ex)
             {

@@ -56,6 +56,25 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Added 2026-11-30 (TJRitz fork): where the file dialogs start.
+        // With "remember the last folder" on, it is the folder the last
+        // save was opened from or saved to (when it still exists);
+        // otherwise it is the usual SaveData folder.
+        private string InitialFolder()
+        {
+            if (SettingsViewModel.CurrentRememberLastFolder == true)
+            {
+                string lastFolder = SettingsViewModel.CurrentLastFolder;
+                if (string.IsNullOrEmpty(lastFolder) == false &&
+                    Directory.Exists(lastFolder) == true)
+                {
+                    return lastFolder;
+                }
+            }
+
+            return this._SavePath;
+        }
+
         public IEnumerable<IResult> OpenFile(Action<string> fileNameAction, Action<Platform> platformAction)
         {
             fileNameAction(null);
@@ -81,10 +100,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .WithFileDo(s => fileName = s)
                 .WithFilterIndexDo(i => filterIndex = i);
 
-            if (string.IsNullOrEmpty(this._SavePath) == false &&
-                Directory.Exists(this._SavePath) == true)
+            var initialFolder = this.InitialFolder();
+            if (string.IsNullOrEmpty(initialFolder) == false &&
+                Directory.Exists(initialFolder) == true)
             {
-                ofr = ofr.In(this._SavePath);
+                ofr = ofr.In(initialFolder);
             }
 
             yield return ofr;
@@ -95,6 +115,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this._FilterIndex = filterIndex;
+            SettingsViewModel.SetLastFolder(Path.GetDirectoryName(fileName));
 
             var platforms = new[]
             {
@@ -119,18 +140,28 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             string fileName = null;
 
-            var ofr = new MySaveFileResult()
-                .PromptForOverwrite()
+            // Added 2026-11-30 (TJRitz fork): with "ask before overwriting
+            // a save" on, the editor asks itself after the dialog (see
+            // WriteSaveAs), so the dialog must not ask first too - one
+            // prompt, not two. With the setting off, the dialog asks like
+            // it always has.
+            var ofr = new MySaveFileResult();
+            if (SettingsViewModel.CurrentConfirmBeforeOverwrite == false)
+            {
+                ofr = ofr.PromptForOverwrite();
+            }
+            ofr = ofr
                 .FilterFiles(
                     ffc => ffc.AddFilter("sav", true)
                               .WithDescription("Save Files")
                               .AddAllFilesFilter())
                 .WithFileDo(s => fileName = s);
 
-            if (string.IsNullOrEmpty(this._SavePath) == false &&
-                Directory.Exists(this._SavePath) == true)
+            var initialFolder = this.InitialFolder();
+            if (string.IsNullOrEmpty(initialFolder) == false &&
+                Directory.Exists(initialFolder) == true)
             {
-                ofr = ofr.In(this._SavePath);
+                ofr = ofr.In(initialFolder);
             }
 
             yield return ofr;
@@ -140,6 +171,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 yield break;
             }
 
+            SettingsViewModel.SetLastFolder(Path.GetDirectoryName(fileName));
             fileNameAction(fileName);
         }
     }

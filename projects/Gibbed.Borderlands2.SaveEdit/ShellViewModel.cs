@@ -315,8 +315,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Modified 2026-11-29: the section picker is always visible now,
         // even with nothing open. The Settings tab is app-level (not
         // gated on a save or profile), so the picker has to be reachable
-        // on launch. The property is kept so the XAML binding stays
-        // intact and the behaviour can be gated again later if needed.
+        // on launch. Modified 2026-11-30: the picker is hidden in Tabs
+        // navigation mode (Settings > navigation), where the tab strip
+        // replaces it - the navigation style drives the visibility now,
+        // and this property stays as the always-true gate underneath.
         public bool IsSectionPickerVisible
         {
             get { return true; }
@@ -524,8 +526,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
 
                     // Added 2026-11-30 (TJRitz fork): opening a save drops a
-                    // backup copy into a "backups" folder next to the exe.
-                    BackupSaveFile(fileName);
+                    // backup copy into a "backups" folder next to the exe -
+                    // unless the user turned backups off in Settings.
+                    if (SettingsViewModel.CurrentAutoBackupOnOpen == true)
+                    {
+                        BackupSaveFile(fileName);
+                    }
 
                     try
                     {
@@ -798,6 +804,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
+            // Added 2026-11-30 (TJRitz fork): "ask before overwriting a
+            // save" - the Hybrid tab's Save button asks too.
+            if (SettingsViewModel.CurrentConfirmBeforeOverwrite == true)
+            {
+                if (MessageBox.Show(
+                        "Save over this file?\n\n" + this.SavePath,
+                        "Save",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Question) != MessageBoxResult.Yes)
+                {
+                    return;
+                }
+            }
+
             try
             {
                 this.WriteSave(this.SavePath, this.SaveFile);
@@ -821,6 +841,26 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var savePath = this.SavePath;
             var saveFile = this.SaveFile;
+
+            // Added 2026-11-30 (TJRitz fork): "ask before overwriting a
+            // save" - when on, Save asks first. Off by default, so nobody
+            // gets a new popup they did not ask for.
+            if (SettingsViewModel.CurrentConfirmBeforeOverwrite == true)
+            {
+                var result = MessageBoxResult.No;
+                yield return
+                    new MyMessageBox(
+                        "Save over this file?\n\n" + savePath,
+                        "Save")
+                        .WithButton(MessageBoxButton.YesNo)
+                        .WithDefaultResult(MessageBoxResult.No)
+                        .WithResultDo(r => result = r)
+                        .WithIcon(MessageBoxImage.Question);
+                if (result != MessageBoxResult.Yes)
+                {
+                    yield break;
+                }
+            }
 
             yield return new DelegateResult(
                 () => WriteSave(savePath, saveFile))
@@ -853,6 +893,28 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var saveFile = this.SaveFile;
+
+            // Added 2026-11-30 (TJRitz fork): "ask before overwriting a
+            // save" - when on, Save As asks first, but only when the file
+            // already exists. Saving to a new name never prompts, and the
+            // file dialog's own overwrite prompt still covers the rest.
+            if (SettingsViewModel.CurrentConfirmBeforeOverwrite == true &&
+                File.Exists(savePath) == true)
+            {
+                var result = MessageBoxResult.No;
+                yield return
+                    new MyMessageBox(
+                        "Save over this file?\n\n" + savePath,
+                        "Save")
+                        .WithButton(MessageBoxButton.YesNo)
+                        .WithDefaultResult(MessageBoxResult.No)
+                        .WithResultDo(r => result = r)
+                        .WithIcon(MessageBoxImage.Question);
+                if (result != MessageBoxResult.Yes)
+                {
+                    yield break;
+                }
+            }
 
             yield return new DelegateResult(
                 () =>
