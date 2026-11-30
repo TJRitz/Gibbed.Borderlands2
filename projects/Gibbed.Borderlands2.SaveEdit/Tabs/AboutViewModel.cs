@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -20,7 +20,16 @@
  *    distribution.
  */
 
+// Modified 2026-11-29 (TJRitz fork): the Updates tab now checks for new
+// versions and installs them. The network work runs on a background
+// thread so the UI never freezes; the results come back through the
+// dispatcher. A failed check or download only ever shows a status line —
+// it never throws and never touches saves or settings.
+
+using System;
 using System.ComponentModel.Composition;
+using System.Threading;
+using System.Windows;
 using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -28,22 +37,134 @@ namespace Gibbed.Borderlands2.SaveEdit
     [Export(typeof(AboutViewModel))]
     internal class AboutViewModel : PropertyChangedBase
     {
+        private string _UpdateStatus = string.Empty;
+        private bool _IsUpdateAvailable;
+        private bool _Checking;
+        private bool _Updating;
+        private string _DownloadUrl;
+
         [ImportingConstructor]
         public AboutViewModel()
         {
         }
 
-        // Modified 2026-11-29: sanity checker on/off switch (#116).
-        // Checked means the checker is off: modded parts are left exactly
-        // as they are for saves and codes opened or pasted afterwards.
-        public bool DisableSanityChecker
+        public string CurrentVersionText
         {
-            get { return SanityCheckerSettings.IsEnabled == false; }
+            get { return "You are on version " + AppInfo.CurrentVersion; }
+        }
+
+        public string UpdateStatus
+        {
+            get { return this._UpdateStatus; }
             set
             {
-                SanityCheckerSettings.IsEnabled = value == false;
-                this.NotifyOfPropertyChange(nameof(DisableSanityChecker));
+                if (this._UpdateStatus != value)
+                {
+                    this._UpdateStatus = value;
+                    this.NotifyOfPropertyChange(nameof(UpdateStatus));
+                }
             }
+        }
+
+        public bool IsUpdateAvailable
+        {
+            get { return this._IsUpdateAvailable; }
+            set
+            {
+                if (this._IsUpdateAvailable != value)
+                {
+                    this._IsUpdateAvailable = value;
+                    this.NotifyOfPropertyChange(nameof(IsUpdateAvailable));
+                    this.NotifyOfPropertyChange(nameof(CanUpdateNow));
+                }
+            }
+        }
+
+        public bool CanCheckForUpdates
+        {
+            get { return this._Checking == false && this._Updating == false; }
+        }
+
+        public bool CanUpdateNow
+        {
+            get { return this._IsUpdateAvailable == true && this._Updating == false; }
+        }
+
+        public void CheckForUpdates()
+        {
+            if (this._Checking == true)
+            {
+                return;
+            }
+
+            this._Checking = true;
+            this.NotifyOfPropertyChange(nameof(CanCheckForUpdates));
+            this.UpdateStatus = "Checking for updates...";
+
+            var thread = new Thread(() =>
+            {
+                var info = AutoUpdater.CheckForUpdate();
+                Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    this._Checking = false;
+                    this.NotifyOfPropertyChange(nameof(CanCheckForUpdates));
+
+                    if (info == null)
+                    {
+                        this.IsUpdateAvailable = false;
+                        this.UpdateStatus = "Could not check for updates.";
+                        return;
+                    }
+
+                    if (AutoUpdater.IsNewer(info.Tag) == false)
+                    {
+                        this.IsUpdateAvailable = false;
+                        this.UpdateStatus = "You are up to date.";
+                        return;
+                    }
+
+                    this._DownloadUrl = info.DownloadUrl;
+                    this.IsUpdateAvailable = true;
+                    this.UpdateStatus = "Version " + AutoUpdater.DisplayVersion(info.Tag) + " is available.";
+                }));
+            });
+            thread.IsBackground = true;
+            thread.Start();
+        }
+
+        public void UpdateNow()
+        {
+            if (this._Updating == true || string.IsNullOrEmpty(this._DownloadUrl) == true)
+            {
+                return;
+            }
+
+            this._Updating = true;
+            this.NotifyOfPropertyChange(nameof(CanCheckForUpdates));
+            this.NotifyOfPropertyChange(nameof(CanUpdateNow));
+            this.UpdateStatus = "Downloading update...";
+
+            string downloadUrl = this._DownloadUrl;
+            var thread = new Thread(() =>
+            {
+                bool ready = AutoUpdater.DownloadAndInstall(downloadUrl);
+                Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (ready == false)
+                    {
+                        this._Updating = false;
+                        this.NotifyOfPropertyChange(nameof(CanCheckForUpdates));
+                        this.NotifyOfPropertyChange(nameof(CanUpdateNow));
+                        this.UpdateStatus = "Update failed. Please try again, or download the new version from GitHub.";
+                        return;
+                    }
+
+                    // The batch file swaps the exe in after the app exits.
+                    Application.Current.Shutdown();
+                }));
+            });
+            thread.IsBackground = true;
+            thread.Start();
         }
     }
 }
