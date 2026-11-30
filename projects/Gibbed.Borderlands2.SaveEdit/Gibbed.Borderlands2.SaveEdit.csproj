@@ -2,7 +2,8 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net40</TargetFramework>
-    <AssemblyTitle>Gibbed's Borderlands 2 Save Editor</AssemblyTitle>
+    <AssemblyTitle>TJ Ritz's Borderlands 2 Save Editor</AssemblyTitle>
+    <AssemblyName>TJ Ritz Borderlands 2 Save Editor</AssemblyName>
     <Company>Gibbed</Company>
     <Authors>Gibbed</Authors>
     <Description>http://gib.me/</Description>
