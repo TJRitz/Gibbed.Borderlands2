@@ -6,9 +6,11 @@
                     xmlns:pgconv="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid.Converters;assembly=Xceed.Wpf.Toolkit"
                     xmlns:utilities="clr-namespace:Xceed.Wpf.Toolkit.Core.Utilities;assembly=Xceed.Wpf.Toolkit"
                     xmlns:commands="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid.Commands;assembly=Xceed.Wpf.Toolkit"
-                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:saveedit="clr-namespace:Gibbed.Borderlands2.SaveEdit">
     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     <conv:InverseBoolConverter x:Key="InverseBoolConverter" />
+    <saveedit:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" />
     <pgconv:ExpandableObjectMarginConverter x:Key="ExpandableObjectMarginConverter" />
     <x:Static x:Key="EmptyString"
               Member="sys:String.Empty" />
@@ -624,20 +626,24 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <Grid Margin="{Binding Level, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ExpandableObjectMarginConverter}}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="20" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <ToggleButton Grid.Column="0"
-                                                      Template="{StaticResource ExpanderToggleButton}"
-                                                      OverridesDefaultStyle="True"
+                                        <!-- Expandable property: the whole name block
+                                             (chevron + name) is one button, so clicking
+                                             anywhere on it expands/collapses. -->
+                                        <ToggleButton x:Name="NameToggle"
+                                                      Template="{StaticResource ExpanderHeaderToggleButton}"
                                                       IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
+                                                      Content="{Binding DisplayName, RelativeSource={RelativeSource TemplatedParent}}"
+                                                      OverridesDefaultStyle="True"
+                                                      HorizontalAlignment="Stretch"
+                                                      HorizontalContentAlignment="Stretch"
                                                       Visibility="{Binding IsExpandable, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                                        <TextBlock Grid.Column="1"
+                                        <!-- Plain property: just the name, no chevron. -->
+                                        <TextBlock x:Name="NameText"
                                                    Text="{Binding DisplayName, RelativeSource={RelativeSource TemplatedParent}}"
                                                    HorizontalAlignment="Stretch"
                                                    VerticalAlignment="Center"
-                                                   TextTrimming="CharacterEllipsis" />
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Visibility="{Binding IsExpandable, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
                                     </Grid>
                                     <Grid Grid.Column="1"
                                           HorizontalAlignment="Right"
@@ -700,9 +706,15 @@
                             <Setter TargetName="PART_Name"
                                     Property="Background"
                                     Value="{DynamicResource TjSelection}" />
-                            <Setter TargetName="PART_Name"
-                                    Property="TextElement.Foreground"
+                            <Setter TargetName="NameText"
+                                    Property="Foreground"
                                     Value="{DynamicResource TjSelectionText}" />
+                            <Setter TargetName="NameToggle"
+                                    Property="Foreground"
+                                    Value="{DynamicResource TjSelectionText}" />
+                            <Setter TargetName="PART_Editor"
+                                    Property="Background"
+                                    Value="{DynamicResource TjSelection}" />
                         </Trigger>
                         <Trigger Property="IsEnabled"
                                  Value="False">
