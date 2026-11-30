@@ -152,6 +152,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             "material",
             "prefix",
             "title",
+            "level",
         };
 
         static BackpackViewModel()
@@ -1390,6 +1391,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                     break;
                 case "title":
                     target.TitlePart = source.TitlePart;
+                    break;
+                case "level":
+                    // Same as weapons: the level is the grade plus
+                    // the game stage, so both copy together.
+                    target.ManufacturerGradeIndex = source.ManufacturerGradeIndex;
+                    target.GameStage = source.GameStage;
                     break;
             }
         }
