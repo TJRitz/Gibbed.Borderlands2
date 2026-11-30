@@ -41,7 +41,7 @@
                     Value="White" />
         </Style>
     </d:DesignerProperties.DesignStyle>
-    <StackPanel>
+    <StackPanel Background="{DynamicResource TjBackground}">
         <TextBlock Margin="3"
                    TextWrapping="Wrap"
                    FontWeight="Bold"

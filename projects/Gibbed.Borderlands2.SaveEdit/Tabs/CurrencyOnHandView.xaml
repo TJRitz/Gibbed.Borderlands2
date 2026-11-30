@@ -34,7 +34,7 @@
                     Value="White" />
         </Style>
     </d:DesignerProperties.DesignStyle>
-    <StackPanel>
+    <StackPanel Background="{DynamicResource TjBackground}">
         <Expander Header="Currency"
                   IsExpanded="True">
             <Grid>

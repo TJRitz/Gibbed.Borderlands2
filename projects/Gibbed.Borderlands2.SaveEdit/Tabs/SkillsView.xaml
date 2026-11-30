@@ -147,7 +147,7 @@
             </Border>
         </DataTemplate>
     </UserControl.Resources>
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <ScrollViewer Background="{DynamicResource TjBackground}" VerticalScrollBarVisibility="Auto">
         <StackPanel Orientation="Vertical">
             <TextBlock Text="{Binding Path=ClassDisplayName}"
                        FontSize="16"

@@ -47,7 +47,7 @@
             </CollectionViewSource.GroupDescriptions>
         </CollectionViewSource>
     </UserControl.Resources>
-    <DockPanel>
+    <DockPanel Background="{DynamicResource TjBackground}">
         <TextBlock DockPanel.Dock="Top"
                    Margin="3"
                    Text="open a save to see its missions.">

@@ -38,7 +38,7 @@
                     Value="White" />
         </Style>
     </d:DesignerProperties.DesignStyle>
-    <StackPanel Orientation="Vertical">
+    <StackPanel Background="{DynamicResource TjBackground}" Orientation="Vertical">
         <Expander Header="Save"
                   IsExpanded="True">
             <Grid>

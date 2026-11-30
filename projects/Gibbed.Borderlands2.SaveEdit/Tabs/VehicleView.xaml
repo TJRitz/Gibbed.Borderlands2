@@ -85,7 +85,7 @@
             </CollectionViewSource.GroupDescriptions>
         </CollectionViewSource>
     </UserControl.Resources>
-    <StackPanel Orientation="Vertical">
+    <StackPanel Background="{DynamicResource TjBackground}" Orientation="Vertical">
         <Expander Header="Runner"
                   IsExpanded="True">
             <Grid>

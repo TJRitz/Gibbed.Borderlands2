@@ -40,7 +40,7 @@
                     Value="White" />
         </Style>
     </d:DesignerProperties.DesignStyle>
-    <StackPanel>
+    <StackPanel Background="{DynamicResource TjBackground}">
         <Expander Header="Profile"
                   IsExpanded="True">
             <StackPanel>

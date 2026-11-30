@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -46,7 +46,7 @@
             </CollectionViewSource.GroupDescriptions>
         </CollectionViewSource>
     </UserControl.Resources>
-    <DockPanel>
+    <DockPanel Background="{DynamicResource TjBackground}">
         <c:Message.Attach>
             [Shortcut Control+V] = [Action PasteCode]
         </c:Message.Attach>
@@ -188,7 +188,8 @@
                       SelectionMode="Single">
                 <!-- Modified 2026-11-29: plain C / D / B / Delete work on the ticked
                      slots (bulk actions). They only fire when the backpack list has
-                     focus, so they do not steal keys while typing in a text field; the actions also check for a focused text box. The Ctrl
+                     focus, so they do not steal keys while typing in a text field;
+                     the actions also check for a focused text box. The Ctrl
                      versions still work on the selected slot only.
                      NOTE: WPF KeyGesture does not allow a bare letter key
                      (None+C throws at startup), so C / D / B are handled from

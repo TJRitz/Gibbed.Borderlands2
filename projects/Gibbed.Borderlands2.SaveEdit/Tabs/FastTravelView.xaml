@@ -50,7 +50,7 @@
             </CollectionViewSource.GroupDescriptions>
         </CollectionViewSource>
     </UserControl.Resources>
-    <DockPanel LastChildFill="True">
+    <DockPanel Background="{DynamicResource TjBackground}" LastChildFill="True">
         <GroupBox DockPanel.Dock="Top"
                   Header="Last Visited Teleporter">
             <ComboBox ItemsSource="{Binding Source={StaticResource GroupedAvailableTeleporters}}"
