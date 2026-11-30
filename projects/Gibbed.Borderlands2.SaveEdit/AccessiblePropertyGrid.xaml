@@ -701,21 +701,6 @@
                                     Property="Background"
                                     Value="{DynamicResource TjButtonHover}" />
                         </Trigger>
-                        <Trigger Property="IsSelected"
-                                 Value="True">
-                            <Setter TargetName="PART_Name"
-                                    Property="Background"
-                                    Value="{DynamicResource TjSelection}" />
-                            <Setter TargetName="NameText"
-                                    Property="Foreground"
-                                    Value="{DynamicResource TjSelectionText}" />
-                            <Setter TargetName="NameToggle"
-                                    Property="Foreground"
-                                    Value="{DynamicResource TjSelectionText}" />
-                            <Setter TargetName="PART_Editor"
-                                    Property="Background"
-                                    Value="{DynamicResource TjSelection}" />
-                        </Trigger>
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="Foreground"
