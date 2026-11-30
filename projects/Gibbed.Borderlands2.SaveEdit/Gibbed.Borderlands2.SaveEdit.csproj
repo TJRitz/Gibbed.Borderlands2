@@ -101,6 +101,7 @@
     <Resource Include="Themes\Weeknd\Fonts\Engravers Bold Regular.ttf" />
     <Resource Include="Themes\Weeknd\Fonts\impact.ttf" />
     <Resource Include="Themes\Weeknd\Fonts\Mars Attacks.ttf" />
+    <Resource Include="Themes\Weeknd\Fonts\AbelRoman-AuroraRecreation.ttf" />
     <Resource Include="Themes\Weeknd\Images\HouseOfBalloonsBackground.jpg" />
     <Resource Include="Themes\Weeknd\Images\ThursdayBackground.jpg" />
     <Resource Include="Themes\Weeknd\Images\EchoesOfSilenceBackground.jpg" />
