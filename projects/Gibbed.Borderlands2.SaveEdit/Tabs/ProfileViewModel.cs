@@ -42,6 +42,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         private uint _BadassSecondValue;
         private bool _HasBadassFirstValue;
         private bool _HasBadassSecondValue;
+        private uint _BadassTokens;
+        private bool _HasBadassTokens;
         private uint _GoldenKeys;
         private uint _GoldenKeysLoaded;
         private bool _HasGoldenKeys;
@@ -51,18 +53,22 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         #region Properties
         /// <summary>
-        /// First half of the Badass Rank (property 0x0188). The displayed
-        /// Rank is (first + second) / 10. See ProfileData.
+        /// Badass Rank as the game shows it: (0x0188 + 0x0189) / 10.
+        /// Setting it writes the value x 5 to both halves behind the
+        /// scenes, so the tab shows one box instead of the two raw
+        /// halves. The halves stay private backing fields; an untouched
+        /// profile keeps its original halves byte-for-byte. See ProfileData.
         /// </summary>
-        public uint BadassFirstValue
+        public uint BadassRank
         {
-            get { return this._BadassFirstValue; }
+            get { return (this._BadassFirstValue + this._BadassSecondValue) / 10; }
             set
             {
-                if (this._BadassFirstValue != value)
+                if (value != this.BadassRank)
                 {
-                    this._BadassFirstValue = value;
-                    this.NotifyOfPropertyChange(nameof(BadassFirstValue));
+                    this._BadassFirstValue = value * 5;
+                    this._BadassSecondValue = value * 5;
+                    this.NotifyOfPropertyChange(nameof(BadassRank));
                     this.NotifyOfPropertyChange(nameof(HasVeryHighBadassValue));
                     this.NotifyOfPropertyChange(nameof(VeryHighBadassWarningVisibility));
                 }
@@ -70,20 +76,17 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         /// <summary>
-        /// Second half of the Badass Rank (property 0x0189). The displayed
-        /// Rank is (first + second) / 10. See ProfileData.
+        /// Badass Tokens (property 0x018a), written as-is. See ProfileData.
         /// </summary>
-        public uint BadassSecondValue
+        public uint BadassTokens
         {
-            get { return this._BadassSecondValue; }
+            get { return this._BadassTokens; }
             set
             {
-                if (this._BadassSecondValue != value)
+                if (this._BadassTokens != value)
                 {
-                    this._BadassSecondValue = value;
-                    this.NotifyOfPropertyChange(nameof(BadassSecondValue));
-                    this.NotifyOfPropertyChange(nameof(HasVeryHighBadassValue));
-                    this.NotifyOfPropertyChange(nameof(VeryHighBadassWarningVisibility));
+                    this._BadassTokens = value;
+                    this.NotifyOfPropertyChange(nameof(BadassTokens));
                 }
             }
         }
@@ -180,10 +183,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             uint value;
             this._HasBadassFirstValue = profile.TryGetIntValue(
                 ProfileData.BadassFirstPropertyId, out value);
-            this.BadassFirstValue = value;
+            this._BadassFirstValue = value;
             this._HasBadassSecondValue = profile.TryGetIntValue(
                 ProfileData.BadassSecondPropertyId, out value);
-            this.BadassSecondValue = value;
+            this._BadassSecondValue = value;
+            this._HasBadassTokens = profile.TryGetIntValue(
+                ProfileData.BadassTokensPropertyId, out value);
+            this._BadassTokens = value;
+            this.NotifyOfPropertyChange(nameof(BadassRank));
+            this.NotifyOfPropertyChange(nameof(BadassTokens));
+            this.NotifyOfPropertyChange(nameof(HasVeryHighBadassValue));
+            this.NotifyOfPropertyChange(nameof(VeryHighBadassWarningVisibility));
             this._HasGoldenKeys = profile.TryGetGoldenKeys(out value);
             this.GoldenKeys = value;
             this._GoldenKeysLoaded = value;
@@ -209,6 +219,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 profile.SetIntValue(ProfileData.BadassSecondPropertyId,
                                     this._BadassSecondValue);
+            }
+            if (this._HasBadassTokens == true)
+            {
+                profile.SetIntValue(ProfileData.BadassTokensPropertyId,
+                                    this._BadassTokens);
             }
             // Golden Keys: only rebuild the 0x06a2 array when the count
             // actually changed. An untouched count preserves the original

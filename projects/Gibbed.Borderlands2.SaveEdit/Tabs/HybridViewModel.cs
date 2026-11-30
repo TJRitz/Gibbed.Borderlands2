@@ -5,9 +5,13 @@
 // only on the Backpack/Bank tabs. Hybrid guns are broken by design.
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.ComponentModel.Composition;
+using System.Globalization;
 using System.Linq;
+using System.Windows.Data;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
@@ -45,6 +49,21 @@ namespace Gibbed.Borderlands2.SaveEdit
         private IEnumerable<string> _MaterialPartAssets;
         private IEnumerable<string> _PrefixPartAssets;
         private IEnumerable<string> _TitlePartAssets;
+
+        // Grouped views of the long lists: the same assets, shown in the
+        // dropdowns in sections by weapon family instead of one flat wall.
+        private ICollectionView _BalanceGroupedAssets;
+        private ICollectionView _BodyPartGroupedAssets;
+        private ICollectionView _GripPartGroupedAssets;
+        private ICollectionView _BarrelGroupedAssets;
+        private ICollectionView _SightGroupedAssets;
+        private ICollectionView _StockGroupedAssets;
+        private ICollectionView _ElementalGroupedAssets;
+        private ICollectionView _Accessory1GroupedAssets;
+        private ICollectionView _Accessory2GroupedAssets;
+        private ICollectionView _MaterialGroupedAssets;
+        private ICollectionView _PrefixGroupedAssets;
+        private ICollectionView _TitleGroupedAssets;
 
         public HybridViewModel()
         {
@@ -195,12 +214,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> BalanceAssets
+        public ICollectionView BalanceAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._BalanceAssets;
+                return this._BalanceGroupedAssets;
             }
         }
 
@@ -213,102 +232,102 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> BodyPartAssets
+        public ICollectionView BodyPartAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._BodyPartAssets;
+                return this._BodyPartGroupedAssets;
             }
         }
 
-        public IEnumerable<string> GripPartAssets
+        public ICollectionView GripPartAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._GripPartAssets;
+                return this._GripPartGroupedAssets;
             }
         }
 
-        public IEnumerable<string> BarrelPartAssets
+        public ICollectionView BarrelPartAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._BarrelPartAssets;
+                return this._BarrelPartGroupedAssets;
             }
         }
 
-        public IEnumerable<string> SightPartAssets
+        public ICollectionView SightPartAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._SightPartAssets;
+                return this._SightPartGroupedAssets;
             }
         }
 
-        public IEnumerable<string> StockPartAssets
+        public ICollectionView StockPartAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._StockPartAssets;
+                return this._StockPartGroupedAssets;
             }
         }
 
-        public IEnumerable<string> ElementalPartAssets
+        public ICollectionView ElementalPartAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._ElementalPartAssets;
+                return this._ElementalPartGroupedAssets;
             }
         }
 
-        public IEnumerable<string> Accessory1PartAssets
+        public ICollectionView Accessory1PartAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._Accessory1PartAssets;
+                return this._Accessory1PartGroupedAssets;
             }
         }
 
-        public IEnumerable<string> Accessory2PartAssets
+        public ICollectionView Accessory2PartAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._Accessory2PartAssets;
+                return this._Accessory2PartGroupedAssets;
             }
         }
 
-        public IEnumerable<string> MaterialPartAssets
+        public ICollectionView MaterialPartAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._MaterialPartAssets;
+                return this._MaterialPartGroupedAssets;
             }
         }
 
-        public IEnumerable<string> PrefixPartAssets
+        public ICollectionView PrefixPartAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._PrefixPartAssets;
+                return this._PrefixPartGroupedAssets;
             }
         }
 
-        public IEnumerable<string> TitlePartAssets
+        public ICollectionView TitlePartAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._TitlePartAssets;
+                return this._TitlePartGroupedAssets;
             }
         }
 
@@ -419,6 +438,82 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._TitlePartAssets = SanityCheckerSettings.IncludeCurrentValue(
                 BaseWeaponViewModel.CreateAssetList(nameParts),
                 this.Weapon.TitlePart);
+
+            // Grouped views for the dropdowns: each long list is shown in
+            // sections by weapon family instead of one flat wall.
+            this._BalanceGroupedAssets = GroupedAssets(this._BalanceAssets);
+            this._BodyPartGroupedAssets = GroupedAssets(this._BodyPartAssets);
+            this._GripPartGroupedAssets = GroupedAssets(this._GripPartAssets);
+            this._BarrelGroupedAssets = GroupedAssets(this._BarrelPartAssets);
+            this._SightGroupedAssets = GroupedAssets(this._SightPartAssets);
+            this._StockGroupedAssets = GroupedAssets(this._StockPartAssets);
+            this._ElementalGroupedAssets = GroupedAssets(this._ElementalPartAssets);
+            this._Accessory1GroupedAssets = GroupedAssets(this._Accessory1PartAssets);
+            this._Accessory2GroupedAssets = GroupedAssets(this._Accessory2PartAssets);
+            this._MaterialGroupedAssets = GroupedAssets(this._MaterialPartAssets);
+            this._PrefixGroupedAssets = GroupedAssets(this._PrefixPartAssets);
+            this._TitleGroupedAssets = GroupedAssets(this._TitlePartAssets);
+        }
+
+        private static ICollectionView GroupedAssets(IEnumerable<string> assets)
+        {
+            var view = new ListCollectionView(assets.ToList());
+            view.GroupDescriptions.Add(new PropertyGroupDescription(
+                ".", new WeaponFamilyGroupConverter()));
+            return view;
+        }
+
+        /// <summary>
+        /// Maps a full asset path to its weapon family, for grouping the
+        /// Hybrid dropdowns: GD_Weap_Pistol -> Pistols, GD_Weap_SMG ->
+        /// SMGs, GD_Weap_Shotgun -> Shotguns, GD_Weap_SniperRifle(s) ->
+        /// Sniper Rifles, GD_Weap_AssaultRifle -> Assault Rifles,
+        /// GD_Weap_Launcher(s) -> Launchers. Anything else -> Other.
+        /// </summary>
+        private sealed class WeaponFamilyGroupConverter : IValueConverter
+        {
+            public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            {
+                var path = value as string;
+                if (string.IsNullOrEmpty(path) == true)
+                {
+                    return "Other";
+                }
+                if (path == "None")
+                {
+                    return "None";
+                }
+                if (path.StartsWith("GD_Weap_Pistol", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return "Pistols";
+                }
+                if (path.StartsWith("GD_Weap_SMG", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return "SMGs";
+                }
+                if (path.StartsWith("GD_Weap_Shotgun", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return "Shotguns";
+                }
+                if (path.StartsWith("GD_Weap_SniperRifle", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return "Sniper Rifles";
+                }
+                if (path.StartsWith("GD_Weap_AssaultRifle", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return "Assault Rifles";
+                }
+                if (path.StartsWith("GD_Weap_Launcher", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return "Launchers";
+                }
+                return "Other";
+            }
+
+            public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            {
+                throw new NotSupportedException();
+            }
         }
 
         private static void AddParts(HashSet<string> destination, IEnumerable<string> source)

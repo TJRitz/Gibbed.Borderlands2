@@ -70,30 +70,30 @@
                     <Label Grid.Row="0"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
-                           Content="Badass Rank, first half (0x0188):" />
+                           Content="Badass Rank:" />
                     <xctk:IntegerUpDown Grid.Row="0"
                                          Grid.Column="1"
                                          Margin="3"
                                          Minimum="0"
-                                         Value="{Binding Path=BadassFirstValue, UpdateSourceTrigger=PropertyChanged}"
+                                         Value="{Binding Path=BadassRank, UpdateSourceTrigger=PropertyChanged}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
                     <Label Grid.Row="1"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
-                           Content="Badass Rank, second half (0x0189):" />
+                           Content="Badass Tokens:" />
                     <xctk:IntegerUpDown Grid.Row="1"
                                          Grid.Column="1"
                                          Margin="3"
                                          Minimum="0"
-                                         Value="{Binding Path=BadassSecondValue, UpdateSourceTrigger=PropertyChanged}"
+                                         Value="{Binding Path=BadassTokens, UpdateSourceTrigger=PropertyChanged}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
                 </Grid>
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
                            FontWeight="Bold"
-                           Text="Badass Rank is stored across these two values. The game shows Rank as (first + second) / 10, so 10,080 + 10,080 shows as Rank 2,016. Badass Tokens are a separate value (0x018a)." />
+                           Text="Badass Rank is stored across two values (0x0188 + 0x0189). The game shows Rank as (first + second) / 10; this box sets both halves to Rank x 5, so Rank 2,016 is stored as 10,080 + 10,080. Badass Tokens are a separate value (0x018a)." />
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
                            Text="Community guidance (PS4 scene): keep Badass Rank at 0 and set Tokens to about 9,999,999 instead -- high Rank values cause trouble in-game." />
@@ -101,7 +101,7 @@
                            TextWrapping="Wrap"
                            FontWeight="Bold"
                            Visibility="{Binding Path=VeryHighBadassWarningVisibility}"
-                           Text="Warning: one or both values are above 100,000. Very high Badass Rank values are known to cause trouble in-game; check in-game before pushing either one higher." />
+                           Text="Warning: Badass Rank is very high. Very high Badass Rank values are known to cause trouble in-game; check in-game before pushing it higher." />
             </StackPanel>
         </Expander>
         <Expander Header="Golden Keys"
@@ -141,7 +141,7 @@
                            Text="Bonus-stat percentages (0x048f, confirmed) are not editable here yet: the editor for them is not built yet." />
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
-                           Text="Saving this profile preserves everything else byte-for-byte: keybindings, redeemed SHiFT codes, unlocked heads/skins, and Claptrap's stash are never rewritten, only the two values above." />
+                           Text="Saving this profile preserves everything else byte-for-byte: keybindings, redeemed SHiFT codes, unlocked heads/skins, and Claptrap's stash are never rewritten, only the Badass Rank, Badass Tokens, and Golden Keys values above." />
             </StackPanel>
         </Expander>
     </StackPanel>
