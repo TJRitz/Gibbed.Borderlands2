@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -293,47 +293,10 @@
     <!-- Toolbar buttons: setters only, no template — the xctk
          DropDownButton in the toolbars keeps its own template this way,
          and only its colours change. -->
+    <!-- Toolbar buttons use the same modern button look as every other button (Terry, 2026-11-29) -->
     <Style x:Key="{x:Static ToolBar.ButtonStyleKey}"
-           TargetType="{x:Type Button}">
-        <Setter Property="Background"
-                Value="Transparent" />
-        <Setter Property="Foreground"
-                Value="{StaticResource TjText}" />
-        <Setter Property="BorderBrush"
-                Value="Transparent" />
-        <Setter Property="BorderThickness"
-                Value="1" />
-        <Setter Property="Padding"
-                Value="6,3" />
-        <Setter Property="Margin"
-                Value="1,0" />
-        <Style.Triggers>
-            <Trigger Property="IsMouseOver"
-                     Value="True">
-                <Setter Property="Background"
-                        Value="{StaticResource TjButtonHover}" />
-                <Setter Property="BorderBrush"
-                        Value="{StaticResource TjBorder}" />
-            </Trigger>
-            <Trigger Property="IsPressed"
-                     Value="True">
-                <Setter Property="Background"
-                        Value="{StaticResource TjButtonBackground}" />
-            </Trigger>
-            <Trigger Property="IsKeyboardFocused"
-                     Value="True">
-                <Setter Property="BorderBrush"
-                        Value="{StaticResource TjAccent}" />
-            </Trigger>
-            <Trigger Property="IsEnabled"
-                     Value="False">
-                <Setter Property="Foreground"
-                        Value="{StaticResource TjDisabledText}" />
-                <Setter Property="Opacity"
-                        Value="0.55" />
-            </Trigger>
-        </Style.Triggers>
-    </Style>
+           TargetType="{x:Type Button}"
+           BasedOn="{StaticResource {x:Type Button}}" />
     <Style x:Key="{x:Static ToolBar.SeparatorStyleKey}"
            TargetType="{x:Type Separator}">
         <Setter Property="Background"
@@ -456,8 +419,8 @@
                                     <Grid Background="Transparent">
                                         <Path x:Name="Arrow"
                                               Data="M 0 0 L 4 4 L 8 0"
-                                              Stroke="{DynamicResource TjTextMuted}"
-                                              StrokeThickness="1.5"
+                                              Stroke="{DynamicResource TjText}"
+                                              StrokeThickness="2"
                                               HorizontalAlignment="Right"
                                               VerticalAlignment="Center"
                                               Margin="0,0,10,0"
