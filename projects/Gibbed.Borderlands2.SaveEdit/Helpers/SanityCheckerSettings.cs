@@ -10,20 +10,32 @@ namespace Gibbed.Borderlands2.SaveEdit
 {
     internal static class SanityCheckerSettings
     {
-        // True by default: the editor behaves exactly as before, and only
-        // parts valid for an item's balance are offered or accepted. Set to
-        // false (from the About tab) to leave modded parts as they are.
-        // Applies to saves and codes opened or pasted after changing it.
+        // True by default: parts that are not valid for an item's balance
+        // are flagged with a warning icon. The item's current value is
+        // always in its drop-down list, so the box never goes blank when
+        // the list is rebuilt. Set to false (from the check box on the
+        // Backpack and Bank tabs) to turn the warnings off, so modded parts
+        // are never flagged. Applies to saves and codes opened or pasted
+        // after changing it.
         public static bool IsEnabled { get; set; } = true;
 
-        // When the checker is off, make sure an item's current value is in
-        // its drop-down list, so the combo box never clears it back to None
-        // when the list is rebuilt. When the checker is on, the list is
-        // returned untouched, so the default behaviour does not change.
+        // Always make sure an item's current value is in its drop-down
+        // list, so the combo box never clears it back to None when the
+        // list is rebuilt. The part boxes are editable MyComboBoxes whose
+        // Text is bound two-way to the part value, and MyComboBox re-selects
+        // Text when its list changes: if the current value is not in the
+        // new list (weapon type or balance just changed, or the part is a
+        // modded one), the box goes blank AND pushes an empty string back
+        // through the binding, destroying the part value in the save.
+        // Including the current value keeps the box showing it (flagged by
+        // the warning icon when it is not valid for the balance) until the
+        // user picks a replacement. For a valid save the current value is
+        // already in the list, so this changes nothing there. The on/off
+        // switch still controls the validation warnings, so it stays
+        // meaningful.
         public static IEnumerable<string> IncludeCurrentValue(IEnumerable<string> assets, string currentValue)
         {
-            if (IsEnabled == true ||
-                string.IsNullOrEmpty(currentValue) == true ||
+            if (string.IsNullOrEmpty(currentValue) == true ||
                 assets == null)
             {
                 return assets;
