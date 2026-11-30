@@ -13,9 +13,13 @@
                     Value="White" />
         </Style>
     </d:DesignerProperties.DesignStyle>
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -34,42 +38,104 @@
             <LineBreak />
             <Run Text="updates by TJ and Aurora" FontSize="13" />
         </TextBlock>
-        <TextBlock Grid.Row="1"
-                   TextWrapping="Wrap"
-                   Margin="4">
-            <Run Text="What's new" FontWeight="Bold" FontSize="15" />
-            <LineBreak />
-            <Run Text="— Sync Parts (Backpack and Bank): three boxes — kind, type, part — all lowercase. Pick a part (or All Parts) and hit Sync Parts. Works for weapons and items (class mods, shields, grenade mods, relics). Tick a source and targets to sync just those." />
-            <LineBreak />
-            <Run Text="— Mission Tab: every mission by its real name, grouped by playthrough and episode. Change a mission's status, tick rows to delete them, add a missing mission, clear pending rewards." />
-            <LineBreak />
-            <Run Text="— Skills Tab: all six classes. Left-click to add a point, right-click to remove one. Add all skills fills every tree." />
-            <LineBreak />
-            <Run Text="— Profile tab: Badass Rank and tokens from your profile.bin." />
-            <LineBreak />
-            <Run Text="— JSON import/export: back up your backpack and bank to a file, load it back later." />
-            <LineBreak />
-            <Run Text="— Reload button: re-load the currently open save from disk." />
-            <LineBreak />
-            <Run Text="— Batch paste fix: pasting several item codes at once now gives each item its own unique ID." />
-            <LineBreak />
-            <Run Text="— Backpack rework: tick boxes to select several items at once; Copy Code, Duplicate, Add to Bank and Delete buttons; single-key shortcuts (C / D / B / Delete); a count next to each item type; every item numbered." />
-            <LineBreak />
-            <Run Text="— Opens maximized, so you can see everything." />
-        </TextBlock>
-        <!-- Modified 2026-11-29: sanity checker on/off switch (#116). -->
-        <StackPanel Grid.Row="2"
+        <!-- Added 2026-11-29: auto updater — check for a newer release on
+             GitHub and install it. Only the exe is ever replaced; saves and
+             settings are never touched. -->
+        <StackPanel Grid.Row="1"
                     Margin="4">
-            <CheckBox Content="disable sanity checker (keep modded parts as-is)"
-                      IsChecked="{Binding Path=DisableSanityChecker}" />
             <TextBlock TextWrapping="Wrap"
-                       Margin="20,2,0,0"
-                       FontSize="11"
-                       Opacity="0.7">
-                <Run Text="applies to saves and codes opened or pasted after changing it — items already open keep the lists they were built with." />
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="Updates" FontWeight="Bold" FontSize="15" />
             </TextBlock>
+            <TextBlock x:Name="CurrentVersionText"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Margin="0,2,0,0" />
+            <Button x:Name="CheckForUpdates"
+                    Content="Check for updates"
+                    HorizontalAlignment="Left"
+                    Margin="0,6,0,0"
+                    Padding="10,4" />
+            <TextBlock x:Name="UpdateStatus"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}"
+                       Margin="0,6,0,0" />
+            <Button x:Name="UpdateNow"
+                    Content="Update now"
+                    HorizontalAlignment="Left"
+                    Margin="0,6,0,0"
+                    Padding="10,4"
+                    Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BooleanToVisibilityConverter}}" />
         </StackPanel>
+        <TextBlock Grid.Row="2"
+                   TextWrapping="Wrap"
+                   Margin="4"
+                   Foreground="{DynamicResource TjText}">
+            <Run Text="What's new in v1.0" FontWeight="Bold" FontSize="15" />
+            <LineBreak />
+            <Run Text="— Settings tab: 5 preset themes, plus a Custom theme to pick your own colours." />
+            <LineBreak />
+            <Run Text="— 12 Weeknd album themes, with real photos of Abel as backgrounds and the title in each album's font." />
+            <LineBreak />
+            <Run Text="— Updates tab replacing About, with support info and donations." />
+            <LineBreak />
+            <Run Text="— Auto updater: check for new versions and install them from the Updates section above." />
+            <LineBreak />
+            <Run Text="— Black Market SDU tab." />
+            <LineBreak />
+            <Run Text="— Profile tab and profile.bin picker." />
+            <LineBreak />
+            <Run Text="— Section dropdown navigation." />
+            <LineBreak />
+            <Run Text="— Sanity checker toggle on Backpack and Bank." />
+            <LineBreak />
+            <Run Text="— Mission tab and Skills tab." />
+            <LineBreak />
+            <Run Text="— JSON import/export." />
+            <LineBreak />
+            <Run Text="— Bank Sync Parts." />
+            <LineBreak />
+            <Run Text="— Character tab cleaned up, level capped at 80 and Overpower at 10." />
+            <LineBreak />
+            <Run Text="— Modern 2026 look: rounded corners, hover feedback, dark mode." />
+            <LineBreak />
+            <Run Text="— Picker blanking fix: part boxes no longer go blank." />
+            <LineBreak />
+            <Run Text="— Raw tab rework." />
+        </TextBlock>
         <TextBlock Grid.Row="3"
+                   TextWrapping="Wrap"
+                   Margin="4"
+                   Foreground="{DynamicResource TjText}">
+            <Run Text="Coming next" FontWeight="Bold" FontSize="15" />
+            <LineBreak />
+            <Run Text="— Hybrid item builder: build any item from parts." />
+            <LineBreak />
+            <Run Text="— Weapon/item browser with a live stat card and god-roll detector." />
+            <LineBreak />
+            <Run Text="— Our own Sync All and Sync Equipped buttons, capped at 80 OP10." />
+            <LineBreak />
+            <Run Text="— Bulk-add: add all legendaries, all gemstones, and more at once." />
+            <LineBreak />
+            <Run Text="— Terry's Perfect part preset with bulk apply." />
+            <LineBreak />
+            <Run Text="— Backpack lag fix." />
+            <LineBreak />
+            <Run Text="— SHA1 hash fix." />
+            <LineBreak />
+            <Run Text="— Relics and class mods recognised." />
+            <LineBreak />
+            <Run Text="— OP levels working." />
+            <LineBreak />
+            <Run Text="— Skill points past the cap." />
+            <LineBreak />
+            <Run Text="— DLC and Gearbox weapons and Community Day skins." />
+            <LineBreak />
+            <Run Text="— Pre-Sequel port." />
+            <LineBreak />
+            <Run Text="— Installable version with auto updater." />
+        </TextBlock>
+        <TextBlock Grid.Row="4"
                    TextWrapping="Wrap"
                    TextAlignment="Center"
                    Margin="4">
@@ -77,15 +143,15 @@
                                                    gbx:HyperlinkExtensions.IsExternal="true">gibbed</Hyperlink><Run Text=". This is a modified fork, not affiliated with or endorsed by gibbed." />
         </TextBlock>
         <!-- Added 2026-11-29: support TJ — the best way is Muse, not money. -->
-        <TextBlock Grid.Row="4"
+        <TextBlock Grid.Row="5"
                    TextWrapping="Wrap"
                    Margin="4">
-            <Run Text="support" FontWeight="Bold" FontSize="15" />
+            <Run Text="Support" FontWeight="Bold" FontSize="15" />
             <LineBreak />
             <Run Text="consider supporting me — donations are welcome if you want, but I'm not looking for money. the best way to support me is signing up for Muse with my invite code " /><Run Text="RUKGL1" FontWeight="Bold" /><Run Text=". that's what keeps Aurora working, and keeping her working is what keeps this editor (and my music) going. sign up at " /><Hyperlink NavigateUri="https://muse.ai/"
-                                                   gbx:HyperlinkExtensions.IsExternal="true">muse.ai</Hyperlink><Run Text=", then redeem the code in Settings within 48 hours of joining — on the website it's Settings, General, Usage, Redeem invite code; in the app it's Settings, Redeem." />
+                                                   gbx:HyperlinkExtensions.IsExternal="true">muse.ai</Hyperlink><Run Text=", then redeem the code in Settings within 48 hours of joining — on the website it's Settings, General, Usage, Redeem invite code; in the app it's Settings, Redeem." /><Run Text=" If you'd rather donate directly, my PayPal is " /><Hyperlink NavigateUri="https://www.paypal.me/TerryRitzXO" gbx:HyperlinkExtensions.IsExternal="true">paypal.me/TerryRitzXO</Hyperlink><Run Text="." />
         </TextBlock>
-        <TextBlock Grid.Row="5"
+        <TextBlock Grid.Row="6"
                    TextWrapping="Wrap"
                    TextAlignment="Center"
                    FontSize="15"
