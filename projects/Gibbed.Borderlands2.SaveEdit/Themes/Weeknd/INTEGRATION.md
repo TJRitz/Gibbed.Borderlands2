@@ -121,8 +121,9 @@ get a bigger size AND synthesised Bold to match its visual presence, not
 just its cap height. Base FontSize is 28. DataTriggers in `ShellView.xaml`:
 Kiss Land 44 (Terry: reads fine but looks smaller than the others,
 bumped from 36) · Beauty Behind the Madness
-68 + Bold · My Dear Melancholy 36 (left alone — Terry says it looks
-great) · After Hours 44 + Bold ·
+68 + Bold · My Dear Melancholy 32 (36 filled the whole corner — Terry
+Nov 30 16:37: "already big enough... might need to be a little
+smaller") · After Hours 44 + Bold ·
 Dawn FM 34 (left alone — Terry says it looks great) · Dawn FM
 (Collector's) 34 (left alone).
 

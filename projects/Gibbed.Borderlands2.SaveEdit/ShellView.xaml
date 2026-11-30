@@ -239,14 +239,15 @@
                                      so it gets the biggest jump. Kiss Land gets
                                      a bump too (44) — it reads fine but looks
                                      smaller than the others. My Dear Melancholy
-                                     and Dawn FM stay as they were — Terry says
-                                     those look great. -->
+                                     is a touch smaller (32) — at 36 it filled
+                                     the whole corner. Dawn FM stays as it was
+                                     — Terry says it looks great. -->
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Beauty Behind the Madness">
                                     <Setter Property="FontSize" Value="68" />
                                     <Setter Property="FontWeight" Value="Bold" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="My Dear Melancholy">
-                                    <Setter Property="FontSize" Value="36" />
+                                    <Setter Property="FontSize" Value="32" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="After Hours">
                                     <Setter Property="FontSize" Value="44" />
