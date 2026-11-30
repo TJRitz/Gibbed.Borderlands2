@@ -110,7 +110,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox x:Name="WeaponTypeComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="WeaponTypeComboBox"
                             IsEditable="true"
                             ItemsSource="{Binding Path=WeaponTypeAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -148,7 +148,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox x:Name="BalanceComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="BalanceComboBox"
                             IsEditable="true"
                             ItemsSource="{Binding Path=BalanceAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -170,7 +170,7 @@
         <DockPanel Grid.Row="3"
                    Grid.Column="1"
                    LastChildFill="True">
-            <gbx:MyComboBox x:Name="ManufacturerComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="ManufacturerComboBox"
                             IsEditable="true"
                             ItemsSource="{Binding Path=ManufacturerAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -218,7 +218,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox x:Name="BodyPartComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="BodyPartComboBox"
                             IsEditable="true"
                             ItemsSource="{Binding Path=BodyPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -256,7 +256,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox x:Name="GripPartComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="GripPartComboBox"
                             IsEditable="true"
                             ItemsSource="{Binding Path=GripPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -294,7 +294,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox x:Name="BarrelPartComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="BarrelPartComboBox"
                             IsEditable="true"
                             ItemsSource="{Binding Path=BarrelPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -332,7 +332,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox x:Name="SightPartComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="SightPartComboBox"
                             IsEditable="true"
                             ItemsSource="{Binding Path=SightPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -370,7 +370,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox x:Name="StockPartComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="StockPartComboBox"
                             IsEditable="true"
                             ItemsSource="{Binding Path=StockPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -408,7 +408,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox x:Name="ElementalPartComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="ElementalPartComboBox"
                             IsEditable="true"
                             ItemsSource="{Binding Path=ElementalPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -446,7 +446,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox x:Name="Accessory1PartComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="Accessory1PartComboBox"
                             IsEditable="true"
                             ItemsSource="{Binding Path=Accessory1PartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -484,7 +484,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox x:Name="Accessory2PartComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="Accessory2PartComboBox"
                             IsEditable="true"
                             ItemsSource="{Binding Path=Accessory2PartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -522,7 +522,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox x:Name="MaterialPartComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="MaterialPartComboBox"
                             IsEditable="true"
                             ItemsSource="{Binding Path=MaterialPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -544,7 +544,7 @@
         <DockPanel Grid.Row="14"
                    Grid.Column="1"
                    LastChildFill="True">
-            <gbx:MyComboBox x:Name="PrefixPartComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="PrefixPartComboBox"
                             IsEditable="true"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
@@ -565,7 +565,7 @@
         <DockPanel Grid.Row="15"
                    Grid.Column="1"
                    LastChildFill="True">
-            <gbx:MyComboBox x:Name="TitlePartComboBox"
+            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="TitlePartComboBox"
                             IsEditable="true"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
