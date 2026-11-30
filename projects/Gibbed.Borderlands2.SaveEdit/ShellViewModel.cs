@@ -157,7 +157,6 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Added 2026-11-29: Mission tab (#127), Skills tab, Profile tab.
-        [Import(typeof(MissionViewModel))]
         [Import(typeof(ErrorLogViewModel))]
         public ErrorLogViewModel ErrorLog
         {
@@ -169,6 +168,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        [Import(typeof(MissionViewModel))]
         public MissionViewModel Mission
         {
             get { return this._Mission; }
