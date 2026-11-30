@@ -507,7 +507,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             // one builds the whole gun (DoPickNewWeapon).
             this._NewWeaponPickerSetId = assetLibrarySetId;
             this.NewWeaponPickerSetName = PickerBuilder.DlcDisplayName(assetLibrarySetId) ?? "Base Game";
-            this.NewWeaponPickerEntries = PickerBuilder.GetWeaponPickerEntries(assetLibrarySetId);
+            var weaponEntries = new ListCollectionView(PickerBuilder.GetWeaponPickerEntries(assetLibrarySetId));
+            weaponEntries.GroupDescriptions.Add(new PropertyGroupDescription("Group"));
+            this.NewWeaponPickerEntries = weaponEntries;
             this.NewWeaponPickerIsOpen = true;
             this.NewWeaponDropDownIsOpen = false;
         }
@@ -539,7 +541,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             // one builds the whole item (DoPickNewItem).
             this._NewItemPickerSetId = assetLibrarySetId;
             this.NewItemPickerSetName = PickerBuilder.DlcDisplayName(assetLibrarySetId) ?? "Base Game";
-            this.NewItemPickerEntries = PickerBuilder.GetItemPickerEntries(assetLibrarySetId);
+            var itemEntries = new ListCollectionView(PickerBuilder.GetItemPickerEntries(assetLibrarySetId));
+            itemEntries.GroupDescriptions.Add(new PropertyGroupDescription("Group"));
+            this.NewItemPickerEntries = itemEntries;
             this.NewItemPickerIsOpen = true;
             this.NewItemDropDownIsOpen = false;
         }
