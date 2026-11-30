@@ -58,8 +58,6 @@
                                  Background="{DynamicResource TjControlBackground}"
                                  Foreground="{DynamicResource TjText}">
                 <StackPanel Orientation="Horizontal">
-                    <Image Height="24"
-                           Source="..\Resources\assaultrifle.png" />
                     <Label Content="New Weapon" />
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
@@ -82,8 +80,6 @@
                                  Background="{DynamicResource TjControlBackground}"
                                  Foreground="{DynamicResource TjText}">
                 <StackPanel Orientation="Horizontal">
-                    <Image Height="24"
-                           Source="..\Resources\shield.png" />
                     <Label Content="New Item" />
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
@@ -105,8 +101,6 @@
             <Button>
                 <c:Message.Attach>PasteCode</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Image Height="24"
-                           Source="..\Resources\fugue\scanner.png" />
                     <Label Content="Paste Code" />
                 </StackPanel>
             </Button>
@@ -142,8 +136,6 @@
             <Button x:Name="SyncPartsFromSelectedSlot"
                     ToolTip="Copy the selected part from the first ticked slot to all other ticked slots of the same kind and type (or to all slots of that kind and type if none are ticked)">
                 <StackPanel Orientation="Horizontal">
-                    <Image Height="24"
-                           Source="..\Resources\fugue\control-double-090.png" />
                     <Label Content="Sync Parts" />
                 </StackPanel>
             </Button>
