@@ -1006,6 +1006,174 @@ namespace Gibbed.Borderlands2.SaveEdit
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
+        // Added 2026-11-30 (TJRitz fork): "Save to New Slot" —
+        // Terry's own fix for the Steam Cloud trap. The game only
+        // ever writes the slot it is playing, and a brand-new file
+        // has no cloud copy, so saving to a fresh slot dodges both
+        // traps at once: a running game cannot wipe a file it is
+        // not playing, and Steam Cloud has nothing older to restore
+        // over it. That is why this path deliberately has NO
+        // running-game warning and NO Steam Cloud warning — normal
+        // Save keeps both warnings exactly as they are.
+        // The old slot is deleted only after the new file has been
+        // written and verified, and the open-time auto-backup
+        // already preserves the pre-edit original in <exe>\backups\,
+        // so nothing is truly lost.
+        public IEnumerable<IResult> WriteSaveToNewSlot()
+        {
+            if (this.SaveFile == null || string.IsNullOrEmpty(this.SavePath) == true)
+            {
+                yield break;
+            }
+
+            var oldPath = this.SavePath;
+            string newPath = null;
+            try
+            {
+                newPath = GetNextFreeSaveSlotPath(oldPath);
+            }
+            catch
+            {
+                newPath = null;
+            }
+
+            // If the current file is not a Save*.sav in a folder
+            // that can be scanned, fall back to the plain Save As
+            // dialog instead of guessing a name.
+            if (newPath == null)
+            {
+                foreach (var result in this.WriteSaveAs())
+                {
+                    yield return result;
+                }
+
+                yield break;
+            }
+
+            var saveFile = this.SaveFile;
+
+            // No confirm-before-overwrite prompt either: the target
+            // file is brand new, so there is nothing to overwrite.
+            yield return new DelegateResult(
+                () =>
+                {
+                    // Reuse the exact buffered write + verify path,
+                    // with the Steam Cloud warning suppressed — a
+                    // new file has no cloud copy to clobber it.
+                    this.WriteSave(newPath, saveFile, false);
+
+                    // The new file verified — only now retarget the
+                    // editor to it, so later Saves go to the new
+                    // slot, and remove the old slot.
+                    this.SavePath = newPath;
+
+                    // Best effort: if a delete fails (a locked
+                    // file, a permissions problem), the old slot
+                    // simply stays on disk as an extra character —
+                    // the save itself already succeeded, so a
+                    // delete failure must not report as a failed
+                    // save.
+                    try
+                    {
+                        File.Delete(oldPath);
+                    }
+                    catch
+                    {
+                    }
+
+                    // The game keeps a one-step-back copy next to
+                    // the save; it goes with the old slot.
+                    var oldBackupPath = oldPath + ".bak";
+                    if (File.Exists(oldBackupPath) == true)
+                    {
+                        try
+                        {
+                            File.Delete(oldBackupPath);
+                        }
+                        catch
+                        {
+                        }
+                    }
+                })
+                .Rescue()
+                .Execute(
+                    x =>
+                    new MyMessageBox(
+                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
+                        "Error")
+                        .WithIcon(MessageBoxImage.Error).AsCoroutine());
+        }
+
+        // Returns the path of the next free SaveXXXX.sav in the same
+        // folder as the given save, or null when the given file is
+        // not a Save*.sav or its folder cannot be scanned.
+        private static string GetNextFreeSaveSlotPath(string savePath)
+        {
+            var folder = Path.GetDirectoryName(savePath);
+            if (string.IsNullOrEmpty(folder) == true ||
+                Directory.Exists(folder) == false)
+            {
+                return null;
+            }
+
+            var fileName = Path.GetFileName(savePath);
+            if (IsSaveFileName(fileName) == false)
+            {
+                return null;
+            }
+
+            var maxNumber = SaveFileNumber(fileName);
+            foreach (var existingPath in Directory.GetFiles(folder, "Save*.sav"))
+            {
+                var existingNumber = SaveFileNumber(Path.GetFileName(existingPath));
+                if (existingNumber > maxNumber)
+                {
+                    maxNumber = existingNumber;
+                }
+            }
+
+            // Loop in case the picked name already exists (a file
+            // landing between the scan and the write).
+            string newPath;
+            var newNumber = maxNumber + 1;
+            do
+            {
+                newPath = Path.Combine(folder, string.Format("Save{0:D4}.sav", newNumber));
+                newNumber++;
+            }
+            while (File.Exists(newPath) == true);
+
+            return newPath;
+        }
+
+        // True when the file name looks like Save<number>.sav.
+        private static bool IsSaveFileName(string fileName)
+        {
+            return fileName.Length >= 9 &&
+                fileName.StartsWith("Save", StringComparison.OrdinalIgnoreCase) == true &&
+                fileName.EndsWith(".sav", StringComparison.OrdinalIgnoreCase) == true &&
+                SaveFileNumber(fileName) >= 0;
+        }
+
+        // The slot number in a Save<number>.sav name, or -1 when the
+        // name does not parse.
+        private static int SaveFileNumber(string fileName)
+        {
+            if (fileName.Length < 9 ||
+                fileName.StartsWith("Save", StringComparison.OrdinalIgnoreCase) == false ||
+                fileName.EndsWith(".sav", StringComparison.OrdinalIgnoreCase) == false)
+            {
+                return -1;
+            }
+
+            var numberPart = fileName.Substring(4, fileName.Length - 8);
+            if (int.TryParse(numberPart, out var number) == false)
+            {
+                return -1;
+            }
+
+            return number;
+        }
         // Added 2026-11-29: profile.bin open (Badass Rank / Tokens tab).
         // The profile is a separate file from the save, so it has its own
         // open/save actions. profile.bin lives next to the saves, so the
@@ -1182,7 +1350,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 MessageBoxImage.Warning);
         }
 
-        private void WriteSave(string savePath, SaveFile saveFile)
+        private void WriteSave(string savePath, SaveFile saveFile, bool warnSteamCloud = true)
         {
             this.General.ExportData(saveFile.SaveGame, out var platform);
             this.Character.ExportData(saveFile.SaveGame);
@@ -1261,7 +1429,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                     DeserializeSettings.IgnoreReencodeMismatch);
             }
 
-            this.ShowSteamCloudWarningIfNeeded();
+            if (warnSteamCloud == true)
+            {
+                this.ShowSteamCloudWarningIfNeeded();
+            }
         }
     }
 }

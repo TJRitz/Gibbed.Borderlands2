@@ -135,6 +135,17 @@
                 </StackPanel>
                 <Button.ToolTip>Save As (Ctrl+Shift+S)</Button.ToolTip>
             </Button>
+            <!-- Added 2026-11-30: Save to New Slot — Terry's fix for the
+                 Steam Cloud trap. Writes the save to the next free
+                 SaveXXXX.sav in the same folder and removes the old slot,
+                 so Steam has no cloud copy to clobber it with. -->
+            <Button IsEnabled="{Binding Path=SavePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
+                <c:Message.Attach>[Event Click] = [Action WriteSaveToNewSlot]</c:Message.Attach>
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Save to New Slot" />
+                </StackPanel>
+                <Button.ToolTip>Save to the next free slot and remove the old one</Button.ToolTip>
+            </Button>
             <Button IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
                 <c:Message.Attach>[Event Click] = [Action WriteProfile]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">

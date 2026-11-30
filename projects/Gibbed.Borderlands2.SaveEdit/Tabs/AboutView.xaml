@@ -156,6 +156,10 @@
             <LineBreak />
             <Run Text="— Prefix and Title are plain text boxes now: they never had a dropdown list, so the empty arrow is gone." />
             <LineBreak />
+            <Run Text="— Save to New Slot button: writes the save to the next free slot and removes the old one, so Steam Cloud can't clobber it with the old copy." />
+            <LineBreak />
+            <Run Text="— Normal Save still saves to the same slot, as before." />
+            <LineBreak />
             <Run Text="— Missions tab sections start closed." />
             <LineBreak />
             <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />
