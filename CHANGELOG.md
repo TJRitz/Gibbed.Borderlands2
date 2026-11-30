@@ -16,6 +16,9 @@ those lines into that version's section.
 - Theme name shown in the toolbar.
 - Each Weeknd album theme uses its own album font for the title.
 - Album title text is bigger and easier to read.
+- Vault Hunter themes are in game order: Axton, Maya, Salvador, Zer0, then Gaige and Krieg.
+- Manufacturer themes are in alphabetical order.
+- The colour picker follows your theme now: dark popup, readable headings, modern buttons.
 - Updates tab replacing About, with support info and donations.
 - Auto updater: check for new versions and install them from the Updates section.
 - Save As button next to Save, and every save you open gets a backup copy in a backups folder next to the exe.

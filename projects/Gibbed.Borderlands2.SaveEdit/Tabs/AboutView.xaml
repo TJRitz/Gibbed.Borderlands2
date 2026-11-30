@@ -79,7 +79,14 @@
             <Run Text="— Theme name shown in the toolbar." />
             <LineBreak />
             <Run Text="— Each Weeknd album theme uses its own album font for the title." />
+            <LineBreak />
             <Run Text="— Album title text is bigger and easier to read." />
+            <LineBreak />
+            <Run Text="— Vault Hunter themes are in game order: Axton, Maya, Salvador, Zer0, then Gaige and Krieg." />
+            <LineBreak />
+            <Run Text="— Manufacturer themes are in alphabetical order." />
+            <LineBreak />
+            <Run Text="— The colour picker follows your theme now: dark popup, readable headings, modern buttons." />
             <LineBreak />
             <Run Text="— Updates tab replacing About, with support info and donations." />
             <LineBreak />
