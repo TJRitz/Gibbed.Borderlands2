@@ -110,7 +110,10 @@
                                     Grid.Column="1"
                                     Value="{Binding Path=Weapon.ManufacturerGradeIndex, UpdateSourceTrigger=PropertyChanged}"
                                     Minimum="0"
-                                    Maximum="127" />
+                                    Maximum="127"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}"
+                                    BorderBrush="{DynamicResource TjBorder}" />
                 <Label Grid.Row="5"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -295,7 +298,10 @@
                                     Grid.Column="1"
                                     Value="{Binding Path=Weapon.GameStage, UpdateSourceTrigger=PropertyChanged}"
                                     Minimum="0"
-                                    Maximum="127" />
+                                    Maximum="127"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}"
+                                    BorderBrush="{DynamicResource TjBorder}" />
             </Grid>
         </ScrollViewer>
         <Border Grid.Row="0"
