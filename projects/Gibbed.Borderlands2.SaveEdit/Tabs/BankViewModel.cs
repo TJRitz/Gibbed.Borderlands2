@@ -509,6 +509,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NewWeaponPickerSetName = PickerBuilder.DlcDisplayName(assetLibrarySetId) ?? "Base Game";
             var weaponEntries = new ListCollectionView(PickerBuilder.GetWeaponPickerEntries(assetLibrarySetId));
             weaponEntries.GroupDescriptions.Add(new PropertyGroupDescription("Group"));
+            weaponEntries.GroupDescriptions.Add(new PropertyGroupDescription("SubGroup"));
             this.NewWeaponPickerEntries = weaponEntries;
             this.NewWeaponPickerIsOpen = true;
             this.NewWeaponDropDownIsOpen = false;

@@ -56,6 +56,9 @@ those lines into that version's section.
 - Prefix and Title are plain text boxes now: they never had a dropdown list, so the empty arrow is gone.
 - Save to New Slot button: writes the save to the next free slot and removes the old one, so Steam Cloud can't clobber it with the old copy.
 - Normal Save still saves to the same slot, as before.
+- New Weapon and New Item pickers are grouped and collapsible now: weapons by type then rarity, items by category (class mods per Vault Hunter, relics, shields, grenade mods, usable items, customizations).
+- The three sync-parts dropdowns are the same height as the Sync Parts button now.
+- Manufacturer and Body are free to change now: pick any manufacturer or body for the weapon type, not just the ones from its balance.
 - Missions tab sections start closed.
 - Expander headers open with a click anywhere on the row, not just the arrow.
 - Error log file lives in a logs folder next to the exe.

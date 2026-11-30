@@ -163,17 +163,59 @@
                                   VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding Path=NewWeaponPickerEntries}">
                             <ItemsControl.GroupStyle>
+                                <!-- Top level: weapon family. Every group
+                                     starts collapsed; click to expand. -->
                                 <GroupStyle>
-                                    <GroupStyle.HeaderTemplate>
-                                        <DataTemplate>
-                                            <Border Background="{DynamicResource TjSurfaceMuted}"
-                                                    Padding="6,2">
-                                                <TextBlock Text="{Binding Path=Name}"
-                                                           FontWeight="Bold"
-                                                           Foreground="{DynamicResource TjText}" />
-                                            </Border>
-                                        </DataTemplate>
-                                    </GroupStyle.HeaderTemplate>
+                                    <GroupStyle.ContainerStyle>
+                                        <Style TargetType="{x:Type GroupItem}">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate>
+                                                        <Expander IsExpanded="False">
+                                                            <Expander.Header>
+                                                                <TextBlock FontSize="15"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{DynamicResource TjText}">
+                                                                    <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                    <Run Text=" (" />
+                                                                    <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                    <Run Text=")" />
+                                                                </TextBlock>
+                                                            </Expander.Header>
+                                                            <ItemsPresenter />
+                                                        </Expander>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </GroupStyle.ContainerStyle>
+                                </GroupStyle>
+                                <!-- Second level: rarity inside the family. -->
+                                <GroupStyle>
+                                    <GroupStyle.ContainerStyle>
+                                        <Style TargetType="{x:Type GroupItem}">
+                                            <Setter Property="Margin" Value="12,0,0,0" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate>
+                                                        <Expander IsExpanded="False">
+                                                            <Expander.Header>
+                                                                <TextBlock FontSize="13"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{DynamicResource TjText}">
+                                                                    <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                    <Run Text=" (" />
+                                                                    <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                    <Run Text=")" />
+                                                                </TextBlock>
+                                                            </Expander.Header>
+                                                            <ItemsPresenter />
+                                                        </Expander>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </GroupStyle.ContainerStyle>
                                 </GroupStyle>
                             </ItemsControl.GroupStyle>
                             <ItemsControl.ItemTemplate>
@@ -223,17 +265,32 @@
                                   VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding Path=NewItemPickerEntries}">
                             <ItemsControl.GroupStyle>
+                                <!-- One level: item category. Every group
+                                     starts collapsed; click to expand. -->
                                 <GroupStyle>
-                                    <GroupStyle.HeaderTemplate>
-                                        <DataTemplate>
-                                            <Border Background="{DynamicResource TjSurfaceMuted}"
-                                                    Padding="6,2">
-                                                <TextBlock Text="{Binding Path=Name}"
-                                                           FontWeight="Bold"
-                                                           Foreground="{DynamicResource TjText}" />
-                                            </Border>
-                                        </DataTemplate>
-                                    </GroupStyle.HeaderTemplate>
+                                    <GroupStyle.ContainerStyle>
+                                        <Style TargetType="{x:Type GroupItem}">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate>
+                                                        <Expander IsExpanded="False">
+                                                            <Expander.Header>
+                                                                <TextBlock FontSize="15"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{DynamicResource TjText}">
+                                                                    <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                    <Run Text=" (" />
+                                                                    <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                    <Run Text=")" />
+                                                                </TextBlock>
+                                                            </Expander.Header>
+                                                            <ItemsPresenter />
+                                                        </Expander>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </GroupStyle.ContainerStyle>
                                 </GroupStyle>
                             </ItemsControl.GroupStyle>
                             <ItemsControl.ItemTemplate>
@@ -266,7 +323,7 @@
                  DockPanel.Dock="Top">
             <Label Content="sync parts:"
                    VerticalAlignment="Center" />
-            <ComboBox Width="80"
+            <ComboBox Width="80" Height="40"
                       VerticalAlignment="Center"
                       Style="{StaticResource {x:Type ComboBox}}"
                       ItemsSource="{Binding Path=SyncPartsKinds}"
@@ -274,7 +331,7 @@
                       ToolTip="sync weapons or items"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
-            <ComboBox Width="130"
+            <ComboBox Width="130" Height="40"
                       VerticalAlignment="Center"
                       Style="{StaticResource {x:Type ComboBox}}"
                       ItemsSource="{Binding Path=SyncPartsTypes}"
@@ -282,7 +339,7 @@
                       ToolTip="which type to sync"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
-            <ComboBox Width="120"
+            <ComboBox Width="120" Height="40"
                       VerticalAlignment="Center"
                       Style="{StaticResource {x:Type ComboBox}}"
                       ItemsSource="{Binding Path=SyncPartsAspects}"
@@ -291,6 +348,7 @@
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
             <Button x:Name="SyncPartsFromSelectedSlot"
+                    Height="40"
                     ToolTip="Copy the selected part from the first ticked slot to all other ticked slots of the same kind and type (or to all slots of that kind and type if none are ticked)">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Sync Parts" />

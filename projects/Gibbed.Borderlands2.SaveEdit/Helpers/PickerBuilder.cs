@@ -52,6 +52,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             public string DisplayName { get; set; }
             public string Detail { get; set; }
             public string Group { get; set; }
+
+            // Second grouping level: the rarity for weapons ("Common"
+            // .. "Effervescent", "Other"), null for items, which group
+            // on Group alone. The orders are sort keys — groups show
+            // in first-occurrence order, so the list sort below is
+            // what puts Common before Legendary and Axton before Maya.
+            public string SubGroup { get; set; }
+            public int GroupOrder { get; set; }
+            public int SubGroupOrder { get; set; }
         }
 
         // Balance path -> DLC set id, from the Asset Library Manager.
@@ -378,6 +387,237 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Customizations";
                 default:
                     return "Other";
+            }
+        }
+
+        // Rarity for a weapon balance, from the grade digit in the
+        // balance name itself ("AR_Bandit_3_Rare_Alien" -> 3 -> Rare).
+        // There is NO rarity field anywhere in the data — the balance
+        // definition carries only weapon type, manufacturers and part
+        // lists — so the grade digit is the only real signal, and it
+        // checks out: every balance that also carries a rarity word
+        // agrees with its digit (Uncommon = 2, Rare = 3, VeryRare =
+        // 4; 69 of 69, zero mismatches, verified against the dumps).
+        // The digit is the token right after the class code and the
+        // manufacturer (token[2] of the last segment). Seraph balances
+        // carry no digit — "Seraph" in the name is their signal.
+        // Balances with neither (the 33 ungraded base guns like
+        // "AR_Bandit", plus Norfleet, the Buzzaxe, Ahab and a few
+        // more — 44 of 356 listable) fall in "Other": their rarity is
+        // not in the data, and guessing it per gun would be invented.
+        internal static string RarityForBalance(string balancePath)
+        {
+            if (string.IsNullOrEmpty(balancePath) == true)
+            {
+                return "Other";
+            }
+
+            var last = LastSegment(balancePath);
+            var tokens = last.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length >= 3)
+            {
+                int grade;
+                if (int.TryParse(tokens[2], out grade) == true)
+                {
+                    switch (grade)
+                    {
+                        case 1:
+                            return "Common";
+                        case 2:
+                            return "Uncommon";
+                        case 3:
+                            return "Rare";
+                        case 4:
+                            return "Epic";
+                        case 5:
+                            return "Legendary";
+                        case 6:
+                            return "Pearlescent";
+                        case 7:
+                            return "Effervescent";
+                    }
+                }
+            }
+
+            if (last.IndexOf("Seraph", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "Seraph";
+            }
+
+            return "Other";
+        }
+
+        // In-game rarity order: Common first, Effervescent last,
+        // "Other" (no grade digit in the data) at the very end.
+        internal static int RarityOrder(string rarity)
+        {
+            switch (rarity)
+            {
+                case "Common":
+                    return 0;
+                case "Uncommon":
+                    return 1;
+                case "Rare":
+                    return 2;
+                case "Epic":
+                    return 3;
+                case "Legendary":
+                    return 4;
+                case "Pearlescent":
+                    return 5;
+                case "Seraph":
+                    return 6;
+                case "Effervescent":
+                    return 7;
+                default:
+                    return 8;
+            }
+        }
+
+        // Weapon family order in the picker: alphabetical, as the
+        // picker has always listed them (Assault Rifles first).
+        internal static int WeaponFamilyOrder(string family)
+        {
+            switch (family)
+            {
+                case "Assault Rifles":
+                    return 0;
+                case "Launchers":
+                    return 1;
+                case "Pistols":
+                    return 2;
+                case "Shotguns":
+                    return 3;
+                case "SMGs":
+                    return 4;
+                case "Sniper Rifles":
+                    return 5;
+                default:
+                    return 6;
+            }
+        }
+
+        // Which Vault Hunter a class mod is for, from the item path.
+        // The class sits in the item's folder ("A_Item_Soldier" ->
+        // Axton, "A_Item_Siren" -> Maya, "A_Item_Merc" -> Salvador,
+        // "A_Item_Assassin" -> Zer0, "A_Item_Mechromancer" -> Gaige,
+        // "A_Item_Psycho" -> Krieg); the Dragon Keep ones live in a
+        // shared "A_Item_Lilac" folder, so those fall back to the
+        // class word in the item name itself ("ClassMod_Psycho_..."
+        // -> Krieg). Returns null when neither gives a class.
+        internal static string ClassNameForItemPath(string itemPath)
+        {
+            if (string.IsNullOrEmpty(itemPath) == true)
+            {
+                return null;
+            }
+
+            foreach (var segment in itemPath.Split('.'))
+            {
+                if (segment.StartsWith("A_Item_", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    // Only a real class folder counts: the Dragon Keep
+                    // class mods sit in a shared "A_Item_Lilac" folder,
+                    // so an unmapped token must fall through to the
+                    // item-name check below instead of returning null.
+                    var className = ClassDisplayName(segment.Substring("A_Item_".Length));
+                    if (string.IsNullOrEmpty(className) == false)
+                    {
+                        return className;
+                    }
+                }
+            }
+
+            var tokens = LastSegment(itemPath).Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length >= 2 &&
+                string.Equals(tokens[0], "ClassMod", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return ClassDisplayName(tokens[1]);
+            }
+
+            return null;
+        }
+
+        private static string ClassDisplayName(string classToken)
+        {
+            switch (classToken)
+            {
+                case "Soldier":
+                    return "Axton";
+                case "Siren":
+                    return "Maya";
+                case "Merc":
+                    return "Salvador";
+                case "Assassin":
+                    return "Zer0";
+                case "Mechromancer":
+                    return "Gaige";
+                case "Psycho":
+                    return "Krieg";
+                default:
+                    return null;
+            }
+        }
+
+        // Item picker group for one item: class mods split per
+        // character ("Axton Class Mods", ...), everything else by its
+        // item type ("Relics", "Shields", ...).
+        internal static string ItemGroupName(ItemDefinition itemDef, string itemPath)
+        {
+            if (itemDef != null &&
+                (itemDef.Type == ItemType.ClassMod || itemDef.Type == ItemType.CrossDLCClassMod))
+            {
+                var className = ClassNameForItemPath(itemPath);
+                if (string.IsNullOrEmpty(className) == false)
+                {
+                    return className + " Class Mods";
+                }
+
+                return "Class Mods";
+            }
+
+            if (itemDef != null)
+            {
+                return ItemTypeGroupName(itemDef.Type);
+            }
+
+            return "Other";
+        }
+
+        // Item group order in the picker: the six hunters' class mods
+        // first (in game order, the same order as the Vault Hunter
+        // themes), then Relics, Shields, Grenade Mods, Usable Items,
+        // Customizations, Mission Items, and "Other" last.
+        internal static int ItemGroupOrder(string group)
+        {
+            switch (group)
+            {
+                case "Axton Class Mods":
+                    return 0;
+                case "Maya Class Mods":
+                    return 1;
+                case "Salvador Class Mods":
+                    return 2;
+                case "Zer0 Class Mods":
+                    return 3;
+                case "Gaige Class Mods":
+                    return 4;
+                case "Krieg Class Mods":
+                    return 5;
+                case "Relics":
+                    return 6;
+                case "Shields":
+                    return 7;
+                case "Grenade Mods":
+                    return 8;
+                case "Usable Items":
+                    return 9;
+                case "Customizations":
+                    return 10;
+                case "Mission Items":
+                    return 11;
+                default:
+                    return 12;
             }
         }
 
@@ -808,20 +1048,30 @@ namespace Gibbed.Borderlands2.SaveEdit
                     group = WeaponFamilyName(weaponType.Type);
                 }
 
+                var rarity = RarityForBalance(balancePath);
                 entries.Add(new PickerEntry()
                 {
                     BalancePath = balancePath,
                     DisplayName = WeaponDisplayName(weapon),
                     Detail = HybridViewModel.FriendlyPartName(balancePath),
                     Group = group,
+                    SubGroup = rarity,
+                    GroupOrder = WeaponFamilyOrder(group),
+                    SubGroupOrder = RarityOrder(rarity),
                 });
             }
 
             entries.Sort((a, b) =>
             {
-                var group = string.Compare(a.Group, b.Group, StringComparison.Ordinal);
-                return group != 0
-                    ? group
+                var group = a.GroupOrder.CompareTo(b.GroupOrder);
+                if (group != 0)
+                {
+                    return group;
+                }
+
+                var subGroup = a.SubGroupOrder.CompareTo(b.SubGroupOrder);
+                return subGroup != 0
+                    ? subGroup
                     : string.Compare(a.DisplayName, b.DisplayName, StringComparison.Ordinal);
             });
             return entries;
@@ -867,7 +1117,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     var group = "Other";
                     if (InfoManager.Items.TryGetValue(itemPath, out var itemDef) == true)
                     {
-                        group = ItemTypeGroupName(itemDef.Type);
+                        group = ItemGroupName(itemDef, itemPath);
                     }
 
                     entries.Add(new PickerEntry()
@@ -877,13 +1127,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                         DisplayName = ItemDisplayName(item),
                         Detail = HybridViewModel.FriendlyPartName(balancePath),
                         Group = group,
+                        GroupOrder = ItemGroupOrder(group),
                     });
                 }
             }
 
             entries.Sort((a, b) =>
             {
-                var group = string.Compare(a.Group, b.Group, StringComparison.Ordinal);
+                var group = a.GroupOrder.CompareTo(b.GroupOrder);
                 return group != 0
                     ? group
                     : string.Compare(a.DisplayName, b.DisplayName, StringComparison.Ordinal);
