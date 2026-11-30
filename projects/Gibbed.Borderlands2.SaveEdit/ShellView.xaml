@@ -76,9 +76,6 @@
             <Button>
                 <c:Message.Attach>[Event Click] = [Action NewSave]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Image Width="16"
-                           Height="16"
-                           Source="Resources\fugue\document.png" />
                     <Label Content="New" />
                 </StackPanel>
                 <Button.ToolTip>New (Ctrl+N)</Button.ToolTip>
@@ -107,9 +104,6 @@
             <Button>
                 <c:Message.Attach>[Event Click] = [Action ReadSave]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Image Width="16"
-                           Height="16"
-                           Source="Resources\fugue\folder-open-document.png" />
                     <Label Content="Open Save" />
                 </StackPanel>
                 <Button.ToolTip>Open Save (Ctrl+O)</Button.ToolTip>
@@ -117,9 +111,6 @@
             <Button>
                 <c:Message.Attach>[Event Click] = [Action ReadProfile]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Image Width="16"
-                           Height="16"
-                           Source="Resources\fugue\folder-open-document.png" />
                     <Label Content="Open Profile" />
                 </StackPanel>
                 <Button.ToolTip>Open profile.bin (Badass Rank / Tokens)</Button.ToolTip>
@@ -127,9 +118,6 @@
             <Button IsEnabled="{Binding Path=SavePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
                 <c:Message.Attach>[Event Click] = [Action WriteSave]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Image Width="16"
-                           Height="16"
-                           Source="Resources\fugue\disk.png" />
                     <Label Content="Save" />
                 </StackPanel>
                 <Button.ToolTip>Save (Ctrl+S)</Button.ToolTip>
@@ -137,9 +125,6 @@
             <Button IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
                 <c:Message.Attach>[Event Click] = [Action WriteProfile]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Image Width="16"
-                           Height="16"
-                           Source="Resources\fugue\disk.png" />
                     <Label Content="Save Profile" />
                 </StackPanel>
                 <Button.ToolTip>Save profile.bin</Button.ToolTip>
