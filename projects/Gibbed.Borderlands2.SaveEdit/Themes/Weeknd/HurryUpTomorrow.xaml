@@ -53,25 +53,28 @@
     <SolidColorBrush x:Key="TjDisabledText"
                      Color="#4C4B42" />
 
-    <!-- Album accent -->
+    <!-- Album accent: warm coppery orange measured from the actual cover
+         (skin tones / warm highlights average #9C623F; brightened a touch
+         so it reads as orange, not brown). Terry called it: the old cream
+         accent made this look identical to Trilogy. -->
     <SolidColorBrush x:Key="TjAccent"
-                     Color="#E8E2CC" />
+                     Color="#B06A3A" />
     <SolidColorBrush x:Key="TjAccentText"
                      Color="#111111" />
     <SolidColorBrush x:Key="TjAccentDark"
-                     Color="#B8B09A" />
+                     Color="#7E4A26" />
 
     <!-- Borders and selection -->
     <SolidColorBrush x:Key="TjBorder"
                      Color="#31302A" />
     <SolidColorBrush x:Key="TjSelection"
-                     Color="#E8E2CC" />
+                     Color="#B06A3A" />
     <SolidColorBrush x:Key="TjSelectionText"
                      Color="#111111" />
 
     <!-- Controls -->
     <SolidColorBrush x:Key="TjButtonBackground"
-                     Color="#4A4841" />
+                     Color="#4A3B2A" />
     <SolidColorBrush x:Key="TjButtonHover"
                      Color="#5D5A52" />
     <SolidColorBrush x:Key="TjControlBackground"
@@ -81,7 +84,7 @@
          still use the OS highlight (right-click menus) match the theme
          instead of showing the default blue. -->
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"
-                     Color="#E8E2CC" />
+                     Color="#B06A3A" />
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"
                      Color="#111111" />
 
