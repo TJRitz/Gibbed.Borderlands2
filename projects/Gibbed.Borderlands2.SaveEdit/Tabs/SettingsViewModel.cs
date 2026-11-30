@@ -96,10 +96,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Added 2026-11-30: Vault Hunter themes, one per playable
             // character. Each maps to a Themes/VaultHunters/*.xaml
             // dictionary via ThemeManager.FileNameForTheme.
+            // Order (Terry, 2026-11-30): Maya first, then the rest in
+            // the order you meet them on the character select screen.
             "Maya",
-            "Zer0",
-            "Salvador",
             "Axton",
+            "Salvador",
+            "Zer0",
             "Gaige",
             "Krieg",
             // Added 2026-11-30: Manufacturer themes, one per gun maker.
@@ -730,9 +732,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case "Hurry Up Tomorrow":
                     return "Weeknd Albums";
                 case "Maya":
-                case "Zer0":
-                case "Salvador":
                 case "Axton":
+                case "Salvador":
+                case "Zer0":
                 case "Gaige":
                 case "Krieg":
                     return "Vault Hunters";
