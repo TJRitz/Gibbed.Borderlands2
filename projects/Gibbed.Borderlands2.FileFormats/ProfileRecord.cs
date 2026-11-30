@@ -66,8 +66,9 @@ namespace Gibbed.Borderlands2.FileFormats
     /// Round-trip guarantee: a record that has not been changed re-encodes
     /// from the exact bytes it was parsed from, so keybindings, SHiFT
     /// codes, customization tables and every other untouched record come
-    /// back byte-identical. Only an int record whose IntValue was changed
-    /// is re-encoded from its fields.
+    /// back byte-identical. Only a record whose value was changed (an int
+    /// record via IntValue, or an array record via SetPayload) is
+    /// re-encoded from its fields.
     /// </summary>
     public class ProfileRecord
     {
@@ -78,7 +79,7 @@ namespace Gibbed.Borderlands2.FileFormats
         private readonly uint _Trailer;
         private readonly byte[] _RawData;
         private readonly string _StringValue;
-        private readonly byte[] _Payload;
+        private byte[] _Payload;
         private uint _IntValue;
         private bool _IsDirty;
         #endregion
@@ -154,7 +155,7 @@ namespace Gibbed.Borderlands2.FileFormats
 
         /// <summary>
         /// A copy of the payload bytes of an array record, or null for
-        /// other kinds. Array records are read-only.
+        /// other kinds.
         /// </summary>
         public byte[] Payload
         {
@@ -164,6 +165,48 @@ namespace Gibbed.Borderlands2.FileFormats
                     ? null
                     : (byte[])this._Payload.Clone();
             }
+        }
+
+        /// <summary>
+        /// Replaces the payload bytes of an array record. Only array
+        /// records can be modified this way; calling it on any other kind
+        /// throws InvalidOperationException. Setting a payload marks the
+        /// record dirty so Encode() rebuilds it from its fields. Setting
+        /// the same bytes the record already holds leaves it unchanged.
+        /// Used for the Golden Keys array (0x06a2): the caller rebuilds
+        /// the array from the key count (see ProfileData.SetGoldenKeys)
+        /// and only calls this when the count actually changed, so an
+        /// untouched key count preserves the original array byte-for-byte.
+        /// </summary>
+        public void SetPayload(byte[] payload)
+        {
+            if (this._Kind != ProfileRecordKind.Array)
+            {
+                throw new InvalidOperationException(
+                    "only array profile records can have their payload set");
+            }
+            if (payload == null)
+            {
+                throw new ArgumentNullException(nameof(payload));
+            }
+            if (this._Payload != null && this._Payload.Length == payload.Length)
+            {
+                bool same = true;
+                for (int i = 0; i < payload.Length; i++)
+                {
+                    if (this._Payload[i] != payload[i])
+                    {
+                        same = false;
+                        break;
+                    }
+                }
+                if (same == true)
+                {
+                    return;
+                }
+            }
+            this._Payload = (byte[])payload.Clone();
+            this._IsDirty = true;
         }
         #endregion
 
@@ -208,8 +251,8 @@ namespace Gibbed.Borderlands2.FileFormats
         }
 
         // Property ids known to hold byte arrays. 0x062c is the ~1,001
-        // byte 0xFF array; 0x06a2 is the 768-byte customization table
-        // (256 entries x 3 bytes).
+        // byte 0xFF array; 0x06a2 is the 768-byte Golden Keys array
+        // (256 entries x 3 bytes, count = sum of byte[1]-byte[2]).
         private static bool IsArrayId(ushort id)
         {
             return id == 0x062c || id == 0x06a2;
@@ -370,8 +413,8 @@ namespace Gibbed.Borderlands2.FileFormats
 
         /// <summary>
         /// Encodes this record. An unchanged record returns the exact bytes
-        /// it was parsed from; a changed int record is rebuilt from its
-        /// fields, preserving its original trailer value and its
+        /// it was parsed from; a changed int or array record is rebuilt
+        /// from its fields, preserving its original trailer value and its
         /// has-trailer state.
         /// </summary>
         public byte[] Encode()
@@ -381,16 +424,25 @@ namespace Gibbed.Borderlands2.FileFormats
                 return (byte[])this._RawData.Clone();
             }
 
-            if (this._Kind != ProfileRecordKind.Int)
+            if (this._Kind != ProfileRecordKind.Int &&
+                this._Kind != ProfileRecordKind.Array)
             {
                 throw new InvalidOperationException(
-                    "only int profile records can be modified");
+                    "only int and array profile records can be modified");
             }
 
             using (var data = new MemoryStream())
             {
                 data.WriteValueU16(this._Id, Endian.Little);
-                data.WriteValueU32(this._IntValue, Endian.Big);
+                if (this._Kind == ProfileRecordKind.Int)
+                {
+                    data.WriteValueU32(this._IntValue, Endian.Big);
+                }
+                else
+                {
+                    data.WriteValueU32((uint)this._Payload.Length, Endian.Big);
+                    data.WriteBytes(this._Payload);
+                }
                 data.WriteByte(0);
                 if (this._HasTrailer == true)
                 {

@@ -47,26 +47,25 @@ namespace Gibbed.Borderlands2.FileFormats
     /// Tokens, golden keys, unlocked heads/skins, keybindings, redeemed
     /// SHiFT codes, and Claptrap's stash all live here, not in any .sav.
     ///
-    /// Badass Rank / Tokens: properties 0x0188 and 0x0189 are the only two
-    /// values in the profile large enough to be a Badass Rank, they are
-    /// adjacent ids, and the Nexus "Borderlands Profile Editor" edits
-    /// exactly these two fields -- so the pair is certain. WHICH id is
-    /// Rank and which is Tokens is NOT established: both are 10,080 in the
-    /// reference profile, so the file alone cannot tell them apart, and no
-    /// public source or documentation of the Nexus editor's field order
-    /// could be found. They are therefore exposed only as
-    /// BadassFirstPropertyId / BadassSecondPropertyId, and the UI must
-    /// label them as order-unconfirmed. Do NOT guess the assignment here.
+    /// Badass Rank: properties 0x0188 and 0x0189 are the two halves of
+    /// the Rank. The game shows Rank as (0x0188 + 0x0189) / 10 -- in the
+    /// reference profile both are 10,080, so the displayed Rank is 2,016.
+    /// On save the editor writes the displayed Rank x 5 into each of the
+    /// two values. Confirmed by decompiling the Nexus "Borderlands
+    /// Profile Editor" (PhilyMaster, 2016). Badass Tokens are a separate
+    /// value, property 0x018a, written as-is.
     ///
-    /// Golden keys: the property id is NOT established (candidates
-    /// 0x0110=4, 0x011a=66, 0x011b=128, 0x0174=23, 0x0179=60, 0x018a=156,
-    /// 0x018b=223, among others). No golden-keys accessor is offered on
-    /// purpose -- do not add one until the id is confirmed against a
-    /// reliable reference.
+    /// Golden keys: property 0x06a2, a 768-byte array of 256 three-byte
+    /// entries; the count is the sum of (byte[1] - byte[2]) over all 256
+    /// entries. In the reference profile that sum is 65,272; the game
+    /// caps the displayed count at 999. Confirmed by decompiling the
+    /// Nexus editor. No golden-keys accessor is offered yet -- the editor
+    /// for it is built in the Profile fix-and-branch work.
     ///
-    /// Likewise, the 0x0165-0x018b cluster is probably the Badass
-    /// bonus-stat percentages, but the stat-to-id mapping is not
-    /// established, so no bonus-stat accessors are offered either.
+    /// Bonus-stat percentages: property 0x048f, a 90-character string of
+    /// 14 unsigned values. Confirmed by decompiling the Nexus editor.
+    /// No bonus-stat accessors are offered yet -- the editor for them is
+    /// built in the Profile fix-and-branch work.
     /// </summary>
     public class ProfileData
     {
@@ -100,16 +99,32 @@ namespace Gibbed.Borderlands2.FileFormats
         #endregion
 
         /// <summary>
-        /// First of the Badass Rank / Tokens pair (property 0x0188).
-        /// ORDER UNCONFIRMED: this is either Badass Rank or Badass Tokens.
+        /// First half of the Badass Rank (property 0x0188). The displayed
+        /// Rank is (0x0188 + 0x0189) / 10; on save each half is set to the
+        /// displayed Rank x 5. Confirmed by decompiling the Nexus editor.
         /// </summary>
         public const ushort BadassFirstPropertyId = 0x0188;
 
         /// <summary>
-        /// Second of the Badass Rank / Tokens pair (property 0x0189).
-        /// ORDER UNCONFIRMED: this is either Badass Rank or Badass Tokens.
+        /// Second half of the Badass Rank (property 0x0189). The displayed
+        /// Rank is (0x0188 + 0x0189) / 10; on save each half is set to the
+        /// displayed Rank x 5. Confirmed by decompiling the Nexus editor.
         /// </summary>
         public const ushort BadassSecondPropertyId = 0x0189;
+
+        /// <summary>
+        /// Badass Tokens (property 0x018a), written as-is. Confirmed by
+        /// decompiling the Nexus editor.
+        /// </summary>
+        public const ushort BadassTokensPropertyId = 0x018a;
+
+        /// <summary>
+        /// Golden Keys array (property 0x06a2). A 768-byte array of 256
+        /// three-byte entries; the key count is the sum of
+        /// (byte[1] - byte[2]) over all entries. Confirmed by decompiling
+        /// the Nexus editor.
+        /// </summary>
+        public const ushort GoldenKeysPropertyId = 0x06a2;
 
         private ProfileData(
             uint headerRecordCount,
@@ -217,6 +232,80 @@ namespace Gibbed.Borderlands2.FileFormats
             // IntValue's setter throws InvalidOperationException for
             // non-int records.
             record.IntValue = value;
+        }
+
+        /// <summary>
+        /// Reads the Golden Keys count from the 0x06a2 array: the sum of
+        /// (byte[1] - byte[2]) over every 3-byte entry. Returns false
+        /// when the 0x06a2 record is missing or is not an array record.
+        /// </summary>
+        public bool TryGetGoldenKeys(out uint count)
+        {
+            var record = this.GetRecord(GoldenKeysPropertyId);
+            if (record == null || record.Kind != ProfileRecordKind.Array)
+            {
+                count = 0;
+                return false;
+            }
+            byte[] payload = record.Payload;
+            if (payload == null)
+            {
+                count = 0;
+                return false;
+            }
+            uint sum = 0;
+            for (int i = 0; i + 2 < payload.Length; i += 3)
+            {
+                sum += (uint)(payload[i + 1] - payload[i + 2]);
+            }
+            count = sum;
+            return true;
+        }
+
+        /// <summary>
+        /// Sets the Golden Keys count by rebuilding the 0x06a2 array the
+        /// way the Nexus editor's method_6 does: ceil(count / 255)
+        /// entries, each [index, value, 0], full 255s except the last
+        /// entry which holds the remainder. The caller must only call
+        /// this when the count actually changed, so an untouched key
+        /// count preserves the original 256-entry array byte-for-byte.
+        /// A count of 0 writes a single [0, 0, 0] entry.
+        /// </summary>
+        public void SetGoldenKeys(uint count)
+        {
+            var record = this.GetRecord(GoldenKeysPropertyId);
+            if (record == null)
+            {
+                throw new InvalidOperationException(
+                    "profile record 0x06A2 not found");
+            }
+            uint entries = 1;
+            if (count > 255)
+            {
+                entries = count / 255;
+                if (entries * 255 < count)
+                {
+                    entries++;
+                }
+            }
+            byte[] payload = new byte[entries * 3];
+            for (uint i = 0; i < entries; i++)
+            {
+                payload[i * 3] = (byte)i;
+                if (i == entries - 1)
+                {
+                    payload[i * 3 + 1] = (byte)(count - (entries - 1) * 255);
+                }
+                else
+                {
+                    payload[i * 3 + 1] = 0xFF;
+                }
+                // payload[i * 3 + 2] stays 0.
+            }
+            // SetPayload throws InvalidOperationException for a non-array
+            // record, and leaves the record untouched when the bytes are
+            // already identical.
+            record.SetPayload(payload);
         }
     }
 }
