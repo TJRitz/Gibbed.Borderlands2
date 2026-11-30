@@ -91,7 +91,9 @@
                 </StackPanel>
                 <Button.ToolTip>New (Ctrl+N)</Button.ToolTip>
             </Button>
-            <xctk:DropDownButton>
+            <xctk:DropDownButton
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}">
                 <xctk:DropDownButton.DropDownContent>
                     <ItemsControl ItemsSource="{Binding Path=PlayerClasses}"
                                   Width="Auto"
@@ -159,7 +161,9 @@
                       Width="180"
                       Margin="8,0,0,0"
                       VerticalAlignment="Center"
-                      Visibility="{Binding Path=IsSectionPickerVisible, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                      Visibility="{Binding Path=IsSectionPickerVisible, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <!-- Added 2026-11-29: each item hides when its section is
                      hidden in the Settings tab. The item stays in the list
                      at its index, so the SelectedIndex binding to the tab
@@ -193,13 +197,12 @@
                 <ComboBoxItem Content="Settings" />
             </ComboBox>
         </ToolBar>
-            <!-- Added 2026-11-29: dark scrim behind the title (Terry's glass
-                 UI) so it stays readable over any era photo — the photo is
-                 light on some themes (Thursday) and the white title washed
-                 out. The scrim is a fixed semi-transparent black, not a
-                 theme brush, so it works on every theme. -->
+            <!-- Title box (Terry, 2026-11-29): solid theme background behind the
+                 title so it matches the rest of the UI, with the title text in
+                 the theme colour (TjText = accent). The photo sits behind the
+                 toolbar, so the box keeps the title readable on every theme. -->
             <Border Grid.Column="1"
-                    Background="#66000000"
+                    Background="{DynamicResource TjBackground}"
                     CornerRadius="6"
                     Margin="8,4,8,4"
                     Padding="10,2"
