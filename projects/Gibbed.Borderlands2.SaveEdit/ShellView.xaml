@@ -122,6 +122,16 @@
                 </StackPanel>
                 <Button.ToolTip>Save (Ctrl+S)</Button.ToolTip>
             </Button>
+            <!-- Added 2026-11-30: Save As next to Save, so a backup copy is
+                 one click away instead of hidden behind Ctrl+Shift+S. Save
+                 itself stays a plain in-place save. -->
+            <Button IsEnabled="{Binding Path=SavePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
+                <c:Message.Attach>[Event Click] = [Action WriteSaveAs]</c:Message.Attach>
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Save As" />
+                </StackPanel>
+                <Button.ToolTip>Save As (Ctrl+Shift+S)</Button.ToolTip>
+            </Button>
             <Button IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
                 <c:Message.Attach>[Event Click] = [Action WriteProfile]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">

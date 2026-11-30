@@ -173,6 +173,7 @@
             </Button>
             <CheckBox Margin="12,0,0,0"
                       VerticalAlignment="Center"
+                      Foreground="{DynamicResource TjText}"
                       Content="disable sanity checker (keep modded parts as-is)"
                       IsChecked="{Binding Path=DisableSanityChecker, Mode=TwoWay}"
                       ToolTip="turn the sanity checker off so modded parts are kept as-is for saves and codes opened or pasted afterwards" />

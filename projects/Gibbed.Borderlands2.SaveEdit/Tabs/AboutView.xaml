@@ -73,47 +73,59 @@
                    Foreground="{DynamicResource TjText}">
             <Run Text="What's new in v1.0" FontWeight="Bold" FontSize="15" />
             <LineBreak />
-            <Run Text="— Settings tab: 5 preset themes, plus a Custom theme to pick your own colours." />
+            <Run Text="— 31 looks: 5 preset themes, 12 Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus a Custom theme to pick your own colours. Pick a theme set first, then a theme." />
             <LineBreak />
-            <Run Text="— 12 Weeknd album themes, each with its own colours; one title font for all themes." />
+            <Run Text="— Theme name shown in the toolbar." />
+            <LineBreak />
+            <Run Text="— One title font for all themes." />
             <LineBreak />
             <Run Text="— Updates tab replacing About, with support info and donations." />
             <LineBreak />
             <Run Text="— Auto updater: check for new versions and install them from the Updates section above." />
             <LineBreak />
+            <Run Text="— Save As button next to Save, and every save you open gets a backup copy in a backups folder next to the exe." />
+            <LineBreak />
             <Run Text="— Black Market SDU tab." />
             <LineBreak />
             <Run Text="— Profile tab and profile.bin picker." />
             <LineBreak />
-            <Run Text="— Section dropdown navigation." />
+            <Run Text="— Golden Keys editor in the Profile tab." />
+            <LineBreak />
+            <Run Text="— Section dropdown navigation (shows the current section on launch, readable on every theme)." />
             <LineBreak />
             <Run Text="— Sanity checker toggle on Backpack and Bank." />
             <LineBreak />
             <Run Text="— Mission tab and Skills tab." />
             <LineBreak />
+            <Run Text="— Fresh characters load all their skills automatically." />
+            <LineBreak />
             <Run Text="— JSON import/export." />
             <LineBreak />
-            <Run Text="— Bank Sync Parts." />
+            <Run Text="— Bank Sync Parts and Backpack Sync Parts." />
             <LineBreak />
             <Run Text="— Character tab cleaned up, level capped at 80 and Overpower at 10." />
             <LineBreak />
+            <Run Text="— Bank toolbar buttons: Copy Code, Duplicate, Add to Backpack, Delete." />
+            <LineBreak />
+            <Run Text="— New TJ icon." />
+            <LineBreak />
             <Run Text="— Modern 2026 look: rounded corners, hover feedback, dark mode." />
+            <LineBreak />
+            <Run Text="— Toolbar buttons match the theme (New Weapon and New Item included)." />
+            <LineBreak />
+            <Run Text="— Backpack and Bank panels match the theme, no white boxes." />
+            <LineBreak />
+            <Run Text="— Raw tab rework: readable rows, whole-block expand, collections shown as read-only labels." />
             <LineBreak />
             <Run Text="— Picker blanking fix: part boxes no longer go blank." />
             <LineBreak />
-            <Run Text="— Raw tab rework." />
-            <LineBreak />
-            <Run Text="— Golden Keys editor in the Profile tab." />
-            <LineBreak />
-            <Run Text="— Fresh characters load all their skills automatically." />
-            <LineBreak />
             <Run Text="— Missions tab sections start closed." />
             <LineBreak />
-            <Run Text="— Raw tab rows are readable now." />
-            <LineBreak />
-            <Run Text="— Section dropdown shows the current section on launch." />
-            <LineBreak />
             <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />
+            <LineBreak />
+            <Run Text="— Error log file (error-log.txt) next to the exe." />
+            <LineBreak />
+            <Run Text="— Settings: auto-maximise toggle, hide sections." />
         </TextBlock>
         <TextBlock Grid.Row="3"
                    TextWrapping="Wrap"
@@ -130,6 +142,10 @@
             <Run Text="— Bulk-add: add all legendaries, all gemstones, and more at once." />
             <LineBreak />
             <Run Text="— Terry's Perfect part preset with bulk apply." />
+            <LineBreak />
+            <Run Text="— Infinite ammo button in the Black Market tab." />
+            <LineBreak />
+            <Run Text="— Unlock all character skins and vehicle skins buttons." />
             <LineBreak />
             <Run Text="— Backpack lag fix." />
             <LineBreak />

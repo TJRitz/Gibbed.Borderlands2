@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -441,6 +441,35 @@ namespace Gibbed.Borderlands2.SaveEdit
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
+        // Added 2026-11-30 (TJRitz fork): opening a save drops a backup
+        // copy into a "backups" folder next to the exe, so a bad edit never
+        // loses the original. A failed backup never blocks opening the
+        // save — it is logged and ignored.
+        private static void BackupSaveFile(string fileName)
+        {
+            try
+            {
+                var backupDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "backups");
+                Directory.CreateDirectory(backupDir);
+                var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                var baseName = Path.GetFileNameWithoutExtension(fileName);
+                var extension = Path.GetExtension(fileName);
+                var backupName = string.Format("{0}_{1}{2}", baseName, stamp, extension);
+                var backupPath = Path.Combine(backupDir, backupName);
+                for (int i = 1; File.Exists(backupPath) == true && i < 100; i++)
+                {
+                    backupName = string.Format("{0}_{1}_{2}{3}", baseName, stamp, i, extension);
+                    backupPath = Path.Combine(backupDir, backupName);
+                }
+
+                File.Copy(fileName, backupPath);
+            }
+            catch (Exception ex)
+            {
+                ErrorLog.Log("Failed to back up save on open: " + fileName, ex);
+            }
+        }
+
         public IEnumerable<IResult> ReadSave()
         {
             string fileName = null;
@@ -465,6 +494,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                     {
                         saveFile = SaveFile.Deserialize(input, platform, DeserializeSettings.None);
                     }
+
+                    // Added 2026-11-30 (TJRitz fork): opening a save drops a
+                    // backup copy into a "backups" folder next to the exe.
+                    BackupSaveFile(fileName);
 
                     try
                     {
