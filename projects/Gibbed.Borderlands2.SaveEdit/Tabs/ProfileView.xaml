@@ -118,7 +118,7 @@
                     <Label Grid.Row="0"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
-                           Content="Golden Keys (0x06a2):" />
+                           Content="Golden Keys:" />
                     <xctk:IntegerUpDown Grid.Row="0"
                                          Grid.Column="1"
                                          Margin="3"
