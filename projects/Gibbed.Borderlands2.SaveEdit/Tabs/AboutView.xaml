@@ -79,6 +79,7 @@
             <Run Text="— Theme name shown in the toolbar." />
             <LineBreak />
             <Run Text="— Each Weeknd album theme uses its own album font for the title." />
+            <Run Text="— Album title text is bigger and easier to read." />
             <LineBreak />
             <Run Text="— Updates tab replacing About, with support info and donations." />
             <LineBreak />

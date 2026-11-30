@@ -206,7 +206,7 @@
                     VerticalAlignment="Center">
                 <TextBlock Text="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}"
                            Foreground="{DynamicResource TjText}"
-                           FontSize="20"
+                           FontSize="28"
                            VerticalAlignment="Center">
                     <!-- TEST (Terry, 2026-11-30): on the Kiss Land theme only,
                          the title uses Alexander's (QMM) Kiss Land font
@@ -226,7 +226,28 @@
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Kiss Land">
                                     <Setter Property="FontFamily" Value="pack://application:,,,/Themes/Weeknd/Fonts/#Kiss Land (FONT) by QMM" />
                                     <Setter Property="FontWeight" Value="Normal" />
-                                    <Setter Property="FontSize" Value="28" />
+                                    <Setter Property="FontSize" Value="36" />
+                                </DataTrigger>
+                                <!-- Title sizes (Terry, 2026-11-30): the album
+                                     fonts draw small inside their em, so each
+                                     small-glyph font gets a bigger size to
+                                     match the others on screen. Mars Attacks
+                                     is the tiniest, capped at 56 so the
+                                     toolbar does not grow silly. -->
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Beauty Behind the Madness">
+                                    <Setter Property="FontSize" Value="56" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="My Dear Melancholy">
+                                    <Setter Property="FontSize" Value="36" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="After Hours">
+                                    <Setter Property="FontSize" Value="36" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Dawn FM">
+                                    <Setter Property="FontSize" Value="34" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Dawn FM (Collector's)">
+                                    <Setter Property="FontSize" Value="34" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>

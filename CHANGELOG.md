@@ -15,6 +15,7 @@ those lines into that version's section.
 - 31 looks: 5 preset themes, 12 Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus a Custom theme to pick your own colours. Pick a theme set first, then a theme.
 - Theme name shown in the toolbar.
 - Each Weeknd album theme uses its own album font for the title.
+- Album title text is bigger and easier to read.
 - Updates tab replacing About, with support info and donations.
 - Auto updater: check for new versions and install them from the Updates section.
 - Save As button next to Save, and every save you open gets a backup copy in a backups folder next to the exe.
