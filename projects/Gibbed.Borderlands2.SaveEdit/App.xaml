@@ -78,9 +78,9 @@
                  so text editing, parsing and PART_TextBox keep working
                  exactly as Xceed wrote them. The app never sets a
                  custom spinner width or location, so the buttons are a
-                 fixed 18px column on the right; ShowButtonSpinner and
-                 SpinnerLocation=Left are honoured by the triggers
-                 below anyway. -->
+                 fixed 18px column on the right; ShowButtonSpinner=False
+                 is honoured by the trigger below. (Xceed 2.7 has no
+                 SpinnerLocation property, so spinners always dock right.) -->
             <Style TargetType="{x:Type xctk:ButtonSpinner}">
                 <Setter Property="Background"
                         Value="{DynamicResource TjControlBackground}" />
@@ -239,12 +239,6 @@
                                     <Setter TargetName="SpinnerButtons"
                                             Property="Visibility"
                                             Value="Collapsed" />
-                                </Trigger>
-                                <Trigger Property="SpinnerLocation"
-                                         Value="Left">
-                                    <Setter TargetName="SpinnerButtons"
-                                            Property="DockPanel.Dock"
-                                            Value="Left" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
