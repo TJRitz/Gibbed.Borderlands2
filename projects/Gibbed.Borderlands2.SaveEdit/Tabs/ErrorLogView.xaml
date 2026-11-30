@@ -1,0 +1,37 @@
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.ErrorLogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             mc:Ignorable="d"
+             d:DesignHeight="500"
+             d:DesignWidth="500">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="White" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <DockPanel Background="{DynamicResource TjBackground}">
+        <StackPanel DockPanel.Dock="Top"
+                    Orientation="Horizontal"
+                    Margin="4">
+            <Button x:Name="RefreshLog"
+                    Content="Refresh"
+                    Padding="10,4" />
+            <TextBlock Text="{Binding Path=LogLocation}"
+                       VerticalAlignment="Center"
+                       Margin="8,0,0,0"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+        <TextBox Text="{Binding Path=LogText, Mode=OneWay}"
+                 IsReadOnly="True"
+                 AcceptsReturn="True"
+                 TextWrapping="NoWrap"
+                 FontFamily="Consolas"
+                 Margin="4"
+                 VerticalScrollBarVisibility="Auto"
+                 HorizontalScrollBarVisibility="Auto" />
+    </DockPanel>
+</UserControl>

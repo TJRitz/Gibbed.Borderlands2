@@ -53,6 +53,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private BankViewModel _Bank;
         private FastTravelViewModel _FastTravel;
         private AboutViewModel _About;
+        private ErrorLogViewModel _ErrorLog;
         private MissionViewModel _Mission;
         private SkillsViewModel _Skills;
         private ProfileViewModel _Profile;
@@ -157,6 +158,17 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Added 2026-11-29: Mission tab (#127), Skills tab, Profile tab.
         [Import(typeof(MissionViewModel))]
+        [Import(typeof(ErrorLogViewModel))]
+        public ErrorLogViewModel ErrorLog
+        {
+            get { return this._ErrorLog; }
+            set
+            {
+                this._ErrorLog = value;
+                this.NotifyOfPropertyChange(nameof(ErrorLog));
+            }
+        }
+
         public MissionViewModel Mission
         {
             get { return this._Mission; }

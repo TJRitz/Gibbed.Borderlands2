@@ -123,7 +123,11 @@
             <LineBreak />
             <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />
             <LineBreak />
-            <Run Text="— Error log file (error-log.txt) next to the exe." />
+            <Run Text="— Error log file lives in a logs folder next to the exe." />
+            <LineBreak />
+            <Run Text="— Error Log tab: read the error log right in the editor." />
+            <LineBreak />
+            <Run Text="— Releases ship as a zip — extract it anywhere and run the exe." />
             <LineBreak />
             <Run Text="— Settings: auto-maximise toggle, hide sections." />
         </TextBlock>

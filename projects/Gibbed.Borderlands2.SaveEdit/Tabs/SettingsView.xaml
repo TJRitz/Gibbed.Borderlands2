@@ -374,6 +374,10 @@
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"
                       IsChecked="{Binding Path=HideUpdates, Mode=TwoWay}" />
+            <CheckBox Content="Error Log"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideErrorLog, Mode=TwoWay}" />
                 </StackPanel>
             </Border>
 

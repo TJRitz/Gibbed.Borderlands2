@@ -44,11 +44,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static bool _Setup;
 
         /// <summary>
-        /// The full path of the log file: error-log.txt next to the exe.
+        /// The full path of the log file: logs/error-log.txt next to the exe.
         /// </summary>
         public static string LogPath
         {
-            get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "error-log.txt"); }
+            get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs", "error-log.txt"); }
         }
 
         /// <summary>
@@ -153,7 +153,23 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 try
                 {
-                    File.AppendAllText(LogPath, sb.ToString());
+                    var logPath = LogPath;
+                    var logDir = Path.GetDirectoryName(logPath);
+                    if (string.IsNullOrEmpty(logDir) == false)
+                    {
+                        Directory.CreateDirectory(logDir);
+                    }
+
+                    // One-time move: an error-log.txt left next to the exe by
+                    // an older version joins the new logs folder instead of
+                    // being orphaned.
+                    var oldPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "error-log.txt");
+                    if (File.Exists(oldPath) == true && File.Exists(logPath) == false)
+                    {
+                        File.Move(oldPath, logPath);
+                    }
+
+                    File.AppendAllText(logPath, sb.ToString());
                 }
                 catch
                 {

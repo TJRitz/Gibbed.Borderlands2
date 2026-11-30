@@ -64,6 +64,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Black Market",
             "Raw",
             "Updates",
+            "Error Log",
         };
 
         private static readonly string[] _ThemeOptionValues = new[]
@@ -1052,6 +1053,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this.SetHidden("Updates", value);
                     this.NotifyOfPropertyChange(nameof(HideUpdates));
+                }
+            }
+        }
+
+        public bool HideErrorLog
+        {
+            get { return this.GetHidden("Error Log"); }
+            set
+            {
+                if (this.GetHidden("Error Log") != value)
+                {
+                    this.SetHidden("Error Log", value);
+                    this.NotifyOfPropertyChange(nameof(HideErrorLog));
                 }
             }
         }

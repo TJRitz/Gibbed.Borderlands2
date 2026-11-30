@@ -182,6 +182,8 @@
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideRaw, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Updates"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideUpdates, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Error Log"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideErrorLog, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Settings" />
             </ComboBox>
         </ToolBar>
@@ -608,6 +610,20 @@
                     </StackPanel>
                 </TabItem.Header>
                 <ContentControl x:Name="About" />
+            </TabItem>
+            <!-- Added 2026-11-30: Error Log tab — read logs/error-log.txt
+                 right in the editor. App-level, so it is NOT gated on a save
+                 being open like the save tabs are. -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Image Height="24"
+                               Source="Resources\fugue\exclamation.png" />
+                        <Label VerticalAlignment="Center"
+                               Content="Error Log" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ContentControl x:Name="ErrorLog" />
             </TabItem>
             <!-- Added 2026-11-29: Settings tab (theme picker, hide
                  sections, auto-maximize). Always the last tab and never
