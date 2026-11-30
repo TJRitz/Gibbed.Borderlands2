@@ -173,12 +173,12 @@ namespace Gibbed.Borderlands2.SaveEdit
     // exist so the value survives a save.
     internal class BlackMarketRowViewModel : PropertyChangedBase
     {
-        private readonly SduDefinition _Definition;
+        private readonly BlackMarketViewModel.SduDefinition _Definition;
         private readonly bool _IsUnknown;
         private readonly int _ListPosition;
         private int _Count;
 
-        public BlackMarketRowViewModel(SduDefinition definition, int count)
+        public BlackMarketRowViewModel(BlackMarketViewModel.SduDefinition definition, int count)
         {
             if (definition == null)
             {
