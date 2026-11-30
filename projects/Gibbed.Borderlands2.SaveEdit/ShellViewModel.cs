@@ -492,7 +492,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             catch (Exception ex)
             {
-                ErrorLog.Log("Failed to back up save on open: " + fileName, ex);
+                // Qualified: the ErrorLog tab property hides the static
+                // ErrorLog class inside this class.
+                global::Gibbed.Borderlands2.SaveEdit.ErrorLog.Log("Failed to back up save on open: " + fileName, ex);
             }
         }
 
