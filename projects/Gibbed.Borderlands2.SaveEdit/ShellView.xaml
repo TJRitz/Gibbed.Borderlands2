@@ -27,6 +27,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:gbx="clr-namespace:Gibbed.Gearbox.WPF;assembly=Gibbed.Gearbox.WPF"
              xmlns:gi="clr-namespace:Gibbed.Borderlands2.GameInfo;assembly=Gibbed.Borderlands2.GameInfo"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
@@ -36,12 +37,21 @@
     <d:DesignerProperties.DesignStyle>
         <Style TargetType="UserControl">
             <Setter Property="Background"
-                    Value="White" />
+                    Value="#121212" />
         </Style>
     </d:DesignerProperties.DesignStyle>
     <UserControl.Resources>
         <gbx:NullToBooleanConverter x:Key="NullToBooleanConverter1" />
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter1" />
+        <local:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter1" />
     </UserControl.Resources>
+    <!-- Added 2026-11-29: era backdrop for the Weeknd album themes.
+         The Border sits behind everything; on the presets and Custom
+         the TjBackgroundImage key does not exist, so it renders
+         transparent and nothing changes. The tab views are opaque, so
+         the backdrop only shows at transparent gaps and window edges. -->
+    <Grid>
+        <Border Background="{DynamicResource TjBackgroundImage}" />
     <DockPanel>
         <c:Message.Attach>
             [Shortcut Control+N] = [Action NewSave];
@@ -49,8 +59,19 @@
             [Shortcut Control+S] = [Action WriteSave];
             [Shortcut Control+Shift+S] = [Action WriteSaveAs];
         </c:Message.Attach>
-        <ToolBar Name="ButtonBar"
-                 DockPanel.Dock="Top">
+        <!-- Added 2026-11-29: "Borderlands 2 Save Editor" title at the
+             top right, in the active theme's font (TjTitleFont /
+             TjTitleFontWeight — only the Weeknd album themes define
+             them; on the presets and Custom the title falls back to the
+             default font). The toolbar itself is unchanged, just wrapped
+             in a Grid so the title sits beside it. -->
+        <Grid DockPanel.Dock="Top">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ToolBar Name="ButtonBar"
+                     Grid.Column="0">
             <Button>
                 <c:Message.Attach>[Event Click] = [Action NewSave]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
@@ -77,25 +98,28 @@
                     </ItemsControl>
                 </xctk:DropDownButton.DropDownContent>
             </xctk:DropDownButton>
+            <!-- Added 2026-11-29: profile.bin open/save (Badass Rank /
+                 Tokens tab). The profile is a separate file from the save,
+                 so it has its own open/save actions. -->
             <Button>
                 <c:Message.Attach>[Event Click] = [Action ReadSave]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
                     <Image Width="16"
                            Height="16"
                            Source="Resources\fugue\folder-open-document.png" />
-                    <Label Content="Open" />
+                    <Label Content="Open Save" />
                 </StackPanel>
-                <Button.ToolTip>Open (Ctrl+O)</Button.ToolTip>
+                <Button.ToolTip>Open Save (Ctrl+O)</Button.ToolTip>
             </Button>
-            <!-- Modified 2026-11-29: Reload button (#122). Re-loads the open save
-                 from disk. No refresh icon ships with the editor, so this one is
-                 text-only. Disabled when no save is open. -->
-            <Button IsEnabled="{Binding Path=SavePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
-                <c:Message.Attach>[Event Click] = [Action ReloadSave]</c:Message.Attach>
+            <Button>
+                <c:Message.Attach>[Event Click] = [Action ReadProfile]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Reload" />
+                    <Image Width="16"
+                           Height="16"
+                           Source="Resources\fugue\folder-open-document.png" />
+                    <Label Content="Open Profile" />
                 </StackPanel>
-                <Button.ToolTip>Reload the open save from disk</Button.ToolTip>
+                <Button.ToolTip>Open profile.bin (Badass Rank / Tokens)</Button.ToolTip>
             </Button>
             <Button IsEnabled="{Binding Path=SavePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
                 <c:Message.Attach>[Event Click] = [Action WriteSave]</c:Message.Attach>
@@ -107,35 +131,78 @@
                 </StackPanel>
                 <Button.ToolTip>Save (Ctrl+S)</Button.ToolTip>
             </Button>
-            <Button IsEnabled="{Binding Path=SaveFile, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
-                <c:Message.Attach>[Event Click] = [Action WriteSaveAs]</c:Message.Attach>
-                <StackPanel Orientation="Horizontal">
-                    <Image Width="16"
-                           Height="16"
-                           Source="Resources\fugue\disk-rename.png" />
-                    <Label Content="Save As" />
-                </StackPanel>
-                <Button.ToolTip>Save As (Ctrl+Shift+S)</Button.ToolTip>
-            </Button>
-            <!-- Added 2026-11-29: profile.bin open/save (Badass Rank /
-                 Tokens tab). The profile is a separate file from the save,
-                 so it has its own open/save actions. -->
-            <Button>
-                <c:Message.Attach>[Event Click] = [Action ReadProfile]</c:Message.Attach>
-                <StackPanel Orientation="Horizontal">
-                    <Label Content="Open Profile" />
-                </StackPanel>
-                <Button.ToolTip>Open profile.bin (Badass Rank / Tokens)</Button.ToolTip>
-            </Button>
             <Button IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
                 <c:Message.Attach>[Event Click] = [Action WriteProfile]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
+                    <Image Width="16"
+                           Height="16"
+                           Source="Resources\fugue\disk.png" />
                     <Label Content="Save Profile" />
                 </StackPanel>
                 <Button.ToolTip>Save profile.bin</Button.ToolTip>
             </Button>
+            <!-- Added 2026-11-29: section picker in the top bar. Picks the
+                 section to show; replaces the crowded tab strip. Always
+                 visible, even with nothing open — the Settings tab is not
+                 gated on a save or profile, so the picker has to be
+                 reachable on launch. -->
+            <ComboBox x:Name="SectionPicker"
+                      Width="180"
+                      Margin="8,0,0,0"
+                      VerticalAlignment="Center"
+                      Visibility="{Binding Path=IsSectionPickerVisible, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                <!-- Added 2026-11-29: each item hides when its section is
+                     hidden in the Settings tab. The item stays in the list
+                     at its index, so the SelectedIndex binding to the tab
+                     strip keeps working 1:1. Settings is never hidden. -->
+                <ComboBoxItem Content="General"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideGeneral, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Character"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideCharacter, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Vehicle"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideVehicle, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Currency"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideCurrency, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Fast Travel"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideFastTravel, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Backpack"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBackpack, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Bank"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBank, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Missions"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideMissions, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Skills"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideSkills, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Profile"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProfile, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Black Market"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBlackMarket, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Raw"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideRaw, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Updates"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideUpdates, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Settings" />
+            </ComboBox>
         </ToolBar>
-        <TabControl TabStripPlacement="Top">
+            <TextBlock Grid.Column="1"
+                       Text="Borderlands 2 Save Editor"
+                       FontFamily="{DynamicResource TjTitleFont}"
+                       FontWeight="{DynamicResource TjTitleFontWeight}"
+                       Foreground="{DynamicResource TjText}"
+                       FontSize="20"
+                       VerticalAlignment="Center"
+                       Margin="12,0,12,0" />
+        </Grid>
+        <TabControl x:Name="SectionTabs"
+                    TabStripPlacement="Top"
+                    SelectedIndex="{Binding ElementName=SectionPicker, Path=SelectedIndex, Mode=TwoWay}">
+            <TabControl.Template>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid>
+                        <ContentPresenter ContentSource="SelectedContent" />
+                    </Grid>
+                </ControlTemplate>
+            </TabControl.Template>
             <TabItem IsSelected="{Binding Path=IsGeneralSelected}">
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
@@ -240,6 +307,8 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
+                        <Image Height="24"
+                               Source="Resources\exclamation mark.png" />
                         <Label VerticalAlignment="Center"
                                Content="Missions" />
                     </StackPanel>
@@ -251,6 +320,8 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
+                        <Image Height="24"
+                               Source="Resources\shield.png" />
                         <Label VerticalAlignment="Center"
                                Content="Skills" />
                     </StackPanel>
@@ -267,6 +338,8 @@
                 <c:Message.Attach>[Event Selected] = [Action OpenProfileIfNeeded]</c:Message.Attach>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
+                        <Image Height="24"
+                               Source="Resources\torgue token.png" />
                         <Label VerticalAlignment="Center"
                                Content="Profile" />
                     </StackPanel>
@@ -287,6 +360,19 @@
                     <ContentControl x:Name="Profile"
                                     IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}" />
                 </DockPanel>
+            </TabItem>
+            <!-- Added 2026-11-29: Black Market tab (Crazy Earl SDUs). -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Image Height="24"
+                               Source="Resources\fugue\piggy-bank.png" />
+                        <Label VerticalAlignment="Center"
+                               Content="Black Market" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ContentControl x:Name="BlackMarket"
+                                IsEnabled="{Binding Path=SaveFile, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}" />
             </TabItem>
             <TabItem>
                 <TabItem.Header>
@@ -383,6 +469,23 @@
                 </TabItem.Header>
                 <ContentControl x:Name="About" />
             </TabItem>
+            <!-- Added 2026-11-29: Settings tab (theme picker, hide
+                 sections, auto-maximize). Always the last tab and never
+                 hidden — hiding it would lock the user out of the
+                 settings. App-level, so it is NOT gated on a save being
+                 open like the save tabs are. -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Image Height="24"
+                               Source="Resources\fugue\control-090.png" />
+                        <Label VerticalAlignment="Center"
+                               Content="Settings" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ContentControl x:Name="Settings" />
+            </TabItem>
         </TabControl>
     </DockPanel>
+    </Grid>
 </UserControl>

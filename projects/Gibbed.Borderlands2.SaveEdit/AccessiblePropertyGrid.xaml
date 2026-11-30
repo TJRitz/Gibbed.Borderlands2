@@ -12,56 +12,12 @@
     <pgconv:ExpandableObjectMarginConverter x:Key="ExpandableObjectMarginConverter" />
     <x:Static x:Key="EmptyString"
               Member="sys:String.Empty" />
-    <SolidColorBrush x:Key="MouseOverBorderBrush"
-                     Color="#FFFFB700" />
-    <LinearGradientBrush x:Key="MouseOverBackgroundBrush"
-                         StartPoint="0,0"
-                         EndPoint="0,1">
-        <GradientStop Offset="0"
-                      Color="#FFFEFBF4" />
-        <GradientStop Offset="0.19"
-                      Color="#FFFDE7CE" />
-        <GradientStop Offset="0.39"
-                      Color="#FFFDDEB8" />
-        <GradientStop Offset="0.39"
-                      Color="#FFFFCE6B" />
-        <GradientStop Offset="0.79"
-                      Color="#FFFFDE9A" />
-        <GradientStop Offset="1"
-                      Color="#FFFFEBAA" />
-    </LinearGradientBrush>
-    <SolidColorBrush x:Key="CheckedBorderBrush"
-                     Color="#FFC29B29" />
-    <LinearGradientBrush x:Key="CheckedBackgroundBrush"
-                         StartPoint="0,0"
-                         EndPoint="0,1">
-        <GradientStop Offset="0"
-                      Color="#FFFFDCA0" />
-        <GradientStop Offset="0.18"
-                      Color="#FFFFD692" />
-        <GradientStop Offset="0.39"
-                      Color="#FFFFC45D" />
-        <GradientStop Offset="1"
-                      Color="#FFFFD178" />
-    </LinearGradientBrush>
-    <SolidColorBrush x:Key="PressedBorderBrush"
-                     Color="#FFC29B29" />
-    <LinearGradientBrush x:Key="PressedBackgroundBrush"
-                         StartPoint="0,0"
-                         EndPoint="0,1">
-        <GradientStop Offset="0"
-                      Color="#FFE3C085" />
-        <GradientStop Offset="0.19"
-                      Color="#FFF4CC89" />
-        <GradientStop Offset="0.36"
-                      Color="#FFF5C777" />
-        <GradientStop Offset="0.36"
-                      Color="#FFF5BB56" />
-        <GradientStop Offset="0.79"
-                      Color="#FFF4CE9A" />
-        <GradientStop Offset="1"
-                      Color="#FFF3E28D" />
-    </LinearGradientBrush>
+    <!-- Removed 2026-11-29 (TJRitz fork): the old light-yellow hover /
+         checked / pressed gradients lived here. The button templates
+         below now use the theme brushes directly (TjButtonHover,
+         TjAccent, TjAccentDark, TjBorder) via DynamicResource, so they
+         follow whatever theme is active instead of glowing yellow on a
+         dark UI. -->
     <Style x:Key="OptionsToggleButtonStyle"
            TargetType="{x:Type RadioButton}">
         <Setter Property="Background"
@@ -119,10 +75,10 @@
                                  Value="True">
                             <Setter Property="Background"
                                     TargetName="OuterBorder"
-                                    Value="{StaticResource MouseOverBackgroundBrush}" />
+                                    Value="{DynamicResource TjButtonHover}" />
                             <Setter Property="BorderBrush"
                                     TargetName="OuterBorder"
-                                    Value="{StaticResource MouseOverBorderBrush}" />
+                                    Value="{DynamicResource TjAccent}" />
                             <Setter Property="BorderBrush"
                                     TargetName="InnerBorder"
                                     Value="#80FFFFFF" />
@@ -134,43 +90,28 @@
                                     Value="0.5" />
                             <Setter Property="TextElement.Foreground"
                                     TargetName="OuterBorder"
-                                    Value="#FF9E9E9E" />
+                                    Value="{DynamicResource TjDisabledText}" />
                         </Trigger>
                         <Trigger Property="IsChecked"
                                  Value="True">
                             <Setter Property="Background"
                                     TargetName="OuterBorder"
-                                    Value="{StaticResource CheckedBackgroundBrush}" />
+                                    Value="{DynamicResource TjAccentDark}" />
                             <Setter Property="BorderBrush"
                                     TargetName="OuterBorder"
-                                    Value="{StaticResource CheckedBorderBrush}" />
+                                    Value="{DynamicResource TjAccent}" />
                             <Setter Property="BorderBrush"
-                                    TargetName="InnerBorder">
-                                <Setter.Value>
-                                    <LinearGradientBrush EndPoint="0,1"
-                                                         StartPoint="0,0">
-                                        <GradientStop Color="#FFE7CBAD"
-                                                      Offset="0" />
-                                        <GradientStop Color="#FFF7D7B5"
-                                                      Offset="0.1" />
-                                        <GradientStop Color="#FFFFD38C"
-                                                      Offset="0.36" />
-                                        <GradientStop Color="#FFFFC75A"
-                                                      Offset="0.36" />
-                                        <GradientStop Color="#FFFFEFA5"
-                                                      Offset="1" />
-                                    </LinearGradientBrush>
-                                </Setter.Value>
-                            </Setter>
+                                    TargetName="InnerBorder"
+                                    Value="{DynamicResource TjAccent}" />
                         </Trigger>
                         <Trigger Property="IsPressed"
                                  Value="True">
                             <Setter Property="Background"
                                     TargetName="OuterBorder"
-                                    Value="{StaticResource PressedBackgroundBrush}" />
+                                    Value="{DynamicResource TjButtonHover}" />
                             <Setter Property="BorderBrush"
                                     TargetName="OuterBorder"
-                                    Value="{StaticResource PressedBorderBrush}" />
+                                    Value="{DynamicResource TjBorder}" />
                             <Setter Property="BorderBrush"
                                     TargetName="InnerBorder"
                                     Value="Transparent" />
@@ -183,23 +124,8 @@
                                            Value="True" />
                             </MultiTrigger.Conditions>
                             <Setter Property="Background"
-                                    TargetName="MiddleBorder">
-                                <Setter.Value>
-                                    <LinearGradientBrush EndPoint="0,1"
-                                                         StartPoint="0,0">
-                                        <GradientStop Color="#40FFFEFE"
-                                                      Offset="0" />
-                                        <GradientStop Color="#40FFFEFE"
-                                                      Offset="0.39" />
-                                        <GradientStop Color="#20FFCE68"
-                                                      Offset="0.39" />
-                                        <GradientStop Color="#20FFCE68"
-                                                      Offset="0.69" />
-                                        <GradientStop Color="#10FFFFFF"
-                                                      Offset="1" />
-                                    </LinearGradientBrush>
-                                </Setter.Value>
-                            </Setter>
+                                    TargetName="MiddleBorder"
+                                    Value="{DynamicResource TjButtonHover}" />
                         </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -261,10 +187,10 @@
                                  Value="True">
                             <Setter Property="Background"
                                     TargetName="OuterBorder"
-                                    Value="{StaticResource MouseOverBackgroundBrush}" />
+                                    Value="{DynamicResource TjButtonHover}" />
                             <Setter Property="BorderBrush"
                                     TargetName="OuterBorder"
-                                    Value="{StaticResource MouseOverBorderBrush}" />
+                                    Value="{DynamicResource TjAccent}" />
                             <Setter Property="BorderBrush"
                                     TargetName="InnerBorder"
                                     Value="#80FFFFFF" />
@@ -276,16 +202,16 @@
                                     Value="0.5" />
                             <Setter Property="TextElement.Foreground"
                                     TargetName="OuterBorder"
-                                    Value="#FF9E9E9E" />
+                                    Value="{DynamicResource TjDisabledText}" />
                         </Trigger>
                         <Trigger Property="IsPressed"
                                  Value="True">
                             <Setter Property="Background"
                                     TargetName="OuterBorder"
-                                    Value="{StaticResource PressedBackgroundBrush}" />
+                                    Value="{DynamicResource TjButtonHover}" />
                             <Setter Property="BorderBrush"
                                     TargetName="OuterBorder"
-                                    Value="{StaticResource PressedBorderBrush}" />
+                                    Value="{DynamicResource TjBorder}" />
                             <Setter Property="BorderBrush"
                                     TargetName="InnerBorder"
                                     Value="Transparent" />
@@ -295,77 +221,87 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <SolidColorBrush x:Key="GlyphBrush"
-                     Color="#FF31347C" />
+    <!-- Retemplated 2026-11-29 (TJRitz fork): the old toggle was two
+         filled triangles in dark blue (#FF31347C) — nearly invisible on
+         a dark UI. Now a single modern chevron: a stroked ">" in the
+         theme's muted text colour that rotates 90 degrees to point down
+         when expanded (120 ms), with a hover state that brightens it.
+         Same key and TargetType, so the PropertyGrid templates and the
+         Expander styles below keep working unchanged. -->
     <ControlTemplate x:Key="ExpanderToggleButton"
                      TargetType="{x:Type ToggleButton}">
-        <Grid>
-            <Rectangle Margin="0,0,0,0"
-                       x:Name="Rectangle"
-                       Fill="Transparent" />
-            <Path HorizontalAlignment="Center"
-                  x:Name="Up_Arrow"
-                  VerticalAlignment="Center"
-                  Fill="{StaticResource GlyphBrush}"
-                  Data="M 0 0 L 4 4 L 8 0 Z"
-                  RenderTransformOrigin="0.5,0.5">
-                <Path.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform ScaleX="1"
-                                        ScaleY="1" />
-                        <SkewTransform AngleX="0"
-                                       AngleY="0" />
-                        <RotateTransform Angle="-90" />
-                        <TranslateTransform X="0"
-                                            Y="0" />
-                    </TransformGroup>
-                </Path.RenderTransform>
-            </Path>
-            <Path Visibility="Collapsed"
+        <Border x:Name="Border"
+                Background="Transparent"
+                CornerRadius="4"
+                Width="16"
+                Height="16">
+            <Path x:Name="Chevron"
+                  Data="M 3 2 L 8 6.5 L 3 11"
+                  Stroke="{DynamicResource TjTextMuted}"
+                  StrokeThickness="1.6"
+                  StrokeLineJoin="Round"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
                   HorizontalAlignment="Center"
-                  x:Name="Down_Arrow"
                   VerticalAlignment="Center"
-                  Fill="{StaticResource GlyphBrush}"
-                  Data="M 0 4 L 4 0 L 8 4 Z"
                   RenderTransformOrigin="0.5,0.5">
                 <Path.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform ScaleX="1"
-                                        ScaleY="1" />
-                        <SkewTransform AngleX="0"
-                                       AngleY="0" />
-                        <RotateTransform Angle="135" />
-                        <TranslateTransform X="0"
-                                            Y="0" />
-                    </TransformGroup>
+                    <RotateTransform Angle="0" />
                 </Path.RenderTransform>
             </Path>
-        </Grid>
+        </Border>
         <ControlTemplate.Triggers>
             <Trigger Property="IsChecked"
-                     Value="true">
-                <Setter Property="Visibility"
-                        Value="Visible"
-                        TargetName="Down_Arrow" />
-                <Setter Property="Visibility"
-                        Value="Collapsed"
-                        TargetName="Up_Arrow" />
-                <Setter Property="OpacityMask"
-                        TargetName="Down_Arrow"
-                        Value="#FF000000" />
+                     Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Chevron"
+                                             Storyboard.TargetProperty="RenderTransform.Angle"
+                                             To="90"
+                                             Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Chevron"
+                                             Storyboard.TargetProperty="RenderTransform.Angle"
+                                             To="0"
+                                             Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsMouseOver"
+                     Value="True">
+                <Setter Property="Background"
+                        TargetName="Border"
+                        Value="{DynamicResource TjButtonHover}" />
+                <Setter Property="Stroke"
+                        TargetName="Chevron"
+                        Value="{DynamicResource TjText}" />
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
+    <!-- Restyled 2026-11-29 (TJRitz fork): the Raw tab category headers
+         were flat light-grey SystemColors with square corners. Now a
+         modern card: rounded corners, theme surface, hover feedback on
+         the header, consistent padding, semibold header text. Same
+         template parts (Border, ExpandSite) and same key, so the
+         PropertyGrid group style keeps working unchanged. -->
     <Style x:Key="ExpanderStyle"
            TargetType="{x:Type Expander}">
         <Setter Property="Padding"
                 Value="0" />
         <Setter Property="Background"
-                Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" />
+                Value="{DynamicResource TjSurface}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Expander}">
-                    <Grid Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}">
+                    <Grid Background="{DynamicResource TjSurface}"
+                          Margin="0,0,0,4">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*"
@@ -373,7 +309,10 @@
                         </Grid.RowDefinitions>
                         <Border x:Name="Border"
                                 Background="{TemplateBinding Background}"
-                                BorderBrush="{x:Null}">
+                                BorderBrush="{DynamicResource TjBorder}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="6,4">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="20" />
@@ -386,15 +325,18 @@
                                                   Margin="1"
                                                   RecognizesAccessKey="True"
                                                   ContentSource="Header"
-                                                  TextElement.FontWeight="Bold" />
+                                                  TextElement.FontWeight="SemiBold" />
                             </Grid>
                         </Border>
                         <Border Visibility="Collapsed"
                                 Grid.Row="1"
                                 x:Name="ExpandSite"
-                                Background="{x:Static SystemColors.ControlBrush}"
-                                Padding="10 0 0 0">
-                            <Border Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
+                                Background="{DynamicResource TjBackground}"
+                                BorderBrush="{DynamicResource TjBorder}"
+                                BorderThickness="1,0,1,1"
+                                CornerRadius="0,0,6,6"
+                                Padding="10,8,10,8">
+                            <Border Background="{DynamicResource TjBackground}"
                                     BorderThickness="0"
                                     Margin="0"
                                     Padding="0"
@@ -413,13 +355,111 @@
                             <Setter Property="Visibility"
                                     Value="Visible"
                                     TargetName="ExpandSite" />
+                            <Setter Property="CornerRadius"
+                                    Value="6,6,0,0"
+                                    TargetName="Border" />
+                        </Trigger>
+                        <Trigger SourceName="Border"
+                                 Property="IsMouseOver"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource TjButtonHover}"
+                                    TargetName="Border" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
         <Setter Property="Foreground"
-                Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                Value="{DynamicResource TjText}" />
+    </Style>
+    <!-- Added 2026-11-29 (TJRitz fork): modern implicit Expander style
+         for the tab views (Character, Backpack, Bank, Currency, ...),
+         which used the plain default WPF Expander chrome. Card look:
+         rounded corners, theme surface, hover feedback on the header,
+         the rotating chevron (shared ExpanderToggleButton template
+         above), consistent padding, semibold header text. Implicit, so
+         it applies to every Expander that does not set an explicit
+         Style — the PropertyGrid's own expanders keep their keyed
+         styles and are untouched. -->
+    <Style TargetType="{x:Type Expander}">
+        <Setter Property="Background"
+                Value="{DynamicResource TjSurface}" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Expander}">
+                    <Border x:Name="OuterBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="6">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Border x:Name="HeaderBorder"
+                                    Background="Transparent"
+                                    CornerRadius="6"
+                                    Padding="8,6">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleButton Template="{StaticResource ExpanderToggleButton}"
+                                                  IsChecked="{Binding Path=IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  OverridesDefaultStyle="True" />
+                                    <ContentPresenter x:Name="HeaderSite"
+                                                      Grid.Column="1"
+                                                      Margin="4,0,0,0"
+                                                      VerticalAlignment="Center"
+                                                      ContentSource="Header"
+                                                      RecognizesAccessKey="True"
+                                                      TextElement.FontWeight="SemiBold" />
+                                </Grid>
+                            </Border>
+                            <Border x:Name="ExpandSite"
+                                    Grid.Row="1"
+                                    Visibility="Collapsed"
+                                    Background="{DynamicResource TjSurfaceMuted}"
+                                    BorderBrush="{DynamicResource TjBorder}"
+                                    BorderThickness="0,1,0,0"
+                                    CornerRadius="0,0,6,6"
+                                    Padding="10,8">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  Focusable="false" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded"
+                                 Value="True">
+                            <Setter Property="Visibility"
+                                    Value="Visible"
+                                    TargetName="ExpandSite" />
+                            <Setter Property="CornerRadius"
+                                    Value="6,6,0,0"
+                                    TargetName="HeaderBorder" />
+                        </Trigger>
+                        <Trigger SourceName="HeaderBorder"
+                                 Property="IsMouseOver"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource TjButtonHover}"
+                                    TargetName="HeaderBorder" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style x:Key="PropertyExpanderStyle"
            TargetType="{x:Type Expander}">
@@ -464,13 +504,13 @@
     </ContextMenu>
     <Style TargetType="{x:Type pg:PropertyItemBase}">
         <Setter Property="Background"
-                Value="{x:Static SystemColors.WindowBrush}" />
+                Value="{DynamicResource TjSurface}" />
         <Setter Property="Margin"
                 Value="0,0,0,1" />
         <Setter Property="VerticalContentAlignment"
                 Value="Center" />
         <Setter Property="BorderBrush"
-                Value="{DynamicResource {x:Static SystemColors.InactiveBorderBrushKey}}" />
+                Value="{DynamicResource TjBorder}" />
         <Setter Property="BorderThickness"
                 Value="1" />
         <Setter Property="Focusable"
@@ -482,7 +522,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type pg:PropertyItemBase}">
-                    <Border Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
+                    <Border Background="{DynamicResource TjSurface}"
+                            CornerRadius="3"
                             ContextMenu="{Binding AdvancedOptionsMenu, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=pg:PropertyGrid}}"
                             ContextMenuService.Placement="Bottom">
                         <Grid VerticalAlignment="Stretch"
@@ -498,7 +539,7 @@
                             <Border x:Name="PART_Name"
                                     Background="{TemplateBinding Background}"
                                     BorderThickness="0.5"
-                                    BorderBrush="{DynamicResource {x:Static SystemColors.InactiveBorderBrushKey}}"
+                                    BorderBrush="{DynamicResource TjBorder}"
                                     Margin="0,0,1,0"
                                     VerticalAlignment="Stretch"
                                     HorizontalAlignment="Stretch">
@@ -510,7 +551,7 @@
                                     </Grid.ColumnDefinitions>
                                     <Grid Margin="{Binding Level, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ExpandableObjectMarginConverter}}">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="15" />
+                                            <ColumnDefinition Width="20" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <ToggleButton Grid.Column="0"
@@ -542,7 +583,7 @@
                                     Grid.Column="1"
                                     Background="{TemplateBinding Background}"
                                     BorderThickness="0.5"
-                                    BorderBrush="{DynamicResource {x:Static SystemColors.InactiveBorderBrushKey}}"
+                                    BorderBrush="{DynamicResource TjBorder}"
                                     VerticalAlignment="Stretch"
                                     HorizontalAlignment="Stretch">
                                 <ContentControl x:Name="PART_ValueContainer"
@@ -578,22 +619,22 @@
                                  Value="True">
                             <Setter TargetName="PART_Name"
                                     Property="Background"
-                                    Value="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" />
+                                    Value="{DynamicResource TjButtonHover}" />
                         </Trigger>
                         <Trigger Property="IsSelected"
                                  Value="True">
                             <Setter TargetName="PART_Name"
                                     Property="Background"
-                                    Value="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" />
+                                    Value="{DynamicResource TjSelection}" />
                             <Setter TargetName="PART_Name"
                                     Property="TextElement.Foreground"
-                                    Value="White" />
+                                    Value="{DynamicResource TjSelectionText}" />
                         </Trigger>
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="Foreground"
                                     TargetName="PART_ValueContainer"
-                                    Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+                                    Value="{DynamicResource TjDisabledText}" />
                         </Trigger>
                         <Trigger Property="Validation.HasError"
                                  Value="true">
@@ -609,10 +650,8 @@
         <Style.Resources>
             <pgconv:SelectedObjectConverter x:Key="objectConverter" />
         </Style.Resources>
-        <Setter Property="Background"
-                Value="#BCC7D8" />
         <Setter Property="BorderBrush"
-                Value="{DynamicResource {x:Static SystemColors.WindowFrameBrushKey}}" />
+                Value="{DynamicResource TjBorder}" />
         <Setter Property="BorderThickness"
                 Value="1" />
         <Setter Property="SelectedObjectType"
@@ -626,7 +665,8 @@
                 <ControlTemplate TargetType="{x:Type pg:PropertyGrid}">
                     <Border Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}">
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="6">
                         <Grid Margin="{TemplateBinding Padding}">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -646,7 +686,7 @@
                             <Grid x:Name="toolsContainer"
                                   Grid.Row="1"
                                   Margin="4,0,4,4"
-                                  Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}">
+                                  Background="{DynamicResource TjSurfaceMuted}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
@@ -677,9 +717,10 @@
                                 <Border x:Name="searchBoxContainer"
                                         Grid.Column="1"
                                         Margin="4,4,0,4"
-                                        Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
-                                        BorderBrush="{DynamicResource {x:Static SystemColors.WindowFrameBrushKey}}"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        BorderBrush="{DynamicResource TjBorder}"
                                         BorderThickness="1"
+                                        CornerRadius="4"
                                         Visibility="{Binding ShowSearchBox, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -687,11 +728,11 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <local:WatermarkTextBox x:Name="_txtFilter"
-                                                                Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
+                                                                Background="{DynamicResource TjControlBackground}"
                                                                 Text="{Binding Filter, RelativeSource={RelativeSource TemplatedParent}, UpdateSourceTrigger=PropertyChanged}"
                                                                 Watermark="{TemplateBinding FilterWatermark}"
-                                                                Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"
-                                                                SelectionBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}">
+                                                                Foreground="{DynamicResource TjText}"
+                                                                SelectionBrush="{DynamicResource TjSelection}">
                                             <local:WatermarkTextBox.Style>
                                                 <Style TargetType="Control">
                                                     <Setter Property="BorderThickness"
@@ -718,14 +759,14 @@
                                 </Border>
                             </Grid>
                             <Grid Grid.Row="2"
-                                  Background="{x:Static SystemColors.WindowBrush}">
+                                  Background="{DynamicResource TjBackground}">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <pg:PropertyItemsControl x:Name="PART_PropertyItemsControl"
                                                              IsTabStop="False"
                                                              Focusable="False"
                                                              ItemsSource="{Binding Properties, RelativeSource={RelativeSource TemplatedParent}}"
                                                              ItemContainerStyle="{Binding PropertyContainerStyle, RelativeSource={RelativeSource TemplatedParent}}"
-                                                             Background="{x:Static SystemColors.ControlBrush}"
+                                                             Background="{DynamicResource TjBackground}"
                                                              VerticalAlignment="Top">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
@@ -771,6 +812,7 @@
                             </Grid>
                             <GridSplitter Height="3"
                                           Grid.Row="3"
+                                          Background="{DynamicResource TjBorder}"
                                           HorizontalAlignment="Stretch"
                                           Visibility="{Binding ShowSummary, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BooleanToVisibilityConverter}}" />
                             <StackPanel Grid.Row="4"
@@ -804,8 +846,8 @@
             </Setter.Value>
         </Setter>
         <Setter Property="Background"
-                Value="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" />
+                Value="{DynamicResource TjSurface}" />
         <Setter Property="Foreground"
-                Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+                Value="{DynamicResource TjText}" />
     </Style>
 </ResourceDictionary>

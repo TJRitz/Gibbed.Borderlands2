@@ -56,6 +56,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         private MissionViewModel _Mission;
         private SkillsViewModel _Skills;
         private ProfileViewModel _Profile;
+        private BlackMarketViewModel _BlackMarket;
+        private SettingsViewModel _Settings;
 
         [Import(typeof(GeneralViewModel))]
         public GeneralViewModel General
@@ -189,6 +191,32 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(Profile));
             }
         }
+
+        [Import(typeof(BlackMarketViewModel))]
+        public BlackMarketViewModel BlackMarket
+        {
+            get { return this._BlackMarket; }
+
+            set
+            {
+                this._BlackMarket = value;
+                this.NotifyOfPropertyChange(nameof(BlackMarket));
+            }
+        }
+
+        // Added 2026-11-29: Settings tab (theme picker, hide sections,
+        // auto-maximize).
+        [Import(typeof(SettingsViewModel))]
+        public SettingsViewModel Settings
+        {
+            get { return this._Settings; }
+
+            set
+            {
+                this._Settings = value;
+                this.NotifyOfPropertyChange(nameof(Settings));
+            }
+        }
         #endregion
 
         #region Fields
@@ -238,6 +266,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this._SaveFile = value;
                     this.NotifyOfPropertyChange(nameof(SaveFile));
+                    this.NotifyOfPropertyChange(nameof(IsSectionPickerVisible));
                 }
             }
         }
@@ -252,8 +281,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this._ProfilePath = value;
                     this.NotifyOfPropertyChange(nameof(ProfilePath));
+                    this.NotifyOfPropertyChange(nameof(IsSectionPickerVisible));
                 }
             }
+        }
+
+        // Modified 2026-11-29: the section picker is always visible now,
+        // even with nothing open. The Settings tab is app-level (not
+        // gated on a save or profile), so the picker has to be reachable
+        // on launch. The property is kept so the XAML binding stays
+        // intact and the behaviour can be gated again later if needed.
+        public bool IsSectionPickerVisible
+        {
+            get { return true; }
         }
 
         public ProfileFile ProfileFile
@@ -366,6 +406,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.FastTravel.ImportData(saveFile.SaveGame);
             this.Mission.ImportData(saveFile.SaveGame);
             this.Skills.ImportData(saveFile.SaveGame);
+            this.BlackMarket.ImportData(saveFile.SaveGame);
             this.SavePath = null;
             this.SaveFile = saveFile;
             this.MaybeSwitchToGeneral();
@@ -439,6 +480,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         this.FastTravel.ImportData(saveFile.SaveGame);
                         this.Mission.ImportData(saveFile.SaveGame);
                         this.Skills.ImportData(saveFile.SaveGame);
+                        this.BlackMarket.ImportData(saveFile.SaveGame);
                         this.SavePath = fileName;
                         this.SaveFile = saveFile;
                         this.MaybeSwitchToGeneral();
@@ -656,6 +698,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.FastTravel.ImportData(saveFile.SaveGame);
                     this.Mission.ImportData(saveFile.SaveGame);
                     this.Skills.ImportData(saveFile.SaveGame);
+                    this.BlackMarket.ImportData(saveFile.SaveGame);
                     this.SavePath = savePath;
                     this.SaveFile = saveFile;
                     this.MaybeSwitchToGeneral();
@@ -745,11 +788,26 @@ namespace Gibbed.Borderlands2.SaveEdit
         // The profile is a separate file from the save, so it has its own
         // open/save actions. profile.bin lives next to the saves, so the
         // dialog starts in the same SaveData folder.
+        // Added 2026-11-29: clicking the Profile tab asks for profile.bin
+        // the first time (only when no profile is loaded yet).
+        public IEnumerable<IResult> OpenProfileIfNeeded()
+        {
+            if (string.IsNullOrEmpty(this.ProfilePath) == false)
+            {
+                yield break;
+            }
+
+            foreach (var result in this.ReadProfile())
+            {
+                yield return result;
+            }
+        }
+
         public IEnumerable<IResult> ReadProfile()
         {
             string fileName = null;
 
-            var ofr = new MyOpenFileResult("Open Profile")
+            var ofr = new ProfileOpenFileResult("Open Profile", "profile.bin")
                 .FilterFiles(
                     ffc => ffc.AddFilter("bin", true)
                               .WithDescription("Profile Files"))
@@ -839,6 +897,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.FastTravel.ExportData(saveFile.SaveGame);
             this.Mission.ExportData(saveFile.SaveGame);
             this.Skills.ExportData(saveFile.SaveGame);
+            this.BlackMarket.ExportData(saveFile.SaveGame);
 
             if (saveFile.SaveGame != null &&
                 saveFile.SaveGame.WeaponData != null)

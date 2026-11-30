@@ -82,9 +82,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 window.SizeToContent = SizeToContent.Manual;
                 window.Width = _WindowWidth;
                 window.Height = _WindowHeight;
-                // Modified 2026-11-29: open maximized so the whole toolbar
-                // (and the Sync Parts picker) is visible right away.
-                window.WindowState = WindowState.Maximized;
+                // Modified 2026-11-29: open maximized by default
+                // (Settings > "maximize window on open"); the setting
+                // can turn it off.
+                window.WindowState = SettingsViewModel.CurrentAutoMaximize == true
+                    ? WindowState.Maximized
+                    : WindowState.Normal;
 
                 window.Icon = BitmapFrame.Create(new Uri(_WindowIconPath, UriKind.RelativeOrAbsolute));
             }

@@ -87,6 +87,25 @@
     <Resource Include="Resources\stash.png" />
     <Resource Include="Resources\torgue token.png" />
     <Resource Include="Resources\wheel.png" />
+    <!-- Added 2026-11-29: Weeknd album themes — bundled fonts and
+         era backgrounds (Themes/Weeknd/). The theme .xaml files are
+         globbed as Page automatically (SDK-style), but fonts and
+         images need explicit Resource entries like Resources\ do. -->
+    <Resource Include="Themes\Weeknd\Fonts\KissLand-AuroraRecreation.ttf" />
+    <Resource Include="Themes\Weeknd\Fonts\AfterHoursFont.otf" />
+    <Resource Include="Themes\Weeknd\Fonts\DawnFM.ttf" />
+    <Resource Include="Themes\Weeknd\Images\HouseOfBalloonsBackground.jpg" />
+    <Resource Include="Themes\Weeknd\Images\ThursdayBackground.jpg" />
+    <Resource Include="Themes\Weeknd\Images\EchoesOfSilenceBackground.jpg" />
+    <Resource Include="Themes\Weeknd\Images\TrilogyBackground.jpg" />
+    <Resource Include="Themes\Weeknd\Images\KissLandBackground.jpg" />
+    <Resource Include="Themes\Weeknd\Images\BeautyBehindTheMadnessBackground.jpg" />
+    <Resource Include="Themes\Weeknd\Images\StarboyBackground.jpg" />
+    <Resource Include="Themes\Weeknd\Images\MyDearMelancholyBackground.jpg" />
+    <Resource Include="Themes\Weeknd\Images\AfterHoursBackground.jpg" />
+    <Resource Include="Themes\Weeknd\Images\DawnFMBackground.jpg" />
+    <Resource Include="Themes\Weeknd\Images\DawnFMCollectorsBackground.jpg" />
+    <Resource Include="Themes\Weeknd\Images\HurryUpTomorrowBackground.jpg" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Resources\Xceed.Wpf.Toolkit\PropertyGrid\Images\AdvancedProperties11.png" />

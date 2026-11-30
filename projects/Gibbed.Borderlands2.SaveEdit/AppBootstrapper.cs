@@ -98,6 +98,15 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             try
             {
+                // Added 2026-11-29 (TJRitz fork): set up the error log
+                // first, so any crash from here on is written to
+                // error-log.txt next to the exe.
+                ErrorLog.Setup();
+
+                // Added 2026-11-29 (TJRitz fork): apply the saved theme
+                // before the shell window is created, so the first paint
+                // already has the TJ look instead of the old grey.
+                ThemeManager.ApplyCurrentTheme();
                 base.OnStartup(sender, e);
                 GameInfo.InfoManager.Touch();
             }
