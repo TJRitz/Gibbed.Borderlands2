@@ -142,6 +142,20 @@
                       Visibility="{Binding Path=IsSectionPickerVisible, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
+                <!-- Added 2026-11-30: the selection box shows the current
+                     section as plain accent text on the dark control
+                     background, with NO highlight bar. Without this the
+                     closed box renders the selected ComboBoxItem with its
+                     IsSelected colours (TjAccentDark background +
+                     TjAccentText foreground), which on Weeknd themes is
+                     dark-on-dark and invisible — and Terry hates the
+                     highlight bar on the section picker anyway. -->
+                <ComboBox.SelectionBoxItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Content}"
+                                   Foreground="{DynamicResource TjText}" />
+                    </DataTemplate>
+                </ComboBox.SelectionBoxItemTemplate>
                 <!-- Added 2026-11-29: each item hides when its section is
                      hidden in the Settings tab. The item stays in the list
                      at its index, so the SelectedIndex binding to the tab
@@ -175,17 +189,19 @@
                 <ComboBoxItem Content="Settings" />
             </ComboBox>
         </ToolBar>
-            <!-- Title box (Terry, 2026-11-29): solid theme background behind the
-                 title so it matches the rest of the UI, with the title text in
-                 the theme colour (TjText = accent). The photo sits behind the
-                 toolbar, so the box keeps the title readable on every theme. -->
+            <!-- Title box (Terry, 2026-11-30): shows the current THEME name
+                 (Kiss Land, Hurry Up Tomorrow, Borderlands Orange...) instead
+                 of the app name — the window title bar already says
+                 "TJ Ritz's Borderlands 2 Save Editor", so the toolbar shows
+                 off the theme. Bound to SettingsViewModel.Current.Theme,
+                 which notifies on change, so it follows the theme live. -->
             <Border Grid.Column="1"
                     Background="{DynamicResource TjBackground}"
                     CornerRadius="6"
                     Margin="8,4,8,4"
                     Padding="10,2"
                     VerticalAlignment="Center">
-                <TextBlock Text="TJ Ritz's Borderlands 2 Save Editor"
+                <TextBlock Text="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}"
                            FontFamily="{DynamicResource TjTitleFont}"
                            FontWeight="{DynamicResource TjTitleFontWeight}"
                            Foreground="{DynamicResource TjText}"
