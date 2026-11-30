@@ -45,22 +45,14 @@
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter1" />
         <local:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter1" />
     </UserControl.Resources>
-    <!-- Added 2026-11-29: era backdrop for the Weeknd album themes.
-         The Border sits behind everything; on the presets and Custom
-         the TjBackgroundImage key does not exist, so it renders
+    <!-- Backdrop for the Weeknd album themes: a solid theme-colour
+         Border behind everything (the era photos were removed Nov 29 —
+         they never showed through clearly enough). On the presets and
+         Custom the TjBackgroundImage key does not exist, so it renders
          transparent and nothing changes. The tab views are opaque, so
          the backdrop only shows at transparent gaps and window edges. -->
     <Grid>
         <Border Background="{DynamicResource TjBackgroundImage}" />
-        <!-- Added 2026-11-29: frosted-glass tint (Terry's glass UI). A
-             translucent theme-colour layer over the era photo, so Abel
-             shows through softly tinted in the theme colour. Only the
-             Weeknd album themes define TjGlassTint; on the presets and
-             Custom the key does not exist, so this renders transparent
-             and nothing changes. The tab content is opaque (solid
-             TjBackground), so the tint only shows in the outer frame and
-             the toolbar/title strip. -->
-        <Border Background="{DynamicResource TjGlassTint}" />
     <DockPanel>
         <c:Message.Attach>
             [Shortcut Control+N] = [Action NewSave];
