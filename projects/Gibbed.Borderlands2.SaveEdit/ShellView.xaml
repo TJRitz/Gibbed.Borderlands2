@@ -416,6 +416,50 @@
                                    ShowTitle="False"
                                    IsCategorized="True"
                                    IsEnabled="{Binding Path=SaveFile, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
+                    <!-- Added 2026-11-30 (TJRitz fork): the Raw tab's value
+                         editors were white boxes that stuck out — Xceed's
+                         default editors do not pick up the app theme. These
+                         styles are scoped to this PropertyGrid only, so the
+                         editors match the theme background like everything
+                         else. -->
+                    <xctk:PropertyGrid.Resources>
+                        <Style TargetType="{x:Type TextBox}">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource TjControlBackground}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjText}" />
+                            <Setter Property="BorderBrush"
+                                    Value="{DynamicResource TjBorder}" />
+                            <Setter Property="BorderThickness"
+                                    Value="1" />
+                            <Setter Property="CaretBrush"
+                                    Value="{DynamicResource TjAccent}" />
+                            <Setter Property="SelectionBrush"
+                                    Value="{DynamicResource TjSelection}" />
+                        </Style>
+                        <Style TargetType="{x:Type CheckBox}">
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjText}" />
+                            <Setter Property="Background"
+                                    Value="{DynamicResource TjControlBackground}" />
+                        </Style>
+                        <Style TargetType="{x:Type ComboBox}">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource TjControlBackground}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjText}" />
+                            <Setter Property="BorderBrush"
+                                    Value="{DynamicResource TjBorder}" />
+                        </Style>
+                        <Style TargetType="{x:Type Button}">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource TjButtonBackground}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjText}" />
+                            <Setter Property="BorderBrush"
+                                    Value="{DynamicResource TjBorder}" />
+                        </Style>
+                    </xctk:PropertyGrid.Resources>
                     <xctk:PropertyGrid.PropertyDefinitions>
                         <!-- General: playthrough progress and session info -->
                         <xctk:PropertyDefinition TargetProperties="PlaythroughsCompleted" Category="General" />
