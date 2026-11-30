@@ -203,11 +203,31 @@
                     Padding="10,2"
                     VerticalAlignment="Center">
                 <TextBlock Text="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}"
-                           FontFamily="{DynamicResource TjTitleFont}"
-                           FontWeight="{DynamicResource TjTitleFontWeight}"
                            Foreground="{DynamicResource TjText}"
                            FontSize="20"
                            VerticalAlignment="Center">
+                    <!-- TEST (Terry, 2026-11-30): on the Kiss Land theme only,
+                         the title uses the bundled Kiss Land Aurora recreation
+                         font (Themes/Weeknd/Fonts/KissLand-AuroraRecreation.ttf
+                         — Aurora's original recreation of the album lettering;
+                         Alexander's QMM font is NOT used). Every other theme
+                         keeps TjTitleFont / TjTitleFontWeight. If Terry likes
+                         it, the other 11 album themes get the same treatment
+                         in their own files. FontWeight Normal here: the
+                         recreation is a single-weight (400) face, so Bold
+                         would only be synthesised. -->
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="FontFamily" Value="{DynamicResource TjTitleFont}" />
+                            <Setter Property="FontWeight" Value="{DynamicResource TjTitleFontWeight}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Kiss Land">
+                                    <Setter Property="FontFamily" Value="pack://application:,,,/Themes/Weeknd/Fonts/#Kiss Land Aurora" />
+                                    <Setter Property="FontWeight" Value="Normal" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
                     <TextBlock.Effect>
                         <DropShadowEffect BlurRadius="4"
                                           ShadowDepth="1"
