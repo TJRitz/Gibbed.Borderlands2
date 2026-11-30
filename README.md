@@ -1,4 +1,4 @@
-# TJRitz's Borderlands 2 Save Editor
+# TJ Ritz's Borderlands 2 Save Editor
 
 A fork of Rick Gibbed's Borderlands 2 save editor, with the quality-of-life features players have been asking for since 2017.
 
