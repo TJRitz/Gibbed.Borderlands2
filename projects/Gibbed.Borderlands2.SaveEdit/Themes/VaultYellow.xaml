@@ -50,6 +50,10 @@
                      Color="#1A1A1A" />
     <SolidColorBrush x:Key="TjAccentDark"
                      Color="#C9A227" />
+    <!-- Title font: one readable font for all themes (Terry, 2026-11-29) -->
+    <FontFamily x:Key="TjTitleFont">Segoe UI</FontFamily>
+    <FontWeight x:Key="TjTitleFontWeight">Bold</FontWeight>
+
 
     <!-- Borders and selection -->
     <SolidColorBrush x:Key="TjBorder"
