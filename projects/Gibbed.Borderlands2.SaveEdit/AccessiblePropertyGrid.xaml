@@ -502,7 +502,8 @@
         <MenuItem Header="Reset Value"
                   Command="commands:PropertyItemCommands.ResetValue" />
     </ContextMenu>
-    <Style TargetType="{x:Type pg:PropertyItemBase}">
+    <Style x:Key="ThemedPropertyItemStyle"
+           TargetType="{x:Type pg:PropertyItemBase}">
         <Setter Property="Background"
                 Value="{DynamicResource TjSurface}" />
         <Setter Property="Margin"
