@@ -23,9 +23,10 @@
 // New file added 2026-11-29 (TJRitz fork): Skills tab. Shows the three skill
 // trees for the character's class, laid out like the game, with click to add
 // a point, right-click (or the minus button) to remove one, and an
-// "add all skills" button. Only ever changes SkillData Grade values; never
-// adds or removes SkillData entries and never touches GradePoints or
-// EquippedSlotIndex.
+// "add all skills" button. A fresh character whose SkillData list is empty
+// gets all of its class's skills added at grade 0 on load (the game always
+// stores every skill for the class, even at grade 0); otherwise only Grade
+// values change, and GradePoints / EquippedSlotIndex are never touched.
 
 using System;
 using System.Collections.Generic;
@@ -223,16 +224,54 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (skillData == null || skillData.Count == 0)
             {
                 // Fresh character with no SkillData at all, or an empty list:
-                // nothing to show, and nothing to break on.
-                this.RefreshTotals();
-                return;
+                // the game always stores ALL skills for the class (even at
+                // grade 0), so populate the list from the class's skill
+                // table. That way the trees show up right away and "add all
+                // skills" can max them, instead of the tab showing nothing.
+                // GradePoints and EquippedSlotIndex stay 0 (both unused).
+                var newClassInfo = GetClassInfo(saveGame.PlayerClass);
+                if (newClassInfo == null)
+                {
+                    // Unknown class: nothing to populate from.
+                    this.RefreshTotals();
+                    return;
+                }
+                if (skillData == null)
+                {
+                    skillData = new List<SkillData>();
+                    saveGame.SkillData = skillData;
+                }
+                skillData.Add(new SkillData()
+                {
+                    Skill = newClassInfo.ActionSkillCode,
+                    Grade = 0,
+                    GradePoints = 0,
+                    EquippedSlotIndex = 0,
+                });
+                foreach (var tree in newClassInfo.TreeOrder)
+                {
+                    foreach (var def in SkillTable.Values
+                        .Where(d => d.IsActionSkill == false && d.Tree == tree)
+                        .OrderBy(d => d.Tier)
+                        .ThenBy(d => d.Code))
+                    {
+                        skillData.Add(new SkillData()
+                        {
+                            Skill = def.Code,
+                            Grade = 0,
+                            GradePoints = 0,
+                            EquippedSlotIndex = 0,
+                        });
+                    }
+                }
             }
 
             var classInfo = GetClassInfo(saveGame.PlayerClass);
 
-            // Build one entry view model per SkillData entry. Entries are
-            // never added or removed, so every entry below maps 1:1 to an
-            // entry in the save.
+            // Build one entry view model per SkillData entry. Every entry
+            // below maps 1:1 to an entry in the save (a fresh character's
+            // entries were populated just above, so they are in the save
+            // too).
             var entries = new List<SkillEntryViewModel>();
             foreach (var data in skillData)
             {
