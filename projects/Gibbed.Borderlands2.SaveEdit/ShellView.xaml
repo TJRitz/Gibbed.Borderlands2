@@ -231,25 +231,31 @@
                                     <Setter Property="FontSize" Value="36" />
                                 </DataTrigger>
                                 <!-- Title sizes (Terry, 2026-11-30): the album
-                                     fonts draw small inside their em, so each
-                                     small-glyph font gets a bigger size to
-                                     match the others on screen. Mars Attacks
-                                     is the tiniest, capped at 56 so the
-                                     toolbar does not grow silly. -->
+                                     fonts draw thin and narrow next to Echoes of
+                                     Silence's fat Helvetica Bold, so the thin
+                                     ones get a bigger size AND synthesised Bold
+                                     to match its visual presence, not just its
+                                     cap height. Mars Attacks is the thinnest,
+                                     so it gets the biggest jump. Kiss Land
+                                     stays 36 — Terry says it reads fine. -->
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Beauty Behind the Madness">
-                                    <Setter Property="FontSize" Value="56" />
+                                    <Setter Property="FontSize" Value="68" />
+                                    <Setter Property="FontWeight" Value="Bold" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="My Dear Melancholy">
-                                    <Setter Property="FontSize" Value="36" />
+                                    <Setter Property="FontSize" Value="40" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="After Hours">
-                                    <Setter Property="FontSize" Value="36" />
+                                    <Setter Property="FontSize" Value="44" />
+                                    <Setter Property="FontWeight" Value="Bold" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Dawn FM">
-                                    <Setter Property="FontSize" Value="34" />
+                                    <Setter Property="FontSize" Value="38" />
+                                    <Setter Property="FontWeight" Value="Bold" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Dawn FM (Collector's)">
-                                    <Setter Property="FontSize" Value="34" />
+                                    <Setter Property="FontSize" Value="38" />
+                                    <Setter Property="FontWeight" Value="Bold" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
