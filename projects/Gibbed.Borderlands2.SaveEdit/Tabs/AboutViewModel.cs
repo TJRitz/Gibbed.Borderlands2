@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -104,7 +104,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var thread = new Thread(() =>
             {
                 var info = AutoUpdater.CheckForUpdate();
-                Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                Application.Current.Dispatcher.BeginInvoke(new System.Action(() =>
                 {
                     this._Checking = false;
                     this.NotifyOfPropertyChange(nameof(CanCheckForUpdates));
@@ -148,7 +148,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var thread = new Thread(() =>
             {
                 bool ready = AutoUpdater.DownloadAndInstall(downloadUrl);
-                Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                Application.Current.Dispatcher.BeginInvoke(new System.Action(() =>
                 {
                     if (ready == false)
                     {
