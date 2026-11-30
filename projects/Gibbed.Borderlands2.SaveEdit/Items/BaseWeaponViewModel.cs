@@ -512,8 +512,33 @@ namespace Gibbed.Borderlands2.SaveEdit
             else
             {
                 var balance = weaponTypeBalance.Create(weaponType);
-                this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Manufacturers), this.Manufacturer);
-                this.BodyPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.BodyParts), this.BodyPart);
+
+                // Added 2026-11-30 (TJRitz fork): Manufacturer and Body are
+                // pooled across every balance of this weapon TYPE, not just
+                // the selected balance - Terry wants to pick any manufacturer
+                // or body for a gun and let the sanity checker warn about a
+                // mismatch instead of locking the list to one manufacturer.
+                // Every other slot stays balance-driven.
+                var manufacturers = new List<string>();
+                var bodyParts = new List<string>();
+                foreach (var kv in InfoManager.WeaponBalance.Items)
+                {
+                    if (kv.Value.IsSuitableFor(weaponType) == false)
+                    {
+                        continue;
+                    }
+
+                    var pooledBalance = kv.Value.Create(weaponType);
+                    if (pooledBalance.Manufacturers != null)
+                    {
+                        manufacturers.AddRange(pooledBalance.Manufacturers);
+                    }
+
+                    bodyParts.AddRange(pooledBalance.Parts.BodyParts);
+                }
+
+                this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(manufacturers), this.Manufacturer);
+                this.BodyPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(bodyParts), this.BodyPart);
                 this.GripPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.GripParts), this.GripPart);
                 this.BarrelPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.BarrelParts), this.BarrelPart);
                 this.SightPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.SightParts), this.SightPart);

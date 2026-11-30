@@ -696,8 +696,43 @@ namespace Gibbed.Borderlands2.SaveEdit
             else
             {
                 var balance = itemBalance.Create(item);
-                this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Manufacturers), this.Manufacturer);
-                this.AlphaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.AlphaParts), this.AlphaPart);
+
+                // Added 2026-11-30 (TJRitz fork): Manufacturer and Alpha are
+                // pooled across every balance of this item, not just the
+                // selected balance - Terry wants to pick any manufacturer or
+                // body for an item and let the sanity checker warn about a
+                // mismatch instead of locking the list. (Alpha is the items'
+                // body slot: shields Alpha=Body, class mods Alpha=
+                // Specialization.) Every other slot stays balance-driven.
+                var manufacturers = new List<string>();
+                var alphaParts = new List<string>();
+                foreach (var kv in InfoManager.ItemBalance.Items)
+                {
+                    if (kv.Value.IsSuitableFor(item) == false)
+                    {
+                        continue;
+                    }
+
+                    ItemBalanceDefinition pooledBalance;
+                    try
+                    {
+                        pooledBalance = kv.Value.Create(item);
+                    }
+                    catch (ResourceNotFoundException)
+                    {
+                        continue;
+                    }
+
+                    if (pooledBalance.Manufacturers != null)
+                    {
+                        manufacturers.AddRange(pooledBalance.Manufacturers);
+                    }
+
+                    alphaParts.AddRange(pooledBalance.Parts.AlphaParts);
+                }
+
+                this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(manufacturers), this.Manufacturer);
+                this.AlphaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(alphaParts), this.AlphaPart);
                 this.BetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.BetaParts), this.BetaPart);
                 this.GammaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.GammaParts), this.GammaPart);
                 this.DeltaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.DeltaParts), this.DeltaPart);
