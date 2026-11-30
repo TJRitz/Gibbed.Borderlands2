@@ -1,0 +1,47 @@
+# Changelog
+
+One list of what changed in each version. This is the source of truth — the
+in-app Updates page (`Tabs/AboutView.xaml`), the release notes in
+`.github/workflows/build.yml`, and the README all copy from here. When a
+change lands, add it under **Unreleased** first; when a version ships, move
+those lines into that version's section.
+
+## [Unreleased]
+
+- (nothing yet — new changes go here until the next release)
+
+## [1.0] — unreleased
+
+- 31 looks: 5 preset themes, 12 Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus a Custom theme to pick your own colours. Pick a theme set first, then a theme.
+- Theme name shown in the toolbar.
+- One title font for all themes.
+- Updates tab replacing About, with support info and donations.
+- Auto updater: check for new versions and install them from the Updates section.
+- Save As button next to Save, and every save you open gets a backup copy in a backups folder next to the exe.
+- Black Market SDU tab.
+- Profile tab and profile.bin picker.
+- Golden Keys editor in the Profile tab.
+- Section dropdown navigation (shows the current section on launch, readable on every theme).
+- Section dropdown highlight fixed on Weeknd album themes: the selected section stays readable instead of a solid accent bar.
+- Sanity checker toggle on Backpack and Bank, with readable text on every theme.
+- Mission tab and Skills tab.
+- Fresh characters load all their skills automatically.
+- JSON import/export.
+- Bank Sync Parts and Backpack Sync Parts.
+- Sync Parts: new "level" aspect for weapons and items.
+- Hybrid item builder: build any weapon from any parts, no checker.
+- Character tab cleaned up, level capped at 80 and Overpower at 10.
+- Bank toolbar buttons: Copy Code, Duplicate, Add to Backpack, Delete.
+- New TJ icon.
+- Modern 2026 look: rounded corners, hover feedback, dark mode.
+- Toolbar buttons match the theme (New Weapon and New Item included).
+- Backpack and Bank panels match the theme, no white boxes.
+- Every number box in the app (grade, game stage, level, currency, keys and more) matches the theme on all 30 themes, no white boxes.
+- Raw tab rework: readable rows, whole-block expand, collections shown as read-only labels.
+- Picker blanking fix: part boxes no longer go blank.
+- Missions tab sections start closed.
+- Expander headers open with a click anywhere on the row, not just the arrow.
+- Error log file lives in a logs folder next to the exe.
+- Error Log tab: read the error log right in the editor.
+- Releases ship as a zip — extract it anywhere and run the exe.
+- Settings: auto-maximise toggle, hide sections.
