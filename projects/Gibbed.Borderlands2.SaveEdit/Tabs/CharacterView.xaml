@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -34,7 +34,7 @@
     <d:DesignerProperties.DesignStyle>
         <Style TargetType="UserControl">
             <Setter Property="Background"
-                    Value="White" />
+                    Value="#121212" />
         </Style>
     </d:DesignerProperties.DesignStyle>
     <UserControl.Resources>
@@ -57,13 +57,21 @@
             </CollectionViewSource.GroupDescriptions>
         </CollectionViewSource>
     </UserControl.Resources>
-    <StackPanel Orientation="Vertical">
-        <Expander Header="General"
-                  IsExpanded="True">
+    <!-- Restyled 2026-11-29 (TJRitz fork): dark background, heading,
+         same pattern as the Settings tab. -->
+    <ScrollViewer Background="{DynamicResource TjBackground}"
+                  VerticalScrollBarVisibility="Auto">
+        <StackPanel Orientation="Vertical"
+                    Margin="12,8,12,12">
+            <TextBlock Text="character"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource TjText}" />
+            <Expander Header="General"
+                      Margin="0,8,0,0"
+                      IsExpanded="True">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -125,6 +133,7 @@
                     </Button>
                     <xctk:IntegerUpDown HorizontalAlignment="Stretch"
                                         Minimum="1"
+                                        Maximum="80"
                                         Value="{Binding Path=ExpLevel, UpdateSourceTrigger=PropertyChanged}" />
                 </DockPanel>
                 <Label Grid.Row="3"
@@ -152,27 +161,12 @@
                                     HorizontalAlignment="Stretch"
                                     Margin="3"
                                     Minimum="0"
-                                    Maximum="8388607"
+                                    Maximum="10"
                                     Value="{Binding Path=OverpowerLevel, UpdateSourceTrigger=PropertyChanged}" />
-                <Label Grid.Row="5"
-                       Grid.Column="0"
-                       HorizontalContentAlignment="Right"
-                       Content="General Skill Points:" />
-                <xctk:IntegerUpDown Grid.Row="5"
-                                    Grid.Column="1"
-                                    Margin="3"
-                                    Value="{Binding Path=GeneralSkillPoints, UpdateSourceTrigger=PropertyChanged}" />
-                <Label Grid.Row="6"
-                       Grid.Column="0"
-                       HorizontalContentAlignment="Right"
-                       Content="Specialist Skill Points:" />
-                <xctk:IntegerUpDown Grid.Row="6"
-                                    Grid.Column="1"
-                                    Margin="3"
-                                    Value="{Binding Path=SpecialistSkillPoints, UpdateSourceTrigger=PropertyChanged}" />
             </Grid>
         </Expander>
         <Expander Header="Customization"
+                  Margin="0,8,0,0"
                   IsExpanded="True">
             <Grid>
                 <Grid.RowDefinitions>
@@ -269,5 +263,6 @@
                 </ComboBox>
             </Grid>
         </Expander>
-    </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>
