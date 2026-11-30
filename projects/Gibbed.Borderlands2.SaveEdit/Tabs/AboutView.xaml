@@ -75,7 +75,7 @@
             <LineBreak />
             <Run Text="— Settings tab: 5 preset themes, plus a Custom theme to pick your own colours." />
             <LineBreak />
-            <Run Text="— 12 Weeknd album themes, with real photos of Abel as backgrounds and the title in each album's font." />
+            <Run Text="— 12 Weeknd album themes, each with its own colours; one title font for all themes." />
             <LineBreak />
             <Run Text="— Updates tab replacing About, with support info and donations." />
             <LineBreak />
@@ -102,6 +102,18 @@
             <Run Text="— Picker blanking fix: part boxes no longer go blank." />
             <LineBreak />
             <Run Text="— Raw tab rework." />
+            <LineBreak />
+            <Run Text="— Golden Keys editor in the Profile tab." />
+            <LineBreak />
+            <Run Text="— Fresh characters load all their skills automatically." />
+            <LineBreak />
+            <Run Text="— Missions tab sections start closed." />
+            <LineBreak />
+            <Run Text="— Raw tab rows are readable now." />
+            <LineBreak />
+            <Run Text="— Section dropdown shows the current section on launch." />
+            <LineBreak />
+            <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />
         </TextBlock>
         <TextBlock Grid.Row="3"
                    TextWrapping="Wrap"
