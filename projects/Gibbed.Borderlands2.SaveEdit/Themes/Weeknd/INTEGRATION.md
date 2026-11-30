@@ -115,12 +115,17 @@ FontWeight Normal — the QMM font is a single-weight face, so Bold would
 only be synthesised). Terry's call (Nov 30, 15:14): use Alexander's
 actual font for the Kiss Land title, "a good way to show off his work."
 
-**Title sizes (Terry, Nov 30, 2026):** the album fonts draw small inside
-their em, so each small-glyph font gets a bigger size to match the others
-on screen. Base FontSize is 28. DataTriggers in `ShellView.xaml`:
-Kiss Land 36 · Beauty Behind the Madness 56 (capped — bigger would grow
-the toolbar silly) · My Dear Melancholy 36 · After Hours 36 ·
-Dawn FM 34 · Dawn FM (Collector's) 34.
+**Title sizes (Terry, Nov 30, 2026):** the album fonts draw thin and
+narrow next to Echoes of Silence's fat Helvetica Bold, so the thin ones
+get a bigger size AND synthesised Bold to match its visual presence, not
+just its cap height. Base FontSize is 28. DataTriggers in `ShellView.xaml`:
+Kiss Land 36 (Terry: reads fine, left alone) · Beauty Behind the Madness
+68 + Bold · My Dear Melancholy 40 · After Hours 44 + Bold ·
+Dawn FM 38 + Bold · Dawn FM (Collector's) 38 + Bold. (First round was
+BBTM 56 / AH 36 / MDM 36 / Dawn FM 34 with no Bold — Terry's verdict
+Nov 30 16:32: After Hours and BBTM still looked small next to Echoes of
+Silence, even though their ink was already as tall; the thin strokes
+were the difference.)
 
 ## 4. Background image — the era backdrop
 
