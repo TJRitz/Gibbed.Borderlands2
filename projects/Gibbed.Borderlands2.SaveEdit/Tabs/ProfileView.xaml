@@ -1,7 +1,7 @@
 <!--
 /* Borderlands 2 Save Editor - TJRitz fork addition (2026-11-29).
  *
- * Profile tab: Badass Rank / Tokens editing for profile.bin.
+ * Profile tab: Badass Rank / Tokens / Golden Keys editing for profile.bin.
  *
  * This is a new file written for the fork, not part of the original
  * software. Based on Gibbed's Borderlands 2 Save Editor
@@ -104,13 +104,41 @@
                            Text="Warning: one or both values are above 100,000. Very high Badass Rank values are known to cause trouble in-game; check in-game before pushing either one higher." />
             </StackPanel>
         </Expander>
+        <Expander Header="Golden Keys"
+                  IsExpanded="True">
+            <StackPanel>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0.50*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Row="0"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Golden Keys (0x06a2):" />
+                    <xctk:IntegerUpDown Grid.Row="0"
+                                         Grid.Column="1"
+                                         Margin="3"
+                                         Minimum="0"
+                                         Value="{Binding Path=GoldenKeys, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
+                </Grid>
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           Text="The game caps the displayed key count at 999. Changing this rebuilds the key array from the new count; leaving it alone preserves the original array byte-for-byte." />
+            </StackPanel>
+        </Expander>
         <Expander Header="Not edited here"
                   FontStyle="Italic"
                   IsExpanded="False">
             <StackPanel>
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
-                           Text="Golden Keys are not editable here yet: the key count lives in property 0x06a2 (confirmed), but the editor for it is not built yet. Bonus-stat percentages (0x048f, confirmed) are not editable either, for the same reason." />
+                           Text="Bonus-stat percentages (0x048f, confirmed) are not editable here yet: the editor for them is not built yet." />
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
                            Text="Saving this profile preserves everything else byte-for-byte: keybindings, redeemed SHiFT codes, unlocked heads/skins, and Claptrap's stash are never rewritten, only the two values above." />

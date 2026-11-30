@@ -97,9 +97,7 @@
                           SelectedValue="{Binding Path=PlayerClass}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                    <ComboBox.GroupStyle
-                                    Background="{DynamicResource TjControlBackground}"
-                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -216,9 +214,7 @@
                           SelectedValue="{Binding Path=SelectedHead}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                    <ComboBox.GroupStyle
-                                    Background="{DynamicResource TjControlBackground}"
-                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -254,9 +250,7 @@
                           SelectedValue="{Binding Path=SelectedSkin}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                    <ComboBox.GroupStyle
-                                    Background="{DynamicResource TjControlBackground}"
-                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">

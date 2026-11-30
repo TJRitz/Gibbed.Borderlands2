@@ -67,7 +67,7 @@
         </TextBlock>
         <Expander DockPanel.Dock="Bottom"
                   Header="add a mission you're missing"
-                  IsExpanded="True">
+                  IsExpanded="False">
             <Grid Margin="3">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -82,9 +82,7 @@
                           ToolTip="every mission that is not already in this playthrough — pick one to add it"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                    <ComboBox.ItemTemplate
-                                    Background="{DynamicResource TjControlBackground}"
-                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding Path=Name}" />
@@ -95,16 +93,14 @@
                             </StackPanel>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
-                    <ComboBox.GroupStyle
-                                    Background="{DynamicResource TjControlBackground}"
-                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="True">
+                                                <Expander IsExpanded="False">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -195,7 +191,7 @@
                                 <ItemsControl ItemsSource="{Binding Path=Groups}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Expander IsExpanded="True">
+                                            <Expander IsExpanded="False">
                                                 <Expander.Header>
                                                     <TextBlock FontSize="15"
                                                                FontWeight="Bold">

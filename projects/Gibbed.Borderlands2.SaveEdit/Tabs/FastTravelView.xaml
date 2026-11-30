@@ -59,9 +59,7 @@
                       SelectedValuePath="Path"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                <ComboBox.GroupStyle
-                                    Background="{DynamicResource TjControlBackground}"
-                                    Foreground="{DynamicResource TjText}">
+                <ComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
                             <Style TargetType="{x:Type GroupItem}">

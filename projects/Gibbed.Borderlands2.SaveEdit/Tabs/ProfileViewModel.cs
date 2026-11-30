@@ -42,15 +42,17 @@ namespace Gibbed.Borderlands2.SaveEdit
         private uint _BadassSecondValue;
         private bool _HasBadassFirstValue;
         private bool _HasBadassSecondValue;
+        private uint _GoldenKeys;
+        private uint _GoldenKeysLoaded;
+        private bool _HasGoldenKeys;
         private int _RecordCount;
         private bool _IsLoaded;
         #endregion
 
         #region Properties
         /// <summary>
-        /// First value of the Badass Rank / Tokens pair (property 0x0188).
-        /// ORDER UNCONFIRMED: this is either Badass Rank or Badass Tokens.
-        /// See ProfileData for why the assignment cannot be made here.
+        /// First half of the Badass Rank (property 0x0188). The displayed
+        /// Rank is (first + second) / 10. See ProfileData.
         /// </summary>
         public uint BadassFirstValue
         {
@@ -68,8 +70,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         /// <summary>
-        /// Second value of the Badass Rank / Tokens pair (property 0x0189).
-        /// ORDER UNCONFIRMED: this is either Badass Rank or Badass Tokens.
+        /// Second half of the Badass Rank (property 0x0189). The displayed
+        /// Rank is (first + second) / 10. See ProfileData.
         /// </summary>
         public uint BadassSecondValue
         {
@@ -87,10 +89,27 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         /// <summary>
-        /// True when either Badass value is above VeryHighBadassThreshold.
+        /// Golden Keys count, derived from the 0x06a2 array
+        /// (sum of byte[1] - byte[2] over its 3-byte entries). The game
+        /// caps the displayed count at 999. See ProfileData.
+        /// </summary>
+        public uint GoldenKeys
+        {
+            get { return this._GoldenKeys; }
+            set
+            {
+                if (this._GoldenKeys != value)
+                {
+                    this._GoldenKeys = value;
+                    this.NotifyOfPropertyChange(nameof(GoldenKeys));
+                }
+            }
+        }
+
+        /// <summary>
+        /// True when either Badass Rank half is above VeryHighBadassThreshold.
         /// Very high Badass Rank values are known to cause trouble in-game;
-        /// because the Rank/Tokens order is unconfirmed, either value
-        /// being very high is worth warning about.
+        /// either half being very high is worth warning about.
         /// </summary>
         public bool HasVeryHighBadassValue
         {
@@ -165,6 +184,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._HasBadassSecondValue = profile.TryGetIntValue(
                 ProfileData.BadassSecondPropertyId, out value);
             this.BadassSecondValue = value;
+            this._HasGoldenKeys = profile.TryGetGoldenKeys(out value);
+            this.GoldenKeys = value;
+            this._GoldenKeysLoaded = value;
             this.RecordCount = profile.Records.Count;
             this.IsLoaded = true;
         }
@@ -187,6 +209,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 profile.SetIntValue(ProfileData.BadassSecondPropertyId,
                                     this._BadassSecondValue);
+            }
+            // Golden Keys: only rebuild the 0x06a2 array when the count
+            // actually changed. An untouched count preserves the original
+            // 256-entry array byte-for-byte.
+            if (this._HasGoldenKeys == true &&
+                this._GoldenKeys != this._GoldenKeysLoaded)
+            {
+                profile.SetGoldenKeys(this._GoldenKeys);
             }
         }
     }
