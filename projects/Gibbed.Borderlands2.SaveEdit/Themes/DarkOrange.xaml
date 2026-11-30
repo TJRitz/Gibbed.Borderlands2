@@ -40,7 +40,8 @@
 // live theme switch never leaves a stale colour behind.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:gbx="clr-namespace:Gibbed.Gearbox.WPF;assembly=Gibbed.Gearbox.WPF">
 
     <!-- Core palette -->
     <SolidColorBrush x:Key="TjBackground"
@@ -759,10 +760,6 @@
         <Setter Property="Foreground"
                 Value="{StaticResource TjText}" />
     </Style>
-    <Style TargetType="{x:Type TextBlock}">
-        <Setter Property="Foreground"
-                Value="{StaticResource TjText}" />
-    </Style>
     <Style TargetType="{x:Type ListView}">
         <Setter Property="Background"
                 Value="{StaticResource TjBackground}" />
@@ -913,4 +910,9 @@
         <Setter Property="Padding"
                 Value="6,2" />
     </Style>
+    <!-- MyComboBox (Gearbox part pickers) must use the same themed template
+         as a plain ComboBox — without this it falls back to the default WPF
+         template and renders a white editable box. (TJRitz fork, 2026-11-30) -->
+    <Style TargetType="{x:Type gbx:MyComboBox}"
+           BasedOn="{StaticResource {x:Type ComboBox}}" />
 </ResourceDictionary>
