@@ -104,6 +104,35 @@
                     <Label Content="Paste Code" />
                 </StackPanel>
             </Button>
+            <Separator />
+            <!-- Added 2026-11-30 (Terry): the Bank gets the same action
+                 buttons as the Backpack. Copy/Duplicate/Delete use the
+                 Bank's SelectedSlot methods; Add to Backpack is
+                 UnbankSelectedSlot, which moves the slot to the backpack. -->
+            <Button ToolTip="Copy the code of the selected slot">
+                <c:Message.Attach>CopySelectedSlotCode</c:Message.Attach>
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Copy Code" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="DuplicateSelectedSlot"
+                    ToolTip="Duplicate the selected slot">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Duplicate" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="UnbankSelectedSlot"
+                    ToolTip="Move the selected slot to the backpack">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Add to Backpack" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="DeleteSelectedSlot"
+                    ToolTip="Delete the selected slot">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Delete" />
+                </StackPanel>
+            </Button>
         </ToolBar>
         <!-- Modified 2026-11-29: Sync Parts picker on its own row so the three
              boxes and the Sync Parts button are always visible. The main toolbar
@@ -166,6 +195,22 @@
                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                       SelectedValue="{Binding Path=SelectedSlot}"
                       SelectionMode="Single">
+                <!-- Forced dark template (2026-11-30): the default ListView
+                     template renders a white empty panel when no save is
+                     loaded. This template guarantees the panel matches the
+                     theme background. -->
+                <ListView.Template>
+                    <ControlTemplate TargetType="{x:Type ListView}">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3">
+                            <ScrollViewer>
+                                <ItemsPresenter />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </ListView.Template>
                 <c:Message.Attach>
                     [Shortcut Delete] = [Action DeleteSelectedSlot];
                     [Shortcut Control+C] = [Action CopySelectedSlotCode];
