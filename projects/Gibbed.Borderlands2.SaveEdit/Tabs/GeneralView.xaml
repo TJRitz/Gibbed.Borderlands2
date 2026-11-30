@@ -81,7 +81,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Platform:" />
-                <gbx:MyComboBox Grid.Row="2"
+                <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" Grid.Row="2"
                                 Grid.Column="1"
                                 ItemsSource="{Binding Path=Platforms}"
                                 DisplayMemberPath="Name"
