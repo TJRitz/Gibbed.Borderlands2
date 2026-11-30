@@ -285,6 +285,82 @@
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
+    <!-- Added 2026-11-30 (TJRitz fork): full-width expander header button.
+         Terry pointed out the chevron is a teeny tiny target — only the
+         arrow toggled, clicking the header text did nothing. This template
+         renders the chevron AND the header content inside one ToggleButton,
+         so clicking anywhere on the header row expands/collapses. The
+         chevron still rotates on expand (same 120 ms animation). The
+         PropertyGrid's own row toggle keeps the small ExpanderToggleButton
+         above — its rows are for editing, not expanding. -->
+    <ControlTemplate x:Key="ExpanderHeaderToggleButton"
+                     TargetType="{x:Type ToggleButton}">
+        <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border x:Name="ChevronBorder"
+                    Background="Transparent"
+                    CornerRadius="4"
+                    Width="16"
+                    Height="16"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <Path x:Name="Chevron"
+                      Data="M 3 2 L 8 6.5 L 3 11"
+                      Stroke="{DynamicResource TjTextMuted}"
+                      StrokeThickness="1.6"
+                      StrokeLineJoin="Round"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      RenderTransformOrigin="0.5,0.5">
+                    <Path.RenderTransform>
+                        <RotateTransform Angle="0" />
+                    </Path.RenderTransform>
+                </Path>
+            </Border>
+            <ContentPresenter Grid.Column="1"
+                              Margin="4,0,0,0"
+                              VerticalAlignment="Center"
+                              Content="{TemplateBinding Content}"
+                              RecognizesAccessKey="True"
+                              TextElement.FontWeight="SemiBold" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked"
+                     Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Chevron"
+                                             Storyboard.TargetProperty="RenderTransform.Angle"
+                                             To="90"
+                                             Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Chevron"
+                                             Storyboard.TargetProperty="RenderTransform.Angle"
+                                             To="0"
+                                             Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsMouseOver"
+                     Value="True">
+                <Setter Property="Stroke"
+                        TargetName="Chevron"
+                        Value="{DynamicResource TjText}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
     <!-- Restyled 2026-11-29 (TJRitz fork): the Raw tab category headers
          were flat light-grey SystemColors with square corners. Now a
          modern card: rounded corners, theme surface, hover feedback on
@@ -318,14 +394,13 @@
                                     <ColumnDefinition Width="20" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <ToggleButton Template="{StaticResource ExpanderToggleButton}"
+                                <ToggleButton Template="{StaticResource ExpanderHeaderToggleButton}"
                                               IsChecked="{Binding Path=IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                              OverridesDefaultStyle="True" />
-                                <ContentPresenter Grid.Column="1"
-                                                  Margin="1"
-                                                  RecognizesAccessKey="True"
-                                                  ContentSource="Header"
-                                                  TextElement.FontWeight="SemiBold" />
+                                              Content="{TemplateBinding Header}"
+                                              OverridesDefaultStyle="True"
+                                              Grid.ColumnSpan="2"
+                                              HorizontalAlignment="Stretch"
+                                              HorizontalContentAlignment="Stretch" />
                             </Grid>
                         </Border>
                         <Border Visibility="Collapsed"
@@ -377,8 +452,9 @@
          for the tab views (Character, Backpack, Bank, Currency, ...),
          which used the plain default WPF Expander chrome. Card look:
          rounded corners, theme surface, hover feedback on the header,
-         the rotating chevron (shared ExpanderToggleButton template
-         above), consistent padding, semibold header text. Implicit, so
+         the rotating chevron (ExpanderHeaderToggleButton template
+         above — the whole header row is clickable, not just the arrow),
+         consistent padding, semibold header text. Implicit, so
          it applies to every Expander that does not set an explicit
          Style — the PropertyGrid's own expanders keep their keyed
          styles and are untouched. -->
@@ -413,16 +489,13 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <ToggleButton Template="{StaticResource ExpanderToggleButton}"
+                                    <ToggleButton Template="{StaticResource ExpanderHeaderToggleButton}"
                                                   IsChecked="{Binding Path=IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                                  OverridesDefaultStyle="True" />
-                                    <ContentPresenter x:Name="HeaderSite"
-                                                      Grid.Column="1"
-                                                      Margin="4,0,0,0"
-                                                      VerticalAlignment="Center"
-                                                      ContentSource="Header"
-                                                      RecognizesAccessKey="True"
-                                                      TextElement.FontWeight="SemiBold" />
+                                                  Content="{TemplateBinding Header}"
+                                                  OverridesDefaultStyle="True"
+                                                  Grid.ColumnSpan="2"
+                                                  HorizontalAlignment="Stretch"
+                                                  HorizontalContentAlignment="Stretch" />
                                 </Grid>
                             </Border>
                             <Border x:Name="ExpandSite"
