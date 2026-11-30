@@ -3,6 +3,7 @@ name: Build SaveEdit (Sync Parts)
 on:
   push:
     branches: [master]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -33,8 +34,25 @@ jobs:
           name: Gibbed.Borderlands2.SaveEdit
           path: out/Gibbed.Borderlands2.SaveEdit.exe
       - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "sync-parts-build-${{ github.run_number }}" out\Gibbed.Borderlands2.SaveEdit.exe --title "Sync Parts build ${{ github.run_number }}" --notes "Gibbed Borderlands 2 SaveEdit with the Sync Parts button (backpack tab only). Built from this fork."
+          $notes = @"
+          TJRitz's Borderlands 2 Save Editor
+
+          What's new:
+          - Sync Parts in Backpack and Bank, three-box picker, copy all parts or just the main ones
+          - Mission tab and Skills tab
+          - Black Market SDU tab, ammo, grenades, backpack and bank upgrades
+          - Profile tab, open your profile.bin, edit Badass Rank and Tokens
+          - Section dropdown in the toolbar, hide the tabs you never use in Settings
+          - Settings tab, dark theme with Borderlands orange, hide sections, auto-maximize
+          - Updates tab with a support section
+          - Backpack backup, export and import your backpack and bank as JSON
+          - Sanity checker toggle in Backpack and Bank, keep modded parts as-is
+
+          Based on Gibbed's Borderlands 2 Save Editor.
+          "@
+          gh release create "${{ github.ref_name }}" out\Gibbed.Borderlands2.SaveEdit.exe --title "${{ github.ref_name }}" --notes $notes
