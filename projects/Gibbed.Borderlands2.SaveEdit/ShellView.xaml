@@ -208,7 +208,6 @@
                     VerticalAlignment="Center">
                 <TextBlock Text="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}"
                            Foreground="{DynamicResource TjText}"
-                           FontSize="28"
                            VerticalAlignment="Center">
                     <!-- TEST (Terry, 2026-11-30): on the Kiss Land theme only,
                          the title uses Alexander's (QMM) Kiss Land font
@@ -224,33 +223,44 @@
                         <Style TargetType="TextBlock">
                             <Setter Property="FontFamily" Value="{DynamicResource TjTitleFont}" />
                             <Setter Property="FontWeight" Value="{DynamicResource TjTitleFontWeight}" />
+                            <!-- Default size 28 lives here as a Style setter (NOT a local
+                                 attribute on the TextBlock): a local FontSize="28" beats
+                                 every DataTrigger below it, which is why the round 2-3
+                                 bumps (KL/AH 44, BBTM 68) never showed on screen — the
+                                 titles were stuck at 28 the whole time. A Style setter
+                                 is overridden by the triggers, so the per-theme sizes
+                                 below finally apply. -->
+                            <Setter Property="FontSize" Value="28" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Kiss Land">
                                     <Setter Property="FontFamily" Value="pack://application:,,,/Themes/Weeknd/Fonts/#Kiss Land (FONT) by QMM" />
                                     <Setter Property="FontWeight" Value="Normal" />
-                                    <Setter Property="FontSize" Value="44" />
+                                    <Setter Property="FontSize" Value="52" />
                                 </DataTrigger>
-                                <!-- Title sizes (Terry, 2026-11-30): the album
+                                <!-- Title sizes, round 3 (Terry, 2026-11-30): the album
                                      fonts draw thin and narrow next to Echoes of
                                      Silence's fat Helvetica Bold, so the thin
                                      ones get a bigger size AND synthesised Bold
                                      to match its visual presence, not just its
-                                     cap height. Mars Attacks is the thinnest,
-                                     so it gets the biggest jump. Kiss Land gets
-                                     a bump too (44) — it reads fine but looks
-                                     smaller than the others. My Dear Melancholy
-                                     is a touch smaller (32) — at 36 it filled
-                                     the whole corner. Dawn FM stays as it was
-                                     — Terry says it looks great. -->
+                                     cap height. Measured from Terry's screenshots
+                                     (PIL vs on-screen ink): the round 2-3 bumps
+                                     never applied at all — see the note on the
+                                     Style setter above — so these are the first
+                                     real per-theme sizes: KL 52, AH 52, BBTM 84
+                                     (Mars Attacks draws tiny, ~0.43 ink/em).
+                                     My Dear Melancholy goes DOWN to 24 — at 32
+                                     it still filled the whole corner (~610px
+                                     wide). Dawn FM stays 34 — Terry says it
+                                     looks great. -->
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Beauty Behind the Madness">
-                                    <Setter Property="FontSize" Value="68" />
+                                    <Setter Property="FontSize" Value="84" />
                                     <Setter Property="FontWeight" Value="Bold" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="My Dear Melancholy">
-                                    <Setter Property="FontSize" Value="32" />
+                                    <Setter Property="FontSize" Value="24" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="After Hours">
-                                    <Setter Property="FontSize" Value="44" />
+                                    <Setter Property="FontSize" Value="52" />
                                     <Setter Property="FontWeight" Value="Bold" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Dawn FM">

@@ -118,14 +118,14 @@ actual font for the Kiss Land title, "a good way to show off his work."
 **Title sizes (Terry, Nov 30, 2026):** the album fonts draw thin and
 narrow next to Echoes of Silence's fat Helvetica Bold, so the thin ones
 get a bigger size AND synthesised Bold to match its visual presence, not
-just its cap height. Base FontSize is 28. DataTriggers in `ShellView.xaml`:
-Kiss Land 44 (Terry: reads fine but looks smaller than the others,
-bumped from 36) · Beauty Behind the Madness
-68 + Bold · My Dear Melancholy 32 (36 filled the whole corner — Terry
-Nov 30 16:37: "already big enough... might need to be a little
-smaller") · After Hours 44 + Bold ·
-Dawn FM 34 (left alone — Terry says it looks great) · Dawn FM
-(Collector's) 34 (left alone).
+just its cap height. Base FontSize is 28 (as a Style setter — a local
+FontSize="28" on the TextBlock beat every DataTrigger, so the round 2-3
+bumps never showed on screen at all; fixed Nov 30 17:30). DataTriggers
+in `ShellView.xaml`, round 3: Kiss Land 52 · Beauty Behind the Madness
+84 + Bold (Mars Attacks draws tiny, ~0.43 ink/em) · My Dear Melancholy
+24 (32 still filled the whole corner, ~610px wide — Terry Nov 30 17:29:
+"still too large") · After Hours 52 + Bold · Dawn FM 34 (left alone —
+Terry says it looks great) · Dawn FM (Collector's) 34 (left alone).
 
 ## 4. Background image — the era backdrop
 
