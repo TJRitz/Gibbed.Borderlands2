@@ -1,0 +1,87 @@
+<!--
+/* Borderlands 2 Save Editor - TJRitz fork addition (2026-11-29).
+ *
+ * Black market tab: Black Market upgrades (SDUs) bought from Crazy Earl.
+ *
+ * This is a new file written for the fork, not part of the original
+ * software. Based on Gibbed's Borderlands 2 Save Editor
+ * (Copyright (c) 2019 Rick), released under the zlib license:
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+-->
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.BlackMarketView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
+             mc:Ignorable="d">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="White" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <StackPanel>
+        <TextBlock Margin="3"
+                   TextWrapping="Wrap"
+                   FontWeight="Bold"
+                   Text="black market upgrades — the number of upgrades bought from crazy earl's black market. each one raises the max for that ammo pool, your backpack, or your bank." />
+        <TextBlock Margin="3"
+                   TextWrapping="Wrap"
+                   Text="the bank's slot cap (maxbankslots) lives in the raw tab." />
+        <Button Margin="3"
+                HorizontalAlignment="Left"
+                Content="max all"
+                ToolTip="buy every black market upgrade to the max">
+            <cal:Message.Attach>[Event Click] = [Action DoMaxAll]</cal:Message.Attach>
+        </Button>
+        <ItemsControl ItemsSource="{Binding Path=Upgrades}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="0.35*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   VerticalAlignment="Center"
+                                   Text="{Binding Path=Name, Mode=OneWay}" />
+                        <xctk:IntegerUpDown Grid.Column="1"
+                                            Margin="6,0"
+                                            Width="80"
+                                            Minimum="0"
+                                            Maximum="{Binding Path=MaxCount, Mode=OneWay}"
+                                            IsEnabled="{Binding Path=IsEditable, Mode=OneWay}"
+                                            Value="{Binding Path=Count, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Column="2"
+                                   Margin="6,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}"
+                                   Text="{Binding Path=CapacityText, Mode=OneWay}" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

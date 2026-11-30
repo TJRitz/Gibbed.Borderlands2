@@ -84,7 +84,7 @@
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding Path=Name}" />
-                                <TextBlock Foreground="Gray"
+                                <TextBlock Foreground="{DynamicResource TjTextMuted}"
                                            FontSize="11"
                                            Margin="6,0,0,0"
                                            Text="{Binding Path=Path, Mode=OneWay}" />
@@ -163,7 +163,7 @@
                             </Button>
                             <TextBlock Margin="6,0,0,0"
                                        VerticalAlignment="Center"
-                                       Foreground="Gray"
+                                       Foreground="{DynamicResource TjTextMuted}"
                                        Text="{Binding Path=PendingRewardText, Mode=OneWay}" />
                         </StackPanel>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -215,7 +215,7 @@
                                                                 <StackPanel Grid.Column="1">
                                                                     <TextBlock FontWeight="Bold"
                                                                                Text="{Binding Path=DisplayName}" />
-                                                                    <TextBlock Foreground="Gray"
+                                                                    <TextBlock Foreground="{DynamicResource TjTextMuted}"
                                                                                FontSize="11"
                                                                                Text="{Binding Path=DetailText, Mode=OneWay}" />
                                                                 </StackPanel>
@@ -228,7 +228,7 @@
                                                                 <TextBlock Grid.Column="3"
                                                                            Margin="6,0,0,0"
                                                                            VerticalAlignment="Center"
-                                                                           Foreground="Gray"
+                                                                           Foreground="{DynamicResource TjTextMuted}"
                                                                            Text="{Binding Path=ObjectivesText, Mode=OneWay}" />
                                                             </Grid>
                                                         </DataTemplate>

@@ -41,7 +41,8 @@
     </d:DesignerProperties.DesignStyle>
     <UserControl.Resources>
         <Style x:Key="SkillTileStyle"
-               TargetType="{x:Type Button}">
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Margin"
                     Value="2" />
             <Setter Property="Padding"
@@ -55,6 +56,8 @@
                              Value="True">
                     <Setter Property="Background"
                             Value="#FFC8E6C9" />
+                    <Setter Property="Foreground"
+                            Value="#1A1A1A" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Path=HasPoints}"
                              Value="False">
@@ -64,8 +67,11 @@
             </Style.Triggers>
         </Style>
         <Style x:Key="RemovePointStyle"
-               TargetType="{x:Type Button}">
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Height"
+                    Value="18" />
+            <Setter Property="MinHeight"
                     Value="18" />
             <Setter Property="Margin"
                     Value="2,0,2,4" />
@@ -105,7 +111,7 @@
                 <TextBlock Text="{Binding Path=Header}"
                            FontSize="11"
                            FontWeight="Bold"
-                           Foreground="Gray"
+                           Foreground="{DynamicResource TjTextMuted}"
                            Margin="2,6,2,0" />
                 <ItemsControl ItemsSource="{Binding Path=Skills}"
                               ItemTemplate="{StaticResource SkillCellTemplate}">
@@ -118,7 +124,7 @@
             </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="SkillTreeTemplate">
-            <Border BorderBrush="Gray"
+            <Border BorderBrush="{DynamicResource TjBorder}"
                     BorderThickness="1"
                     Margin="4"
                     Padding="6">
@@ -129,7 +135,7 @@
                                TextAlignment="Center" />
                     <TextBlock TextAlignment="Center"
                                FontSize="11"
-                               Foreground="Gray">
+                               Foreground="{DynamicResource TjTextMuted}">
                         <TextBlock.Text>
                             <Binding Path="PointsSpent"
                                      StringFormat="points in tree: {0}" />
@@ -174,7 +180,7 @@
                            TextWrapping="Wrap"
                            VerticalAlignment="Center"
                            FontSize="11"
-                           Foreground="Gray" />
+                           Foreground="{DynamicResource TjTextMuted}" />
             </StackPanel>
             <TextBlock Text="This save has no skills."
                        Visibility="{Binding Path=NoSkillsVisibility}"
@@ -182,7 +188,7 @@
                        FontStyle="Italic" />
             <StackPanel Orientation="Vertical"
                         Visibility="{Binding Path=ContentVisibility}">
-                <Border BorderBrush="Gray"
+                <Border BorderBrush="{DynamicResource TjBorder}"
                         BorderThickness="1"
                         Margin="4"
                         Padding="6"

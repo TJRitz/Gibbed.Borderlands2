@@ -1,0 +1,384 @@
+<!--
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+
+// New file added 2026-11-29 (TJRitz fork): Settings tab view. One theme
+// picker (seventeen named looks, FL Studio style), one hide checkbox per
+// section, and auto-maximize. Everything saves itself to
+// SaveEdit.settings.json next to the exe as soon as it changes.
+-->
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="600">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <Style x:Key="SettingsRowStyle"
+               TargetType="{x:Type StackPanel}">
+            <Setter Property="Orientation"
+                    Value="Horizontal" />
+            <Setter Property="Margin"
+                    Value="0,2,0,2" />
+        </Style>
+        <!-- Added 2026-11-29 (modern design): section cards — a rounded
+             surface panel with a border, so each settings section reads
+             as one card instead of a flat stack. -->
+        <Style x:Key="SettingsCardStyle"
+               TargetType="{x:Type Border}">
+            <Setter Property="Background"
+                    Value="{DynamicResource TjSurface}" />
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource TjBorder}" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+            <Setter Property="CornerRadius"
+                    Value="8" />
+            <Setter Property="Padding"
+                    Value="12" />
+            <Setter Property="Margin"
+                    Value="0,0,0,12" />
+        </Style>
+        <Style x:Key="SettingsCardHeadingStyle"
+               TargetType="{x:Type TextBlock}">
+            <Setter Property="FontWeight"
+                    Value="Bold" />
+            <Setter Property="FontSize"
+                    Value="14" />
+            <Setter Property="Margin"
+                    Value="0,0,0,4" />
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TjAccent}" />
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer Background="{DynamicResource TjBackground}"
+                  VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="12,8,12,12">
+            <TextBlock Text="settings"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource TjText}" />
+            <TextBlock Text="made with love by TJ and Aurora"
+                       Margin="0,2,0,0"
+                       Foreground="{DynamicResource TjTextMuted}" />
+
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="appearance"
+                               Style="{StaticResource SettingsCardHeadingStyle}" />
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="theme:"
+                               Width="110"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <ComboBox Width="180"
+                                  ItemsSource="{Binding Path=ThemeOptions}"
+                                  SelectedItem="{Binding Path=Theme, Mode=TwoWay}" />
+                    </StackPanel>
+                    <TextBlock Text="eighteen looks. five presets, twelve Weeknd album themes, or Custom to pick your own colours."
+                               Margin="0,2,0,0"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCardStyle}"
+                    Visibility="{Binding Path=IsCustomTheme, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel>
+                    <TextBlock Text="custom theme"
+                               Style="{StaticResource SettingsCardHeadingStyle}" />
+                    <TextBlock Text="pick your own colours for everything. they apply live as soon as you change them, and they stay saved."
+                               Margin="0,0,0,4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="background:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomBackground, Mode=TwoWay}" />
+                        <TextBlock Text="window background"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="surface:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomSurface, Mode=TwoWay}" />
+                        <TextBlock Text="tab &amp; toolbar background"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="muted surface:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomSurfaceMuted, Mode=TwoWay}" />
+                        <TextBlock Text="muted panels"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="text:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomText, Mode=TwoWay}" />
+                        <TextBlock Text="main text"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="muted text:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomTextMuted, Mode=TwoWay}" />
+                        <TextBlock Text="secondary text"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="disabled text:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomDisabledText, Mode=TwoWay}" />
+                        <TextBlock Text="greyed-out text"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="accent:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomAccent, Mode=TwoWay}" />
+                        <TextBlock Text="highlights, headings, caret"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="accent text:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomAccentText, Mode=TwoWay}" />
+                        <TextBlock Text="text on the accent colour"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="dark accent:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomAccentDark, Mode=TwoWay}" />
+                        <TextBlock Text="selected tab &amp; item"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="border:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomBorder, Mode=TwoWay}" />
+                        <TextBlock Text="borders &amp; dividers"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="selection:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomSelection, Mode=TwoWay}" />
+                        <TextBlock Text="selection highlight"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="selection text:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomSelectionText, Mode=TwoWay}" />
+                        <TextBlock Text="text on a selection"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="button:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomButtonBackground, Mode=TwoWay}" />
+                        <TextBlock Text="button background"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="button hover:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomButtonHover, Mode=TwoWay}" />
+                        <TextBlock Text="button when hovered"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="control:"
+                               Width="160"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <xctk:ColorPicker Width="180"
+                                          SelectedColor="{Binding Path=CustomControlBackground, Mode=TwoWay}" />
+                        <TextBlock Text="text box &amp; combo box background"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <Button x:Name="ResetCustomTheme"
+                            Content="reset custom colours to Borderlands Orange"
+                            Margin="0,6,0,0"
+                            HorizontalAlignment="Left"
+                            Padding="8,4" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="hide sections"
+                               Style="{StaticResource SettingsCardHeadingStyle}" />
+            <TextBlock Text="check a section to hide it from the section dropdown. uncheck it to bring it back."
+                       Margin="0,0,0,4"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}" />
+            <CheckBox Content="General"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideGeneral, Mode=TwoWay}" />
+            <CheckBox Content="Character"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideCharacter, Mode=TwoWay}" />
+            <CheckBox Content="Vehicle"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideVehicle, Mode=TwoWay}" />
+            <CheckBox Content="Currency"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideCurrency, Mode=TwoWay}" />
+            <CheckBox Content="Fast Travel"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideFastTravel, Mode=TwoWay}" />
+            <CheckBox Content="Backpack"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideBackpack, Mode=TwoWay}" />
+            <CheckBox Content="Bank"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideBank, Mode=TwoWay}" />
+            <CheckBox Content="Missions"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideMissions, Mode=TwoWay}" />
+            <CheckBox Content="Skills"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideSkills, Mode=TwoWay}" />
+            <CheckBox Content="Profile"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideProfile, Mode=TwoWay}" />
+            <CheckBox Content="Black Market"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideBlackMarket, Mode=TwoWay}" />
+            <CheckBox Content="Raw"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideRaw, Mode=TwoWay}" />
+            <CheckBox Content="Updates"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideUpdates, Mode=TwoWay}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="editor"
+                               Style="{StaticResource SettingsCardHeadingStyle}" />
+                    <CheckBox Content="maximize window on open"
+                              Margin="0,2,0,2"
+                              Foreground="{DynamicResource TjText}"
+                              IsChecked="{Binding Path=AutoMaximize, Mode=TwoWay}" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="settings save themselves to SaveEdit.settings.json next to the editor as soon as you change them."
+                       Margin="0,12,0,0"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

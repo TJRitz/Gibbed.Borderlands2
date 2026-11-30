@@ -96,7 +96,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Unspent points (GeneralSkillPoints). Displayed only; this tab never
         // changes it, and spending points here does not spend it either, so
         // modded saves whose grade sums already exceed the level budget keep
-        // working. Unspent points are edited on the Character tab.
+        // working. The pool is not edited anywhere in this editor; the value
+        // in the save is left untouched.
         public int UnspentPoints
         {
             get { return this._UnspentPoints; }

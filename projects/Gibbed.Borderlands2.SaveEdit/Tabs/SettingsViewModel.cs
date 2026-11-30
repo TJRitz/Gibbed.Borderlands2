@@ -1,0 +1,916 @@
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+
+// Settings tab — added 2026-11-29 for the TJRitz fork. App-level settings
+// (not per-save): a named theme (five presets, eleven Weeknd album themes,
+// or Custom with the user's own colours picked in the Settings tab), which
+// sections are hidden from the section dropdown, and auto-maximize. Settings persist to
+// SaveEdit.settings.json next to the exe, using the hand-rolled
+// Helpers/Json.cs (net40, no JSON library). A missing or corrupt file
+// falls back to defaults. The shell reads the static accessors
+// (CurrentTheme, CurrentAutoMaximize, IsSectionHidden) to apply the theme
+// and filter the dropdown; the Settings tab itself just edits the values.
+// The custom colours live under "customTheme" in the same file, one
+// "#RRGGBB" string per Tj* brush; the Custom theme defaults to the
+// Borderlands Orange colours until the user changes them.
+
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.Composition;
+using System.IO;
+using System.Text;
+using System.Windows.Media;
+using Caliburn.Micro;
+
+namespace Gibbed.Borderlands2.SaveEdit
+{
+    [Export(typeof(SettingsViewModel))]
+    internal class SettingsViewModel : PropertyChangedBase
+    {
+        // Every section the dropdown can show, in dropdown order. The
+        // Settings tab offers one hide checkbox per name, and the shell
+        // filters the dropdown with IsSectionHidden.
+        public static readonly string[] SectionNames = new[]
+        {
+            "General",
+            "Character",
+            "Vehicle",
+            "Currency",
+            "Fast Travel",
+            "Backpack",
+            "Bank",
+            "Missions",
+            "Skills",
+            "Profile",
+            "Black Market",
+            "Raw",
+            "Updates",
+        };
+
+        private static readonly string[] _ThemeOptionValues = new[]
+        {
+            "Borderlands Orange",
+            "Vault Yellow",
+            "Eridium Purple",
+            "Crimson Raider",
+            "Light",
+            // Added 2026-11-29: Weeknd album themes, in album order
+            // (oldest first). Each maps to a Themes/Weeknd/*.xaml
+            // dictionary via ThemeManager.FileNameForTheme.
+            "House of Balloons",
+            "Thursday",
+            "Echoes of Silence",
+            "Trilogy",
+            "Kiss Land",
+            "Beauty Behind the Madness",
+            "Starboy",
+            "My Dear Melancholy",
+            "After Hours",
+            "Dawn FM",
+            "Dawn FM (Collector's)",
+            "Hurry Up Tomorrow",
+            "Custom",
+        };
+
+        // The 15 brushes every theme defines, in the order the Settings
+        // tab lists them. The Custom theme is these brushes with the
+        // user's colours; its defaults are the Borderlands Orange values.
+        public static readonly string[] CustomThemeBrushKeys = new[]
+        {
+            "TjBackground",
+            "TjSurface",
+            "TjSurfaceMuted",
+            "TjText",
+            "TjTextMuted",
+            "TjDisabledText",
+            "TjAccent",
+            "TjAccentText",
+            "TjAccentDark",
+            "TjBorder",
+            "TjSelection",
+            "TjSelectionText",
+            "TjButtonBackground",
+            "TjButtonHover",
+            "TjControlBackground",
+        };
+
+        // DarkOrange values, in the same order as CustomThemeBrushKeys.
+        private static readonly string[] _DefaultCustomColors = new[]
+        {
+            "#121212",
+            "#1E1E1E",
+            "#252526",
+            "#F0F0F0",
+            "#A8A8A8",
+            "#6D6D6D",
+            "#E87722",
+            "#FFFFFF",
+            "#B85C14",
+            "#3E3E42",
+            "#E87722",
+            "#FFFFFF",
+            "#2D2D30",
+            "#3E3E42",
+            "#252526",
+        };
+
+        private const string _SettingsFileName = "SaveEdit.settings.json";
+
+        private static bool _Loaded;
+        private static string _Theme = "Borderlands Orange";
+        private static Dictionary<string, Color> _CustomColors;
+        private static HashSet<string> _HiddenSections = new HashSet<string>();
+        private static bool _AutoMaximize = true;
+
+        public static SettingsViewModel Current { get; private set; }
+
+        public SettingsViewModel()
+        {
+            EnsureLoaded();
+            Current = this;
+        }
+
+        private static string SettingsPath
+        {
+            get
+            {
+                return Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    _SettingsFileName);
+            }
+        }
+
+        // Loads the settings file once. Defaults are applied first, so a
+        // missing or corrupt file (or a single bad value) just means that
+        // setting stays at its default instead of breaking the editor.
+        private static void EnsureLoaded()
+        {
+            if (_Loaded == true)
+            {
+                return;
+            }
+            _Loaded = true;
+
+            _Theme = "Borderlands Orange";
+            _CustomColors = DefaultCustomColors();
+            _HiddenSections = new HashSet<string>();
+            _AutoMaximize = true;
+
+            try
+            {
+                string path = SettingsPath;
+                if (File.Exists(path) == false)
+                {
+                    return;
+                }
+
+                string text = File.ReadAllText(path, new UTF8Encoding(false));
+                var root = JsonParser.Parse(text) as JsonObject;
+                if (root == null)
+                {
+                    return;
+                }
+
+                JsonValue value;
+                if (root.TryGetValue("theme", out value) == true &&
+                    value is JsonString)
+                {
+                    string theme = ((JsonString)value).Value;
+                    if (Array.IndexOf(_ThemeOptionValues, theme) >= 0)
+                    {
+                        _Theme = theme;
+                    }
+                }
+
+                // One bad colour just keeps that brush at its default; the
+                // rest of the custom theme still loads.
+                if (root.TryGetValue("customTheme", out value) == true &&
+                    value is JsonObject)
+                {
+                    var custom = (JsonObject)value;
+                    foreach (var key in CustomThemeBrushKeys)
+                    {
+                        JsonValue colorValue;
+                        if (custom.TryGetValue(key, out colorValue) == false ||
+                            colorValue is JsonString == false)
+                        {
+                            continue;
+                        }
+
+                        Color color;
+                        if (TryParseHexColor(((JsonString)colorValue).Value, out color) == true)
+                        {
+                            _CustomColors[key] = color;
+                        }
+                    }
+                }
+
+                if (root.TryGetValue("hiddenSections", out value) == true &&
+                    value is JsonArray)
+                {
+                    foreach (var item in ((JsonArray)value).Items)
+                    {
+                        var str = item as JsonString;
+                        if (str != null &&
+                            Array.IndexOf(SectionNames, str.Value) >= 0)
+                        {
+                            _HiddenSections.Add(str.Value);
+                        }
+                    }
+                }
+
+                if (root.TryGetValue("autoMaximize", out value) == true &&
+                    value is JsonBool)
+                {
+                    _AutoMaximize = ((JsonBool)value).Value;
+                }
+            }
+            catch
+            {
+                // Corrupt or unreadable file: keep the defaults.
+            }
+
+        }
+
+        private static void Save()
+        {
+            if (_Loaded == false)
+            {
+                return;
+            }
+
+            try
+            {
+                var root = new JsonObject();
+                root.Add("theme", new JsonString(_Theme));
+
+                var custom = new JsonObject();
+                foreach (var key in CustomThemeBrushKeys)
+                {
+                    custom.Add(key, new JsonString(ToHexString(_CustomColors[key])));
+                }
+                root.Add("customTheme", custom);
+
+                var hidden = new JsonArray();
+                foreach (var section in _HiddenSections)
+                {
+                    hidden.Add(new JsonString(section));
+                }
+                root.Add("hiddenSections", hidden);
+
+                root.Add("autoMaximize", new JsonBool(_AutoMaximize));
+
+                File.WriteAllText(
+                    SettingsPath,
+                    JsonWriter.Write(root),
+                    new UTF8Encoding(false));
+            }
+            catch
+            {
+                // A failed save just means the setting won't persist;
+                // never break the editor over it.
+            }
+        }
+
+        // Static accessors for the shell / window manager, which read the
+        // settings without needing the Settings tab to be open.
+
+        public static string CurrentTheme
+        {
+            get
+            {
+                EnsureLoaded();
+                return _Theme;
+            }
+        }
+
+        // The user's custom colours, as a full copy — ThemeManager builds
+        // the Custom dictionary from these.
+        public static IDictionary<string, Color> CurrentCustomColors
+        {
+            get
+            {
+                EnsureLoaded();
+                return new Dictionary<string, Color>(_CustomColors);
+            }
+        }
+
+        public static Color DefaultCustomColor(string key)
+        {
+            int index = Array.IndexOf(CustomThemeBrushKeys, key);
+            if (index < 0)
+            {
+                return Colors.Black;
+            }
+
+            Color color;
+            if (TryParseHexColor(_DefaultCustomColors[index], out color) == false)
+            {
+                return Colors.Black;
+            }
+
+            return color;
+        }
+
+        private static Dictionary<string, Color> DefaultCustomColors()
+        {
+            var colors = new Dictionary<string, Color>();
+            for (int i = 0; i < CustomThemeBrushKeys.Length; i++)
+            {
+                Color color;
+                if (TryParseHexColor(_DefaultCustomColors[i], out color) == false)
+                {
+                    color = Colors.Black;
+                }
+                colors.Add(CustomThemeBrushKeys[i], color);
+            }
+            return colors;
+        }
+
+        // "#RRGGBB" (or "#AARRGGBB"); anything else is rejected so a bad
+        // value in the settings file can never break the theme.
+        private static bool TryParseHexColor(string text, out Color color)
+        {
+            color = Colors.Black;
+            if (text == null)
+            {
+                return false;
+            }
+
+            string hex = text.Trim();
+            if (hex.StartsWith("#") == true)
+            {
+                hex = hex.Substring(1);
+            }
+
+            if (hex.Length != 6 && hex.Length != 8)
+            {
+                return false;
+            }
+
+            foreach (var c in hex)
+            {
+                bool digit = (c >= '0' && c <= '9') ||
+                    (c >= 'a' && c <= 'f') ||
+                    (c >= 'A' && c <= 'F');
+                if (digit == false)
+                {
+                    return false;
+                }
+            }
+
+            try
+            {
+                int offset = 0;
+                byte a = 0xFF;
+                if (hex.Length == 8)
+                {
+                    a = byte.Parse(
+                        hex.Substring(0, 2),
+                        System.Globalization.NumberStyles.HexNumber);
+                    offset = 2;
+                }
+                byte r = byte.Parse(
+                    hex.Substring(offset, 2),
+                    System.Globalization.NumberStyles.HexNumber);
+                byte g = byte.Parse(
+                    hex.Substring(offset + 2, 2),
+                    System.Globalization.NumberStyles.HexNumber);
+                byte b = byte.Parse(
+                    hex.Substring(offset + 4, 2),
+                    System.Globalization.NumberStyles.HexNumber);
+                color = Color.FromArgb(a, r, g, b);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static string ToHexString(Color color)
+        {
+            return "#" +
+                color.R.ToString("X2") +
+                color.G.ToString("X2") +
+                color.B.ToString("X2");
+        }
+
+        public static bool CurrentAutoMaximize
+        {
+            get
+            {
+                EnsureLoaded();
+                return _AutoMaximize;
+            }
+        }
+
+        public static bool IsSectionHidden(string section)
+        {
+            if (section == null)
+            {
+                return false;
+            }
+
+            EnsureLoaded();
+            return _HiddenSections.Contains(section);
+        }
+
+        public static IEnumerable<string> HiddenSections
+        {
+            get
+            {
+                EnsureLoaded();
+                return _HiddenSections;
+            }
+        }
+
+        // Bindable properties for the Settings tab.
+
+        // Instance accessors for the option lists, so the ComboBoxes can
+        // bind ItemsSource to them (XAML binding needs instance members).
+        public string[] ThemeOptions
+        {
+            get { return _ThemeOptionValues; }
+        }
+
+        public string Theme
+        {
+            get
+            {
+                EnsureLoaded();
+                return _Theme;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (value == null ||
+                    Array.IndexOf(_ThemeOptionValues, value) < 0 ||
+                    _Theme == value)
+                {
+                    return;
+                }
+
+                _Theme = value;
+                this.NotifyOfPropertyChange(nameof(Theme));
+                this.NotifyOfPropertyChange(nameof(IsCustomTheme));
+                Save();
+                ThemeManager.ApplyTheme(value);
+            }
+        }
+
+        // True when the Custom theme is picked, so the Settings tab can
+        // show the colour pickers only then.
+        public bool IsCustomTheme
+        {
+            get
+            {
+                EnsureLoaded();
+                return _Theme == "Custom";
+            }
+        }
+
+        // One colour picker per Tj* brush. Changing one saves it and, if
+        // the Custom theme is active, re-skins the editor live.
+
+        private Color GetCustomColor(string key)
+        {
+            EnsureLoaded();
+            return _CustomColors[key];
+        }
+
+        private void SetCustomColor(string key, Color value)
+        {
+            EnsureLoaded();
+            if (_CustomColors[key] == value)
+            {
+                return;
+            }
+
+            _CustomColors[key] = value;
+            Save();
+            if (_Theme == "Custom")
+            {
+                ThemeManager.ApplyTheme("Custom");
+            }
+        }
+
+        public Color CustomBackground
+        {
+            get { return this.GetCustomColor("TjBackground"); }
+            set
+            {
+                this.SetCustomColor("TjBackground", value);
+                this.NotifyOfPropertyChange(nameof(CustomBackground));
+            }
+        }
+
+        public Color CustomSurface
+        {
+            get { return this.GetCustomColor("TjSurface"); }
+            set
+            {
+                this.SetCustomColor("TjSurface", value);
+                this.NotifyOfPropertyChange(nameof(CustomSurface));
+            }
+        }
+
+        public Color CustomSurfaceMuted
+        {
+            get { return this.GetCustomColor("TjSurfaceMuted"); }
+            set
+            {
+                this.SetCustomColor("TjSurfaceMuted", value);
+                this.NotifyOfPropertyChange(nameof(CustomSurfaceMuted));
+            }
+        }
+
+        public Color CustomText
+        {
+            get { return this.GetCustomColor("TjText"); }
+            set
+            {
+                this.SetCustomColor("TjText", value);
+                this.NotifyOfPropertyChange(nameof(CustomText));
+            }
+        }
+
+        public Color CustomTextMuted
+        {
+            get { return this.GetCustomColor("TjTextMuted"); }
+            set
+            {
+                this.SetCustomColor("TjTextMuted", value);
+                this.NotifyOfPropertyChange(nameof(CustomTextMuted));
+            }
+        }
+
+        public Color CustomDisabledText
+        {
+            get { return this.GetCustomColor("TjDisabledText"); }
+            set
+            {
+                this.SetCustomColor("TjDisabledText", value);
+                this.NotifyOfPropertyChange(nameof(CustomDisabledText));
+            }
+        }
+
+        public Color CustomAccent
+        {
+            get { return this.GetCustomColor("TjAccent"); }
+            set
+            {
+                this.SetCustomColor("TjAccent", value);
+                this.NotifyOfPropertyChange(nameof(CustomAccent));
+            }
+        }
+
+        public Color CustomAccentText
+        {
+            get { return this.GetCustomColor("TjAccentText"); }
+            set
+            {
+                this.SetCustomColor("TjAccentText", value);
+                this.NotifyOfPropertyChange(nameof(CustomAccentText));
+            }
+        }
+
+        public Color CustomAccentDark
+        {
+            get { return this.GetCustomColor("TjAccentDark"); }
+            set
+            {
+                this.SetCustomColor("TjAccentDark", value);
+                this.NotifyOfPropertyChange(nameof(CustomAccentDark));
+            }
+        }
+
+        public Color CustomBorder
+        {
+            get { return this.GetCustomColor("TjBorder"); }
+            set
+            {
+                this.SetCustomColor("TjBorder", value);
+                this.NotifyOfPropertyChange(nameof(CustomBorder));
+            }
+        }
+
+        public Color CustomSelection
+        {
+            get { return this.GetCustomColor("TjSelection"); }
+            set
+            {
+                this.SetCustomColor("TjSelection", value);
+                this.NotifyOfPropertyChange(nameof(CustomSelection));
+            }
+        }
+
+        public Color CustomSelectionText
+        {
+            get { return this.GetCustomColor("TjSelectionText"); }
+            set
+            {
+                this.SetCustomColor("TjSelectionText", value);
+                this.NotifyOfPropertyChange(nameof(CustomSelectionText));
+            }
+        }
+
+        public Color CustomButtonBackground
+        {
+            get { return this.GetCustomColor("TjButtonBackground"); }
+            set
+            {
+                this.SetCustomColor("TjButtonBackground", value);
+                this.NotifyOfPropertyChange(nameof(CustomButtonBackground));
+            }
+        }
+
+        public Color CustomButtonHover
+        {
+            get { return this.GetCustomColor("TjButtonHover"); }
+            set
+            {
+                this.SetCustomColor("TjButtonHover", value);
+                this.NotifyOfPropertyChange(nameof(CustomButtonHover));
+            }
+        }
+
+        public Color CustomControlBackground
+        {
+            get { return this.GetCustomColor("TjControlBackground"); }
+            set
+            {
+                this.SetCustomColor("TjControlBackground", value);
+                this.NotifyOfPropertyChange(nameof(CustomControlBackground));
+            }
+        }
+
+        // Puts the Borderlands Orange colours back into the custom slots.
+        // The Custom theme itself stays selected, so the editor re-skins
+        // to Orange straight away.
+        public void ResetCustomTheme()
+        {
+            EnsureLoaded();
+            _CustomColors = DefaultCustomColors();
+            this.NotifyOfPropertyChange(nameof(CustomBackground));
+            this.NotifyOfPropertyChange(nameof(CustomSurface));
+            this.NotifyOfPropertyChange(nameof(CustomSurfaceMuted));
+            this.NotifyOfPropertyChange(nameof(CustomText));
+            this.NotifyOfPropertyChange(nameof(CustomTextMuted));
+            this.NotifyOfPropertyChange(nameof(CustomDisabledText));
+            this.NotifyOfPropertyChange(nameof(CustomAccent));
+            this.NotifyOfPropertyChange(nameof(CustomAccentText));
+            this.NotifyOfPropertyChange(nameof(CustomAccentDark));
+            this.NotifyOfPropertyChange(nameof(CustomBorder));
+            this.NotifyOfPropertyChange(nameof(CustomSelection));
+            this.NotifyOfPropertyChange(nameof(CustomSelectionText));
+            this.NotifyOfPropertyChange(nameof(CustomButtonBackground));
+            this.NotifyOfPropertyChange(nameof(CustomButtonHover));
+            this.NotifyOfPropertyChange(nameof(CustomControlBackground));
+            Save();
+            if (_Theme == "Custom")
+            {
+                ThemeManager.ApplyTheme("Custom");
+            }
+        }
+
+        public bool AutoMaximize
+        {
+            get
+            {
+                EnsureLoaded();
+                return _AutoMaximize;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (_AutoMaximize == value)
+                {
+                    return;
+                }
+
+                _AutoMaximize = value;
+                this.NotifyOfPropertyChange(nameof(AutoMaximize));
+                Save();
+            }
+        }
+
+        // One hide checkbox per section. Each just flips that section's
+        // membership in the hidden set and saves.
+
+        private bool GetHidden(string section)
+        {
+            EnsureLoaded();
+            return _HiddenSections.Contains(section);
+        }
+
+        private void SetHidden(string section, bool hidden)
+        {
+            EnsureLoaded();
+            bool changed;
+            if (hidden == true)
+            {
+                changed = _HiddenSections.Add(section);
+            }
+            else
+            {
+                changed = _HiddenSections.Remove(section);
+            }
+
+            if (changed == true)
+            {
+                Save();
+            }
+        }
+
+        public bool HideGeneral
+        {
+            get { return this.GetHidden("General"); }
+            set
+            {
+                if (this.GetHidden("General") != value)
+                {
+                    this.SetHidden("General", value);
+                    this.NotifyOfPropertyChange(nameof(HideGeneral));
+                }
+            }
+        }
+
+        public bool HideCharacter
+        {
+            get { return this.GetHidden("Character"); }
+            set
+            {
+                if (this.GetHidden("Character") != value)
+                {
+                    this.SetHidden("Character", value);
+                    this.NotifyOfPropertyChange(nameof(HideCharacter));
+                }
+            }
+        }
+
+        public bool HideVehicle
+        {
+            get { return this.GetHidden("Vehicle"); }
+            set
+            {
+                if (this.GetHidden("Vehicle") != value)
+                {
+                    this.SetHidden("Vehicle", value);
+                    this.NotifyOfPropertyChange(nameof(HideVehicle));
+                }
+            }
+        }
+
+        public bool HideCurrency
+        {
+            get { return this.GetHidden("Currency"); }
+            set
+            {
+                if (this.GetHidden("Currency") != value)
+                {
+                    this.SetHidden("Currency", value);
+                    this.NotifyOfPropertyChange(nameof(HideCurrency));
+                }
+            }
+        }
+
+        public bool HideFastTravel
+        {
+            get { return this.GetHidden("Fast Travel"); }
+            set
+            {
+                if (this.GetHidden("Fast Travel") != value)
+                {
+                    this.SetHidden("Fast Travel", value);
+                    this.NotifyOfPropertyChange(nameof(HideFastTravel));
+                }
+            }
+        }
+
+        public bool HideBackpack
+        {
+            get { return this.GetHidden("Backpack"); }
+            set
+            {
+                if (this.GetHidden("Backpack") != value)
+                {
+                    this.SetHidden("Backpack", value);
+                    this.NotifyOfPropertyChange(nameof(HideBackpack));
+                }
+            }
+        }
+
+        public bool HideBank
+        {
+            get { return this.GetHidden("Bank"); }
+            set
+            {
+                if (this.GetHidden("Bank") != value)
+                {
+                    this.SetHidden("Bank", value);
+                    this.NotifyOfPropertyChange(nameof(HideBank));
+                }
+            }
+        }
+
+        public bool HideMissions
+        {
+            get { return this.GetHidden("Missions"); }
+            set
+            {
+                if (this.GetHidden("Missions") != value)
+                {
+                    this.SetHidden("Missions", value);
+                    this.NotifyOfPropertyChange(nameof(HideMissions));
+                }
+            }
+        }
+
+        public bool HideSkills
+        {
+            get { return this.GetHidden("Skills"); }
+            set
+            {
+                if (this.GetHidden("Skills") != value)
+                {
+                    this.SetHidden("Skills", value);
+                    this.NotifyOfPropertyChange(nameof(HideSkills));
+                }
+            }
+        }
+
+        public bool HideProfile
+        {
+            get { return this.GetHidden("Profile"); }
+            set
+            {
+                if (this.GetHidden("Profile") != value)
+                {
+                    this.SetHidden("Profile", value);
+                    this.NotifyOfPropertyChange(nameof(HideProfile));
+                }
+            }
+        }
+
+        public bool HideBlackMarket
+        {
+            get { return this.GetHidden("Black Market"); }
+            set
+            {
+                if (this.GetHidden("Black Market") != value)
+                {
+                    this.SetHidden("Black Market", value);
+                    this.NotifyOfPropertyChange(nameof(HideBlackMarket));
+                }
+            }
+        }
+
+        public bool HideRaw
+        {
+            get { return this.GetHidden("Raw"); }
+            set
+            {
+                if (this.GetHidden("Raw") != value)
+                {
+                    this.SetHidden("Raw", value);
+                    this.NotifyOfPropertyChange(nameof(HideRaw));
+                }
+            }
+        }
+
+        public bool HideUpdates
+        {
+            get { return this.GetHidden("Updates"); }
+            set
+            {
+                if (this.GetHidden("Updates") != value)
+                {
+                    this.SetHidden("Updates", value);
+                    this.NotifyOfPropertyChange(nameof(HideUpdates));
+                }
+            }
+        }
+    }
+}
