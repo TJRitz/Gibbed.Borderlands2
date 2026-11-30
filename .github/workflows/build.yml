@@ -24,15 +24,15 @@ jobs:
       - name: Stage exe
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path upload -Filter Gibbed.Borderlands2.SaveEdit.exe -Recurse | Select-Object -First 1
+          $exe = Get-ChildItem -Path upload -Filter "TJ Ritz Borderlands 2 Save Editor.exe" -Recurse | Select-Object -First 1
           if (-not $exe) { throw "Built exe not found under upload\" }
           New-Item -ItemType Directory -Force -Path out | Out-Null
-          Copy-Item $exe.FullName out\Gibbed.Borderlands2.SaveEdit.exe
-          Get-Item out\Gibbed.Borderlands2.SaveEdit.exe | Format-List Length,FullName
+          Copy-Item $exe.FullName "out\TJ Ritz Borderlands 2 Save Editor.exe"
+          Get-Item "out\TJ Ritz Borderlands 2 Save Editor.exe" | Format-List Length,FullName
       - uses: actions/upload-artifact@v4
         with:
-          name: Gibbed.Borderlands2.SaveEdit
-          path: out/Gibbed.Borderlands2.SaveEdit.exe
+          name: TJ Ritz Borderlands 2 Save Editor
+          path: out/TJ Ritz Borderlands 2 Save Editor.exe
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
@@ -40,7 +40,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $notes = @"
-          TJRitz's Borderlands 2 Save Editor
+          TJ Ritz's Borderlands 2 Save Editor
 
           What's new:
           - Sync Parts in Backpack and Bank, three-box picker, copy all parts or just the main ones
@@ -55,4 +55,4 @@ jobs:
 
           Based on Gibbed's Borderlands 2 Save Editor.
           "@
-          gh release create "${{ github.ref_name }}" out\Gibbed.Borderlands2.SaveEdit.exe --title "${{ github.ref_name }}" --notes $notes
+          gh release create "${{ github.ref_name }}" "out\TJ Ritz Borderlands 2 Save Editor.exe" --title "${{ github.ref_name }}" --notes $notes
