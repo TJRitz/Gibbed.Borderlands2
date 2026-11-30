@@ -605,6 +605,7 @@
                         <Grid VerticalAlignment="Stretch"
                               HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="4" />
                                 <ColumnDefinition Width="{Binding NameColumnWidth, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type pg:PropertyGrid}}}" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
@@ -612,7 +613,18 @@
                                 <RowDefinition />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
+                            <!-- Selection strip: a thin bar on the far left
+                                 that turns green for the selected row only.
+                                 The name text and the editor never change. -->
+                            <Border x:Name="SelectionStrip"
+                                    Grid.Column="0"
+                                    Grid.RowSpan="2"
+                                    Background="Transparent"
+                                    Width="4"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Stretch" />
                             <Border x:Name="PART_Name"
+                                    Grid.Column="1"
                                     Background="{TemplateBinding Background}"
                                     BorderThickness="0.5"
                                     BorderBrush="{DynamicResource TjBorder}"
@@ -660,7 +672,7 @@
                                 </Grid>
                             </Border>
                             <Border x:Name="PART_Editor"
-                                    Grid.Column="1"
+                                    Grid.Column="2"
                                     Background="{TemplateBinding Background}"
                                     BorderThickness="0.5"
                                     BorderBrush="{DynamicResource TjBorder}"
@@ -675,7 +687,7 @@
                                 </ContentControl>
                             </Border>
                             <Expander x:Name="_propertyExpander"
-                                      Grid.ColumnSpan="2"
+                                      Grid.ColumnSpan="3"
                                       Grid.Row="1"
                                       IsExpanded="{TemplateBinding IsExpanded}"
                                       Style="{StaticResource PropertyExpanderStyle}"
@@ -695,6 +707,12 @@
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected"
+                                 Value="True">
+                            <Setter TargetName="SelectionStrip"
+                                    Property="Background"
+                                    Value="{DynamicResource TjSelection}" />
+                        </Trigger>
                         <Trigger Property="IsMouseOver"
                                  Value="True">
                             <Setter TargetName="PART_Name"
