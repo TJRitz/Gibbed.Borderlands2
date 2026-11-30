@@ -308,8 +308,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             set
             {
                 // Guard: never let a null (pushed back by a ComboBox while its
-                // list is being replaced) blank the box.
-                if (value == null)
+                // list is being replaced) or a value that is not in the list
+                // blank the box. A ComboBox only displays a SelectedItem that
+                // is a member of its ItemsSource, so only ever store one.
+                if (value == null || _SyncPartsKinds.Contains(value) == false)
                 {
                     value = "weapon";
                 }
@@ -321,6 +323,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(SelectedSyncPartsType));
                 this.NotifyOfPropertyChange(nameof(SyncPartsAspects));
                 this.NotifyOfPropertyChange(nameof(SelectedSyncPartsAspect));
+            }
+        }
+
+        // Modified 2026-11-29: sanity checker on/off switch (#116).
+        // Checked means the checker is off: modded parts are left exactly
+        // as they are for saves and codes opened or pasted afterwards.
+        public bool DisableSanityChecker
+        {
+            get { return SanityCheckerSettings.IsEnabled == false; }
+            set
+            {
+                SanityCheckerSettings.IsEnabled = value == false;
+                this.NotifyOfPropertyChange(nameof(DisableSanityChecker));
             }
         }
 
@@ -341,9 +356,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 // Guard: when the kind changes, the type list is replaced and the
                 // ComboBox briefly clears its selection, pushing null back through
-                // the TwoWay binding. Never let that blank the box — fall back to
-                // the first type for the current kind instead.
-                if (value == null)
+                // the TwoWay binding — and it can also push back the previous type,
+                // which is no longer in the new list. Either way the box would
+                // display blank (its SelectedItem would not be in its ItemsSource),
+                // so fall back to the first type for the current kind instead.
+                if (value == null || this.SyncPartsTypes.Contains(value) == false)
                 {
                     value = this.SyncPartsTypes.First();
                 }
@@ -367,9 +384,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._SelectedSyncPartsAspect; }
             set
             {
-                // Guard: same as the type box — never let a null pushed back while
-                // the list is being replaced blank the box.
-                if (value == null)
+                // Guard: same as the type box — never let a null, or a value that
+                // is not in the current list, blank the box.
+                if (value == null || this.SyncPartsAspects.Contains(value) == false)
                 {
                     value = "all parts";
                 }
@@ -909,62 +926,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.Slots.Contains(this.SelectedSlot) == false)
             {
                 this.SelectedSlot = this.Slots.FirstOrDefault();
-            }
-        }
-
-        public void SyncEquippedLevels()
-        {
-            foreach (var viewModel in this.Slots)
-            {
-                if (viewModel is BackpackWeaponViewModel weapon)
-                {
-                    if (weapon.QuickSlot != QuickWeaponSlot.None &&
-                        (weapon.ManufacturerGradeIndex + weapon.GameStage) >= 2)
-                    {
-                        weapon.ManufacturerGradeIndex = this.Character.SyncLevel;
-                        weapon.GameStage = this.Character.SyncLevel;
-                    }
-                }
-                else if (viewModel is BackpackItemViewModel item)
-                {
-                    if (item.Equipped == true &&
-                        (item.ManufacturerGradeIndex + item.GameStage) >= 2)
-                    {
-                        item.ManufacturerGradeIndex = this.Character.SyncLevel;
-                        item.GameStage = this.Character.SyncLevel;
-                    }
-                }
-                else
-                {
-                    throw new NotSupportedException();
-                }
-            }
-        }
-
-        public void SyncAllLevels()
-        {
-            foreach (var viewModel in this.Slots)
-            {
-                if (viewModel is BackpackWeaponViewModel weapon)
-                {
-                    if ((weapon.ManufacturerGradeIndex + weapon.GameStage) >= 2)
-                    {
-                        weapon.ManufacturerGradeIndex = this.Character.SyncLevel;
-                        weapon.GameStage = this.Character.SyncLevel;
-                    }
-                }
-                else if (viewModel is BackpackItemViewModel item)
-                {
-                    if ((item.ManufacturerGradeIndex + item.GameStage) >= 2)
-                    {
-                        item.ManufacturerGradeIndex = this.Character.SyncLevel;
-                        item.GameStage = this.Character.SyncLevel;
-                    }
-                }
-                else
-                {
-                    throw new NotSupportedException();
-                }
             }
         }
 
