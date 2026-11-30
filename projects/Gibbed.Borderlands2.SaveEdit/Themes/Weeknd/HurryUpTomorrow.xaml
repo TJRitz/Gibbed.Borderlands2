@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -437,8 +437,8 @@
                                     <Grid Background="Transparent">
                                         <Path x:Name="Arrow"
                                               Data="M 0 0 L 4 4 L 8 0"
-                                              Stroke="{DynamicResource TjTextMuted}"
-                                              StrokeThickness="1.5"
+                                              Stroke="{DynamicResource TjText}"
+                                              StrokeThickness="2"
                                               HorizontalAlignment="Right"
                                               VerticalAlignment="Center"
                                               Margin="0,0,10,0"
