@@ -26,7 +26,7 @@
 // Cover colors (measured from the ORIGINAL album cover, Nov 29): #0E0F0F black, #34CC84 KISS LAND lettering green, #0B262C dark-teal city.
 // Note: Black cover, KISS LAND lettering in bright green (measured #34CC84), dark teal city lights. Matches Terry's teal-green/black call.
 // Title font: Kiss Land Aurora — Aurora's fully-original recreation of the Kiss Land lettering (v8, no QMM glyphs), bundled in Fonts/. Alexander's QMM font is NOT used and NOT bundled.
-// Same 15 Tj* brushes and same 11 implicit styles as Themes/DarkOrange.xaml,
+// Same 15 Tj* brushes and the same full modern template set as Themes/DarkOrange.xaml,
 // so theme switching never leaves a control unthemed. Extra resources the
 // album themes define: TjTitleFont / TjTitleFontWeight (the "Borderlands 2
 // Save Editor" title in the top right, in the album's font) and
@@ -41,11 +41,11 @@
 
     <!-- Core palette -->
     <SolidColorBrush x:Key="TjBackground"
-                     Color="#0A1210" />
+                     Color="#081F14" />
     <SolidColorBrush x:Key="TjSurface"
-                     Color="#1A221F" />
+                     Color="#0A291A" />
     <SolidColorBrush x:Key="TjSurfaceMuted"
-                     Color="#222B28" />
+                     Color="#0C3120" />
     <SolidColorBrush x:Key="TjText"
                      Color="#E8F2EC" />
     <SolidColorBrush x:Key="TjTextMuted"
@@ -71,11 +71,26 @@
 
     <!-- Controls -->
     <SolidColorBrush x:Key="TjButtonBackground"
-                     Color="#1E2624" />
+                     Color="#11412A" />
     <SolidColorBrush x:Key="TjButtonHover"
-                     Color="#303835" />
+                     Color="#155235" />
     <SolidColorBrush x:Key="TjControlBackground"
-                     Color="#151D1B" />
+                     Color="#092316" />
+
+    <!-- System highlight brushes, pointed at the accent so controls that
+         still use the OS highlight (right-click menus) match the theme
+         instead of showing the default blue. -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"
+                     Color="#34CC84" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"
+                     Color="#111111" />
+
+    <!-- Frosted-glass tint (Terry's glass UI): the theme accent at 30%
+         opacity, laid over the era photo in the outer frame so Abel shows
+         through softly tinted. Only the Weeknd themes define this; on the
+         presets it is absent and the overlay renders transparent. -->
+    <SolidColorBrush x:Key="TjGlassTint"
+                     Color="#4D34CC84" />
 
     <!-- Title font and era background (album themes only) -->
     <FontFamily x:Key="TjTitleFont">pack://application:,,,/Themes/Weeknd/Fonts/KissLand-AuroraRecreation.ttf#Kiss Land Aurora</FontFamily>
@@ -84,20 +99,46 @@
                 ImageSource="pack://application:,,,/Themes/Weeknd/Images/KissLandBackground.jpg"
                 Stretch="UniformToFill" />
 
-    <!-- Implicit styles: property setters only, no retemplating, so the
-         existing views keep their layout and just pick up the album look.
-         Mirrors Themes/DarkOrange.xaml one to one. -->
+    <!-- Shared styles: the full modern control templates (rounded corners,
+         hover/pressed feedback, accent focus rings), shared with the five
+         preset themes — the style block is identical across all themes,
+         only the 15 Tj* brush colours differ per file. -->
+    <!-- Plain textbox for the ComboBox's editable part: no border of its
+         own, the ComboBox draws the one border around it. -->
+    <Style x:Key="TjComboBoxEditableTextBoxStyle"
+           TargetType="{x:Type TextBox}">
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="BorderThickness"
+                Value="0" />
+        <Setter Property="Padding"
+                Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <ScrollViewer x:Name="PART_ContentHost" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="{x:Type Window}">
         <Setter Property="Background"
                 Value="{StaticResource TjBackground}" />
         <Setter Property="Foreground"
                 Value="{StaticResource TjText}" />
+        <Setter Property="FontFamily"
+                Value="Segoe UI" />
+        <Setter Property="TextOptions.TextFormattingMode"
+                Value="Display" />
     </Style>
     <Style TargetType="{x:Type TabControl}">
         <Setter Property="Background"
                 Value="{StaticResource TjBackground}" />
         <Setter Property="Foreground"
                 Value="{StaticResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource TjBorder}" />
     </Style>
     <Style TargetType="{x:Type TabItem}">
         <Setter Property="Background"
@@ -106,6 +147,62 @@
                 Value="{StaticResource TjText}" />
         <Setter Property="BorderBrush"
                 Value="{StaticResource TjBorder}" />
+        <Setter Property="FocusVisualStyle"
+                Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TabItem}">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1,1,1,0"
+                                CornerRadius="6,6,0,0"
+                                Margin="0,0,2,0" />
+                        <Border x:Name="AccentStrip"
+                                Background="{DynamicResource TjAccent}"
+                                Height="2"
+                                VerticalAlignment="Bottom"
+                                Margin="1,0,3,0"
+                                Visibility="Collapsed" />
+                        <ContentPresenter x:Name="ContentSite"
+                                          ContentSource="Header"
+                                          Margin="12,7"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource TjSurfaceMuted}" />
+                            <Setter TargetName="AccentStrip"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource TjButtonHover}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource TjAccent}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjDisabledText}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style TargetType="{x:Type Button}">
         <Setter Property="Background"
@@ -114,6 +211,160 @@
                 Value="{StaticResource TjText}" />
         <Setter Property="BorderBrush"
                 Value="{StaticResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Padding"
+                Value="10,4" />
+        <Setter Property="MinHeight"
+                Value="26" />
+        <Setter Property="HorizontalContentAlignment"
+                Value="Center" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+        <Setter Property="FocusVisualStyle"
+                Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Grid x:Name="Root"
+                          SnapsToDevicePixels="True">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" />
+                        <Border x:Name="HoverBorder"
+                                Background="{DynamicResource TjButtonHover}"
+                                CornerRadius="6"
+                                Opacity="0" />
+                        <Border x:Name="PressedBorder"
+                                Background="{DynamicResource TjAccentDark}"
+                                CornerRadius="6"
+                                Opacity="0" />
+                        <ContentPresenter x:Name="ContentSite"
+                                          Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          RecognizesAccessKey="True" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBorder"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0:0:0.1" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBorder"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0"
+                                                         Duration="0:0:0.1" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed"
+                                 Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressedBorder"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0:0:0.08" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressedBorder"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0"
+                                                         Duration="0:0:0.1" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource TjAccent}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter TargetName="Root"
+                                    Property="Opacity"
+                                    Value="0.55" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjDisabledText}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Toolbar buttons: setters only, no template — the xctk
+         DropDownButton in the toolbars keeps its own template this way,
+         and only its colours change. -->
+    <Style x:Key="{x:Static ToolBar.ButtonStyleKey}"
+           TargetType="{x:Type Button}">
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="Transparent" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Padding"
+                Value="6,3" />
+        <Setter Property="Margin"
+                Value="1,0" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver"
+                     Value="True">
+                <Setter Property="Background"
+                        Value="{StaticResource TjButtonHover}" />
+                <Setter Property="BorderBrush"
+                        Value="{StaticResource TjBorder}" />
+            </Trigger>
+            <Trigger Property="IsPressed"
+                     Value="True">
+                <Setter Property="Background"
+                        Value="{StaticResource TjButtonBackground}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused"
+                     Value="True">
+                <Setter Property="BorderBrush"
+                        Value="{StaticResource TjAccent}" />
+            </Trigger>
+            <Trigger Property="IsEnabled"
+                     Value="False">
+                <Setter Property="Foreground"
+                        Value="{StaticResource TjDisabledText}" />
+                <Setter Property="Opacity"
+                        Value="0.55" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="{x:Static ToolBar.SeparatorStyleKey}"
+           TargetType="{x:Type Separator}">
+        <Setter Property="Background"
+                Value="{StaticResource TjBorder}" />
+        <Setter Property="Width"
+                Value="1" />
+        <Setter Property="Margin"
+                Value="6,2" />
     </Style>
     <Style TargetType="{x:Type TextBox}">
         <Setter Property="Background"
@@ -122,10 +373,59 @@
                 Value="{StaticResource TjText}" />
         <Setter Property="BorderBrush"
                 Value="{StaticResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Padding"
+                Value="6,3" />
         <Setter Property="CaretBrush"
                 Value="{StaticResource TjAccent}" />
         <Setter Property="SelectionBrush"
                 Value="{StaticResource TjSelection}" />
+        <Setter Property="FocusVisualStyle"
+                Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" />
+                        <Border x:Name="FocusRing"
+                                BorderBrush="{DynamicResource TjAccent}"
+                                BorderThickness="1.5"
+                                CornerRadius="4"
+                                Opacity="0" />
+                        <ScrollViewer x:Name="PART_ContentHost"
+                                      Margin="{TemplateBinding Padding}"
+                                      SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource TjTextMuted}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused"
+                                 Value="True">
+                            <Setter TargetName="FocusRing"
+                                    Property="Opacity"
+                                    Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjDisabledText}" />
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource TjSurfaceMuted}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style TargetType="{x:Type ComboBox}">
         <Setter Property="Background"
@@ -134,6 +434,179 @@
                 Value="{StaticResource TjText}" />
         <Setter Property="BorderBrush"
                 Value="{StaticResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Padding"
+                Value="6,2" />
+        <Setter Property="MinHeight"
+                Value="26" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility"
+                Value="Auto" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility"
+                Value="Auto" />
+        <Setter Property="FocusVisualStyle"
+                Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBox}">
+                    <Grid x:Name="Root"
+                          SnapsToDevicePixels="True">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="Border"
+                                Grid.ColumnSpan="2"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" />
+                        <Border x:Name="FocusRing"
+                                Grid.ColumnSpan="2"
+                                BorderBrush="{DynamicResource TjAccent}"
+                                BorderThickness="1.5"
+                                CornerRadius="6"
+                                Opacity="0" />
+                        <ToggleButton x:Name="ToggleButton"
+                                      Grid.ColumnSpan="2"
+                                      Focusable="False"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                      ClickMode="Press"
+                                      Background="Transparent"
+                                      BorderThickness="0">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                    <Grid Background="Transparent">
+                                        <Path x:Name="Arrow"
+                                              Data="M 0 0 L 4 4 L 8 0"
+                                              Stroke="{DynamicResource TjTextMuted}"
+                                              StrokeThickness="1.5"
+                                              HorizontalAlignment="Right"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,10,0"
+                                              RenderTransformOrigin="0.5,0.5">
+                                            <Path.RenderTransform>
+                                                <RotateTransform Angle="0" />
+                                            </Path.RenderTransform>
+                                        </Path>
+                                    </Grid>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked"
+                                                 Value="True">
+                                            <Trigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="Arrow"
+                                                                         Storyboard.TargetProperty="RenderTransform.Angle"
+                                                                         To="180"
+                                                                         Duration="0:0:0.12" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.EnterActions>
+                                            <Trigger.ExitActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="Arrow"
+                                                                         Storyboard.TargetProperty="RenderTransform.Angle"
+                                                                         To="0"
+                                                                         Duration="0:0:0.12" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.ExitActions>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="ContentSite"
+                                          Grid.Column="0"
+                                          IsHitTestVisible="False"
+                                          Content="{TemplateBinding SelectionBoxItem}"
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                          Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Left"
+                                          VerticalAlignment="Center" />
+                        <TextBox x:Name="PART_EditableTextBox"
+                                 Grid.Column="0"
+                                 Style="{StaticResource TjComboBoxEditableTextBoxStyle}"
+                                 Margin="{TemplateBinding Padding}"
+                                 HorizontalAlignment="Stretch"
+                                 VerticalAlignment="Center"
+                                 Focusable="True"
+                                 Background="Transparent"
+                                 Foreground="{TemplateBinding Foreground}"
+                                 Visibility="Hidden"
+                                 IsReadOnly="{TemplateBinding IsReadOnly}" />
+                        <Popup x:Name="PART_Popup"
+                               Grid.ColumnSpan="2"
+                               Placement="Bottom"
+                               IsOpen="{TemplateBinding IsDropDownOpen}"
+                               AllowsTransparency="True"
+                               Focusable="False"
+                               PopupAnimation="Fade">
+                            <Grid x:Name="DropDown"
+                                  SnapsToDevicePixels="True"
+                                  MinWidth="{TemplateBinding ActualWidth}"
+                                  MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <Border x:Name="DropDownBorder"
+                                        Background="{DynamicResource TjSurface}"
+                                        BorderBrush="{DynamicResource TjBorder}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Margin="0,2,0,0">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="12"
+                                                          ShadowDepth="2"
+                                                          Opacity="0.35"
+                                                          Color="Black" />
+                                    </Border.Effect>
+                                    <ScrollViewer Margin="2"
+                                                  SnapsToDevicePixels="True">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Grid>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEditable"
+                                 Value="True">
+                            <Setter TargetName="PART_EditableTextBox"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="ContentSite"
+                                    Property="Visibility"
+                                    Value="Hidden" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource TjTextMuted}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin"
+                                 Value="True">
+                            <Setter TargetName="FocusRing"
+                                    Property="Opacity"
+                                    Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsDropDownOpen"
+                                 Value="True">
+                            <Setter TargetName="FocusRing"
+                                    Property="Opacity"
+                                    Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter TargetName="Root"
+                                    Property="Opacity"
+                                    Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style TargetType="{x:Type ComboBoxItem}">
         <Setter Property="Background"
@@ -142,26 +615,192 @@
                 Value="{StaticResource TjText}" />
         <Setter Property="BorderBrush"
                 Value="{StaticResource TjBorder}" />
-        <Style.Triggers>
-            <Trigger Property="IsHighlighted"
-                     Value="True">
-                <Setter Property="Background"
-                        Value="{StaticResource TjAccent}" />
-                <Setter Property="Foreground"
-                        Value="{StaticResource TjAccentText}" />
-            </Trigger>
-            <Trigger Property="IsSelected"
-                     Value="True">
-                <Setter Property="Background"
-                        Value="{StaticResource TjAccentDark}" />
-                <Setter Property="Foreground"
-                        Value="{StaticResource TjAccentText}" />
-            </Trigger>
-        </Style.Triggers>
+        <Setter Property="Padding"
+                Value="8,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="0"
+                            CornerRadius="3"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource TjAccent}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjAccentText}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource TjAccentDark}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjAccentText}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjDisabledText}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style TargetType="{x:Type CheckBox}">
         <Setter Property="Foreground"
                 Value="{StaticResource TjText}" />
+        <Setter Property="FocusVisualStyle"
+                Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CheckBox}">
+                    <BulletDecorator Background="Transparent"
+                                     SnapsToDevicePixels="True">
+                        <BulletDecorator.Bullet>
+                            <Grid Width="16"
+                                  Height="16">
+                                <Border x:Name="Box"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        BorderBrush="{DynamicResource TjBorder}"
+                                        BorderThickness="1"
+                                        CornerRadius="3" />
+                                <Path x:Name="Check"
+                                      Data="M 3.5 8.5 L 6.5 11.5 L 12.5 4.5"
+                                      Stroke="{DynamicResource TjAccentText}"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Visibility="Collapsed" />
+                                <Border x:Name="Dash"
+                                        Width="8"
+                                        Height="2"
+                                        Background="{DynamicResource TjAccentText}"
+                                        CornerRadius="1"
+                                        Visibility="Collapsed" />
+                            </Grid>
+                        </BulletDecorator.Bullet>
+                        <ContentPresenter Margin="6,0,0,0"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
+                    </BulletDecorator>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="Box"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource TjAccent}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused"
+                                 Value="True">
+                            <Setter TargetName="Box"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource TjAccent}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked"
+                                 Value="True">
+                            <Setter TargetName="Box"
+                                    Property="Background"
+                                    Value="{DynamicResource TjAccent}" />
+                            <Setter TargetName="Box"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource TjAccent}" />
+                            <Setter TargetName="Check"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsChecked"
+                                 Value="{x:Null}">
+                            <Setter TargetName="Box"
+                                    Property="Background"
+                                    Value="{DynamicResource TjAccent}" />
+                            <Setter TargetName="Box"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource TjAccent}" />
+                            <Setter TargetName="Dash"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjDisabledText}" />
+                            <Setter Property="Opacity"
+                                    Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="{x:Type RadioButton}">
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="FocusVisualStyle"
+                Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <BulletDecorator Background="Transparent"
+                                     SnapsToDevicePixels="True">
+                        <BulletDecorator.Bullet>
+                            <Grid Width="16"
+                                  Height="16">
+                                <Border x:Name="Circle"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        BorderBrush="{DynamicResource TjBorder}"
+                                        BorderThickness="1"
+                                        CornerRadius="8" />
+                                <Ellipse x:Name="Dot"
+                                         Width="8"
+                                         Height="8"
+                                         Fill="{DynamicResource TjAccent}"
+                                         Visibility="Collapsed" />
+                            </Grid>
+                        </BulletDecorator.Bullet>
+                        <ContentPresenter Margin="6,0,0,0"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
+                    </BulletDecorator>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="Circle"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource TjAccent}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused"
+                                 Value="True">
+                            <Setter TargetName="Circle"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource TjAccent}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked"
+                                 Value="True">
+                            <Setter TargetName="Dot"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjDisabledText}" />
+                            <Setter Property="Opacity"
+                                    Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style TargetType="{x:Type Label}">
         <Setter Property="Foreground"
@@ -170,6 +809,144 @@
     <Style TargetType="{x:Type TextBlock}">
         <Setter Property="Foreground"
                 Value="{StaticResource TjText}" />
+    </Style>
+    <Style TargetType="{x:Type ListView}">
+        <Setter Property="Background"
+                Value="{StaticResource TjBackground}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+    </Style>
+    <Style TargetType="{x:Type ListViewItem}">
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="Padding"
+                Value="4,2" />
+        <Setter Property="FocusVisualStyle"
+                Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ListViewItem}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="0"
+                            CornerRadius="4"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource TjButtonHover}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource TjSelection}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjSelectionText}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsSelected"
+                                           Value="True" />
+                                <Condition Property="IsMouseOver"
+                                           Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource TjAccentDark}" />
+                        </MultiTrigger>
+                        <Trigger Property="IsKeyboardFocused"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource TjAccent}" />
+                            <Setter TargetName="Border"
+                                    Property="BorderThickness"
+                                    Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjDisabledText}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="{x:Type GroupBox}">
+        <Setter Property="Background"
+                Value="{StaticResource TjSurface}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type GroupBox}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="6"
+                            Padding="12,10"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <ContentPresenter ContentSource="Header"
+                                              Margin="0,0,0,8"
+                                              TextBlock.FontWeight="SemiBold"
+                                              RecognizesAccessKey="True" />
+                            <ContentPresenter Grid.Row="1" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="{x:Type GridSplitter}">
+        <Setter Property="Background"
+                Value="{StaticResource TjBorder}" />
+    </Style>
+    <Style TargetType="{x:Type Separator}">
+        <Setter Property="Background"
+                Value="{StaticResource TjBorder}" />
+    </Style>
+    <Style TargetType="{x:Type ContextMenu}">
+        <Setter Property="Background"
+                Value="{StaticResource TjSurface}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Padding"
+                Value="3" />
+    </Style>
+    <Style TargetType="{x:Type MenuItem}">
+        <Setter Property="Background"
+                Value="{StaticResource TjSurface}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="Padding"
+                Value="8,4" />
     </Style>
     <Style TargetType="{x:Type ToolBar}">
         <Setter Property="Background"
@@ -180,5 +957,7 @@
                 Value="{StaticResource TjBorder}" />
         <Setter Property="BorderThickness"
                 Value="0,0,0,1" />
+        <Setter Property="Padding"
+                Value="6,2" />
     </Style>
 </ResourceDictionary>
