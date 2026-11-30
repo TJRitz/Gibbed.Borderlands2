@@ -79,7 +79,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Weeknd/BeautyBehindTheMadness.xaml";
                 case "Starboy":
                     return "Weeknd/Starboy.xaml";
-                case "My Dear Melancholy":
+                case "My Dear Melancholy,":
                     return "Weeknd/MyDearMelancholy.xaml";
                 case "After Hours":
                     return "Weeknd/AfterHours.xaml";

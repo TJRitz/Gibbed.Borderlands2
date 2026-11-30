@@ -256,7 +256,7 @@
                                     <Setter Property="FontSize" Value="84" />
                                     <Setter Property="FontWeight" Value="Bold" />
                                 </DataTrigger>
-                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="My Dear Melancholy">
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="My Dear Melancholy,">
                                     <Setter Property="FontSize" Value="24" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="After Hours">

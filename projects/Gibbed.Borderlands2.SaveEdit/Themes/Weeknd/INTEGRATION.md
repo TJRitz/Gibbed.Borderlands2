@@ -43,7 +43,7 @@ case "Beauty Behind the Madness":
     return "Weeknd/BeautyBehindTheMadness.xaml";
 case "Starboy":
     return "Weeknd/Starboy.xaml";
-case "My Dear Melancholy":
+case "My Dear Melancholy,":
     return "Weeknd/MyDearMelancholy.xaml";
 case "After Hours":
     return "Weeknd/AfterHours.xaml";
@@ -76,7 +76,7 @@ Weeknd category in album order, oldest first:
 "Kiss Land",
 "Beauty Behind the Madness",
 "Starboy",
-"My Dear Melancholy",
+"My Dear Melancholy,",
 "After Hours",
 "Dawn FM",
 "Dawn FM (Collector's)",
@@ -102,7 +102,7 @@ House of Balloons / Thursday / Echoes of Silence / Trilogy —
 Kiss Land — Alexander's QMM font (see below) ·
 Beauty Behind the Madness — `#Mars Attacks` ·
 Starboy — `#Frisans Std` Black (bundled frisans-std-black.otf) ·
-My Dear Melancholy — `#Engravers Bold` ·
+My Dear Melancholy, — `#Engravers Bold` ·
 After Hours — `#Abel Roman Aurora` (Aurora's recreation, see §6) ·
 Dawn FM / Dawn FM (Collector's) — `#Klarissa` (bundled DawnFM.ttf) ·
 Hurry Up Tomorrow — `#Impact` (bundled impact.ttf).
@@ -122,7 +122,7 @@ just its cap height. Base FontSize is 28 (as a Style setter — a local
 FontSize="28" on the TextBlock beat every DataTrigger, so the round 2-3
 bumps never showed on screen at all; fixed Nov 30 17:30). DataTriggers
 in `ShellView.xaml`, round 3: Kiss Land 52 · Beauty Behind the Madness
-84 + Bold (Mars Attacks draws tiny, ~0.43 ink/em) · My Dear Melancholy
+84 + Bold (Mars Attacks draws tiny, ~0.43 ink/em) · My Dear Melancholy,
 24 (32 still filled the whole corner, ~610px wide — Terry Nov 30 17:29:
 "still too large") · After Hours 52 + Bold · Dawn FM 34 (left alone —
 Terry says it looks great) · Dawn FM (Collector's) 34 (left alone).
@@ -258,7 +258,7 @@ Klarissa as Dawn FM. Starboy weight Black (only Frisans face available).
 
 **Referenced by system name, NOT bundled:** none anymore — Georgia is
 no longer used by any theme (Thursday, Echoes of Silence, Beauty Behind
-the Madness and My Dear Melancholy all moved to bundled fonts Nov 30,
+the Madness and My Dear Melancholy, all moved to bundled fonts Nov 30,
 2026).
 
 ## 7. Backgrounds — placeholders Terry can swap

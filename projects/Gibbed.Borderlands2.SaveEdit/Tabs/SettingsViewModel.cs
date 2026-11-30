@@ -88,7 +88,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Kiss Land",
             "Beauty Behind the Madness",
             "Starboy",
-            "My Dear Melancholy",
+            "My Dear Melancholy,",
             "After Hours",
             "Dawn FM",
             "Dawn FM (Collector's)",
@@ -260,6 +260,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                     value is JsonString)
                 {
                     string theme = ((JsonString)value).Value;
+                    // The album is "My Dear Melancholy," with a trailing
+                    // comma (Terry, 2026-11-30 — it's on the cover). The
+                    // theme was renamed to match on Nov 30; a save from
+                    // before the rename still says it without the comma,
+                    // so migrate it instead of dropping to the default.
+                    if (theme == "My Dear Melancholy")
+                    {
+                        theme = "My Dear Melancholy,";
+                    }
                     if (Array.IndexOf(_ThemeOptionValues, theme) >= 0)
                     {
                         _Theme = theme;
@@ -728,7 +737,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case "Kiss Land":
                 case "Beauty Behind the Madness":
                 case "Starboy":
-                case "My Dear Melancholy":
+                case "My Dear Melancholy,":
                 case "After Hours":
                 case "Dawn FM":
                 case "Dawn FM (Collector's)":
