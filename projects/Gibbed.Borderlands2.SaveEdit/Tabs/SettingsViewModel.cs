@@ -96,10 +96,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Added 2026-11-30: Vault Hunter themes, one per playable
             // character. Each maps to a Themes/VaultHunters/*.xaml
             // dictionary via ThemeManager.FileNameForTheme.
-            // Order (Terry, 2026-11-30): Maya first, then the rest in
-            // the order you meet them on the character select screen.
-            "Maya",
+            // Order (Terry, 2026-11-30): release date + trailer — the
+            // four launch hunters in the order the intro shows them
+            // (Axton first), then the DLC hunters in release order.
             "Axton",
+            "Maya",
             "Salvador",
             "Zer0",
             "Gaige",
@@ -107,13 +108,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Added 2026-11-30: Manufacturer themes, one per gun maker.
             // Each maps to a Themes/Manufacturers/*.xaml dictionary
             // via ThemeManager.FileNameForTheme.
+            // Order (Terry, 2026-11-30): alphabetical, which is also
+            // the official listing order on the Borderlands wiki.
+            "Dahl",
+            "Hyperion",
             "Jakobs",
             "Maliwan",
             "Tediore",
-            "Vladof",
-            "Dahl",
-            "Hyperion",
             "Torgue",
+            "Vladof",
             "Custom",
         };
 
@@ -731,20 +734,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case "Dawn FM (Collector's)":
                 case "Hurry Up Tomorrow":
                     return "Weeknd Albums";
-                case "Maya":
                 case "Axton":
+                case "Maya":
                 case "Salvador":
                 case "Zer0":
                 case "Gaige":
                 case "Krieg":
                     return "Vault Hunters";
+                case "Dahl":
+                case "Hyperion":
                 case "Jakobs":
                 case "Maliwan":
                 case "Tediore":
-                case "Vladof":
-                case "Dahl":
-                case "Hyperion":
                 case "Torgue":
+                case "Vladof":
                     return "Manufacturers";
                 case "Custom":
                     return "Custom";
