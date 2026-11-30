@@ -90,17 +90,28 @@
                     <TextBlock Text="appearance"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="theme set:"
+                               Width="110"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <ComboBox Width="180"
+                                  ItemsSource="{Binding Path=ThemeCategories}"
+                                  SelectedItem="{Binding Path=ThemeCategory, Mode=TwoWay}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
                         <Label Content="theme:"
                                Width="110"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <ComboBox Width="180"
-                                  ItemsSource="{Binding Path=ThemeOptions}"
+                                  ItemsSource="{Binding Path=ThemesInCategory}"
                                   SelectedItem="{Binding Path=Theme, Mode=TwoWay}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
                     </StackPanel>
-                    <TextBlock Text="eighteen looks. five presets, twelve Weeknd album themes, or Custom to pick your own colours."
+                    <TextBlock Text="thirty-one looks. five presets, twelve Weeknd album themes, six Vault Hunters, seven manufacturers, or Custom to pick your own colours."
                                Margin="0,2,0,0"
                                Foreground="{DynamicResource TjTextMuted}" />
                 </StackPanel>

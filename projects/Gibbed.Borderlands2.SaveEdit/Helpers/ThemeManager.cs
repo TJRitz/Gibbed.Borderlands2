@@ -89,6 +89,36 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Weeknd/DawnFMCollectors.xaml";
                 case "Hurry Up Tomorrow":
                     return "Weeknd/HurryUpTomorrow.xaml";
+                // Added 2026-11-30: Vault Hunter themes — one per
+                // playable character, in Themes/VaultHunters/.
+                case "Maya":
+                    return "VaultHunters/Maya.xaml";
+                case "Zer0":
+                    return "VaultHunters/Zer0.xaml";
+                case "Salvador":
+                    return "VaultHunters/Salvador.xaml";
+                case "Axton":
+                    return "VaultHunters/Axton.xaml";
+                case "Gaige":
+                    return "VaultHunters/Gaige.xaml";
+                case "Krieg":
+                    return "VaultHunters/Krieg.xaml";
+                // Added 2026-11-30: Manufacturer themes — one per gun
+                // maker, in Themes/Manufacturers/.
+                case "Jakobs":
+                    return "Manufacturers/Jakobs.xaml";
+                case "Maliwan":
+                    return "Manufacturers/Maliwan.xaml";
+                case "Tediore":
+                    return "Manufacturers/Tediore.xaml";
+                case "Vladof":
+                    return "Manufacturers/Vladof.xaml";
+                case "Dahl":
+                    return "Manufacturers/Dahl.xaml";
+                case "Hyperion":
+                    return "Manufacturers/Hyperion.xaml";
+                case "Torgue":
+                    return "Manufacturers/Torgue.xaml";
                 case "Borderlands Orange":
                 default:
                     return "DarkOrange.xaml";

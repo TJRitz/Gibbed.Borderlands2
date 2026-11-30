@@ -88,6 +88,25 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Dawn FM",
             "Dawn FM (Collector's)",
             "Hurry Up Tomorrow",
+            // Added 2026-11-30: Vault Hunter themes, one per playable
+            // character. Each maps to a Themes/VaultHunters/*.xaml
+            // dictionary via ThemeManager.FileNameForTheme.
+            "Maya",
+            "Zer0",
+            "Salvador",
+            "Axton",
+            "Gaige",
+            "Krieg",
+            // Added 2026-11-30: Manufacturer themes, one per gun maker.
+            // Each maps to a Themes/Manufacturers/*.xaml dictionary
+            // via ThemeManager.FileNameForTheme.
+            "Jakobs",
+            "Maliwan",
+            "Tediore",
+            "Vladof",
+            "Dahl",
+            "Hyperion",
+            "Torgue",
             "Custom",
         };
 
@@ -453,6 +472,123 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return _ThemeOptionValues; }
         }
 
+        // Theme categories (2026-11-30): with thirty-one themes, the
+        // picker is split into a category dropdown + a theme dropdown.
+        // Each theme belongs to exactly one category.
+        private static readonly string[] _ThemeCategories = new[]
+        {
+            "Presets",
+            "Weeknd Albums",
+            "Vault Hunters",
+            "Manufacturers",
+            "Custom",
+        };
+
+        private static string CategoryForTheme(string theme)
+        {
+            switch (theme)
+            {
+                case "Borderlands Orange":
+                case "Vault Yellow":
+                case "Eridium Purple":
+                case "Crimson Raider":
+                case "Light":
+                    return "Presets";
+                case "House of Balloons":
+                case "Thursday":
+                case "Echoes of Silence":
+                case "Trilogy":
+                case "Kiss Land":
+                case "Beauty Behind the Madness":
+                case "Starboy":
+                case "My Dear Melancholy":
+                case "After Hours":
+                case "Dawn FM":
+                case "Dawn FM (Collector's)":
+                case "Hurry Up Tomorrow":
+                    return "Weeknd Albums";
+                case "Maya":
+                case "Zer0":
+                case "Salvador":
+                case "Axton":
+                case "Gaige":
+                case "Krieg":
+                    return "Vault Hunters";
+                case "Jakobs":
+                case "Maliwan":
+                case "Tediore":
+                case "Vladof":
+                case "Dahl":
+                case "Hyperion":
+                case "Torgue":
+                    return "Manufacturers";
+                case "Custom":
+                    return "Custom";
+                default:
+                    return "Presets";
+            }
+        }
+
+        private string _ThemeCategory;
+
+        public string[] ThemeCategories
+        {
+            get { return _ThemeCategories; }
+        }
+
+        public string ThemeCategory
+        {
+            get
+            {
+                EnsureLoaded();
+                if (this._ThemeCategory == null)
+                {
+                    this._ThemeCategory = CategoryForTheme(_Theme);
+                }
+                return this._ThemeCategory;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (value == null ||
+                    Array.IndexOf(_ThemeCategories, value) < 0 ||
+                    this.ThemeCategory == value)
+                {
+                    return;
+                }
+
+                this._ThemeCategory = value;
+                this.NotifyOfPropertyChange(nameof(ThemeCategory));
+                this.NotifyOfPropertyChange(nameof(ThemesInCategory));
+                // If the current theme is not in the new category, jump
+                // to the first theme in that category.
+                var inCategory = this.ThemesInCategory;
+                if (Array.IndexOf(inCategory, _Theme) < 0 && inCategory.Length > 0)
+                {
+                    this.Theme = inCategory[0];
+                }
+            }
+        }
+
+        public string[] ThemesInCategory
+        {
+            get
+            {
+                EnsureLoaded();
+                var category = this.ThemeCategory;
+                var list = new System.Collections.Generic.List<string>();
+                foreach (var theme in _ThemeOptionValues)
+                {
+                    if (CategoryForTheme(theme) == category)
+                    {
+                        list.Add(theme);
+                    }
+                }
+                return list.ToArray();
+            }
+        }
+
         public string Theme
         {
             get
@@ -472,6 +608,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 _Theme = value;
+                var category = CategoryForTheme(value);
+                if (this._ThemeCategory != category)
+                {
+                    this._ThemeCategory = category;
+                    this.NotifyOfPropertyChange(nameof(ThemeCategory));
+                    this.NotifyOfPropertyChange(nameof(ThemesInCategory));
+                }
                 this.NotifyOfPropertyChange(nameof(Theme));
                 this.NotifyOfPropertyChange(nameof(IsCustomTheme));
                 Save();
