@@ -69,6 +69,20 @@
                         <Binding Path="Weapon.WeaponType"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
+                    <gbx:MyComboBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource TjSurfaceMuted}"
+                                            Padding="6,2">
+                                        <TextBlock Text="{Binding Path=Name}"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TjText}" />
+                                    </Border>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
                 <Label Grid.Row="2"
                        Grid.Column="0"

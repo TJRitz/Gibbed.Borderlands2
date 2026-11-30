@@ -52,6 +52,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Grouped views of the long lists: the same assets, shown in the
         // dropdowns in sections by weapon family instead of one flat wall.
+        private ICollectionView _WeaponTypeGroupedAssets;
         private ICollectionView _BalanceGroupedAssets;
         private ICollectionView _BodyGroupedAssets;
         private ICollectionView _GripGroupedAssets;
@@ -205,12 +206,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         #endregion
 
         #region Unfiltered asset lists
-        public IEnumerable<string> WeaponTypeAssets
+        public ICollectionView WeaponTypeAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._WeaponTypeAssets;
+                return this._WeaponTypeGroupedAssets;
             }
         }
 
@@ -441,6 +442,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             // Grouped views for the dropdowns: each long list is shown in
             // sections by weapon family instead of one flat wall.
+            this._WeaponTypeGroupedAssets = GroupedAssets(this._WeaponTypeAssets);
             this._BalanceGroupedAssets = GroupedAssets(this._BalanceAssets);
             this._BodyGroupedAssets = GroupedAssets(this._BodyPartAssets);
             this._GripGroupedAssets = GroupedAssets(this._GripPartAssets);
