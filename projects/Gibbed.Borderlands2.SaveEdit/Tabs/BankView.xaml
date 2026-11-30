@@ -114,6 +114,7 @@
                    VerticalAlignment="Center" />
             <ComboBox Width="80"
                       VerticalAlignment="Center"
+                      Style="{StaticResource {x:Type ComboBox}}"
                       ItemsSource="{Binding Path=SyncPartsKinds}"
                       SelectedItem="{Binding Path=SelectedSyncPartsKind, Mode=TwoWay}"
                       ToolTip="sync weapons or items"
@@ -121,6 +122,7 @@
                                     Foreground="{DynamicResource TjText}" />
             <ComboBox Width="130"
                       VerticalAlignment="Center"
+                      Style="{StaticResource {x:Type ComboBox}}"
                       ItemsSource="{Binding Path=SyncPartsTypes}"
                       SelectedItem="{Binding Path=SelectedSyncPartsType, Mode=TwoWay}"
                       ToolTip="which type to sync"
@@ -128,6 +130,7 @@
                                     Foreground="{DynamicResource TjText}" />
             <ComboBox Width="120"
                       VerticalAlignment="Center"
+                      Style="{StaticResource {x:Type ComboBox}}"
                       ItemsSource="{Binding Path=SyncPartsAspects}"
                       SelectedItem="{Binding Path=SelectedSyncPartsAspect, Mode=TwoWay}"
                       ToolTip="which part to copy (the list depends on weapons or items above)"
@@ -156,6 +159,7 @@
                  BankViewModel.cs), so rows must never be recycled onto
                  another slot. The bank list is small; this costs nothing. -->
             <ListView Grid.Column="0"
+                      Style="{StaticResource {x:Type ListView}}"
                       Background="{DynamicResource TjBackground}"
                       VirtualizingStackPanel.IsVirtualizing="False"
                       ItemsSource="{Binding Source={StaticResource SlotCollectionViewSource}}"
