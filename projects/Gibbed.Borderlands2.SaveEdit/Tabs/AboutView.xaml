@@ -93,7 +93,9 @@
             <LineBreak />
             <Run Text="— Section dropdown navigation (shows the current section on launch, readable on every theme)." />
             <LineBreak />
-            <Run Text="— Sanity checker toggle on Backpack and Bank." />
+            <Run Text="— Section dropdown highlight fixed on Weeknd album themes: the selected section stays readable instead of a solid accent bar." />
+            <LineBreak />
+            <Run Text="— Sanity checker toggle on Backpack and Bank, with readable text on every theme." />
             <LineBreak />
             <Run Text="— Mission tab and Skills tab." />
             <LineBreak />
