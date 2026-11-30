@@ -542,8 +542,6 @@
                         Value="Stretch" />
                 <Setter Property="VerticalContentAlignment"
                         Value="Center" />
-                <Setter Property="MaxDropDownWidth"
-                        Value="218" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type xctk:ColorPicker}">
