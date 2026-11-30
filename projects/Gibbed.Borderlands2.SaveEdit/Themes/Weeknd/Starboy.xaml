@@ -47,7 +47,7 @@
     <SolidColorBrush x:Key="TjSurfaceMuted"
                      Color="#37030F" />
     <SolidColorBrush x:Key="TjText"
-                     Color="#F2EAFB" />
+                     Color="#E40D3E" />
     <SolidColorBrush x:Key="TjTextMuted"
                      Color="#928C9A" />
     <SolidColorBrush x:Key="TjDisabledText"
@@ -93,8 +93,8 @@
                      Color="#4DE40D3E" />
 
     <!-- Title font and era background (album themes only) -->
-    <FontFamily x:Key="TjTitleFont">Frisans Std, Arial Black</FontFamily>
-    <FontWeight x:Key="TjTitleFontWeight">Black</FontWeight>
+    <FontFamily x:Key="TjTitleFont">Segoe UI</FontFamily>
+    <FontWeight x:Key="TjTitleFontWeight">Bold</FontWeight>
     <ImageBrush x:Key="TjBackgroundImage"
                 ImageSource="pack://application:,,,/Themes/Weeknd/Images/StarboyBackground.jpg"
                 Stretch="UniformToFill" />
@@ -316,47 +316,10 @@
     <!-- Toolbar buttons: setters only, no template — the xctk
          DropDownButton in the toolbars keeps its own template this way,
          and only its colours change. -->
+    <!-- Toolbar buttons use the same modern button look as every other button (Terry, 2026-11-29) -->
     <Style x:Key="{x:Static ToolBar.ButtonStyleKey}"
-           TargetType="{x:Type Button}">
-        <Setter Property="Background"
-                Value="Transparent" />
-        <Setter Property="Foreground"
-                Value="{StaticResource TjText}" />
-        <Setter Property="BorderBrush"
-                Value="Transparent" />
-        <Setter Property="BorderThickness"
-                Value="1" />
-        <Setter Property="Padding"
-                Value="6,3" />
-        <Setter Property="Margin"
-                Value="1,0" />
-        <Style.Triggers>
-            <Trigger Property="IsMouseOver"
-                     Value="True">
-                <Setter Property="Background"
-                        Value="{StaticResource TjButtonHover}" />
-                <Setter Property="BorderBrush"
-                        Value="{StaticResource TjBorder}" />
-            </Trigger>
-            <Trigger Property="IsPressed"
-                     Value="True">
-                <Setter Property="Background"
-                        Value="{StaticResource TjButtonBackground}" />
-            </Trigger>
-            <Trigger Property="IsKeyboardFocused"
-                     Value="True">
-                <Setter Property="BorderBrush"
-                        Value="{StaticResource TjAccent}" />
-            </Trigger>
-            <Trigger Property="IsEnabled"
-                     Value="False">
-                <Setter Property="Foreground"
-                        Value="{StaticResource TjDisabledText}" />
-                <Setter Property="Opacity"
-                        Value="0.55" />
-            </Trigger>
-        </Style.Triggers>
-    </Style>
+           TargetType="{x:Type Button}"
+           BasedOn="{StaticResource {x:Type Button}}" />
     <Style x:Key="{x:Static ToolBar.SeparatorStyleKey}"
            TargetType="{x:Type Separator}">
         <Setter Property="Background"
