@@ -1,0 +1,184 @@
+<!--
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+
+// New file added 2026-11-29 (TJRitz fork): the Beauty Behind the Madness (2015) Weeknd
+// album theme.
+// Cover colors (measured from the ORIGINAL album cover, Nov 29): #131615 black, #CECBC7 light grey (face), #6A6965 mid grey.
+// Booklet colors (measured from the physical CD booklet, Nov 29): #1A1715 black, #D8D8D8 white, #C1B642 murky mustard yellow. Terry was right — the yellow IS in the booklet, on every one of the 14 spreads (giant track titles, yellow paint splatter, back-cover tracklist, CD label). The cover is B&W, but the booklet is black/white/yellow throughout. Accent is the booklet yellow #C1B642; selection matches it.
+// Title font: Georgia Bold (system font) — the album-title lettering is a serif; the wordmark is Helvetica Bold. The pair is Helvetica Bold + Georgia, per Terry.
+// Same 15 Tj* brushes and same 11 implicit styles as Themes/DarkOrange.xaml,
+// so theme switching never leaves a control unthemed. Extra resources the
+// album themes define: TjTitleFont / TjTitleFontWeight (the "Borderlands 2
+// Save Editor" title in the top right, in the album's font) and
+// TjBackgroundImage (the era background, Images/BeautyBehindTheMadnessBackground.jpg —
+// an original gradient/glow placeholder in the album's colours; swap the
+// file for an era photo any time, same file name, and the theme picks it up).
+// Merge this dictionary into the application resources to apply it; the
+// shell swaps this dictionary in when the theme is picked in Settings.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Core palette -->
+    <SolidColorBrush x:Key="TjBackground"
+                     Color="#0E0E0E" />
+    <SolidColorBrush x:Key="TjSurface"
+                     Color="#1B1B1B" />
+    <SolidColorBrush x:Key="TjSurfaceMuted"
+                     Color="#232322" />
+    <SolidColorBrush x:Key="TjText"
+                     Color="#CECBC7" />
+    <SolidColorBrush x:Key="TjTextMuted"
+                     Color="#7D7C79" />
+    <SolidColorBrush x:Key="TjDisabledText"
+                     Color="#4B4A49" />
+
+    <!-- Album accent -->
+    <SolidColorBrush x:Key="TjAccent"
+                     Color="#C1B642" />
+    <SolidColorBrush x:Key="TjAccentText"
+                     Color="#111111" />
+    <SolidColorBrush x:Key="TjAccentDark"
+                     Color="#8A7F2E" />
+
+    <!-- Borders and selection -->
+    <SolidColorBrush x:Key="TjBorder"
+                     Color="#373735" />
+    <SolidColorBrush x:Key="TjSelection"
+                     Color="#C1B642" />
+    <SolidColorBrush x:Key="TjSelectionText"
+                     Color="#111111" />
+
+    <!-- Controls -->
+    <SolidColorBrush x:Key="TjButtonBackground"
+                     Color="#1F1F1F" />
+    <SolidColorBrush x:Key="TjButtonHover"
+                     Color="#2F2E2D" />
+    <SolidColorBrush x:Key="TjControlBackground"
+                     Color="#181717" />
+
+    <!-- Title font and era background (album themes only) -->
+    <FontFamily x:Key="TjTitleFont">Georgia</FontFamily>
+    <FontWeight x:Key="TjTitleFontWeight">Bold</FontWeight>
+    <ImageBrush x:Key="TjBackgroundImage"
+                ImageSource="pack://application:,,,/Themes/Weeknd/Images/BeautyBehindTheMadnessBackground.jpg"
+                Stretch="UniformToFill" />
+
+    <!-- Implicit styles: property setters only, no retemplating, so the
+         existing views keep their layout and just pick up the album look.
+         Mirrors Themes/DarkOrange.xaml one to one. -->
+    <Style TargetType="{x:Type Window}">
+        <Setter Property="Background"
+                Value="{StaticResource TjBackground}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+    </Style>
+    <Style TargetType="{x:Type TabControl}">
+        <Setter Property="Background"
+                Value="{StaticResource TjBackground}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+    </Style>
+    <Style TargetType="{x:Type TabItem}">
+        <Setter Property="Background"
+                Value="{StaticResource TjSurface}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource TjBorder}" />
+    </Style>
+    <Style TargetType="{x:Type Button}">
+        <Setter Property="Background"
+                Value="{StaticResource TjButtonBackground}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource TjBorder}" />
+    </Style>
+    <Style TargetType="{x:Type TextBox}">
+        <Setter Property="Background"
+                Value="{StaticResource TjControlBackground}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource TjBorder}" />
+        <Setter Property="CaretBrush"
+                Value="{StaticResource TjAccent}" />
+        <Setter Property="SelectionBrush"
+                Value="{StaticResource TjSelection}" />
+    </Style>
+    <Style TargetType="{x:Type ComboBox}">
+        <Setter Property="Background"
+                Value="{StaticResource TjControlBackground}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource TjBorder}" />
+    </Style>
+    <Style TargetType="{x:Type ComboBoxItem}">
+        <Setter Property="Background"
+                Value="{StaticResource TjSurface}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource TjBorder}" />
+        <Style.Triggers>
+            <Trigger Property="IsHighlighted"
+                     Value="True">
+                <Setter Property="Background"
+                        Value="{StaticResource TjAccent}" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource TjAccentText}" />
+            </Trigger>
+            <Trigger Property="IsSelected"
+                     Value="True">
+                <Setter Property="Background"
+                        Value="{StaticResource TjAccentDark}" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource TjAccentText}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="{x:Type CheckBox}">
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+    </Style>
+    <Style TargetType="{x:Type Label}">
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+    </Style>
+    <Style TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+    </Style>
+    <Style TargetType="{x:Type ToolBar}">
+        <Setter Property="Background"
+                Value="{StaticResource TjSurface}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="0,0,0,1" />
+    </Style>
+</ResourceDictionary>
