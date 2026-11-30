@@ -176,6 +176,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <ListView Grid.Column="0"
+                      Background="{DynamicResource TjBackground}"
                       ItemsSource="{Binding Source={StaticResource SlotCollectionViewSource}}"
                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                       SelectedValue="{Binding Path=SelectedSlot}"
