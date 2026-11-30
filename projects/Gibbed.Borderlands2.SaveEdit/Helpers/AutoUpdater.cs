@@ -45,7 +45,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             "https://api.github.com/repos/TJRitz/Gibbed.Borderlands2/releases/latest";
 
         // The exe attached to every release by .github/workflows/build.yml.
-        public const string ExeAssetName = "Gibbed.Borderlands2.SaveEdit.exe";
+        public const string ExeAssetName = "TJ Ritz Borderlands 2 Save Editor.exe";
 
         public sealed class UpdateInfo
         {
