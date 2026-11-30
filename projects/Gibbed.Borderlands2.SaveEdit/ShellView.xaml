@@ -524,6 +524,42 @@
                                 </DataTemplate>
                             </xctk:EditorTemplateDefinition.EditingTemplate>
                         </xctk:EditorTemplateDefinition>
+                        <!-- Themed value editors (TJRitz fork, 2026-11-30): Xceed's
+                             built-in editors ignore the theme and render as white
+                             boxes. These definitions replace them with themed
+                             controls. TargetProperties is the supported API here —
+                             TargetType does not exist on EditorTemplateDefinition
+                             in this Xceed version (run #88, MC3072). -->
+                        <xctk:EditorTemplateDefinition TargetProperties="PlaythroughsCompleted,LastPlaythroughNumber,TotalPlayTime,PlotMissionNumber,ActiveMissionNumber,MaxBankSlots,NumChallengePrestiges,NumGoldenKeysNotified">
+                            <xctk:EditorTemplateDefinition.EditingTemplate>
+                                <DataTemplate>
+                                    <xctk:IntegerUpDown Value="{Binding Value, Mode=TwoWay}"
+                                                        Background="{DynamicResource TjControlBackground}"
+                                                        Foreground="{DynamicResource TjText}"
+                                                        BorderBrush="{DynamicResource TjBorder}" />
+                                </DataTemplate>
+                            </xctk:EditorTemplateDefinition.EditingTemplate>
+                        </xctk:EditorTemplateDefinition>
+                        <xctk:EditorTemplateDefinition TargetProperties="PlayerHasPlayedInPlaythroughThree,LastOverpowerChoice,VehicleSteeringMode,LastSavedDate">
+                            <xctk:EditorTemplateDefinition.EditingTemplate>
+                                <DataTemplate>
+                                    <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="{DynamicResource TjControlBackground}"
+                                             Foreground="{DynamicResource TjText}"
+                                             BorderBrush="{DynamicResource TjBorder}"
+                                             CaretBrush="{DynamicResource TjAccent}" />
+                                </DataTemplate>
+                            </xctk:EditorTemplateDefinition.EditingTemplate>
+                        </xctk:EditorTemplateDefinition>
+                        <xctk:EditorTemplateDefinition TargetProperties="ReceivedDefaultWeapon,ShowNewPlaythroughNotification,AwesomeSkillDisabled">
+                            <xctk:EditorTemplateDefinition.EditingTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding Value, Mode=TwoWay}"
+                                              Foreground="{DynamicResource TjText}"
+                                              VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </xctk:EditorTemplateDefinition.EditingTemplate>
+                        </xctk:EditorTemplateDefinition>
                     </xctk:PropertyGrid.EditorDefinitions>
                 </xctk:PropertyGrid>
             </TabItem>
