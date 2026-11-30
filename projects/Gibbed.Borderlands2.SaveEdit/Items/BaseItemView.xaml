@@ -95,7 +95,9 @@
                         IsEditable="false"
                         ItemsSource="{Binding Path=ItemTypeFilters}"
                         DisplayMemberPath="DisplayName"
-                        SelectedItem="{Binding Path=SelectedItemTypeFilter, UpdateSourceTrigger=PropertyChanged}" />
+                        SelectedItem="{Binding Path=SelectedItemTypeFilter, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
         <Label Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Item:"
@@ -120,7 +122,9 @@
             </Image>
             <gbx:MyComboBox x:Name="ItemComboBox"
                             IsEditable="true"
-                            ItemsSource="{Binding Path=FilteredItemAssets}">
+                            ItemsSource="{Binding Path=FilteredItemAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="Item"
                              UpdateSourceTrigger="PropertyChanged">
@@ -156,7 +160,9 @@
             </Image>
             <gbx:MyComboBox x:Name="BalanceComboBox"
                             IsEditable="true"
-                            ItemsSource="{Binding Path=BalanceAssets}">
+                            ItemsSource="{Binding Path=BalanceAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="Balance"
                              UpdateSourceTrigger="PropertyChanged">
@@ -176,7 +182,9 @@
                    LastChildFill="True">
             <gbx:MyComboBox x:Name="ManufacturerComboBox"
                             IsEditable="true"
-                            ItemsSource="{Binding Path=ManufacturerAssets}">
+                            ItemsSource="{Binding Path=ManufacturerAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="Manufacturer"
                              UpdateSourceTrigger="PropertyChanged">
@@ -221,7 +229,9 @@
             </Image>
             <gbx:MyComboBox x:Name="AlphaPartComboBox"
                             IsEditable="true"
-                            ItemsSource="{Binding Path=AlphaPartAssets}">
+                            ItemsSource="{Binding Path=AlphaPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="AlphaPart"
                              UpdateSourceTrigger="PropertyChanged">
@@ -257,7 +267,9 @@
             </Image>
             <gbx:MyComboBox x:Name="BetaPartComboBox"
                             IsEditable="true"
-                            ItemsSource="{Binding Path=BetaPartAssets}">
+                            ItemsSource="{Binding Path=BetaPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="BetaPart"
                              UpdateSourceTrigger="PropertyChanged">
@@ -293,7 +305,9 @@
             </Image>
             <gbx:MyComboBox x:Name="GammaPartComboBox"
                             IsEditable="true"
-                            ItemsSource="{Binding Path=GammaPartAssets}">
+                            ItemsSource="{Binding Path=GammaPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="GammaPart"
                              UpdateSourceTrigger="PropertyChanged">
@@ -329,7 +343,9 @@
             </Image>
             <gbx:MyComboBox x:Name="DeltaPartComboBox"
                             IsEditable="true"
-                            ItemsSource="{Binding Path=DeltaPartAssets}">
+                            ItemsSource="{Binding Path=DeltaPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="DeltaPart"
                              UpdateSourceTrigger="PropertyChanged">
@@ -365,7 +381,9 @@
             </Image>
             <gbx:MyComboBox x:Name="EpsilonPartComboBox"
                             IsEditable="true"
-                            ItemsSource="{Binding Path=EpsilonPartAssets}">
+                            ItemsSource="{Binding Path=EpsilonPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="EpsilonPart"
                              UpdateSourceTrigger="PropertyChanged">
@@ -401,7 +419,9 @@
             </Image>
             <gbx:MyComboBox x:Name="ZetaPartComboBox"
                             IsEditable="true"
-                            ItemsSource="{Binding Path=ZetaPartAssets}">
+                            ItemsSource="{Binding Path=ZetaPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="ZetaPart"
                              UpdateSourceTrigger="PropertyChanged">
@@ -437,7 +457,9 @@
             </Image>
             <gbx:MyComboBox x:Name="EtaPartComboBox"
                             IsEditable="true"
-                            ItemsSource="{Binding Path=EtaPartAssets}">
+                            ItemsSource="{Binding Path=EtaPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="EtaPart"
                              UpdateSourceTrigger="PropertyChanged">
@@ -473,7 +495,9 @@
             </Image>
             <gbx:MyComboBox x:Name="ThetaPartComboBox"
                             IsEditable="true"
-                            ItemsSource="{Binding Path=ThetaPartAssets}">
+                            ItemsSource="{Binding Path=ThetaPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="ThetaPart"
                              UpdateSourceTrigger="PropertyChanged">
@@ -509,7 +533,9 @@
             </Image>
             <gbx:MyComboBox x:Name="MaterialPartComboBox"
                             IsEditable="true"
-                            ItemsSource="{Binding Path=MaterialPartAssets}">
+                            ItemsSource="{Binding Path=MaterialPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="MaterialPart"
                              UpdateSourceTrigger="PropertyChanged">
@@ -528,7 +554,9 @@
                    Grid.Column="1"
                    LastChildFill="True">
             <gbx:MyComboBox x:Name="PrefixPartComboBox"
-                            IsEditable="true">
+                            IsEditable="true"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="PrefixPart"
                              UpdateSourceTrigger="PropertyChanged">
@@ -547,7 +575,9 @@
                    Grid.Column="1"
                    LastChildFill="True">
             <gbx:MyComboBox x:Name="TitlePartComboBox"
-                            IsEditable="true">
+                            IsEditable="true"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="TitlePart"
                              UpdateSourceTrigger="PropertyChanged">
