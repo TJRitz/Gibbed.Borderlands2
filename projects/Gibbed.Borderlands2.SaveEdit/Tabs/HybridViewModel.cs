@@ -53,8 +53,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Grouped views of the long lists: the same assets, shown in the
         // dropdowns in sections by weapon family instead of one flat wall.
         private ICollectionView _BalanceGroupedAssets;
-        private ICollectionView _BodyPartGroupedAssets;
-        private ICollectionView _GripPartGroupedAssets;
+        private ICollectionView _BodyGroupedAssets;
+        private ICollectionView _GripGroupedAssets;
         private ICollectionView _BarrelGroupedAssets;
         private ICollectionView _SightGroupedAssets;
         private ICollectionView _StockGroupedAssets;
@@ -237,7 +237,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 this.EnsureAssets();
-                return this._BodyPartGroupedAssets;
+                return this._BodyGroupedAssets;
             }
         }
 
@@ -246,7 +246,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 this.EnsureAssets();
-                return this._GripPartGroupedAssets;
+                return this._GripGroupedAssets;
             }
         }
 
@@ -255,7 +255,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 this.EnsureAssets();
-                return this._BarrelPartGroupedAssets;
+                return this._BarrelGroupedAssets;
             }
         }
 
@@ -264,7 +264,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 this.EnsureAssets();
-                return this._SightPartGroupedAssets;
+                return this._SightGroupedAssets;
             }
         }
 
@@ -273,7 +273,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 this.EnsureAssets();
-                return this._StockPartGroupedAssets;
+                return this._StockGroupedAssets;
             }
         }
 
@@ -282,7 +282,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 this.EnsureAssets();
-                return this._ElementalPartGroupedAssets;
+                return this._ElementalGroupedAssets;
             }
         }
 
@@ -291,7 +291,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 this.EnsureAssets();
-                return this._Accessory1PartGroupedAssets;
+                return this._Accessory1GroupedAssets;
             }
         }
 
@@ -300,7 +300,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 this.EnsureAssets();
-                return this._Accessory2PartGroupedAssets;
+                return this._Accessory2GroupedAssets;
             }
         }
 
@@ -309,7 +309,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 this.EnsureAssets();
-                return this._MaterialPartGroupedAssets;
+                return this._MaterialGroupedAssets;
             }
         }
 
@@ -318,7 +318,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 this.EnsureAssets();
-                return this._PrefixPartGroupedAssets;
+                return this._PrefixGroupedAssets;
             }
         }
 
@@ -327,7 +327,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 this.EnsureAssets();
-                return this._TitlePartGroupedAssets;
+                return this._TitleGroupedAssets;
             }
         }
 
@@ -442,8 +442,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Grouped views for the dropdowns: each long list is shown in
             // sections by weapon family instead of one flat wall.
             this._BalanceGroupedAssets = GroupedAssets(this._BalanceAssets);
-            this._BodyPartGroupedAssets = GroupedAssets(this._BodyPartAssets);
-            this._GripPartGroupedAssets = GroupedAssets(this._GripPartAssets);
+            this._BodyGroupedAssets = GroupedAssets(this._BodyPartAssets);
+            this._GripGroupedAssets = GroupedAssets(this._GripPartAssets);
             this._BarrelGroupedAssets = GroupedAssets(this._BarrelPartAssets);
             this._SightGroupedAssets = GroupedAssets(this._SightPartAssets);
             this._StockGroupedAssets = GroupedAssets(this._StockPartAssets);
