@@ -93,6 +93,7 @@
          globbed as Page automatically (SDK-style), but fonts and
          images need explicit Resource entries like Resources\ do. -->
     <Resource Include="Themes\Weeknd\Fonts\KissLand-AuroraRecreation.ttf" />
+    <Resource Include="Themes\Weeknd\Fonts\Kiss Land (FONT) by QMM.ttf" />
     <Resource Include="Themes\Weeknd\Fonts\AfterHoursFont.otf" />
     <Resource Include="Themes\Weeknd\Fonts\DawnFM.ttf" />
     <Resource Include="Themes\Weeknd\Images\HouseOfBalloonsBackground.jpg" />
