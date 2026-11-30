@@ -1,0 +1,185 @@
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+
+// Added 2026-11-29 (TJRitz fork): applies the selected theme. The theme
+// is a ResourceDictionary (Themes/*.xaml) merged into the application
+// resources; every view reads its colours with DynamicResource, so
+// swapping the dictionary re-skins the whole editor live. The saved theme
+// is applied once at startup (AppBootstrapper, before the shell window is
+// created) and again whenever the Settings tab picks a different theme.
+// A theme dictionary is recognised by the TjBackground brush it defines,
+// so at most one theme is ever merged at a time. A theme that fails to
+// load just leaves the default WPF look — the editor never breaks over it.
+//
+// Custom theme (added 2026-11-29, reworked 2026-11-29): when the theme
+// is "Custom" there is no file of its own — the DarkOrange preset file
+// is loaded and its 15 Tj* brushes are re-coloured with the user's own
+// colours (SettingsViewModel.CurrentCustomColors). The styles in the
+// file reference those same brush instances, so re-colouring the
+// brushes re-skins the whole editor. The Custom theme can never drift
+// from the presets, because it IS the preset file with different
+// colours; a brush with no custom colour keeps the DarkOrange value.
+
+using System;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Media;
+
+namespace Gibbed.Borderlands2.SaveEdit
+{
+    internal static class ThemeManager
+    {
+        private static string FileNameForTheme(string theme)
+        {
+            switch (theme)
+            {
+                case "Vault Yellow":
+                    return "VaultYellow.xaml";
+                case "Eridium Purple":
+                    return "EridiumPurple.xaml";
+                case "Crimson Raider":
+                    return "CrimsonRaider.xaml";
+                case "Light":
+                    return "Light.xaml";
+                // Added 2026-11-29: Weeknd album themes — one per album,
+                // in album order (oldest first). Each is its own
+                // dictionary in Themes/Weeknd/ with the same 15 Tj*
+                // brushes as the presets, plus TjTitleFont /
+                // TjTitleFontWeight / TjBackgroundImage.
+                case "House of Balloons":
+                    return "Weeknd/HouseOfBalloons.xaml";
+                case "Thursday":
+                    return "Weeknd/Thursday.xaml";
+                case "Echoes of Silence":
+                    return "Weeknd/EchoesOfSilence.xaml";
+                case "Trilogy":
+                    return "Weeknd/Trilogy.xaml";
+                case "Kiss Land":
+                    return "Weeknd/KissLand.xaml";
+                case "Beauty Behind the Madness":
+                    return "Weeknd/BeautyBehindTheMadness.xaml";
+                case "Starboy":
+                    return "Weeknd/Starboy.xaml";
+                case "My Dear Melancholy":
+                    return "Weeknd/MyDearMelancholy.xaml";
+                case "After Hours":
+                    return "Weeknd/AfterHours.xaml";
+                case "Dawn FM":
+                    return "Weeknd/DawnFM.xaml";
+                case "Dawn FM (Collector's)":
+                    return "Weeknd/DawnFMCollectors.xaml";
+                case "Hurry Up Tomorrow":
+                    return "Weeknd/HurryUpTomorrow.xaml";
+                case "Borderlands Orange":
+                default:
+                    return "DarkOrange.xaml";
+            }
+        }
+
+        public static void ApplyCurrentTheme()
+        {
+            ApplyTheme(SettingsViewModel.CurrentTheme);
+        }
+
+        public static void ApplyTheme(string theme)
+        {
+            try
+            {
+                var app = Application.Current;
+                if (app == null)
+                {
+                    return;
+                }
+
+                var merged = app.Resources.MergedDictionaries;
+
+                // Remove any previously applied theme dictionary first.
+                for (int i = merged.Count - 1; i >= 0; i--)
+                {
+                    if (merged[i].Contains("TjBackground") == true)
+                    {
+                        merged.RemoveAt(i);
+                    }
+                }
+
+                ResourceDictionary dictionary;
+                if (theme == "Custom")
+                {
+                    dictionary = BuildCustomThemeDictionary(
+                        SettingsViewModel.CurrentCustomColors);
+                }
+                else
+                {
+                    var uri = new Uri(
+                        "pack://application:,,,/Themes/" + FileNameForTheme(theme),
+                        UriKind.Absolute);
+                    dictionary = new ResourceDictionary { Source = uri };
+                }
+
+                merged.Add(dictionary);
+            }
+            catch
+            {
+                // A theme that fails to load leaves the default WPF look;
+                // never break the editor over it.
+            }
+        }
+
+        // Builds the Custom theme dictionary. Loads the DarkOrange
+        // preset file and re-colours its 15 Tj* brushes with the user's
+        // own colours. The styles in the file reference those same
+        // brush instances, so re-colouring the brushes re-skins the
+        // whole editor — the Custom theme can never drift from the
+        // presets. A brush with no custom colour keeps the DarkOrange
+        // value, so the dictionary is always complete. (Re-colouring a
+        // brush loaded from BAML is a standard WPF pattern: the brushes
+        // are plain objects, not frozen.)
+        private static ResourceDictionary BuildCustomThemeDictionary(
+            IDictionary<string, Color> colors)
+        {
+            var uri = new Uri(
+                "pack://application:,,,/Themes/DarkOrange.xaml",
+                UriKind.Absolute);
+            var dictionary = new ResourceDictionary { Source = uri };
+
+            if (colors != null)
+            {
+                foreach (var key in SettingsViewModel.CustomThemeBrushKeys)
+                {
+                    Color color;
+                    if (colors.TryGetValue(key, out color) == false)
+                    {
+                        continue;
+                    }
+
+                    var brush = dictionary[key] as SolidColorBrush;
+                    if (brush != null)
+                    {
+                        brush.Color = color;
+                    }
+                }
+            }
+
+            return dictionary;
+        }
+    }
+}

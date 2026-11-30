@@ -1,0 +1,303 @@
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+
+// Added 2026-11-29 (TJRitz fork): the auto updater. It asks the GitHub
+// Releases API for the latest release, compares its tag (v1.0, v1.1, ...)
+// against AppInfo.CurrentVersion, and if a newer release exists it
+// downloads the release exe and swaps it in with a small batch file — a
+// running exe cannot replace itself, so the batch file does the swap
+// after the app exits, then restarts the new exe. Only the exe is ever
+// replaced; saves and settings are never touched. Every method here
+// swallows its failures and reports null/false instead of throwing, so a
+// missing network or a bad download can never crash the editor.
+
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Net;
+using System.Reflection;
+using System.Text;
+
+namespace Gibbed.Borderlands2.SaveEdit
+{
+    public static class AutoUpdater
+    {
+        public const string LatestReleaseUrl =
+            "https://api.github.com/repos/TJRitz/Gibbed.Borderlands2/releases/latest";
+
+        // The exe attached to every release by .github/workflows/build.yml.
+        public const string ExeAssetName = "Gibbed.Borderlands2.SaveEdit.exe";
+
+        public sealed class UpdateInfo
+        {
+            // The release tag as GitHub reports it, e.g. "v1.1".
+            public string Tag { get; set; }
+
+            // Direct download link for the exe asset of that release.
+            public string DownloadUrl { get; set; }
+        }
+
+        // Asks GitHub for the latest release. Returns its tag and the exe
+        // download link, or null when there is no release yet, no network,
+        // or anything else goes wrong. Never throws.
+        public static UpdateInfo CheckForUpdate()
+        {
+            try
+            {
+                var request = (HttpWebRequest)WebRequest.Create(LatestReleaseUrl);
+                request.UserAgent = "TJRitz-Borderlands2-SaveEdit";
+                request.Accept = "application/vnd.github.v3+json";
+                request.Timeout = 10000;
+
+                string json;
+                using (var response = (HttpWebResponse)request.GetResponse())
+                using (var stream = response.GetResponseStream())
+                using (var reader = new StreamReader(stream))
+                {
+                    json = reader.ReadToEnd();
+                }
+
+                var root = JsonParser.Parse(json) as JsonObject;
+                if (root == null)
+                {
+                    return null;
+                }
+
+                string tag = GetString(root, "tag_name");
+                if (string.IsNullOrEmpty(tag) == true)
+                {
+                    return null;
+                }
+
+                JsonValue assetsValue;
+                if (root.TryGetValue("assets", out assetsValue) == false)
+                {
+                    return null;
+                }
+
+                var assets = assetsValue as JsonArray;
+                if (assets == null)
+                {
+                    return null;
+                }
+
+                foreach (var assetValue in assets.Items)
+                {
+                    var asset = assetValue as JsonObject;
+                    if (asset == null)
+                    {
+                        continue;
+                    }
+
+                    string name = GetString(asset, "name");
+                    if (name != ExeAssetName)
+                    {
+                        continue;
+                    }
+
+                    string downloadUrl = GetString(asset, "browser_download_url");
+                    if (string.IsNullOrEmpty(downloadUrl) == true)
+                    {
+                        return null;
+                    }
+
+                    return new UpdateInfo
+                    {
+                        Tag = tag,
+                        DownloadUrl = downloadUrl,
+                    };
+                }
+
+                return null;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        // True when the tag names a version newer than the running build.
+        // "1.0.0" against tag "v1.0" is NOT newer; "v1.0.1" and "v2.0"
+        // are. A longer version only counts as newer when its extra parts
+        // are non-zero ("v1.0.0.1" is newer, "v1.0.0.0" is not).
+        public static bool IsNewer(string latestTag)
+        {
+            int[] latest = ParseVersionParts(latestTag);
+            int[] current = ParseVersionParts(AppInfo.CurrentVersion);
+            if (latest == null || current == null)
+            {
+                return false;
+            }
+
+            int count = Math.Max(latest.Length, current.Length);
+            for (int i = 0; i < count; i++)
+            {
+                int latestPart = i < latest.Length ? latest[i] : 0;
+                int currentPart = i < current.Length ? current[i] : 0;
+                if (latestPart > currentPart)
+                {
+                    return true;
+                }
+                if (latestPart < currentPart)
+                {
+                    return false;
+                }
+            }
+
+            return false;
+        }
+
+        // The tag without its leading "v", for display: "v1.1" -> "1.1".
+        public static string DisplayVersion(string tag)
+        {
+            if (string.IsNullOrEmpty(tag) == true)
+            {
+                return string.Empty;
+            }
+
+            return tag.StartsWith("v") == true ? tag.Substring(1) : tag;
+        }
+
+        // Downloads the new exe next to the running one, writes a small
+        // batch file that swaps it in after the app exits and restarts it,
+        // then starts that batch file. Returns true when the download and
+        // the batch file are ready; the caller must exit the app right
+        // after a true result so the swap can happen. Returns false (and
+        // never throws) when the download or the file work fails.
+        public static bool DownloadAndInstall(string downloadUrl)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(downloadUrl) == true ||
+                    downloadUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase) == false)
+                {
+                    return false;
+                }
+
+                var entryAssembly = Assembly.GetEntryAssembly();
+                string exePath = entryAssembly != null
+                    ? entryAssembly.Location
+                    : Assembly.GetExecutingAssembly().Location;
+                if (string.IsNullOrEmpty(exePath) == true)
+                {
+                    return false;
+                }
+
+                string folder = Path.GetDirectoryName(exePath);
+                if (string.IsNullOrEmpty(folder) == true)
+                {
+                    return false;
+                }
+
+                string newExePath = Path.Combine(folder, "SaveEdit.new.exe");
+                string batPath = Path.Combine(folder, "update-saveedit.bat");
+
+                if (File.Exists(newExePath) == true)
+                {
+                    File.Delete(newExePath);
+                }
+                if (File.Exists(batPath) == true)
+                {
+                    File.Delete(batPath);
+                }
+
+                using (var client = new WebClient())
+                {
+                    client.DownloadFile(downloadUrl, newExePath);
+                }
+
+                var downloaded = new FileInfo(newExePath);
+                if (downloaded.Exists == false || downloaded.Length == 0)
+                {
+                    return false;
+                }
+
+                // The app is still running, so it cannot overwrite its own
+                // exe. The batch file waits a couple of seconds for the app
+                // to exit, retries the move until it works, starts the new
+                // exe, then deletes itself.
+                string bat = "@echo off\r\n" +
+                    "set tries=0\r\n" +
+                    ":wait\r\n" +
+                    "ping -n 3 127.0.0.1 >nul\r\n" +
+                    string.Format("move /Y \"{0}\" \"{1}\" >nul\r\n", newExePath, exePath) +
+                    string.Format("if not exist \"{0}\" goto done\r\n", newExePath) +
+                    "set /a tries=tries+1\r\n" +
+                    "if %tries% lss 10 goto wait\r\n" +
+                    ":done\r\n" +
+                    string.Format("start \"\" \"{0}\"\r\n", exePath) +
+                    "(goto) 2>nul & del \"%~f0\"\r\n";
+                File.WriteAllText(batPath, bat, Encoding.Default);
+
+                var start = new ProcessStartInfo(batPath);
+                start.WindowStyle = ProcessWindowStyle.Hidden;
+                Process.Start(start);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static string GetString(JsonObject obj, string name)
+        {
+            JsonValue value;
+            if (obj.TryGetValue(name, out value) == false)
+            {
+                return null;
+            }
+
+            var str = value as JsonString;
+            return str != null ? str.Value : null;
+        }
+
+        // "v1.2.3" -> { 1, 2, 3 }. Returns null when the text is not a
+        // plain dotted version number.
+        private static int[] ParseVersionParts(string version)
+        {
+            if (string.IsNullOrEmpty(version) == true)
+            {
+                return null;
+            }
+
+            if (version.StartsWith("v") == true)
+            {
+                version = version.Substring(1);
+            }
+
+            string[] pieces = version.Split('.');
+            var parts = new int[pieces.Length];
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                int part;
+                if (int.TryParse(pieces[i], out part) == false)
+                {
+                    return null;
+                }
+                parts[i] = part;
+            }
+
+            return parts;
+        }
+    }
+}
