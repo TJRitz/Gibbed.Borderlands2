@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -54,8 +54,6 @@ namespace Gibbed.Borderlands2.SaveEdit
         private string _PlayerClassDefinition = "GD_Assassin.Character.CharClass_Assassin";
         private int _ExpLevel = 1;
         private int _ExpPoints;
-        private int _GeneralSkillPoints;
-        private int _SpecialistSkillPoints;
         private int _OverpowerLevel;
         private string _CharacterName = "Zer0";
         private string _SelectedHead;
@@ -82,6 +80,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._ExpLevel; }
             set
             {
+                // Level cap is 80 (Overpower levels are separate, and the
+                // game's own Experience table already tops out at 80).
+                value = Math.Min(Math.Max(1, value), 80);
                 this._ExpLevel = value;
                 this.NotifyOfPropertyChange(nameof(ExpLevel));
             }
@@ -102,33 +103,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._OverpowerLevel; }
             set
             {
+                // Overpower max is OP10.
+                value = Math.Min(Math.Max(0, value), 10);
                 this._OverpowerLevel = value;
                 this.NotifyOfPropertyChange(nameof(OverpowerLevel));
-            }
-        }
-
-        public int SyncLevel
-        {
-            get { return Math.Min(Math.Max(0, this.ExpLevel + this.OverpowerLevel), 127); }
-        }
-
-        public int GeneralSkillPoints
-        {
-            get { return this._GeneralSkillPoints; }
-            set
-            {
-                this._GeneralSkillPoints = value;
-                this.NotifyOfPropertyChange(nameof(GeneralSkillPoints));
-            }
-        }
-
-        public int SpecialistSkillPoints
-        {
-            get { return this._SpecialistSkillPoints; }
-            set
-            {
-                this._SpecialistSkillPoints = value;
-                this.NotifyOfPropertyChange(nameof(SpecialistSkillPoints));
             }
         }
 
@@ -351,8 +329,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.OverpowerLevel = saveGame.NumOverpowerLevelsUnlocked.HasValue == false
                                       ? 0
                                       : saveGame.NumOverpowerLevelsUnlocked.Value;
-            this.GeneralSkillPoints = saveGame.GeneralSkillPoints;
-            this.SpecialistSkillPoints = saveGame.SpecialistSkillPoints;
             this.CharacterName = Encoding.UTF8.GetString(saveGame.UIPreferences.CharacterName);
             this.SelectedHead = saveGame.AppliedCustomizations.Count > 0 ? saveGame.AppliedCustomizations[0] : "None";
             this.SelectedSkin = saveGame.AppliedCustomizations.Count > 4 ? saveGame.AppliedCustomizations[4] : "None";
@@ -378,8 +354,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             saveGame.ExpLevel = this.ExpLevel;
             saveGame.ExpPoints = this.ExpPoints;
             saveGame.NumOverpowerLevelsUnlocked = this.OverpowerLevel <= 0 ? (int?)null : this.OverpowerLevel;
-            saveGame.GeneralSkillPoints = this.GeneralSkillPoints;
-            saveGame.SpecialistSkillPoints = this.SpecialistSkillPoints;
             saveGame.UIPreferences.CharacterName = Encoding.UTF8.GetBytes(this.CharacterName);
 
             while (saveGame.AppliedCustomizations.Count < 5)
