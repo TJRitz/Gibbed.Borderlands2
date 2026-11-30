@@ -725,9 +725,9 @@
                                  Value="True">
                             <Setter TargetName="Border"
                                     Property="Background"
-                                    Value="{DynamicResource TjAccent}" />
+                                    Value="{DynamicResource TjSurfaceMuted}" />
                             <Setter Property="Foreground"
-                                    Value="{DynamicResource TjAccentText}" />
+                                    Value="{DynamicResource TjText}" />
                         </Trigger>
                         <Trigger Property="IsSelected"
                                  Value="True">
