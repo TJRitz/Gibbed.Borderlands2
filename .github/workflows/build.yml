@@ -24,15 +24,15 @@ jobs:
       - name: Stage exe
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path upload -Filter "TJ Ritz Borderlands 2 Save Editor.exe" -Recurse | Select-Object -First 1
+          $exe = Get-ChildItem -Path upload -Filter "TJ Ritzs Borderlands 2 Save Editor.exe" -Recurse | Select-Object -First 1
           if (-not $exe) { throw "Built exe not found under upload\" }
           New-Item -ItemType Directory -Force -Path out | Out-Null
-          Copy-Item $exe.FullName "out\TJ Ritz Borderlands 2 Save Editor.exe"
-          Get-Item "out\TJ Ritz Borderlands 2 Save Editor.exe" | Format-List Length,FullName
+          Copy-Item $exe.FullName "out\TJ Ritzs Borderlands 2 Save Editor.exe"
+          Get-Item "out\TJ Ritzs Borderlands 2 Save Editor.exe" | Format-List Length,FullName
       - uses: actions/upload-artifact@v4
         with:
-          name: TJ Ritz Borderlands 2 Save Editor
-          path: out/TJ Ritz Borderlands 2 Save Editor.exe
+          name: TJ Ritzs Borderlands 2 Save Editor
+          path: out/TJ Ritzs Borderlands 2 Save Editor.exe
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
@@ -55,4 +55,4 @@ jobs:
 
           Based on Gibbed's Borderlands 2 Save Editor.
           "@
-          gh release create "${{ github.ref_name }}" "out\TJ Ritz Borderlands 2 Save Editor.exe" --title "${{ github.ref_name }}" --notes $notes
+          gh release create "${{ github.ref_name }}" "out\TJ Ritzs Borderlands 2 Save Editor.exe" --title "${{ github.ref_name }}" --notes $notes
