@@ -34,7 +34,7 @@
                    TextWrapping="Wrap"
                    TextAlignment="Center"
                    Margin="4">
-            <Run Text="TJRitz's Borderlands 2 Save Editor" FontWeight="Bold" FontSize="17" />
+            <Run Text="TJ Ritz's Borderlands 2 Save Editor" FontWeight="Bold" FontSize="17" />
             <LineBreak />
             <Run Text="updates by TJ and Aurora" FontSize="13" />
         </TextBlock>
