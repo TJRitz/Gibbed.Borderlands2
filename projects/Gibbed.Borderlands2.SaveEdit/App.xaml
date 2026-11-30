@@ -229,7 +229,6 @@
                                         </RepeatButton>
                                     </Grid>
                                     <ContentPresenter Content="{TemplateBinding Content}"
-                                                      ContentTemplate="{TemplateBinding ContentTemplate}"
                                                       HorizontalAlignment="Stretch"
                                                       VerticalAlignment="Stretch" />
                                 </DockPanel>
