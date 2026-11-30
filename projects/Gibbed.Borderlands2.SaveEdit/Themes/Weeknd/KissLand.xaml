@@ -911,9 +911,11 @@
         <Setter Property="Padding"
                 Value="8,4" />
     </Style>
+    <!-- Toolbar is frosted glass (Terry, 2026-11-29): translucent tint so Abel
+         shows through the top strip instead of a solid bar hiding him. -->
     <Style TargetType="{x:Type ToolBar}">
         <Setter Property="Background"
-                Value="{StaticResource TjSurface}" />
+                Value="{DynamicResource TjGlassTint}" />
         <Setter Property="Foreground"
                 Value="{StaticResource TjText}" />
         <Setter Property="BorderBrush"
