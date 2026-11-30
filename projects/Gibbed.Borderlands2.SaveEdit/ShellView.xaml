@@ -560,6 +560,26 @@
                                 </DataTemplate>
                             </xctk:EditorTemplateDefinition.EditingTemplate>
                         </xctk:EditorTemplateDefinition>
+                        <!-- Collection properties (TJRitz fork, 2026-11-30): Xceed's
+                             built-in collection editor renders its "(Collection)"
+                             box white and ignores the theme — the scalar fixes above
+                             never reached it, so ChallengeList / ItemData / WeaponData
+                             etc. stayed white while the scalars went dark. Replace it
+                             with a themed read-only label. Collections are edited in
+                             their own tabs (Backpack, Bank, Missions, Black Market),
+                             so the Raw tab shows them as a dark "(Collection)" line. -->
+                        <xctk:EditorTemplateDefinition TargetProperties="ResourceData,ItemData,InventorySlotData,WeaponData,BlackMarketUpgrades,ChallengeList,LevelChallengeUnlocks,OneOffLevelChallengeCompletion,RegionGameStages,WorldDiscoveryList,FullyExploredAreas,LockoutList,DLCExpansionData,UsedMarketingCodes,MarketingCodesNeedingNotification,QueuedTrainingMessages">
+                            <xctk:EditorTemplateDefinition.EditingTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="(Collection)"
+                                               Foreground="{DynamicResource TjText}"
+                                               Background="{DynamicResource TjControlBackground}"
+                                               Padding="4,2"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </xctk:EditorTemplateDefinition.EditingTemplate>
+                        </xctk:EditorTemplateDefinition>
                     </xctk:PropertyGrid.EditorDefinitions>
                 </xctk:PropertyGrid>
             </TabItem>
