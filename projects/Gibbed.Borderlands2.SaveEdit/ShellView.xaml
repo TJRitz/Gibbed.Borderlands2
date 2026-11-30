@@ -52,6 +52,15 @@
          the backdrop only shows at transparent gaps and window edges. -->
     <Grid>
         <Border Background="{DynamicResource TjBackgroundImage}" />
+        <!-- Added 2026-11-29: frosted-glass tint (Terry's glass UI). A
+             translucent theme-colour layer over the era photo, so Abel
+             shows through softly tinted in the theme colour. Only the
+             Weeknd album themes define TjGlassTint; on the presets and
+             Custom the key does not exist, so this renders transparent
+             and nothing changes. The tab content is opaque (solid
+             TjBackground), so the tint only shows in the outer frame and
+             the toolbar/title strip. -->
+        <Border Background="{DynamicResource TjGlassTint}" />
     <DockPanel>
         <c:Message.Attach>
             [Shortcut Control+N] = [Action NewSave];
@@ -184,21 +193,38 @@
                 <ComboBoxItem Content="Settings" />
             </ComboBox>
         </ToolBar>
-            <TextBlock Grid.Column="1"
-                       Text="Borderlands 2 Save Editor"
-                       FontFamily="{DynamicResource TjTitleFont}"
-                       FontWeight="{DynamicResource TjTitleFontWeight}"
-                       Foreground="{DynamicResource TjText}"
-                       FontSize="20"
-                       VerticalAlignment="Center"
-                       Margin="12,0,12,0" />
+            <!-- Added 2026-11-29: dark scrim behind the title (Terry's glass
+                 UI) so it stays readable over any era photo — the photo is
+                 light on some themes (Thursday) and the white title washed
+                 out. The scrim is a fixed semi-transparent black, not a
+                 theme brush, so it works on every theme. -->
+            <Border Grid.Column="1"
+                    Background="#66000000"
+                    CornerRadius="6"
+                    Margin="8,4,8,4"
+                    Padding="10,2"
+                    VerticalAlignment="Center">
+                <TextBlock Text="Borderlands 2 Save Editor"
+                           FontFamily="{DynamicResource TjTitleFont}"
+                           FontWeight="{DynamicResource TjTitleFontWeight}"
+                           Foreground="{DynamicResource TjText}"
+                           FontSize="20"
+                           VerticalAlignment="Center">
+                    <TextBlock.Effect>
+                        <DropShadowEffect BlurRadius="4"
+                                          ShadowDepth="1"
+                                          Opacity="0.6"
+                                          Color="Black" />
+                    </TextBlock.Effect>
+                </TextBlock>
+            </Border>
         </Grid>
         <TabControl x:Name="SectionTabs"
                     TabStripPlacement="Top"
                     SelectedIndex="{Binding ElementName=SectionPicker, Path=SelectedIndex, Mode=TwoWay}">
             <TabControl.Template>
                 <ControlTemplate TargetType="TabControl">
-                    <Grid>
+                    <Grid Background="{TemplateBinding Background}">
                         <ContentPresenter ContentSource="SelectedContent" />
                     </Grid>
                 </ControlTemplate>
