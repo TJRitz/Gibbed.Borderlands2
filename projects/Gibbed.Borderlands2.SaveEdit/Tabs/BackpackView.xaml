@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -106,23 +106,6 @@
                 </StackPanel>
             </Button>
             <Separator />
-            <Button x:Name="SyncEquippedLevels"
-                    ToolTip="Synchronize equipped weapons and items to current experience level">
-                <StackPanel Orientation="Horizontal">
-                    <Image Height="24"
-                           Source="..\Resources\fugue\control-090.png" />
-                    <Label Content="Sync Equipped" />
-                </StackPanel>
-            </Button>
-            <Button x:Name="SyncAllLevels"
-                    ToolTip="Synchronize all weapons and items to current experience level">
-                <StackPanel Orientation="Horizontal">
-                    <Image Height="24"
-                           Source="..\Resources\fugue\control-double-090.png" />
-                    <Label Content="Sync All" />
-                </StackPanel>
-            </Button>
-            <Separator />
             <Button ToolTip="Copy the codes of all ticked slots (or the selected slot if none are ticked)">
                 <c:Message.Attach>CopyTickedSlotCodes</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
@@ -186,6 +169,11 @@
                     <Label Content="Sync Parts" />
                 </StackPanel>
             </Button>
+            <CheckBox Margin="12,0,0,0"
+                      VerticalAlignment="Center"
+                      Content="disable sanity checker (keep modded parts as-is)"
+                      IsChecked="{Binding Path=DisableSanityChecker, Mode=TwoWay}"
+                      ToolTip="turn the sanity checker off so modded parts are kept as-is for saves and codes opened or pasted afterwards" />
         </ToolBar>
         <Grid>
             <Grid.ColumnDefinitions>
@@ -200,8 +188,7 @@
                       SelectionMode="Single">
                 <!-- Modified 2026-11-29: plain C / D / B / Delete work on the ticked
                      slots (bulk actions). They only fire when the backpack list has
-                     focus, so they do not steal keys while typing in a text field;
-                     the actions also check for a focused text box. The Ctrl
+                     focus, so they do not steal keys while typing in a text field; the actions also check for a focused text box. The Ctrl
                      versions still work on the selected slot only.
                      NOTE: WPF KeyGesture does not allow a bare letter key
                      (None+C throws at startup), so C / D / B are handled from
