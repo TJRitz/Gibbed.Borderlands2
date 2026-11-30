@@ -23,6 +23,7 @@
 -->
 <Application x:Class="Gibbed.Borderlands2.SaveEdit.App"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:conv="clr-namespace:Xceed.Wpf.Toolkit.Core.Converters;assembly=Xceed.Wpf.Toolkit"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -247,12 +248,283 @@
             </Style>
             <!-- TJRitz fork, 2026-11-30: the 14 ColorPickers on the
                  Settings tab (custom theme colours) drew Xceed's
-                 default white face. These brushes theme the parts of
-                 the picker that bind to the control's own colours.
-                 The toggle button and the colour-canvas popup inside
-                 are drawn by Xceed's ButtonChrome, which cannot be
-                 retemplated from here without rebuilding the whole
-                 colour canvas, so they keep their default chrome. -->
+                 default white face AND a white popup — the "Available
+                 Colors" / "Standard Colors" headings paint AliceBlue
+                 in Xceed's template while the text inherits TjText,
+                 so on the Custom theme they were lime on white and
+                 unreadable. This retemplates the whole picker from
+                 Xceed 2.7's own template, verified against the
+                 wpftoolkit source (v3.1.0 Generic.xaml at 6408c73,
+                 whose ColorPicker.cs part names are identical to the
+                 Jul 2015 2.7-era code-behind at 854027e), changing
+                 only the chrome: the popup is TjSurface with a
+                 TjBorder edge and rounded corners, the headings are
+                 a TjSurfaceMuted band with TjText, the chevron and
+                 the Advanced / Standard button use the same
+                 TjButtonBackground / TjButtonHover / TjAccentDark
+                 look as the toolbar buttons, and the swatches keep
+                 Xceed's layout with a theme-coloured checker behind
+                 them. The six template parts Xceed's code hooks up
+                 are all kept with their exact names
+                 (PART_ColorPickerToggleButton,
+                 PART_ColorPickerPalettePopup, PART_AvailableColors,
+                 PART_StandardColors, PART_RecentColors,
+                 PART_ColorModeButton). The Advanced colour canvas is
+                 NOT retemplated — its container is the themed popup
+                 and the canvas itself is transparent, so it shows
+                 the theme background. Widths are the stock numbers
+                 (MaxDropDownWidth 218 minus 18 = 200 for the wrap
+                 panel and the canvas) written out, because Xceed's
+                 AdditionConverter is not reachable from here. -->
+            <BooleanToVisibilityConverter x:Key="TjColorPickerBooleanToVisibilityConverter" />
+            <conv:ColorToSolidColorBrushConverter x:Key="TjColorPickerColorToBrushConverter" />
+            <!-- Theme-coloured checkerboard shown behind each colour
+                 swatch (and behind the colour on the closed face),
+                 so the Transparent swatch still reads as transparent
+                 on every theme. -->
+            <DrawingBrush x:Key="TjColorPickerCheckerBrush"
+                          TileMode="Tile"
+                          Viewport="0,0,8,8"
+                          ViewportUnits="Absolute"
+                          Stretch="None">
+                <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Brush="{DynamicResource TjSurface}">
+                            <GeometryDrawing.Geometry>
+                                <RectangleGeometry Rect="0,0,8,8" />
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                        <GeometryDrawing Brush="{DynamicResource TjSurfaceMuted}">
+                            <GeometryDrawing.Geometry>
+                                <GeometryGroup>
+                                    <RectangleGeometry Rect="0,0,4,4" />
+                                    <RectangleGeometry Rect="4,4,4,4" />
+                                </GeometryGroup>
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+            <!-- The dropdown chevron on each colour row, retemplated
+                 from Xceed's ColorPickerToggleButtonStyle: same
+                 two-column layout (colour face + chevron), but the
+                 ButtonChrome is replaced with a themed face and a
+                 TjText chevron drawn here. -->
+            <Style x:Key="TjColorPickerToggleButtonStyle"
+                   TargetType="ToggleButton">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Grid SnapsToDevicePixels="True">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="FaceBorder"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            Padding="{TemplateBinding Padding}"
+                                            CornerRadius="4,0,0,4"
+                                            SnapsToDevicePixels="True">
+                                        <ContentPresenter Content="{TemplateBinding Content}"
+                                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                          ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                                    </Border>
+                                    <Border x:Name="ChevronBorder"
+                                            Grid.Column="1"
+                                            Background="{DynamicResource TjButtonBackground}"
+                                            BorderBrush="{DynamicResource TjBorder}"
+                                            BorderThickness="0,1,1,1"
+                                            CornerRadius="0,4,4,0"
+                                            SnapsToDevicePixels="True"
+                                            Visibility="{Binding ShowDropDownButton, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:ColorPicker}}, Converter={StaticResource TjColorPickerBooleanToVisibilityConverter}}">
+                                        <Grid x:Name="arrowGlyph"
+                                              IsHitTestVisible="False"
+                                              Margin="5">
+                                            <Path x:Name="Arrow"
+                                                  Width="9"
+                                                  Height="5"
+                                                  Data="M 0,0 L 9,0 L 4.5,5 Z"
+                                                  Fill="{DynamicResource TjText}"
+                                                  Margin="0,1,0,0" />
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver"
+                                         Value="True">
+                                    <Setter TargetName="ChevronBorder"
+                                            Property="Background"
+                                            Value="{DynamicResource TjButtonHover}" />
+                                </Trigger>
+                                <Trigger Property="IsPressed"
+                                         Value="True">
+                                    <Setter TargetName="ChevronBorder"
+                                            Property="Background"
+                                            Value="{DynamicResource TjAccentDark}" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled"
+                                         Value="False">
+                                    <Setter TargetName="Arrow"
+                                            Property="Fill"
+                                            Value="{DynamicResource TjDisabledText}" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding ShowDropDownButton, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:ColorPicker}}}"
+                                             Value="False">
+                                    <Setter TargetName="FaceBorder"
+                                            Property="CornerRadius"
+                                            Value="4" />
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- One colour swatch in the popup grid, from Xceed's
+                 ColorItemContainerStyle: the hover / selected ring
+                 is TjAccent outside and TjText inside instead of
+                 Xceed's red / yellow. -->
+            <Style x:Key="TjColorPickerItemContainerStyle"
+                   TargetType="{x:Type ListBoxItem}">
+                <Setter Property="ToolTip"
+                        Value="{Binding Name}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                            <Grid x:Name="mainGrid"
+                                  ToolTip="{Binding Name}">
+                                <Grid.Resources>
+                                    <Style TargetType="ToolTip">
+                                        <Style.Triggers>
+                                            <Trigger Property="Content"
+                                                     Value="">
+                                                <Setter Property="Visibility"
+                                                        Value="Collapsed" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Resources>
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center" />
+                                <Border BorderThickness="1"
+                                        Background="Transparent"
+                                        BorderBrush="Transparent"
+                                        x:Name="_outerBorder"
+                                        HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch">
+                                    <Border Background="Transparent"
+                                            BorderThickness="1"
+                                            BorderBrush="Transparent"
+                                            x:Name="_innerBorder"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch" />
+                                </Border>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver"
+                                         Value="True">
+                                    <Setter TargetName="_outerBorder"
+                                            Property="BorderBrush"
+                                            Value="{DynamicResource TjAccent}" />
+                                    <Setter TargetName="_innerBorder"
+                                            Property="BorderBrush"
+                                            Value="{DynamicResource TjText}" />
+                                </Trigger>
+                                <Trigger Property="IsSelected"
+                                         Value="True">
+                                    <Setter TargetName="_outerBorder"
+                                            Property="BorderBrush"
+                                            Value="{DynamicResource TjAccent}" />
+                                    <Setter TargetName="_innerBorder"
+                                            Property="BorderBrush"
+                                            Value="{DynamicResource TjText}" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding DisplayColorAndName, RelativeSource={RelativeSource AncestorType={x:Type xctk:ColorPicker}}}"
+                                             Value="False">
+                                    <Setter Property="ToolTip"
+                                            Value=""
+                                            TargetName="mainGrid" />
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- One colour swatch, from Xceed's ColorItemTemplate:
+                 the checker behind the swatch is the theme checker
+                 above instead of Xceed's CheckerBrush. -->
+            <DataTemplate x:Key="TjColorPickerItemTemplate">
+                <Grid>
+                    <Border Background="{StaticResource TjColorPickerCheckerBrush}"
+                            BorderBrush="Black"
+                            BorderThickness="1"
+                            Margin="2,2,2,2">
+                        <Rectangle Width="14"
+                                   Height="14">
+                            <Rectangle.Style>
+                                <Style TargetType="Rectangle">
+                                    <Setter Property="Fill"
+                                            Value="{Binding Color, Converter={StaticResource TjColorPickerColorToBrushConverter}}" />
+                                </Style>
+                            </Rectangle.Style>
+                        </Rectangle>
+                    </Border>
+                </Grid>
+            </DataTemplate>
+            <!-- The colour block on the closed face, from Xceed's
+                 ColorDisplayStyle, with the theme checker. -->
+            <Style x:Key="TjColorPickerDisplayStyle"
+                   TargetType="ContentControl">
+                <Setter Property="Focusable"
+                        Value="False" />
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <Border Background="{StaticResource TjColorPickerCheckerBrush}">
+                                <Rectangle Fill="{Binding SelectedColor, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:ColorPicker}}, Converter={StaticResource TjColorPickerColorToBrushConverter}}" />
+                            </Border>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedColor, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:ColorPicker}}}"
+                                 Value="{x:Null}">
+                        <Setter Property="Visibility"
+                                Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <!-- The swatch lists in the popup, from Xceed's
+                 ColorListStyle: transparent so the themed popup
+                 shows through, wrap panel 200 wide (stock
+                 MaxDropDownWidth 218 minus 18). -->
+            <Style x:Key="TjColorPickerListStyle"
+                   TargetType="ListBox">
+                <Setter Property="Background"
+                        Value="Transparent" />
+                <Setter Property="BorderThickness"
+                        Value="0" />
+                <Setter Property="MaxHeight"
+                        Value="500" />
+                <Setter Property="ItemsPanel">
+                    <Setter.Value>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Width="200" />
+                        </ItemsPanelTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="ItemContainerStyle"
+                        Value="{StaticResource TjColorPickerItemContainerStyle}" />
+                <Setter Property="ItemTemplate"
+                        Value="{StaticResource TjColorPickerItemTemplate}" />
+                <Setter Property="SelectionMode"
+                        Value="Single" />
+            </Style>
             <Style TargetType="{x:Type xctk:ColorPicker}">
                 <Setter Property="Background"
                         Value="{DynamicResource TjControlBackground}" />
@@ -260,6 +532,256 @@
                         Value="{DynamicResource TjText}" />
                 <Setter Property="BorderBrush"
                         Value="{DynamicResource TjBorder}" />
+                <Setter Property="BorderThickness"
+                        Value="1,1,0,1" />
+                <Setter Property="ButtonStyle"
+                        Value="{StaticResource TjColorPickerToggleButtonStyle}" />
+                <Setter Property="IsTabStop"
+                        Value="False" />
+                <Setter Property="HorizontalContentAlignment"
+                        Value="Stretch" />
+                <Setter Property="VerticalContentAlignment"
+                        Value="Center" />
+                <Setter Property="MaxDropDownWidth"
+                        Value="218" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type xctk:ColorPicker}">
+                            <Grid>
+                                <ToggleButton x:Name="PART_ColorPickerToggleButton"
+                                              IsTabStop="True"
+                                              MinHeight="22"
+                                              Background="{TemplateBinding Background}"
+                                              BorderBrush="{TemplateBinding BorderBrush}"
+                                              BorderThickness="{TemplateBinding BorderThickness}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              Padding="{TemplateBinding Padding}"
+                                              IsChecked="{Binding IsOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                              Style="{TemplateBinding ButtonStyle}">
+                                    <Grid Margin="2">
+                                        <ContentControl x:Name="ColorOnly"
+                                                        Style="{StaticResource TjColorPickerDisplayStyle}" />
+                                        <Border x:Name="ColorAndName"
+                                                Background="Transparent"
+                                                Visibility="Hidden">
+                                            <StackPanel Orientation="Horizontal">
+                                                <ContentControl HorizontalAlignment="Left"
+                                                                Width="20"
+                                                                Margin="2,1,4,1"
+                                                                Style="{StaticResource TjColorPickerDisplayStyle}"
+                                                                BorderThickness="1"
+                                                                BorderBrush="#FFC9CACA" />
+                                                <TextBlock Text="{Binding SelectedColorText, RelativeSource={RelativeSource TemplatedParent}}"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </ToggleButton>
+                                <Popup x:Name="PART_ColorPickerPalettePopup"
+                                       VerticalAlignment="Bottom"
+                                       IsOpen="{Binding ElementName=PART_ColorPickerToggleButton, Path=IsChecked}"
+                                       StaysOpen="False"
+                                       AllowsTransparency="True"
+                                       Focusable="False"
+                                       HorizontalOffset="1"
+                                       VerticalOffset="1"
+                                       PopupAnimation="Slide">
+                                    <Border BorderThickness="1"
+                                            Background="{DynamicResource TjSurface}"
+                                            BorderBrush="{DynamicResource TjBorder}"
+                                            CornerRadius="4"
+                                            Padding="3">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Grid x:Name="_colorPaletteHost"
+                                                  Visibility="Collapsed"
+                                                  Margin="4">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+                                                <!-- Available Colors -->
+                                                <Grid Grid.Row="1"
+                                                      Visibility="{TemplateBinding ShowAvailableColors, Converter={StaticResource TjColorPickerBooleanToVisibilityConverter}}">
+                                                    <Grid>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition />
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Text="{TemplateBinding AvailableColorsHeader}"
+                                                                   Background="{DynamicResource TjSurfaceMuted}"
+                                                                   Foreground="{DynamicResource TjText}"
+                                                                   Padding="2"
+                                                                   Margin="0,0,0,1" />
+                                                        <ListBox x:Name="PART_AvailableColors"
+                                                                 Grid.Row="1"
+                                                                 ItemsSource="{Binding AvailableColors, RelativeSource={RelativeSource TemplatedParent}}"
+                                                                 Style="{StaticResource TjColorPickerListStyle}" />
+                                                    </Grid>
+                                                </Grid>
+                                                <!-- Standard Colors -->
+                                                <Grid Grid.Row="2"
+                                                      Visibility="{TemplateBinding ShowStandardColors, Converter={StaticResource TjColorPickerBooleanToVisibilityConverter}}">
+                                                    <Grid>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Text="{TemplateBinding StandardColorsHeader}"
+                                                                   Background="{DynamicResource TjSurfaceMuted}"
+                                                                   Foreground="{DynamicResource TjText}"
+                                                                   Padding="2"
+                                                                   Margin="0,1,0,1" />
+                                                        <ListBox x:Name="PART_StandardColors"
+                                                                 Grid.Row="1"
+                                                                 ItemsSource="{Binding StandardColors, RelativeSource={RelativeSource TemplatedParent}}"
+                                                                 Style="{StaticResource TjColorPickerListStyle}" />
+                                                    </Grid>
+                                                </Grid>
+                                                <!-- Recent Colors -->
+                                                <Grid Grid.Row="3"
+                                                      Margin="0,1,0,1"
+                                                      Visibility="{TemplateBinding ShowRecentColors, Converter={StaticResource TjColorPickerBooleanToVisibilityConverter}}">
+                                                    <Grid>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="22" />
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Text="{TemplateBinding RecentColorsHeader}"
+                                                                   Background="{DynamicResource TjSurfaceMuted}"
+                                                                   Foreground="{DynamicResource TjText}"
+                                                                   Padding="2"
+                                                                   Margin="0,1,0,1" />
+                                                        <ListBox x:Name="PART_RecentColors"
+                                                                 Grid.Row="1"
+                                                                 ItemsSource="{Binding RecentColors, RelativeSource={RelativeSource TemplatedParent}}"
+                                                                 Style="{StaticResource TjColorPickerListStyle}" />
+                                                    </Grid>
+                                                </Grid>
+                                            </Grid>
+                                            <!-- ColorCanvas -->
+                                            <Grid x:Name="_colorCanvasHost"
+                                                  Visibility="Collapsed">
+                                                <xctk:ColorCanvas Background="Transparent"
+                                                                  BorderThickness="0"
+                                                                  UsingAlphaChannel="{Binding UsingAlphaChannel, RelativeSource={RelativeSource TemplatedParent}}"
+                                                                  SelectedColor="{Binding SelectedColor, RelativeSource={RelativeSource TemplatedParent}}"
+                                                                  Width="200" />
+                                            </Grid>
+                                            <Separator Grid.Row="1"
+                                                       HorizontalAlignment="Stretch"
+                                                       Background="{DynamicResource TjBorder}"
+                                                       Height="1"
+                                                       Margin="5,0,5,0"
+                                                       Visibility="{TemplateBinding ShowAdvancedButton, Converter={StaticResource TjColorPickerBooleanToVisibilityConverter}}" />
+                                            <!-- Advanced / Standard button -->
+                                            <Button x:Name="PART_ColorModeButton"
+                                                    Grid.Row="2"
+                                                    Margin="5"
+                                                    Visibility="{TemplateBinding ShowAdvancedButton, Converter={StaticResource TjColorPickerBooleanToVisibilityConverter}}">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="{x:Type Button}">
+                                                        <Border Background="{DynamicResource TjButtonBackground}"
+                                                                BorderBrush="{DynamicResource TjBorder}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="4"
+                                                                SnapsToDevicePixels="True">
+                                                            <Grid>
+                                                                <Border x:Name="HoverBorder"
+                                                                        Background="{DynamicResource TjButtonHover}"
+                                                                        CornerRadius="4"
+                                                                        Opacity="0" />
+                                                                <Border x:Name="PressedBorder"
+                                                                        Background="{DynamicResource TjAccentDark}"
+                                                                        CornerRadius="4"
+                                                                        Opacity="0" />
+                                                                <ContentPresenter HorizontalAlignment="Center"
+                                                                                  VerticalAlignment="Center"
+                                                                                  Margin="8,3" />
+                                                            </Grid>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver"
+                                                                     Value="True">
+                                                                <Setter TargetName="HoverBorder"
+                                                                        Property="Opacity"
+                                                                        Value="1" />
+                                                            </Trigger>
+                                                            <Trigger Property="IsPressed"
+                                                                     Value="True">
+                                                                <Setter TargetName="PressedBorder"
+                                                                        Property="Opacity"
+                                                                        Value="1" />
+                                                            </Trigger>
+                                                            <Trigger Property="IsEnabled"
+                                                                     Value="False">
+                                                                <Setter Property="Foreground"
+                                                                        Value="{DynamicResource TjDisabledText}" />
+                                                                <Setter TargetName="HoverBorder"
+                                                                        Property="Opacity"
+                                                                        Value="0" />
+                                                                <Setter TargetName="PressedBorder"
+                                                                        Property="Opacity"
+                                                                        Value="0" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="DisplayColorAndName"
+                                         Value="True">
+                                    <Setter TargetName="ColorOnly"
+                                            Property="Visibility"
+                                            Value="Collapsed" />
+                                    <Setter TargetName="ColorAndName"
+                                            Property="Visibility"
+                                            Value="Visible" />
+                                </Trigger>
+                                <Trigger Property="ColorMode"
+                                         Value="ColorPalette">
+                                    <Setter TargetName="_colorPaletteHost"
+                                            Property="Visibility"
+                                            Value="Visible" />
+                                    <Setter TargetName="_colorCanvasHost"
+                                            Property="Visibility"
+                                            Value="Collapsed" />
+                                    <Setter TargetName="PART_ColorModeButton"
+                                            Property="Content"
+                                            Value="{Binding AdvancedButtonHeader, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Trigger>
+                                <Trigger Property="ColorMode"
+                                         Value="ColorCanvas">
+                                    <Setter TargetName="_colorPaletteHost"
+                                            Property="Visibility"
+                                            Value="Collapsed" />
+                                    <Setter TargetName="_colorCanvasHost"
+                                            Property="Visibility"
+                                            Value="Visible" />
+                                    <Setter TargetName="PART_ColorModeButton"
+                                            Property="Content"
+                                            Value="{Binding StandardButtonHeader, RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Trigger>
+                                <Trigger Property="ShowDropDownButton"
+                                         Value="False">
+                                    <Setter Property="BorderThickness"
+                                            Value="1" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
         </ResourceDictionary>
     </Application.Resources>
