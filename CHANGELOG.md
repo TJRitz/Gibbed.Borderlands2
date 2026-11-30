@@ -21,8 +21,9 @@ those lines into that version's section.
 - Black Market SDU tab.
 - Profile tab and profile.bin picker.
 - Golden Keys editor in the Profile tab.
+- Badass Rank is one box now, and Badass Tokens has its own box.
 - Section dropdown navigation (shows the current section on launch, readable on every theme).
-- Section dropdown highlight fixed on Weeknd album themes: the selected section stays readable instead of a solid accent bar.
+- Section dropdown highlight is the hover colour on all 30 themes: the selected section stays readable instead of a solid accent bar.
 - Sanity checker toggle on Backpack and Bank, with readable text on every theme.
 - Mission tab and Skills tab.
 - Fresh characters load all their skills automatically.
@@ -30,6 +31,7 @@ those lines into that version's section.
 - Bank Sync Parts and Backpack Sync Parts.
 - Sync Parts: new "level" aspect for weapons and items.
 - Hybrid item builder: build any weapon from any parts, no checker.
+- Hybrid part dropdowns grouped by weapon family: Pistols, SMGs, Shotguns, Sniper Rifles, Assault Rifles, Launchers — no more one endless list.
 - Character tab cleaned up, level capped at 80 and Overpower at 10.
 - Bank toolbar buttons: Copy Code, Duplicate, Add to Backpack, Delete.
 - New TJ icon.

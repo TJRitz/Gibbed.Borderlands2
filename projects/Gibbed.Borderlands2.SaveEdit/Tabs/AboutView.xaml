@@ -91,9 +91,11 @@
             <LineBreak />
             <Run Text="— Golden Keys editor in the Profile tab." />
             <LineBreak />
+            <Run Text="— Badass Rank is one box now, and Badass Tokens has its own box." />
+            <LineBreak />
             <Run Text="— Section dropdown navigation (shows the current section on launch, readable on every theme)." />
             <LineBreak />
-            <Run Text="— Section dropdown highlight fixed on Weeknd album themes: the selected section stays readable instead of a solid accent bar." />
+            <Run Text="— Section dropdown highlight is the hover colour on all 30 themes: the selected section stays readable instead of a solid accent bar." />
             <LineBreak />
             <Run Text="— Sanity checker toggle on Backpack and Bank, with readable text on every theme." />
             <LineBreak />
@@ -108,6 +110,8 @@
             <Run Text="— Sync Parts: new 'level' aspect for weapons and items." />
             <LineBreak />
             <Run Text="— Hybrid item builder: build any weapon from any parts, no checker." />
+            <LineBreak />
+            <Run Text="— Hybrid part dropdowns grouped by weapon family: Pistols, SMGs, Shotguns, Sniper Rifles, Assault Rifles, Launchers — no more one endless list." />
             <LineBreak />
             <Run Text="— Character tab cleaned up, level capped at 80 and Overpower at 10." />
             <LineBreak />
