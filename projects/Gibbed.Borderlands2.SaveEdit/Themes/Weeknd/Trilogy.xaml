@@ -30,9 +30,8 @@
 // so theme switching never leaves a control unthemed. Extra resources the
 // album themes define: TjTitleFont / TjTitleFontWeight (the "Borderlands 2
 // Save Editor" title in the top right, in the album's font) and
-// TjBackgroundImage (the era background, Images/TrilogyBackground.jpg —
-// an original gradient/glow placeholder in the album's colours; swap the
-// file for an era photo any time, same file name, and the theme picks it up).
+// TjBackgroundImage is a solid brush in the theme background colour
+// (the era photos were removed: they never showed through clearly enough).
 // Merge this dictionary into the application resources to apply it; the
 // shell swaps this dictionary in when the theme is picked in Settings.
 -->
@@ -89,15 +88,11 @@
          opacity, laid over the era photo in the outer frame so Abel shows
          through softly tinted. Only the Weeknd themes define this; on the
          presets it is absent and the overlay renders transparent. -->
-    <SolidColorBrush x:Key="TjGlassTint"
-                     Color="#4DE6E6E6" />
-
     <!-- Title font and era background (album themes only) -->
     <FontFamily x:Key="TjTitleFont">Segoe UI</FontFamily>
     <FontWeight x:Key="TjTitleFontWeight">Bold</FontWeight>
-    <ImageBrush x:Key="TjBackgroundImage"
-                ImageSource="pack://application:,,,/Themes/Weeknd/Images/TrilogyBackground.jpg"
-                Stretch="UniformToFill" />
+    <SolidColorBrush x:Key="TjBackgroundImage"
+                     Color="#222222" />
 
     <!-- Shared styles: the full modern control templates (rounded corners,
          hover/pressed feedback, accent focus rings), shared with the five
@@ -915,7 +910,7 @@
          shows through the top strip instead of a solid bar hiding him. -->
     <Style TargetType="{x:Type ToolBar}">
         <Setter Property="Background"
-                Value="{DynamicResource TjGlassTint}" />
+                Value="{DynamicResource TjSurface}" />
         <Setter Property="Foreground"
                 Value="{StaticResource TjText}" />
         <Setter Property="BorderBrush"
