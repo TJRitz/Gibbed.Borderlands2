@@ -615,7 +615,8 @@
                          shadow that template (a setters-only style drops the
                          rounded corners and hover/pressed feedback). -->
                     <xctk:PropertyGrid.Resources>
-                        <Style TargetType="{x:Type TextBox}">
+                        <Style TargetType="{x:Type TextBox}"
+                               BasedOn="{StaticResource {x:Type TextBox}}">
                             <Setter Property="Background"
                                     Value="{DynamicResource TjControlBackground}" />
                             <Setter Property="Foreground"
@@ -629,7 +630,8 @@
                             <Setter Property="SelectionBrush"
                                     Value="{DynamicResource TjSelection}" />
                         </Style>
-                        <Style TargetType="{x:Type CheckBox}">
+                        <Style TargetType="{x:Type CheckBox}"
+                               BasedOn="{StaticResource {x:Type CheckBox}}">
                             <Setter Property="Foreground"
                                     Value="{DynamicResource TjText}" />
                             <Setter Property="Background"

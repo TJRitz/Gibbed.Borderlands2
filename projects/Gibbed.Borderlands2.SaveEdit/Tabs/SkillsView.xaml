@@ -126,6 +126,7 @@
         <DataTemplate x:Key="SkillTreeTemplate">
             <Border BorderBrush="{DynamicResource TjBorder}"
                     BorderThickness="1"
+                    CornerRadius="6"
                     Margin="4"
                     Padding="6">
                 <StackPanel>
@@ -190,6 +191,7 @@
                         Visibility="{Binding Path=ContentVisibility}">
                 <Border BorderBrush="{DynamicResource TjBorder}"
                         BorderThickness="1"
+                        CornerRadius="6"
                         Margin="4"
                         Padding="6"
                         Visibility="{Binding Path=ActionSkillVisibility}">

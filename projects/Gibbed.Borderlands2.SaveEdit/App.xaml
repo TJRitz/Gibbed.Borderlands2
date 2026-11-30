@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -461,7 +461,7 @@
             <DataTemplate x:Key="TjColorPickerItemTemplate">
                 <Grid>
                     <Border Background="{StaticResource TjColorPickerCheckerBrush}"
-                            BorderBrush="Black"
+                            BorderBrush="{DynamicResource TjBorder}"
                             BorderThickness="1"
                             Margin="2,2,2,2">
                         <Rectangle Width="14"
@@ -569,7 +569,7 @@
                                                                 Margin="2,1,4,1"
                                                                 Style="{StaticResource TjColorPickerDisplayStyle}"
                                                                 BorderThickness="1"
-                                                                BorderBrush="#FFC9CACA" />
+                                                                BorderBrush="{DynamicResource TjBorder}" />
                                                 <TextBlock Text="{Binding SelectedColorText, RelativeSource={RelativeSource TemplatedParent}}"
                                                            VerticalAlignment="Center" />
                                             </StackPanel>

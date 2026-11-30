@@ -314,6 +314,12 @@
                 Value="10,4" />
         <Setter Property="MinHeight"
                 Value="26" />
+        <!-- Centered, not stretched: the "New" chevron and the New Weapon /
+             New Item buttons are DropDownButtons in toolbars, and the
+             ToolBarPanel stretched them to the full 52-tall row just like
+             the plain buttons. (TJRitz fork, 2026-11-30) -->
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
         <Setter Property="HorizontalContentAlignment"
                 Value="Center" />
         <Setter Property="VerticalContentAlignment"
@@ -427,7 +433,16 @@
     <!-- Toolbar buttons use the same modern button look as every other button (Terry, 2026-11-29) -->
     <Style x:Key="{x:Static ToolBar.ButtonStyleKey}"
            TargetType="{x:Type Button}"
-           BasedOn="{StaticResource {x:Type Button}}" />
+           BasedOn="{StaticResource {x:Type Button}}">
+        <!-- Centered, not stretched: the ToolBarPanel stretches toolbar
+             buttons to the full row height, and the row is 52 tall because
+             the title block beside it is fixed at 52 - so every top button
+             rendered ~50 tall. Centering keeps them at their natural
+             ~28 height, matching the second-row toolbar buttons.
+             (TJRitz fork, 2026-11-30) -->
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+    </Style>
     <Style x:Key="{x:Static ToolBar.SeparatorStyleKey}"
            TargetType="{x:Type Separator}">
         <Setter Property="Background"
@@ -436,6 +451,15 @@
                 Value="1" />
         <Setter Property="Margin"
                 Value="6,2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Separator}">
+                    <Border Background="{TemplateBinding Background}"
+                            Width="1"
+                            SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style TargetType="{x:Type TextBox}">
         <Setter Property="Background"
@@ -1300,9 +1324,67 @@
         <Setter Property="Background"
                 Value="{StaticResource TjBorder}" />
     </Style>
+    <!-- Separator: the default template draws the line full-width with
+         no margins. This one draws a 1px TjBorder line inset from the
+         menu edges - the modern look. Toolbar separators use the separate
+         ToolBar.SeparatorStyleKey style below (vertical), so this
+         horizontal template only ever draws menu separators.
+         (TJRitz fork, 2026-11-30) -->
     <Style TargetType="{x:Type Separator}">
         <Setter Property="Background"
                 Value="{StaticResource TjBorder}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Separator}">
+                    <Border Background="{TemplateBinding Background}"
+                            Height="1"
+                            Margin="8,4"
+                            SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- ContextMenu (Backpack/Bank right-click menus): the setters-only
+         style left the default WPF template in place - white icon gutter,
+         white separators, square corners. This full template makes the
+         popup match the modern UI: TjSurface face, TjBorder edge, rounded
+         corners, no separate gutter. (TJRitz fork, 2026-11-30) -->
+    <!-- ToolTip: every tooltip in the app (toolbar buttons, item-part
+         warnings, PropertyGrid hints) rendered in the stock WPF style -
+         white square box, dark text - because no implicit ToolTip style
+         existed anywhere. This one style themes them all.
+         (TJRitz fork, 2026-11-30) -->
+    <Style TargetType="{x:Type ToolTip}">
+        <Setter Property="Background"
+                Value="{StaticResource TjSurface}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Padding"
+                Value="8,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToolTip}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="6"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="8"
+                                              ShadowDepth="1"
+                                              Opacity="0.3"
+                                              Color="Black" />
+                        </Border.Effect>
+                        <ContentPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style TargetType="{x:Type ContextMenu}">
         <Setter Property="Background"
@@ -1315,14 +1397,163 @@
                 Value="1" />
         <Setter Property="Padding"
                 Value="3" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ContextMenu}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="6"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="12"
+                                              ShadowDepth="2"
+                                              Opacity="0.35"
+                                              Color="Black" />
+                        </Border.Effect>
+                        <StackPanel IsItemsHost="True"
+                                    Grid.IsSharedSizeScope="True"
+                                    KeyboardNavigation.DirectionalNavigation="Cycle" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
+    <!-- MenuItem (Backpack/Bank right-click menu rows): the setters-only
+         style left the default WPF template in place - white icon gutter,
+         white separators, square corners, system highlight. This full
+         template draws one rounded row: icon, header, shortcut text and
+         (for submenus) a chevron, all on TjSurface with the TjSurfaceMuted
+         hover row - the same hover rule as the dropdowns, never a bright
+         accent bar. Icons, InputGestureText and separators keep working.
+         (TJRitz fork, 2026-11-30) -->
     <Style TargetType="{x:Type MenuItem}">
         <Setter Property="Background"
                 Value="{StaticResource TjSurface}" />
         <Setter Property="Foreground"
                 Value="{StaticResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="0" />
         <Setter Property="Padding"
                 Value="8,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type MenuItem}">
+                    <Border x:Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"
+                                                  SharedSizeGroup="MenuItemIconColumnGroup" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto"
+                                                  SharedSizeGroup="MenuItemIGTColumnGroup" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter x:Name="Icon"
+                                              ContentSource="Icon"
+                                              Margin="8,0,2,0"
+                                              VerticalAlignment="Center"
+                                              SnapsToDevicePixels="True" />
+                            <ContentPresenter x:Name="HeaderHost"
+                                              Grid.Column="1"
+                                              ContentSource="Header"
+                                              Margin="{TemplateBinding Padding}"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                            <TextBlock x:Name="IGTHost"
+                                       Grid.Column="2"
+                                       Text="{TemplateBinding InputGestureText}"
+                                       Margin="20,0,8,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <Path x:Name="Arrow"
+                                  Grid.Column="3"
+                                  Data="M 0 0 L 0 7 L 4 3.5 Z"
+                                  Fill="{TemplateBinding Foreground}"
+                                  Margin="4,0,8,0"
+                                  VerticalAlignment="Center"
+                                  Visibility="Collapsed" />
+                            <Popup x:Name="PART_Popup"
+                                   Placement="Right"
+                                   HorizontalOffset="-2"
+                                   IsOpen="{TemplateBinding IsSubmenuOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border Background="{DynamicResource TjSurface}"
+                                        BorderBrush="{DynamicResource TjBorder}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="3"
+                                        SnapsToDevicePixels="True">
+                                    <ScrollViewer SnapsToDevicePixels="True">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Role"
+                                 Value="TopLevelHeader">
+                            <Setter TargetName="PART_Popup"
+                                    Property="Placement"
+                                    Value="Bottom" />
+                        </Trigger>
+                        <Trigger Property="Role"
+                                 Value="SubmenuHeader">
+                            <Setter TargetName="Arrow"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsHighlighted"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource TjSurfaceMuted}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjText}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjDisabledText}" />
+                            <Setter TargetName="Icon"
+                                    Property="Opacity"
+                                    Value="0.5" />
+                            <Setter TargetName="IGTHost"
+                                    Property="Opacity"
+                                    Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Hyperlink (Updates page links, Gear Calculator links): the stock
+         WPF hyperlink is system blue with an underline, which reads as
+         off-theme on every dark theme. This makes links the theme accent,
+         turning to TjText on hover. (TJRitz fork, 2026-11-30) -->
+    <Style TargetType="{x:Type Hyperlink}">
+        <Setter Property="Foreground"
+                Value="{DynamicResource TjAccent}" />
+        <Setter Property="TextDecorations"
+                Value="Underline" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver"
+                     Value="True">
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TjText}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style TargetType="{x:Type ToolBar}">
         <Setter Property="Background"
@@ -1430,5 +1661,11 @@
          other dropdown. (TJRitz fork, 2026-11-30) -->
     <Style x:Key="{x:Static ToolBar.ComboBoxStyleKey}"
            TargetType="{x:Type ComboBox}"
-           BasedOn="{StaticResource {x:Type ComboBox}}" />
+           BasedOn="{StaticResource {x:Type ComboBox}}">
+        <!-- Centered, not stretched: same 52-tall-row stretch as the
+             toolbar buttons - the section picker rendered ~50 tall.
+             (TJRitz fork, 2026-11-30) -->
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+    </Style>
 </ResourceDictionary>
