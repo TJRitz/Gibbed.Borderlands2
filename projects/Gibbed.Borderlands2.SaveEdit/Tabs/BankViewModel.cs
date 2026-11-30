@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -89,6 +89,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             "prefix",
             "title",
             "game stage",
+            "level",
         };
 
         // "all parts" copies the whole weapon (v5 behaviour): the identity
@@ -931,6 +932,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                     target.TitlePart = source.TitlePart;
                     break;
                 case "game stage":
+                    target.GameStage = source.GameStage;
+                    break;
+                case "level":
+                    // The level is the grade plus the game stage, so
+                    // both copy together. "all parts" already copies
+                    // these with the gun itself; this is the
+                    // standalone level sync.
+                    target.ManufacturerGradeIndex = source.ManufacturerGradeIndex;
                     target.GameStage = source.GameStage;
                     break;
             }
