@@ -335,12 +335,16 @@
                 Value="10,4" />
         <Setter Property="MinHeight"
                 Value="26" />
-        <!-- Centered, not stretched: the "New" chevron and the New Weapon /
+        <!-- Centered and fixed at 40: the "New" chevron and the New Weapon /
              New Item buttons are DropDownButtons in toolbars, and the
              ToolBarPanel stretched them to the full 52-tall row just like
-             the plain buttons. (TJRitz fork, 2026-11-30) -->
+             the plain buttons. Centering alone dropped them to ~28, which
+             Terry called too small - 40 matches the plain buttons.
+             (TJRitz fork, 2026-11-30) -->
         <Setter Property="VerticalAlignment"
                 Value="Center" />
+        <Setter Property="Height"
+                Value="40" />
         <Setter Property="HorizontalContentAlignment"
                 Value="Center" />
         <Setter Property="VerticalContentAlignment"
@@ -455,14 +459,17 @@
     <Style x:Key="{x:Static ToolBar.ButtonStyleKey}"
            TargetType="{x:Type Button}"
            BasedOn="{StaticResource {x:Type Button}}">
-        <!-- Centered, not stretched: the ToolBarPanel stretches toolbar
+        <!-- Centered and fixed at 40: the ToolBarPanel stretches toolbar
              buttons to the full row height, and the row is 52 tall because
              the title block beside it is fixed at 52 - so every top button
-             rendered ~50 tall. Centering keeps them at their natural
-             ~28 height, matching the second-row toolbar buttons.
+             rendered ~50 tall. Centering alone dropped them to their natural
+             ~28, which Terry called too small - 40 sits between the two,
+             matching the second-row toolbar buttons.
              (TJRitz fork, 2026-11-30) -->
         <Setter Property="VerticalAlignment"
                 Value="Center" />
+        <Setter Property="Height"
+                Value="40" />
     </Style>
     <Style x:Key="{x:Static ToolBar.SeparatorStyleKey}"
            TargetType="{x:Type Separator}">
@@ -1685,10 +1692,13 @@
     <Style x:Key="{x:Static ToolBar.ComboBoxStyleKey}"
            TargetType="{x:Type ComboBox}"
            BasedOn="{StaticResource {x:Type ComboBox}}">
-        <!-- Centered, not stretched: same 52-tall-row stretch as the
-             toolbar buttons - the section picker rendered ~50 tall.
+        <!-- Centered and fixed at 40: same 52-tall-row stretch as the
+             toolbar buttons - the section picker rendered ~50 tall, and
+             centering alone dropped it to ~28. 40 matches the buttons.
              (TJRitz fork, 2026-11-30) -->
         <Setter Property="VerticalAlignment"
                 Value="Center" />
+        <Setter Property="Height"
+                Value="40" />
     </Style>
 </ResourceDictionary>

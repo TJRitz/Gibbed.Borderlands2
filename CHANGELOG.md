@@ -51,6 +51,9 @@ those lines into that version's section.
 - Every number box in the app (grade, game stage, level, currency, keys and more) matches the theme on all 30 themes, no white boxes.
 - Raw tab rework: readable rows, whole-block expand, collections shown as read-only labels.
 - Picker blanking fix: part boxes no longer go blank.
+- Loaded weapons and items show their parts in the dropdowns again (Backpack, Bank and Hybrid).
+- Toolbar buttons are 40 tall now: bigger than the too-small 28, smaller than the stretched 52.
+- Prefix and Title are plain text boxes now: they never had a dropdown list, so the empty arrow is gone.
 - Missions tab sections start closed.
 - Expander headers open with a click anywhere on the row, not just the arrow.
 - Error log file lives in a logs folder next to the exe.

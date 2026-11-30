@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -114,13 +114,13 @@
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="WeaponTypeComboBox"
                             IsEditable="false"
+                                            SelectedItem="{Binding Path=WeaponType, Mode=TwoWay}"
                             ItemsSource="{Binding Path=WeaponTypeAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="WeaponType"
-                             UpdateSourceTrigger="PropertyChanged"
-                             Converter="{StaticResource PartDisplayNameWithDlcConverter}">
+                             UpdateSourceTrigger="PropertyChanged">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="WeaponTypeValidator" />
                         </Binding.ValidationRules>
@@ -158,13 +158,13 @@
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="BalanceComboBox"
                             IsEditable="false"
+                                            SelectedItem="{Binding Path=Balance, Mode=TwoWay}"
                             ItemsSource="{Binding Path=BalanceAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="Balance"
-                             UpdateSourceTrigger="PropertyChanged"
-                             Converter="{StaticResource PartDisplayNameWithDlcConverter}">
+                             UpdateSourceTrigger="PropertyChanged">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="BalanceValidator" />
                         </Binding.ValidationRules>
@@ -187,13 +187,13 @@
                    LastChildFill="True">
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="ManufacturerComboBox"
                             IsEditable="false"
+                                            SelectedItem="{Binding Path=Manufacturer, Mode=TwoWay}"
                             ItemsSource="{Binding Path=ManufacturerAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="Manufacturer"
-                             UpdateSourceTrigger="PropertyChanged"
-                             Converter="{StaticResource PartDisplayNameConverter}">
+                             UpdateSourceTrigger="PropertyChanged">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="ManufacturerValidator" />
 
@@ -241,13 +241,13 @@
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="BodyPartComboBox"
                             IsEditable="false"
+                                            SelectedItem="{Binding Path=BodyPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=BodyPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="BodyPart"
-                             UpdateSourceTrigger="PropertyChanged"
-                             Converter="{StaticResource PartDisplayNameConverter}">
+                             UpdateSourceTrigger="PropertyChanged">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
@@ -285,13 +285,13 @@
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="GripPartComboBox"
                             IsEditable="false"
+                                            SelectedItem="{Binding Path=GripPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=GripPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="GripPart"
-                             UpdateSourceTrigger="PropertyChanged"
-                             Converter="{StaticResource PartDisplayNameConverter}">
+                             UpdateSourceTrigger="PropertyChanged">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
@@ -329,13 +329,13 @@
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="BarrelPartComboBox"
                             IsEditable="false"
+                                            SelectedItem="{Binding Path=BarrelPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=BarrelPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="BarrelPart"
-                             UpdateSourceTrigger="PropertyChanged"
-                             Converter="{StaticResource PartDisplayNameConverter}">
+                             UpdateSourceTrigger="PropertyChanged">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
@@ -373,13 +373,13 @@
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="SightPartComboBox"
                             IsEditable="false"
+                                            SelectedItem="{Binding Path=SightPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=SightPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="SightPart"
-                             UpdateSourceTrigger="PropertyChanged"
-                             Converter="{StaticResource PartDisplayNameConverter}">
+                             UpdateSourceTrigger="PropertyChanged">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
@@ -417,13 +417,13 @@
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="StockPartComboBox"
                             IsEditable="false"
+                                            SelectedItem="{Binding Path=StockPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=StockPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="StockPart"
-                             UpdateSourceTrigger="PropertyChanged"
-                             Converter="{StaticResource PartDisplayNameConverter}">
+                             UpdateSourceTrigger="PropertyChanged">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
@@ -461,13 +461,13 @@
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="ElementalPartComboBox"
                             IsEditable="false"
+                                            SelectedItem="{Binding Path=ElementalPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=ElementalPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="ElementalPart"
-                             UpdateSourceTrigger="PropertyChanged"
-                             Converter="{StaticResource PartDisplayNameConverter}">
+                             UpdateSourceTrigger="PropertyChanged">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
@@ -505,13 +505,13 @@
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="Accessory1PartComboBox"
                             IsEditable="false"
+                                            SelectedItem="{Binding Path=Accessory1Part, Mode=TwoWay}"
                             ItemsSource="{Binding Path=Accessory1PartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="Accessory1Part"
-                             UpdateSourceTrigger="PropertyChanged"
-                             Converter="{StaticResource PartDisplayNameConverter}">
+                             UpdateSourceTrigger="PropertyChanged">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
@@ -549,13 +549,13 @@
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="Accessory2PartComboBox"
                             IsEditable="false"
+                                            SelectedItem="{Binding Path=Accessory2Part, Mode=TwoWay}"
                             ItemsSource="{Binding Path=Accessory2PartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="Accessory2Part"
-                             UpdateSourceTrigger="PropertyChanged"
-                             Converter="{StaticResource PartDisplayNameConverter}">
+                             UpdateSourceTrigger="PropertyChanged">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
@@ -593,13 +593,13 @@
             </Image>
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="MaterialPartComboBox"
                             IsEditable="false"
+                                            SelectedItem="{Binding Path=MaterialPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=MaterialPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                 <ComboBox.Text>
                     <Binding Path="MaterialPart"
-                             UpdateSourceTrigger="PropertyChanged"
-                             Converter="{StaticResource PartDisplayNameConverter}">
+                             UpdateSourceTrigger="PropertyChanged">
                         <Binding.ValidationRules>
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
@@ -620,11 +620,10 @@
         <DockPanel Grid.Row="14"
                    Grid.Column="1"
                    LastChildFill="True">
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="PrefixPartComboBox"
-                            IsEditable="true"
-                                    Background="{DynamicResource TjControlBackground}"
-                                    Foreground="{DynamicResource TjText}">
-                <ComboBox.Text>
+            <TextBox x:Name="PrefixPartComboBox"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}">
+                <TextBox.Text>
                     <Binding Path="PrefixPart"
                              UpdateSourceTrigger="PropertyChanged"
                              Converter="{StaticResource PartDisplayNameConverter}">
@@ -632,8 +631,8 @@
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
                     </Binding>
-                </ComboBox.Text>
-            </gbx:MyComboBox>
+                </TextBox.Text>
+            </TextBox>
         </DockPanel>
         <Label Grid.Row="15"
                Grid.Column="0"
@@ -642,11 +641,10 @@
         <DockPanel Grid.Row="15"
                    Grid.Column="1"
                    LastChildFill="True">
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="TitlePartComboBox"
-                            IsEditable="true"
-                                    Background="{DynamicResource TjControlBackground}"
-                                    Foreground="{DynamicResource TjText}">
-                <ComboBox.Text>
+            <TextBox x:Name="TitlePartComboBox"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}">
+                <TextBox.Text>
                     <Binding Path="TitlePart"
                              UpdateSourceTrigger="PropertyChanged"
                              Converter="{StaticResource PartDisplayNameConverter}">
@@ -654,8 +652,8 @@
                             <StaticResource ResourceKey="PartValidator" />
                         </Binding.ValidationRules>
                     </Binding>
-                </ComboBox.Text>
-            </gbx:MyComboBox>
+                </TextBox.Text>
+            </TextBox>
         </DockPanel>
         <Label Grid.Row="16"
                Grid.Column="0"

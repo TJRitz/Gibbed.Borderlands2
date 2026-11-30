@@ -150,6 +150,12 @@
             <LineBreak />
             <Run Text="— Picker blanking fix: part boxes no longer go blank." />
             <LineBreak />
+            <Run Text="— Loaded weapons and items show their parts in the dropdowns again (Backpack, Bank and Hybrid)." />
+            <LineBreak />
+            <Run Text="— Toolbar buttons are 40 tall now: bigger than the too-small 28, smaller than the stretched 52." />
+            <LineBreak />
+            <Run Text="— Prefix and Title are plain text boxes now: they never had a dropdown list, so the empty arrow is gone." />
+            <LineBreak />
             <Run Text="— Missions tab sections start closed." />
             <LineBreak />
             <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />
