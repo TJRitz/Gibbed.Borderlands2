@@ -29,6 +29,7 @@
              xmlns:gi="clr-namespace:Gibbed.Borderlands2.GameInfo;assembly=Gibbed.Borderlands2.GameInfo"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              mc:Ignorable="d"
@@ -185,7 +186,7 @@
                     Margin="8,4,8,4"
                     Padding="10,2"
                     VerticalAlignment="Center">
-                <TextBlock Text="Borderlands 2 Save Editor"
+                <TextBlock Text="TJRitz's Borderlands 2 Save Editor"
                            FontFamily="{DynamicResource TjTitleFont}"
                            FontWeight="{DynamicResource TjTitleFontWeight}"
                            Foreground="{DynamicResource TjText}"
@@ -501,6 +502,85 @@
                             <xctk:EditorTemplateDefinition.EditingTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding Value}" />
+                                </DataTemplate>
+                            </xctk:EditorTemplateDefinition.EditingTemplate>
+                        </xctk:EditorTemplateDefinition>
+                        <!-- Themed value editors (TJRitz fork, 2026-11-30): Xceed's
+                             built-in editors do not pick up the app theme and render
+                             as white boxes. These definitions replace them with
+                             themed controls for the common value types. -->
+                        <xctk:EditorTemplateDefinition TargetType="{x:Type sys:String}">
+                            <xctk:EditorTemplateDefinition.EditingTemplate>
+                                <DataTemplate>
+                                    <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="{DynamicResource TjControlBackground}"
+                                             Foreground="{DynamicResource TjText}"
+                                             BorderBrush="{DynamicResource TjBorder}"
+                                             CaretBrush="{DynamicResource TjAccent}" />
+                                </DataTemplate>
+                            </xctk:EditorTemplateDefinition.EditingTemplate>
+                        </xctk:EditorTemplateDefinition>
+                        <xctk:EditorTemplateDefinition TargetType="{x:Type sys:Int32}">
+                            <xctk:EditorTemplateDefinition.EditingTemplate>
+                                <DataTemplate>
+                                    <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="{DynamicResource TjControlBackground}"
+                                             Foreground="{DynamicResource TjText}"
+                                             BorderBrush="{DynamicResource TjBorder}"
+                                             CaretBrush="{DynamicResource TjAccent}" />
+                                </DataTemplate>
+                            </xctk:EditorTemplateDefinition.EditingTemplate>
+                        </xctk:EditorTemplateDefinition>
+                        <xctk:EditorTemplateDefinition TargetType="{x:Type sys:Int64}">
+                            <xctk:EditorTemplateDefinition.EditingTemplate>
+                                <DataTemplate>
+                                    <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="{DynamicResource TjControlBackground}"
+                                             Foreground="{DynamicResource TjText}"
+                                             BorderBrush="{DynamicResource TjBorder}"
+                                             CaretBrush="{DynamicResource TjAccent}" />
+                                </DataTemplate>
+                            </xctk:EditorTemplateDefinition.EditingTemplate>
+                        </xctk:EditorTemplateDefinition>
+                        <xctk:EditorTemplateDefinition TargetType="{x:Type sys:UInt32}">
+                            <xctk:EditorTemplateDefinition.EditingTemplate>
+                                <DataTemplate>
+                                    <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="{DynamicResource TjControlBackground}"
+                                             Foreground="{DynamicResource TjText}"
+                                             BorderBrush="{DynamicResource TjBorder}"
+                                             CaretBrush="{DynamicResource TjAccent}" />
+                                </DataTemplate>
+                            </xctk:EditorTemplateDefinition.EditingTemplate>
+                        </xctk:EditorTemplateDefinition>
+                        <xctk:EditorTemplateDefinition TargetType="{x:Type sys:Single}">
+                            <xctk:EditorTemplateDefinition.EditingTemplate>
+                                <DataTemplate>
+                                    <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="{DynamicResource TjControlBackground}"
+                                             Foreground="{DynamicResource TjText}"
+                                             BorderBrush="{DynamicResource TjBorder}"
+                                             CaretBrush="{DynamicResource TjAccent}" />
+                                </DataTemplate>
+                            </xctk:EditorTemplateDefinition.EditingTemplate>
+                        </xctk:EditorTemplateDefinition>
+                        <xctk:EditorTemplateDefinition TargetType="{x:Type sys:Double}">
+                            <xctk:EditorTemplateDefinition.EditingTemplate>
+                                <DataTemplate>
+                                    <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="{DynamicResource TjControlBackground}"
+                                             Foreground="{DynamicResource TjText}"
+                                             BorderBrush="{DynamicResource TjBorder}"
+                                             CaretBrush="{DynamicResource TjAccent}" />
+                                </DataTemplate>
+                            </xctk:EditorTemplateDefinition.EditingTemplate>
+                        </xctk:EditorTemplateDefinition>
+                        <xctk:EditorTemplateDefinition TargetType="{x:Type sys:Boolean}">
+                            <xctk:EditorTemplateDefinition.EditingTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding Value, Mode=TwoWay}"
+                                              Foreground="{DynamicResource TjText}"
+                                              VerticalAlignment="Center" />
                                 </DataTemplate>
                             </xctk:EditorTemplateDefinition.EditingTemplate>
                         </xctk:EditorTemplateDefinition>

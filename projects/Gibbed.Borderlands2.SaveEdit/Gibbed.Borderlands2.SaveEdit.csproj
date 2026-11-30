@@ -47,7 +47,7 @@
     <ProjectReference Include="..\Gibbed.IO\Gibbed.IO.csproj" />
   </ItemGroup>
   <PropertyGroup>
-    <ApplicationIcon>Resources\Handsome Jack.ico</ApplicationIcon>
+    <ApplicationIcon>Resources\TJRitz.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Resources\assaultrifle.png" />
@@ -76,8 +76,8 @@
     <Resource Include="Resources\fugue\television-image.png" />
     <Resource Include="Resources\fugue\television-test.png" />
     <Resource Include="Resources\green vault symbol.png" />
-    <Resource Include="Resources\Handsome Jack.ico" />
-    <Resource Include="Resources\Handsome Jack.png" />
+    <Resource Include="Resources\TJRitz.ico" />
+    <Resource Include="Resources\TJRitz.png" />
     <Resource Include="Resources\pink seraph crystal.png" />
     <Resource Include="Resources\question mark.png" />
     <Resource Include="Resources\red skull.png" />
