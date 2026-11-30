@@ -22,6 +22,7 @@
  */
 -->
 <Application x:Class="Gibbed.Borderlands2.SaveEdit.App"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -35,6 +36,27 @@
                 </ResourceDictionary>
                 <ResourceDictionary Source="AccessiblePropertyGrid.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!-- TJRitz fork, 2026-11-30: every Xceed number box in the app
+                 (Backpack/Bank item views, Character, Currency, Profile,
+                 Black Market, General, Hybrid) was white on every theme
+                 because the default IntegerUpDown template ignores the
+                 theme. One implicit style here themes all of them. -->
+            <Style TargetType="{x:Type xctk:IntegerUpDown}">
+                <Setter Property="Background"
+                        Value="{DynamicResource TjControlBackground}" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TjText}" />
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource TjBorder}" />
+            </Style>
+            <Style TargetType="{x:Type xctk:DoubleUpDown}">
+                <Setter Property="Background"
+                        Value="{DynamicResource TjControlBackground}" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TjText}" />
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource TjBorder}" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
