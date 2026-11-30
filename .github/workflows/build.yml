@@ -39,20 +39,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          $zip = "out\TJ Ritzs Borderlands 2 Save Editor ${{ github.ref_name }}.zip"
+          Compress-Archive -Path "out\TJ Ritzs Borderlands 2 Save Editor.exe" -DestinationPath $zip
           $notes = @"
           TJ Ritz's Borderlands 2 Save Editor
 
-          What's new:
-          - Sync Parts in Backpack and Bank, three-box picker, copy all parts or just the main ones
-          - Mission tab and Skills tab
-          - Black Market SDU tab, ammo, grenades, backpack and bank upgrades
-          - Profile tab, open your profile.bin, edit Badass Rank and Tokens
-          - Section dropdown in the toolbar, hide the tabs you never use in Settings
-          - Settings tab, dark theme with Borderlands orange, hide sections, auto-maximize
-          - Updates tab with a support section
-          - Backpack backup, export and import your backpack and bank as JSON
-          - Sanity checker toggle in Backpack and Bank, keep modded parts as-is
+          What's new in v1.0:
+          - 31 themes: 5 presets, 12 Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus Custom
+          - Theme name in the toolbar, one title font for all themes
+          - Updates tab with auto updater and support info
+          - Save As button, and every save you open gets a backup in a backups folder next to the exe
+          - Error Log tab, error log in a logs folder next to the exe
+          - Black Market SDU tab
+          - Profile tab with Golden Keys editor
+          - Section dropdown navigation, Backpack and Bank Sync Parts
+          - Mission and Skills tabs, fresh characters load all skills
+          - JSON import/export, Bank toolbar buttons, new TJ icon
+          - Modern 2026 look, themed buttons, panels and Raw tab
+          - Part picker blanking fix
+
+          Download the .zip, extract it anywhere, and run the exe.
 
           Based on Gibbed's Borderlands 2 Save Editor.
           "@
-          gh release create "${{ github.ref_name }}" "out\TJ Ritzs Borderlands 2 Save Editor.exe" --title "${{ github.ref_name }}" --notes $notes
+          gh release create "${{ github.ref_name }}" "out\TJ Ritzs Borderlands 2 Save Editor.exe" $zip --title "${{ github.ref_name }}" --notes $notes
