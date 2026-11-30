@@ -74,7 +74,9 @@
                 <xctk:IntegerUpDown Grid.Row="1"
                                     Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=SaveGameId, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=SaveGameId, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 <Label Grid.Row="2"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -85,7 +87,9 @@
                                 DisplayMemberPath="Name"
                                 SelectedValuePath="Value"
                                 SelectedValue="{Binding Path=Platform}"
-                                Margin="3" />
+                                Margin="3"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
             </Grid>
         </Expander>
         <Expander Header="Importing"

@@ -75,7 +75,9 @@
                                          Grid.Column="1"
                                          Margin="3"
                                          Minimum="0"
-                                         Value="{Binding Path=BadassFirstValue, UpdateSourceTrigger=PropertyChanged}" />
+                                         Value="{Binding Path=BadassFirstValue, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                     <Label Grid.Row="1"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -84,7 +86,9 @@
                                          Grid.Column="1"
                                          Margin="3"
                                          Minimum="0"
-                                         Value="{Binding Path=BadassSecondValue, UpdateSourceTrigger=PropertyChanged}" />
+                                         Value="{Binding Path=BadassSecondValue, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 </Grid>
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"

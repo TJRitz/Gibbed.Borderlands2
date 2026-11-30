@@ -108,8 +108,12 @@
                           ItemsSource="{Binding Source={StaticResource GroupedRunnerAssets1}}"
                           DisplayMemberPath="Name"
                           SelectedValuePath="Path"
-                          SelectedValue="{Binding Path=SelectedRunner1}">
-                    <ComboBox.GroupStyle>
+                          SelectedValue="{Binding Path=SelectedRunner1}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -142,8 +146,12 @@
                           ItemsSource="{Binding Source={StaticResource GroupedRunnerAssets2}}"
                           DisplayMemberPath="Name"
                           SelectedValuePath="Path"
-                          SelectedValue="{Binding Path=SelectedRunner2}">
-                    <ComboBox.GroupStyle>
+                          SelectedValue="{Binding Path=SelectedRunner2}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -190,8 +198,12 @@
                           ItemsSource="{Binding Source={StaticResource GroupedBanditTechAssets1}}"
                           DisplayMemberPath="Name"
                           SelectedValuePath="Path"
-                          SelectedValue="{Binding Path=SelectedBanditTech1}">
-                    <ComboBox.GroupStyle>
+                          SelectedValue="{Binding Path=SelectedBanditTech1}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -224,8 +236,12 @@
                           ItemsSource="{Binding Source={StaticResource GroupedBanditTechAssets2}}"
                           DisplayMemberPath="Name"
                           SelectedValuePath="Path"
-                          SelectedValue="{Binding Path=SelectedBanditTech2}">
-                    <ComboBox.GroupStyle>
+                          SelectedValue="{Binding Path=SelectedBanditTech2}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -272,8 +288,12 @@
                           ItemsSource="{Binding Source={StaticResource GroupedHovercraftAssets1}}"
                           DisplayMemberPath="Name"
                           SelectedValuePath="Path"
-                          SelectedValue="{Binding Path=SelectedHovercraft1}">
-                    <ComboBox.GroupStyle>
+                          SelectedValue="{Binding Path=SelectedHovercraft1}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -306,8 +326,12 @@
                           ItemsSource="{Binding Source={StaticResource GroupedHovercraftAssets2}}"
                           DisplayMemberPath="Name"
                           SelectedValuePath="Path"
-                          SelectedValue="{Binding Path=SelectedHovercraft2}">
-                    <ComboBox.GroupStyle>
+                          SelectedValue="{Binding Path=SelectedHovercraft2}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -354,8 +378,12 @@
                           ItemsSource="{Binding Source={StaticResource GroupedFanBoatAssets1}}"
                           DisplayMemberPath="Name"
                           SelectedValuePath="Path"
-                          SelectedValue="{Binding Path=SelectedFanBoat1}">
-                    <ComboBox.GroupStyle>
+                          SelectedValue="{Binding Path=SelectedFanBoat1}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -388,8 +416,12 @@
                           ItemsSource="{Binding Source={StaticResource GroupedFanBoatAssets2}}"
                           DisplayMemberPath="Name"
                           SelectedValuePath="Path"
-                          SelectedValue="{Binding Path=SelectedFanBoat2}">
-                    <ComboBox.GroupStyle>
+                          SelectedValue="{Binding Path=SelectedFanBoat2}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">

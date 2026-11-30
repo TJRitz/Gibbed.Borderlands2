@@ -53,7 +53,9 @@
         <ToolBar Name="ButtonBar"
                  DockPanel.Dock="Top">
             <xctk:DropDownButton IsEnabled="{Binding Path=HasDownloadablePackages}"
-                                 IsOpen="{Binding Path=NewWeaponDropDownIsOpen, Mode=TwoWay}">
+                                 IsOpen="{Binding Path=NewWeaponDropDownIsOpen, Mode=TwoWay}"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}">
                 <StackPanel Orientation="Horizontal">
                     <Image Height="24"
                            Source="..\Resources\assaultrifle.png" />
@@ -75,7 +77,9 @@
                 </xctk:DropDownButton.DropDownContent>
             </xctk:DropDownButton>
             <xctk:DropDownButton IsEnabled="{Binding Path=HasDownloadablePackages}"
-                                 IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}">
+                                 IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}">
                 <StackPanel Orientation="Horizontal">
                     <Image Height="24"
                            Source="..\Resources\shield.png" />
@@ -150,17 +154,23 @@
                       VerticalAlignment="Center"
                       ItemsSource="{Binding Path=SyncPartsKinds}"
                       SelectedItem="{Binding Path=SelectedSyncPartsKind, Mode=TwoWay}"
-                      ToolTip="sync weapons or items" />
+                      ToolTip="sync weapons or items"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
             <ComboBox Width="130"
                       VerticalAlignment="Center"
                       ItemsSource="{Binding Path=SyncPartsTypes}"
                       SelectedItem="{Binding Path=SelectedSyncPartsType, Mode=TwoWay}"
-                      ToolTip="which type to sync" />
+                      ToolTip="which type to sync"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
             <ComboBox Width="120"
                       VerticalAlignment="Center"
                       ItemsSource="{Binding Path=SyncPartsAspects}"
                       SelectedItem="{Binding Path=SelectedSyncPartsAspect, Mode=TwoWay}"
-                      ToolTip="which part to copy (the list depends on weapons or items above)" />
+                      ToolTip="which part to copy (the list depends on weapons or items above)"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
             <Button x:Name="SyncPartsFromSelectedSlot"
                     ToolTip="Copy the selected part from the first ticked slot to all other ticked slots of the same kind and type (or to all slots of that kind and type if none are ticked)">
                 <StackPanel Orientation="Horizontal">

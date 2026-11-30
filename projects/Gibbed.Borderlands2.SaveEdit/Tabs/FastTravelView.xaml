@@ -56,8 +56,12 @@
             <ComboBox ItemsSource="{Binding Source={StaticResource GroupedAvailableTeleporters}}"
                       SelectedValue="{Binding Path=LastVisitedTeleporter}"
                       DisplayMemberPath="Name"
-                      SelectedValuePath="Path">
-                <ComboBox.GroupStyle>
+                      SelectedValuePath="Path"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                <ComboBox.GroupStyle
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
                             <Style TargetType="{x:Type GroupItem}">

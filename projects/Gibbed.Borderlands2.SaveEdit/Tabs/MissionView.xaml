@@ -79,8 +79,12 @@
                           ItemsSource="{Binding Source={StaticResource GroupedMissingMissions}}"
                           SelectedValuePath="Path"
                           SelectedValue="{Binding Path=SelectedMissingMissionCode, Mode=TwoWay}"
-                          ToolTip="every mission that is not already in this playthrough — pick one to add it">
-                    <ComboBox.ItemTemplate>
+                          ToolTip="every mission that is not already in this playthrough — pick one to add it"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.ItemTemplate
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding Path=Name}" />
@@ -91,7 +95,9 @@
                             </StackPanel>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
-                    <ComboBox.GroupStyle>
+                    <ComboBox.GroupStyle
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -119,7 +125,9 @@
                           MinWidth="110"
                           ItemsSource="{Binding Path=NewMissionStatuses}"
                           SelectedItem="{Binding Path=NewMissionStatusName, Mode=TwoWay}"
-                          ToolTip="status the new mission starts with" />
+                          ToolTip="status the new mission starts with"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 <Button Grid.Column="2"
                         Margin="3"
                         Content="add mission"
@@ -224,7 +232,9 @@
                                                                           MinWidth="130"
                                                                           ItemsSource="{Binding Path=StatusNames}"
                                                                           SelectedItem="{Binding Path=StatusName, Mode=TwoWay}"
-                                                                          ToolTip="mission status" />
+                                                                          ToolTip="mission status"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                                                                 <TextBlock Grid.Column="3"
                                                                            Margin="6,0,0,0"
                                                                            VerticalAlignment="Center"

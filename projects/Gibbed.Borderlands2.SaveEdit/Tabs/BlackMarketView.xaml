@@ -73,7 +73,9 @@
                                             Minimum="0"
                                             Maximum="{Binding Path=MaxCount, Mode=OneWay}"
                                             IsEnabled="{Binding Path=IsEditable, Mode=OneWay}"
-                                            Value="{Binding Path=Count, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                            Value="{Binding Path=Count, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                         <TextBlock Grid.Column="2"
                                    Margin="6,0,0,0"
                                    VerticalAlignment="Center"

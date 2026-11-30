@@ -66,7 +66,9 @@
                 <xctk:IntegerUpDown Grid.Row="0"
                                     Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=Credits, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=Credits, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 <Grid Grid.Row="1"
                       Grid.Column="0">
                     <Grid.RowDefinitions>
@@ -88,7 +90,9 @@
                 <xctk:IntegerUpDown Grid.Row="1"
                                     Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=Eridium, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=Eridium, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 <Grid Grid.Row="2"
                       Grid.Column="0">
                     <Grid.RowDefinitions>
@@ -110,7 +114,9 @@
                 <xctk:IntegerUpDown Grid.Row="2"
                                     Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=SeraphCrystals, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=SeraphCrystals, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 <Grid Grid.Row="3"
                       Grid.Column="0">
                     <Grid.RowDefinitions>
@@ -132,7 +138,9 @@
                 <xctk:IntegerUpDown Grid.Row="3"
                                     Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=TorgueTokens, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=TorgueTokens, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
             </Grid>
         </Expander>
         <Expander Header="Reserved (Unused)"
@@ -162,7 +170,9 @@
                        Content="A:" />
                 <xctk:IntegerUpDown Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=ReservedA, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=ReservedA, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 <Label Grid.Row="2"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -170,7 +180,9 @@
                 <xctk:IntegerUpDown Grid.Row="2"
                                     Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=ReservedC, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=ReservedC, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 <Label Grid.Row="3"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -178,7 +190,9 @@
                 <xctk:IntegerUpDown Grid.Row="3"
                                     Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=ReservedD, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=ReservedD, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 <Label Grid.Row="4"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -186,7 +200,9 @@
                 <xctk:IntegerUpDown Grid.Row="4"
                                     Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=ReservedE, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=ReservedE, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 <Label Grid.Row="5"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -194,7 +210,9 @@
                 <xctk:IntegerUpDown Grid.Row="5"
                                     Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=ReservedF, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=ReservedF, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 <Label Grid.Row="6"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -202,7 +220,9 @@
                 <xctk:IntegerUpDown Grid.Row="6"
                                     Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=ReservedG, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=ReservedG, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 <Label Grid.Row="7"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -210,7 +230,9 @@
                 <xctk:IntegerUpDown Grid.Row="7"
                                     Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=ReservedH, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=ReservedH, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 <Label Grid.Row="8"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -218,7 +240,9 @@
                 <xctk:IntegerUpDown Grid.Row="8"
                                     Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=ReservedI, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=ReservedI, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 <Label Grid.Row="9"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -226,7 +250,9 @@
                 <xctk:IntegerUpDown Grid.Row="9"
                                     Grid.Column="1"
                                     Margin="3"
-                                    Value="{Binding Path=ReservedJ, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=ReservedJ, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
             </Grid>
         </Expander>
     </StackPanel>

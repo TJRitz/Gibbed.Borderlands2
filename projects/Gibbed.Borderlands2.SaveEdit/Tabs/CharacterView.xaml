@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -94,8 +94,12 @@
                           ItemsSource="{Binding Source={StaticResource GroupedPlayerClasses}}"
                           DisplayMemberPath="Name"
                           SelectedValuePath="Path"
-                          SelectedValue="{Binding Path=PlayerClass}">
-                    <ComboBox.GroupStyle>
+                          SelectedValue="{Binding Path=PlayerClass}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -134,7 +138,9 @@
                     <xctk:IntegerUpDown HorizontalAlignment="Stretch"
                                         Minimum="1"
                                         Maximum="80"
-                                        Value="{Binding Path=ExpLevel, UpdateSourceTrigger=PropertyChanged}" />
+                                        Value="{Binding Path=ExpLevel, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 </DockPanel>
                 <Label Grid.Row="3"
                        Grid.Column="0"
@@ -150,7 +156,9 @@
                         <cal:Message.Attach>[Event Click] = [Action DoSynchronizeExpPoints]</cal:Message.Attach>
                     </Button>
                     <xctk:IntegerUpDown Minimum="0"
-                                        Value="{Binding Path=ExpPoints, UpdateSourceTrigger=PropertyChanged}" />
+                                        Value="{Binding Path=ExpPoints, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                 </DockPanel>
                 <Label Grid.Row="4"
                        Grid.Column="0"
@@ -162,7 +170,9 @@
                                     Margin="3"
                                     Minimum="0"
                                     Maximum="10"
-                                    Value="{Binding Path=OverpowerLevel, UpdateSourceTrigger=PropertyChanged}" />
+                                    Value="{Binding Path=OverpowerLevel, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
             </Grid>
         </Expander>
         <Expander Header="Customization"
@@ -203,8 +213,12 @@
                           ItemsSource="{Binding Source={StaticResource GroupedHeadAssets}}"
                           DisplayMemberPath="Name"
                           SelectedValuePath="Path"
-                          SelectedValue="{Binding Path=SelectedHead}">
-                    <ComboBox.GroupStyle>
+                          SelectedValue="{Binding Path=SelectedHead}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -237,8 +251,12 @@
                           ItemsSource="{Binding Source={StaticResource GroupedSkinAssets}}"
                           DisplayMemberPath="Name"
                           SelectedValuePath="Path"
-                          SelectedValue="{Binding Path=SelectedSkin}">
-                    <ComboBox.GroupStyle>
+                          SelectedValue="{Binding Path=SelectedSkin}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">

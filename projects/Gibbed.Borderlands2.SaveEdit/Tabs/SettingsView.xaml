@@ -96,7 +96,9 @@
                                Foreground="{DynamicResource TjText}" />
                         <ComboBox Width="180"
                                   ItemsSource="{Binding Path=ThemeOptions}"
-                                  SelectedItem="{Binding Path=Theme, Mode=TwoWay}" />
+                                  SelectedItem="{Binding Path=Theme, Mode=TwoWay}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
                     </StackPanel>
                     <TextBlock Text="eighteen looks. five presets, twelve Weeknd album themes, or Custom to pick your own colours."
                                Margin="0,2,0,0"
