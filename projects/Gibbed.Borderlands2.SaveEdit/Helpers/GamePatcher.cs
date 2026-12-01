@@ -65,10 +65,28 @@
 // the warning at exactly 100 entries. Patterns and the
 // old/modern distinction are from multitool-patterns-full.md
 // §5 in the project notes.
+//
+// The currency-cap and backpack/bank cards (Multitool
+// absorption, step 3) are value patches: an anchor pattern
+// locates a constant table in the exe, and Int32 caps /
+// space counts are read and written at fixed offsets from
+// it. The same discipline applies — the anchor must match
+// exactly once and every current value must look sane
+// before anything is written — plus a value record next to
+// the backups remembers the numbers that were there before
+// this editor first changed them, so Restore writes those
+// exact numbers back. Anchors and offsets are from
+// multitool-patterns-full.md §7-§8. Two Multitool quirks
+// are deliberately not copied: its pre-UHD Pre-Sequel
+// currency read/write offsets disagree, so that one build
+// is left uncovered rather than guessed at, and its vault
+// space readback truncates to a byte, where this editor
+// reads the full Int32 it wrote.
 
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using Microsoft.Win32;
@@ -990,6 +1008,222 @@ namespace Gibbed.Borderlands2.SaveEdit
             },
         };
 
+        // ----------------------------------------------------------------
+        // Value patches: currency caps + backpack/vault space
+        // ----------------------------------------------------------------
+
+        // One number inside a value table: an Int32 (or a
+        // single trigger byte) at a fixed offset from the
+        // anchor match. StockValue is the number a stock exe
+        // holds; MinValue/MaxValue bound what the card will
+        // write; the Sanity range is the wider plausibility
+        // window a current value must fall in before the
+        // table is trusted at all (another tool may already
+        // have raised it).
+        private sealed class ValueSlot
+        {
+            public string Name;
+            public int OffsetFromAnchor;
+            public int Size;
+            public int StockValue;
+            public int MinValue;
+            public int MaxValue;
+            public int SanityMinValue;
+            public int SanityMaxValue;
+        }
+
+        // One anchored value table, for one exe-version
+        // range. The anchor must match exactly once and
+        // every slot must read sane, or the table is refused
+        // whole — the currency anchor is a repetitive run of
+        // 999s, so the full pattern plus the slot checks are
+        // what pin the real table down.
+        private sealed class ValueLayout
+        {
+            public byte?[] AnchorPattern;
+            public int MinVersion;
+            public int MaxVersion;
+            public ValueSlot[] Slots;
+        }
+
+        // A run of stock 999 constants (E7 03 00 00 each),
+        // the currency cap table's anchor material.
+        private static byte?[] CapTableRun(int groups)
+        {
+            var pattern = new byte?[groups * 4];
+            for (int i = 0; i < groups; i++)
+            {
+                pattern[i * 4] = 0xE7;
+                pattern[i * 4 + 1] = 0x03;
+                pattern[i * 4 + 2] = 0x00;
+                pattern[i * 4 + 3] = 0x00;
+            }
+
+            return pattern;
+        }
+
+        // The UHD+ currency anchor, identical in both games:
+        // one 999, a four-byte gap (the Seraph cap slot on
+        // Borderlands 2 — wildcarded so the anchor still
+        // matches after that cap is raised), eight more
+        // 999s, and a trailing 0x54 that pins the table's
+        // end. 41 bytes.
+        private static byte?[] UhdCapAnchorPattern()
+        {
+            var pattern = new byte?[41];
+            var head = CapTableRun(1);
+            Array.Copy(head, 0, pattern, 0, head.Length);
+            var tail = CapTableRun(8);
+            Array.Copy(tail, 0, pattern, 8, tail.Length);
+            pattern[40] = 0x54;
+            return pattern;
+        }
+
+        private static ValueSlot CurrencySlot(
+            string name, int offsetFromAnchor, int stockValue)
+        {
+            return new ValueSlot()
+            {
+                Name = name,
+                OffsetFromAnchor = offsetFromAnchor,
+                Size = 4,
+                StockValue = stockValue,
+                MinValue = stockValue,
+                MaxValue = 999999999,
+                SanityMinValue = 1,
+                SanityMaxValue = 999999999,
+            };
+        }
+
+        // Borderlands 2 currency caps, UHD and later: the
+        // four caps sit just before the anchored table (and
+        // Seraph in its wildcard gap). Stock caps are the
+        // in-game maxima: $99,999,999 cash, 500 eridium with
+        // every SDU, 999 Torgue tokens, 999 Seraph crystals.
+        private static ValueLayout Bl2CurrencyUhdLayout()
+        {
+            return new ValueLayout()
+            {
+                AnchorPattern = UhdCapAnchorPattern(),
+                MinVersion = 2,
+                MaxVersion = int.MaxValue,
+                Slots = new[]
+                {
+                    CurrencySlot("Cash cap", -12, 99999999),
+                    CurrencySlot("Eridium cap", -8, 500),
+                    CurrencySlot("Torgue token cap", -4, 999),
+                    CurrencySlot("Seraph crystal cap", 4, 999),
+                },
+            };
+        }
+
+        // Borderlands 2 currency caps, pre-UHD: the table is
+        // six 999s and the caps sit further ahead of it (the
+        // Multitool reads and writes these offsets
+        // consistently for this build).
+        private static ValueLayout Bl2CurrencyPreUhdLayout()
+        {
+            return new ValueLayout()
+            {
+                AnchorPattern = CapTableRun(6),
+                MinVersion = int.MinValue,
+                MaxVersion = 1,
+                Slots = new[]
+                {
+                    CurrencySlot("Cash cap", -28, 99999999),
+                    CurrencySlot("Eridium cap", -24, 500),
+                    CurrencySlot("Torgue token cap", -20, 999),
+                    CurrencySlot("Seraph crystal cap", -12, 999),
+                },
+            };
+        }
+
+        // The Pre-Sequel currency caps, UHD and later: cash
+        // and Moonstone (500 with every SDU). The pre-UHD
+        // Pre-Sequel build is deliberately not covered: the
+        // Multitool reads its caps at one pair of offsets
+        // and writes at another, so which pair is right
+        // cannot be settled from its library — the editor
+        // says so instead of guessing.
+        private static ValueLayout TpsCurrencyUhdLayout()
+        {
+            return new ValueLayout()
+            {
+                AnchorPattern = UhdCapAnchorPattern(),
+                MinVersion = 2,
+                MaxVersion = int.MaxValue,
+                Slots = new[]
+                {
+                    CurrencySlot("Cash cap", -12, 99999999),
+                    CurrencySlot("Moonstone cap", -8, 500),
+                },
+            };
+        }
+
+        private static ValueSlot TriggerSlot(
+            string name, int offsetFromAnchor, int stockValue)
+        {
+            return new ValueSlot()
+            {
+                Name = name,
+                OffsetFromAnchor = offsetFromAnchor,
+                Size = 1,
+                StockValue = stockValue,
+                MinValue = stockValue,
+                MaxValue = stockValue,
+                SanityMinValue = 1,
+                SanityMaxValue = 100,
+            };
+        }
+
+        private static ValueSlot SpaceSlot(
+            string name, int offsetFromAnchor, int stockValue)
+        {
+            return new ValueSlot()
+            {
+                Name = name,
+                OffsetFromAnchor = offsetFromAnchor,
+                Size = 4,
+                StockValue = stockValue,
+                MinValue = stockValue,
+                MaxValue = 9999,
+                SanityMinValue = 1,
+                SanityMaxValue = 100000,
+            };
+        }
+
+        // Backpack and vault (bank) space, both games: one
+        // anchor (the base-12 backpack constant and the
+        // branch after it), then per container a trigger
+        // byte and a space Int32. The game uses the space
+        // once purchased SDUs bring capacity to the trigger
+        // count, so stock trigger and stock space are both
+        // the SDU maximum: 39 backpack slots in both games,
+        // a 16-slot bank in Borderlands 2, 36 in The
+        // Pre-Sequel. Applying writes the stock trigger
+        // back alongside the chosen space, so the space
+        // takes over exactly when the SDUs max out.
+        private static ValueLayout BackpackLayout(
+            int vaultTriggerOffset, int vaultStockSpace)
+        {
+            return new ValueLayout()
+            {
+                AnchorPattern = new byte?[]
+                {
+                    0x0C, 0x00, 0x00, 0x00, 0xEB, 0x0A, 0x83, 0xF8,
+                },
+                MinVersion = int.MinValue,
+                MaxVersion = int.MaxValue,
+                Slots = new[]
+                {
+                    TriggerSlot("Backpack trigger", 8, 39),
+                    SpaceSlot("Backpack space", 12, 39),
+                    TriggerSlot("Vault trigger", vaultTriggerOffset, vaultStockSpace),
+                    SpaceSlot("Vault space", vaultTriggerOffset + 4, vaultStockSpace),
+                },
+            };
+        }
+
         private sealed class PatchProfile
         {
             public GameKind Game;
@@ -1003,6 +1237,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             public PatchGroup ItemGroup;
             public PatchGroup ConsoleGroup;
             public PatchGroup ArrayLimitGroup;
+
+            // Value tables: the currency layouts are
+            // version-gated (the first whose range contains
+            // the exe version applies; none means the build
+            // is not covered), the backpack layout is one
+            // table for every version.
+            public ValueLayout[] CurrencyLayouts;
+            public ValueLayout BackpackLayout;
 
             // Documents\My Games\<IniFolderName>\WillowGame\
             // Config\WillowInput.ini — where ConsoleKey lives.
@@ -1018,13 +1260,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             public int FutureVersion;
 
             // The groups DisableSanityCheck / RestoreOriginal
-            // act on. The console and array-limit groups are
-            // patched and restored separately (EnableConsole /
-            // RestoreConsole, EnableArrayLimit /
-            // RestoreArrayLimit) so the features never undo
-            // each other by accident; RestoreOriginal's
-            // whole-exe backup copy still restores everything
-            // the backup holds.
+            // act on. The console and array-limit groups and
+            // the value tables are patched and restored
+            // separately (EnableConsole / RestoreConsole,
+            // EnableArrayLimit / RestoreArrayLimit,
+            // ApplyCurrencyCaps / RestoreCurrencyCaps,
+            // ApplyBackpackSpace / RestoreBackpackSpace) so
+            // the features never undo each other by accident;
+            // RestoreOriginal's whole-exe backup copy still
+            // restores everything the backup holds.
             public PatchGroup[] SanityGroups
             {
                 get { return new[] { this.WeaponGroup, this.ItemGroup }; }
@@ -1057,6 +1301,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             ItemGroup = _ItemGroup,
             ConsoleGroup = _Bl2ConsoleGroup,
             ArrayLimitGroup = _Bl2ArrayLimitGroup,
+            CurrencyLayouts = new[]
+            {
+                Bl2CurrencyUhdLayout(),
+                Bl2CurrencyPreUhdLayout(),
+            },
+            BackpackLayout = BackpackLayout(42, 16),
             IniFolderName = "Borderlands 2",
             FutureVersion = 2048,
             VersionTable = BuildVersionTable(
@@ -1087,6 +1337,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             ItemGroup = _ItemGroup,
             ConsoleGroup = _TpsConsoleGroup,
             ArrayLimitGroup = _TpsArrayLimitGroup,
+            CurrencyLayouts = new[]
+            {
+                TpsCurrencyUhdLayout(),
+            },
+            BackpackLayout = BackpackLayout(39, 36),
             IniFolderName = "Borderlands The Pre-Sequel",
             FutureVersion = 1024,
             VersionTable = BuildVersionTable(
@@ -3266,6 +3521,1250 @@ namespace Gibbed.Borderlands2.SaveEdit
                 string.Join(", ", notes.ToArray()) +
                 ".\n\nThe patched exe was backed up first:\n" + backupPath;
             return result;
+        }
+
+        // ----------------------------------------------------------------
+        // Value patches: currency caps + backpack/vault space
+        // ----------------------------------------------------------------
+
+        private enum ValueResolve
+        {
+            Found,
+            Unknown,
+            Ambiguous,
+            NotCovered,
+        }
+
+        private static int ReadInt32LE(byte[] bytes, int offset)
+        {
+            return bytes[offset] |
+                (bytes[offset + 1] << 8) |
+                (bytes[offset + 2] << 16) |
+                (bytes[offset + 3] << 24);
+        }
+
+        private static void WriteInt32LE(byte[] bytes, int offset, int value)
+        {
+            bytes[offset] = (byte)(value & 0xFF);
+            bytes[offset + 1] = (byte)((value >> 8) & 0xFF);
+            bytes[offset + 2] = (byte)((value >> 16) & 0xFF);
+            bytes[offset + 3] = (byte)((value >> 24) & 0xFF);
+        }
+
+        private static int ReadSlotValue(byte[] bytes, ValueSlot slot, int anchorOffset)
+        {
+            int offset = anchorOffset + slot.OffsetFromAnchor;
+            return slot.Size == 1 ? bytes[offset] : ReadInt32LE(bytes, offset);
+        }
+
+        private static bool IntArraysEqual(int[] a, int[] b)
+        {
+            if (a == null || b == null || a.Length != b.Length)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < a.Length; i++)
+            {
+                if (a[i] != b[i])
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // The currency layout for this exe version, or null
+        // when no layout covers it (the pre-UHD Pre-Sequel
+        // build — see TpsCurrencyUhdLayout).
+        private static ValueLayout CurrencyLayoutFor(PatchProfile profile, int version)
+        {
+            foreach (var layout in profile.CurrencyLayouts)
+            {
+                if (version >= layout.MinVersion && version <= layout.MaxVersion)
+                {
+                    return layout;
+                }
+            }
+
+            return null;
+        }
+
+        // Resolves a value table: the anchor must match
+        // exactly once and every slot must read inside its
+        // sanity range. Anything else refuses whole — a
+        // repetitive anchor plus a guessed table is how the
+        // wrong bytes get written.
+        private static ValueResolve ResolveValueLayout(
+            byte[] bytes, ValueLayout layout, int version,
+            out int anchorOffset, out int[] values)
+        {
+            anchorOffset = -1;
+            values = null;
+
+            if (layout == null ||
+                version < layout.MinVersion ||
+                version > layout.MaxVersion)
+            {
+                return ValueResolve.NotCovered;
+            }
+
+            var matches = FindPattern(bytes, layout.AnchorPattern);
+            if (matches.Count == 0)
+            {
+                return ValueResolve.Unknown;
+            }
+
+            if (matches.Count > 1)
+            {
+                return ValueResolve.Ambiguous;
+            }
+
+            anchorOffset = matches[0];
+            values = new int[layout.Slots.Length];
+            for (int i = 0; i < layout.Slots.Length; i++)
+            {
+                var slot = layout.Slots[i];
+                int offset = anchorOffset + slot.OffsetFromAnchor;
+                if (offset < 0 || offset + slot.Size > bytes.Length)
+                {
+                    return ValueResolve.Unknown;
+                }
+
+                int value = ReadSlotValue(bytes, slot, anchorOffset);
+                if (value < slot.SanityMinValue || value > slot.SanityMaxValue)
+                {
+                    return ValueResolve.Unknown;
+                }
+
+                values[i] = value;
+            }
+
+            return ValueResolve.Found;
+        }
+
+        private static PatchState ValueResolveToPatchState(ValueResolve resolve)
+        {
+            switch (resolve)
+            {
+                case ValueResolve.Ambiguous:
+                    return PatchState.Ambiguous;
+                case ValueResolve.NotCovered:
+                    return PatchState.NotCovered;
+                default:
+                    return PatchState.UnknownBuild;
+            }
+        }
+
+        private static string ValueRefusalMessage(
+            ValueResolve resolve, PatchProfile profile, string what)
+        {
+            if (resolve == ValueResolve.NotCovered)
+            {
+                return "This " + profile.DisplayName + " exe is a build whose " +
+                    what + " table layout could not be verified, so " + what +
+                    " patching is off for it rather than guessing. Nothing was changed. The current UHD/2022 builds are covered.";
+            }
+
+            return what + ": " + StateRefusalMessage(ValueResolveToPatchState(resolve));
+        }
+
+        // Slot metadata for the Settings card (names are the
+        // same for every covered version of a game).
+        public static string[] CurrencySlotNames(GameKind game)
+        {
+            var slots = ProfileFor(game).CurrencyLayouts[0].Slots;
+            var names = new string[slots.Length];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                names[i] = slots[i].Name;
+            }
+
+            return names;
+        }
+
+        public static int[] CurrencyStockValues(GameKind game)
+        {
+            var slots = ProfileFor(game).CurrencyLayouts[0].Slots;
+            var values = new int[slots.Length];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                values[i] = slots[i].StockValue;
+            }
+
+            return values;
+        }
+
+        public static int[] CurrencyMaxValues(GameKind game)
+        {
+            var slots = ProfileFor(game).CurrencyLayouts[0].Slots;
+            var values = new int[slots.Length];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                values[i] = slots[i].MaxValue;
+            }
+
+            return values;
+        }
+
+        public const int MaxSpaceValue = 9999;
+
+        public static int BackpackStockSpace(GameKind game)
+        {
+            return StockValueOfSlot(ProfileFor(game).BackpackLayout, "Backpack space");
+        }
+
+        public static int VaultStockSpace(GameKind game)
+        {
+            return StockValueOfSlot(ProfileFor(game).BackpackLayout, "Vault space");
+        }
+
+        private static int StockValueOfSlot(ValueLayout layout, string slotName)
+        {
+            foreach (var slot in layout.Slots)
+            {
+                if (slot.Name == slotName)
+                {
+                    return slot.StockValue;
+                }
+            }
+
+            return 0;
+        }
+
+        // Per-slot currency state for the Settings card.
+        // State reuses PatchState: Enabled = the caps are at
+        // their restore target (stock, or the values the
+        // value record holds), Disabled = the table resolved
+        // but a cap differs. Values aligns with
+        // CurrencySlotNames and is null unless resolved.
+        internal sealed class CurrencyState
+        {
+            public PatchState State = PatchState.ExeMissing;
+            public int[] Values;
+            public bool HasRecord;
+            public bool DragonKeepStandalone;
+        }
+
+        public static CurrencyState GetCurrencyState(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var state = new CurrencyState();
+            state.DragonKeepStandalone = IsDragonKeepStandalone(exePath);
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                return state;
+            }
+
+            byte[] bytes;
+            try
+            {
+                bytes = ReadExeBytes(exePath);
+            }
+            catch
+            {
+                state.State = PatchState.Unreadable;
+                return state;
+            }
+
+            FillCurrencyState(
+                bytes, exePath, profile, GetExeVersion(exePath, profile), state);
+            return state;
+        }
+
+        private static void FillCurrencyState(
+            byte[] bytes, string exePath, PatchProfile profile,
+            int version, CurrencyState state)
+        {
+            var layout = CurrencyLayoutFor(profile, version);
+            int anchorOffset;
+            int[] values;
+            var resolve = ResolveValueLayout(
+                bytes, layout, version, out anchorOffset, out values);
+            if (resolve != ValueResolve.Found)
+            {
+                state.State = ValueResolveToPatchState(resolve);
+                state.Values = null;
+                return;
+            }
+
+            state.Values = values;
+            var target = ValueRestoreTarget(
+                exePath, bytes, layout, version, "currency", out state.HasRecord);
+            state.State = IntArraysEqual(values, target) == true
+                ? PatchState.Enabled
+                : PatchState.Disabled;
+        }
+
+        // Backpack/vault state for the Settings card, same
+        // PatchState reading as CurrencyState.
+        internal sealed class BackpackState
+        {
+            public PatchState State = PatchState.ExeMissing;
+            public int BackpackSpace;
+            public int VaultSpace;
+            public bool HasRecord;
+            public bool DragonKeepStandalone;
+        }
+
+        public static BackpackState GetBackpackState(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var state = new BackpackState();
+            state.DragonKeepStandalone = IsDragonKeepStandalone(exePath);
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                return state;
+            }
+
+            byte[] bytes;
+            try
+            {
+                bytes = ReadExeBytes(exePath);
+            }
+            catch
+            {
+                state.State = PatchState.Unreadable;
+                return state;
+            }
+
+            FillBackpackState(
+                bytes, exePath, profile, GetExeVersion(exePath, profile), state);
+            return state;
+        }
+
+        private static void FillBackpackState(
+            byte[] bytes, string exePath, PatchProfile profile,
+            int version, BackpackState state)
+        {
+            var layout = profile.BackpackLayout;
+            int anchorOffset;
+            int[] values;
+            var resolve = ResolveValueLayout(
+                bytes, layout, version, out anchorOffset, out values);
+            if (resolve != ValueResolve.Found)
+            {
+                state.State = ValueResolveToPatchState(resolve);
+                return;
+            }
+
+            state.BackpackSpace = values[1];
+            state.VaultSpace = values[3];
+            var target = ValueRestoreTarget(
+                exePath, bytes, layout, version, "backpack", out state.HasRecord);
+            state.State = IntArraysEqual(values, target) == true
+                ? PatchState.Enabled
+                : PatchState.Disabled;
+        }
+
+        // The values Restore writes: the recorded originals
+        // when a valid value record exists, else the stock
+        // constants.
+        private static int[] ValueRestoreTarget(
+            string exePath, byte[] bytes, ValueLayout layout,
+            int version, string groupName, out bool hasRecord)
+        {
+            var group = FindValueRecordGroup(
+                LoadValueRecord(exePath), bytes, layout, version, groupName);
+            hasRecord = group != null;
+
+            var target = new int[layout.Slots.Length];
+            for (int i = 0; i < layout.Slots.Length; i++)
+            {
+                var slot = layout.Slots[i];
+                int recorded;
+                target[i] = group != null &&
+                    group.Values.TryGetValue(slot.Name, out recorded) == true
+                    ? recorded
+                    : slot.StockValue;
+            }
+
+            return target;
+        }
+
+        private enum ValueWriteOutcome
+        {
+            Success,
+            BackupFailed,
+            WriteFailed,
+            RecheckFailed,
+        }
+
+        // The shared value-patch write path: timestamped
+        // backups first (no backup, no write), write only
+        // the value ranges, verify byte-for-byte, then
+        // re-resolve the table and check the numbers read
+        // back as intended. Any failure puts the backup
+        // back.
+        private static ValueWriteOutcome ExecuteValuePatch(
+            string exePath, byte[] current, byte[] updated,
+            List<int[]> ranges, Func<byte[], bool> stateCheck,
+            out string backupPath, out string error)
+        {
+            backupPath = null;
+            error = null;
+
+            string backupError;
+            if (TryCreateBackup(exePath, current, out backupPath, out backupError) == false)
+            {
+                error = backupError;
+                return ValueWriteOutcome.BackupFailed;
+            }
+
+            string writeError;
+            if (WriteAndVerifyImage(
+                    exePath, updated, ranges, backupPath, out writeError) == false)
+            {
+                error = writeError;
+                return ValueWriteOutcome.WriteFailed;
+            }
+
+            bool ok = false;
+            try
+            {
+                ok = stateCheck(ReadExeBytes(exePath));
+            }
+            catch
+            {
+                ok = false;
+            }
+
+            if (ok == false)
+            {
+                RestoreFromBackupFile(exePath, backupPath);
+                return ValueWriteOutcome.RecheckFailed;
+            }
+
+            return ValueWriteOutcome.Success;
+        }
+
+        private static string ValueWriteFailureMessage(
+            ValueWriteOutcome outcome, PatchProfile profile,
+            string what, string error, bool restoring)
+        {
+            switch (outcome)
+            {
+                case ValueWriteOutcome.BackupFailed:
+                    return "A backup of " + profile.ExeFileName +
+                        " could not be written, so nothing was changed. " + error;
+                case ValueWriteOutcome.WriteFailed:
+                    return "The " + what + (restoring == true ? " restore" : " patch") +
+                        " did not go in (" + error + "). The original exe was restored from the backup.";
+                default:
+                    return "The " + what + (restoring == true ? " restore" : " patch") +
+                        " wrote but the values did not read back as intended, so the original exe was restored from the backup.";
+            }
+        }
+
+        // Writes one slot's value into the updated image,
+        // recording the changed range. Returns false when
+        // the value is already there.
+        private static bool WriteSlotValue(
+            byte[] updated, ValueSlot slot, int anchorOffset,
+            int value, List<int[]> ranges)
+        {
+            int offset = anchorOffset + slot.OffsetFromAnchor;
+            if (slot.Size == 1)
+            {
+                if (updated[offset] == (byte)value)
+                {
+                    return false;
+                }
+
+                updated[offset] = (byte)value;
+            }
+            else
+            {
+                if (ReadInt32LE(updated, offset) == value)
+                {
+                    return false;
+                }
+
+                WriteInt32LE(updated, offset, value);
+            }
+
+            ranges.Add(new[] { offset, slot.Size });
+            return true;
+        }
+
+        private static string FormatValue(int value)
+        {
+            return value.ToString("N0", CultureInfo.InvariantCulture);
+        }
+
+        public static PatchResult ApplyCurrencyCaps(
+            string exePath, GameKind game, int[] requested)
+        {
+            var profile = ProfileFor(game);
+            var result = new PatchResult();
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (IsDragonKeepStandalone(exePath) == true)
+            {
+                result.Message = "This looks like the standalone Assault on Dragon Keep game, so the currency caps were not changed — this card only patches Borderlands 2 and The Pre-Sequel. Nothing was changed.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
+            {
+                result.Message = profile.DisplayName + " is still running. Quit the game first — patching a running game exe is not safe.";
+                return result;
+            }
+
+            byte[] original;
+            try
+            {
+                original = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
+                return result;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            var layout = CurrencyLayoutFor(profile, version);
+            int anchorOffset;
+            int[] current;
+            var resolve = ResolveValueLayout(
+                original, layout, version, out anchorOffset, out current);
+            if (resolve != ValueResolve.Found)
+            {
+                result.Message = ValueRefusalMessage(resolve, profile, "currency caps");
+                return result;
+            }
+
+            if (requested == null || requested.Length != layout.Slots.Length)
+            {
+                result.Message = "The currency cap values did not line up with this game's currencies, so nothing was changed.";
+                return result;
+            }
+
+            for (int i = 0; i < layout.Slots.Length; i++)
+            {
+                var slot = layout.Slots[i];
+                if (requested[i] < slot.MinValue || requested[i] > slot.MaxValue)
+                {
+                    result.Message = "The " + slot.Name.ToLowerInvariant() +
+                        " must be between " + FormatValue(slot.MinValue) +
+                        " and " + FormatValue(slot.MaxValue) +
+                        ", so nothing was changed.";
+                    return result;
+                }
+            }
+
+            var updated = (byte[])original.Clone();
+            var ranges = new List<int[]>();
+            var notes = new List<string>();
+            for (int i = 0; i < layout.Slots.Length; i++)
+            {
+                var slot = layout.Slots[i];
+                if (WriteSlotValue(updated, slot, anchorOffset, requested[i], ranges) == true)
+                {
+                    notes.Add(slot.Name + " " + FormatValue(current[i]) +
+                        " → " + FormatValue(requested[i]));
+                }
+            }
+
+            if (ranges.Count == 0)
+            {
+                result.Success = true;
+                result.Message = "The currency caps in this exe already match the values above. Nothing to do.";
+                return result;
+            }
+
+            var wanted = (int[])requested.Clone();
+            string backupPath;
+            string error;
+            var outcome = ExecuteValuePatch(
+                exePath, original, updated, ranges,
+                checkBytes =>
+                {
+                    int checkAnchor;
+                    int[] checkValues;
+                    return ResolveValueLayout(
+                        checkBytes, layout, version,
+                        out checkAnchor, out checkValues) == ValueResolve.Found &&
+                        IntArraysEqual(checkValues, wanted) == true;
+                },
+                out backupPath, out error);
+            if (outcome != ValueWriteOutcome.Success)
+            {
+                result.Message = ValueWriteFailureMessage(
+                    outcome, profile, "currency cap", error, false);
+                return result;
+            }
+
+            result.BackupPath = backupPath;
+
+            bool recorded = RecordValueOriginals(
+                exePath, original, layout, version, "currency", current);
+
+            result.Success = true;
+            result.Message = "Currency caps updated in " + profile.ExeFileName + ": " +
+                string.Join(", ", notes.ToArray()) +
+                ".\n\nCharacters can now hold that much before the game stops counting. Steam's \"verify integrity of game files\" undoes this — just apply the caps again here." +
+                (recorded == true
+                    ? ""
+                    : "\n\nNote: the original cap values could not be recorded, so Restore will write the stock caps instead of the exact numbers that were here.") +
+                "\n\nBackup of the original exe:\n" + backupPath +
+                "\n\nUse \"Restore currency caps\" in Settings → Game Patches to put the original caps back.";
+            return result;
+        }
+
+        public static PatchResult RestoreCurrencyCaps(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var result = new PatchResult();
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (IsDragonKeepStandalone(exePath) == true)
+            {
+                result.Message = "This looks like the standalone Assault on Dragon Keep game, so nothing was changed — this card only patches Borderlands 2 and The Pre-Sequel.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
+            {
+                result.Message = profile.DisplayName + " is still running. Quit the game first, then restore.";
+                return result;
+            }
+
+            byte[] current;
+            try
+            {
+                current = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
+                return result;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            var layout = CurrencyLayoutFor(profile, version);
+            int anchorOffset;
+            int[] currentValues;
+            var resolve = ResolveValueLayout(
+                current, layout, version, out anchorOffset, out currentValues);
+            if (resolve != ValueResolve.Found)
+            {
+                result.Message = ValueRefusalMessage(resolve, profile, "currency caps");
+                return result;
+            }
+
+            bool hasRecord;
+            var target = ValueRestoreTarget(
+                exePath, current, layout, version, "currency", out hasRecord);
+
+            if (IntArraysEqual(currentValues, target) == true)
+            {
+                RemoveValueRecordGroup(exePath, "currency");
+                result.Success = true;
+                result.Message = "The currency caps in this exe are already at their original values. Nothing to restore.";
+                return result;
+            }
+
+            var restored = (byte[])current.Clone();
+            var ranges = new List<int[]>();
+            var notes = new List<string>();
+            for (int i = 0; i < layout.Slots.Length; i++)
+            {
+                var slot = layout.Slots[i];
+                if (WriteSlotValue(restored, slot, anchorOffset, target[i], ranges) == true)
+                {
+                    notes.Add(slot.Name + " back to " + FormatValue(target[i]));
+                }
+            }
+
+            string backupPath;
+            string error;
+            var outcome = ExecuteValuePatch(
+                exePath, current, restored, ranges,
+                checkBytes =>
+                {
+                    int checkAnchor;
+                    int[] checkValues;
+                    return ResolveValueLayout(
+                        checkBytes, layout, version,
+                        out checkAnchor, out checkValues) == ValueResolve.Found &&
+                        IntArraysEqual(checkValues, target) == true;
+                },
+                out backupPath, out error);
+            if (outcome != ValueWriteOutcome.Success)
+            {
+                result.Message = ValueWriteFailureMessage(
+                    outcome, profile, "currency cap", error, true);
+                return result;
+            }
+
+            result.BackupPath = backupPath;
+            RemoveValueRecordGroup(exePath, "currency");
+
+            result.Success = true;
+            result.Message = "Currency caps restored in " + profile.ExeFileName + ": " +
+                string.Join(", ", notes.ToArray()) +
+                (hasRecord == true
+                    ? ".\n\nThose are the exact numbers that were in the exe before this editor first changed them."
+                    : ".\n\nNo recorded originals were found, so the stock caps were written.") +
+                "\n\nThe patched exe was backed up first:\n" + backupPath;
+            return result;
+        }
+
+        public static PatchResult ApplyBackpackSpace(
+            string exePath, GameKind game, int backpackSpace, int vaultSpace)
+        {
+            var profile = ProfileFor(game);
+            var result = new PatchResult();
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (IsDragonKeepStandalone(exePath) == true)
+            {
+                result.Message = "This looks like the standalone Assault on Dragon Keep game, so the backpack and bank space was not changed — this card only patches Borderlands 2 and The Pre-Sequel. Nothing was changed.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
+            {
+                result.Message = profile.DisplayName + " is still running. Quit the game first — patching a running game exe is not safe.";
+                return result;
+            }
+
+            byte[] original;
+            try
+            {
+                original = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
+                return result;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            var layout = profile.BackpackLayout;
+            int anchorOffset;
+            int[] current;
+            var resolve = ResolveValueLayout(
+                original, layout, version, out anchorOffset, out current);
+            if (resolve != ValueResolve.Found)
+            {
+                result.Message = ValueRefusalMessage(resolve, profile, "backpack space");
+                return result;
+            }
+
+            // Slots: backpack trigger, backpack space, vault
+            // trigger, vault space. Triggers always go back
+            // to stock so the chosen space takes over exactly
+            // when the SDUs max out.
+            var wanted = new[]
+            {
+                layout.Slots[0].StockValue,
+                backpackSpace,
+                layout.Slots[2].StockValue,
+                vaultSpace,
+            };
+
+            for (int i = 0; i < layout.Slots.Length; i++)
+            {
+                var slot = layout.Slots[i];
+                if (wanted[i] < slot.MinValue || wanted[i] > slot.MaxValue)
+                {
+                    result.Message = "The " + slot.Name.ToLowerInvariant() +
+                        " must be between " + FormatValue(slot.MinValue) +
+                        " and " + FormatValue(slot.MaxValue) +
+                        ", so nothing was changed.";
+                    return result;
+                }
+            }
+
+            var updated = (byte[])original.Clone();
+            var ranges = new List<int[]>();
+            var notes = new List<string>();
+            if (WriteSlotValue(updated, layout.Slots[1], anchorOffset, backpackSpace, ranges) == true)
+            {
+                notes.Add("backpack " + FormatValue(current[1]) +
+                    " → " + FormatValue(backpackSpace) + " slots");
+            }
+
+            if (WriteSlotValue(updated, layout.Slots[3], anchorOffset, vaultSpace, ranges) == true)
+            {
+                notes.Add("bank " + FormatValue(current[3]) +
+                    " → " + FormatValue(vaultSpace) + " slots");
+            }
+
+            WriteSlotValue(updated, layout.Slots[0], anchorOffset, wanted[0], ranges);
+            WriteSlotValue(updated, layout.Slots[2], anchorOffset, wanted[2], ranges);
+
+            if (ranges.Count == 0)
+            {
+                result.Success = true;
+                result.Message = "The backpack and bank space in this exe already match the values above. Nothing to do.";
+                return result;
+            }
+
+            string backupPath;
+            string error;
+            var outcome = ExecuteValuePatch(
+                exePath, original, updated, ranges,
+                checkBytes =>
+                {
+                    int checkAnchor;
+                    int[] checkValues;
+                    return ResolveValueLayout(
+                        checkBytes, layout, version,
+                        out checkAnchor, out checkValues) == ValueResolve.Found &&
+                        IntArraysEqual(checkValues, wanted) == true;
+                },
+                out backupPath, out error);
+            if (outcome != ValueWriteOutcome.Success)
+            {
+                result.Message = ValueWriteFailureMessage(
+                    outcome, profile, "backpack space", error, false);
+                return result;
+            }
+
+            result.BackupPath = backupPath;
+
+            bool recorded = RecordValueOriginals(
+                exePath, original, layout, version, "backpack", current);
+
+            result.Success = true;
+            result.Message = "Backpack and bank space updated in " + profile.ExeFileName + ": " +
+                (notes.Count > 0
+                    ? string.Join(", ", notes.ToArray())
+                    : "space triggers put back to stock so the space below applies") +
+                ".\n\nThe bigger space applies once the matching SDUs are bought in game — the space takes over when your SDU capacity maxes out, so buy the SDUs and the extra slots open up. Steam's \"verify integrity of game files\" undoes this — just apply the space again here." +
+                (recorded == true
+                    ? ""
+                    : "\n\nNote: the original space values could not be recorded, so Restore will write the stock space instead of the exact numbers that were here.") +
+                "\n\nBackup of the original exe:\n" + backupPath +
+                "\n\nUse \"Restore space\" in Settings → Game Patches to put the original space back.";
+            return result;
+        }
+
+        public static PatchResult RestoreBackpackSpace(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var result = new PatchResult();
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (IsDragonKeepStandalone(exePath) == true)
+            {
+                result.Message = "This looks like the standalone Assault on Dragon Keep game, so nothing was changed — this card only patches Borderlands 2 and The Pre-Sequel.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
+            {
+                result.Message = profile.DisplayName + " is still running. Quit the game first, then restore.";
+                return result;
+            }
+
+            byte[] current;
+            try
+            {
+                current = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
+                return result;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            var layout = profile.BackpackLayout;
+            int anchorOffset;
+            int[] currentValues;
+            var resolve = ResolveValueLayout(
+                current, layout, version, out anchorOffset, out currentValues);
+            if (resolve != ValueResolve.Found)
+            {
+                result.Message = ValueRefusalMessage(resolve, profile, "backpack space");
+                return result;
+            }
+
+            bool hasRecord;
+            var target = ValueRestoreTarget(
+                exePath, current, layout, version, "backpack", out hasRecord);
+
+            if (IntArraysEqual(currentValues, target) == true)
+            {
+                RemoveValueRecordGroup(exePath, "backpack");
+                result.Success = true;
+                result.Message = "The backpack and bank space in this exe are already at their original values. Nothing to restore.";
+                return result;
+            }
+
+            var restored = (byte[])current.Clone();
+            var ranges = new List<int[]>();
+            var notes = new List<string>();
+            for (int i = 0; i < layout.Slots.Length; i++)
+            {
+                var slot = layout.Slots[i];
+                if (WriteSlotValue(restored, slot, anchorOffset, target[i], ranges) == true &&
+                    slot.Size == 4)
+                {
+                    notes.Add(slot.Name.ToLowerInvariant() + " back to " +
+                        FormatValue(target[i]) + " slots");
+                }
+            }
+
+            string backupPath;
+            string error;
+            var outcome = ExecuteValuePatch(
+                exePath, current, restored, ranges,
+                checkBytes =>
+                {
+                    int checkAnchor;
+                    int[] checkValues;
+                    return ResolveValueLayout(
+                        checkBytes, layout, version,
+                        out checkAnchor, out checkValues) == ValueResolve.Found &&
+                        IntArraysEqual(checkValues, target) == true;
+                },
+                out backupPath, out error);
+            if (outcome != ValueWriteOutcome.Success)
+            {
+                result.Message = ValueWriteFailureMessage(
+                    outcome, profile, "backpack space", error, true);
+                return result;
+            }
+
+            result.BackupPath = backupPath;
+            RemoveValueRecordGroup(exePath, "backpack");
+
+            result.Success = true;
+            result.Message = "Backpack and bank space restored in " + profile.ExeFileName + ": " +
+                (notes.Count > 0
+                    ? string.Join(", ", notes.ToArray())
+                    : "space triggers back to stock") +
+                (hasRecord == true
+                    ? ".\n\nThose are the exact numbers that were in the exe before this editor first changed them."
+                    : ".\n\nNo recorded originals were found, so the stock space was written.") +
+                "\n\nThe patched exe was backed up first:\n" + backupPath;
+            return result;
+        }
+
+        // ----------------------------------------------------------------
+        // Value record: the numbers that were in the exe
+        // before this editor first changed them, so Restore
+        // writes those exact numbers back. One text file per
+        // exe next to the backups, one group per value card.
+        // A record only counts when it still describes the
+        // exe in hand: same length, the anchor still
+        // resolves at the recorded offset, and every slot
+        // has a recorded sane value.
+        // ----------------------------------------------------------------
+
+        private sealed class ValueRecordGroup
+        {
+            public string Group;
+            public int AnchorOffset;
+            public Dictionary<string, int> Values =
+                new Dictionary<string, int>();
+        }
+
+        private sealed class ValueRecord
+        {
+            public int ExeLength;
+            public List<ValueRecordGroup> Groups =
+                new List<ValueRecordGroup>();
+        }
+
+        private static string ValueRecordPath(string exePath)
+        {
+            try
+            {
+                var folder = AppPaths.GameBackupsFolder;
+                if (folder == null)
+                {
+                    return null;
+                }
+
+                return Path.Combine(
+                    folder, Path.GetFileName(exePath) + ".tjvalue-record.txt");
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static ValueRecord LoadValueRecord(string exePath)
+        {
+            try
+            {
+                var path = ValueRecordPath(exePath);
+                if (path == null || File.Exists(path) == false)
+                {
+                    return null;
+                }
+
+                var record = new ValueRecord();
+                ValueRecordGroup currentGroup = null;
+                string currentSlot = null;
+                foreach (var rawLine in File.ReadAllLines(path))
+                {
+                    var line = rawLine.Trim();
+                    int equals = line.IndexOf('=');
+                    if (equals <= 0)
+                    {
+                        continue;
+                    }
+
+                    var key = line.Substring(0, equals);
+                    var value = line.Substring(equals + 1);
+                    if (key == "exeLength")
+                    {
+                        int length;
+                        if (int.TryParse(value, out length) == true)
+                        {
+                            record.ExeLength = length;
+                        }
+                    }
+                    else if (key == "group")
+                    {
+                        currentGroup = new ValueRecordGroup()
+                        {
+                            Group = value,
+                            AnchorOffset = -1,
+                        };
+                        record.Groups.Add(currentGroup);
+                        currentSlot = null;
+                    }
+                    else if (key == "anchor" && currentGroup != null)
+                    {
+                        int anchor;
+                        if (int.TryParse(value, out anchor) == true)
+                        {
+                            currentGroup.AnchorOffset = anchor;
+                        }
+                    }
+                    else if (key == "slot" && currentGroup != null)
+                    {
+                        currentSlot = value;
+                    }
+                    else if (key == "value" && currentGroup != null && currentSlot != null)
+                    {
+                        int slotValue;
+                        if (int.TryParse(value, out slotValue) == true)
+                        {
+                            currentGroup.Values[currentSlot] = slotValue;
+                        }
+                    }
+                }
+
+                return record.Groups.Count > 0 ? record : null;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static bool SaveValueRecord(string exePath, ValueRecord record)
+        {
+            try
+            {
+                var path = ValueRecordPath(exePath);
+                if (path == null)
+                {
+                    return false;
+                }
+
+                if (record.Groups.Count == 0)
+                {
+                    if (File.Exists(path) == true)
+                    {
+                        File.Delete(path);
+                    }
+
+                    return true;
+                }
+
+                var builder = new StringBuilder();
+                builder.AppendLine("TJ Ritz's Borderlands Save Editor — game value patch record");
+                builder.AppendLine("exe=" + Path.GetFileName(exePath));
+                builder.AppendLine("exeLength=" + record.ExeLength);
+                foreach (var group in record.Groups)
+                {
+                    builder.AppendLine("group=" + group.Group);
+                    builder.AppendLine("anchor=" + group.AnchorOffset);
+                    foreach (var pair in group.Values)
+                    {
+                        builder.AppendLine("slot=" + pair.Key);
+                        builder.AppendLine("value=" + pair.Value);
+                    }
+                }
+
+                File.WriteAllText(path, builder.ToString());
+
+                // Read it back: a record that does not parse
+                // is no record at all.
+                var loaded = LoadValueRecord(exePath);
+                return loaded != null &&
+                    loaded.Groups.Count == record.Groups.Count;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static ValueRecordGroup FindValueRecordGroup(
+            ValueRecord record, byte[] bytes, ValueLayout layout,
+            int version, string groupName)
+        {
+            if (record == null || bytes == null || layout == null)
+            {
+                return null;
+            }
+
+            if (record.ExeLength != 0 && record.ExeLength != bytes.Length)
+            {
+                return null;
+            }
+
+            int anchorOffset;
+            int[] values;
+            if (ResolveValueLayout(
+                    bytes, layout, version, out anchorOffset, out values) !=
+                ValueResolve.Found)
+            {
+                return null;
+            }
+
+            foreach (var group in record.Groups)
+            {
+                if (group.Group != groupName ||
+                    group.AnchorOffset != anchorOffset)
+                {
+                    continue;
+                }
+
+                bool complete = true;
+                foreach (var slot in layout.Slots)
+                {
+                    int recorded;
+                    if (group.Values.TryGetValue(slot.Name, out recorded) == false ||
+                        recorded < slot.SanityMinValue ||
+                        recorded > slot.SanityMaxValue)
+                    {
+                        complete = false;
+                        break;
+                    }
+                }
+
+                if (complete == true)
+                {
+                    return group;
+                }
+            }
+
+            return null;
+        }
+
+        // Records the pre-apply values as this card's
+        // originals, unless a valid record already holds
+        // earlier ones (applying twice keeps the first
+        // originals, so Restore undoes both applies).
+        private static bool RecordValueOriginals(
+            string exePath, byte[] bytes, ValueLayout layout,
+            int version, string groupName, int[] originalValues)
+        {
+            try
+            {
+                var record = LoadValueRecord(exePath);
+                if (FindValueRecordGroup(
+                        record, bytes, layout, version, groupName) != null)
+                {
+                    return true;
+                }
+
+                if (record == null)
+                {
+                    record = new ValueRecord();
+                }
+
+                record.ExeLength = bytes.Length;
+                record.Groups.RemoveAll(g => g.Group == groupName);
+
+                int anchorOffset;
+                int[] ignored;
+                if (ResolveValueLayout(
+                        bytes, layout, version, out anchorOffset, out ignored) !=
+                    ValueResolve.Found)
+                {
+                    return false;
+                }
+
+                var group = new ValueRecordGroup()
+                {
+                    Group = groupName,
+                    AnchorOffset = anchorOffset,
+                };
+                for (int i = 0; i < layout.Slots.Length; i++)
+                {
+                    group.Values[layout.Slots[i].Name] = originalValues[i];
+                }
+
+                record.Groups.Add(group);
+                return SaveValueRecord(exePath, record);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static void RemoveValueRecordGroup(string exePath, string groupName)
+        {
+            try
+            {
+                var record = LoadValueRecord(exePath);
+                if (record == null)
+                {
+                    return;
+                }
+
+                if (record.Groups.RemoveAll(g => g.Group == groupName) > 0)
+                {
+                    SaveValueRecord(exePath, record);
+                }
+            }
+            catch
+            {
+            }
         }
 
         // ----------------------------------------------------------------

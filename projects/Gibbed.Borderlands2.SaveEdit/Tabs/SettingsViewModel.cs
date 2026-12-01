@@ -40,6 +40,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Composition;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -2009,6 +2010,33 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _ArrayMessageLegacy;
         private string _ArrayLimitStatusText = "";
 
+        // Currency-cap card state (the per-currency caps in
+        // the exe's constant table), refreshed together with
+        // the sanity state. Values align with
+        // GamePatcher.CurrencySlotNames for the shown game;
+        // the input fields reset to the exe's current caps
+        // on every refresh.
+        private GamePatcher.PatchState _CurrencyState = GamePatcher.PatchState.ExeMissing;
+        private int[] _CurrencyValues;
+        private bool _CurrencyHasRecord;
+        private string _CurrencyStatusText = "";
+        private string _CashCapInput = "";
+        private string _EridiumCapInput = "";
+        private string _MoonstoneCapInput = "";
+        private string _TorgueCapInput = "";
+        private string _SeraphCapInput = "";
+
+        // Backpack/bank space card state, same refresh. The
+        // space takes over in game once the matching SDUs
+        // are bought.
+        private GamePatcher.PatchState _BackpackState = GamePatcher.PatchState.ExeMissing;
+        private int _BackpackSpaceValue;
+        private int _VaultSpaceValue;
+        private bool _BackpackHasRecord;
+        private string _BackpackStatusText = "";
+        private string _BackpackSpaceInput = "";
+        private string _VaultSpaceInput = "";
+
         // Runs once when the Settings tab is built: resolve the
         // exe path (remembered, else auto-detect) and read the
         // current patch state.
@@ -2226,6 +2254,325 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        public string CurrencyStatusText
+        {
+            get { return this._CurrencyStatusText; }
+        }
+
+        public string CashCapInput
+        {
+            get { return this._CashCapInput; }
+
+            set
+            {
+                if (this._CashCapInput == value)
+                {
+                    return;
+                }
+
+                this._CashCapInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(CashCapInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyCurrencyCaps));
+            }
+        }
+
+        public string EridiumCapInput
+        {
+            get { return this._EridiumCapInput; }
+
+            set
+            {
+                if (this._EridiumCapInput == value)
+                {
+                    return;
+                }
+
+                this._EridiumCapInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(EridiumCapInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyCurrencyCaps));
+            }
+        }
+
+        public string MoonstoneCapInput
+        {
+            get { return this._MoonstoneCapInput; }
+
+            set
+            {
+                if (this._MoonstoneCapInput == value)
+                {
+                    return;
+                }
+
+                this._MoonstoneCapInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(MoonstoneCapInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyCurrencyCaps));
+            }
+        }
+
+        public string TorgueCapInput
+        {
+            get { return this._TorgueCapInput; }
+
+            set
+            {
+                if (this._TorgueCapInput == value)
+                {
+                    return;
+                }
+
+                this._TorgueCapInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(TorgueCapInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyCurrencyCaps));
+            }
+        }
+
+        public string SeraphCapInput
+        {
+            get { return this._SeraphCapInput; }
+
+            set
+            {
+                if (this._SeraphCapInput == value)
+                {
+                    return;
+                }
+
+                this._SeraphCapInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(SeraphCapInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyCurrencyCaps));
+            }
+        }
+
+        // Which cap rows the shown game has: Borderlands 2
+        // carries eridium, Torgue tokens and Seraph
+        // crystals; The Pre-Sequel carries Moonstone. Cash
+        // is always shown.
+        public Visibility EridiumCapVisibility
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.PreSequel
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
+        }
+
+        public Visibility MoonstoneCapVisibility
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.PreSequel
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
+        public Visibility TorgueCapVisibility
+        {
+            get { return this.EridiumCapVisibility; }
+        }
+
+        public Visibility SeraphCapVisibility
+        {
+            get { return this.EridiumCapVisibility; }
+        }
+
+        private string CurrencyInputFor(string slotName)
+        {
+            switch (slotName)
+            {
+                case "Cash cap":
+                    return this._CashCapInput;
+                case "Eridium cap":
+                    return this._EridiumCapInput;
+                case "Moonstone cap":
+                    return this._MoonstoneCapInput;
+                case "Torgue token cap":
+                    return this._TorgueCapInput;
+                case "Seraph crystal cap":
+                    return this._SeraphCapInput;
+                default:
+                    return "";
+            }
+        }
+
+        private void SetCurrencyInputFor(string slotName, string value)
+        {
+            switch (slotName)
+            {
+                case "Cash cap":
+                    this._CashCapInput = value;
+                    break;
+                case "Eridium cap":
+                    this._EridiumCapInput = value;
+                    break;
+                case "Moonstone cap":
+                    this._MoonstoneCapInput = value;
+                    break;
+                case "Torgue token cap":
+                    this._TorgueCapInput = value;
+                    break;
+                case "Seraph crystal cap":
+                    this._SeraphCapInput = value;
+                    break;
+            }
+        }
+
+        // Parses a cap/space field: plain digits or
+        // comma-grouped, inside the allowed range. Out of
+        // range is refused, never silently clamped.
+        private static bool TryParseValueInput(
+            string text, int min, int max, out int value)
+        {
+            value = 0;
+            if (string.IsNullOrEmpty(text) == true)
+            {
+                return false;
+            }
+
+            if (int.TryParse(
+                    text.Trim(),
+                    NumberStyles.Integer | NumberStyles.AllowThousands,
+                    CultureInfo.InvariantCulture,
+                    out value) == false)
+            {
+                return false;
+            }
+
+            return value >= min && value <= max;
+        }
+
+        private static string FormatCapValue(int value)
+        {
+            return value.ToString("N0", CultureInfo.InvariantCulture);
+        }
+
+        public bool CanApplyCurrencyCaps
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true ||
+                    this._CurrencyValues == null ||
+                    (this._CurrencyState != GamePatcher.PatchState.Enabled &&
+                        this._CurrencyState != GamePatcher.PatchState.Disabled))
+                {
+                    return false;
+                }
+
+                var names = GamePatcher.CurrencySlotNames(this.GamePatchGame);
+                var stocks = GamePatcher.CurrencyStockValues(this.GamePatchGame);
+                var maxes = GamePatcher.CurrencyMaxValues(this.GamePatchGame);
+                bool differs = false;
+                for (int i = 0; i < names.Length; i++)
+                {
+                    int value;
+                    if (TryParseValueInput(
+                            this.CurrencyInputFor(names[i]),
+                            stocks[i], maxes[i], out value) == false)
+                    {
+                        return false;
+                    }
+
+                    if (value != this._CurrencyValues[i])
+                    {
+                        differs = true;
+                    }
+                }
+
+                return differs;
+            }
+        }
+
+        public bool CanRestoreCurrencyCaps
+        {
+            get
+            {
+                return this._DragonKeepStandalone == false &&
+                    this._CurrencyState == GamePatcher.PatchState.Disabled;
+            }
+        }
+
+        public string BackpackStatusText
+        {
+            get { return this._BackpackStatusText; }
+        }
+
+        public string BackpackSpaceInput
+        {
+            get { return this._BackpackSpaceInput; }
+
+            set
+            {
+                if (this._BackpackSpaceInput == value)
+                {
+                    return;
+                }
+
+                this._BackpackSpaceInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(BackpackSpaceInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyBackpackSpace));
+            }
+        }
+
+        public string VaultSpaceInput
+        {
+            get { return this._VaultSpaceInput; }
+
+            set
+            {
+                if (this._VaultSpaceInput == value)
+                {
+                    return;
+                }
+
+                this._VaultSpaceInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(VaultSpaceInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyBackpackSpace));
+            }
+        }
+
+        public bool CanApplyBackpackSpace
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true ||
+                    (this._BackpackState != GamePatcher.PatchState.Enabled &&
+                        this._BackpackState != GamePatcher.PatchState.Disabled))
+                {
+                    return false;
+                }
+
+                int backpack;
+                int vault;
+                if (TryParseValueInput(
+                        this._BackpackSpaceInput,
+                        GamePatcher.BackpackStockSpace(this.GamePatchGame),
+                        GamePatcher.MaxSpaceValue,
+                        out backpack) == false ||
+                    TryParseValueInput(
+                        this._VaultSpaceInput,
+                        GamePatcher.VaultStockSpace(this.GamePatchGame),
+                        GamePatcher.MaxSpaceValue,
+                        out vault) == false)
+                {
+                    return false;
+                }
+
+                return backpack != this._BackpackSpaceValue ||
+                    vault != this._VaultSpaceValue;
+            }
+        }
+
+        public bool CanRestoreBackpackSpace
+        {
+            get
+            {
+                return this._DragonKeepStandalone == false &&
+                    this._BackpackState == GamePatcher.PatchState.Disabled;
+            }
+        }
+
         public void BrowseForGameExe()
         {
             var exeName = this.GamePatchExeName;
@@ -2328,6 +2675,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.RunItemDiagnosticIfNeeded();
             this.RefreshConsoleStateInternal();
             this.RefreshArrayLimitStateInternal();
+            this.RefreshCurrencyStateInternal();
+            this.RefreshBackpackStateInternal();
 
             this.NotifyOfPropertyChange(nameof(GamePatchStatusText));
             this.NotifyOfPropertyChange(nameof(GamePatchBackupText));
@@ -2341,6 +2690,23 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(ArrayLimitStatusText));
             this.NotifyOfPropertyChange(nameof(CanRemoveArrayLimit));
             this.NotifyOfPropertyChange(nameof(CanRestoreArrayLimit));
+            this.NotifyOfPropertyChange(nameof(CurrencyStatusText));
+            this.NotifyOfPropertyChange(nameof(CashCapInput));
+            this.NotifyOfPropertyChange(nameof(EridiumCapInput));
+            this.NotifyOfPropertyChange(nameof(MoonstoneCapInput));
+            this.NotifyOfPropertyChange(nameof(TorgueCapInput));
+            this.NotifyOfPropertyChange(nameof(SeraphCapInput));
+            this.NotifyOfPropertyChange(nameof(EridiumCapVisibility));
+            this.NotifyOfPropertyChange(nameof(MoonstoneCapVisibility));
+            this.NotifyOfPropertyChange(nameof(TorgueCapVisibility));
+            this.NotifyOfPropertyChange(nameof(SeraphCapVisibility));
+            this.NotifyOfPropertyChange(nameof(CanApplyCurrencyCaps));
+            this.NotifyOfPropertyChange(nameof(CanRestoreCurrencyCaps));
+            this.NotifyOfPropertyChange(nameof(BackpackStatusText));
+            this.NotifyOfPropertyChange(nameof(BackpackSpaceInput));
+            this.NotifyOfPropertyChange(nameof(VaultSpaceInput));
+            this.NotifyOfPropertyChange(nameof(CanApplyBackpackSpace));
+            this.NotifyOfPropertyChange(nameof(CanRestoreBackpackSpace));
         }
 
         // Reads the console state (exe sites + WillowInput.ini
@@ -2543,6 +2909,134 @@ namespace Gibbed.Borderlands2.SaveEdit
                 default:
                     return "unknown.";
             }
+        }
+
+        // Reads the currency-cap state and rebuilds the cap
+        // rows; the input fields reset to the exe's current
+        // caps.
+        private void RefreshCurrencyStateInternal()
+        {
+            try
+            {
+                var state = GamePatcher.GetCurrencyState(
+                    this.GameExePath, this.GamePatchGame);
+                this._CurrencyState = state.State;
+                this._CurrencyValues = state.Values;
+                this._CurrencyHasRecord = state.HasRecord;
+            }
+            catch
+            {
+                this._CurrencyState = GamePatcher.PatchState.Unreadable;
+                this._CurrencyValues = null;
+            }
+
+            if (this._DragonKeepStandalone == true)
+            {
+                this._CurrencyStatusText =
+                    "currency caps: not available — this exe looks like the standalone Assault on Dragon Keep game. Point the card at Borderlands 2 or The Pre-Sequel.";
+                return;
+            }
+
+            switch (this._CurrencyState)
+            {
+                case GamePatcher.PatchState.ExeMissing:
+                    this._CurrencyStatusText =
+                        "currency caps: game exe not found yet.";
+                    return;
+                case GamePatcher.PatchState.Unreadable:
+                    this._CurrencyStatusText =
+                        "currency caps: the game exe could not be read. Check the path above.";
+                    return;
+                case GamePatcher.PatchState.NotCovered:
+                    this._CurrencyStatusText =
+                        "currency caps: not covered for this build — this Pre-Sequel exe is the pre-UHD build, whose currency table layout couldn't be verified (the Hex Multitool reads its caps at one pair of offsets and writes at another), so the editor won't guess at it. The current UHD/2022 builds are covered.";
+                    return;
+                case GamePatcher.PatchState.UnknownBuild:
+                    this._CurrencyStatusText =
+                        "currency caps: unknown — this game exe does not match a build the editor knows how to patch, so currency patching is off for safety; nothing will be written.";
+                    return;
+                case GamePatcher.PatchState.Ambiguous:
+                    this._CurrencyStatusText =
+                        "currency caps: unknown — the cap table matched more than once in this exe, so currency patching is off for safety.";
+                    return;
+            }
+
+            var names = GamePatcher.CurrencySlotNames(this.GamePatchGame);
+            var stocks = GamePatcher.CurrencyStockValues(this.GamePatchGame);
+            var lines = new List<string>();
+            for (int i = 0; i < names.Length; i++)
+            {
+                int value = this._CurrencyValues[i];
+                lines.Add(names[i].ToLowerInvariant() + ": " +
+                    FormatCapValue(value) +
+                    (value == stocks[i]
+                        ? " (stock)"
+                        : " (stock is " + FormatCapValue(stocks[i]) + ")"));
+                this.SetCurrencyInputFor(names[i], FormatCapValue(value));
+            }
+
+            this._CurrencyStatusText = string.Join("\n", lines.ToArray());
+        }
+
+        // Reads the backpack/bank space state and rebuilds
+        // the space rows; the input fields reset to the
+        // exe's current space.
+        private void RefreshBackpackStateInternal()
+        {
+            try
+            {
+                var state = GamePatcher.GetBackpackState(
+                    this.GameExePath, this.GamePatchGame);
+                this._BackpackState = state.State;
+                this._BackpackSpaceValue = state.BackpackSpace;
+                this._VaultSpaceValue = state.VaultSpace;
+                this._BackpackHasRecord = state.HasRecord;
+            }
+            catch
+            {
+                this._BackpackState = GamePatcher.PatchState.Unreadable;
+            }
+
+            if (this._DragonKeepStandalone == true)
+            {
+                this._BackpackStatusText =
+                    "backpack & bank space: not available — this exe looks like the standalone Assault on Dragon Keep game. Point the card at Borderlands 2 or The Pre-Sequel.";
+                return;
+            }
+
+            switch (this._BackpackState)
+            {
+                case GamePatcher.PatchState.ExeMissing:
+                    this._BackpackStatusText =
+                        "backpack & bank space: game exe not found yet.";
+                    return;
+                case GamePatcher.PatchState.Unreadable:
+                    this._BackpackStatusText =
+                        "backpack & bank space: the game exe could not be read. Check the path above.";
+                    return;
+                case GamePatcher.PatchState.UnknownBuild:
+                    this._BackpackStatusText =
+                        "backpack & bank space: unknown — this game exe does not match a build the editor knows how to patch, so space patching is off for safety; nothing will be written.";
+                    return;
+                case GamePatcher.PatchState.Ambiguous:
+                    this._BackpackStatusText =
+                        "backpack & bank space: unknown — the space table matched more than once in this exe, so space patching is off for safety.";
+                    return;
+            }
+
+            int backpackStock = GamePatcher.BackpackStockSpace(this.GamePatchGame);
+            int vaultStock = GamePatcher.VaultStockSpace(this.GamePatchGame);
+            this._BackpackStatusText =
+                "backpack space: " + FormatCapValue(this._BackpackSpaceValue) + " slots" +
+                    (this._BackpackSpaceValue == backpackStock
+                        ? " (stock)"
+                        : " (stock is " + FormatCapValue(backpackStock) + ")") +
+                "\nbank space: " + FormatCapValue(this._VaultSpaceValue) + " slots" +
+                    (this._VaultSpaceValue == vaultStock
+                        ? " (stock)"
+                        : " (stock is " + FormatCapValue(vaultStock) + ")");
+            this._BackpackSpaceInput = FormatCapValue(this._BackpackSpaceValue);
+            this._VaultSpaceInput = FormatCapValue(this._VaultSpaceValue);
         }
 
         private string DescribeConsoleKey()
@@ -2785,6 +3279,178 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.RestoreArrayLimit(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void ApplyCurrencyCaps()
+        {
+            var names = GamePatcher.CurrencySlotNames(this.GamePatchGame);
+            var stocks = GamePatcher.CurrencyStockValues(this.GamePatchGame);
+            var maxes = GamePatcher.CurrencyMaxValues(this.GamePatchGame);
+            var values = new int[names.Length];
+            var lines = new List<string>();
+            for (int i = 0; i < names.Length; i++)
+            {
+                int value;
+                if (TryParseValueInput(
+                        this.CurrencyInputFor(names[i]),
+                        stocks[i], maxes[i], out value) == false)
+                {
+                    MessageBox.Show(
+                        "The " + names[i].ToLowerInvariant() +
+                        " must be a whole number between " +
+                        FormatCapValue(stocks[i]) + " and " +
+                        FormatCapValue(maxes[i]) +
+                        ". Nothing was changed.",
+                        "game patches",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return;
+                }
+
+                values[i] = value;
+                lines.Add(names[i].ToLowerInvariant() + ": " +
+                    FormatCapValue(value));
+            }
+
+            var confirm = MessageBox.Show(
+                "Change the currency caps in " + this.GamePatchExeName + "?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
+                "• the cap numbers in the exe's constant table are changed — the same edit the Hex Multitool makes\n" +
+                "• characters can then hold that much before the game stops counting\n" +
+                "• \"Restore currency caps\" puts the original numbers back at any time\n\n" +
+                "New caps:\n" + string.Join("\n", lines.ToArray()) + "\n\n" +
+                "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just apply the caps again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.ApplyCurrencyCaps(
+                this.GameExePath, this.GamePatchGame, values);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreCurrencyCaps()
+        {
+            var confirm = MessageBox.Show(
+                "Restore the currency caps in " + this.GamePatchExeName + "?\n\n" +
+                "The caps go back to the numbers that were in the exe before this editor first changed them (or the stock caps, if those weren't recorded). Anything a character is holding above the restored cap stays in the save — the game just stops adding more until it drops below the cap. The sanity check, console and array-limit patches are not touched.\n\n" +
+                "Quit the game first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreCurrencyCaps(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void ApplyBackpackSpace()
+        {
+            int backpack;
+            int vault;
+            if (TryParseValueInput(
+                    this._BackpackSpaceInput,
+                    GamePatcher.BackpackStockSpace(this.GamePatchGame),
+                    GamePatcher.MaxSpaceValue,
+                    out backpack) == false ||
+                TryParseValueInput(
+                    this._VaultSpaceInput,
+                    GamePatcher.VaultStockSpace(this.GamePatchGame),
+                    GamePatcher.MaxSpaceValue,
+                    out vault) == false)
+            {
+                MessageBox.Show(
+                    "Backpack space must be a whole number between " +
+                    FormatCapValue(GamePatcher.BackpackStockSpace(this.GamePatchGame)) +
+                    " and " + FormatCapValue(GamePatcher.MaxSpaceValue) +
+                    ", and bank space between " +
+                    FormatCapValue(GamePatcher.VaultStockSpace(this.GamePatchGame)) +
+                    " and " + FormatCapValue(GamePatcher.MaxSpaceValue) +
+                    ". Nothing was changed.",
+                    "game patches",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            var confirm = MessageBox.Show(
+                "Change the backpack and bank space in " + this.GamePatchExeName + "?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
+                "• the space numbers in the exe are changed — the same edit the Hex Multitool makes\n" +
+                "• the bigger space applies once the matching SDUs are bought in game: backpack " +
+                FormatCapValue(backpack) + " slots, bank " + FormatCapValue(vault) + " slots\n" +
+                "• \"Restore space\" puts the original numbers back at any time\n\n" +
+                "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just apply the space again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.ApplyBackpackSpace(
+                this.GameExePath, this.GamePatchGame, backpack, vault);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreBackpackSpace()
+        {
+            var confirm = MessageBox.Show(
+                "Restore the backpack and bank space in " + this.GamePatchExeName + "?\n\n" +
+                "The space goes back to the numbers that were in the exe before this editor first changed them (or the stock space, if those weren't recorded). Gear already in an oversized backpack or bank stays there — you just can't add more until it's under the restored space. The sanity check, console and array-limit patches are not touched.\n\n" +
+                "Quit the game first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreBackpackSpace(this.GameExePath, this.GamePatchGame);
             MessageBox.Show(
                 result.Message,
                 "game patches",
