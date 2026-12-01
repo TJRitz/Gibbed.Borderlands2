@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -50,7 +50,10 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
             return stream;
         }
 
-        public static TType Deserialize<TType>(string embeddedResourceName)
+        // Phase 1 (unified editor): resourcePrefix selects the game's
+        // embedded data set: "" for Borderlands 2 (Resources/...),
+        // "Tps." for The Pre-Sequel (Resources/Tps/...).
+        public static TType Deserialize<TType>(string embeddedResourceName, string resourcePrefix = "")
         {
             var settings = new JsonSerializerSettings()
             {
@@ -65,7 +68,7 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
             {
                 var serializer = JsonSerializer.Create(settings);
 
-                using (var input = GetUnmanagedMemoryStream(embeddedResourceName))
+                using (var input = GetUnmanagedMemoryStream(resourcePrefix + embeddedResourceName))
                 using (var textReader = new StreamReader(input))
                 using (var jsonReader = new JsonTextReader(textReader))
                 {
@@ -78,9 +81,9 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
             }
         }
 
-        public static TType DeserializeDump<TType>(string embeddedResourceName)
+        public static TType DeserializeDump<TType>(string embeddedResourceName, string resourcePrefix = "")
         {
-            return Deserialize<TType>("Dumps." + embeddedResourceName);
+            return Deserialize<TType>("Dumps." + embeddedResourceName, resourcePrefix);
         }
     }
 }

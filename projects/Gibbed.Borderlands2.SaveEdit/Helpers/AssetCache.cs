@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -23,29 +23,34 @@
 using System.Collections.Generic;
 using System.Linq;
 using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
     internal static class AssetCache
     {
         private static readonly object _AssetCacheLock;
-        private static readonly Dictionary<int, AssetLibraryCache> _Libraries;
+
+        // Phase 1: set ids collide across games (both have a
+        // set 0), so the cache key includes the game.
+        private static readonly Dictionary<string, AssetLibraryCache> _Libraries;
 
         static AssetCache()
         {
             _AssetCacheLock = new object();
-            _Libraries = new Dictionary<int, AssetLibraryCache>();
+            _Libraries = new Dictionary<string, AssetLibraryCache>();
         }
 
         public static AssetLibraryCache Get(int setId)
         {
             lock (_AssetCacheLock)
             {
-                if (_Libraries.ContainsKey(setId) == false)
+                var key = GameModules.Current.Kind + ":" + setId;
+                if (_Libraries.ContainsKey(key) == false)
                 {
-                    return _Libraries[setId] = new AssetLibraryCache(setId);
+                    return _Libraries[key] = new AssetLibraryCache(setId);
                 }
-                return _Libraries[setId];
+                return _Libraries[key];
             }
         }
 

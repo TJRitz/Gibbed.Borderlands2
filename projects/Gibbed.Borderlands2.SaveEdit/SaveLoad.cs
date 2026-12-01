@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -26,6 +26,7 @@ using System.ComponentModel.Composition;
 using System.IO;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 using Gibbed.Gearbox.WPF;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -43,17 +44,23 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public SaveLoad()
         {
-            var savePath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            if (string.IsNullOrEmpty(savePath) == false)
-            {
-                savePath = Path.Combine(savePath, "My Games");
-                savePath = Path.Combine(savePath, "Borderlands 2", "WillowGame", "SaveData");
+            this._SavePath = GameSavePath(GameKind.Borderlands2);
+        }
 
-                if (Directory.Exists(savePath) == true)
-                {
-                    this._SavePath = savePath;
-                }
+        // Phase 1 (unified editor): each game's default save folder
+        // (Documents\My Games\<game>\WillowGame\SaveData).
+        internal static string GameSavePath(GameKind game)
+        {
+            var savePath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (string.IsNullOrEmpty(savePath) == true)
+            {
+                return null;
             }
+
+            savePath = Path.Combine(savePath, "My Games");
+            savePath = Path.Combine(
+                savePath, GameModules.For(game).SaveFolderName, "WillowGame", "SaveData");
+            return Directory.Exists(savePath) == true ? savePath : null;
         }
 
         // Added 2026-11-30 (TJRitz fork): where the file dialogs start.
@@ -72,7 +79,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            return this._SavePath;
+            // Phase 1: start in the active game's save folder.
+            return GameSavePath(GameModules.Current.Kind) ?? this._SavePath;
         }
 
         public IEnumerable<IResult> OpenFile(Action<string> fileNameAction, Action<Platform> platformAction)

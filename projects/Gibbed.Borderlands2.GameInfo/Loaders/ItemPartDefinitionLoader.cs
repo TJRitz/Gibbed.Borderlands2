@@ -28,12 +28,12 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
 {
     internal static class ItemPartDefinitionLoader
     {
-        public static InfoDictionary<ItemPartDefinition> Load()
+        public static InfoDictionary<ItemPartDefinition> Load(string resourcePrefix)
         {
             try
             {
                 var raws = LoaderHelper.DeserializeDump<Dictionary<string, Raw.ItemPartDefinition>>(
-                    "Item Parts");
+                    "Item Parts", resourcePrefix);
                 return new InfoDictionary<ItemPartDefinition>(
                     raws.ToDictionary(kv => kv.Key, CreateItemPart));
             }

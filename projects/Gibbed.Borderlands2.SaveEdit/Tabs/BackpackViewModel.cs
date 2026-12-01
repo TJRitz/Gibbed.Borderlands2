@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -39,6 +39,7 @@ using Caliburn.Micro;
 using Caliburn.Micro.Contrib.Results;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 using Gibbed.Gearbox.WPF;
 
@@ -67,6 +68,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             "sniper",
             "assault rifle",
             "rocket launcher",
+            "laser",
         };
 
         private static readonly string[] _SyncItemTypes = new[]
@@ -556,6 +558,29 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return SettingsViewModel.CurrentSyncAllPlaythrough == "UVHM"; }
         }
 
+        // Phase 1 (unified editor): OP levels are Borderlands 2
+        // only; The Pre-Sequel caps at 70.
+        public bool SyncAllSupportsOverpower
+        {
+            get { return GameModules.Current.SupportsOverpower; }
+        }
+
+        // Phase 1: lasers exist only in The Pre-Sequel.
+        public bool IsPreSequel
+        {
+            get { return GameModules.Current.Kind == GameKind.PreSequel; }
+        }
+
+        public string SyncAllUvhmHeader
+        {
+            get
+            {
+                return GameModules.Current.SupportsOverpower == true
+                    ? "UVHM (level 80 + OP)"
+                    : string.Format("UVHM (level {0})", GameModules.Current.LevelCap);
+            }
+        }
+
         public double SyncAllOpLevelValue
         {
             get { return SettingsViewModel.CurrentSyncAllOpLevel; }
@@ -589,6 +614,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughUvhm));
             this.NotifyOfPropertyChange(nameof(IsSyncAllUvhm));
             this.NotifyOfPropertyChange(nameof(SyncAllOpLevelValue));
+            this.NotifyOfPropertyChange(nameof(SyncAllSupportsOverpower));
+            this.NotifyOfPropertyChange(nameof(SyncAllUvhmHeader));
         }
 
         // Added 2026-12-01: Custom Items in the New Weapon / New
@@ -2133,9 +2160,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private static readonly Regex _CodeSignature =
-            new Regex(@"BL2\((?<data>(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?)\)",
-                      RegexOptions.CultureInvariant | RegexOptions.Multiline);
+        // Phase 1: the active game's code signature (BL2( / BLOZ().
+        private static Regex _CodeSignature
+        {
+            get { return GameCodes.SignatureForCurrent(); }
+        }
 
         public IEnumerable<IResult> PasteCode()
         {
@@ -2246,7 +2275,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             else if (viewModels.Count == 0)
             {
-                yield return new MyMessageBox("Did not find any codes in clipboard.", "Warning")
+                var foreignGame = GameCodes.ForeignGameNameIn(codes);
+                yield return new MyMessageBox(
+                        foreignGame != null
+                            ? $"Those are {foreignGame} codes. Open a {foreignGame} save (or switch the game in the top bar) to use them."
+                            : "Did not find any codes in clipboard.",
+                        "Warning")
                         .WithIcon(MessageBoxImage.Warning);
             }
         }
@@ -2261,7 +2295,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var data = BackpackDataHelper.Encode(copy, Platform.PC);
             var sb = new StringBuilder();
-            sb.Append("BL2(");
+            sb.Append(GameCodes.PrefixForCurrent());
             sb.Append(Convert.ToBase64String(data, Base64FormattingOptions.None));
             sb.Append(")");
             return sb.ToString();
@@ -2590,6 +2624,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "assault rifle";
                 case WeaponType.RocketLauncher:
                     return "rocket launcher";
+                case WeaponType.Laser:
+                    return "laser";
                 default:
                     return null;
             }
@@ -3164,6 +3200,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void ImportData(WillowTwoPlayerSaveGame saveGame, Platform platform)
         {
+            this.NotifyOfPropertyChange(nameof(IsPreSequel));
+            this.NotifySyncAllCapChanged();
             this.Slots.Clear();
 
             this._BrokenWeapons.Clear();

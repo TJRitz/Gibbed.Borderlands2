@@ -19,6 +19,7 @@ using System.Windows.Input;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -604,14 +605,23 @@ namespace Gibbed.Borderlands2.SaveEdit
         // before the build so a nested lookup cannot re-enter it.
         private static bool _DisplayNameRegistryBuilt;
 
+        // Phase 1: friendly names are per-game; rebuild the
+        // registry when the active game changes.
+        private static GameKind? _RegistryGame;
+
         internal static void EnsureDisplayNameRegistry()
         {
-            if (_DisplayNameRegistryBuilt == true)
+            if (_DisplayNameRegistryBuilt == true &&
+                _RegistryGame == GameModules.Current.Kind)
             {
                 return;
             }
 
             _DisplayNameRegistryBuilt = true;
+            _RegistryGame = GameModules.Current.Kind;
+            _DisplayNameToPath.Clear();
+            _AmbiguousDisplayNames.Clear();
+            _KnownPaths.Clear();
 
             foreach (var type in InfoManager.WeaponTypes.Items.Select(kv => kv.Key))
             {

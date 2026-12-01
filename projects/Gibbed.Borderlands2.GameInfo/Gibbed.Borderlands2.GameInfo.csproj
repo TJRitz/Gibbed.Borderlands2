@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net40</TargetFramework>
     <Company>Gibbed</Company>
@@ -40,5 +40,29 @@
          weapon/item browser (derived from bl2.parts by
          tools/generate_gear_stats.py; see docs/gear-stat-data.md). -->
     <EmbeddedResource Include="Resources\GearStats.json" />
+    <!-- Phase 1 (unified editor): The Pre-Sequel data set, from
+         Gibbed's BorderlandsOzDumps (zlib lineage). Loaded when a
+         TPS save is opened; see GameInfoSet. -->
+    <EmbeddedResource Include="Resources\Tps\Downloadable Package Display Name Overrides.json" />
+    <EmbeddedResource Include="Resources\Tps\Platform Configurations.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Asset Library Manager.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Customizations.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Downloadable Contents.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Downloadable Packages.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Fast Travel Station Ordering.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Item Balance.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Item Balance Part Lists.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Item Name Parts.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Item Part Lists.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Item Parts.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Items.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Player Classes.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Travel Stations.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Weapon Balance.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Weapon Balance Part Lists.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Weapon Name Parts.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Weapon Part Lists.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Weapon Parts.json" />
+    <EmbeddedResource Include="Resources\Tps\Dumps\Weapon Types.json" />
   </ItemGroup>
 </Project>

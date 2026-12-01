@@ -20,51 +20,128 @@
  *    distribution.
  */
 
+// Phase 1 (unified editor, TJRitz fork): InfoManager now holds one
+// GameInfoSet per game and delegates to the active one. The static
+// property surface is unchanged, so existing call sites are
+// behavior-identical for Borderlands 2. SetGame() swaps the active
+// set when a save of another game is opened (or the user switches
+// games in the shell); sets load lazily and are cached.
+
+using System.Collections.Generic;
+
 namespace Gibbed.Borderlands2.GameInfo
 {
     public static class InfoManager
     {
-        public static InfoDictionary<DownloadablePackageDefinition> DownloadablePackages { get; private set; }
-        public static InfoDictionary<DownloadableContentDefinition> DownloadableContents { get; private set; }
-        public static InfoDictionary<Platform, PlatformConfiguration> PlatformConfigurations { get; private set; }
-        public static AssetLibraryManager AssetLibraryManager { get; private set; }
-        public static InfoDictionary<PlayerClassDefinition> PlayerClasses { get; private set; }
-        public static InfoDictionary<WeaponTypeDefinition> WeaponTypes { get; private set; }
-        public static InfoDictionary<WeaponNamePartDefinition> WeaponNameParts { get; private set; }
-        public static InfoDictionary<WeaponBalanceDefinition> WeaponBalance { get; private set; }
-        public static InfoDictionary<WeaponPartDefinition> WeaponParts { get; private set; }
-        public static InfoDictionary<ItemDefinition> Items { get; private set; }
-        public static InfoDictionary<ItemNamePartDefinition> ItemNameParts { get; private set; }
-        public static InfoDictionary<ItemBalanceDefinition> ItemBalance { get; private set; }
-        public static InfoDictionary<ItemPartDefinition> ItemParts { get; private set; }
-        public static InfoDictionary<CustomizationDefinition> Customizations { get; private set; }
-        public static InfoDictionary<TravelStationDefinition> TravelStations { get; private set; }
-        public static InfoDictionary<FastTravelStationOrdering> FastTravelStationOrdering { get; private set; }
+        private static readonly Dictionary<GameKind, GameInfoSet> _Sets =
+            new Dictionary<GameKind, GameInfoSet>();
+        private static GameInfoSet _Current;
+
+        public static GameKind CurrentGame
+        {
+            get { return _Current.Game; }
+        }
+
+        public static GameInfoSet Current
+        {
+            get { return _Current; }
+        }
+
+        public static void SetGame(GameKind game)
+        {
+            GameInfoSet set;
+            if (_Sets.TryGetValue(game, out set) == false)
+            {
+                set = GameInfoSet.Load(game);
+                _Sets.Add(game, set);
+            }
+
+            _Current = set;
+        }
+
+        public static InfoDictionary<DownloadablePackageDefinition> DownloadablePackages
+        {
+            get { return _Current.DownloadablePackages; }
+        }
+
+        public static InfoDictionary<DownloadableContentDefinition> DownloadableContents
+        {
+            get { return _Current.DownloadableContents; }
+        }
+
+        public static InfoDictionary<Platform, PlatformConfiguration> PlatformConfigurations
+        {
+            get { return _Current.PlatformConfigurations; }
+        }
+
+        public static AssetLibraryManager AssetLibraryManager
+        {
+            get { return _Current.AssetLibraryManager; }
+        }
+
+        public static InfoDictionary<PlayerClassDefinition> PlayerClasses
+        {
+            get { return _Current.PlayerClasses; }
+        }
+
+        public static InfoDictionary<WeaponTypeDefinition> WeaponTypes
+        {
+            get { return _Current.WeaponTypes; }
+        }
+
+        public static InfoDictionary<WeaponNamePartDefinition> WeaponNameParts
+        {
+            get { return _Current.WeaponNameParts; }
+        }
+
+        public static InfoDictionary<WeaponBalanceDefinition> WeaponBalance
+        {
+            get { return _Current.WeaponBalance; }
+        }
+
+        public static InfoDictionary<WeaponPartDefinition> WeaponParts
+        {
+            get { return _Current.WeaponParts; }
+        }
+
+        public static InfoDictionary<ItemDefinition> Items
+        {
+            get { return _Current.Items; }
+        }
+
+        public static InfoDictionary<ItemNamePartDefinition> ItemNameParts
+        {
+            get { return _Current.ItemNameParts; }
+        }
+
+        public static InfoDictionary<ItemBalanceDefinition> ItemBalance
+        {
+            get { return _Current.ItemBalance; }
+        }
+
+        public static InfoDictionary<ItemPartDefinition> ItemParts
+        {
+            get { return _Current.ItemParts; }
+        }
+
+        public static InfoDictionary<CustomizationDefinition> Customizations
+        {
+            get { return _Current.Customizations; }
+        }
+
+        public static InfoDictionary<TravelStationDefinition> TravelStations
+        {
+            get { return _Current.TravelStations; }
+        }
+
+        public static InfoDictionary<FastTravelStationOrdering> FastTravelStationOrdering
+        {
+            get { return _Current.FastTravelStationOrdering; }
+        }
 
         static InfoManager()
         {
-            DownloadablePackages = Loaders.DownloadablePackageDefinitionLoader.Load();
-            DownloadableContents = Loaders.DownloadableContentDefinitionLoader.Load(DownloadablePackages);
-
-            PlatformConfigurations = Loaders.PlatformConfigurationLoader.Load();
-            AssetLibraryManager = Loaders.AssetLibraryManagerLoader.Load();
-            PlayerClasses = Loaders.PlayerClassDefinitionLoader.Load(DownloadableContents);
-
-            WeaponTypes = Loaders.WeaponTypeDefinitionLoader.Load();
-            WeaponNameParts = Loaders.WeaponNamePartDefinitionLoader.Load();
-            WeaponBalance = Loaders.WeaponBalanceDefinitionLoader.Load(WeaponTypes);
-            WeaponParts = Loaders.WeaponPartDefinitionLoader.Load();
-
-            Items = Loaders.ItemDefinitionLoader.Load();
-            ItemNameParts = Loaders.ItemNamePartDefinitionLoader.Load();
-            ItemBalance = Loaders.ItemBalanceDefinitionLoader.Load(Items);
-            ItemParts = Loaders.ItemPartDefinitionLoader.Load();
-
-            Customizations = Loaders.CustomizationDefinitionLoader.Load(DownloadableContents);
-
-            TravelStations = Loaders.TravelStationDefinitionLoader.Load(DownloadableContents);
-            FastTravelStationOrdering = Loaders.FastTravelStationOrderingLoader.Load(
-                TravelStations, DownloadableContents);
+            SetGame(GameKind.Borderlands2);
         }
 
         // Just a way to get the static initializer called.

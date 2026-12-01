@@ -131,7 +131,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             var sb = new StringBuilder();
             sb.AppendLine("------------------------------------------------------------");
-            sb.AppendLine(string.Format("[{0}] {1} - Borderlands 2 Save Editor v1.0",
+            sb.AppendLine(string.Format("[{0}] {1} - TJ Ritz's Borderlands Save Editor v" + AppInfo.CurrentVersion,
                 DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), kind));
 
             if (string.IsNullOrEmpty(message) == false)

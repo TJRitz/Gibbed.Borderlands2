@@ -1,12 +1,13 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net40</TargetFramework>
-    <AssemblyTitle>TJ Ritz's Borderlands 2 Save Editor</AssemblyTitle>
-    <AssemblyName>TJ Ritzs Borderlands 2 Save Editor</AssemblyName>
+    <AssemblyTitle>TJ Ritz's Borderlands Save Editor</AssemblyTitle>
+    <AssemblyName>TJ Ritzs Borderlands Save Editor</AssemblyName>
     <Company>Gibbed</Company>
     <Authors>Gibbed</Authors>
-    <Description>http://gib.me/</Description>
+    <Product>TJ Ritz's Borderlands Save Editor</Product>
+    <Description>TJ Ritz's Borderlands Save Editor — a save editor for Borderlands 2 and Borderlands: The Pre-Sequel, based on Gibbed's Borderlands 2 Save Editor (http://gib.me/).</Description>
     <Copyright>Copyright © Gibbed 2019</Copyright>
     <Version>1.0.0</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
@@ -86,6 +87,16 @@
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
+  <!-- Phase 1 rename bridge: the exe is now "TJ Ritzs Borderlands
+       Save Editor.exe"; also copy it to the legacy name so the
+       current workflow staging step and updaters in shipped
+       builds (which only know the old asset names) keep working.
+       Releases ship both names until the bridge is retired. -->
+  <Target Name="CopyLegacyExeName" AfterTargets="Build" Condition="'$(Configuration)'=='SaveEdit Packaging'">
+    <Copy SourceFiles="$(TargetPath)"
+          DestinationFiles="$(OutDir)TJ Ritzs Borderlands 2 Save Editor.exe"
+          SkipUnchangedFiles="false" />
+  </Target>
   <Target Name="RemoveBadReferencedAssemblies" AfterTargets="ResolveAssemblyReferences" Condition="'$(Configuration)'!='SaveEdit Packaging'">
     <ItemGroup>
       <AssembliesToEmbed Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Extension)'=='.dll'" />

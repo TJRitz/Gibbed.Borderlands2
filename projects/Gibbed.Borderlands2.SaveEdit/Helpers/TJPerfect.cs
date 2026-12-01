@@ -66,6 +66,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -79,7 +81,22 @@ namespace Gibbed.Borderlands2.SaveEdit
             "grip",
             "stock",
             "accessory #1",
+            // Phase 1: The Pre-Sequel's second accessory slot
+            // (Piercing Rounds). BL2 tables never list it, so BL2
+            // presets are unchanged.
+            "accessory #2",
         };
+
+        // Phase 1 (unified editor): TJ's Perfect for The Pre-Sequel
+        // is the same Perfect (Terry's definition), plus Piercing
+        // Rounds (30% chance to ignore shields) in accessory #2 on
+        // every gun, and a Laser entry (Maliwan sight, Dahl front
+        // grip + stock — lasers have no Jakobs grip; Terry to
+        // confirm). Classic-type part paths are shared with BL2's
+        // data; the balance-pool check in ApplyPart skips anything
+        // a TPS gun can't take.
+        private const string _PiercingRounds =
+            "GD_Weap_Accessories.Moonstone.Moonstone_Attachment_PiercingRounds";
 
         // Preset tables: sync weapon-type string ("shotgun", "pistol",
         // "smg", "sniper", "assault rifle", "rocket launcher") ->
@@ -214,12 +231,41 @@ namespace Gibbed.Borderlands2.SaveEdit
             },
         };
 
+        private static Dictionary<string, Dictionary<string, string[]>> BuildTpsTable(
+            Dictionary<string, Dictionary<string, string[]>> source)
+        {
+            var table = new Dictionary<string, Dictionary<string, string[]>>();
+            foreach (var kv in source)
+            {
+                var parts = new Dictionary<string, string[]>(kv.Value);
+                parts["accessory #2"] = new[] { _PiercingRounds };
+                table[kv.Key] = parts;
+            }
+
+            table["laser"] = new Dictionary<string, string[]>
+            {
+                { "sight", new[] { "GD_Cork_Weap_Lasers.Sight.Laser_Sight_Maliwan" } },
+                { "grip", new[] { "GD_Cork_Weap_Lasers.FrontGrip.Laser_FrontGrip_Dahl" } },
+                { "stock", new[] { "GD_Cork_Weap_Lasers.Stock.Laser_Stock_Dahl" } },
+                { "accessory #2", new[] { _PiercingRounds } },
+            };
+            return table;
+        }
+
+        private static readonly Dictionary<string, Dictionary<string, string[]>> _Preset1Tps =
+            BuildTpsTable(_Preset1);
+
+        private static readonly Dictionary<string, Dictionary<string, string[]>> _Preset2Tps =
+            BuildTpsTable(_Preset2);
+
         // The preset's part paths for a weapon type (sync dropdown
         // string) and preset number (1 or 2; anything else reads as
         // Preset 1). Empty when the type is unknown.
         public static Dictionary<string, string[]> GetPresetParts(string weaponType, int preset)
         {
-            var table = preset == 2 ? _Preset2 : _Preset1;
+            var table = GameModules.Current.Kind == GameKind.PreSequel
+                            ? (preset == 2 ? _Preset2Tps : _Preset1Tps)
+                            : (preset == 2 ? _Preset2 : _Preset1);
             Dictionary<string, string[]> parts;
             if (table.TryGetValue(weaponType, out parts) == false)
             {
@@ -265,9 +311,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Whether the menu button should be enabled for the current
         // sync-dropdown state: weapons only, a known weapon type, and
         // an aspect the preset covers. Pistols and rocket launchers
-        // have no stock in the preset, so stock is disabled for them;
-        // accessory #2 is disabled for every type (no preset part
-        // exists for it — see the header note).
+        // have no stock in the preset, so stock is disabled for them.
+        // Accessory #2 is covered only by the Pre-Sequel tables
+        // (Piercing Rounds), so it stays disabled for Borderlands 2.
         public static bool CanApply(string kind, string weaponType, string aspect)
         {
             if (kind != "weapon")
@@ -437,6 +483,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                     pool = target.Accessory1PartAssets.Cast<string>();
                     current = target.Accessory1Part;
                     break;
+                case "accessory #2":
+                    pool = target.Accessory2PartAssets.Cast<string>();
+                    current = target.Accessory2Part;
+                    break;
                 default:
                     return false;
             }
@@ -468,6 +518,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                         break;
                     case "accessory #1":
                         target.Accessory1Part = candidate;
+                        break;
+                    case "accessory #2":
+                        target.Accessory2Part = candidate;
                         break;
                 }
                 return true;

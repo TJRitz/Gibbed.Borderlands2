@@ -48,6 +48,8 @@ using System.IO;
 using System.Text;
 using Microsoft.Win32;
 
+using Gibbed.Borderlands2.SaveEdit.Games;
+
 namespace Gibbed.Borderlands2.SaveEdit
 {
     internal static class GamePatcher
@@ -314,6 +316,116 @@ namespace Gibbed.Borderlands2.SaveEdit
         };
 
         // ----------------------------------------------------------------
+        // The Pre-Sequel profile (Phase 1)
+        // ----------------------------------------------------------------
+
+        // TPS weapons: the same ValidateWeaponDefinition idiom
+        // with esi instead of edi, and each site carries its jump
+        // displacement plus the shared tail (push eax; lea ecx,
+        // [ebp-0x24]) that keeps the pattern unique. Patterns
+        // verified against OpenBLCMM's published TPS Windows hex
+        // edits (byte patterns are format facts; the patching
+        // engine here is this editor's own). Only bytes 3 and 7
+        // change, exactly like Borderlands 2.
+        private static PatchSite TpsWeaponSite(string name, byte offset, byte displacement)
+        {
+            var strict = new byte?[]
+            {
+                0x83, 0x7E, offset, 0x00, 0x8D, 0x46, offset, 0x74,
+                displacement, 0x50, 0x8D, 0x4D, 0xDC,
+            };
+            var loose = (byte?[])strict.Clone();
+            loose[8] = null;
+
+            var patched = new byte?[strict.Length];
+            patched[3] = 0xFF;
+            patched[7] = 0x75;
+
+            return new PatchSite()
+            {
+                Name = name,
+                OriginalVariants = new[] { strict, loose },
+                Patched = patched,
+            };
+        }
+
+        private static readonly PatchGroup _TpsWeaponGroup = new PatchGroup()
+        {
+            Name = "Weapons",
+            Sites = new[]
+            {
+                TpsWeaponSite("Weapon Body", 0x10, 0x30),
+                TpsWeaponSite("Weapon Grip", 0x14, 0x0D),
+                TpsWeaponSite("Weapon Barrel", 0x18, 0x11),
+                TpsWeaponSite("Weapon Sight", 0x1C, 0x11),
+                TpsWeaponSite("Weapon Stock", 0x20, 0x11),
+                TpsWeaponSite("Weapon Element", 0x24, 0x11),
+                TpsWeaponSite("Weapon Accessory 1", 0x28, 0x11),
+                TpsWeaponSite("Weapon Accessory 2", 0x2C, 0x11),
+                TpsWeaponSite("Weapon Material", 0x30, 0x11),
+            },
+        };
+
+        // TPS items: no Windows pattern set is publicly archived
+        // either (OpenBLCMM's Windows TPS edits are weapons-only,
+        // same as Borderlands 2). NotCovered until the diagnostic
+        // scan identifies candidates on a real exe.
+        private static readonly PatchGroup _TpsItemGroup = new PatchGroup()
+        {
+            Name = "Items",
+            Sites = new PatchSite[0],
+        };
+
+        private sealed class PatchProfile
+        {
+            public GameKind Game;
+            public string DisplayName;
+            public string ExeFileName;
+            public string ProcessName;
+            public int SteamAppId;
+            public string SteamFolderName;
+            public string EpicFolderName;
+            public PatchGroup WeaponGroup;
+            public PatchGroup ItemGroup;
+
+            public PatchGroup[] Groups
+            {
+                get { return new[] { this.WeaponGroup, this.ItemGroup }; }
+            }
+        }
+
+        private static readonly PatchProfile _Bl2Profile = new PatchProfile()
+        {
+            Game = GameKind.Borderlands2,
+            DisplayName = "Borderlands 2",
+            ExeFileName = "Borderlands2.exe",
+            ProcessName = "Borderlands2",
+            SteamAppId = 49520,
+            SteamFolderName = "Borderlands 2",
+            EpicFolderName = "Borderlands2",
+            WeaponGroup = _WeaponGroup,
+            ItemGroup = _ItemGroup,
+        };
+
+        private static readonly PatchProfile _TpsProfile = new PatchProfile()
+        {
+            Game = GameKind.PreSequel,
+            DisplayName = "Borderlands: The Pre-Sequel",
+            ExeFileName = "BorderlandsPreSequel.exe",
+            ProcessName = "BorderlandsPreSequel",
+            SteamAppId = 261640,
+            SteamFolderName = "BorderlandsPreSequel",
+            EpicFolderName = "BorderlandsPreSequel",
+            WeaponGroup = _TpsWeaponGroup,
+            ItemGroup = _TpsItemGroup,
+        };
+
+        private static PatchProfile ProfileFor(GameKind game)
+        {
+            return game == GameKind.PreSequel ? _TpsProfile : _Bl2Profile;
+        }
+
+        // ----------------------------------------------------------------
         // Finding the game
         // ----------------------------------------------------------------
 
@@ -322,7 +434,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Returns null when nothing is found — the user can Browse.
         public static string FindBorderlands2Exe()
         {
-            foreach (var candidate in CandidateExePaths())
+            return FindGameExe(GameKind.Borderlands2);
+        }
+
+        public static string FindGameExe(GameKind game)
+        {
+            foreach (var candidate in CandidateExePaths(ProfileFor(game)))
             {
                 try
                 {
@@ -339,13 +456,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             return null;
         }
 
-        private static IEnumerable<string> CandidateExePaths()
+        private static IEnumerable<string> CandidateExePaths(PatchProfile profile)
         {
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             // Steam's uninstall registry entry names the install
             // folder directly (the same key OpenBLCMM reads).
-            foreach (var path in SteamUninstallCandidatePaths())
+            foreach (var path in SteamUninstallCandidatePaths(profile))
             {
                 if (seen.Add(path) == true)
                 {
@@ -360,8 +477,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     var path = Path.Combine(
                         library,
-                        "steamapps", "common", "Borderlands 2",
-                        "Binaries", "Win32", "Borderlands2.exe");
+                        "steamapps", "common", profile.SteamFolderName,
+                        "Binaries", "Win32", profile.ExeFileName);
                     if (seen.Add(path) == true)
                     {
                         yield return path;
@@ -370,7 +487,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             // Epic Games Launcher manifests.
-            foreach (var path in EpicCandidatePaths())
+            foreach (var path in EpicCandidatePaths(profile))
             {
                 if (seen.Add(path) == true)
                 {
@@ -381,10 +498,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Usual fixed locations, as a last resort.
             var fixedPaths = new[]
             {
-                @"C:\Program Files (x86)\Steam\steamapps\common\Borderlands 2\Binaries\Win32\Borderlands2.exe",
-                @"C:\Program Files\Steam\steamapps\common\Borderlands 2\Binaries\Win32\Borderlands2.exe",
-                @"C:\Program Files\Epic Games\Borderlands2\Binaries\Win32\Borderlands2.exe",
-                @"C:\Program Files (x86)\Epic Games\Borderlands2\Binaries\Win32\Borderlands2.exe",
+                @"C:\Program Files (x86)\Steam\steamapps\common\" + profile.SteamFolderName + @"\Binaries\Win32\" + profile.ExeFileName,
+                @"C:\Program Files\Steam\steamapps\common\" + profile.SteamFolderName + @"\Binaries\Win32\" + profile.ExeFileName,
+                @"C:\Program Files\Epic Games\" + profile.EpicFolderName + @"\Binaries\Win32\" + profile.ExeFileName,
+                @"C:\Program Files (x86)\Epic Games\" + profile.EpicFolderName + @"\Binaries\Win32\" + profile.ExeFileName,
             };
             foreach (var path in fixedPaths)
             {
@@ -396,13 +513,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // HKLM\...\Uninstall\Steam App 49520 → InstallLocation.
-        private static IEnumerable<string> SteamUninstallCandidatePaths()
+        private static IEnumerable<string> SteamUninstallCandidatePaths(PatchProfile profile)
         {
             var paths = new List<string>();
             var keyNames = new[]
             {
-                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 49520",
-                @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 49520",
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App " + profile.SteamAppId,
+                @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Steam App " + profile.SteamAppId,
             };
 
             foreach (var keyName in keyNames)
@@ -420,7 +537,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         if (string.IsNullOrEmpty(installLocation) == false)
                         {
                             paths.Add(Path.Combine(
-                                installLocation, "Binaries", "Win32", "Borderlands2.exe"));
+                                installLocation, "Binaries", "Win32", profile.ExeFileName));
                         }
                     }
                 }
@@ -550,7 +667,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Epic manifests are JSON .item files under
         // %ProgramData%\Epic\EpicGamesLauncher\Data\Manifests with an
         // InstallLocation per game. Pick the Borderlands 2 one.
-        private static IEnumerable<string> EpicCandidatePaths()
+        private static IEnumerable<string> EpicCandidatePaths(PatchProfile profile)
         {
             var paths = new List<string>();
 
@@ -582,9 +699,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                         }
 
                         paths.Add(Path.Combine(
-                            installLocation, "Binaries", "Win32", "Borderlands2.exe"));
+                            installLocation, "Binaries", "Win32", profile.ExeFileName));
                         paths.Add(Path.Combine(
-                            installLocation, "Borderlands2", "Binaries", "Win32", "Borderlands2.exe"));
+                            installLocation, profile.EpicFolderName, "Binaries", "Win32", profile.ExeFileName));
                     }
                     catch
                     {
@@ -649,12 +766,22 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public static PatchState GetWeaponPatchState(string exePath)
         {
-            return GetGroupState(exePath, _WeaponGroup);
+            return GetWeaponPatchState(exePath, GameKind.Borderlands2);
+        }
+
+        public static PatchState GetWeaponPatchState(string exePath, GameKind game)
+        {
+            return GetGroupState(exePath, ProfileFor(game).WeaponGroup);
         }
 
         public static PatchState GetItemPatchState(string exePath)
         {
-            return GetGroupState(exePath, _ItemGroup);
+            return GetItemPatchState(exePath, GameKind.Borderlands2);
+        }
+
+        public static PatchState GetItemPatchState(string exePath, GameKind game)
+        {
+            return GetGroupState(exePath, ProfileFor(game).ItemGroup);
         }
 
         private static PatchState GetGroupState(string exePath, PatchGroup group)
@@ -755,8 +882,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Session caches for the Custom Items hybrid notes:
         // detection reads the exe once per group, then remembers.
         // Invalidated whenever this editor patches or restores.
-        private static bool? _WeaponDisabledCache;
-        private static bool? _ItemDisabledCache;
+        private static readonly Dictionary<GameKind, bool> _WeaponDisabledCache =
+            new Dictionary<GameKind, bool>();
+        private static readonly Dictionary<GameKind, bool> _ItemDisabledCache =
+            new Dictionary<GameKind, bool>();
 
         // True when the sanity check for that kind of gear is off
         // in this PC's game exe (patched bytes present). Used by
@@ -764,31 +893,33 @@ namespace Gibbed.Borderlands2.SaveEdit
         // check off, an item hybrid only the item check.
         public static bool IsSanityCheckDisabledFor(bool weapon)
         {
-            if (weapon == true && _WeaponDisabledCache.HasValue == true)
-            {
-                return _WeaponDisabledCache.Value;
-            }
+            return IsSanityCheckDisabledFor(weapon, GameModules.Current.Kind);
+        }
 
-            if (weapon == false && _ItemDisabledCache.HasValue == true)
+        public static bool IsSanityCheckDisabledFor(bool weapon, GameKind game)
+        {
+            var cache = weapon == true ? _WeaponDisabledCache : _ItemDisabledCache;
+            bool cached;
+            if (cache.TryGetValue(game, out cached) == true)
             {
-                return _ItemDisabledCache.Value;
+                return cached;
             }
 
             bool disabled = false;
             try
             {
-                var exePath = SettingsViewModel.CurrentBorderlands2ExePath;
+                var exePath = SettingsViewModel.CurrentGameExePath(game);
                 if (string.IsNullOrEmpty(exePath) == true ||
                     File.Exists(exePath) == false)
                 {
-                    exePath = FindBorderlands2Exe();
+                    exePath = FindGameExe(game);
                 }
 
                 if (string.IsNullOrEmpty(exePath) == false)
                 {
                     var state = weapon == true
-                        ? GetWeaponPatchState(exePath)
-                        : GetItemPatchState(exePath);
+                        ? GetWeaponPatchState(exePath, game)
+                        : GetItemPatchState(exePath, game);
                     disabled = state == PatchState.Disabled;
                 }
             }
@@ -797,22 +928,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 disabled = false;
             }
 
-            if (weapon == true)
-            {
-                _WeaponDisabledCache = disabled;
-            }
-            else
-            {
-                _ItemDisabledCache = disabled;
-            }
-
+            cache[game] = disabled;
             return disabled;
         }
 
         private static void InvalidateSanityCaches()
         {
-            _WeaponDisabledCache = null;
-            _ItemDisabledCache = null;
+            _WeaponDisabledCache.Clear();
+            _ItemDisabledCache.Clear();
         }
 
         // ----------------------------------------------------------------
@@ -828,6 +951,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         // report; candidateCount counts call-site candidates
         // (original or patched form).
         public static string RunItemDiagnostic(string exePath, out int candidateCount)
+        {
+            return RunItemDiagnostic(exePath, GameKind.Borderlands2, out candidateCount);
+        }
+
+        public static string RunItemDiagnostic(string exePath, GameKind game, out int candidateCount)
         {
             candidateCount = 0;
             var report = new StringBuilder();
@@ -846,6 +974,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             report.AppendLine("exe size: " + bytes.Length + " bytes");
+
+            if (game == GameKind.PreSequel)
+            {
+                return RunTpsItemDiagnostic(bytes, report, out candidateCount);
+            }
 
             // The item bypass locates one call site: five call
             // bytes followed by the 15-byte epilogue locator
@@ -909,24 +1042,100 @@ namespace Gibbed.Borderlands2.SaveEdit
             return report.ToString();
         }
 
+
+        // The Pre-Sequel's item-validator patterns are not verified
+        // yet, so its diagnostic is the generic scan: every
+        // cmp [reg+off],0 / lea / je site (the idiom the weapon
+        // check uses), across registers and part-field offsets,
+        // with the known TPS weapon sites (esi family) marked as
+        // the anchor. Read-only; produces the evidence needed to
+        // verify TPS item patterns on a real exe.
+        private static string RunTpsItemDiagnostic(
+            byte[] bytes, StringBuilder report, out int candidateCount)
+        {
+            candidateCount = 0;
+            report.AppendLine("game: Borderlands: The Pre-Sequel (item patterns not verified yet)");
+
+            var weaponOffsets = new List<int>();
+            foreach (var site in _TpsWeaponGroup.Sites)
+            {
+                int offset = ResolveSite(bytes, site, false);
+                if (offset < 0)
+                {
+                    offset = ResolveSite(bytes, site, true);
+                }
+
+                if (offset >= 0)
+                {
+                    weaponOffsets.Add(offset);
+                }
+            }
+
+            report.AppendLine("known weapon sites found: " + weaponOffsets.Count +
+                " of " + _TpsWeaponGroup.Sites.Length + " (the anchor — these are the weapon check)");
+
+            // cmp dword ptr [reg+off], 0 ; lea eax, [reg+off] ; je
+            // ModRM reg field selects the base register; the lea
+            // always loads eax. Scan the plausible part-field
+            // offsets (0x08..0x40 step 4).
+            var familyNames = new[] { "eax", "ecx", "edx", "ebx", "esi", "edi" };
+            var familyCodes = new byte[] { 0x78, 0x79, 0x7A, 0x7B, 0x7E, 0x7F };
+            var leaCodes = new byte[] { 0x40, 0x41, 0x42, 0x43, 0x46, 0x47 };
+            for (int f = 0; f < familyNames.Length; f++)
+            {
+                for (int off = 0x08; off <= 0x40; off += 4)
+                {
+                    var pattern = new byte?[]
+                    {
+                        0x83, familyCodes[f], (byte)off, 0x00,
+                        0x8D, leaCodes[f], (byte)off, 0x74,
+                    };
+                    foreach (var match in FindPattern(bytes, pattern))
+                    {
+                        bool isWeaponSite = familyNames[f] == "esi" &&
+                            weaponOffsets.Contains(match);
+                        report.AppendLine(string.Format(
+                            "  candidate at 0x{0:X}: [{1}+0x{2:X2}]{3}",
+                            match, familyNames[f], off,
+                            isWeaponSite == true ? " [known weapon site]" : ""));
+                        if (isWeaponSite == false)
+                        {
+                            candidateCount++;
+                        }
+                    }
+                }
+            }
+
+            report.AppendLine("non-weapon candidates: " + candidateCount);
+            report.AppendLine(
+                "These are candidate item-validator sites. Nothing is written; send this report to Aurora so the TPS item patterns can be verified against a real exe.");
+            return report.ToString();
+        }
+
         // ----------------------------------------------------------------
         // Patching
         // ----------------------------------------------------------------
 
         public static PatchResult DisableSanityCheck(string exePath)
         {
+            return DisableSanityCheck(exePath, GameKind.Borderlands2);
+        }
+
+        public static PatchResult DisableSanityCheck(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
             var result = new PatchResult();
 
             if (string.IsNullOrEmpty(exePath) == true ||
                 File.Exists(exePath) == false)
             {
-                result.Message = "Borderlands2.exe was not found. Use Browse to point at it first.";
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
                 return result;
             }
 
-            if (GameRunningCheck.IsBorderlands2Running() == true)
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
             {
-                result.Message = "Borderlands 2 is still running. Quit the game first — patching a running game exe is not safe.";
+                result.Message = profile.DisplayName + " is still running. Quit the game first — patching a running game exe is not safe.";
                 return result;
             }
 
@@ -937,7 +1146,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             catch (Exception ex)
             {
-                result.Message = "Borderlands2.exe could not be read: " + ex.Message;
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
                 return result;
             }
 
@@ -946,7 +1155,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Anything else refuses the whole patch.
             var groupsToPatch = new List<PatchGroup>();
             var alreadyOff = new List<string>();
-            foreach (var group in _Groups)
+            foreach (var group in profile.Groups)
             {
                 if (group.IsCovered == false)
                 {
@@ -1024,7 +1233,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             string backupError;
             if (TryCreateBackup(exePath, original, out backupPath, out backupError) == false)
             {
-                result.Message = "A backup of Borderlands2.exe could not be written, so nothing was patched. " + backupError;
+                result.Message = "A backup of " + profile.ExeFileName + " could not be written, so nothing was patched. " + backupError;
                 return result;
             }
 
@@ -1093,16 +1302,22 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public static PatchResult RestoreOriginal(string exePath)
         {
+            return RestoreOriginal(exePath, GameKind.Borderlands2);
+        }
+
+        public static PatchResult RestoreOriginal(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
             var result = new PatchResult();
 
             if (string.IsNullOrEmpty(exePath) == true ||
                 File.Exists(exePath) == false)
             {
-                result.Message = "Borderlands2.exe was not found. Use Browse to point at it first.";
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
                 return result;
             }
 
-            if (GameRunningCheck.IsBorderlands2Running() == true)
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
             {
                 result.Message = "Borderlands 2 is still running. Quit the game first, then restore.";
                 return result;
@@ -1125,7 +1340,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // The backup must itself be a recognized exe: every
                 // covered group in a known state. Refuse a backup
                 // that matches nothing we recognize.
-                foreach (var group in _Groups)
+                foreach (var group in profile.Groups)
                 {
                     if (group.IsCovered == false)
                     {
@@ -1136,7 +1351,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     if (backupState == PatchState.UnknownBuild ||
                         backupState == PatchState.Ambiguous)
                     {
-                        result.Message = "The newest backup (" + backupPath + ") does not match a recognized Borderlands2.exe build, so it was not restored. Nothing was changed.";
+                        result.Message = "The newest backup (" + backupPath + ") does not match a recognized " + profile.ExeFileName + " build, so it was not restored. Nothing was changed.";
                         return result;
                     }
                 }
@@ -1157,7 +1372,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     var restored = ReadExeBytes(exePath);
                     if (BytesEqual(restored, backupBytes) == false)
                     {
-                        result.Message = "The restore did not verify byte-for-byte. The backup is still at:\n" + backupPath + "\n\nCopy it over Borderlands2.exe by hand to finish the restore.";
+                        result.Message = "The restore did not verify byte-for-byte. The backup is still at:\n" + backupPath + "\n\nCopy it over " + profile.ExeFileName + " by hand to finish the restore.";
                         return result;
                     }
                 }
@@ -1171,7 +1386,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 InvalidateSanityCaches();
                 result.Success = true;
                 result.BackupPath = backupPath;
-                result.Message = "Original Borderlands2.exe restored from backup. The sanity check is back on.\n\nBackup used:\n" + backupPath;
+                result.Message = "Original " + profile.ExeFileName + " restored from backup. The sanity check is back on.\n\nBackup used:\n" + backupPath;
                 return result;
             }
 
@@ -1184,12 +1399,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             catch (Exception ex)
             {
-                result.Message = "Borderlands2.exe could not be read: " + ex.Message;
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
                 return result;
             }
 
             var groupsToReverse = new List<PatchGroup>();
-            foreach (var group in _Groups)
+            foreach (var group in profile.Groups)
             {
                 if (group.IsCovered == false)
                 {
@@ -1354,13 +1569,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             switch (state)
             {
                 case PatchState.UnknownBuild:
-                    return "This Borderlands2.exe does not match any build the editor knows how to patch, so nothing was changed. This can happen with a new game update — the editor needs updated patch data for it.";
+                    return "This game exe does not match any build the editor knows how to patch, so nothing was changed. This can happen with a new game update — the editor needs updated patch data for it.";
                 case PatchState.Ambiguous:
                     return "The patch pattern matched this exe in more than one place, so patching would be a guess. Nothing was changed.";
                 case PatchState.Unreadable:
-                    return "Borderlands2.exe could not be read. Nothing was changed.";
+                    return "The game exe could not be read. Nothing was changed.";
                 default:
-                    return "This Borderlands2.exe cannot be patched safely. Nothing was changed.";
+                    return "This game exe cannot be patched safely. Nothing was changed.";
             }
         }
 

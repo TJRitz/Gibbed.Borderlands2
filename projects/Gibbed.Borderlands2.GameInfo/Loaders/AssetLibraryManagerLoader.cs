@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -28,12 +28,12 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
 {
     internal static class AssetLibraryManagerLoader
     {
-        public static AssetLibraryManager Load()
+        public static AssetLibraryManager Load(string resourcePrefix)
         {
             try
             {
                 var raw = LoaderHelper.DeserializeDump<Raw.AssetLibraryManager>(
-                    "Asset Library Manager");
+                    "Asset Library Manager", resourcePrefix);
                 return CreateAssetLibraryManager(raw);
             }
             catch (Exception e)

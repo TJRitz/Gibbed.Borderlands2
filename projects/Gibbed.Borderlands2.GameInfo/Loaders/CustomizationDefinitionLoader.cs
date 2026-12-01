@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -28,13 +28,13 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
 {
     internal static class CustomizationDefinitionLoader
     {
-        public static InfoDictionary<CustomizationDefinition> Load(
+        public static InfoDictionary<CustomizationDefinition> Load(string resourcePrefix, 
             InfoDictionary<DownloadableContentDefinition> downloadableContents)
         {
             try
             {
                 var raws = LoaderHelper.DeserializeDump<Dictionary<string, Raw.CustomizationDefinition>>(
-                    "Customizations");
+                    "Customizations", resourcePrefix);
                 return new InfoDictionary<CustomizationDefinition>(
                     raws.ToDictionary(
                         kv => kv.Key,
@@ -68,6 +68,9 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
                 Type = raw.Type,
                 Usage = raw.Usage,
                 DLC = content,
+                DataName = raw.DataName,
+                PrimarySort = raw.PrimarySort,
+                SecondarySort = raw.SecondarySort,
             };
         }
     }

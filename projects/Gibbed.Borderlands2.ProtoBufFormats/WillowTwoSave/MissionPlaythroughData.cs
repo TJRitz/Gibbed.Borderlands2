@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -35,6 +35,13 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         private List<MissionData> _MissionData = new List<MissionData>();
         private List<PendingMissionRewards> _PendingMissionRewards = new List<PendingMissionRewards>();
         private List<string> _FilteredMissions = new List<string>();
+
+        // The Pre-Sequel only (Phase 1): fields 6-8. Optional here so
+        // Borderlands 2 saves (which never carry them) round-trip
+        // byte-identical; TPS saves always carry them.
+        private List<SparkMissionData> _SparkMissionList = new List<SparkMissionData>();
+        private List<string> _ActivatedTeleportersList = new List<string>();
+        private string _LastVisitedTeleporterName;
         #endregion
 
         #region Serialization
@@ -44,6 +51,8 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             this._MissionData = this._MissionData ?? new List<MissionData>();
             this._PendingMissionRewards = this._PendingMissionRewards ?? new List<PendingMissionRewards>();
             this._FilteredMissions = this._FilteredMissions ?? new List<string>();
+            this._SparkMissionList = this._SparkMissionList ?? new List<SparkMissionData>();
+            this._ActivatedTeleportersList = this._ActivatedTeleportersList ?? new List<string>();
         }
 
         private bool ShouldSerializeMissionData()
@@ -132,6 +141,48 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
                 {
                     this._FilteredMissions = value;
                     this.NotifyOfPropertyChange(nameof(FilteredMissions));
+                }
+            }
+        }
+
+        [ProtoMember(6, IsRequired = false)]
+        public List<SparkMissionData> SparkMissionList
+        {
+            get { return this._SparkMissionList; }
+            set
+            {
+                if (value != this._SparkMissionList)
+                {
+                    this._SparkMissionList = value;
+                    this.NotifyOfPropertyChange(nameof(SparkMissionList));
+                }
+            }
+        }
+
+        [ProtoMember(7, IsRequired = false)]
+        public List<string> ActivatedTeleportersList
+        {
+            get { return this._ActivatedTeleportersList; }
+            set
+            {
+                if (value != this._ActivatedTeleportersList)
+                {
+                    this._ActivatedTeleportersList = value;
+                    this.NotifyOfPropertyChange(nameof(ActivatedTeleportersList));
+                }
+            }
+        }
+
+        [ProtoMember(8, IsRequired = false)]
+        public string LastVisitedTeleporterName
+        {
+            get { return this._LastVisitedTeleporterName; }
+            set
+            {
+                if (value != this._LastVisitedTeleporterName)
+                {
+                    this._LastVisitedTeleporterName = value;
+                    this.NotifyOfPropertyChange(nameof(LastVisitedTeleporterName));
                 }
             }
         }

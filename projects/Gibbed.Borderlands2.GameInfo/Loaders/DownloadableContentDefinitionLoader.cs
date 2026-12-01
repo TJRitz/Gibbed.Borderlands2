@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -28,13 +28,13 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
 {
     internal static class DownloadableContentDefinitionLoader
     {
-        public static InfoDictionary<DownloadableContentDefinition> Load(
+        public static InfoDictionary<DownloadableContentDefinition> Load(string resourcePrefix, 
             InfoDictionary<DownloadablePackageDefinition> packages)
         {
             try
             {
                 var raws = LoaderHelper.DeserializeDump<Dictionary<string, Raw.DownloadableContentDefinition>>(
-                    "Downloadable Contents");
+                    "Downloadable Contents", resourcePrefix);
                 return new InfoDictionary<DownloadableContentDefinition>(
                     raws.ToDictionary(
                         kv => kv.Key,

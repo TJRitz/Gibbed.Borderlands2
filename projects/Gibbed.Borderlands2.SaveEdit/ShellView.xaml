@@ -215,6 +215,23 @@
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideErrorLog, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Settings" />
             </ComboBox>
+            <!-- Phase 1 (unified editor): game switcher. Names the
+                 active game; opening a save sets it by detection.
+                 Disabled while a save is open so the data set can
+                 never swap under an open save. -->
+            <ComboBox x:Name="GamePicker"
+                      SelectedIndex="{Binding Path=GameIndex, Mode=TwoWay}"
+                      IsEnabled="{Binding Path=IsGameSwitcherEnabled}"
+                      Width="150"
+                      Margin="8,0,0,0"
+                      VerticalAlignment="Center"
+                      Focusable="False"
+                      Background="{DynamicResource TjControlBackground}"
+                      Foreground="{DynamicResource TjText}"
+                      ToolTip="Active game (set automatically when a save is opened)">
+                <ComboBoxItem Content="Borderlands 2" />
+                <ComboBoxItem Content="The Pre-Sequel" />
+            </ComboBox>
         </ToolBar>
             <!-- Title box (Terry, 2026-11-30): shows the current THEME name
                  (Kiss Land, Hurry Up Tomorrow, Borderlands Orange...) instead

@@ -195,6 +195,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "shotguns";
                 case "rocket launcher":
                     return "rocket launchers";
+                case "laser":
+                    return "lasers";
                 default:
                     return "weapons";
             }

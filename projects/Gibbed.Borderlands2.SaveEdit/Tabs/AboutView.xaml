@@ -74,6 +74,17 @@
                        Foreground="{DynamicResource TjText}">
                 <Run Text="What's new in the next update" FontWeight="Bold" FontSize="15" />
             </TextBlock>
+            <TextBlock Text="The Pre-Sequel &amp; the new name" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="— The editor is becoming one editor for the whole series: it is now TJ Ritz's Borderlands Save Editor (the &quot;2&quot; is gone — it edits more than one game now). The download and exe carry the new name, and the auto-updater understands both the new and the old names, so existing installs keep updating. Your settings, logs and backups move to the new AppData folder (%APPDATA%\TJ Ritzs Borderlands Save Editor) automatically the first time — nothing is deleted." />
+                <LineBreak />
+                <Run Text="— Borderlands: The Pre-Sequel support (in progress). The editor now opens, edits and saves Pre-Sequel saves. It detects the game from the save itself — open a save and the game switcher in the toolbar follows it, and the open dialog starts in that game's save folder. Working now: Character, General, Currency (Moonstone), Backpack and Bank with the new Lasers category and Oz Kits in place of relics, the New Weapon / New Item pickers with every Pre-Sequel balance, Sync Parts and Sync All (cap level 70, no OP), TJ's Perfect for the Pre-Sequel (same Perfect parts, and accessory #2 is always Piercing Rounds — 30% chance to ignore shields — lasers included), BLOZ( item codes (paste, copy and JSON import/export all speak the active game's code), Fast Travel, Black Market (with the laser ammo SDU and the 36-slot bank), and Game Patches for BorderlandsPreSequel.exe (weapon sanity check; patterns verified against OpenBLCMM's published TPS edits). Still to come for the Pre-Sequel: stat cards and the god-roll detector in Browse Gear (the card says so plainly for now), the Custom Items catalog, the full Pre-Sequel theme pack, skill-tree and mission names (skills and missions still edit, they show their game codes for now), and item sanity-check patterns for the Pre-Sequel (Borderlands 2's item check is covered; the Pre-Sequel's is still being verified — the read-only diagnostic gathers the evidence)." />
+                <LineBreak />
+                <Run Text="— Pre-Sequel starter themes: Elpis, Helios, Concordia and Veins of Helios — the Pre-Sequel gets its own theme pack, built around its own places. Pick Pre-Sequel in Settings, then a theme. More are coming." />
+                <LineBreak />
+                <Run Text="— Fixed: Black Market SDU counts above the purchasable max (modded saves, like the infinite-ammo counts) were clamped back down when the tab loaded, which would have undone them on save. Above-max counts are kept now; the cap only stops raising a normal count past the max." />
+            </TextBlock>
             <TextBlock Text="Fixes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">
@@ -126,7 +137,7 @@
                 <LineBreak />
                 <Run Text="— Settings, logs and backups survive updates: they now live in your AppData folder (%APPDATA%\TJ Ritzs Borderlands 2 Save Editor) instead of next to the exe, so deleting the old folder to update no longer wipes them. Existing settings, logs and backups move over automatically the first time." />
                 <LineBreak />
-                <Run Text="— Release downloads use clean hyphenated names now (TJ-Ritzs-Borderlands-2-Save-Editor.exe and .zip) instead of the dotted names GitHub made out of the spaces. The auto-updater understands the new names and the old ones." />
+                <Run Text="— Release downloads use clean hyphenated names (TJ-Ritzs-Borderlands-Save-Editor.exe and .zip) instead of the dotted names GitHub made out of the spaces. The auto-updater understands every name the editor has ever shipped under." />
             </TextBlock>
             <TextBlock Text="Looks &amp; shortcuts" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
             <TextBlock TextWrapping="Wrap"

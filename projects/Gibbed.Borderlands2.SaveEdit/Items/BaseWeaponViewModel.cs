@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -30,6 +30,7 @@ using System.Windows.Data;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 using WeaponTypeKind = Gibbed.Borderlands2.GameInfo.WeaponType;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -126,7 +127,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 return string.IsNullOrEmpty(this.Balance) == false &&
-                    WeaponCategoryData.ByBalance.ContainsKey(this.Balance) == false;
+                    CategoryMap.ContainsKey(this.Balance) == false;
+            }
+        }
+
+        // Phase 1 (unified editor): the active game's explicit
+        // balance -> category mapping.
+        private static System.Collections.Generic.Dictionary<string, WeaponTypeKind> CategoryMap
+        {
+            get
+            {
+                return GameModules.Current.Kind == GameKind.PreSequel
+                           ? WeaponCategoryDataTps.ByBalance
+                           : WeaponCategoryData.ByBalance;
             }
         }
 
@@ -525,7 +538,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 return this.IsCustomBalance == true
-                    ? 6
+                    ? 7
                     : GetWeaponTypeOrder(GetWeaponType(this.Balance, this.WeaponType));
             }
         }
@@ -534,7 +547,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             // 1. Explicit category data: every game balance is listed.
             if (string.IsNullOrEmpty(balance) == false &&
-                WeaponCategoryData.ByBalance.TryGetValue(balance, out var category) == true)
+                CategoryMap.TryGetValue(balance, out var category) == true)
             {
                 return category;
             }
@@ -621,6 +634,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return "Rocket Launchers";
                 }
+                case WeaponTypeKind.Laser:
+                {
+                    return "Lasers";
+                }
             }
 
             return "Unknown";
@@ -654,9 +671,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return 5;
                 }
+                case WeaponTypeKind.Laser:
+                {
+                    return 6;
+                }
             }
 
-            return 6;
+            return 7;
         }
         #endregion
 

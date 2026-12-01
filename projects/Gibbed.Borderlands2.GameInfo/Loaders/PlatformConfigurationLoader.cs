@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -28,12 +28,12 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
 {
     internal static class PlatformConfigurationLoader
     {
-        public static InfoDictionary<Platform, PlatformConfiguration> Load()
+        public static InfoDictionary<Platform, PlatformConfiguration> Load(string resourcePrefix)
         {
             try
             {
                 var raws = LoaderHelper.Deserialize<Dictionary<Platform, Raw.PlatformConfiguration>>(
-                    "Platform Configurations");
+                    "Platform Configurations", resourcePrefix);
                 return new InfoDictionary<Platform, PlatformConfiguration>(
                     raws.ToDictionary(kv => kv.Key, CreatePlatformConfiguration));
             }

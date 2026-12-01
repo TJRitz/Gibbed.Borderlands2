@@ -477,10 +477,24 @@
                 <StackPanel>
                     <TextBlock Text="game patches"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
-                    <TextBlock Text="patch Borderlands 2 itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. weapons and items (shields, grenades, class mods, relics) are both covered — hybrid weapons and hybrid items alike stay put once the check is off."
+                    <TextBlock Text="patch the game itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. Borderlands 2: weapons and items (shields, grenades, class mods, relics) are both covered. The Pre-Sequel: weapons are covered now; its item check (shields, grenades, class mods, Oz kits) is still being verified, so item hybrids there need the Sanity Saver SDK mod for now — the read-only diagnostic below is gathering the evidence."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="game:"
+                               Width="110"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <ComboBox Width="220"
+                                  VerticalAlignment="Center"
+                                  SelectedIndex="{Binding Path=GamePatchGameIndex, Mode=TwoWay}"
+                                  Background="{DynamicResource TjControlBackground}"
+                                  Foreground="{DynamicResource TjText}">
+                            <ComboBoxItem Content="Borderlands 2" />
+                            <ComboBoxItem Content="Borderlands: The Pre-Sequel" />
+                        </ComboBox>
+                    </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
                         <Label Content="game exe:"
                                Width="110"
@@ -518,7 +532,7 @@
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                     </StackPanel>
-                    <TextBlock Text="how it stays safe: the game must be closed, the patch is found by byte pattern (never a guessed offset) and refused if it doesn't match exactly once, a timestamped backup of Borderlands2.exe is written and verified before anything changes, and the patched exe is re-checked byte-for-byte afterwards — if anything looks wrong, the backup goes straight back. restore copies that backup back over the exe."
+                    <TextBlock Text="how it stays safe: the game must be closed, the patch is found by byte pattern (never a guessed offset) and refused if it doesn't match exactly once, a timestamped backup of the game exe is written and verified before anything changes, and the patched exe is re-checked byte-for-byte afterwards — if anything looks wrong, the backup goes straight back. restore copies that backup back over the exe."
                                Margin="0,8,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -584,7 +598,7 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="settings save themselves to SaveEdit.settings.json next to the editor as soon as you change them."
+            <TextBlock Text="settings save themselves to SaveEdit.settings.json in your AppData folder as soon as you change them."
                        Margin="0,12,0,0"
                        TextWrapping="Wrap"
                        Foreground="{DynamicResource TjTextMuted}" />

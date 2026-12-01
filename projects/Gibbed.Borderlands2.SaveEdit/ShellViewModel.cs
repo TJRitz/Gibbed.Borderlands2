@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -30,6 +30,7 @@ using System.Windows;
 using System.Windows.Input;
 using Caliburn.Micro;
 using Caliburn.Micro.Contrib;
+using Gibbed.Borderlands2.SaveEdit.Games;
 using Caliburn.Micro.Contrib.Results;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Gearbox.WPF;
@@ -319,8 +320,48 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this._SaveFile = value;
                     this.NotifyOfPropertyChange(nameof(SaveFile));
                     this.NotifyOfPropertyChange(nameof(IsSectionPickerVisible));
+                    this.NotifyOfPropertyChange(nameof(IsGameSwitcherEnabled));
                 }
             }
+        }
+
+        // Phase 1 (unified editor): the active game. Opening a save
+        // sets it from detection; the toolbar switcher sets it when
+        // no save is open (it drives New Save's classes and the
+        // gear browser). While a save is open the switcher is
+        // disabled — the badge simply names the detected game.
+        public int GameIndex
+        {
+            get { return (int)GameModules.Current.Kind; }
+            set
+            {
+                var kind = (GameKind)value;
+                if (kind != GameModules.Current.Kind && this._SaveFile == null)
+                {
+                    GameModules.SetCurrent(kind);
+                    this.NotifyOfPropertyChange(nameof(GameIndex));
+                    this.NotifyOfPropertyChange(nameof(CurrentGameName));
+                    this.NotifyOfPropertyChange(nameof(PlayerClasses));
+                }
+            }
+        }
+
+        public string CurrentGameName
+        {
+            get { return GameModules.Current.DisplayName; }
+        }
+
+        public bool IsGameSwitcherEnabled
+        {
+            get { return this._SaveFile == null; }
+        }
+
+        private void ApplyDetectedGame(SaveFile saveFile)
+        {
+            GameModules.SetCurrent(saveFile.Game);
+            this.NotifyOfPropertyChange(nameof(GameIndex));
+            this.NotifyOfPropertyChange(nameof(CurrentGameName));
+            this.NotifyOfPropertyChange(nameof(PlayerClasses));
         }
 
         // Added 2026-11-29: profile.bin open state (Badass Rank / Tokens tab).
@@ -482,6 +523,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var saveFile = new SaveFile()
             {
                 Platform = Platform.PC,
+                Game = GameModules.Current.Kind,
                 SaveGame = new ProtoBufFormats.WillowTwoSave.WillowTwoPlayerSaveGame()
                 {
                     SaveGameId = 1,
@@ -793,6 +835,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                     try
                     {
+                        this.ApplyDetectedGame(saveFile);
+
                         FileFormats.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
                             saveFile.SaveGame);
 
@@ -1010,6 +1054,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     {
                         saveFile = SaveFile.Deserialize(input, platform, DeserializeSettings.None);
                     }
+
+                    this.ApplyDetectedGame(saveFile);
 
                     FileFormats.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
                         saveFile.SaveGame);
@@ -1444,10 +1490,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                               .WithDescription("Profile Files"))
                 .WithFileDo(s => fileName = s);
 
-            if (string.IsNullOrEmpty(this.SaveLoad.SavePath) == false &&
-                Directory.Exists(this.SaveLoad.SavePath) == true)
+            // Phase 1: profile.bin lives in the active game's
+            // save folder.
+            var profileFolder = SaveLoad.GameSavePath(GameModules.Current.Kind) ??
+                                this.SaveLoad.SavePath;
+            if (string.IsNullOrEmpty(profileFolder) == false &&
+                Directory.Exists(profileFolder) == true)
             {
-                ofr = ofr.In(this.SaveLoad.SavePath);
+                ofr = ofr.In(profileFolder);
             }
 
             yield return ofr;

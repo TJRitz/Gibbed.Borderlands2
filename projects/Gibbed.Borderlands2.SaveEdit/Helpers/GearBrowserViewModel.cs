@@ -16,6 +16,7 @@ using System.Windows.Input;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 using Gibbed.Gearbox.WPF;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -104,6 +105,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         private GearBrowserEntry _SelectedEntry;
         private BaseWeapon _Weapon;
         private BaseItem _Item;
+        // Phase 1: defaults follow the active game (BL2 80/OP10,
+        // TPS 70, no OP). Set in the constructor.
         private int _Level = 80;
         private int _Overpower = 10;
         private string _Search = string.Empty;
@@ -126,6 +129,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             Action<BaseItem> addItemToBackpack,
             Action<BaseItem> addItemToBank)
         {
+            this._Level = GameModules.Current.LevelCap;
+            this._Overpower = GameModules.Current.SupportsOverpower == true ? 10 : 0;
             this._AddWeaponToBackpack = addWeaponToBackpack;
             this._AddWeaponToBank = addWeaponToBank;
             this._AddItemToBackpack = addItemToBackpack;
@@ -191,7 +196,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Level; }
             set
             {
-                this._Level = Math.Max(1, Math.Min(80, value));
+                this._Level = Math.Max(1, Math.Min(GameModules.Current.LevelCap, value));
                 this.NotifyOfPropertyChange(nameof(Level));
                 RefreshStats();
             }
@@ -202,7 +207,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Overpower; }
             set
             {
-                this._Overpower = Math.Max(0, Math.Min(10, value));
+                this._Overpower = GameModules.Current.SupportsOverpower == true
+                                      ? Math.Max(0, Math.Min(10, value))
+                                      : 0;
                 this.NotifyOfPropertyChange(nameof(Overpower));
                 RefreshStats();
             }
@@ -754,6 +761,28 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.StatLines.Clear();
             if (this._SelectedEntry == null)
             {
+                return;
+            }
+
+            // Phase 1: TPS stat data lands in a follow-up batch.
+            // Until then the card says so plainly instead of
+            // showing Borderlands 2 numbers for Pre-Sequel gear.
+            if (GameModules.Current.HasGearStats == false)
+            {
+                this.DisplayName = this._Weapon != null
+                    ? PickerBuilder.WeaponDisplayName(this._Weapon)
+                    : PickerBuilder.ItemDisplayName(this._Item);
+                this.DetailText =
+                    (this._Weapon != null
+                         ? HybridViewModel.FriendlyPartName(this._Weapon.WeaponType) + " — " +
+                           PickerBuilder.RarityForBalance(this._Weapon.Balance)
+                         : this._SelectedEntry.Group) +
+                    " — " + (PickerBuilder.DlcDisplayName(this._SelectedEntry.SetId) ?? "Base Game");
+                this.StatLines.Add(
+                    "Stat cards for " + GameModules.Current.DisplayName +
+                    " are coming in a later update. Parts, levels and adding gear work now.");
+                this.GodRollText = string.Empty;
+                this.ShowGodRoll = false;
                 return;
             }
 

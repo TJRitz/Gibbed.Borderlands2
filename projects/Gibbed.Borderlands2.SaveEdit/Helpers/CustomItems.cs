@@ -33,6 +33,7 @@ using System.Threading;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -61,6 +62,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             public string Author;       // community entries only, else null
             public bool IsWeapon;
             public int SetId;
+
+            // Phase 1: which game this entry belongs to. The
+            // current catalog is Borderlands 2; a Pre-Sequel
+            // catalog seeds in a follow-up batch.
+            public GameKind Game;
 
             // Built-in definition (balance + parts). Parts order:
             // weapons Body, Grip, Barrel, Sight, Stock, Elemental,
@@ -126,7 +132,23 @@ namespace Gibbed.Borderlands2.SaveEdit
         // built-in definition is the verified one).
         public static List<CustomItemEntry> GetAllEntries()
         {
-            var entries = new List<CustomItemEntry>(BuiltInEntries);
+            // Phase 1: entries are per-game. The community fetch
+            // serves the Borderlands 2 catalog; other games get
+            // their catalogs in later batches.
+            var game = GameModules.Current.Kind;
+            var entries = new List<CustomItemEntry>();
+            foreach (var entry in BuiltInEntries)
+            {
+                if (entry.Game == game)
+                {
+                    entries.Add(entry);
+                }
+            }
+
+            if (game != GameKind.Borderlands2)
+            {
+                return entries;
+            }
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var entry in entries)
             {
@@ -521,7 +543,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 var request = (HttpWebRequest)WebRequest.Create(url);
                 request.Timeout = 8000;
                 request.ReadWriteTimeout = 8000;
-                request.UserAgent = "TJ Ritzs Borderlands 2 Save Editor";
+                request.UserAgent = "TJ Ritzs Borderlands Save Editor";
                 using (var response = (HttpWebResponse)request.GetResponse())
                 {
                     if (response.StatusCode != HttpStatusCode.OK)

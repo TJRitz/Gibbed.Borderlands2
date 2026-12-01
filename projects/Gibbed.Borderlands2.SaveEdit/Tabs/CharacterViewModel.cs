@@ -309,6 +309,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void ImportData(WillowTwoPlayerSaveGame saveGame)
         {
+            // Phase 1: class/customization lists are per-game;
+            // rebuild them for the game this save belongs to.
+            this.BuildPlayerClasses();
+            this.BuildCustomizationAssets();
+
             this.PlayerClass = saveGame.PlayerClass;
 
             var expLevel = saveGame.ExpLevel;

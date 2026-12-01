@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -28,14 +28,14 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
 {
     internal static class WeaponTypeDefinitionLoader
     {
-        public static InfoDictionary<WeaponTypeDefinition> Load()
+        public static InfoDictionary<WeaponTypeDefinition> Load(string resourcePrefix)
         {
             try
             {
                 var partLists = LoaderHelper.DeserializeDump<Dictionary<string, List<string>>>(
-                    "Weapon Part Lists");
+                    "Weapon Part Lists", resourcePrefix);
                 var raws = LoaderHelper.DeserializeDump<Dictionary<string, Raw.WeaponTypeDefinition>>(
-                    "Weapon Types");
+                    "Weapon Types", resourcePrefix);
                 return new InfoDictionary<WeaponTypeDefinition>(
                     raws.ToDictionary(
                         kv => kv.Key,
@@ -56,7 +56,8 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
             {
                 ResourcePath = kv.Key,
                 Type = raw.Type,
-                Name = raw.Name,
+                // TPS dumps carry no "name"; fall back to the type name.
+                Name = raw.Name ?? raw.Type.ToString(),
                 Titles = raw.Titles,
                 Prefixes = raw.Prefixes,
                 BodyParts = GetPartList(raw.BodyParts, partLists),

@@ -1,16 +1,18 @@
-# TJ Ritz's Borderlands 2 Save Editor
+# TJ Ritz's Borderlands Save Editor
 
 [![Build](https://github.com/TJRitz/Gibbed.Borderlands2/actions/workflows/build.yml/badge.svg)](https://github.com/TJRitz/Gibbed.Borderlands2/actions)
 
-A fork of Rick Gibbed's Borderlands 2 save editor, rebuilt from the ground up with the quality-of-life features players have been asking for since 2017.
+A fork of Rick Gibbed's Borderlands 2 save editor, rebuilt from the ground up with the quality-of-life features players have been asking for since 2017 — and now growing into one editor for the whole series, starting with Borderlands: The Pre-Sequel.
 
 I got tired of setting every gun part one at a time. This fork fixes that, and a lot more. Designed and tested by TJ Ritz, built with Aurora.
 
 > **v1.0 is out now.** The first release is a zip here on the Releases page — download it, extract it anywhere, and run the exe inside.
+>
+> **The Pre-Sequel is coming.** The editor is becoming one editor for the whole series — it is now TJ Ritz's Borderlands Save Editor, and Borderlands: The Pre-Sequel support is in progress (open/edit/save, Backpack/Bank with Lasers and Oz Kits, Sync All, TJ's Perfect, BLOZ codes, Game Patches). Borderlands 2 is fully supported today; Pre-Sequel stat cards, its Custom Items catalog and the full theme pack follow.
 
 ## Download
 
-Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderlands2/releases/latest). It's a **zip file** — extract it anywhere and run `TJ Ritzs Borderlands 2 Save Editor.exe`. No install.
+Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderlands2/releases/latest). It's a **zip file** — extract it anywhere and run `TJ Ritzs Borderlands Save Editor.exe`. No install.
 
 **Back up your saves first.** Copy your save folder before you edit anything.
 

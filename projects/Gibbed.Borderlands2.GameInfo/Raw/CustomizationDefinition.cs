@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -41,6 +41,18 @@ namespace Gibbed.Borderlands2.GameInfo.Raw
 
         [JsonProperty(PropertyName = "dlc")]
         public string DLC { get; set; }
+
+        // The Pre-Sequel dumps carry these three extra fields
+        // (Phase 1). Optional so Borderlands 2 dumps, which omit
+        // them, still parse under MissingMemberHandling.Error.
+        [JsonProperty(PropertyName = "data_name")]
+        public string DataName { get; set; }
+
+        [JsonProperty(PropertyName = "primary_sort")]
+        public byte PrimarySort { get; set; }
+
+        [JsonProperty(PropertyName = "secondary_sort")]
+        public byte SecondarySort { get; set; }
     }
 }
 

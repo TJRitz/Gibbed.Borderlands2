@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -639,11 +639,12 @@
                                   IsCheckable="True"
                                   StaysOpenOnClick="True"
                                   IsChecked="{Binding Path=SyncAllPlaythroughTvhm, Mode=TwoWay}" />
-                        <MenuItem Header="UVHM (level 80 + OP)"
+                        <MenuItem Header="{Binding Path=SyncAllUvhmHeader}"
                                   IsCheckable="True"
                                   StaysOpenOnClick="True"
                                   IsChecked="{Binding Path=SyncAllPlaythroughUvhm, Mode=TwoWay}" />
-                        <MenuItem StaysOpenOnClick="True">
+                        <MenuItem StaysOpenOnClick="True"
+                                  Visibility="{Binding Path=SyncAllSupportsOverpower, Converter={StaticResource BooleanToVisibilityConverter1}}">
                             <MenuItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="OP level:"
@@ -776,6 +777,20 @@
                             </Button>
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="rocket launcher|2">
                                 <Label Content="Preset 2 — damage" />
+                            </Button>
+                            <Separator Margin="4"
+                                       Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}" />
+                            <TextBlock Text="Lasers — Maliwan sight, Dahl grip + stock, Piercing Rounds"
+                                       FontWeight="Bold"
+                                       Margin="4,2"
+                                       Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="laser|1"
+                                    Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                                <Label Content="Preset 1 — Piercing Rounds" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="laser|2"
+                                    Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                                <Label Content="Preset 2 — Piercing Rounds" />
                             </Button>
                         </StackPanel>
                     </ScrollViewer>

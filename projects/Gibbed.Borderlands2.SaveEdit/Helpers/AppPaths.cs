@@ -1,5 +1,5 @@
 // Added 2026-12-01 (TJRitz fork, v1.1): settings, logs and backups
-// live in %APPDATA%\TJ Ritzs Borderlands 2 Save Editor\ so they
+// live in %APPDATA%\TJ Ritzs Borderlands Save Editor\ so they
 // survive updates. Before this they sat next to the exe, and
 // deleting the extracted folder for a new version wiped all three.
 //
@@ -18,7 +18,67 @@ namespace Gibbed.Borderlands2.SaveEdit
 {
     internal static class AppPaths
     {
-        private const string _FolderName = "TJ Ritzs Borderlands 2 Save Editor";
+        // Phase 1 rename: the data folder follows the new name.
+        // The old folder (v1.0/v1.1) is migrated copy-if-absent
+        // on first use — settings, logs, backups, the community
+        // catalog cache and game backups all come across, and
+        // nothing in the old folder is deleted.
+        private const string _FolderName = "TJ Ritzs Borderlands Save Editor";
+        private const string _LegacyFolderName = "TJ Ritzs Borderlands 2 Save Editor";
+
+        private static bool _LegacyMigrated;
+
+        private static void MigrateFromLegacyFolder(string newFolder)
+        {
+            if (_LegacyMigrated == true || newFolder == null)
+            {
+                return;
+            }
+
+            _LegacyMigrated = true;
+            try
+            {
+                var appData = Environment.GetFolderPath(
+                    Environment.SpecialFolder.ApplicationData);
+                if (string.IsNullOrEmpty(appData) == true)
+                {
+                    return;
+                }
+
+                var legacyFolder = Path.Combine(appData, _LegacyFolderName);
+                if (Directory.Exists(legacyFolder) == false)
+                {
+                    return;
+                }
+
+                CopyTreeIfAbsent(legacyFolder, newFolder);
+            }
+            catch
+            {
+                // A failed legacy migration must never break the
+                // editor: the exe-folder fallbacks below still run.
+            }
+        }
+
+        private static void CopyTreeIfAbsent(string source, string destination)
+        {
+            Directory.CreateDirectory(destination);
+            foreach (var file in Directory.GetFiles(source))
+            {
+                var target = Path.Combine(destination, Path.GetFileName(file));
+                if (File.Exists(target) == false)
+                {
+                    File.Copy(file, target);
+                }
+            }
+
+            foreach (var folder in Directory.GetDirectories(source))
+            {
+                CopyTreeIfAbsent(
+                    folder,
+                    Path.Combine(destination, Path.GetFileName(folder)));
+            }
+        }
         private const string _SettingsFileName = "SaveEdit.settings.json";
 
         private static bool _BackupsMigrated;
@@ -45,6 +105,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                     var folder = Path.Combine(appData, _FolderName);
                     Directory.CreateDirectory(folder);
+                    MigrateFromLegacyFolder(folder);
                     return folder;
                 }
                 catch

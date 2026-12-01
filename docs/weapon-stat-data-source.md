@@ -2,7 +2,7 @@
 
 **Purpose:** pick a usable **offline-bundled** stat data source for Borderlands 2 weapons (base
 damage per balance, part stat modifiers, elemental damage/chance) for the future weapon/item
-browser with live stat card and god-roll detector in TJ Ritz's Borderlands 2 Save Editor.
+browser with live stat card and god-roll detector in TJ Ritz's Borderlands Save Editor.
 
 **Companion doc:** `docs/weapon-stat-math.md` — the verified math. This doc does not repeat it;
 it answers only *"where do the numbers come from, can we ship them, and how do they join onto

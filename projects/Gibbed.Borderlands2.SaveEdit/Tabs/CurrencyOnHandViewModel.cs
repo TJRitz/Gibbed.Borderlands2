@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -23,6 +23,7 @@
 using System.ComponentModel.Composition;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -46,6 +47,24 @@ namespace Gibbed.Borderlands2.SaveEdit
         #endregion
 
         #region Properties
+        // Phase 1: The Pre-Sequel's premium currency is
+        // Moonstone (same save slot as Eridium); Seraph Crystals
+        // and Torgue Tokens do not exist there.
+        public string EridiumLabel
+        {
+            get
+            {
+                return GameModules.Current.Kind == GameKind.PreSequel
+                    ? "Moonstone:"
+                    : "Eridium:";
+            }
+        }
+
+        public bool ShowBl2Currencies
+        {
+            get { return GameModules.Current.Kind == GameKind.Borderlands2; }
+        }
+
         public int Credits
         {
             get { return this._Credits; }
@@ -223,6 +242,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void ImportData(WillowTwoPlayerSaveGame saveGame)
         {
+            this.NotifyOfPropertyChange(nameof(EridiumLabel));
+            this.NotifyOfPropertyChange(nameof(ShowBl2Currencies));
             this.Credits = saveGame.CurrencyOnHand != null && saveGame.CurrencyOnHand.Count > 0
                                ? saveGame.CurrencyOnHand[0]
                                : 0;

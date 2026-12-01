@@ -28,12 +28,12 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
 {
     internal static class WeaponPartDefinitionLoader
     {
-        public static InfoDictionary<WeaponPartDefinition> Load()
+        public static InfoDictionary<WeaponPartDefinition> Load(string resourcePrefix)
         {
             try
             {
                 var raws = LoaderHelper.DeserializeDump<Dictionary<string, Raw.WeaponPartDefinition>>(
-                    "Weapon Parts");
+                    "Weapon Parts", resourcePrefix);
                 return new InfoDictionary<WeaponPartDefinition>(
                     raws.ToDictionary(kv => kv.Key, CreateWeaponPart));
             }

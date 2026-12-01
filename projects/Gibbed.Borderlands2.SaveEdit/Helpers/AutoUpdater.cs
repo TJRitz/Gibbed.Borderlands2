@@ -55,6 +55,18 @@ namespace Gibbed.Borderlands2.SaveEdit
         // carry this dotted name instead.
         public const string ExeAssetNameDotted = "TJ.Ritzs.Borderlands.2.Save.Editor.exe";
 
+        // Phase 1 rename bridge: the editor is now "TJ Ritz's
+        // Borderlands Save Editor" (no "2" — it edits more than
+        // one game). Releases ship the exe under BOTH names: the
+        // old-name asset is what updaters in already-shipped
+        // builds look for, the new-name asset is the going-
+        // forward name. This build accepts all six spellings so
+        // it can update from any release, and the old names stay
+        // accepted forever so no install is ever stranded.
+        public const string ExeAssetNameHyphenatedNew = "TJ-Ritzs-Borderlands-Save-Editor.exe";
+        public const string ExeAssetNameNew = "TJ Ritzs Borderlands Save Editor.exe";
+        public const string ExeAssetNameDottedNew = "TJ.Ritzs.Borderlands.Save.Editor.exe";
+
         public sealed class UpdateInfo
         {
             // The release tag as GitHub reports it, e.g. "v1.1".
@@ -119,7 +131,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                     string name = GetString(asset, "name");
                     if (name != ExeAssetNameHyphenated &&
                         name != ExeAssetName &&
-                        name != ExeAssetNameDotted)
+                        name != ExeAssetNameDotted &&
+                        name != ExeAssetNameHyphenatedNew &&
+                        name != ExeAssetNameNew &&
+                        name != ExeAssetNameDottedNew)
                     {
                         continue;
                     }

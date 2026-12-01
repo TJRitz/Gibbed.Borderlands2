@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -30,6 +30,7 @@ using System.Windows.Data;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -613,7 +614,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 case ItemType.Artifact:
                 {
-                    return "Relics";
+                    // Phase 1: artifacts are Oz Kits in The Pre-Sequel.
+                    return GameModules.Current.ArtifactLabel;
                 }
 
                 case ItemType.ClassMod:

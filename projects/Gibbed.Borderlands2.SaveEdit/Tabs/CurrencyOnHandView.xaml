@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -85,7 +85,7 @@
                            Height="24" />
                     <Label Grid.Column="0"
                            HorizontalContentAlignment="Right"
-                           Content="Eridium:" />
+                           Content="{Binding Path=EridiumLabel}" />
                 </Grid>
                 <xctk:IntegerUpDown Grid.Row="1"
                                     Grid.Column="1"
@@ -94,7 +94,8 @@
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
                 <Grid Grid.Row="2"
-                      Grid.Column="0">
+                      Grid.Column="0"
+                      Visibility="{Binding Path=ShowBl2Currencies, Converter={StaticResource BooleanToVisibilityConverter1}}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
@@ -114,11 +115,13 @@
                 <xctk:IntegerUpDown Grid.Row="2"
                                     Grid.Column="1"
                                     Margin="3"
+                                    Visibility="{Binding Path=ShowBl2Currencies, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                     Value="{Binding Path=SeraphCrystals, UpdateSourceTrigger=PropertyChanged}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
                 <Grid Grid.Row="3"
-                      Grid.Column="0">
+                      Grid.Column="0"
+                      Visibility="{Binding Path=ShowBl2Currencies, Converter={StaticResource BooleanToVisibilityConverter1}}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
@@ -138,6 +141,7 @@
                 <xctk:IntegerUpDown Grid.Row="3"
                                     Grid.Column="1"
                                     Margin="3"
+                                    Visibility="{Binding Path=ShowBl2Currencies, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                     Value="{Binding Path=TorgueTokens, UpdateSourceTrigger=PropertyChanged}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />

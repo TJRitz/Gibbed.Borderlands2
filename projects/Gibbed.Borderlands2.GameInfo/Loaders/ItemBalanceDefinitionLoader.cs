@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -28,19 +28,19 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
 {
     internal static class ItemBalanceDefinitionLoader
     {
-        public static InfoDictionary<ItemBalanceDefinition> Load(InfoDictionary<ItemDefinition> items)
+        public static InfoDictionary<ItemBalanceDefinition> Load(string resourcePrefix, InfoDictionary<ItemDefinition> items)
         {
             try
             {
                 var rawPartLists = LoaderHelper.DeserializeDump<Dictionary<string, Raw.ItemBalancePartCollection>>(
-                    "Item Balance Part Lists");
+                    "Item Balance Part Lists", resourcePrefix);
                 var partLists = new InfoDictionary<ItemBalancePartCollection>(
                     rawPartLists.ToDictionary(
                         kv => kv.Key,
                         kv => CreateItemBalancePartCollection(items, kv)));
 
                 var raws = LoaderHelper.DeserializeDump<Dictionary<string, Raw.ItemBalanceDefinition>>(
-                    "Item Balance");
+                    "Item Balance", resourcePrefix);
                 var balances = new InfoDictionary<ItemBalanceDefinition>(
                     raws.ToDictionary(
                         kv => kv.Key,

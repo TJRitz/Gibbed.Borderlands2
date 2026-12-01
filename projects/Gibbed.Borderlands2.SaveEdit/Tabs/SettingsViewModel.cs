@@ -290,6 +290,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // yet" — the Settings tab auto-detects it (Steam/Epic) and
         // stores what it finds, and Browse overrides it.
         private static string _Borderlands2ExePath = "";
+        private static string _PreSequelExePath = "";
 
         private static readonly string[] _SyncAllPlaythroughOptions = new[]
         {
@@ -510,6 +511,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     _Borderlands2ExePath = ((JsonString)value).Value;
                 }
+
+                if (root.TryGetValue("preSequelExePath", out value) == true &&
+                    value is JsonString)
+                {
+                    _PreSequelExePath = ((JsonString)value).Value;
+                }
             }
             catch
             {
@@ -557,6 +564,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 root.Add("syncAllPlaythrough", new JsonString(_SyncAllPlaythrough));
                 root.Add("syncAllOpLevel", new JsonNumber(_SyncAllOpLevel));
                 root.Add("borderlands2ExePath", new JsonString(_Borderlands2ExePath));
+                root.Add("preSequelExePath", new JsonString(_PreSequelExePath));
 
                 File.WriteAllText(
                     SettingsPath,
@@ -922,18 +930,45 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public static void SetBorderlands2ExePath(string path)
         {
+            SetGameExePath(GameKind.Borderlands2, path);
+        }
+
+        // Phase 1: remembered game exe path per game.
+        public static string CurrentGameExePath(GameKind game)
+        {
+            EnsureLoaded();
+            return game == GameKind.PreSequel
+                ? _PreSequelExePath
+                : _Borderlands2ExePath;
+        }
+
+        public static void SetGameExePath(GameKind game, string path)
+        {
             EnsureLoaded();
             if (path == null)
             {
                 path = "";
             }
 
-            if (_Borderlands2ExePath == path)
+            if (game == GameKind.PreSequel)
             {
-                return;
+                if (_PreSequelExePath == path)
+                {
+                    return;
+                }
+
+                _PreSequelExePath = path;
+            }
+            else
+            {
+                if (_Borderlands2ExePath == path)
+                {
+                    return;
+                }
+
+                _Borderlands2ExePath = path;
             }
 
-            _Borderlands2ExePath = path;
             Save();
         }
 
@@ -1885,6 +1920,59 @@ namespace Gibbed.Borderlands2.SaveEdit
         // backup/restore path is spelled out in the card so it is
         // obvious where the original exe went.
 
+        // Phase 1: which game's exe this card is showing
+        // (0 = Borderlands 2, 1 = The Pre-Sequel). Defaults to
+        // the game of the open save.
+        private int _GamePatchGameIndex = -1;
+
+        public int GamePatchGameIndex
+        {
+            get
+            {
+                if (this._GamePatchGameIndex < 0)
+                {
+                    this._GamePatchGameIndex =
+                        GameModules.Current.Kind == GameKind.PreSequel ? 1 : 0;
+                }
+
+                return this._GamePatchGameIndex;
+            }
+
+            set
+            {
+                if (value < 0 || value > 1 || this._GamePatchGameIndex == value)
+                {
+                    return;
+                }
+
+                this._GamePatchGameIndex = value;
+                this.NotifyOfPropertyChange(nameof(GamePatchGameIndex));
+                this.NotifyOfPropertyChange(nameof(GameExePath));
+                this.NotifyOfPropertyChange(nameof(GamePatchExeName));
+                this.InitializeGamePatch();
+            }
+        }
+
+        private GameKind GamePatchGame
+        {
+            get
+            {
+                return this.GamePatchGameIndex == 1
+                    ? GameKind.PreSequel
+                    : GameKind.Borderlands2;
+            }
+        }
+
+        public string GamePatchExeName
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.PreSequel
+                    ? "BorderlandsPreSequel.exe"
+                    : "Borderlands2.exe";
+            }
+        }
+
         private GamePatcher.PatchState _WeaponPatchState = GamePatcher.PatchState.ExeMissing;
         private GamePatcher.PatchState _ItemPatchState = GamePatcher.PatchState.NotCovered;
         private bool _GameBackupExists;
@@ -1900,13 +1988,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             try
             {
                 EnsureLoaded();
-                if (string.IsNullOrEmpty(_Borderlands2ExePath) == true ||
-                    File.Exists(_Borderlands2ExePath) == false)
+                var game = this.GamePatchGame;
+                var remembered = CurrentGameExePath(game);
+                if (string.IsNullOrEmpty(remembered) == true ||
+                    File.Exists(remembered) == false)
                 {
-                    var detected = GamePatcher.FindBorderlands2Exe();
+                    var detected = GamePatcher.FindGameExe(game);
                     if (string.IsNullOrEmpty(detected) == false)
                     {
-                        SetBorderlands2ExePath(detected);
+                        SetGameExePath(game, detected);
                     }
                 }
             }
@@ -1922,24 +2012,22 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                EnsureLoaded();
-                return _Borderlands2ExePath;
+                return CurrentGameExePath(this.GamePatchGame);
             }
 
             set
             {
-                EnsureLoaded();
                 if (value == null)
                 {
                     value = "";
                 }
 
-                if (_Borderlands2ExePath == value)
+                if (CurrentGameExePath(this.GamePatchGame) == value)
                 {
                     return;
                 }
 
-                SetBorderlands2ExePath(value);
+                SetGameExePath(this.GamePatchGame, value);
                 this.NotifyOfPropertyChange(nameof(GameExePath));
                 this.RefreshGamePatchStateInternal();
             }
@@ -1987,10 +2075,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void BrowseForGameExe()
         {
+            var exeName = this.GamePatchExeName;
             var dialog = new OpenFileDialog();
-            dialog.Title = "find Borderlands2.exe";
-            dialog.Filter = "Borderlands2.exe|Borderlands2.exe|Programs (*.exe)|*.exe";
-            dialog.FileName = "Borderlands2.exe";
+            dialog.Title = "find " + exeName;
+            dialog.Filter = exeName + "|" + exeName + "|Programs (*.exe)|*.exe";
+            dialog.FileName = exeName;
 
             try
             {
@@ -2024,10 +2113,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (string.IsNullOrEmpty(this.GameExePath) == true ||
                     File.Exists(this.GameExePath) == false)
                 {
-                    var detected = GamePatcher.FindBorderlands2Exe();
+                    var detected = GamePatcher.FindGameExe(this.GamePatchGame);
                     if (string.IsNullOrEmpty(detected) == false)
                     {
-                        SetBorderlands2ExePath(detected);
+                        SetGameExePath(this.GamePatchGame, detected);
                         this.NotifyOfPropertyChange(nameof(GameExePath));
                     }
                 }
@@ -2043,8 +2132,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             try
             {
-                this._WeaponPatchState = GamePatcher.GetWeaponPatchState(this.GameExePath);
-                this._ItemPatchState = GamePatcher.GetItemPatchState(this.GameExePath);
+                this._WeaponPatchState = GamePatcher.GetWeaponPatchState(this.GameExePath, this.GamePatchGame);
+                this._ItemPatchState = GamePatcher.GetItemPatchState(this.GameExePath, this.GamePatchGame);
             }
             catch
             {
@@ -2055,12 +2144,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (this._WeaponPatchState == GamePatcher.PatchState.ExeMissing)
             {
                 this._GamePatchStatusText =
-                    "Borderlands2.exe not found yet. Use Browse to point at it — it usually lives in Borderlands 2\\Binaries\\Win32.";
+                    this.GamePatchExeName + " not found yet. Use Browse to point at it — it usually lives in Binaries\\Win32 inside the game folder.";
             }
             else if (this._WeaponPatchState == GamePatcher.PatchState.Unreadable)
             {
                 this._GamePatchStatusText =
-                    "Borderlands2.exe could not be read. Check the path above.";
+                    this.GamePatchExeName + " could not be read. Check the path above.";
             }
             else
             {
@@ -2100,11 +2189,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case GamePatcher.PatchState.Disabled:
                     return "OFF — hybrid " + kind + "s will survive loading. (Steam's \"verify integrity of game files\" turns it back on; just disable it again here.)";
                 case GamePatcher.PatchState.UnknownBuild:
-                    return "unknown — this Borderlands2.exe does not match a build the editor knows how to patch (a game update can cause this). Patching is off for safety; nothing will be written.";
+                    return "unknown — this game exe does not match a build the editor knows how to patch (a game update can cause this). Patching is off for safety; nothing will be written.";
                 case GamePatcher.PatchState.Ambiguous:
                     return "unknown — the patch pattern matched more than once in this exe, so patching is off for safety. Restore can still put a backup back.";
                 case GamePatcher.PatchState.NotCovered:
-                    return "not covered yet for this build.";
+                    return "not covered yet — no verified " + kind + " patterns for this game, so hybrid " + kind + "s still need the Sanity Saver SDK mod. A read-only diagnostic scan runs below and its results go to the error log, so the patterns can be verified and added.";
                 case GamePatcher.PatchState.Unreadable:
                     return "could not be read.";
                 default:
@@ -2122,7 +2211,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             try
             {
                 if ((this._ItemPatchState != GamePatcher.PatchState.UnknownBuild &&
-                        this._ItemPatchState != GamePatcher.PatchState.Ambiguous) ||
+                        this._ItemPatchState != GamePatcher.PatchState.Ambiguous &&
+                        this._ItemPatchState != GamePatcher.PatchState.NotCovered) ||
                     this._WeaponPatchState == GamePatcher.PatchState.ExeMissing ||
                     this._WeaponPatchState == GamePatcher.PatchState.Unreadable)
                 {
@@ -2140,7 +2230,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 this._ItemDiagnosticKey = key;
                 int candidateCount;
-                var report = GamePatcher.RunItemDiagnostic(exePath, out candidateCount);
+                var report = GamePatcher.RunItemDiagnostic(exePath, this.GamePatchGame, out candidateCount);
                 ErrorLog.Log(report, null);
                 this._GamePatchStatusText +=
                     "\nitem diagnostic: " + candidateCount +
@@ -2154,14 +2244,18 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void DisableSanityCheck()
         {
+            var exeName = this.GamePatchExeName;
+            var gameName = this.GamePatchGame == GameKind.PreSequel
+                ? "Borderlands: The Pre-Sequel"
+                : "Borderlands 2";
             var confirm = MessageBox.Show(
-                "Disable the sanity check in Borderlands2.exe?\n\n" +
+                "Disable the sanity check in " + exeName + "?\n\n" +
                 "What happens:\n" +
-                "• a timestamped backup of Borderlands2.exe is made first (next to the game exe and in your AppData folder)\n" +
+                "• a timestamped backup of " + exeName + " is made first (next to the game exe and in your AppData folder)\n" +
                 "• a few bytes in the exe are changed — the same edit OpenBLCMM and the Hex Multitool make\n" +
-                "• hybrid and modded weapons and items will then survive loading in game\n" +
+                "• hybrid and modded gear will then survive loading in game (for The Pre-Sequel, weapons are covered now; its item check is still being verified — see the status above)\n" +
                 "• \"Restore original\" puts the backup back at any time\n\n" +
-                "Quit Borderlands 2 first if it is running. Steam's \"verify integrity of game files\" will undo this — just disable it again here.\n\n" +
+                "Quit " + gameName + " first if it is running. Steam's \"verify integrity of game files\" will undo this — just disable it again here.\n\n" +
                 "Game exe:\n" + this.GameExePath,
                 "game patches",
                 MessageBoxButton.YesNo,
@@ -2171,7 +2265,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var result = GamePatcher.DisableSanityCheck(this.GameExePath);
+            var result = GamePatcher.DisableSanityCheck(this.GameExePath, this.GamePatchGame);
             MessageBox.Show(
                 result.Message,
                 "game patches",
@@ -2185,9 +2279,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         public void RestoreGameExe()
         {
             var confirm = MessageBox.Show(
-                "Restore the original Borderlands2.exe?\n\n" +
+                "Restore the original " + this.GamePatchExeName + "?\n\n" +
                 "The newest backup is copied back over the game exe and checked byte-for-byte. The sanity check will be back on, so the game will delete hybrid and modded gear on load again.\n\n" +
-                "Quit Borderlands 2 first if it is running.\n\n" +
+                "Quit the game first if it is running.\n\n" +
                 "Game exe:\n" + this.GameExePath,
                 "game patches",
                 MessageBoxButton.YesNo,
@@ -2197,7 +2291,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var result = GamePatcher.RestoreOriginal(this.GameExePath);
+            var result = GamePatcher.RestoreOriginal(this.GameExePath, this.GamePatchGame);
             MessageBox.Show(
                 result.Message,
                 "game patches",

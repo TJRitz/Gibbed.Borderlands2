@@ -169,6 +169,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "assault rifle";
                 case WeaponType.RocketLauncher:
                     return "rocket launcher";
+                case WeaponType.Laser:
+                    return "laser";
                 default:
                     return null;
             }

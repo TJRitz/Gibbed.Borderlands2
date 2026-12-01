@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -28,12 +28,12 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
 {
     internal static class WeaponNamePartDefinitionLoader
     {
-        public static InfoDictionary<WeaponNamePartDefinition> Load()
+        public static InfoDictionary<WeaponNamePartDefinition> Load(string resourcePrefix)
         {
             try
             {
                 var raws = LoaderHelper.DeserializeDump<Dictionary<string, Raw.WeaponNamePartDefinition>>(
-                    "Weapon Name Parts");
+                    "Weapon Name Parts", resourcePrefix);
                 return new InfoDictionary<WeaponNamePartDefinition>(
                     raws.ToDictionary(kv => kv.Key, CreateWeaponNamePart));
             }

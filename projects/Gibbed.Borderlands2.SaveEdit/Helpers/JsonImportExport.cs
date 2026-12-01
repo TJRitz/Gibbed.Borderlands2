@@ -38,6 +38,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -51,7 +52,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static readonly Random _UniqueIdRandom = new Random();
 
         private static readonly Regex _CodeSignature =
-            new Regex(@"BL2\((?<data>(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?)\)",
+            new Regex(@"(?<prefix>BL2|BLOZ)\((?<data>(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?)\)",
                       RegexOptions.CultureInvariant);
 
         public sealed class ImportResult
@@ -86,6 +87,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var root = new JsonObject();
             root.Add("version", new JsonNumber(CurrentVersion));
             root.Add("app", new JsonString("Gibbed.Borderlands2.SaveEdit"));
+            root.Add("game", new JsonString(GameModules.Current.DisplayName));
             root.Add("exportedAt",
                      new JsonString(DateTime.UtcNow.ToString(
                          "yyyy-MM-ddTHH:mm:ssZ",
@@ -217,7 +219,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             copy.UniqueId = 0;
 
             var data = encode(copy);
-            return "BL2(" + Convert.ToBase64String(data, Base64FormattingOptions.None) + ")";
+            return GameCodes.PrefixForCurrent() + Convert.ToBase64String(data, Base64FormattingOptions.None) + ")";
         }
 
         private static string GetKind(IPackableSlot slot)
@@ -340,6 +342,15 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var match = _CodeSignature.Match(codeString.Value);
             if (match.Success == false)
+            {
+                return false;
+            }
+
+            // Phase 1: a code only decodes into its own game's save.
+            if (string.Equals(
+                    match.Groups["prefix"].Value + "(",
+                    GameCodes.PrefixForCurrent(),
+                    StringComparison.Ordinal) == false)
             {
                 return false;
             }

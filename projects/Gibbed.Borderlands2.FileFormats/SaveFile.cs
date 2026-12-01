@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -41,6 +41,12 @@ namespace Gibbed.Borderlands2.FileFormats
         private Platform _Platform = Platform.Invalid;
         private WillowTwoSave.WillowTwoPlayerSaveGame _SaveGame;
         private PlayerStats _PlayerStats;
+
+        // Phase 1 (unified editor): which game this save belongs to.
+        // For Pre-Sequel saves, _SaveGame is a BL2-shaped facade over
+        // _SaveGameTps (see BuildFacade/TransferFacadeToTps).
+        private GameKind _Game = GameKind.Borderlands2;
+        private WillowTwoSave.WillowTwoPlayerSaveGameTps _SaveGameTps;
         #endregion
 
         #region Properties
@@ -66,6 +72,35 @@ namespace Gibbed.Borderlands2.FileFormats
                 {
                     this._SaveGame = value;
                     this.NotifyOfPropertyChange(nameof(SaveGame));
+                }
+            }
+        }
+
+        public GameKind Game
+        {
+            get { return this._Game; }
+            set
+            {
+                if (value != this._Game)
+                {
+                    this._Game = value;
+                    this.NotifyOfPropertyChange(nameof(Game));
+                }
+            }
+        }
+
+        // The Pre-Sequel schema object (null for Borderlands 2 saves).
+        // The UI edits the SaveGame facade; this is what Serialize
+        // writes for TPS saves.
+        public WillowTwoSave.WillowTwoPlayerSaveGameTps SaveGameTps
+        {
+            get { return this._SaveGameTps; }
+            set
+            {
+                if (value != this._SaveGameTps)
+                {
+                    this._SaveGameTps = value;
+                    this.NotifyOfPropertyChange(nameof(SaveGameTps));
                 }
             }
         }
@@ -110,12 +145,34 @@ namespace Gibbed.Borderlands2.FileFormats
             byte[] innerUncompressedBytes;
             using (var innerUncompressedData = new MemoryStream())
             {
-                if (this.PlayerStats != null)
+                if (this._Game == GameKind.PreSequel)
                 {
-                    saveGame.StatsData = this.PlayerStats.Serialize(endian);
-                }
+                    // Phase 1: write the TPS schema. The facade (what
+                    // the UI edited) transfers into the TPS object;
+                    // TPS-only fields ride along untouched.
+                    if (this._SaveGameTps == null)
+                    {
+                        this._SaveGameTps = new WillowTwoSave.WillowTwoPlayerSaveGameTps();
+                    }
 
-                ProtoSerializer.Serialize(innerUncompressedData, saveGame);
+                    TransferFacadeToTps(saveGame, this._SaveGameTps);
+
+                    if (this.PlayerStats != null)
+                    {
+                        this._SaveGameTps.StatsData = this.PlayerStats.Serialize(endian);
+                    }
+
+                    ProtoSerializer.Serialize(innerUncompressedData, this._SaveGameTps);
+                }
+                else
+                {
+                    if (this.PlayerStats != null)
+                    {
+                        saveGame.StatsData = this.PlayerStats.Serialize(endian);
+                    }
+
+                    ProtoSerializer.Serialize(innerUncompressedData, saveGame);
+                }
                 innerUncompressedData.Position = 0;
                 innerUncompressedBytes = innerUncompressedData.ReadBytes((int)innerUncompressedData.Length);
             }
@@ -237,53 +294,380 @@ namespace Gibbed.Borderlands2.FileFormats
                     throw new SaveCorruptionException("invalid CRC32 hash");
                 }
 
-                using (var innerUncompressedData = new MemoryStream(innerUncompressedBytes))
+                // Phase 1 (unified editor): game detection. A save
+                // only round-trips byte-identical under its own
+                // game's schema (fields 58-62 differ), so strict-
+                // parse as Borderlands 2 first, then as The
+                // Pre-Sequel. Borderlands 2 error behavior is
+                // preserved: if both fail, the BL2 failure throws.
+                WillowTwoSave.WillowTwoPlayerSaveGame saveGame;
+                PlayerStats playerStats;
+                Exception bl2Failure;
+                if (TryParseBl2(innerUncompressedBytes, endian, settings,
+                                out saveGame, out playerStats, out bl2Failure) == true &&
+                    IsPreSequelPlayerClass(saveGame.PlayerClass) == false)
                 {
-                    var saveGame = ProtoSerializer.Deserialize<WillowTwoSave.WillowTwoPlayerSaveGame>(
-                        innerUncompressedData);
-
-                    PlayerStats playerStats = null;
-                    if (saveGame.StatsData != null &&
-                        PlayerStats.IsSupportedVersion(saveGame.StatsData, endian) == true)
-                    {
-                        playerStats = new PlayerStats();
-                        playerStats.Deserialize(saveGame.StatsData, endian);
-                    }
-
-                    if ((settings & DeserializeSettings.IgnoreReencodeMismatch) == 0)
-                    {
-                        using (var testData = new MemoryStream())
-                        {
-                            byte[] oldStatsData = saveGame.StatsData;
-                            if (playerStats != null)
-                            {
-                                saveGame.StatsData = playerStats.Serialize(endian);
-                            }
-
-                            ProtoSerializer.Serialize(testData, saveGame);
-
-                            if (playerStats != null)
-                            {
-                                saveGame.StatsData = oldStatsData;
-                            }
-
-                            testData.Position = 0;
-                            var testBytes = testData.ReadBytes((int)testData.Length);
-                            if (innerUncompressedBytes.SequenceEqual(testBytes) == false)
-                            {
-                                throw new SaveCorruptionException("reencode mismatch");
-                            }
-                        }
-                    }
-
                     return new SaveFile()
                     {
                         Platform = platform,
+                        Game = GameKind.Borderlands2,
                         SaveGame = saveGame,
                         PlayerStats = playerStats,
                     };
                 }
+
+                WillowTwoSave.WillowTwoPlayerSaveGameTps saveGameTps;
+                PlayerStats playerStatsTps;
+                Exception tpsFailure;
+                if (TryParseTps(innerUncompressedBytes, endian, settings,
+                                out saveGameTps, out playerStatsTps, out tpsFailure) == true)
+                {
+                    return new SaveFile()
+                    {
+                        Platform = platform,
+                        Game = GameKind.PreSequel,
+                        SaveGame = BuildFacade(saveGameTps),
+                        SaveGameTps = saveGameTps,
+                        PlayerStats = playerStatsTps,
+                    };
+                }
+
+                if (saveGame != null)
+                {
+                    // BL2 parsed but the class says Pre-Sequel and the
+                    // TPS strict-parse failed: keep the BL2 result
+                    // rather than failing the open.
+                    return new SaveFile()
+                    {
+                        Platform = platform,
+                        Game = GameKind.Borderlands2,
+                        SaveGame = saveGame,
+                        PlayerStats = playerStats,
+                    };
+                }
+
+                throw bl2Failure;
             }
+        }
+
+        // ----------------------------------------------------------------
+        // Phase 1 (unified editor): BL2/TPS detection + facade transfer
+        // ----------------------------------------------------------------
+
+        // The Pre-Sequel's six player classes (resource paths from
+        // the TPS Player Classes dump). Used only as a secondary
+        // detection signal; the strict re-encode compare is primary.
+        private static readonly string[] _PreSequelPlayerClasses =
+        {
+            "Crocus_Baroness.Character.CharClass_Baroness",
+            "GD_Enforcer.Character.CharClass_Enforcer",
+            "GD_Gladiator.Character.CharClass_Gladiator",
+            "GD_Lawbringer.Character.CharClass_Lawbringer",
+            "GD_Prototype.Character.CharClass_Prototype",
+            "Quince_Doppel.Character.charclass_doppelganger",
+        };
+
+        private static bool IsPreSequelPlayerClass(string playerClass)
+        {
+            if (string.IsNullOrEmpty(playerClass) == true)
+            {
+                return false;
+            }
+
+            foreach (var candidate in _PreSequelPlayerClasses)
+            {
+                if (string.Equals(candidate, playerClass, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static PlayerStats ParsePlayerStats(byte[] statsData, Endian endian)
+        {
+            if (statsData != null &&
+                PlayerStats.IsSupportedVersion(statsData, endian) == true)
+            {
+                var playerStats = new PlayerStats();
+                playerStats.Deserialize(statsData, endian);
+                return playerStats;
+            }
+
+            return null;
+        }
+
+        private static bool TryParseBl2(
+            byte[] innerUncompressedBytes,
+            Endian endian,
+            DeserializeSettings settings,
+            out WillowTwoSave.WillowTwoPlayerSaveGame saveGame,
+            out PlayerStats playerStats,
+            out Exception failure)
+        {
+            saveGame = null;
+            playerStats = null;
+            failure = null;
+
+            try
+            {
+                using (var innerUncompressedData = new MemoryStream(innerUncompressedBytes))
+                {
+                    saveGame = ProtoSerializer.Deserialize<WillowTwoSave.WillowTwoPlayerSaveGame>(
+                        innerUncompressedData);
+                }
+
+                playerStats = ParsePlayerStats(saveGame.StatsData, endian);
+
+                if ((settings & DeserializeSettings.IgnoreReencodeMismatch) == 0)
+                {
+                    using (var testData = new MemoryStream())
+                    {
+                        byte[] oldStatsData = saveGame.StatsData;
+                        if (playerStats != null)
+                        {
+                            saveGame.StatsData = playerStats.Serialize(endian);
+                        }
+
+                        ProtoSerializer.Serialize(testData, saveGame);
+
+                        if (playerStats != null)
+                        {
+                            saveGame.StatsData = oldStatsData;
+                        }
+
+                        testData.Position = 0;
+                        var testBytes = testData.ReadBytes((int)testData.Length);
+                        if (innerUncompressedBytes.SequenceEqual(testBytes) == false)
+                        {
+                            throw new SaveCorruptionException("reencode mismatch");
+                        }
+                    }
+                }
+
+                return true;
+            }
+            catch (Exception e)
+            {
+                failure = e;
+                return false;
+            }
+        }
+
+        private static bool TryParseTps(
+            byte[] innerUncompressedBytes,
+            Endian endian,
+            DeserializeSettings settings,
+            out WillowTwoSave.WillowTwoPlayerSaveGameTps saveGame,
+            out PlayerStats playerStats,
+            out Exception failure)
+        {
+            saveGame = null;
+            playerStats = null;
+            failure = null;
+
+            try
+            {
+                using (var innerUncompressedData = new MemoryStream(innerUncompressedBytes))
+                {
+                    saveGame = ProtoSerializer.Deserialize<WillowTwoSave.WillowTwoPlayerSaveGameTps>(
+                        innerUncompressedData);
+                }
+
+                playerStats = ParsePlayerStats(saveGame.StatsData, endian);
+
+                if ((settings & DeserializeSettings.IgnoreReencodeMismatch) == 0)
+                {
+                    using (var testData = new MemoryStream())
+                    {
+                        byte[] oldStatsData = saveGame.StatsData;
+                        if (playerStats != null)
+                        {
+                            saveGame.StatsData = playerStats.Serialize(endian);
+                        }
+
+                        ProtoSerializer.Serialize(testData, saveGame);
+
+                        if (playerStats != null)
+                        {
+                            saveGame.StatsData = oldStatsData;
+                        }
+
+                        testData.Position = 0;
+                        var testBytes = testData.ReadBytes((int)testData.Length);
+                        if (innerUncompressedBytes.SequenceEqual(testBytes) == false)
+                        {
+                            throw new SaveCorruptionException("reencode mismatch");
+                        }
+                    }
+                }
+
+                return true;
+            }
+            catch (Exception e)
+            {
+                failure = e;
+                return false;
+            }
+        }
+
+        // Builds the BL2-shaped facade the UI binds to. Shared
+        // fields copy by reference (same list/object instances), so
+        // tab edits land on the TPS object's data directly; scalars
+        // copy by value and transfer back on serialize.
+        private static WillowTwoSave.WillowTwoPlayerSaveGame BuildFacade(
+            WillowTwoSave.WillowTwoPlayerSaveGameTps tps)
+        {
+            var facade = new WillowTwoSave.WillowTwoPlayerSaveGame();
+            CopySharedFields(tps, facade);
+            facade.VehicleSteeringMode = tps.VehicleSteeringMode;
+            return facade;
+        }
+
+        private static void TransferFacadeToTps(
+            WillowTwoSave.WillowTwoPlayerSaveGame facade,
+            WillowTwoSave.WillowTwoPlayerSaveGameTps tps)
+        {
+            CopySharedFields(facade, tps);
+            tps.VehicleSteeringMode = facade.VehicleSteeringMode ?? 0;
+        }
+
+        // Every field the two schemas share (1-57 plus the
+        // unserialized overpower vestiges). TPS-only fields
+        // (BodySwitches, PlayerFlags,
+        // DiscoveredInteractiveObjectCompassIcons,
+        // SuppressAtmosphereNotifications) are never touched here.
+        private static void CopySharedFields(
+            WillowTwoSave.WillowTwoPlayerSaveGameTps source,
+            WillowTwoSave.WillowTwoPlayerSaveGame target)
+        {
+            target.PlayerClass = source.PlayerClass;
+            target.ExpLevel = source.ExpLevel;
+            target.ExpPoints = source.ExpPoints;
+            target.GeneralSkillPoints = source.GeneralSkillPoints;
+            target.SpecialistSkillPoints = source.SpecialistSkillPoints;
+            target.CurrencyOnHand = source.CurrencyOnHand;
+            target.PlaythroughsCompleted = source.PlaythroughsCompleted;
+            target.SkillData = source.SkillData;
+            target.Unknown9 = source.Unknown9;
+            target.Unknown10 = source.Unknown10;
+            target.ResourceData = source.ResourceData;
+            target.ItemData = source.ItemData;
+            target.InventorySlotData = source.InventorySlotData;
+            target.WeaponData = source.WeaponData;
+            target.StatsData = source.StatsData;
+            target.VisitedTeleporters = source.VisitedTeleporters;
+            target.LastVisitedTeleporter = source.LastVisitedTeleporter;
+            target.MissionPlaythroughs = source.MissionPlaythroughs;
+            target.UIPreferences = source.UIPreferences;
+            target.SaveGameId = source.SaveGameId;
+            target.PlotMissionNumber = source.PlotMissionNumber;
+            target.Unknown22 = source.Unknown22;
+            target.UsedMarketingCodes = source.UsedMarketingCodes;
+            target.MarketingCodesNeedingNotification = source.MarketingCodesNeedingNotification;
+            target.TotalPlayTime = source.TotalPlayTime;
+            target.LastSavedDate = source.LastSavedDate;
+            target.DLCExpansionData = source.DLCExpansionData;
+            target.Unknown28 = source.Unknown28;
+            target.RegionGameStages = source.RegionGameStages;
+            target.WorldDiscoveryList = source.WorldDiscoveryList;
+            target.IsBadassModeSaveGame = source.IsBadassModeSaveGame;
+            target.WeaponMementos = source.WeaponMementos;
+            target.ItemMementos = source.ItemMementos;
+            target.SaveGuid = source.SaveGuid;
+            target.AppliedCustomizations = source.AppliedCustomizations;
+            target.BlackMarketUpgrades = source.BlackMarketUpgrades;
+            target.ActiveMissionNumber = source.ActiveMissionNumber;
+            target.ChallengeList = source.ChallengeList;
+            target.LevelChallengeUnlocks = source.LevelChallengeUnlocks;
+            target.OneOffLevelChallengeCompletion = source.OneOffLevelChallengeCompletion;
+            target.BankSlots = source.BankSlots;
+            target.NumChallengePrestiges = source.NumChallengePrestiges;
+            target.LockoutList = source.LockoutList;
+            target.IsDLCPlayerClass = source.IsDLCPlayerClass;
+            target.DLCPlayerClassPackageId = source.DLCPlayerClassPackageId;
+            target.FullyExploredAreas = source.FullyExploredAreas;
+            target.Unknown47 = source.Unknown47;
+            target.NumGoldenKeysNotified = source.NumGoldenKeysNotified;
+            target.LastPlaythroughNumber = source.LastPlaythroughNumber;
+            target.ShowNewPlaythroughNotification = source.ShowNewPlaythroughNotification;
+            target.ReceivedDefaultWeapon = source.ReceivedDefaultWeapon;
+            target.QueuedTrainingMessages = source.QueuedTrainingMessages;
+            target.PackedItemData = source.PackedItemData;
+            target.PackedWeaponData = source.PackedWeaponData;
+            target.AwesomeSkillDisabled = source.AwesomeSkillDisabled;
+            target.MaxBankSlots = source.MaxBankSlots;
+            target.ChosenVehicleCustomizations = source.ChosenVehicleCustomizations;
+            target.PlayerHasPlayedInPlaythroughThree = source.PlayerHasPlayedInPlaythroughThree;
+            target.NumOverpowerLevelsUnlocked = source.NumOverpowerLevelsUnlocked;
+            target.LastOverpowerChoice = source.LastOverpowerChoice;
+        }
+
+        private static void CopySharedFields(
+            WillowTwoSave.WillowTwoPlayerSaveGame source,
+            WillowTwoSave.WillowTwoPlayerSaveGameTps target)
+        {
+            target.PlayerClass = source.PlayerClass;
+            target.ExpLevel = source.ExpLevel;
+            target.ExpPoints = source.ExpPoints;
+            target.GeneralSkillPoints = source.GeneralSkillPoints;
+            target.SpecialistSkillPoints = source.SpecialistSkillPoints;
+            target.CurrencyOnHand = source.CurrencyOnHand;
+            target.PlaythroughsCompleted = source.PlaythroughsCompleted;
+            target.SkillData = source.SkillData;
+            target.Unknown9 = source.Unknown9;
+            target.Unknown10 = source.Unknown10;
+            target.ResourceData = source.ResourceData;
+            target.ItemData = source.ItemData;
+            target.InventorySlotData = source.InventorySlotData;
+            target.WeaponData = source.WeaponData;
+            target.StatsData = source.StatsData;
+            target.VisitedTeleporters = source.VisitedTeleporters;
+            target.LastVisitedTeleporter = source.LastVisitedTeleporter;
+            target.MissionPlaythroughs = source.MissionPlaythroughs;
+            target.UIPreferences = source.UIPreferences;
+            target.SaveGameId = source.SaveGameId;
+            target.PlotMissionNumber = source.PlotMissionNumber;
+            target.Unknown22 = source.Unknown22;
+            target.UsedMarketingCodes = source.UsedMarketingCodes;
+            target.MarketingCodesNeedingNotification = source.MarketingCodesNeedingNotification;
+            target.TotalPlayTime = source.TotalPlayTime;
+            target.LastSavedDate = source.LastSavedDate;
+            target.DLCExpansionData = source.DLCExpansionData;
+            target.Unknown28 = source.Unknown28;
+            target.RegionGameStages = source.RegionGameStages;
+            target.WorldDiscoveryList = source.WorldDiscoveryList;
+            target.IsBadassModeSaveGame = source.IsBadassModeSaveGame;
+            target.WeaponMementos = source.WeaponMementos;
+            target.ItemMementos = source.ItemMementos;
+            target.SaveGuid = source.SaveGuid;
+            target.AppliedCustomizations = source.AppliedCustomizations;
+            target.BlackMarketUpgrades = source.BlackMarketUpgrades;
+            target.ActiveMissionNumber = source.ActiveMissionNumber;
+            target.ChallengeList = source.ChallengeList;
+            target.LevelChallengeUnlocks = source.LevelChallengeUnlocks;
+            target.OneOffLevelChallengeCompletion = source.OneOffLevelChallengeCompletion;
+            target.BankSlots = source.BankSlots;
+            target.NumChallengePrestiges = source.NumChallengePrestiges;
+            target.LockoutList = source.LockoutList;
+            target.IsDLCPlayerClass = source.IsDLCPlayerClass;
+            target.DLCPlayerClassPackageId = source.DLCPlayerClassPackageId;
+            target.FullyExploredAreas = source.FullyExploredAreas;
+            target.Unknown47 = source.Unknown47;
+            target.NumGoldenKeysNotified = source.NumGoldenKeysNotified;
+            target.LastPlaythroughNumber = source.LastPlaythroughNumber;
+            target.ShowNewPlaythroughNotification = source.ShowNewPlaythroughNotification;
+            target.ReceivedDefaultWeapon = source.ReceivedDefaultWeapon;
+            target.QueuedTrainingMessages = source.QueuedTrainingMessages;
+            target.PackedItemData = source.PackedItemData;
+            target.PackedWeaponData = source.PackedWeaponData;
+            target.AwesomeSkillDisabled = source.AwesomeSkillDisabled;
+            target.MaxBankSlots = source.MaxBankSlots;
+            target.ChosenVehicleCustomizations = source.ChosenVehicleCustomizations;
+            target.PlayerHasPlayedInPlaythroughThree = source.PlayerHasPlayedInPlaythroughThree;
+            target.NumOverpowerLevelsUnlocked = source.NumOverpowerLevelsUnlocked;
+            target.LastOverpowerChoice = source.LastOverpowerChoice;
         }
 
         // Strict check of the outer wrapper (SHA1 header + block

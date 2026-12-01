@@ -32,6 +32,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel.Composition;
 using Caliburn.Micro;
+using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -61,8 +63,21 @@ namespace Gibbed.Borderlands2.SaveEdit
             public string CapacityLabel { get; private set; }
         }
 
-        // The nine SDUs, in the exact order the save stores them.
-        internal static readonly SduDefinition[] Definitions = new[]
+        // The SDUs, in the exact order the save stores them.
+        // Borderlands 2 has nine; The Pre-Sequel adds laser ammo
+        // as a tenth entry at the end, and its bank goes further
+        // (36 slots).
+        internal static SduDefinition[] Definitions
+        {
+            get
+            {
+                return GameModules.Current.Kind == GameKind.PreSequel
+                    ? TpsDefinitions
+                    : Bl2Definitions;
+            }
+        }
+
+        private static readonly SduDefinition[] Bl2Definitions = new[]
         {
             new SduDefinition("assault rifle ammo", 7, 280, 140, "max capacity"),
             new SduDefinition("pistol ammo", 7, 200, 100, "max capacity"),
@@ -73,6 +88,20 @@ namespace Gibbed.Borderlands2.SaveEdit
             new SduDefinition("grenades", 7, 3, 1, "max capacity"),
             new SduDefinition("backpack", 9, 12, 3, "max slots"),
             new SduDefinition("bank", 9, 6, 2, "max slots"),
+        };
+
+        private static readonly SduDefinition[] TpsDefinitions = new[]
+        {
+            new SduDefinition("assault rifle ammo", 7, 280, 140, "max capacity"),
+            new SduDefinition("pistol ammo", 7, 200, 100, "max capacity"),
+            new SduDefinition("rocket launcher ammo", 7, 12, 3, "max capacity"),
+            new SduDefinition("shotgun ammo", 7, 80, 20, "max capacity"),
+            new SduDefinition("smg ammo", 7, 360, 180, "max capacity"),
+            new SduDefinition("sniper ammo", 7, 48, 12, "max capacity"),
+            new SduDefinition("grenades", 7, 3, 1, "max capacity"),
+            new SduDefinition("backpack", 9, 12, 3, "max slots"),
+            new SduDefinition("bank", 15, 6, 2, "max slots"),
+            new SduDefinition("laser ammo", 7, 500, 250, "max capacity"),
         };
 
         private readonly ObservableCollection<BlackMarketRowViewModel> _Upgrades =
@@ -176,6 +205,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private readonly BlackMarketViewModel.SduDefinition _Definition;
         private readonly bool _IsUnknown;
         private readonly int _ListPosition;
+        private readonly int _MaxCount;
         private int _Count;
 
         public BlackMarketRowViewModel(BlackMarketViewModel.SduDefinition definition, int count)
@@ -188,7 +218,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._Definition = definition;
             this._IsUnknown = false;
             this._ListPosition = Array.IndexOf(BlackMarketViewModel.Definitions, definition) + 1;
-            this._Count = Math.Max(0, Math.Min(definition.MaxCount, count));
+            // A modded save can carry counts past the purchasable
+            // max (the infinite-ammo trick does exactly that).
+            // Keep the loaded value: the cap only stops raising a
+            // normal count past the max, never lowers a modded one.
+            this._MaxCount = Math.Max(definition.MaxCount, count);
+            this._Count = Math.Max(0, count);
         }
 
         public BlackMarketRowViewModel(int listPosition, int value)
@@ -237,7 +272,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return this._Count;
                 }
 
-                return this._Definition.MaxCount;
+                return this._MaxCount;
             }
         }
 
@@ -251,7 +286,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return;
                 }
 
-                var clamped = Math.Max(0, Math.Min(this._Definition.MaxCount, value));
+                var clamped = Math.Max(0, Math.Min(this._MaxCount, value));
                 if (this._Count != clamped)
                 {
                     this._Count = clamped;

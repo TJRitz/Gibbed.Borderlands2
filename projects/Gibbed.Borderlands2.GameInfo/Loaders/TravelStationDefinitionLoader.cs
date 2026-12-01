@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -28,13 +28,13 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
 {
     internal static class TravelStationDefinitionLoader
     {
-        public static InfoDictionary<TravelStationDefinition> Load(
+        public static InfoDictionary<TravelStationDefinition> Load(string resourcePrefix, 
             InfoDictionary<DownloadableContentDefinition> downloadableContents)
         {
             try
             {
                 var raws = LoaderHelper.DeserializeDump<Dictionary<string, Raw.TravelStationDefinition>>(
-                    "Travel Stations");
+                    "Travel Stations", resourcePrefix);
                 var stations = new InfoDictionary<TravelStationDefinition>(
                     raws.ToDictionary(
                         kv => kv.Key,

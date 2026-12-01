@@ -40,6 +40,30 @@ namespace Gibbed.Borderlands2.SaveEdit
     // warns before overwriting a file the game may be playing.
     internal static class GameRunningCheck
     {
+        public static bool IsGameRunning(string processName)
+        {
+            try
+            {
+                return Process.GetProcessesByName(processName).Length > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public static bool IsGameRunning(string processName)
+        {
+            try
+            {
+                return Process.GetProcessesByName(processName).Length > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public static bool IsBorderlands2Running()
         {
             try

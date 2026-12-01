@@ -36,6 +36,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -86,12 +87,17 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static Dictionary<string, HashSet<int>> _WeaponTypeSets;
         private static Dictionary<string, HashSet<int>> _ItemSets;
 
+        // Phase 1: indexes are per-game; rebuild on game switch.
+        private static GameKind? _IndexedGame;
+
         private static void EnsureIndexes()
         {
-            if (_BalanceSetIds != null)
+            if (_BalanceSetIds != null && _IndexedGame == GameModules.Current.Kind)
             {
                 return;
             }
+
+            _IndexedGame = GameModules.Current.Kind;
 
             var balanceSetIds = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var set in InfoManager.AssetLibraryManager.Sets)

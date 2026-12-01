@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -28,14 +28,14 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
 {
     internal static class FastTravelStationOrderingLoader
     {
-        public static InfoDictionary<FastTravelStationOrdering> Load(
+        public static InfoDictionary<FastTravelStationOrdering> Load(string resourcePrefix, 
             InfoDictionary<TravelStationDefinition> stations,
             InfoDictionary<DownloadableContentDefinition> downloadableContents)
         {
             try
             {
                 var raws = LoaderHelper.DeserializeDump<Dictionary<string, Raw.FastTravelStationOrdering>>(
-                    "Fast Travel Station Ordering");
+                    "Fast Travel Station Ordering", resourcePrefix);
                 return new InfoDictionary<FastTravelStationOrdering>(
                     raws.ToDictionary(
                         kv => kv.Key,

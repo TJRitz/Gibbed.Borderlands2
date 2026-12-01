@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -28,19 +28,19 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
 {
     internal static class WeaponBalanceDefinitionLoader
     {
-        public static InfoDictionary<WeaponBalanceDefinition> Load(InfoDictionary<WeaponTypeDefinition> weaponTypes)
+        public static InfoDictionary<WeaponBalanceDefinition> Load(string resourcePrefix, InfoDictionary<WeaponTypeDefinition> weaponTypes)
         {
             try
             {
                 var rawPartLists = LoaderHelper.DeserializeDump<Dictionary<string, Raw.WeaponBalancePartCollection>>(
-                    "Weapon Balance Part Lists");
+                    "Weapon Balance Part Lists", resourcePrefix);
                 var partLists = new InfoDictionary<WeaponBalancePartCollection>(
                     rawPartLists.ToDictionary(
                         kv => kv.Key,
                         kv => CreateWeaponBalancePartCollection(weaponTypes, kv)));
 
                 var raws = LoaderHelper.DeserializeDump<Dictionary<string, Raw.WeaponBalanceDefinition>>(
-                    "Weapon Balance");
+                    "Weapon Balance", resourcePrefix);
                 var balances = new InfoDictionary<WeaponBalanceDefinition>(
                     raws.ToDictionary(
                         kv => kv.Key,

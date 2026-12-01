@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -114,9 +114,29 @@ namespace VerifySaves
                             {
                                 File.WriteAllBytes("temp.bin", innerUncompressedBytes);
 
-                                var saveGame = Serializer.Deserialize<WillowTwoSave.WillowTwoPlayerSaveGame>(
-                                    innerUncompressedData);
-                                SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(saveGame);
+                                // Phase 1: detect the game the same
+                                // way the editor does — strict
+                                // parse + re-encode byte-compare,
+                                // Borderlands 2 first, then The
+                                // Pre-Sequel.
+                                var saveGame = TryRoundTripBl2(innerUncompressedBytes);
+                                if (saveGame == null)
+                                {
+                                    if (TryRoundTripTps(innerUncompressedBytes) == true)
+                                    {
+                                        Console.WriteLine("{0}: The Pre-Sequel (round-trips)", name);
+                                        successes++;
+                                    }
+                                    else
+                                    {
+                                        Console.WriteLine("{0}: failed (no schema round-trips)", name);
+                                        failures++;
+                                    }
+
+                                    continue;
+                                }
+
+                                Console.WriteLine("{0}: Borderlands 2", name);
 
                                 using (var testData = new MemoryStream())
                                 {
@@ -157,5 +177,77 @@ namespace VerifySaves
                 failures,
                 successes);
         }
+        // Strict Borderlands 2 round-trip: deserialize, run the
+        // expansion extract/add cycle, re-serialize, require
+        // byte-identity. Returns the save (expansion data
+        // extracted, ready for the caller's cycle) or null.
+        private static WillowTwoSave.WillowTwoPlayerSaveGame TryRoundTripBl2(byte[] innerBytes)
+        {
+            try
+            {
+                WillowTwoSave.WillowTwoPlayerSaveGame saveGame;
+                using (var data = new MemoryStream(innerBytes))
+                {
+                    saveGame = Serializer.Deserialize<WillowTwoSave.WillowTwoPlayerSaveGame>(data);
+                }
+
+                if (saveGame == null || saveGame.PlayerStats == null)
+                {
+                    return null;
+                }
+
+                SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(saveGame);
+                using (var testData = new MemoryStream())
+                {
+                    SaveExpansion.AddExpansionSavedataToUnloadableItemData(saveGame);
+                    Serializer.Serialize(testData, saveGame);
+                    testData.Position = 0;
+                    var testBytes = testData.ReadBytes((int)testData.Length);
+                    if (innerBytes.SequenceEqual(testBytes) == false)
+                    {
+                        return null;
+                    }
+                }
+
+                SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(saveGame);
+                return saveGame;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        // Strict Pre-Sequel round-trip: the TPS schema must
+        // reproduce the bytes exactly.
+        private static bool TryRoundTripTps(byte[] innerBytes)
+        {
+            try
+            {
+                WillowTwoSave.WillowTwoPlayerSaveGameTps saveGame;
+                using (var data = new MemoryStream(innerBytes))
+                {
+                    saveGame = Serializer.Deserialize<WillowTwoSave.WillowTwoPlayerSaveGameTps>(data);
+                }
+
+                if (saveGame == null || saveGame.PlayerStats == null)
+                {
+                    return false;
+                }
+
+                using (var testData = new MemoryStream())
+                {
+                    Serializer.Serialize(testData, saveGame);
+                    testData.Position = 0;
+                    var testBytes = testData.ReadBytes((int)testData.Length);
+                    return innerBytes.SequenceEqual(testBytes);
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
     }
 }

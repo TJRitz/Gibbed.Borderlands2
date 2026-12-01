@@ -258,6 +258,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Characters/CaptainScarlett.xaml";
                 case "Professor Nakayama":
                     return "Characters/ProfessorNakayama.xaml";
+                // Added 2026-12-01 (Phase 1): Pre-Sequel starter
+                // pack — Elpis, Helios, Concordia, Veins of Helios,
+                // in Themes/PreSequel/. Per-game packs: each game
+                // module names its theme-pack category, and future
+                // games add their own folder + cases here.
+                case "Elpis":
+                    return "PreSequel/Elpis.xaml";
+                case "Helios":
+                    return "PreSequel/Helios.xaml";
+                case "Concordia":
+                    return "PreSequel/Concordia.xaml";
+                case "Veins of Helios":
+                    return "PreSequel/VeinsOfHelios.xaml";
                 case "Borderlands Orange":
                 default:
                     return "DarkOrange.xaml";

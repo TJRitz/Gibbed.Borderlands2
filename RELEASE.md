@@ -34,7 +34,7 @@ change lands, it goes under **Unreleased** in `CHANGELOG.md` first.
 9. **Create the tag** (`v1.0`, `v1.1`, …). The workflow creates the release
    automatically: title is the version, and it attaches **both** the exe and
    a zip of the exe. The exe asset must keep its exact name
-   (`TJ Ritzs Borderlands 2 Save Editor.exe`) because the auto-updater
+   (`TJ Ritzs Borderlands Save Editor.exe`, plus the legacy-named copy `TJ Ritzs Borderlands 2 Save Editor.exe` the build also produces) because the auto-updater
    downloads it by name.
 10. **Check the release page** shows both assets and the right notes.
 11. **Refresh `README.md`** from `CHANGELOG.md`, and keep in it: "extract
