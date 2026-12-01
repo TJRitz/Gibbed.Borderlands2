@@ -1,0 +1,252 @@
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.TJRecommendationsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             mc:Ignorable="d"
+             d:DesignHeight="500"
+             d:DesignWidth="500">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="White" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <ScrollViewer Background="{DynamicResource TjBackground}" VerticalScrollBarVisibility="Auto">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <!-- Added 2026-11-30: TJ's Picks — Terry's recommendation page.
+             His Perfect parts, his theme, his settings. -->
+        <TextBlock Grid.Row="0"
+                   TextWrapping="Wrap"
+                   TextAlignment="Center"
+                   Margin="4">
+            <Run Text="TJ's Picks" FontWeight="Bold" FontSize="17" />
+            <LineBreak />
+            <Run Text="TJ's recommendations — his Perfect parts, his theme, his settings" FontSize="13" />
+        </TextBlock>
+        <StackPanel Grid.Row="1"
+                    Margin="4">
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="Perfect parts" FontWeight="Bold" FontSize="15" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}"
+                       Margin="0,2,0,0">
+                <Run Text="Every gun of that type in your backpack and bank gets TJ's parts. Preset 1 and Preset 2 only differ in the accessory. Barrel, body, element, manufacturer and grade are never touched — those stay per gun." />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Margin="0,2,0,0">
+                <Run Text="Open a save first — the buttons light up once there's guns to work on." />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}"
+                       Margin="0,8,0,0">
+                <Run Text="Pistols" FontWeight="Bold" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Margin="0,2,0,0">
+                <Run Text="Maliwan sight, Jakobs grip. Accessory: binary (Preset 1) or damage (Preset 2)." />
+            </TextBlock>
+            <StackPanel Orientation="Horizontal"
+                        Margin="0,4,0,0">
+                <Button x:Name="ApplyPistolPreset1"
+                        Content="Preset 1"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 1 to every pistol in the backpack and bank"
+                        IsEnabled="{Binding Path=HasSave}" />
+                <Button x:Name="ApplyPistolPreset2"
+                        Content="Preset 2"
+                        Margin="8,0,0,0"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 2 to every pistol in the backpack and bank"
+                        IsEnabled="{Binding Path=HasSave}" />
+            </StackPanel>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}"
+                       Margin="0,8,0,0">
+                <Run Text="SMGs" FontWeight="Bold" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Margin="0,2,0,0">
+                <Run Text="Maliwan sight, Dahl grip, Dahl stock. Accessory: flying (Preset 1) or damage (Preset 2)." />
+            </TextBlock>
+            <StackPanel Orientation="Horizontal"
+                        Margin="0,4,0,0">
+                <Button x:Name="ApplySmgPreset1"
+                        Content="Preset 1"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 1 to every SMG in the backpack and bank"
+                        IsEnabled="{Binding Path=HasSave}" />
+                <Button x:Name="ApplySmgPreset2"
+                        Content="Preset 2"
+                        Margin="8,0,0,0"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 2 to every SMG in the backpack and bank"
+                        IsEnabled="{Binding Path=HasSave}" />
+            </StackPanel>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}"
+                       Margin="0,8,0,0">
+                <Run Text="Sniper rifles" FontWeight="Bold" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Margin="0,2,0,0">
+                <Run Text="Maliwan sight, Jakobs grip, Dahl stock. Accessory: damage (Preset 1) or crit chance (Preset 2)." />
+            </TextBlock>
+            <StackPanel Orientation="Horizontal"
+                        Margin="0,4,0,0">
+                <Button x:Name="ApplySniperPreset1"
+                        Content="Preset 1"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 1 to every sniper rifle in the backpack and bank"
+                        IsEnabled="{Binding Path=HasSave}" />
+                <Button x:Name="ApplySniperPreset2"
+                        Content="Preset 2"
+                        Margin="8,0,0,0"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 2 to every sniper rifle in the backpack and bank"
+                        IsEnabled="{Binding Path=HasSave}" />
+            </StackPanel>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}"
+                       Margin="0,8,0,0">
+                <Run Text="Assault rifles" FontWeight="Bold" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Margin="0,2,0,0">
+                <Run Text="Vladof sight, Jakobs grip, Dahl stock. Accessory: damage (Preset 1) or wild (Preset 2)." />
+            </TextBlock>
+            <StackPanel Orientation="Horizontal"
+                        Margin="0,4,0,0">
+                <Button x:Name="ApplyAssaultRiflePreset1"
+                        Content="Preset 1"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 1 to every assault rifle in the backpack and bank"
+                        IsEnabled="{Binding Path=HasSave}" />
+                <Button x:Name="ApplyAssaultRiflePreset2"
+                        Content="Preset 2"
+                        Margin="8,0,0,0"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 2 to every assault rifle in the backpack and bank"
+                        IsEnabled="{Binding Path=HasSave}" />
+            </StackPanel>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}"
+                       Margin="0,8,0,0">
+                <Run Text="Shotguns" FontWeight="Bold" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Margin="0,2,0,0">
+                <Run Text="Torgue sight, Jakobs grip, Hyperion stock. Accessory: vertical grip, always." />
+            </TextBlock>
+            <StackPanel Orientation="Horizontal"
+                        Margin="0,4,0,0">
+                <Button x:Name="ApplyShotgunPreset1"
+                        Content="Preset 1"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 1 to every shotgun in the backpack and bank"
+                        IsEnabled="{Binding Path=HasSave}" />
+                <Button x:Name="ApplyShotgunPreset2"
+                        Content="Preset 2"
+                        Margin="8,0,0,0"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 2 to every shotgun in the backpack and bank"
+                        IsEnabled="{Binding Path=HasSave}" />
+            </StackPanel>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}"
+                       Margin="0,8,0,0">
+                <Run Text="Rocket launchers" FontWeight="Bold" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Margin="0,2,0,0">
+                <Run Text="All Torgue — Torgue sight, Torgue grip. Accessory: damage, always." />
+            </TextBlock>
+            <StackPanel Orientation="Horizontal"
+                        Margin="0,4,0,0">
+                <Button x:Name="ApplyRocketLauncherPreset1"
+                        Content="Preset 1"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 1 to every rocket launcher in the backpack and bank"
+                        IsEnabled="{Binding Path=HasSave}" />
+                <Button x:Name="ApplyRocketLauncherPreset2"
+                        Content="Preset 2"
+                        Margin="8,0,0,0"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 2 to every rocket launcher in the backpack and bank"
+                        IsEnabled="{Binding Path=HasSave}" />
+            </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Row="2"
+                    Margin="4">
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="Theme" FontWeight="Bold" FontSize="15" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}"
+                       Margin="0,2,0,0">
+                <Run Text="TJ's pick: Kiss Land." />
+            </TextBlock>
+            <Button x:Name="ApplyTheme"
+                    Content="Apply theme"
+                    HorizontalAlignment="Left"
+                    Margin="0,6,0,0"
+                    Padding="10,4"
+                    ToolTip="Set the theme to Kiss Land" />
+        </StackPanel>
+        <StackPanel Grid.Row="3"
+                    Margin="4">
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="Settings" FontWeight="Bold" FontSize="15" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}"
+                       Margin="0,2,0,0">
+                <Run Text="TJ's settings:" />
+                <LineBreak />
+                <Run Text="— Check for updates on startup: on" />
+                <LineBreak />
+                <Run Text="— Auto-backup on open: on" />
+                <LineBreak />
+                <Run Text="— Remember last folder: on" />
+                <LineBreak />
+                <Run Text="— Confirm before overwrite: off" />
+                <LineBreak />
+                <Run Text="— UI size: Medium" />
+                <LineBreak />
+                <Run Text="— Custom title font: Segoe UI" />
+                <LineBreak />
+                <Run Text="— Navigation: dropdown" />
+            </TextBlock>
+            <Button x:Name="ApplySettings"
+                    Content="Apply settings"
+                    HorizontalAlignment="Left"
+                    Margin="0,6,0,0"
+                    Padding="10,4"
+                    ToolTip="Set all seven settings to TJ's picks" />
+        </StackPanel>
+        <TextBlock Grid.Row="4"
+                   x:Name="Status"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjText}"
+                   Margin="4" />
+    </Grid>
+    </ScrollViewer>
+</UserControl>

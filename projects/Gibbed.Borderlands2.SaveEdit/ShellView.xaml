@@ -164,7 +164,7 @@
                  reachable on launch. Hidden in Tabs mode (2026-11-30),
                  where the tab strip below replaces it. -->
             <ComboBox x:Name="SectionPicker"
-                      SelectedIndex="13"
+                      SelectedIndex="14"
                       Width="180"
                       Margin="8,0,0,0"
                       VerticalAlignment="Center"
@@ -202,6 +202,8 @@
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBlackMarket, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Raw"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideRaw, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="TJ's Picks"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideTJRecommendations, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Updates"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideUpdates, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Error Log"
@@ -397,6 +399,8 @@
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBlackMarket, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Raw"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideRaw, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="TJ's Picks"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideTJRecommendations, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Updates"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideUpdates, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Error Log"
@@ -770,6 +774,21 @@
                         </xctk:EditorTemplateDefinition>
                     </xctk:PropertyGrid.EditorDefinitions>
                 </xctk:PropertyGrid>
+            </TabItem>
+            <!-- Added 2026-11-30: TJ's Picks - Terry's recommendation
+                 page (Perfect parts, theme pick, settings pick).
+                 Label-only header; no suitable icon ships with the
+                 editor. NOT gated on a save: the theme and settings
+                 picks work with no save open, and the Perfect buttons
+                 disable themselves until there is one. -->
+            <TabItem IsSelected="{Binding Path=IsTJRecommendationsSelected}">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Label VerticalAlignment="Center"
+                               Content="TJ's Picks" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ContentControl x:Name="TJRecommendations" />
             </TabItem>
             <!-- Modified 2026-11-29: the About tab is now the Updates tab —
                  our own page (TJRitz fork). Gibbed's original About text was

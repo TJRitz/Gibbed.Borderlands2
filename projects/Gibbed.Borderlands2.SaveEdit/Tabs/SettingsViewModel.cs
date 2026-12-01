@@ -67,6 +67,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Profile",
             "Black Market",
             "Raw",
+            "TJ's Picks",
             "Updates",
             "Error Log",
         };
@@ -1508,6 +1509,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this.SetHidden("Raw", value);
                     this.NotifyOfPropertyChange(nameof(HideRaw));
+                }
+            }
+        }
+
+        public bool HideTJRecommendations
+        {
+            get { return this.GetHidden("TJ's Picks"); }
+            set
+            {
+                if (this.GetHidden("TJ's Picks") != value)
+                {
+                    this.SetHidden("TJ's Picks", value);
+                    this.NotifyOfPropertyChange(nameof(HideTJRecommendations));
                 }
             }
         }

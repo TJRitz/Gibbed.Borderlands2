@@ -425,6 +425,10 @@
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"
                       IsChecked="{Binding Path=HideRaw, Mode=TwoWay}" />
+            <CheckBox Content="TJ's Picks"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideTJRecommendations, Mode=TwoWay}" />
             <CheckBox Content="Updates"
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"

@@ -52,6 +52,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private BackpackViewModel _Backpack;
         private BankViewModel _Bank;
         private HybridViewModel _Hybrid;
+        private TJRecommendationsViewModel _TJRecommendations;
         private FastTravelViewModel _FastTravel;
         private AboutViewModel _About;
         private ErrorLogViewModel _ErrorLog;
@@ -131,6 +132,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this._Hybrid = value;
                 this.NotifyOfPropertyChange(nameof(Hybrid));
+            }
+        }
+
+        // Added 2026-11-30: TJ's Picks tab - Terry's recommendation page.
+        [Import(typeof(TJRecommendationsViewModel))]
+        public TJRecommendationsViewModel TJRecommendations
+        {
+            get { return this._TJRecommendations; }
+
+            set
+            {
+                this._TJRecommendations = value;
+                this.NotifyOfPropertyChange(nameof(TJRecommendations));
             }
         }
 
@@ -258,6 +272,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _IsAboutSelected;
         private bool _steamCloudWarningShown;
         private bool _IsHybridSelected;
+        private bool _IsTJRecommendationsSelected;
         #endregion
 
         #region Properties
@@ -389,6 +404,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this._IsHybridSelected = value;
                     this.NotifyOfPropertyChange(nameof(IsHybridSelected));
+                }
+            }
+        }
+
+        // Added 2026-11-30: TJ's Picks tab (mirrors IsHybridSelected).
+        public bool IsTJRecommendationsSelected
+        {
+            get { return this._IsTJRecommendationsSelected; }
+            set
+            {
+                if (this._IsTJRecommendationsSelected != value)
+                {
+                    this._IsTJRecommendationsSelected = value;
+                    this.NotifyOfPropertyChange(nameof(IsTJRecommendationsSelected));
                 }
             }
         }

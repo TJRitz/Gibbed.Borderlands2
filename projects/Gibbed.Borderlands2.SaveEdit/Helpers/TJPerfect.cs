@@ -317,6 +317,32 @@ namespace Gibbed.Borderlands2.SaveEdit
             return changed;
         }
 
+        // Applies the whole Perfect preset for one weapon type to one
+        // gun — the TJ's Picks page calls this, working gun by gun
+        // across both tabs, where ApplyPreset's bulk form doesn't fit.
+        // weaponType is the lowercase sync word ("pistol", "smg",
+        // "sniper", "assault rifle", "shotgun", "rocket launcher");
+        // preset is 1 or 2 (the two accessory variants). Barrel, body,
+        // element, manufacturer and grade are never touched.
+        public static void ApplyPerfect(
+            BaseWeaponViewModel weapon,
+            string weaponType,
+            int preset)
+        {
+            var parts = GetPresetParts(weaponType, preset);
+            var aspects = AspectsFor(weaponType, "all parts", preset);
+            int skippedParts = 0;
+            foreach (var aspect in aspects)
+            {
+                string[] candidates;
+                if (parts.TryGetValue(aspect, out candidates) == false)
+                {
+                    continue;
+                }
+                ApplyPart(weapon, aspect, candidates, ref skippedParts);
+            }
+        }
+
         // Sets one part on one gun from its candidate paths (first one
         // present in the gun's own balance pool wins). Returns true
         // when the gun actually changed. A part the gun's balance
@@ -334,19 +360,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             switch (aspect)
             {
                 case "sight":
-                    pool = target.SightPartAssets;
+                    pool = target.SightPartAssets.Cast<string>();
                     current = target.SightPart;
                     break;
                 case "grip":
-                    pool = target.GripPartAssets;
+                    pool = target.GripPartAssets.Cast<string>();
                     current = target.GripPart;
                     break;
                 case "stock":
-                    pool = target.StockPartAssets;
+                    pool = target.StockPartAssets.Cast<string>();
                     current = target.StockPart;
                     break;
                 case "accessory #1":
-                    pool = target.Accessory1PartAssets;
+                    pool = target.Accessory1PartAssets.Cast<string>();
                     current = target.Accessory1Part;
                     break;
                 default:
