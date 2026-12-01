@@ -55,13 +55,12 @@
 //     keep their own parts.
 //   Accessory #2 has NO preset part for any type: the only
 //     accessory2 entry in the whole data set is the Rapier's bayonet
-//     (a unique gun's own part, not a preset part). In particular the
-//     Nov 29 "damage + fire rate" for assault rifles has no fire-rate
-//     accessory anywhere in the data — no AR balance lists one in
-//     either accessory slot — so the AR presets set accessory #1 to
-//     the damage/wild clamp and leave accessory #2 alone. Terry's
-//     Nov 30 clarification ("assault rifles it's either wild or
-//     damage") is what the two presets now implement.
+//     (a unique gun's own part, not a preset part). The AR presets
+//     set accessory #1 to the damage/wild clamp and leave accessory
+//     #2 alone — Wild IS the fire-rate accessory (Terry, Nov 30:
+//     "wild is the fire accessory, it's just called wild"), so the
+//     Nov 29 "damage + fire rate" and the Nov 30 "damage vs wild"
+//     are the same choice.
 
 using System;
 using System.Collections.Generic;
