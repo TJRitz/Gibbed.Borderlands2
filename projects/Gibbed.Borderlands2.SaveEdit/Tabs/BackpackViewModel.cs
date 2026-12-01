@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -258,10 +258,6 @@ namespace Gibbed.Borderlands2.SaveEdit
         private readonly ICommand _ApplyPresetMenu;
         private bool _TJPresetsDropDownIsOpen;
 
-        // v1.1: Sync All cap menu (right-click on the Sync All
-        // button; also opened by the first-ever left click).
-        private bool _SyncAllMenuIsOpen;
-
         // The pick-a-gun / pick-an-item popup: after the DLC set
         // is chosen, this lists every weapon/item in that set by
         // its real in-game name; picking one builds the whole
@@ -488,16 +484,6 @@ namespace Gibbed.Borderlands2.SaveEdit
         // opens the menu instead, because no cap is saved yet.
         // The cap itself lives in SettingsViewModel so both tabs
         // share it.
-        public bool SyncAllMenuIsOpen
-        {
-            get { return this._SyncAllMenuIsOpen; }
-            set
-            {
-                this._SyncAllMenuIsOpen = value;
-                this.NotifyOfPropertyChange(nameof(SyncAllMenuIsOpen));
-            }
-        }
-
         public string SyncAllCapLabel
         {
             get
@@ -517,6 +503,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this.SetSyncAllPlaythrough("Normal");
                 }
+                else
+                {
+                    // Re-notify so clicking the already-checked
+                    // item re-checks it instead of leaving the
+                    // menu tick visually off.
+                    this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughNormal));
+                }
             }
         }
 
@@ -529,6 +522,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this.SetSyncAllPlaythrough("TVHM");
                 }
+                else
+                {
+                    // Re-notify so clicking the already-checked
+                    // item re-checks it instead of leaving the
+                    // menu tick visually off.
+                    this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughTvhm));
+                }
             }
         }
 
@@ -540,6 +540,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (value == true)
                 {
                     this.SetSyncAllPlaythrough("UVHM");
+                }
+                else
+                {
+                    // Re-notify so clicking the already-checked
+                    // item re-checks it instead of leaving the
+                    // menu tick visually off.
+                    this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughUvhm));
                 }
             }
         }
@@ -1459,11 +1466,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             return new List<IBackpackSlotViewModel>();
         }
 
-        // The slots a single-slot action (context menu, Ctrl+C/D/B)
-        // should act on. A real multi-selection wins; otherwise just
-        // the selected slot. Ticked slots are deliberately NOT
-        // included here: right-clicking a row must act on the row
-        // you clicked, not on whatever is ticked elsewhere.
+        // The slots a single-slot action (context menu, Ctrl+C/D/B
+        // and Ctrl+Delete) should act on. A real multi-selection
+        // wins; otherwise just the selected slot. Ticked slots are
+        // deliberately NOT included here: right-clicking a row must
+        // act on the row you clicked, not on whatever is ticked
+        // elsewhere. (The plain C/D/B/Delete keys and the toolbar
+        // buttons use BulkTargets instead, which does count ticks.)
         private List<IBackpackSlotViewModel> SelectionTargets()
         {
             if (this._SelectedSlots.Count > 1)
@@ -1492,21 +1501,30 @@ namespace Gibbed.Borderlands2.SaveEdit
             return uniqueId;
         }
 
-        // Modified 2026-11-29: the single-key shortcuts (C / D / B / Delete)
-        // must not fire while the user is typing in a text field. The
-        // shortcuts live on the backpack list, so they normally only fire
-        // when the list has focus, but this is a safety net in case focus
-        // is ever on a text box when a key is pressed.
+        // Modified 2026-11-29: the keyboard shortcuts must not fire
+        // while the user is typing in a text field (the Prefix/Title
+        // boxes, number boxes). The list shortcuts live on the
+        // backpack list, so they normally only fire when the list has
+        // focus, but this is a safety net in case focus is ever on a
+        // text box when a key is pressed — and it is what keeps the
+        // window-scoped Ctrl+V (PasteCode) from stealing a text paste.
         private static bool IsTypingInTextField()
         {
             return Keyboard.FocusedElement is TextBoxBase;
         }
 
-        // Modified 2026-11-29: plain C / D / B act on the ticked slots.
-        // WPF KeyGesture does not allow a bare letter key (None+C throws
-        // NotSupportedException at startup), so these are handled from the
-        // backpack list's KeyDown event instead of via [Shortcut].
-        // Modifiers are ignored here so the Ctrl versions keep working.
+        // Modified 2026-11-29: plain C / D / B run the bulk actions
+        // on BulkTargets — a real multi-selection first, then the
+        // ticked slots, then the selected slot. (Plain Delete is the
+        // fourth bulk key; it goes through [Shortcut Delete] in the
+        // view instead of this handler.) WPF KeyGesture does not
+        // allow a bare letter key (None+C throws
+        // NotSupportedException at startup), so C / D / B are handled
+        // from the backpack list's KeyDown event instead of via
+        // [Shortcut]. If any modifier (Ctrl/Alt/Shift) is held this
+        // handler bails out untouched, so the Ctrl versions
+        // (Ctrl+C/D/B, Ctrl+Delete — selected-slot actions) and
+        // Shift+letter type-ahead keep working.
         public IEnumerable<IResult> OnBackpackKeyDown(KeyEventArgs e)
         {
             if (e == null)
@@ -2024,6 +2042,18 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public IEnumerable<IResult> PasteCode()
         {
+            // Ctrl+V is window-scoped (see BackpackView.xaml), so it
+            // also fires while typing in a Prefix/Title box. When a
+            // text field has focus, hand the key back to it as a
+            // normal text paste instead of pasting BL2 codes. (The
+            // Paste Code button is unaffected: clicking it puts focus
+            // on the button, not on a text field.)
+            if (IsTypingInTextField() == true)
+            {
+                ApplicationCommands.Paste.Execute(null, Keyboard.FocusedElement);
+                yield break;
+            }
+
             bool containsUnicodeText = false;
             if (MyClipboard.ContainsText(TextDataFormat.Text, out var containsText) != MyClipboard.Result.Success ||
                 MyClipboard.ContainsText(TextDataFormat.UnicodeText, out containsUnicodeText) !=
@@ -2162,6 +2192,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             yield return new DelegateResult(
                 () =>
                 {
+                    // Typing guard (defense in depth): Ctrl+C is
+                    // list-scoped, so this should never run while a
+                    // text field has focus — but if it ever does,
+                    // copy the text selection natively instead of
+                    // overwriting the clipboard with slot codes.
+                    if (IsTypingInTextField() == true)
+                    {
+                        ApplicationCommands.Copy.Execute(null, Keyboard.FocusedElement);
+                        return;
+                    }
+
                     var codes = this.SelectionTargets()
                         .Where(vm => vm.BackpackSlot != null)
                         .Select(vm => EncodeSlotToCode(vm.BackpackSlot));
@@ -2241,6 +2282,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         // duplicates just that slot, as before.
         public void DuplicateSelectedSlot()
         {
+            // Typing guard (defense in depth, see CopySelectedSlotCode).
+            if (IsTypingInTextField() == true)
+            {
+                return;
+            }
+
             var targets = this.SelectionTargets();
             if (targets.Count == 0)
             {
@@ -2309,6 +2356,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         // just that slot, as before.
         public void BankSelectedSlot()
         {
+            // Typing guard (defense in depth, see CopySelectedSlotCode).
+            if (IsTypingInTextField() == true)
+            {
+                return;
+            }
+
             var targets = this.SelectionTargets();
             if (targets.Count == 0)
             {
@@ -2361,6 +2414,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         // deletes just that slot, as before.
         public void DeleteSelectedSlot()
         {
+            // Typing guard (defense in depth, see CopySelectedSlotCode).
+            if (IsTypingInTextField() == true)
+            {
+                return;
+            }
+
             var targets = this.SelectionTargets();
             if (targets.Count == 0)
             {
@@ -2568,23 +2627,29 @@ namespace Gibbed.Borderlands2.SaveEdit
         // v1.1: Sync All (left-click). Raises every weapon and
         // item in the backpack to the saved cap, never down. The
         // first-ever click opens the cap menu instead (no cap
-        // saved yet); right-click always opens the menu.
-        public void SyncAll()
+        // saved yet); right-click always opens the menu. Returns
+        // true when the view should open the cap menu.
+        public bool SyncAll()
         {
             if (SettingsViewModel.CurrentSyncAllCapChosen == false)
             {
-                this.SyncAllMenuIsOpen = true;
-                return;
+                return true;
             }
 
             this.DoSyncAll();
+            return false;
         }
 
-        // The cap menu's "Sync now" button: close the menu and
-        // sync to the cap just picked.
+        // The cap menu's "Sync now" button: sync to the cap just
+        // picked (the menu closes itself on item click). Marks
+        // the cap chosen even when the user kept the default, so
+        // the next left-click syncs instead of reopening the menu.
         public void SyncAllNow()
         {
-            this.SyncAllMenuIsOpen = false;
+            SettingsViewModel.SetSyncAllCap(
+                SettingsViewModel.CurrentSyncAllPlaythrough,
+                SettingsViewModel.CurrentSyncAllOpLevel);
+            this.NotifySyncAllCapChanged();
             this.DoSyncAll();
         }
 

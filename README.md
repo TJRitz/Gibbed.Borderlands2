@@ -22,13 +22,14 @@ Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderl
 - **New Weapon / New Item** — pick a DLC set, then pick the weapon or item by its real name. The editor loads all its parts for you, prefix and title included. No more setting parts one by one.
 - **Real names everywhere** — part dropdowns show the actual in-game names (Dahl Assault Rifle, Jakobs Sniper Rifle) instead of the game's cryptic asset codes. The Type box shows the weapon's name and its DLC (Peak Opener Assault Rifle — Commander Lilith and the Fight for Sanctuary).
 - **Add All Weapons / Add All Items** — pick a DLC set, then the weapon types and rarity (or the item categories), and it builds every matching gun or item whole, straight into your Backpack or Bank. No cap.
-- **Grouped Backpack and Bank lists** — weapons sit in collapsible sections by type, items by kind, so the editor knows what everything is from its balance, and the lists scroll so you can reach it all.
+- **Browse Gear** — a weapon/item browser window listing every gun and item by its real name, with DLC, type and search filters. Pick one and it builds whole; swap any legal part and the stat card updates live (damage, accuracy, fire rate, reload, magazine, crit, elemental, sustained DPS at your level and OP level). The god-roll detector rates the build God Roll / Great / Good / Holding You Back against the best legal parts for that gun's balance, names the weak-link part, and can apply the best legal build in one click.
+- **Grouped Backpack and Bank lists** — weapons sit in collapsible sections by type, items by kind, so the editor knows what everything is from its balance, and the lists scroll so you can reach it all. Every weapon in the game is recognized by its balance (all 358 of them), so gemstone guns land in their real category instead of Unknown, and the lists only build the rows on screen, so they stay smooth with hundreds of weapons.
 
 ### Sync Parts and TJ's Presets
 - **Sync Parts** — pick a source weapon and copy its parts to the other weapons in one click. Three boxes: kind (weapon / item), type, and part (all parts, grip, barrel, sight, stock, elemental, accessories, material, prefix, title, game stage, level). Answering "all parts" asks whether to copy everything or just the main parts — main parts keeps the target's own name.
-- **TJ's Presets** — one click applies TJ's Perfect parts to every gun of a type: pistols get a Maliwan sight and Jakobs grip, SMGs Maliwan sight, Dahl grip and Dahl stock, and so on. Preset 1 is all damage accessories, Preset 2 swaps in the alternates (binary pistols, flying SMGs, crit snipers, wild assault rifles).
-- **Add preset to current weapon** — apply a preset to just the weapon you have selected, no second gun of the same type needed.
-- **TJ's Picks tab** — TJ's recommendation page: his Perfect parts for every weapon type with buttons that apply them to Backpack and Bank, his Kiss Land theme pick, and his settings pick.
+- **Sync All** — one click brings every weapon and item in the tab up to your saved cap: Normal (level 30), TVHM (level 50), or UVHM plus an OP level on a slider (max 80 OP10). Right-click the button to change the cap; it never syncs gear down.
+- **TJ's Presets** — one menu, grouped by weapon type, applying TJ's Perfect parts to the guns you have selected or ticked: pistols get a Maliwan sight and Jakobs grip, SMGs Maliwan sight with Dahl/Hyperion grip and stock combos, and so on. Preset 1 is all damage accessories, Preset 2 swaps in the alternates (binary pistols, flying SMGs, crit snipers, wild assault rifles), and SMGs get HH / DH / HD grip-and-stock variants on top.
+- **TJ's Picks tab** — TJ's recommendation page: every preset listed per weapon type (including the SMG variants) with buttons that apply them to Backpack and Bank, his Kiss Land theme pick, and his settings pick.
 
 ### Hybrid builder
 - **Hybrid tab** — build any weapon from any parts, with no incorrect-part checker getting in the way. Pick a part from any weapon, see the live name preview, then add it to the Backpack or Bank, save, or copy its code.
@@ -38,16 +39,25 @@ Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderl
 - **Save to New Slot** — writes the save to the next free slot and removes the old one, so Steam Cloud can't clobber your edit with the old copy. (Steam Cloud decides from its own cached timestamps, not the file — saving to the same slot can lose your changes.)
 - **Steam Cloud warning** — the editor warns you once per session after saving, so you know to pick LOCAL if Steam asks.
 - **Running-game warning** — warns before saving while Borderlands 2 is still running, since the game can overwrite your edit when it quits.
-- **Auto-backups** — every save you open gets a backup copy in a `backups` folder next to the exe. Saves are written and verified before the old file is replaced.
+- **Auto-backups** — every save you open gets a backup copy in a `backups` folder in your AppData folder, so updates can't wipe your backups. Settings and logs live there too.
+- **Brick-proof saving** — the editor checks the new save data against the game's own SHA1/CRC32 checks before it touches your file, writes it to a temporary file and checks that too, backs up your current save, and only then swaps the new one in — so a failed save can never overwrite a good one. Very large saves (over 256 KB) write a correct block table too.
 - **Save As** — save under a new name, even on a brand-new character.
 
 ### Themes and look
 - **31 looks** — 5 preset themes, 12 The Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus a Custom theme to pick your own colours. Each Weeknd album theme uses its own album font for the title.
-- **Modern 2026 UI** — rounded corners, hover feedback, themed dropdowns, scrollbars, tooltips, and context menus, and a dark mode that's actually designed.
+- **Modern 2026 UI** — rounded corners, hover feedback, themed dropdowns, scrollbars, tooltips, and context menus, and a dark mode that's actually designed. The old Gibbed bitmap icons are gone: menus, warning triangles and the Raw tab use modern icons that follow your theme, and sliders, toolbar checkboxes, number boxes and validation highlights match the theme instead of showing stock Windows styling.
 - **Section navigation** — a dropdown (or tabs, your choice) to jump between sections, with a hide-sections option in Settings.
 
 ### Quality of life
 - **Multi-select** — hold Ctrl to pick items one by one, or Shift to pick a whole range, in Backpack and Bank. Delete, Duplicate, Add to Bank/Backpack, and Copy Code all work on everything selected.
+
+### Keyboard shortcuts
+- **Ctrl+N / Ctrl+O / Ctrl+S / Ctrl+Shift+S** — new save, open save, save, save as. These work everywhere.
+- **C / D / B / Delete** (Backpack and Bank lists) — copy codes, duplicate, add to bank (add to backpack in the Bank), delete. They act on your multi-selection if you have one, otherwise your ticked slots, otherwise the selected slot — the same as the toolbar buttons. The list has to be focused first: click a row, then press the key.
+- **Ctrl+C / Ctrl+D / Ctrl+B / Ctrl+Delete** (Backpack and Bank lists) — the same four actions, but only on the selected slot (or every slot in a multi-selection); ticked slots are ignored. This is what the right-click menu does, and the menu shows these keys.
+- **Ctrl+V** (Backpack and Bank) — paste BL2 codes from the clipboard. In a text box (like the prefix and title boxes) Ctrl+V still pastes text normally.
+- **Ctrl+C** (Hybrid) — copy the BL2 code for the weapon or item you are building. In a number box Ctrl+C still copies text normally.
+- Shift plus a letter still jumps to items starting with that letter, and none of the plain keys fire while you are typing in a text box. The full list also lives in Settings.
 - **Balance warnings** — a warning icon next to a manufacturer or body that doesn't match the gun's balance, saying it isn't legal and the game may remove it when you load in. The disable sanity checker box turns the warnings off.
 - **Profile tab** — edit Golden Keys, Badass Rank (one box now), and Badass Tokens from profile.bin.
 - **Black Market SDU tab, Mission tab, Skills tab** — fresh characters load all their skills automatically.
@@ -56,10 +66,8 @@ Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderl
 - **Error Log tab** — read the error log right in the editor.
 
 ## Coming next
-- Weapon and item browser with a live stat card and god-roll detector — pick a gun and have it add all the parts correctly on its own.
-- Sync All — one click brings all your gear up to the playthrough cap (never syncs gear down).
 - Infinite ammo, unlock buttons for character and vehicle skins, and an add-a-skill picker.
-- Custom presets in Settings, settings that survive updates, and reorderable toolbar buttons.
+- Custom presets in Settings, and reorderable toolbar buttons.
 - Pre-Sequel port, then a better Borderlands 1 editor.
 
 ## Testers and feedback

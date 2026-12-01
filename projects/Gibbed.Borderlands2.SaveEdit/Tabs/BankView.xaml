@@ -26,7 +26,6 @@
              xmlns:c="http://www.caliburnproject.org"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:gi="clr-namespace:Gibbed.Borderlands2.GameInfo;assembly=Gibbed.Borderlands2.GameInfo"
-             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -64,108 +63,11 @@
         <!-- Add All panel buttons: a ToggleButton + StaysOpen popup, not a
              DropDownButton — a DropDownButton closes when a ComboBox
              inside it opens its own popup, so the panel kept snapping
-             shut while picking. Same modern button look as the toolbar
-             buttons (Height 40, themed face); the checked state shows
-             the pressed face while its panel is open. -->
-        <Style x:Key="AddAllToggleButtonStyle" TargetType="{x:Type ToggleButton}">
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Height" Value="40" />
-            <Setter Property="Background" Value="{StaticResource TjButtonBackground}" />
-            <Setter Property="Foreground" Value="{StaticResource TjText}" />
-            <Setter Property="BorderBrush" Value="{StaticResource TjBorder}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="10,4" />
-            <Setter Property="MinHeight" Value="26" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ToggleButton}">
-                        <Grid x:Name="Root" SnapsToDevicePixels="True">
-                            <Border x:Name="Border"
-                                    Background="{TemplateBinding Background}"
-                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="{TemplateBinding BorderThickness}"
-                                    CornerRadius="6" />
-                            <Border x:Name="HoverBorder"
-                                    Background="{DynamicResource TjButtonHover}"
-                                    CornerRadius="6"
-                                    Opacity="0" />
-                            <Border x:Name="PressedBorder"
-                                    Background="{DynamicResource TjAccentDark}"
-                                    CornerRadius="6"
-                                    Opacity="0" />
-                            <Border x:Name="CheckedBorder"
-                                    Background="{DynamicResource TjAccentDark}"
-                                    CornerRadius="6"
-                                    Opacity="0" />
-                            <ContentPresenter x:Name="ContentSite"
-                                              Margin="{TemplateBinding Padding}"
-                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                              RecognizesAccessKey="True" />
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Trigger.EnterActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="HoverBorder"
-                                                             Storyboard.TargetProperty="Opacity"
-                                                             To="1"
-                                                             Duration="0:0:0.1" />
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.EnterActions>
-                                <Trigger.ExitActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="HoverBorder"
-                                                             Storyboard.TargetProperty="Opacity"
-                                                             To="0"
-                                                             Duration="0:0:0.1" />
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.ExitActions>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Trigger.EnterActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="PressedBorder"
-                                                             Storyboard.TargetProperty="Opacity"
-                                                             To="1"
-                                                             Duration="0:0:0.08" />
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.EnterActions>
-                                <Trigger.ExitActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="PressedBorder"
-                                                             Storyboard.TargetProperty="Opacity"
-                                                             To="0"
-                                                             Duration="0:0:0.1" />
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.ExitActions>
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="CheckedBorder" Property="Opacity" Value="1" />
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource TjAccent}" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Root" Property="Opacity" Value="0.55" />
-                                <Setter Property="Foreground" Value="{DynamicResource TjDisabledText}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+             shut while picking. The buttons use the themed ToggleButton
+             style (promoted from the local AddAllToggleButtonStyle into
+             the theme dictionaries 2026-12-01); ToolBar.ToggleButtonStyleKey
+             gives them the toolbar sizing (Height 40, centred) and the
+             checked state shows the pressed face while a panel is open. -->
     </UserControl.Resources>
     <DockPanel Background="{DynamicResource TjBackground}">
         <c:Message.Attach>
@@ -211,12 +113,11 @@
                  picking. A ToggleButton + StaysOpen popup stays open
                  until Add runs or the button is clicked again. -->
             <ToggleButton x:Name="AddAllDropDownButton"
-                          Style="{StaticResource AddAllToggleButtonStyle}"
                           IsEnabled="{Binding Path=HasWeaponPickerPackages}"
                           IsChecked="{Binding Path=AddAllDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Add All Weapons" />
-                    <TextBlock Text="▾" VerticalAlignment="Center" Margin="2,0,0,0" Foreground="{StaticResource TjText}" />
+                    <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconChevronDown}" Width="8" Height="5" VerticalAlignment="Center" Margin="2,0,0,0" Fill="{DynamicResource TjText}" />
                 </StackPanel>
             </ToggleButton>
             <xctk:DropDownButton x:Name="NewItemDropDownButton"
@@ -252,15 +153,14 @@
                  The panel itself lives in a Popup below (StaysOpen=True),
                  same ToggleButton pattern as Add All Weapons. -->
             <ToggleButton x:Name="AddAllItemsDropDownButton"
-                          Style="{StaticResource AddAllToggleButtonStyle}"
                           IsEnabled="{Binding Path=HasDownloadablePackages}"
                           IsChecked="{Binding Path=AddAllItemsDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Add All Items" />
-                    <TextBlock Text="▾" VerticalAlignment="Center" Margin="2,0,0,0" Foreground="{StaticResource TjText}" />
+                    <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconChevronDown}" Width="8" Height="5" VerticalAlignment="Center" Margin="2,0,0,0" Fill="{DynamicResource TjText}" />
                 </StackPanel>
             </ToggleButton>
-            <Button>
+            <Button ToolTip="Paste BL2 codes from the clipboard (Ctrl+V)">
                 <c:Message.Attach>PasteCode</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Paste Code" />
@@ -283,29 +183,33 @@
                 </StackPanel>
             </Button>
             <!-- Added 2026-11-30 (Terry): the Bank gets the same action
-                 buttons as the Backpack. Copy/Duplicate/Delete use the
-                 Bank's SelectedSlot methods; Add to Backpack is
-                 UnbankSelectedSlot, which moves the slot to the backpack. -->
-            <Button ToolTip="Copy the codes of the selected slots">
-                <c:Message.Attach>CopySelectedSlotCode</c:Message.Attach>
+                 buttons as the Backpack. Since 2026-12-01 they run the
+                 bulk methods, like the Backpack toolbar: a real
+                 multi-selection first, then the ticked slots, then the
+                 selected slot (BulkTargets). Add to Backpack is
+                 UnbankTickedSlots, which moves the slots to the
+                 backpack. The Ctrl keys and the right-click menu still
+                 run the selected-slot methods. -->
+            <Button ToolTip="Copy the codes of the selected slots (or all ticked slots when only one is selected) — C with the list focused">
+                <c:Message.Attach>CopyTickedSlotCodes</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Copy Code" />
                 </StackPanel>
             </Button>
-            <Button x:Name="DuplicateSelectedSlot"
-                    ToolTip="Duplicate the selected slots">
+            <Button x:Name="DuplicateTickedSlots"
+                    ToolTip="Duplicate the selected slots (or all ticked slots when only one is selected) — D with the list focused">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Duplicate" />
                 </StackPanel>
             </Button>
-            <Button x:Name="UnbankSelectedSlot"
-                    ToolTip="Move the selected slots to the backpack">
+            <Button x:Name="UnbankTickedSlots"
+                    ToolTip="Move the selected slots to the backpack (or all ticked slots when only one is selected) — B with the list focused">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Add to Backpack" />
                 </StackPanel>
             </Button>
-            <Button x:Name="DeleteSelectedSlot"
-                    ToolTip="Delete the selected slots">
+            <Button x:Name="DeleteTickedSlots"
+                    ToolTip="Delete the selected slots (or all ticked slots when only one is selected) — Delete with the list focused">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Delete" />
                 </StackPanel>
@@ -326,31 +230,31 @@
                     CornerRadius="4"
                     Padding="8">
                 <StackPanel Width="320">
-                    <TextBlock Text="Set" Foreground="{StaticResource TjText}" Margin="0,0,0,2" />
-                    <ComboBox Style="{StaticResource {x:Type ComboBox}}"
+                    <TextBlock Text="Set" Foreground="{DynamicResource TjText}" Margin="0,0,0,2" />
+                    <ComboBox Style="{DynamicResource {x:Type ComboBox}}"
                               ItemsSource="{Binding Path=WeaponPickerPackages}"
                               DisplayMemberPath="DisplayName"
                               SelectedValuePath="Id"
                               SelectedValue="{Binding Path=AddAllSetId, Mode=TwoWay}" />
-                    <TextBlock Text="Types" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
-                    <CheckBox Content="All" IsChecked="{Binding Path=AddAllAllTypes, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                    <TextBlock Text="Types" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <CheckBox Content="All" IsChecked="{Binding Path=AddAllAllTypes, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                     <UniformGrid Columns="2">
-                        <CheckBox Content="Pistols" IsChecked="{Binding Path=AddAllPistols, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Assault Rifles" IsChecked="{Binding Path=AddAllAssaultRifles, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Shotguns" IsChecked="{Binding Path=AddAllShotguns, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="SMGs" IsChecked="{Binding Path=AddAllSmgs, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Sniper Rifles" IsChecked="{Binding Path=AddAllSniperRifles, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Launchers" IsChecked="{Binding Path=AddAllLaunchers, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Pistols" IsChecked="{Binding Path=AddAllPistols, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Assault Rifles" IsChecked="{Binding Path=AddAllAssaultRifles, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Shotguns" IsChecked="{Binding Path=AddAllShotguns, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="SMGs" IsChecked="{Binding Path=AddAllSmgs, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Sniper Rifles" IsChecked="{Binding Path=AddAllSniperRifles, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Launchers" IsChecked="{Binding Path=AddAllLaunchers, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                     </UniformGrid>
-                    <TextBlock Text="Rarity" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
-                    <ComboBox Style="{StaticResource {x:Type ComboBox}}"
+                    <TextBlock Text="Rarity" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <ComboBox Style="{DynamicResource {x:Type ComboBox}}"
                               ItemsSource="{Binding Path=AddAllRarities}"
                               SelectedItem="{Binding Path=AddAllRarity, Mode=TwoWay}" />
-                    <TextBlock Text="Parts" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
-                    <RadioButton Content="Normal" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPresetNormal, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                    <RadioButton Content="TJ's Preset 1" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset1, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                    <RadioButton Content="TJ's Preset 2" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset2, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                    <TextBlock Text="{Binding Path=AddAllMatchingText}" Foreground="{StaticResource TjText}" Margin="0,8,0,4" />
+                    <TextBlock Text="Parts" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <RadioButton Content="Normal" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPresetNormal, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="TJ's Preset 1" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset1, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="TJ's Preset 2" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset2, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="{Binding Path=AddAllMatchingText}" Foreground="{DynamicResource TjText}" Margin="0,8,0,4" />
                     <Button Command="{Binding Path=AddAll}"
                             IsEnabled="{Binding Path=CanAddAll}">
                         <Label Content="{Binding Path=AddAllButtonText}" />
@@ -372,30 +276,30 @@
                     CornerRadius="4"
                     Padding="8">
                 <StackPanel Width="320">
-                    <TextBlock Text="Set" Foreground="{StaticResource TjText}" Margin="0,0,0,2" />
-                    <ComboBox Style="{StaticResource {x:Type ComboBox}}"
+                    <TextBlock Text="Set" Foreground="{DynamicResource TjText}" Margin="0,0,0,2" />
+                    <ComboBox Style="{DynamicResource {x:Type ComboBox}}"
                               ItemsSource="{Binding Path=DownloadablePackages}"
                               DisplayMemberPath="DisplayName"
                               SelectedValuePath="Id"
                               SelectedValue="{Binding Path=AddAllItemsSetId, Mode=TwoWay}" />
-                    <TextBlock Text="Categories" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
-                    <CheckBox Content="All" IsChecked="{Binding Path=AddAllItemsAllCategories, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                    <TextBlock Text="Categories" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <CheckBox Content="All" IsChecked="{Binding Path=AddAllItemsAllCategories, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                     <UniformGrid Columns="2">
-                        <CheckBox Content="Axton Class Mods" IsChecked="{Binding Path=AddAllItemsAxton, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Maya Class Mods" IsChecked="{Binding Path=AddAllItemsMaya, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Salvador Class Mods" IsChecked="{Binding Path=AddAllItemsSalvador, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Zer0 Class Mods" IsChecked="{Binding Path=AddAllItemsZer0, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Gaige Class Mods" IsChecked="{Binding Path=AddAllItemsGaige, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Krieg Class Mods" IsChecked="{Binding Path=AddAllItemsKrieg, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Relics" IsChecked="{Binding Path=AddAllItemsRelics, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Shields" IsChecked="{Binding Path=AddAllItemsShields, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Grenade Mods" IsChecked="{Binding Path=AddAllItemsGrenadeMods, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Usable Items" IsChecked="{Binding Path=AddAllItemsUsableItems, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Customizations" IsChecked="{Binding Path=AddAllItemsCustomizations, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Mission Items" IsChecked="{Binding Path=AddAllItemsMissionItems, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <CheckBox Content="Other" IsChecked="{Binding Path=AddAllItemsOther, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Axton Class Mods" IsChecked="{Binding Path=AddAllItemsAxton, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Maya Class Mods" IsChecked="{Binding Path=AddAllItemsMaya, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Salvador Class Mods" IsChecked="{Binding Path=AddAllItemsSalvador, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Zer0 Class Mods" IsChecked="{Binding Path=AddAllItemsZer0, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Gaige Class Mods" IsChecked="{Binding Path=AddAllItemsGaige, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Krieg Class Mods" IsChecked="{Binding Path=AddAllItemsKrieg, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Relics" IsChecked="{Binding Path=AddAllItemsRelics, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Shields" IsChecked="{Binding Path=AddAllItemsShields, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Grenade Mods" IsChecked="{Binding Path=AddAllItemsGrenadeMods, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Usable Items" IsChecked="{Binding Path=AddAllItemsUsableItems, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Customizations" IsChecked="{Binding Path=AddAllItemsCustomizations, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Mission Items" IsChecked="{Binding Path=AddAllItemsMissionItems, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Other" IsChecked="{Binding Path=AddAllItemsOther, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                     </UniformGrid>
-                    <TextBlock Text="{Binding Path=AddAllItemsMatchingText}" Foreground="{StaticResource TjText}" Margin="0,8,0,4" />
+                    <TextBlock Text="{Binding Path=AddAllItemsMatchingText}" Foreground="{DynamicResource TjText}" Margin="0,8,0,4" />
                     <Button Command="{Binding Path=AddAllItems}"
                             IsEnabled="{Binding Path=CanAddAllItems}">
                         <Label Content="{Binding Path=AddAllItemsButtonText}" />
@@ -623,14 +527,16 @@
                  down); right-click opens the cap menu (playthrough
                  + OP slider). The first-ever left click opens the
                  menu too, because no cap is saved yet. -->
-            <Button x:Name="SyncAll"
+            <Button x:Name="SyncAllButton"
                     Height="40"
+                    Click="SyncAll_Click"
                     ToolTip="Sync All: raise every weapon and item in the bank to your saved cap (never syncs gear down). Right-click to pick the cap: Normal, TVHM or UVHM plus an OP level, max 80 OP10.">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Sync All" />
                 </StackPanel>
                 <Button.ContextMenu>
-                    <ContextMenu IsOpen="{Binding Path=SyncAllMenuIsOpen, Mode=TwoWay}">
+                    <ContextMenu x:Name="SyncAllMenu"
+                                 Placement="Bottom">
                         <MenuItem IsEnabled="False">
                             <MenuItem.Header>
                                 <TextBlock Text="{Binding Path=SyncAllCapLabel, StringFormat='Cap: {0}'}" />
@@ -800,14 +706,15 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <!-- Modified 2026-11-29: virtualization off — the tick boxes
-                 keep their state on the row (see BankSlotTick in
-                 BankViewModel.cs), so rows must never be recycled onto
-                 another slot. The bank list is small; this costs nothing. -->
-            <ListView Grid.Column="0"
+            <!-- Virtualized 2026-12-01: GroupedListVirtualization turns
+                 grouped virtualization on at runtime (see
+                 Helpers/GroupedListVirtualization.cs), and the tick boxes
+                 live on the slot view models (IsTicked, like Backpack),
+                 so rows can be recycled safely. -->
+            <ListView x:Name="SlotList"
+                      Grid.Column="0"
                       Style="{StaticResource {x:Type ListView}}"
                       Background="{DynamicResource TjBackground}"
-                      VirtualizingStackPanel.IsVirtualizing="False"
                       ItemsSource="{Binding Source={StaticResource SlotCollectionViewSource}}"
                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                       SelectedValue="{Binding Path=SelectedSlot}"
@@ -839,8 +746,18 @@
                                  extent. (2) MaxHeight on the ListView bound
                                  to the parent Grid's ActualHeight, so the
                                  list can never grow taller than its cell
-                                 however its ancestors measure it. -->
-                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                 however its ancestors measure it.
+                                 Round 3 (2026-12-01): CanContentScroll=False
+                                 is now only the .NET Framework 4.0 fallback.
+                                 GroupedListVirtualization (see
+                                 Helpers/GroupedListVirtualization.cs) flips
+                                 this ScrollViewer to CanContentScroll=True
+                                 at runtime when grouped virtualization is
+                                 available (.NET Framework 4.5+, i.e. 4.8 on
+                                 Windows 10/11), so only the rows on screen
+                                 are built instead of every row. -->
+                            <ScrollViewer x:Name="PART_ScrollViewer"
+                                          VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled"
                                           CanContentScroll="False"
                                           Focusable="False">
@@ -849,12 +766,38 @@
                         </Border>
                     </ControlTemplate>
                 </ListView.Template>
+                <ListView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ListView.ItemsPanel>
+                <!-- Keyboard shortcuts (2026-12-01, Bank parity with
+                     the Backpack): two layers, both scoped to this
+                     list. Plain C / D / B / Delete run the bulk
+                     actions on BulkTargets — a real multi-selection
+                     first, then the ticked slots, then the selected
+                     slot; B adds to the Backpack. The Ctrl versions
+                     (Ctrl+C / Ctrl+D / Ctrl+B / Ctrl+Delete) run the
+                     selected-slot actions on SelectionTargets — the
+                     multi-selection or the selected slot, ticks
+                     ignored; those are what the right-click menu
+                     does, and the menu shows them. The plain keys
+                     only fire while the list has focus, and every
+                     action also bails out if a text field has focus,
+                     so they never steal keys while typing.
+                     NOTE: WPF KeyGesture does not allow a bare letter
+                     key (None+C throws at startup), so C / D / B are
+                     handled from KeyDown in the ViewModel instead of
+                     via [Shortcut]; Delete and the Ctrl layer use
+                     [Shortcut]. The full list is in Settings. -->
                 <c:Message.Attach>
+                    [Event KeyDown] = [Action OnBankKeyDown($eventArgs)];
                     [Event SelectionChanged] = [Action OnSlotsSelectionChanged($eventArgs)];
-                    [Shortcut Delete] = [Action DeleteSelectedSlot];
+                    [Shortcut Delete] = [Action DeleteTickedSlots];
                     [Shortcut Control+C] = [Action CopySelectedSlotCode];
                     [Shortcut Control+D] = [Action DuplicateSelectedSlot];
                     [Shortcut Control+B] = [Action UnbankSelectedSlot];
+                    [Shortcut Control+Delete] = [Action DeleteSelectedSlot];
                 </c:Message.Attach>
                 <ListView.GroupStyle>
                     <GroupStyle>
@@ -880,6 +823,11 @@
                                 </Setter>
                             </Style>
                         </GroupStyle.ContainerStyle>
+                        <GroupStyle.Panel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </GroupStyle.Panel>
                     </GroupStyle>
                     <!-- Second level: the kind inside Weapons / Items /
                          Equipped — pistols, SMGs, assault rifles... /
@@ -910,21 +858,25 @@
                                 </Setter>
                             </Style>
                         </GroupStyle.ContainerStyle>
+                        <GroupStyle.Panel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </GroupStyle.Panel>
                     </GroupStyle>
                 </ListView.GroupStyle>
                 <ListView.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Orientation="Horizontal">
-                            <!-- Modified 2026-11-29: tick box for targeted sync.
-                                 Bank slots have no IsTicked of their own, so
-                                 the tick lives in the BankSlotTick attached
-                                 property (see BankViewModel.cs); the first
-                                 ticked slot of a kind and type is the sync
-                                 source. -->
-                            <CheckBox IsChecked="{Binding Path=(local:BankSlotTick.IsTicked), RelativeSource={RelativeSource Self}, Mode=TwoWay}"
+                            <!-- Tick box for bulk actions and targeted
+                                 sync. The tick lives on the slot view
+                                 model (IsTicked, like Backpack); the
+                                 first ticked slot of a kind and type is
+                                 the sync source. -->
+                            <CheckBox IsChecked="{Binding Path=IsTicked, Mode=TwoWay}"
                                       VerticalAlignment="Center"
                                       Margin="0,0,4,0"
-                                      ToolTip="Tick to select this slot for targeted sync" />
+                                      ToolTip="Tick to select this slot for bulk actions and targeted sync" />
                             <TextBlock Text="{Binding Path=DisplayName}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
@@ -934,8 +886,7 @@
                     <ContextMenu>
                         <MenuItem>
                             <MenuItem.Icon>
-                                <Image Source="..\Resources\fugue\printer.png"
-                                       Height="16" />
+                                <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconCopy}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
                             </MenuItem.Icon>
                             <MenuItem.Header>Copy Code</MenuItem.Header>
                             <MenuItem.InputGestureText>Ctrl+C</MenuItem.InputGestureText>
@@ -944,8 +895,7 @@
                         <Separator />
                         <MenuItem>
                             <MenuItem.Icon>
-                                <Image Source="..\Resources\fugue\document-copy.png"
-                                       Height="16" />
+                                <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconDuplicate}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
                             </MenuItem.Icon>
                             <MenuItem.Header>Duplicate</MenuItem.Header>
                             <MenuItem.InputGestureText>Ctrl+D</MenuItem.InputGestureText>
@@ -953,8 +903,7 @@
                         </MenuItem>
                         <MenuItem>
                             <MenuItem.Icon>
-                                <Image Source="..\Resources\backpack.png"
-                                       Height="16" />
+                                <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconUnbank}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
                             </MenuItem.Icon>
                             <MenuItem.Header>Unbank</MenuItem.Header>
                             <MenuItem.InputGestureText>Ctrl+B</MenuItem.InputGestureText>
@@ -963,13 +912,15 @@
                         <Separator />
                         <MenuItem>
                             <MenuItem.Icon>
-                                <Image Source="..\Resources\fugue\document-delete.png"
-                                       Height="16" />
+                                <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconDelete}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
                             </MenuItem.Icon>
                             <MenuItem.Header>Delete</MenuItem.Header>
-                            <MenuItem.InputGestureText>Delete</MenuItem.InputGestureText>
+                            <MenuItem.InputGestureText>Ctrl+Delete</MenuItem.InputGestureText>
                             <c:Message.Attach>DeleteSelectedSlot</c:Message.Attach>
                         </MenuItem>
+                        <Separator />
+                        <MenuItem Header="Tip: C / D / B / Delete act on ticked slots — B adds to Backpack"
+                                  IsEnabled="False" />
                     </ContextMenu>
                 </ListView.ContextMenu>
             </ListView>

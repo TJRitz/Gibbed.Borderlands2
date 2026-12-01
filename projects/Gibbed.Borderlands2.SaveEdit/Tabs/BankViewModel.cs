@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -31,6 +31,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Data;
 using System.Windows.Threading;
@@ -206,11 +207,23 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private IBaseSlotViewModel _SelectedSlot;
 
+        // Added 2026-12-01 (TJRitz fork): tick order for targeted sync,
+        // mirroring Backpack. The first ticked slot of the chosen kind
+        // is the sync source, so the order the boxes were ticked in is
+        // recorded here (slot -> tick number). The ticks themselves live
+        // on the slot view models (IsTicked).
+        private readonly Dictionary<IBaseSlotViewModel, int> _TickOrders =
+            new Dictionary<IBaseSlotViewModel, int>();
+        private int _TickCounter;
+
         // Multi-select (Ctrl/Shift+click): the rows currently selected in
         // the list, kept in sync from SelectionChanged. A real
-        // multi-selection (more than one row) is the target set for the
-        // toolbar actions; a single selection leaves everything else
-        // untouched. Bank ticks stay sync-only and are never used here.
+        // multi-selection (more than one row) is the newest pick and
+        // wins over the tick boxes for the bulk actions (BulkTargets);
+        // a single selection leaves the tick-box workflow untouched.
+        // Ticks drive targeted sync and, since 2026-12-01, the bulk
+        // toolbar buttons and plain C/D/B/Delete keys too — the same
+        // as the Backpack.
         private readonly List<IBaseSlotViewModel> _SelectedSlots =
             new List<IBaseSlotViewModel>();
 
@@ -223,10 +236,6 @@ namespace Gibbed.Borderlands2.SaveEdit
         // "TJ's Presets" + "Add preset to current weapon" buttons.
         private readonly ICommand _ApplyPresetMenu;
         private bool _TJPresetsDropDownIsOpen;
-
-        // v1.1: Sync All cap menu (right-click on the Sync All
-        // button; also opened by the first-ever left click).
-        private bool _SyncAllMenuIsOpen;
 
         // The pick-a-gun / pick-an-item popup: after the DLC set
         // is chosen, this lists every weapon/item in that set by
@@ -434,16 +443,6 @@ namespace Gibbed.Borderlands2.SaveEdit
         // opens the menu instead, because no cap is saved yet.
         // The cap itself lives in SettingsViewModel so both tabs
         // share it.
-        public bool SyncAllMenuIsOpen
-        {
-            get { return this._SyncAllMenuIsOpen; }
-            set
-            {
-                this._SyncAllMenuIsOpen = value;
-                this.NotifyOfPropertyChange(nameof(SyncAllMenuIsOpen));
-            }
-        }
-
         public string SyncAllCapLabel
         {
             get
@@ -463,6 +462,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this.SetSyncAllPlaythrough("Normal");
                 }
+                else
+                {
+                    // Re-notify so clicking the already-checked
+                    // item re-checks it instead of leaving the
+                    // menu tick visually off.
+                    this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughNormal));
+                }
             }
         }
 
@@ -475,6 +481,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this.SetSyncAllPlaythrough("TVHM");
                 }
+                else
+                {
+                    // Re-notify so clicking the already-checked
+                    // item re-checks it instead of leaving the
+                    // menu tick visually off.
+                    this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughTvhm));
+                }
             }
         }
 
@@ -486,6 +499,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (value == true)
                 {
                     this.SetSyncAllPlaythrough("UVHM");
+                }
+                else
+                {
+                    // Re-notify so clicking the already-checked
+                    // item re-checks it instead of leaving the
+                    // menu tick visually off.
+                    this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughUvhm));
                 }
             }
         }
@@ -1278,10 +1298,28 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Modified 2026-11-29: the ticked slots, in the order they were ticked.
-        // The first ticked slot of a kind is the sync source for that kind.
+        // The first ticked slot of a kind is the sync source for that kind;
+        // the ticked set is also the bulk-action target set when nothing
+        // is multi-selected (see BulkTargets).
         public IEnumerable<IBaseSlotViewModel> TickedSlots
         {
-            get { return BankSlotTick.GetTickedSlots(this.Slots); }
+            get
+            {
+                return this._Slots.Where(vm => vm.IsTicked == true)
+                                  .OrderBy(vm => this.GetTickOrder(vm));
+            }
+        }
+
+        private int GetTickOrder(IBaseSlotViewModel slot)
+        {
+            int order;
+            if (this._TickOrders.TryGetValue(slot, out order) == true)
+            {
+                return order;
+            }
+
+            // Not tracked (should not happen) — sort it last.
+            return int.MaxValue;
         }
         #endregion
 
@@ -1298,29 +1336,62 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._AddAll = new DelegateCommand<object>(o => this.DoAddAll());
             this._AddAllItems = new DelegateCommand<object>(o => this.DoAddAllItems());
 
-            // Modified 2026-11-29: forget ticks for slots that leave the bank.
+            // Modified 2026-11-29: keep tick order up to date (mirrors
+            // Backpack; ticks live on the slot view models now).
             this._Slots.CollectionChanged += this.OnSlotsChanged;
-            BankSlotTick.TickChanged += (sender, e) => this.NotifyOfPropertyChange(nameof(CanApplyTJPresets));
         }
 
-        // Modified 2026-11-29: forget tick order for slots that leave the
-        // bank (unbanked, deleted, or replaced on import) so a stale tick
-        // can never point at a slot that is no longer here.
+        // Modified 2026-11-29: record the order tick boxes were ticked
+        // in (for targeted sync: first ticked of a kind is the source),
+        // and forget tick order for slots that leave the bank
+        // (unbanked, deleted, or replaced on import) so a stale tick
+        // can never point at a slot that is no longer here. Mirrors
+        // Backpack's OnSlotsChanged, minus the slot Index upkeep (bank
+        // slots have no Index).
         private void OnSlotsChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
             if (e.Action == NotifyCollectionChangedAction.Reset)
             {
-                BankSlotTick.ForgetAll();
+                this._TickOrders.Clear();
                 this._SelectedSlots.Clear();
+            }
+
+            if (e.NewItems != null)
+            {
+                foreach (var item in e.NewItems.OfType<IBaseSlotViewModel>())
+                {
+                    ((PropertyChangedBase)item).PropertyChanged += this.OnSlotPropertyChanged;
+                }
             }
 
             if (e.OldItems != null)
             {
                 foreach (var item in e.OldItems.OfType<IBaseSlotViewModel>())
                 {
-                    BankSlotTick.ForgetSlot(item);
+                    ((PropertyChangedBase)item).PropertyChanged -= this.OnSlotPropertyChanged;
+                    this._TickOrders.Remove(item);
                 }
             }
+        }
+
+        private void OnSlotPropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(IBaseSlotViewModel.IsTicked))
+            {
+                return;
+            }
+
+            var slot = (IBaseSlotViewModel)sender;
+            if (slot.IsTicked == true)
+            {
+                this._TickOrders[slot] = ++this._TickCounter;
+            }
+            else
+            {
+                this._TickOrders.Remove(slot);
+            }
+
+            this.NotifyOfPropertyChange(nameof(CanApplyTJPresets));
         }
 
         // Multi-select (Ctrl/Shift+click): keep the mirror of the list's
@@ -1349,11 +1420,25 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(CanApplyTJPresets));
         }
 
-        // The slots an action (context menu, Ctrl+C/D/B, toolbar) should
-        // act on. A real multi-selection wins; otherwise just the
-        // selected slot. Ticked slots are deliberately NOT included:
-        // bank ticks are for targeted sync, and right-clicking a row
-        // must act on the row you clicked.
+        // The slots a bulk action (toolbar buttons, plain C/D/B/Delete)
+        // should act on. A real multi-selection (more than one row) is
+        // the newest pick and wins over the tick boxes; otherwise the
+        // ticked slots; otherwise just the selected slot. Mirrors the
+        // Backpack's BulkTargets — and it is the same precedence the
+        // preset menu already used, so this reuses PresetTargets
+        // instead of duplicating the logic.
+        private List<IBaseSlotViewModel> BulkTargets()
+        {
+            return this.PresetTargets();
+        }
+
+        // The slots a single-slot action (context menu, Ctrl+C/D/B and
+        // Ctrl+Delete) should act on. A real multi-selection wins;
+        // otherwise just the selected slot. Ticked slots are
+        // deliberately NOT included here: right-clicking a row must act
+        // on the row you clicked, not on whatever is ticked elsewhere.
+        // (The plain C/D/B/Delete keys and the toolbar buttons use
+        // BulkTargets instead, which does count ticks.)
         private List<IBaseSlotViewModel> SelectionTargets()
         {
             if (this._SelectedSlots.Count > 1)
@@ -1367,6 +1452,69 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             return new List<IBaseSlotViewModel>();
+        }
+
+        // The keyboard shortcuts must not fire while the user is
+        // typing in a text field (the Prefix/Title boxes, number
+        // boxes). The list shortcuts live on the bank list, so they
+        // normally only fire when the list has focus, but this is a
+        // safety net in case focus is ever on a text box when a key
+        // is pressed — and it is what keeps the window-scoped Ctrl+V
+        // (PasteCode) from stealing a text paste. Mirrors the
+        // Backpack's helper.
+        private static bool IsTypingInTextField()
+        {
+            return Keyboard.FocusedElement is TextBoxBase;
+        }
+
+        // Plain C / D / B run the bulk actions on BulkTargets — a
+        // real multi-selection first, then the ticked slots, then the
+        // selected slot; B adds to the Backpack. (Plain Delete is the
+        // fourth bulk key; it goes through [Shortcut Delete] in the
+        // view instead of this handler.) WPF KeyGesture does not
+        // allow a bare letter key (None+C throws
+        // NotSupportedException at startup), so C / D / B are handled
+        // from the bank list's KeyDown event instead of via
+        // [Shortcut]. If any modifier (Ctrl/Alt/Shift) is held this
+        // handler bails out untouched, so the Ctrl versions
+        // (Ctrl+C/D/B, Ctrl+Delete — selected-slot actions) and
+        // Shift+letter type-ahead keep working. Mirrors the
+        // Backpack's OnBackpackKeyDown.
+        public IEnumerable<IResult> OnBankKeyDown(KeyEventArgs e)
+        {
+            if (e == null)
+            {
+                yield break;
+            }
+
+            if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Shift)) != ModifierKeys.None)
+            {
+                yield break;
+            }
+
+            if (IsTypingInTextField() == true)
+            {
+                yield break;
+            }
+
+            switch (e.Key)
+            {
+                case Key.C:
+                    e.Handled = true;
+                    foreach (var result in CopyTickedSlotCodes())
+                    {
+                        yield return result;
+                    }
+                    break;
+                case Key.D:
+                    e.Handled = true;
+                    DuplicateTickedSlots();
+                    break;
+                case Key.B:
+                    e.Handled = true;
+                    UnbankTickedSlots();
+                    break;
+            }
         }
 
         public void DoNewWeapon(int assetLibrarySetId)
@@ -1865,6 +2013,18 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public IEnumerable<IResult> PasteCode()
         {
+            // Ctrl+V is window-scoped (see BankView.xaml), so it also
+            // fires while typing in a Prefix/Title box. When a text
+            // field has focus, hand the key back to it as a normal
+            // text paste instead of pasting BL2 codes. (The Paste
+            // Code button is unaffected: clicking it puts focus on
+            // the button, not on a text field.)
+            if (IsTypingInTextField() == true)
+            {
+                ApplicationCommands.Paste.Execute(null, Keyboard.FocusedElement);
+                yield break;
+            }
+
             bool containsUnicodeText = false;
             if (MyClipboard.ContainsText(TextDataFormat.Text, out var containsText) != MyClipboard.Result.Success ||
                 MyClipboard.ContainsText(TextDataFormat.UnicodeText, out containsUnicodeText) !=
@@ -1984,6 +2144,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             yield return new DelegateResult(
                 () =>
                 {
+                    // Typing guard (defense in depth): Ctrl+C is
+                    // list-scoped, so this should never run while a
+                    // text field has focus — but if it ever does,
+                    // copy the text selection natively instead of
+                    // overwriting the clipboard with slot codes.
+                    if (IsTypingInTextField() == true)
+                    {
+                        ApplicationCommands.Copy.Execute(null, Keyboard.FocusedElement);
+                        return;
+                    }
+
                     var codes = this.SelectionTargets()
                         .Select(vm => this.EncodeSlotCode(vm))
                         .Where(code => code != null);
@@ -2000,6 +2171,36 @@ namespace Gibbed.Borderlands2.SaveEdit
                         return;
                     }
 
+                    if (MyClipboard.SetText(string.Join(Environment.NewLine, codes)) != MyClipboard.Result.Success)
+                    {
+                        MessageBox.Show(
+                            "Clipboard failure.",
+                            "Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
+                    }
+                });
+        }
+
+        // Copy the codes of the bulk targets at once (one code per
+        // line, so they paste back as a batch): a real multi-selection
+        // wins over the tick boxes, then the ticked slots, then the
+        // selected slot (see BulkTargets). This is the toolbar button
+        // and the plain C key; Ctrl+C and the right-click menu use
+        // CopySelectedSlotCode instead. Mirrors the Backpack.
+        public IEnumerable<IResult> CopyTickedSlotCodes()
+        {
+            yield return new DelegateResult(
+                () =>
+                {
+                    if (IsTypingInTextField() == true)
+                    {
+                        return;
+                    }
+
+                    var codes = this.BulkTargets()
+                        .Select(vm => this.EncodeSlotCode(vm))
+                        .Where(code => code != null);
                     if (MyClipboard.SetText(string.Join(Environment.NewLine, codes)) != MyClipboard.Result.Success)
                     {
                         MessageBox.Show(
@@ -2042,7 +2243,43 @@ namespace Gibbed.Borderlands2.SaveEdit
         // duplicates just that slot, as before.
         public void DuplicateSelectedSlot()
         {
+            // Typing guard (defense in depth, see CopySelectedSlotCode).
+            if (IsTypingInTextField() == true)
+            {
+                return;
+            }
+
             var targets = this.SelectionTargets();
+            if (targets.Count == 0)
+            {
+                return;
+            }
+
+            IBaseSlotViewModel lastCopy = null;
+            foreach (var target in targets)
+            {
+                lastCopy = this.DuplicateSlot(target);
+            }
+
+            if (lastCopy != null)
+            {
+                this.SelectedSlot = lastCopy;
+            }
+        }
+
+        // Duplicate the bulk targets at once: a real multi-selection
+        // wins over the tick boxes, then the ticked slots, then the
+        // selected slot (see BulkTargets). This is the toolbar button
+        // and the plain D key; Ctrl+D and the right-click menu use
+        // DuplicateSelectedSlot instead. Mirrors the Backpack.
+        public void DuplicateTickedSlots()
+        {
+            if (IsTypingInTextField() == true)
+            {
+                return;
+            }
+
+            var targets = this.BulkTargets();
             if (targets.Count == 0)
             {
                 return;
@@ -2081,7 +2318,44 @@ namespace Gibbed.Borderlands2.SaveEdit
         // just that slot, as before.
         public void UnbankSelectedSlot()
         {
+            // Typing guard (defense in depth, see CopySelectedSlotCode).
+            if (IsTypingInTextField() == true)
+            {
+                return;
+            }
+
             var targets = this.SelectionTargets();
+            if (targets.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var target in targets)
+            {
+                this.UnbankSlot(target);
+            }
+
+            if (this.SelectedSlot != null &&
+                this.Slots.Contains(this.SelectedSlot) == false)
+            {
+                this.SelectedSlot = this.Slots.FirstOrDefault();
+            }
+        }
+
+        // Move the bulk targets to the backpack at once: a real
+        // multi-selection wins over the tick boxes, then the ticked
+        // slots, then the selected slot (see BulkTargets). This is
+        // the toolbar button and the plain B key; Ctrl+B and the
+        // right-click menu use UnbankSelectedSlot instead. Mirrors
+        // the Backpack's BankTickedSlots.
+        public void UnbankTickedSlots()
+        {
+            if (IsTypingInTextField() == true)
+            {
+                return;
+            }
+
+            var targets = this.BulkTargets();
             if (targets.Count == 0)
             {
                 return;
@@ -2104,6 +2378,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         // deletes just that slot, as before.
         public void DeleteSelectedSlot()
         {
+            // Typing guard (defense in depth, see CopySelectedSlotCode).
+            if (IsTypingInTextField() == true)
+            {
+                return;
+            }
+
             var targets = this.SelectionTargets();
             if (targets.Count == 0)
             {
@@ -2116,6 +2396,36 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.SelectedSlot = this.Slots.FirstOrDefault();
+        }
+
+        // Delete the bulk targets at once: a real multi-selection
+        // wins over the tick boxes, then the ticked slots, then the
+        // selected slot (see BulkTargets). This is the toolbar button
+        // and the plain Delete key; Ctrl+Delete and the right-click
+        // menu use DeleteSelectedSlot instead. Mirrors the Backpack.
+        public void DeleteTickedSlots()
+        {
+            if (IsTypingInTextField() == true)
+            {
+                return;
+            }
+
+            var targets = this.BulkTargets();
+            if (targets.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var target in targets)
+            {
+                this.Slots.Remove(target);
+            }
+
+            if (this.SelectedSlot != null &&
+                this.Slots.Contains(this.SelectedSlot) == false)
+            {
+                this.SelectedSlot = this.Slots.FirstOrDefault();
+            }
         }
 
         // Modified 2026-11-29: the lowercase sync type of a weapon slot
@@ -2288,23 +2598,30 @@ namespace Gibbed.Borderlands2.SaveEdit
         // v1.1: Sync All (left-click). Raises every weapon and
         // item in the bank to the saved cap, never down. The
         // first-ever click opens the cap menu instead (no cap
-        // saved yet); right-click always opens the menu.
-        public void SyncAll()
+        // saved yet); right-click always opens the menu. Returns
+        // true when the view should open the cap menu.
+        public bool SyncAll()
         {
             if (SettingsViewModel.CurrentSyncAllCapChosen == false)
             {
-                this.SyncAllMenuIsOpen = true;
-                return;
+                return true;
             }
 
             this.DoSyncAll();
+            return false;
         }
 
-        // The cap menu's "Sync now" button: close the menu and
-        // sync to the cap just picked.
+        // The cap menu's "Sync now" button: sync to the cap just
+        // picked (the menu closes itself on item click).
+        // Marks the cap chosen even when the user kept the
+        // default, so the next left-click syncs instead of
+        // reopening the menu.
         public void SyncAllNow()
         {
-            this.SyncAllMenuIsOpen = false;
+            SettingsViewModel.SetSyncAllCap(
+                SettingsViewModel.CurrentSyncAllPlaythrough,
+                SettingsViewModel.CurrentSyncAllOpLevel);
+            this.NotifySyncAllCapChanged();
             this.DoSyncAll();
         }
 
@@ -2706,90 +3023,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this._BrokenSlots.ForEach(kv => saveGame.BankSlots.Add(kv.Key));
-        }
-    }
-
-    // Modified 2026-11-29: the bank's tick boxes. Bank slots are plain
-    // BaseWeaponViewModel / BaseItemViewModel (IBaseSlotViewModel), which
-    // have no IsTicked of their own, so the tick lives here instead: an
-    // attached property on the row's CheckBox, backed by one shared
-    // record of which slots are ticked and in what order. The bank list
-    // is not virtualized (see BankView.xaml), so a row's CheckBox is
-    // never recycled onto another slot and the record cannot go stale.
-    // The BankViewModel forgets slots that leave the bank; import clears
-    // the whole record.
-    internal static class BankSlotTick
-    {
-        private static readonly Dictionary<IBaseSlotViewModel, int> _TickOrders =
-            new Dictionary<IBaseSlotViewModel, int>();
-        private static int _TickCounter;
-
-        // Raised whenever any bank tick flips, so the Bank tab can
-        // refresh tick-dependent enabled states (TJ's Presets).
-        public static event EventHandler TickChanged;
-
-        public static readonly DependencyProperty IsTickedProperty =
-            DependencyProperty.RegisterAttached(
-                "IsTicked",
-                typeof(bool),
-                typeof(BankSlotTick),
-                new PropertyMetadata(false, OnIsTickedChanged));
-
-        public static bool GetIsTicked(DependencyObject obj)
-        {
-            return (bool)obj.GetValue(IsTickedProperty);
-        }
-
-        public static void SetIsTicked(DependencyObject obj, bool value)
-        {
-            obj.SetValue(IsTickedProperty, value);
-        }
-
-        private static void OnIsTickedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            var element = d as FrameworkElement;
-            if (element == null)
-            {
-                return;
-            }
-
-            var slot = element.DataContext as IBaseSlotViewModel;
-            if (slot == null)
-            {
-                return;
-            }
-
-            if ((bool)e.NewValue == true)
-            {
-                _TickOrders[slot] = ++_TickCounter;
-            }
-            else
-            {
-                _TickOrders.Remove(slot);
-            }
-
-            var handler = TickChanged;
-            if (handler != null)
-            {
-                handler(null, EventArgs.Empty);
-            }
-        }
-
-        internal static IEnumerable<IBaseSlotViewModel> GetTickedSlots(IEnumerable<IBaseSlotViewModel> slots)
-        {
-            return slots.Where(vm => _TickOrders.ContainsKey(vm) == true)
-                        .OrderBy(vm => _TickOrders[vm]);
-        }
-
-        internal static void ForgetSlot(IBaseSlotViewModel slot)
-        {
-            _TickOrders.Remove(slot);
-        }
-
-        internal static void ForgetAll()
-        {
-            _TickOrders.Clear();
-            _TickCounter = 0;
         }
     }
 }

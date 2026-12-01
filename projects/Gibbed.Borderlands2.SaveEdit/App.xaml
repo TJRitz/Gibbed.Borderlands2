@@ -35,6 +35,7 @@
                     <local:AppBootstrapper x:Key="bootstrapper" />
                     <!-- ReSharper restore InconsistentNaming -->
                 </ResourceDictionary>
+                <ResourceDictionary Source="Icons.xaml" />
                 <ResourceDictionary Source="AccessiblePropertyGrid.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <!-- TJRitz fork, 2026-11-30: every Xceed number box in the app
@@ -42,22 +43,40 @@
                  Black Market, General, Hybrid) was white on every theme
                  because the default IntegerUpDown template ignores the
                  theme. One implicit style here themes all of them. -->
-            <Style TargetType="{x:Type xctk:IntegerUpDown}">
+            <!-- One shared base for every Xceed number box: the Raw
+                 tab's PropertyGrid editors use the other UpDown
+                 types (Byte, Long, Decimal, DateTime and friends),
+                 which stayed stock-white because only Integer and
+                 Double were themed. Every UpDown type now derives
+                 from this base, so they all pick up the theme
+                 colours and the themed validation highlight. The
+                 validation template is a DynamicResource because it
+                 lives in the theme dictionaries, which merge after
+                 App.xaml loads. (TJRitz fork, 2026-12-01) -->
+            <Style x:Key="TjUpDownBaseStyle"
+                   TargetType="{x:Type Control}">
                 <Setter Property="Background"
                         Value="{DynamicResource TjControlBackground}" />
                 <Setter Property="Foreground"
                         Value="{DynamicResource TjText}" />
                 <Setter Property="BorderBrush"
                         Value="{DynamicResource TjBorder}" />
+                <Setter Property="Validation.ErrorTemplate"
+                        Value="{DynamicResource TjValidationErrorTemplate}" />
             </Style>
-            <Style TargetType="{x:Type xctk:DoubleUpDown}">
-                <Setter Property="Background"
-                        Value="{DynamicResource TjControlBackground}" />
-                <Setter Property="Foreground"
-                        Value="{DynamicResource TjText}" />
-                <Setter Property="BorderBrush"
-                        Value="{DynamicResource TjBorder}" />
-            </Style>
+            <Style TargetType="{x:Type xctk:ByteUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
+            <Style TargetType="{x:Type xctk:SByteUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
+            <Style TargetType="{x:Type xctk:ShortUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
+            <Style TargetType="{x:Type xctk:UShortUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
+            <Style TargetType="{x:Type xctk:IntegerUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
+            <Style TargetType="{x:Type xctk:UIntegerUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
+            <Style TargetType="{x:Type xctk:LongUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
+            <Style TargetType="{x:Type xctk:ULongUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
+            <Style TargetType="{x:Type xctk:SingleUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
+            <Style TargetType="{x:Type xctk:DoubleUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
+            <Style TargetType="{x:Type xctk:DecimalUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
+            <Style TargetType="{x:Type xctk:DateTimeUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
+            <Style TargetType="{x:Type xctk:TimeSpanUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <!-- TJRitz fork, 2026-11-30: the spinner buttons on every
                  IntegerUpDown / DoubleUpDown (Backpack/Bank item views,
                  Character, Currency, Profile, Black Market, General,
@@ -235,11 +254,103 @@
                                 </DockPanel>
                             </Border>
                             <ControlTemplate.Triggers>
+                                <!-- Accent border while the number box
+                                     has keyboard focus, matching the
+                                     TextBox focus ring. (TJRitz fork,
+                                     2026-12-01) -->
+                                <Trigger Property="IsKeyboardFocusWithin"
+                                         Value="True">
+                                    <Setter TargetName="Border"
+                                            Property="BorderBrush"
+                                            Value="{DynamicResource TjAccent}" />
+                                </Trigger>
                                 <Trigger Property="ShowButtonSpinner"
                                          Value="False">
                                     <Setter TargetName="SpinnerButtons"
                                             Property="Visibility"
                                             Value="Collapsed" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- TJRitz fork, 2026-12-01: the Raw tab's filter box is
+                 Xceed's WatermarkTextBox, which kept Xceed's stock
+                 template (square white box, grey watermark) because
+                 the themed TextBox style does not reach it. This
+                 retemplates it with the same look as the themed
+                 TextBox: rounded TjBorder border, TjTextMuted
+                 watermark, accent focus ring. PART_ContentHost and
+                 PART_WatermarkHost keep their Xceed names, so the
+                 watermark show/hide logic in Xceed's code-behind
+                 works exactly as before. -->
+            <Style TargetType="{x:Type xctk:WatermarkTextBox}">
+                <Setter Property="Background"
+                        Value="{DynamicResource TjControlBackground}" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TjText}" />
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource TjBorder}" />
+                <Setter Property="BorderThickness"
+                        Value="1" />
+                <Setter Property="Padding"
+                        Value="6,3" />
+                <Setter Property="CaretBrush"
+                        Value="{DynamicResource TjAccent}" />
+                <Setter Property="SelectionBrush"
+                        Value="{DynamicResource TjSelection}" />
+                <Setter Property="Validation.ErrorTemplate"
+                        Value="{DynamicResource TjValidationErrorTemplate}" />
+                <Setter Property="FocusVisualStyle"
+                        Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type xctk:WatermarkTextBox}">
+                            <Grid SnapsToDevicePixels="True">
+                                <Border x:Name="Border"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="4" />
+                                <Border x:Name="FocusRing"
+                                        BorderBrush="{DynamicResource TjAccent}"
+                                        BorderThickness="1.5"
+                                        CornerRadius="4"
+                                        Opacity="0" />
+                                <ScrollViewer x:Name="PART_ContentHost"
+                                              Margin="{TemplateBinding Padding}"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                <ContentControl x:Name="PART_WatermarkHost"
+                                                Content="{TemplateBinding Watermark}"
+                                                ContentTemplate="{TemplateBinding WatermarkTemplate}"
+                                                Foreground="{DynamicResource TjTextMuted}"
+                                                Margin="{TemplateBinding Padding}"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                IsHitTestVisible="False"
+                                                Focusable="False" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver"
+                                         Value="True">
+                                    <Setter TargetName="Border"
+                                            Property="BorderBrush"
+                                            Value="{DynamicResource TjTextMuted}" />
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused"
+                                         Value="True">
+                                    <Setter TargetName="FocusRing"
+                                            Property="Opacity"
+                                            Value="1" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled"
+                                         Value="False">
+                                    <Setter Property="Foreground"
+                                            Value="{DynamicResource TjDisabledText}" />
+                                    <Setter TargetName="Border"
+                                            Property="Background"
+                                            Value="{DynamicResource TjSurfaceMuted}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>

@@ -55,9 +55,9 @@
                 <DataTrigger Binding="{Binding Path=IsMaxed}"
                              Value="True">
                     <Setter Property="Background"
-                            Value="#FFC8E6C9" />
+                            Value="{DynamicResource TjAccent}" />
                     <Setter Property="Foreground"
-                            Value="#1A1A1A" />
+                            Value="{DynamicResource TjAccentText}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Path=HasPoints}"
                              Value="False">

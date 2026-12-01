@@ -32,5 +32,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         string DisplayCategory { get; }
         int DisplayGroupOrder { get; }
         int DisplayCategoryOrder { get; }
+
+        // Added 2026-12-01 (TJRitz fork): multi-select tick box, the
+        // same tick Backpack slots already had. Bank slots are plain
+        // base view models, so the tick lives here now (on
+        // BaseWeaponViewModel / BaseItemViewModel) instead of in a
+        // row attached property — that is what lets the bank list
+        // virtualize and recycle rows safely.
+        bool IsTicked { get; set; }
     }
 }

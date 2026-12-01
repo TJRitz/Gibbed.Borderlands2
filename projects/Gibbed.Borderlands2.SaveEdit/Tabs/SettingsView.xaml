@@ -467,6 +467,65 @@
                 </StackPanel>
             </Border>
 
+            <!-- Added 2026-12-01 (TJRitz fork): the full keyboard
+                 shortcut list, so the plain-key layer is written down
+                 somewhere in the app instead of living only in
+                 tooltips. -->
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="keyboard shortcuts"
+                               Style="{StaticResource SettingsCardHeadingStyle}" />
+                    <TextBlock Text="every shortcut in the editor, in one place."
+                               Margin="0,0,0,4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <StackPanel Margin="0,4,0,2">
+                        <TextBlock Text="Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="new save, open save, save, save as. these work everywhere."
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,4,0,2">
+                        <TextBlock Text="C, D, B, Delete — Backpack and Bank lists"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="copy codes, duplicate, add to bank (or add to backpack in the Bank), delete. they act on your multi-selection if you have one, otherwise your ticked slots, otherwise the selected slot — the same as the toolbar buttons. the list has to be focused first, so click a row, then press the key."
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,4,0,2">
+                        <TextBlock Text="Ctrl+C, Ctrl+D, Ctrl+B, Ctrl+Delete — Backpack and Bank lists"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="the same four actions, but only on the selected slot (or every slot in a multi-selection). ticked slots are ignored — this is what the right-click menu does, and the menu shows these keys."
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,4,0,2">
+                        <TextBlock Text="Ctrl+V — Backpack and Bank"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="paste BL2 codes from the clipboard into the list. in a text box (like the prefix and title boxes) Ctrl+V still pastes text normally."
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,4,0,2">
+                        <TextBlock Text="Ctrl+C — Hybrid"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="copy the BL2 code for the weapon or item you are building, same as the Copy Code button. in a number box Ctrl+C still copies text normally."
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <TextBlock Text="plain C / D / B / Delete need the list focused — if nothing happens, click a row in the list and try again. Shift plus a letter still jumps to items starting with that letter, and none of these keys fire while you are typing in a text box."
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="settings save themselves to SaveEdit.settings.json next to the editor as soon as you change them."
                        Margin="0,12,0,0"
                        TextWrapping="Wrap"

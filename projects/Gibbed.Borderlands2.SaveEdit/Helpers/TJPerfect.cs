@@ -8,10 +8,11 @@
 // like this). The Nov 30 addition: TWO presets, because some types
 // have two variants — the presets differ only in the accessory, the
 // sight/grip/stock are the same in both:
-//   Pistols: Maliwan sight, Jakobs grip. Accessory: binary (Preset 1)
-//     or damage (Preset 2).
-//   SMGs: Maliwan sight, Dahl grip, Dahl stock. Accessory: flying
-//     (Preset 1) or damage (Preset 2).
+//   Pistols: Maliwan sight, Jakobs grip. Accessory: damage (Preset 1)
+//     or binary (Preset 2).
+//   SMGs: Maliwan sight, Dahl grip, Dahl stock. Accessory: damage
+//     (Preset 1) or flying (Preset 2). SMGs also have grip/stock
+//     variants HH/DH/HD (Hyperion/Dahl combos, damage accessory).
 //   Sniper rifles: Maliwan sight, Jakobs grip, Dahl stock. Accessory:
 //     damage (Preset 1) or crit chance (Preset 2).
 //   Assault rifles: Vladof sight, Jakobs grip, Dahl stock. Accessory:
@@ -20,8 +21,8 @@
 //     vertical grip, ALWAYS, both presets.
 //   Rocket launchers: all Torgue (sight + grip). Accessory: damage
 //     always, both presets.
-// Barrel, Body, Element, Manufacturer and Manufacturer Grade are NOT
-// in the preset and are never touched.
+// Barrel, Body, Element, Manufacturer, Manufacturer Grade and
+// Accessory #2 are NOT in the preset and are never touched.
 //
 // How each friendly part was resolved to a real asset path (verified
 // against the fork's dumps, not guessed):

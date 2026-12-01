@@ -40,13 +40,37 @@
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}"
                        Margin="0,2,0,0">
-                <Run Text="Every gun of that type in your backpack and bank gets TJ's parts. Preset 1 and Preset 2 only differ in the accessory. Barrel, body, element, manufacturer and grade are never touched — those stay per gun." />
+                <Run Text="Every gun of that type in your backpack and bank gets TJ's parts. Preset 1 and Preset 2 only differ in the accessory — SMGs also get grip/stock variants (below). Barrel, body, element, manufacturer, grade and accessory #2 are never touched — those stay per gun." />
             </TextBlock>
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjTextMuted}"
                        Margin="0,2,0,0">
                 <Run Text="Open a save first — the buttons light up once there's guns to work on." />
             </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}"
+                       Margin="0,8,0,0">
+                <Run Text="All weapon types" FontWeight="Bold" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Margin="0,2,0,0">
+                <Run Text="Each gun by its own type, across your backpack and bank. Preset 1: damage everywhere, vertical-grip shotguns. Preset 2: binary pistols, flying SMGs, crit snipers, wild assault rifles, vertical-grip shotguns, damage launchers." />
+            </TextBlock>
+            <StackPanel Orientation="Horizontal"
+                        Margin="0,4,0,0">
+                <Button x:Name="ApplyAllPreset1"
+                        Content="Preset 1"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 1 to every gun in the backpack and bank, each by its own type"
+                        IsEnabled="{Binding Path=HasSave}" />
+                <Button x:Name="ApplyAllPreset2"
+                        Content="Preset 2"
+                        Margin="8,0,0,0"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's Preset 2 to every gun in the backpack and bank, each by its own type"
+                        IsEnabled="{Binding Path=HasSave}" />
+            </StackPanel>
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}"
                        Margin="0,8,0,0">
@@ -79,22 +103,50 @@
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjTextMuted}"
                        Margin="0,2,0,0">
-                <Run Text="Maliwan sight, Dahl grip, Dahl stock. Accessory: damage (Preset 1) or flying (Preset 2)." />
+                <Run Text="Maliwan sight. Grip/stock variants are grip then stock — H = Hyperion, D = Dahl." />
+                <LineBreak />
+                <Run Text="Preset 1 — damage (Dahl/Dahl, DD): Dahl grip, Dahl stock, damage accessory." />
+                <LineBreak />
+                <Run Text="Preset 2 — flying (Dahl/Dahl): Dahl grip, Dahl stock, flying accessory." />
+                <LineBreak />
+                <Run Text="HH — Hyperion/Hyperion (damage): Hyperion grip, Hyperion stock, damage accessory." />
+                <LineBreak />
+                <Run Text="DH — Dahl/Hyperion (damage): Dahl grip, Hyperion stock, damage accessory." />
+                <LineBreak />
+                <Run Text="HD — Hyperion/Dahl (damage): Hyperion grip, Dahl stock, damage accessory." />
             </TextBlock>
-            <StackPanel Orientation="Horizontal"
-                        Margin="0,4,0,0">
+            <WrapPanel Orientation="Horizontal"
+                       Margin="0,4,0,0">
                 <Button x:Name="ApplySmgPreset1"
                         Content="Preset 1"
                         Padding="10,4"
-                        ToolTip="Apply TJ's Preset 1 to every SMG in the backpack and bank"
+                        ToolTip="Apply TJ's Preset 1 to every SMG in the backpack and bank — Dahl grip, Dahl stock, damage accessory"
                         IsEnabled="{Binding Path=HasSave}" />
                 <Button x:Name="ApplySmgPreset2"
                         Content="Preset 2"
                         Margin="8,0,0,0"
                         Padding="10,4"
-                        ToolTip="Apply TJ's Preset 2 to every SMG in the backpack and bank"
+                        ToolTip="Apply TJ's Preset 2 to every SMG in the backpack and bank — Dahl grip, Dahl stock, flying accessory"
                         IsEnabled="{Binding Path=HasSave}" />
-            </StackPanel>
+                <Button x:Name="ApplySmgHH"
+                        Content="HH"
+                        Margin="8,0,0,0"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's HH variant to every SMG in the backpack and bank — Hyperion grip, Hyperion stock, damage accessory"
+                        IsEnabled="{Binding Path=HasSave}" />
+                <Button x:Name="ApplySmgDH"
+                        Content="DH"
+                        Margin="8,0,0,0"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's DH variant to every SMG in the backpack and bank — Dahl grip, Hyperion stock, damage accessory"
+                        IsEnabled="{Binding Path=HasSave}" />
+                <Button x:Name="ApplySmgHD"
+                        Content="HD"
+                        Margin="8,0,0,0"
+                        Padding="10,4"
+                        ToolTip="Apply TJ's HD variant to every SMG in the backpack and bank — Hyperion grip, Dahl stock, damage accessory"
+                        IsEnabled="{Binding Path=HasSave}" />
+            </WrapPanel>
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}"
                        Margin="0,8,0,0">
@@ -151,7 +203,7 @@
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjTextMuted}"
                        Margin="0,2,0,0">
-                <Run Text="Torgue sight, Jakobs grip, Hyperion stock. Accessory: vertical grip, always." />
+                <Run Text="Torgue sight, Jakobs grip, Hyperion stock. Accessory: vertical grip in both presets." />
             </TextBlock>
             <StackPanel Orientation="Horizontal"
                         Margin="0,4,0,0">
@@ -175,7 +227,7 @@
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjTextMuted}"
                        Margin="0,2,0,0">
-                <Run Text="All Torgue — Torgue sight, Torgue grip. Accessory: damage, always." />
+                <Run Text="All Torgue — Torgue sight, Torgue grip. Accessory: damage in both presets." />
             </TextBlock>
             <StackPanel Orientation="Horizontal"
                         Margin="0,4,0,0">

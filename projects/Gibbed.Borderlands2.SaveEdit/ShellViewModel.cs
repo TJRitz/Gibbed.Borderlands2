@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -521,6 +521,16 @@ namespace Gibbed.Borderlands2.SaveEdit
         // save — it is logged and ignored.
         private static void BackupSaveFile(string fileName)
         {
+            CopyToBackupsFolder(fileName, "");
+        }
+
+        // Copies a file into the backups folder under a timestamped
+        // name (tag is "" for open-time backups, "_presave" for the
+        // copy taken right before a save replaces the file).
+        // Returns the backup path, or null when the copy failed --
+        // a failed backup is logged and never blocks the caller.
+        private static string CopyToBackupsFolder(string fileName, string tag)
+        {
             try
             {
                 // v1.1: backups live in %APPDATA% so they survive
@@ -530,21 +540,188 @@ namespace Gibbed.Borderlands2.SaveEdit
                 var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
                 var baseName = Path.GetFileNameWithoutExtension(fileName);
                 var extension = Path.GetExtension(fileName);
-                var backupName = string.Format("{0}_{1}{2}", baseName, stamp, extension);
+                var backupName = string.Format("{0}{1}_{2}{3}", baseName, tag, stamp, extension);
                 var backupPath = Path.Combine(backupDir, backupName);
                 for (int i = 1; File.Exists(backupPath) == true && i < 100; i++)
                 {
-                    backupName = string.Format("{0}_{1}_{2}{3}", baseName, stamp, i, extension);
+                    backupName = string.Format("{0}{1}_{2}_{3}{4}", baseName, tag, stamp, i, extension);
                     backupPath = Path.Combine(backupDir, backupName);
                 }
 
                 File.Copy(fileName, backupPath);
+                return backupPath;
             }
             catch (Exception ex)
             {
                 // Qualified: the ErrorLog tab property hides the static
                 // ErrorLog class inside this class.
-                global::Gibbed.Borderlands2.SaveEdit.ErrorLog.Log("Failed to back up save on open: " + fileName, ex);
+                global::Gibbed.Borderlands2.SaveEdit.ErrorLog.Log("Failed to back up file: " + fileName, ex);
+                return null;
+            }
+        }
+
+        // Writes bytes to path only after they have been proven
+        // good, so a failed write can never brick the file that is
+        // already there:
+        //   1. verifyBytes runs on the in-memory bytes (SHA1 +
+        //      block table + full load check);
+        //   2. the bytes go to a temp file in the same folder, are
+        //      re-read from disk, byte-compared and verified again;
+        //   3. the current file (if any) is copied to the backups
+        //      folder, then the temp file replaces it atomically
+        //      (File.Replace keeps the replaced bytes as the .bak
+        //      next to the save, like the game itself does);
+        //   4. the replaced file is re-read and byte-compared; on
+        //      any mismatch the pre-save backup is put back.
+        // Every failure before step 3 leaves the original file
+        // untouched, and every failure throws with a message that
+        // says so. The old code wrote straight over the destination
+        // with File.WriteAllBytes and verified afterwards, so a
+        // verification failure (or a crash mid-write) left the bad
+        // bytes as the only copy.
+        private static void WriteBytesVerified(
+            string path,
+            byte[] writtenBytes,
+            Action<byte[]> verifyBytes,
+            string kindLabel)
+        {
+            try
+            {
+                verifyBytes(writtenBytes);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException(
+                    kindLabel + " failed verification before writing: the new data did not pass " +
+                    "the game's own checks (SHA1/CRC32). Your original file was not changed.",
+                    ex);
+            }
+
+            var fullPath = Path.GetFullPath(path);
+            var directory = Path.GetDirectoryName(fullPath);
+            var tempPath = Path.Combine(
+                directory,
+                "." + Path.GetFileName(fullPath) + ".tmp-" +
+                SystemGuid.NewGuid().ToString("N"));
+            string backupPath = null;
+            string bakPath = null;
+
+            try
+            {
+                using (var stream = new FileStream(
+                           tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    stream.Write(writtenBytes, 0, writtenBytes.Length);
+                    stream.Flush();
+                }
+
+                var tempBytes = File.ReadAllBytes(tempPath);
+                if (tempBytes.SequenceEqual(writtenBytes) == false)
+                {
+                    throw new InvalidOperationException(
+                        kindLabel + " failed verification: the temporary file on disk does not " +
+                        "match what was written. Your original file was not changed.");
+                }
+
+                try
+                {
+                    verifyBytes(tempBytes);
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException(
+                        kindLabel + " failed verification: the written data did not pass the " +
+                        "game's own checks (SHA1/CRC32). Your original file was not changed.",
+                        ex);
+                }
+
+                if (File.Exists(fullPath) == true)
+                {
+                    backupPath = CopyToBackupsFolder(fullPath, "_presave");
+
+                    bakPath = fullPath + ".bak";
+                    try
+                    {
+                        if (File.Exists(bakPath) == true)
+                        {
+                            File.Delete(bakPath);
+                        }
+                    }
+                    catch
+                    {
+                    }
+
+                    if (File.Exists(bakPath) == true)
+                    {
+                        bakPath = fullPath + ".bak-" + SystemGuid.NewGuid().ToString("N");
+                    }
+
+                    File.Replace(tempPath, fullPath, bakPath);
+                }
+                else
+                {
+                    File.Move(tempPath, fullPath);
+                }
+
+                tempPath = null;
+
+                var onDiskBytes = File.ReadAllBytes(fullPath);
+                if (onDiskBytes.SequenceEqual(writtenBytes) == false)
+                {
+                    var restoreSource = backupPath;
+                    if ((restoreSource == null || File.Exists(restoreSource) == false) &&
+                        bakPath != null && File.Exists(bakPath) == true)
+                    {
+                        restoreSource = bakPath;
+                    }
+
+                    string restoreNote;
+                    if (restoreSource != null && File.Exists(restoreSource) == true)
+                    {
+                        try
+                        {
+                            var restoreTempPath = Path.Combine(
+                                directory,
+                                "." + Path.GetFileName(fullPath) + ".restore-" +
+                                SystemGuid.NewGuid().ToString("N"));
+                            File.Copy(restoreSource, restoreTempPath);
+                            File.Replace(
+                                restoreTempPath,
+                                fullPath,
+                                fullPath + ".failed-" + SystemGuid.NewGuid().ToString("N"));
+                            restoreNote =
+                                "Your original file was restored from the pre-save backup.";
+                        }
+                        catch
+                        {
+                            restoreNote =
+                                "Restoring automatically failed; your pre-save backup is at: " +
+                                restoreSource;
+                        }
+                    }
+                    else
+                    {
+                        restoreNote =
+                            "No pre-save backup could be made, so the file could not be restored automatically.";
+                    }
+
+                    throw new InvalidOperationException(
+                        kindLabel + " failed verification after writing: the file on disk does " +
+                        "not match what was written. " + restoreNote);
+                }
+            }
+            finally
+            {
+                if (tempPath != null)
+                {
+                    try
+                    {
+                        File.Delete(tempPath);
+                    }
+                    catch
+                    {
+                    }
+                }
             }
         }
 
@@ -1325,24 +1502,18 @@ namespace Gibbed.Borderlands2.SaveEdit
                         writtenBytes = buffer.ToArray();
                     }
 
-                    File.WriteAllBytes(profilePath, writtenBytes);
-
-                    // Added 2026-11-30 (TJRitz fork): verify the write
-                    // landed — re-read the file and check it is
-                    // byte-for-byte what was written, then load it back
-                    // with the game's own check (SHA1) to prove it is a
-                    // valid profile.
-                    var onDiskBytes = File.ReadAllBytes(profilePath);
-                    if (onDiskBytes.SequenceEqual(writtenBytes) == false)
-                    {
-                        throw new InvalidOperationException(
-                            "Profile save failed verification: the file on disk does not match what was written.");
-                    }
-
-                    using (var input = new MemoryStream(onDiskBytes))
-                    {
-                        ProfileFile.Deserialize(input, DeserializeSettings.IgnoreReencodeMismatch);
-                    }
+                    // Same verified temp-file path as saves:
+                    // ProfileFile.VerifySerialized (SHA1 + block
+                    // table + full load) must pass in memory and
+                    // from the temp file on disk before profile.bin
+                    // is replaced, with the pre-save profile backed
+                    // up first. A failure leaves the original
+                    // profile untouched and throws.
+                    WriteBytesVerified(
+                        profilePath,
+                        writtenBytes,
+                        bytes => ProfileFile.VerifySerialized(bytes),
+                        "Profile");
 
                     this.ShowSteamCloudWarningIfNeeded();
                 })
@@ -1431,34 +1602,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 writtenBytes = buffer.ToArray();
             }
 
-            File.WriteAllBytes(savePath, writtenBytes);
-
-            // Added 2026-11-30 (TJRitz fork): verify the write landed —
-            // re-read the file from disk and check it is byte-for-byte
-            // what was written, then load it back with the game's own
-            // checks (SHA1 + CRC32) to prove it is a valid save. If
-            // anything is off, say so loudly instead of pretending the
-            // save worked.
-            var onDiskBytes = File.ReadAllBytes(savePath);
-            if (onDiskBytes.SequenceEqual(writtenBytes) == false)
-            {
-                throw new InvalidOperationException(
-                    "Save failed verification: the file on disk does not match what was written.");
-            }
-
-            using (var input = new MemoryStream(onDiskBytes))
-            {
-                // IgnoreReencodeMismatch on purpose: the byte compare
-                // above already proves the write landed exactly, and
-                // SHA1 + CRC32 are the checks the game itself runs. The
-                // re-encode check is the editor's own strictness about
-                // its protobuf round-trip, which is not what is being
-                // verified here.
-                SaveFile.Deserialize(
-                    input,
-                    saveFile.Platform,
-                    DeserializeSettings.IgnoreReencodeMismatch);
-            }
+            // Write through the verified temp-file path: the bytes
+            // must pass SaveFile.VerifySerialized (SHA1 + block
+            // table + CRC32 + full load) in memory and again from
+            // the temp file on disk before they may replace the
+            // save, and the pre-save original is backed up first.
+            // A failure anywhere leaves the original save untouched
+            // and throws, so the caller shows the error instead of
+            // reporting a save that never safely happened.
+            WriteBytesVerified(
+                savePath,
+                writtenBytes,
+                bytes => SaveFile.VerifySerialized(bytes, platform),
+                "Save");
 
             if (warnSteamCloud == true)
             {

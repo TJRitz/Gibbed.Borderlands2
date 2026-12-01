@@ -167,10 +167,13 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 merged.Add(dictionary);
             }
-            catch
+            catch (Exception ex)
             {
                 // A theme that fails to load leaves the default WPF look;
-                // never break the editor over it.
+                // never break the editor over it. The failure is logged
+                // (2026-12-01) instead of swallowed silently, so a broken
+                // theme file shows up in the Error Log tab.
+                ErrorLog.Log("Theme failed to load: " + theme, ex);
             }
         }
 

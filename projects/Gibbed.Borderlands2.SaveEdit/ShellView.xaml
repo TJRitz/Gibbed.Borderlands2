@@ -420,8 +420,6 @@
             <TabItem IsSelected="{Binding Path=IsGeneralSelected}">
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\green vault symbol.png" />
                         <Label VerticalAlignment="Center"
                                Content="General" />
                     </StackPanel>
@@ -435,8 +433,6 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\red skull.png" />
                         <Label VerticalAlignment="Center"
                                Content="Character" />
                     </StackPanel>
@@ -450,8 +446,6 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\wheel.png" />
                         <Label VerticalAlignment="Center"
                                Content="Vehicle" />
                     </StackPanel>
@@ -465,8 +459,6 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\pink seraph crystal.png" />
                         <Label VerticalAlignment="Center"
                                Content="Currency" />
                     </StackPanel>
@@ -480,8 +472,6 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\fast travel.png" />
                         <Label VerticalAlignment="Center"
                                Content="Fast Travel" />
                     </StackPanel>
@@ -492,8 +482,6 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\backpack.png" />
                         <Label VerticalAlignment="Center"
                                Content="{Binding Path=Backpack.Slots.Count}"
                                ContentStringFormat="Backpack ({0})" />
@@ -505,8 +493,6 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\bank.png" />
                         <Label VerticalAlignment="Center"
                                Content="{Binding Path=Bank.Slots.Count}"
                                ContentStringFormat="Bank ({0})" />
@@ -534,8 +520,6 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\exclamation mark.png" />
                         <Label VerticalAlignment="Center"
                                Content="Missions" />
                     </StackPanel>
@@ -547,8 +531,6 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\shield.png" />
                         <Label VerticalAlignment="Center"
                                Content="Skills" />
                     </StackPanel>
@@ -565,8 +547,6 @@
                 <c:Message.Attach>[Event Selected] = [Action OpenProfileIfNeeded]</c:Message.Attach>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\torgue token.png" />
                         <Label VerticalAlignment="Center"
                                Content="Profile" />
                     </StackPanel>
@@ -592,8 +572,6 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\fugue\piggy-bank.png" />
                         <Label VerticalAlignment="Center"
                                Content="Black Market" />
                     </StackPanel>
@@ -604,8 +582,6 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\fugue\document-binary.png" />
                         <Label VerticalAlignment="Center"
                                Content="Raw" />
                     </StackPanel>
@@ -796,8 +772,6 @@
             <TabItem IsSelected="{Binding Path=IsAboutSelected}">
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\question mark.png" />
                         <Label VerticalAlignment="Center"
                                Content="Updates" />
                     </StackPanel>
@@ -810,8 +784,6 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\fugue\exclamation.png" />
                         <Label VerticalAlignment="Center"
                                Content="Error Log" />
                     </StackPanel>
@@ -826,8 +798,6 @@
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
-                        <Image Height="24"
-                               Source="Resources\fugue\control-090.png" />
                         <Label VerticalAlignment="Center"
                                Content="Settings" />
                     </StackPanel>

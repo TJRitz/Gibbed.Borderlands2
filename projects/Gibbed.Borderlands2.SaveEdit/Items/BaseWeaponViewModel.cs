@@ -46,6 +46,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         private readonly BaseWeapon _Weapon;
         private string _DisplayName;
 
+        // Added 2026-12-01 (TJRitz fork): multi-select tick box (see
+        // IBaseSlotViewModel). Backpack weapons inherit this; the old
+        // duplicate on BackpackWeaponViewModel was removed so there is
+        // one tick state, not two.
+        private bool _IsTicked;
+
         public IPackableSlot BaseSlot
         {
             get { return this._Weapon; }
@@ -130,6 +136,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Weapon.WeaponType = value;
                 this.NotifyOfPropertyChange(nameof(WeaponType));
+                // The list category can come from the type asset (modded
+                // balances), so refresh it when the type changes too.
+                this.NotifyOfPropertyChange(nameof(DisplayCategory));
+                this.NotifyOfPropertyChange(nameof(DisplayCategoryOrder));
                 this.BuildBalanceAssets();
                 this.UpdateDisplayName();
             }
@@ -444,6 +454,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        public bool IsTicked
+        {
+            get { return this._IsTicked; }
+            set
+            {
+                this._IsTicked = value;
+                this.NotifyOfPropertyChange(nameof(IsTicked));
+            }
+        }
+
         public virtual string DisplayGroup
         {
             get { return "Weapons"; }
@@ -459,28 +479,53 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // The weapon's kind, from its balance — the balance is the data
         // truth (a gun is an assault rifle because its balance says so,
-        // not because the game has seen it). The balance definition
-        // carries the type, inherited through its base chain, so this
-        // works for every balance the data files know; a balance they
-        // don't know (a modded gun) falls back to reading the type
-        // straight off the balance path, and anything else is Unknown.
+        // not because the game has seen it). Every game balance is
+        // recognized explicitly through WeaponCategoryData, generated
+        // from the game data (base chains resolved to each balance's
+        // weapon type), so gemstones and every other game weapon land
+        // in their real category. Only a balance the game data doesn't
+        // know (a modded gun) falls back to the balance definition's
+        // type and then to reading the type off the balance path.
         public virtual string DisplayCategory
         {
-            get { return GetDisplayNameForWeaponType(GetWeaponType(this.Balance)); }
+            get { return GetDisplayNameForWeaponType(GetWeaponType(this.Balance, this.WeaponType)); }
         }
 
         public virtual int DisplayCategoryOrder
         {
-            get { return GetWeaponTypeOrder(GetWeaponType(this.Balance)); }
+            get { return GetWeaponTypeOrder(GetWeaponType(this.Balance, this.WeaponType)); }
         }
 
-        private static WeaponTypeKind GetWeaponType(string balance)
+        private static WeaponTypeKind GetWeaponType(string balance, string weaponTypeAsset)
         {
+            // 1. Explicit category data: every game balance is listed.
             if (string.IsNullOrEmpty(balance) == false &&
-                InfoManager.WeaponBalance.TryGetValue(balance, out var definition) == true &&
-                definition.WeaponType != null)
+                WeaponCategoryData.ByBalance.TryGetValue(balance, out var category) == true)
             {
-                return definition.WeaponType.Type;
+                return category;
+            }
+
+            // 2. Modded balances only from here: the slot's own weapon
+            // type asset, when the game data knows it.
+            if (string.IsNullOrEmpty(weaponTypeAsset) == false &&
+                InfoManager.WeaponTypes.TryGetValue(weaponTypeAsset, out var typeDefinition) == true)
+            {
+                return typeDefinition.Type;
+            }
+
+            // 3. The balance definition's type, inherited through its
+            // base chain (covers a balance added to the data before the
+            // category map is regenerated).
+            if (string.IsNullOrEmpty(balance) == false &&
+                InfoManager.WeaponBalance.TryGetValue(balance, out var definition) == true)
+            {
+                for (var current = definition; current != null; current = current.Base)
+                {
+                    if (current.WeaponType != null)
+                    {
+                        return current.WeaponType.Type;
+                    }
+                }
             }
 
             if (string.IsNullOrEmpty(balance) == false)

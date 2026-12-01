@@ -23,7 +23,9 @@
 // Added 2026-11-30 (TJRitz fork): TJ's Picks — Terry's recommendation
 // page. Three things on it: his Perfect parts (one entry per weapon type,
 // Preset 1 / Preset 2, applied to every gun of that type in the backpack
-// AND the bank), his theme pick (Kiss Land), and his settings pick.
+// AND the bank; v1.1 adds the all-types Preset 1/2 entries and the SMG
+// HH/DH/HD grip/stock variants, mirroring the Backpack/Bank TJ's Presets
+// menu), his theme pick (Kiss Land), and his settings pick.
 // The page is not tied to one tab, so the Perfect buttons cover both
 // tabs at once. The theme and settings picks work with no save open;
 // the Perfect buttons stay disabled until there is one.
@@ -33,8 +35,8 @@
 //   internal static class TJPerfect
 //   {
 //       // Applies the whole Perfect preset for one weapon type to one
-//       // gun: sight, grip, stock, accessory 1, accessory 2. Barrel,
-//       // body, element, manufacturer and grade are never touched.
+//       // gun: sight, grip, stock, accessory 1. Barrel, body, element,
+//       // manufacturer, grade and accessory #2 are never touched.
 //       // weaponType is the lowercase sync word: "pistol", "smg",
 //       // "sniper", "assault rifle", "shotgun", "rocket launcher".
 //       // preset is 1 or 2 (the two accessory variants).
@@ -283,6 +285,147 @@ namespace Gibbed.Borderlands2.SaveEdit
         public void ApplyRocketLauncherPreset2()
         {
             this.ApplyPerfectToType("rocket launcher", 2, "rocket launcher", "rocket launchers");
+        }
+
+        // v1.1: the all-types entries, mirroring the top of the
+        // Backpack/Bank TJ's Presets menu ("Preset 1/2 — all
+        // selected"): every gun in the backpack and bank gets the
+        // preset for its own type. The menu scopes to selected/ticked
+        // guns; this page covers both tabs whole, like the per-type
+        // entries above.
+        private void ApplyPerfectToAllTypes(int preset)
+        {
+            if (this.HasSave == false)
+            {
+                this.Status = "Open a save first — the Perfect needs guns to work on.";
+                return;
+            }
+
+            if (this.Backpack == null || this.Bank == null)
+            {
+                this.Status = "The backpack and bank aren't ready yet — try again in a moment.";
+                return;
+            }
+
+            var backpackCount = 0;
+            var bankCount = 0;
+
+            foreach (var weapon in this.Backpack.Slots.OfType<BaseWeaponViewModel>())
+            {
+                var weaponType = GetWeaponSyncType(weapon);
+                if (weaponType == null)
+                {
+                    continue;
+                }
+                TJPerfect.ApplyPerfect(weapon, weaponType, preset);
+                backpackCount++;
+            }
+
+            foreach (var weapon in this.Bank.Slots.OfType<BaseWeaponViewModel>())
+            {
+                var weaponType = GetWeaponSyncType(weapon);
+                if (weaponType == null)
+                {
+                    continue;
+                }
+                TJPerfect.ApplyPerfect(weapon, weaponType, preset);
+                bankCount++;
+            }
+
+            var total = backpackCount + bankCount;
+            if (total == 0)
+            {
+                this.Status = "No guns in the backpack or bank — nothing to change.";
+                return;
+            }
+
+            this.Status = string.Format(
+                "TJ's Preset {0} on {1} {2} ({3} in the backpack, {4} in the bank), each by its own type.",
+                preset,
+                total,
+                total == 1 ? "gun" : "guns",
+                backpackCount,
+                bankCount);
+        }
+
+        public void ApplyAllPreset1()
+        {
+            this.ApplyPerfectToAllTypes(1);
+        }
+
+        public void ApplyAllPreset2()
+        {
+            this.ApplyPerfectToAllTypes(2);
+        }
+
+        // v1.1: the SMG grip/stock variants from the TJ's Presets
+        // menu. The code is grip then stock (H = Hyperion, D = Dahl);
+        // DD is Preset 1's Dahl/Dahl above, so the extra buttons are
+        // HH, DH and HD. Like the menu, the variants carry the
+        // Preset 1 damage accessory — there are no flying variants.
+        // Sight stays Maliwan (TJPerfect.ApplySmgVariantCounted).
+        private void ApplySmgVariantToType(string grip, string stock, string variantLabel)
+        {
+            if (this.HasSave == false)
+            {
+                this.Status = "Open a save first — the Perfect needs guns to work on.";
+                return;
+            }
+
+            if (this.Backpack == null || this.Bank == null)
+            {
+                this.Status = "The backpack and bank aren't ready yet — try again in a moment.";
+                return;
+            }
+
+            var backpackCount = 0;
+            var bankCount = 0;
+
+            foreach (var weapon in this.Backpack.Slots.OfType<BaseWeaponViewModel>()
+                                                  .Where(vm => GetWeaponSyncType(vm) == "smg"))
+            {
+                int skippedParts;
+                TJPerfect.ApplySmgVariantCounted(weapon, grip, stock, 1, out skippedParts);
+                backpackCount++;
+            }
+
+            foreach (var weapon in this.Bank.Slots.OfType<BaseWeaponViewModel>()
+                                              .Where(vm => GetWeaponSyncType(vm) == "smg"))
+            {
+                int skippedParts;
+                TJPerfect.ApplySmgVariantCounted(weapon, grip, stock, 1, out skippedParts);
+                bankCount++;
+            }
+
+            var total = backpackCount + bankCount;
+            if (total == 0)
+            {
+                this.Status = "No SMGs in the backpack or bank — nothing to change.";
+                return;
+            }
+
+            this.Status = string.Format(
+                "TJ's Preset 1 {0} on {1} {2} ({3} in the backpack, {4} in the bank).",
+                variantLabel,
+                total,
+                total == 1 ? "SMG" : "SMGs",
+                backpackCount,
+                bankCount);
+        }
+
+        public void ApplySmgHH()
+        {
+            this.ApplySmgVariantToType("Hyperion", "Hyperion", "HH");
+        }
+
+        public void ApplySmgDH()
+        {
+            this.ApplySmgVariantToType("Dahl", "Hyperion", "DH");
+        }
+
+        public void ApplySmgHD()
+        {
+            this.ApplySmgVariantToType("Hyperion", "Dahl", "HD");
         }
 
         // TJ's theme pick (Nov 30, 2026): Kiss Land. Set the category

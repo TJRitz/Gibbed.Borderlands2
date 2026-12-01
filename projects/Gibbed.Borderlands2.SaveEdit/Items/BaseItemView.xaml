@@ -109,20 +109,18 @@
         <DockPanel Grid.Column="1"
                    LastChildFill="True"
                    Grid.Row="2">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, item will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding Path="ItemAssets"
                                  Mode="OneWay" />
                         <Binding Path="Item"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ItemComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Item, Mode=TwoWay}"
@@ -179,12 +177,10 @@
         <DockPanel Grid.Row="3"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, item will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="BalanceComboBox"
                                  Path="ItemsSource"
@@ -192,8 +188,8 @@
                         <Binding Path="Balance"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="BalanceComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Balance, Mode=TwoWay}"
@@ -250,10 +246,8 @@
         <DockPanel Grid.Row="4"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="This manufacturer doesn't match this item's balance. It isn't legal for this item, and the game may remove it when you load in."
                    Visibility="{Binding Path=ManufacturerNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ManufacturerComboBox"
@@ -294,12 +288,10 @@
         <DockPanel Grid.Row="6"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, item will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="AlphaPartComboBox"
                                  Path="ItemsSource"
@@ -307,12 +299,10 @@
                         <Binding Path="AlphaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+                </Path.Visibility>
+            </Path>
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="This part doesn't match this item's balance. It isn't legal for this item, and the game may remove it when you load in."
                    Visibility="{Binding Path=AlphaPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="AlphaPartComboBox"
@@ -371,12 +361,10 @@
         <DockPanel Grid.Row="7"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, item will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="BetaPartComboBox"
                                  Path="ItemsSource"
@@ -384,8 +372,8 @@
                         <Binding Path="BetaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="BetaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=BetaPart, Mode=TwoWay}"
@@ -442,12 +430,10 @@
         <DockPanel Grid.Row="8"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, item will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="GammaPartComboBox"
                                  Path="ItemsSource"
@@ -455,8 +441,8 @@
                         <Binding Path="GammaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="GammaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=GammaPart, Mode=TwoWay}"
@@ -513,12 +499,10 @@
         <DockPanel Grid.Row="9"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, item will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="DeltaPartComboBox"
                                  Path="ItemsSource"
@@ -526,8 +510,8 @@
                         <Binding Path="DeltaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="DeltaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=DeltaPart, Mode=TwoWay}"
@@ -584,12 +568,10 @@
         <DockPanel Grid.Row="10"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, item will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="EpsilonPartComboBox"
                                  Path="ItemsSource"
@@ -597,8 +579,8 @@
                         <Binding Path="EpsilonPart"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="EpsilonPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=EpsilonPart, Mode=TwoWay}"
@@ -655,12 +637,10 @@
         <DockPanel Grid.Row="11"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, item will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="ZetaPartComboBox"
                                  Path="ItemsSource"
@@ -668,8 +648,8 @@
                         <Binding Path="ZetaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ZetaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=ZetaPart, Mode=TwoWay}"
@@ -726,12 +706,10 @@
         <DockPanel Grid.Row="12"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, item will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="EtaPartComboBox"
                                  Path="ItemsSource"
@@ -739,8 +717,8 @@
                         <Binding Path="EtaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="EtaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=EtaPart, Mode=TwoWay}"
@@ -797,12 +775,10 @@
         <DockPanel Grid.Row="13"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, item will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="ThetaPartComboBox"
                                  Path="ItemsSource"
@@ -810,8 +786,8 @@
                         <Binding Path="ThetaPart"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ThetaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=ThetaPart, Mode=TwoWay}"
@@ -868,12 +844,10 @@
         <DockPanel Grid.Row="14"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, item will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="MaterialPartComboBox"
                                  Path="ItemsSource"
@@ -881,8 +855,8 @@
                         <Binding Path="MaterialPart"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="MaterialPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=MaterialPart, Mode=TwoWay}"

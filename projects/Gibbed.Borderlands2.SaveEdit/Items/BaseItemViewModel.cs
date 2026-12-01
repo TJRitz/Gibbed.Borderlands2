@@ -45,6 +45,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         private readonly BaseItem _Item;
         private string _DisplayName = "Unknown Item";
 
+        // Added 2026-12-01 (TJRitz fork): multi-select tick box (see
+        // IBaseSlotViewModel). Backpack items inherit this; the old
+        // duplicate on BackpackItemViewModel was removed so there is
+        // one tick state, not two.
+        private bool _IsTicked;
+
         public IPackableSlot BaseSlot
         {
             get { return this._Item; }
@@ -535,6 +541,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this._DisplayName = value;
                 this.NotifyOfPropertyChange(nameof(DisplayName));
+            }
+        }
+
+        public bool IsTicked
+        {
+            get { return this._IsTicked; }
+            set
+            {
+                this._IsTicked = value;
+                this.NotifyOfPropertyChange(nameof(IsTicked));
             }
         }
 

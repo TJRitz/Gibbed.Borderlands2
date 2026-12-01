@@ -51,43 +51,12 @@
     <ApplicationIcon>Resources\TJRitz.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <Resource Include="Resources\assaultrifle.png" />
-    <Resource Include="Resources\backpack.png" />
-    <Resource Include="Resources\bank.png" />
-    <Resource Include="Resources\credits cropped.png" />
     <Resource Include="Resources\credits.png" />
     <Resource Include="Resources\eridium.png" />
-    <Resource Include="Resources\exclamation mark.png" />
-    <Resource Include="Resources\fast travel.png" />
-    <Resource Include="Resources\fugue\computer.png" />
-    <Resource Include="Resources\fugue\control-090.png" />
-    <Resource Include="Resources\fugue\control-double-090.png" />
-    <Resource Include="Resources\fugue\disk-rename.png" />
-    <Resource Include="Resources\fugue\disk.png" />
-    <Resource Include="Resources\fugue\document-binary.png" />
-    <Resource Include="Resources\fugue\document-copy.png" />
-    <Resource Include="Resources\fugue\document-delete.png" />
-    <Resource Include="Resources\fugue\document.png" />
-    <Resource Include="Resources\fugue\exclamation.png" />
-    <Resource Include="Resources\fugue\folder-open-document.png" />
-    <Resource Include="Resources\fugue\luggage.png" />
-    <Resource Include="Resources\fugue\piggy-bank.png" />
-    <Resource Include="Resources\fugue\printer.png" />
-    <Resource Include="Resources\fugue\scanner.png" />
-    <Resource Include="Resources\fugue\television-image.png" />
-    <Resource Include="Resources\fugue\television-test.png" />
-    <Resource Include="Resources\green vault symbol.png" />
     <Resource Include="Resources\TJRitz.ico" />
     <Resource Include="Resources\TJRitz.png" />
-    <Resource Include="Resources\pink seraph crystal.png" />
-    <Resource Include="Resources\question mark.png" />
-    <Resource Include="Resources\red skull.png" />
-    <Resource Include="Resources\scooter.png" />
     <Resource Include="Resources\seraph crystal.png" />
-    <Resource Include="Resources\shield.png" />
-    <Resource Include="Resources\stash.png" />
     <Resource Include="Resources\torgue token.png" />
-    <Resource Include="Resources\wheel.png" />
     <!-- Added 2026-11-29: Weeknd album themes — bundled fonts and
          era backgrounds (Themes/Weeknd/). The theme .xaml files are
          globbed as Page automatically (SDK-style), but fonts and
@@ -116,15 +85,6 @@
     <Resource Include="Themes\Weeknd\Images\HurryUpTomorrowBackground.jpg" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Resources\Xceed.Wpf.Toolkit\PropertyGrid\Images\AdvancedProperties11.png" />
-    <Resource Include="Resources\Xceed.Wpf.Toolkit\PropertyGrid\Images\Categorize16.png" />
-    <Resource Include="Resources\Xceed.Wpf.Toolkit\PropertyGrid\Images\ClearFilter16.png" />
-    <Resource Include="Resources\Xceed.Wpf.Toolkit\PropertyGrid\Images\Database11.png" />
-    <Resource Include="Resources\Xceed.Wpf.Toolkit\PropertyGrid\Images\Inheritance11.png" />
-    <Resource Include="Resources\Xceed.Wpf.Toolkit\PropertyGrid\Images\Local11.png" />
-    <Resource Include="Resources\Xceed.Wpf.Toolkit\PropertyGrid\Images\Resource11.png" />
-    <Resource Include="Resources\Xceed.Wpf.Toolkit\PropertyGrid\Images\SortAscending16.png" />
-    <Resource Include="Resources\Xceed.Wpf.Toolkit\PropertyGrid\Images\Style11.png" />
   </ItemGroup>
   <Target Name="RemoveBadReferencedAssemblies" AfterTargets="ResolveAssemblyReferences" Condition="'$(Configuration)'!='SaveEdit Packaging'">
     <ItemGroup>

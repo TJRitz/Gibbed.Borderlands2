@@ -98,12 +98,10 @@
         <DockPanel Grid.Row="1"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, weapon will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="WeaponTypeComboBox"
                                  Path="ItemsSource"
@@ -111,8 +109,8 @@
                         <Binding Path="WeaponType"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="WeaponTypeComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=WeaponType, Mode=TwoWay}"
@@ -169,12 +167,10 @@
         <DockPanel Grid.Row="2"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, weapon will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="BalanceComboBox"
                                  Path="ItemsSource"
@@ -182,8 +178,8 @@
                         <Binding Path="Balance"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="BalanceComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Balance, Mode=TwoWay}"
@@ -266,10 +262,8 @@
         <DockPanel Grid.Row="3"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="This manufacturer doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=ManufacturerNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ManufacturerComboBox"
@@ -311,12 +305,10 @@
         <DockPanel Grid.Row="5"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, weapon will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="BodyPartComboBox"
                                  Path="ItemsSource"
@@ -324,12 +316,10 @@
                         <Binding Path="BodyPart"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+                </Path.Visibility>
+            </Path>
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="This body doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=BodyPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="BodyPartComboBox"
@@ -388,10 +378,8 @@
         <DockPanel Grid.Row="6"
                    Grid.Column="1"
                    LastChildFill="True">
-                        <Image DockPanel.Dock="Right"
-                   Width="16"
+                        <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="This grip doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=GripPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="GripPartComboBox"
@@ -450,12 +438,10 @@
         <DockPanel Grid.Row="7"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, weapon will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="BarrelPartComboBox"
                                  Path="ItemsSource"
@@ -463,8 +449,8 @@
                         <Binding Path="BarrelPart"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="BarrelPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=BarrelPart, Mode=TwoWay}"
@@ -521,10 +507,8 @@
         <DockPanel Grid.Row="8"
                    Grid.Column="1"
                    LastChildFill="True">
-                        <Image DockPanel.Dock="Right"
-                   Width="16"
+                        <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="This sight doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=SightPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="SightPartComboBox"
@@ -583,10 +567,8 @@
         <DockPanel Grid.Row="9"
                    Grid.Column="1"
                    LastChildFill="True">
-                        <Image DockPanel.Dock="Right"
-                   Width="16"
+                        <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="This stock doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=StockPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="StockPartComboBox"
@@ -645,10 +627,8 @@
         <DockPanel Grid.Row="10"
                    Grid.Column="1"
                    LastChildFill="True">
-                        <Image DockPanel.Dock="Right"
-                   Width="16"
+                        <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="This elemental part doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=ElementalPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ElementalPartComboBox"
@@ -707,10 +687,8 @@
         <DockPanel Grid.Row="11"
                    Grid.Column="1"
                    LastChildFill="True">
-                        <Image DockPanel.Dock="Right"
-                   Width="16"
+                        <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="This accessory doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=Accessory1PartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="Accessory1PartComboBox"
@@ -769,10 +747,8 @@
         <DockPanel Grid.Row="12"
                    Grid.Column="1"
                    LastChildFill="True">
-                        <Image DockPanel.Dock="Right"
-                   Width="16"
+                        <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="This accessory doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=Accessory2PartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="Accessory2PartComboBox"
@@ -831,12 +807,10 @@
         <DockPanel Grid.Row="13"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
-                   Width="16"
+            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
-                   Source="..\Resources\fugue\exclamation.png"
                    ToolTip="Unsupported value, weapon will probably be deleted.">
-                <Image.Visibility>
+                <Path.Visibility>
                     <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
                         <Binding ElementName="MaterialPartComboBox"
                                  Path="ItemsSource"
@@ -844,8 +818,8 @@
                         <Binding Path="MaterialPart"
                                  Mode="OneWay" />
                     </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                </Path.Visibility>
+            </Path>
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="MaterialPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=MaterialPart, Mode=TwoWay}"

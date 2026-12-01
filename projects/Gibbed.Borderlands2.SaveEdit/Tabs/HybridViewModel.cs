@@ -12,7 +12,10 @@ using System.ComponentModel.Composition;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Input;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
@@ -1840,8 +1843,32 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.Shell.SaveNow();
         }
 
+        // True while the user is typing in a text field. The only
+        // text entry on this tab is the number boxes
+        // (IntegerUpDown), whose inner editor is a TextBox, so this
+        // catches them; every dropdown here is select-only
+        // (IsEditable="false"), so there is no other text to steal.
+        // Same check as the Backpack/Bank helpers.
+        private static bool IsTypingInTextField()
+        {
+            return Keyboard.FocusedElement is TextBoxBase;
+        }
+
         public void CopyCode()
         {
+            // Ctrl+C (see HybridView.xaml) is window-scoped while
+            // this tab is showing, so it also fires inside a number
+            // box. When a text field has focus, hand the key back to
+            // it as a normal text copy instead of overwriting the
+            // clipboard with the BL2 code. (The Copy Code button is
+            // unaffected: clicking it puts focus on the button, not
+            // on a text field.)
+            if (IsTypingInTextField() == true)
+            {
+                ApplicationCommands.Copy.Execute(null, Keyboard.FocusedElement);
+                return;
+            }
+
             if (this.IsItemMode == true)
             {
                 BackpackViewModel.CopyTextToClipboard(

@@ -192,7 +192,7 @@ namespace Gibbed.Borderlands2.FileFormats
             byte[] uncompressedBytes;
             if (compressionScheme == CompressionScheme.None)
             {
-                uncompressedBytes = input.ReadBytes((int)input.Length);
+                uncompressedBytes = input.ReadBytes((int)(input.Length - input.Position));
             }
             else
             {
@@ -286,7 +286,155 @@ namespace Gibbed.Borderlands2.FileFormats
             }
         }
 
-        private static void Wrap(Stream output, byte[] bytes, CompressionScheme compressionScheme)
+        // Strict check of the outer wrapper (SHA1 header + block
+        // table) of a wrapped file, for verifying bytes the editor
+        // itself just wrote. Unwrap/Deserialize deliberately stay
+        // tolerant when READING (their Min() accepts the old
+        // BlockSize-for-last-block table, so saves written by older
+        // builds still open and can be repaired by re-saving), but
+        // bytes about to replace a user's save must satisfy the
+        // strict rules a game loader applies:
+        //   * the SHA1 covers every byte after the 20-byte hash;
+        //   * when the payload exceeds BlockSize, the block count is
+        //     exactly ceil(total / BlockSize);
+        //   * each block's stored uncompressed size is exactly
+        //     min(BlockSize, bytes remaining) -- the last block
+        //     stores its real partial size, not BlockSize;
+        //   * the compressed blocks exactly fill the file: no gap,
+        //     no trailing bytes.
+        // Throws SaveCorruptionException on any mismatch.
+        internal static void VerifyOuterWrapper(byte[] data)
+        {
+            if (data == null || data.Length < 24)
+            {
+                throw new SaveCorruptionException(
+                    "written file is too small for a save header");
+            }
+
+            byte[] computedHash;
+            using (var sha1 = new System.Security.Cryptography.SHA1Managed())
+            {
+                computedHash = sha1.ComputeHash(data, 20, data.Length - 20);
+            }
+
+            var readHash = new byte[20];
+            Array.Copy(data, 0, readHash, 0, 20);
+            if (readHash.SequenceEqual(computedHash) == false)
+            {
+                throw new SaveCorruptionException("invalid SHA1 hash");
+            }
+
+            uint totalUncompressedSize = (uint)(
+                (data[20] << 24) | (data[21] << 16) |
+                (data[22] << 8) | data[23]);
+            if (totalUncompressedSize == 0)
+            {
+                throw new SaveCorruptionException(
+                    "written file has a zero uncompressed size");
+            }
+
+            if (totalUncompressedSize <= BlockSize)
+            {
+                // Single compressed stream fills the rest of the
+                // file; the decompression checks in Deserialize
+                // prove it decodes to totalUncompressedSize bytes.
+                return;
+            }
+
+            int bodyOffset = 24;
+            if (data.Length < bodyOffset + 4)
+            {
+                throw new SaveCorruptionException(
+                    "written file is missing its block table");
+            }
+
+            uint blockCount = (uint)(
+                (data[bodyOffset] << 24) | (data[bodyOffset + 1] << 16) |
+                (data[bodyOffset + 2] << 8) | data[bodyOffset + 3]);
+            uint expectedBlockCount =
+                (totalUncompressedSize + BlockSize - 1) / BlockSize;
+            if (blockCount != expectedBlockCount)
+            {
+                throw new SaveCorruptionException(
+                    "written file has a wrong block count");
+            }
+
+            long tableEnd = bodyOffset + 4 + (blockCount * 8L);
+            if (tableEnd > data.Length)
+            {
+                throw new SaveCorruptionException(
+                    "written file has a truncated block table");
+            }
+
+            long compressedOffset = tableEnd;
+            uint remaining = totalUncompressedSize;
+            for (uint i = 0; i < blockCount; i++)
+            {
+                int entryOffset = bodyOffset + 4 + (int)(i * 8);
+                uint compressedSize = (uint)(
+                    (data[entryOffset] << 24) | (data[entryOffset + 1] << 16) |
+                    (data[entryOffset + 2] << 8) | data[entryOffset + 3]);
+                uint uncompressedSize = (uint)(
+                    (data[entryOffset + 4] << 24) | (data[entryOffset + 5] << 16) |
+                    (data[entryOffset + 6] << 8) | data[entryOffset + 7]);
+                uint expectedUncompressedSize =
+                    Math.Min((uint)BlockSize, remaining);
+                if (uncompressedSize != expectedUncompressedSize)
+                {
+                    throw new SaveCorruptionException(
+                        "written file has a wrong block uncompressed size");
+                }
+
+                compressedOffset += compressedSize;
+                remaining -= uncompressedSize;
+            }
+
+            if (remaining != 0 || compressedOffset != data.Length)
+            {
+                throw new SaveCorruptionException(
+                    "written file's blocks do not exactly fill the file");
+            }
+        }
+
+        // Full self-check of serialized save bytes, run before the
+        // bytes are allowed to replace the user's file: the strict
+        // outer-wrapper check above (SHA1 + block table), then a
+        // complete Deserialize (SHA1 + CRC32 + Huffman + protobuf)
+        // to prove the payload itself loads. The re-encode check is
+        // skipped on purpose: byte-for-byte write verification is
+        // the caller's job, and re-encode strictness is the
+        // editor's own round-trip opinion, not a game requirement.
+        // Throws SaveCorruptionException on any failure.
+        public static void VerifySerialized(byte[] data, Platform platform)
+        {
+            if (IsSupportedPlatform(platform) == false)
+            {
+                throw new ArgumentException("unsupported platform", nameof(platform));
+            }
+
+            if (data == null || data.Length == 0)
+            {
+                throw new SaveCorruptionException("written save is empty");
+            }
+
+            if (platform.GetCompressionScheme() != CompressionScheme.None)
+            {
+                VerifyOuterWrapper(data);
+            }
+
+            using (var input = new MemoryStream(data))
+            {
+                Deserialize(
+                    input,
+                    platform,
+                    DeserializeSettings.IgnoreReencodeMismatch);
+            }
+        }
+
+        // Internal (not private) so ProfileFile reuses this exact
+        // outer-layer code -- one SHA1 computation, one block table --
+        // instead of carrying its own copy.
+        internal static void Wrap(Stream output, byte[] bytes, CompressionScheme compressionScheme)
         {
             byte[] compressedBytes;
 
@@ -338,7 +486,12 @@ namespace Gibbed.Borderlands2.FileFormats
 
                     using (var blockData = new MemoryStream())
                     {
-                        var blockCount = (innerCompressedSizeLeft + BlockSize) / BlockSize;
+                        // Ceil(size / BlockSize). The old formula,
+                        // (size + BlockSize) / BlockSize, overcounts by
+                        // one when size is an exact multiple of
+                        // BlockSize, leaving a phantom zero block entry
+                        // in the table.
+                        var blockCount = (innerCompressedSizeLeft + BlockSize - 1) / BlockSize;
                         blockData.WriteValueS32(blockCount, Endian.Big);
 
                         blockData.Position = 4 + (blockCount * 8);
@@ -365,7 +518,13 @@ namespace Gibbed.Borderlands2.FileFormats
                             }
 
                             blockData.Write(compressedBytes, 0, actualCompressedSize);
-                            blockInfos.Add(new Tuple<uint, uint>((uint)actualCompressedSize, BlockSize));
+                            // Store this block's real uncompressed
+                            // size. Storing BlockSize for the last
+                            // (partial) block was masked by Unwrap's
+                            // Min() but a strict loader -- the game --
+                            // expects the stored size to match what
+                            // the block decompresses to.
+                            blockInfos.Add(new Tuple<uint, uint>((uint)actualCompressedSize, (uint)blockUncompressedSize));
 
                             innerCompressedOffset += blockUncompressedSize;
                             innerCompressedSizeLeft -= blockUncompressedSize;
@@ -389,7 +548,12 @@ namespace Gibbed.Borderlands2.FileFormats
 
                     using (var blockData = new MemoryStream())
                     {
-                        var blockCount = (innerCompressedSizeLeft + BlockSize) / BlockSize;
+                        // Ceil(size / BlockSize). The old formula,
+                        // (size + BlockSize) / BlockSize, overcounts by
+                        // one when size is an exact multiple of
+                        // BlockSize, leaving a phantom zero block entry
+                        // in the table.
+                        var blockCount = (innerCompressedSizeLeft + BlockSize - 1) / BlockSize;
                         blockData.WriteValueS32(blockCount, Endian.Big);
 
                         blockData.Position = 4 + (blockCount * 8);
@@ -411,7 +575,10 @@ namespace Gibbed.Borderlands2.FileFormats
                             }
 
                             blockData.WriteBytes(compressedBytes);
-                            blockInfos.Add(new Tuple<uint, uint>((uint)compressedBytes.Length, BlockSize));
+                            // Real uncompressed size, as in the LZO
+                            // branch above -- not BlockSize for the
+                            // last partial block.
+                            blockInfos.Add(new Tuple<uint, uint>((uint)compressedBytes.Length, (uint)blockUncompressedSize));
 
                             innerCompressedOffset += blockUncompressedSize;
                             innerCompressedSizeLeft -= blockUncompressedSize;
@@ -453,10 +620,31 @@ namespace Gibbed.Borderlands2.FileFormats
             output.WriteBytes(uncompressedBytes);
         }
 
-        private static byte[] Unwrap(Stream input, CompressionScheme compressionScheme, DeserializeSettings settings)
+        // Stream.Read is not required to fill the whole request in
+        // one call; loop until the count is satisfied or the stream
+        // ends. Returns the total number of bytes read.
+        private static int ReadFully(Stream stream, byte[] buffer, int offset, int count)
+        {
+            int total = 0;
+            while (total < count)
+            {
+                int read = stream.Read(buffer, offset + total, count - total);
+                if (read <= 0)
+                {
+                    break;
+                }
+                total += read;
+            }
+            return total;
+        }
+
+        internal static byte[] Unwrap(Stream input, CompressionScheme compressionScheme, DeserializeSettings settings)
         {
             var readSha1Hash = input.ReadBytes(20);
-            using (var data = input.ReadToMemoryStream((int)(input.Length - 20)))
+            // Hash range: every byte after the 20-byte hash, wherever
+            // the stream started -- not Length - 20, which silently
+            // hashes the wrong range if the stream was not at 0.
+            using (var data = input.ReadToMemoryStream((int)(input.Length - input.Position)))
             {
                 byte[] computedSha1Hash;
                 using (var sha1 = new System.Security.Cryptography.SHA1Managed())
@@ -506,7 +694,7 @@ namespace Gibbed.Borderlands2.FileFormats
                             var zlib = new InflaterInputStream(temp);
                             try
                             {
-                                if (zlib.Read(uncompressedBytes, 0, uncompressedBytes.Length) !=
+                                if (ReadFully(zlib, uncompressedBytes, 0, uncompressedBytes.Length) !=
                                     uncompressedBytes.Length)
                                 {
                                     throw new SaveCorruptionException(
@@ -596,10 +784,16 @@ namespace Gibbed.Borderlands2.FileFormats
                                 var zlib = new InflaterInputStream(temp);
                                 try
                                 {
-                                    actualUncompressedSize = zlib.Read(
+                                    // Count is this block's size.
+                                    // The old code passed the whole
+                                    // buffer length, so offset +
+                                    // count overran the buffer on
+                                    // every block after the first.
+                                    actualUncompressedSize = ReadFully(
+                                        zlib,
                                         uncompressedBytes,
                                         uncompressedOffset,
-                                        uncompressedBytes.Length);
+                                        blockUncompressedSize);
                                 }
                                 catch (ICSharpCode.SharpZipLib.SharpZipBaseException e)
                                 {

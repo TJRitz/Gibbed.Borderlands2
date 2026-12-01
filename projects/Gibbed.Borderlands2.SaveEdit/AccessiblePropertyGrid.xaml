@@ -28,7 +28,9 @@
                 Value="Transparent" />
         <Setter Property="BorderThickness"
                 Value="1" />
-        <Setter Property="FocusVisualStyle"
+                <Setter Property="Foreground"
+                Value="{DynamicResource TjText}" />
+<Setter Property="FocusVisualStyle"
                 Value="{x:Null}" />
         <Setter Property="Height"
                 Value="22" />
@@ -99,6 +101,8 @@
                             <Setter Property="Background"
                                     TargetName="OuterBorder"
                                     Value="{DynamicResource TjAccentDark}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjAccentText}" />
                             <Setter Property="BorderBrush"
                                     TargetName="OuterBorder"
                                     Value="{DynamicResource TjAccent}" />
@@ -142,7 +146,9 @@
                 Value="Transparent" />
         <Setter Property="BorderThickness"
                 Value="1" />
-        <Setter Property="Height"
+                <Setter Property="Foreground"
+                Value="{DynamicResource TjText}" />
+<Setter Property="Height"
                 Value="22" />
         <Setter Property="HorizontalContentAlignment"
                 Value="Center" />
@@ -663,10 +669,12 @@
                                           Visibility="{Binding ShowAdvancedOptions, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=pg:PropertyGrid}, Converter={StaticResource BooleanToVisibilityConverter}}"
                                           utilities:ContextMenuUtilities.OpenOnMouseLeftButtonClick="True"
                                           ContextMenu="{Binding AdvancedOptionsMenu, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=pg:PropertyGrid}}">
-                                        <Image x:Name="_optionsImage"
+                                        <Path x:Name="_optionsImage"
+                                               Style="{StaticResource TjIconPath}"
+                                               Data="{StaticResource TjIconAdvancedOptions}"
                                                Width="11"
                                                Height="11"
-                                               Source="{Binding AdvancedOptionsIcon, RelativeSource={RelativeSource TemplatedParent}}"
+                                               Fill="{DynamicResource TjTextMuted}"
                                                ToolTip="{Binding AdvancedOptionsTooltip, RelativeSource={RelativeSource TemplatedParent}}" />
                                     </Grid>
                                 </Grid>
@@ -789,17 +797,13 @@
                                                      VerticalAlignment="Center"
                                                      Style="{StaticResource OptionsToggleButtonStyle}"
                                                      ToolTip="Categorized">
-                                            <Image Source="Resources/Xceed.Wpf.Toolkit/PropertyGrid/Images/Categorize16.png"
-                                                   Width="16"
-                                                   Height="16" />
+                                            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconCategorize}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
                                         </RadioButton>
                                         <RadioButton IsChecked="{Binding IsCategorized, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource InverseBoolConverter}, Mode=OneWay}"
                                                      VerticalAlignment="Center"
                                                      Style="{StaticResource OptionsToggleButtonStyle}"
                                                      ToolTip="Alphabetical">
-                                            <Image Source="Resources/Xceed.Wpf.Toolkit/PropertyGrid/Images/SortAscending16.png"
-                                                   Width="16"
-                                                   Height="16" />
+                                            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconSortAZ}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
                                         </RadioButton>
                                     </StackPanel>
                                 </Grid>
@@ -816,33 +820,28 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
+                                        <!-- BorderThickness 0: the searchBoxContainer
+                                             border around this box is the visible
+                                             frame, so the filter box itself draws
+                                             none (its themed focus ring still shows
+                                             on keyboard focus). The old local
+                                             TargetType=Control style that toggled
+                                             BorderThickness on hover is gone now
+                                             that WatermarkTextBox has a themed
+                                             style in App.xaml. (TJRitz fork,
+                                             2026-12-01) -->
                                         <local:WatermarkTextBox x:Name="_txtFilter"
                                                                 Background="{DynamicResource TjControlBackground}"
+                                                                BorderThickness="0"
                                                                 Text="{Binding Filter, RelativeSource={RelativeSource TemplatedParent}, UpdateSourceTrigger=PropertyChanged}"
                                                                 Watermark="{TemplateBinding FilterWatermark}"
                                                                 Foreground="{DynamicResource TjText}"
-                                                                SelectionBrush="{DynamicResource TjSelection}">
-                                            <local:WatermarkTextBox.Style>
-                                                <Style TargetType="Control">
-                                                    <Setter Property="BorderThickness"
-                                                            Value="0" />
-                                                    <Style.Triggers>
-                                                        <Trigger Property="IsMouseOver"
-                                                                 Value="True">
-                                                            <Setter Property="BorderThickness"
-                                                                    Value="1" />
-                                                        </Trigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </local:WatermarkTextBox.Style>
-                                        </local:WatermarkTextBox>
+                                                                SelectionBrush="{DynamicResource TjSelection}" />
                                         <Button Grid.Column="1"
                                                 Command="commands:PropertyGridCommands.ClearFilter"
                                                 Style="{StaticResource ClearFilterButtonStyle}"
                                                 HorizontalAlignment="Left">
-                                            <Image Source="Resources/Xceed.Wpf.Toolkit/PropertyGrid/Images/ClearFilter16.png"
-                                                   Width="16"
-                                                   Height="16" />
+                                            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconClearFilter}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                                         </Button>
                                     </Grid>
                                 </Border>
