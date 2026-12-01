@@ -66,16 +66,12 @@
             </Style>
             <Style TargetType="{x:Type xctk:ByteUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:ShortUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
-            <Style TargetType="{x:Type xctk:UShortUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:IntegerUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
-            <Style TargetType="{x:Type xctk:UIntegerUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:LongUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
-            <Style TargetType="{x:Type xctk:ULongUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:SingleUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:DoubleUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:DecimalUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:DateTimeUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
-            <Style TargetType="{x:Type xctk:TimeSpanUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <!-- TJRitz fork, 2026-11-30: the spinner buttons on every
                  IntegerUpDown / DoubleUpDown (Backpack/Bank item views,
                  Character, Currency, Profile, Black Market, General,

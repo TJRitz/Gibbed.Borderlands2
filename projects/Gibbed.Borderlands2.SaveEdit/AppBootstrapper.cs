@@ -107,6 +107,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // before the shell window is created, so the first paint
                 // already has the TJ look instead of the old grey.
                 ThemeManager.ApplyCurrentTheme();
+
+                // Added 2026-12-01 (TJRitz fork): theme the Xceed
+                // number boxes XAML cannot name (UShort/UInteger
+                // and friends are non-public in toolkit 2.7).
+                NonPublicUpDownStyles.Register();
+
                 base.OnStartup(sender, e);
                 GameInfo.InfoManager.Touch();
 
