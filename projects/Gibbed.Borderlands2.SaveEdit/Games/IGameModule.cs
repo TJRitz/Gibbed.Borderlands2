@@ -1,0 +1,130 @@
+﻿// Phase 1 (unified editor, TJRitz fork): the game-module seam.
+//
+// The shell (themes, title bar, navigation, Settings, Updates,
+// updater) is game-agnostic and finished. Each Borderlands game
+// plugs in as a module: its save format lives in FileFormats
+// (SaveFile detection), its data set in GameInfo (GameInfoSet),
+// and everything game-shaped the UI needs — code prefix, level
+// cap, save folder, exe patch profile, theme pack — comes from
+// here. Borderlands 2 is the first module; The Pre-Sequel is the
+// second. BL3/Wonderlands/BL1/BL4/Tales join in later phases
+// behind this same seam.
+
+using System.Collections.Generic;
+using Gibbed.Borderlands2.GameInfo;
+
+namespace Gibbed.Borderlands2.SaveEdit.Games
+{
+    internal interface IGameModule
+    {
+        GameKind Kind { get; }
+
+        // Short badge text for the toolbar ("Borderlands 2",
+        // "The Pre-Sequel").
+        string DisplayName { get; }
+
+        // Item-code prefix ("BL2(", "BLOZ(").
+        string CodePrefix { get; }
+
+        // Highest gear level the game uses (BL2 80 + OP, TPS 70).
+        int LevelCap { get; }
+
+        // Overpower levels exist (BL2 only).
+        bool SupportsOverpower { get; }
+
+        // Folder under Documents\My Games holding this game's saves.
+        string SaveFolderName { get; }
+
+        // Game executable file name for Game Patches.
+        string ExeFileName { get; }
+
+        // Steam app id (install detection for Game Patches).
+        string SteamAppId { get; }
+
+        // Theme-picker category holding this game's theme pack.
+        string ThemePackCategory { get; }
+
+        // Display label for the Artifact item type ("Relics" in
+        // BL2, "Oz Kits" in TPS).
+        string ArtifactLabel { get; }
+
+        // Whether the gear browser has stat data for this game.
+        bool HasGearStats { get; }
+    }
+
+    internal sealed class Borderlands2Module : IGameModule
+    {
+        public GameKind Kind { get { return GameKind.Borderlands2; } }
+        public string DisplayName { get { return "Borderlands 2"; } }
+        public string CodePrefix { get { return "BL2("; } }
+        public int LevelCap { get { return 80; } }
+        public bool SupportsOverpower { get { return true; } }
+        public string SaveFolderName { get { return "Borderlands 2"; } }
+        public string ExeFileName { get { return "Borderlands2.exe"; } }
+        public string SteamAppId { get { return "49520"; } }
+        public string ThemePackCategory { get { return "Locations"; } }
+        public string ArtifactLabel { get { return "Relics"; } }
+        public bool HasGearStats { get { return true; } }
+    }
+
+    internal sealed class PreSequelModule : IGameModule
+    {
+        public GameKind Kind { get { return GameKind.PreSequel; } }
+        public string DisplayName { get { return "The Pre-Sequel"; } }
+        public string CodePrefix { get { return "BLOZ("; } }
+        public int LevelCap { get { return 70; } }
+        public bool SupportsOverpower { get { return false; } }
+        public string SaveFolderName { get { return "BorderlandsPreSequel"; } }
+        public string ExeFileName { get { return "BorderlandsPreSequel.exe"; } }
+        public string SteamAppId { get { return "261640"; } }
+        public string ThemePackCategory { get { return "Pre-Sequel"; } }
+        public string ArtifactLabel { get { return "Oz Kits"; } }
+
+        // TPS stat data lands in a follow-up batch; the browser
+        // says so plainly instead of showing BL2 numbers.
+        public bool HasGearStats { get { return false; } }
+    }
+
+    internal static class GameModules
+    {
+        private static readonly IGameModule[] _All =
+        {
+            new Borderlands2Module(),
+            new PreSequelModule(),
+        };
+
+        private static IGameModule _Current = _All[0];
+
+        public static IEnumerable<IGameModule> All
+        {
+            get { return _All; }
+        }
+
+        public static IGameModule Current
+        {
+            get { return _Current; }
+        }
+
+        public static IGameModule For(GameKind kind)
+        {
+            foreach (var module in _All)
+            {
+                if (module.Kind == kind)
+                {
+                    return module;
+                }
+            }
+
+            return _All[0];
+        }
+
+        // Switches the active game everywhere: module + GameInfo
+        // data set. Called when a save is opened (detection) and
+        // from the shell's game switcher.
+        public static void SetCurrent(GameKind kind)
+        {
+            _Current = For(kind);
+            InfoManager.SetGame(kind);
+        }
+    }
+}

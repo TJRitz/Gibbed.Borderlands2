@@ -1,0 +1,1566 @@
+﻿{
+  "gd_cork_weap_assaultrifle.A_Weapons_Legendary.AR_Dahl_5_MajorTom": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Dahl_4_VeryRare",
+    "parts": "gd_cork_weap_assaultrifle.A_Weapons_Legendary.AR_Dahl_5_MajorTom.PartList"
+  },
+  "gd_cork_weap_assaultrifle.A_Weapons_Legendary.AR_Jakobs_5_HammerBreaker": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs_4_VeryRare",
+    "parts": "gd_cork_weap_assaultrifle.A_Weapons_Legendary.AR_Jakobs_5_HammerBreaker.PartList"
+  },
+  "gd_cork_weap_assaultrifle.A_Weapons_Legendary.AR_Torgue_5_KerBoom": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Torgue_4_VeryRare",
+    "parts": "gd_cork_weap_assaultrifle.A_Weapons_Legendary.AR_Torgue_5_KerBoom.PartList"
+  },
+  "gd_cork_weap_assaultrifle.A_Weapons_Legendary.AR_Vladof_5_Shredifier": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof_4_VeryRare",
+    "parts": "gd_cork_weap_assaultrifle.A_Weapons_Legendary.AR_Vladof_5_Shredifier.PartList"
+  },
+  "gd_cork_weap_assaultrifle.A_Weapons_Unique.AR_Jakobs_3_Wallop": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs_3_Rare",
+    "parts": "gd_cork_weap_assaultrifle.A_Weapons_Unique.AR_Jakobs_3_Wallop.PartList"
+  },
+  "gd_cork_weap_assaultrifle.A_Weapons_Unique.AR_Starter_Vladof_Athena": {
+    "weapon_type": "GD_Weap_AssaultRifle.A_Weapons.WT_Vladof_AssaultRifle",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Vladof"
+    ],
+    "parts": "gd_cork_weap_assaultrifle.A_Weapons_Unique.AR_Starter_Vladof_Athena.PartList"
+  },
+  "gd_cork_weap_assaultrifle.A_Weapons_Unique.AR_Vladof_3_Hail": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof_3_Rare",
+    "parts": "gd_cork_weap_assaultrifle.A_Weapons_Unique.AR_Vladof_3_Hail.PartList"
+  },
+  "gd_cork_weap_assaultrifle.A_Weapons_Unique.AR_Vladof_3_IceScream": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof_3_Rare",
+    "parts": "gd_cork_weap_assaultrifle.A_Weapons_Unique.AR_Vladof_3_IceScream.PartList"
+  },
+  "gd_cork_weap_assaultrifle.A_Weapons_Unique.AR_Vladof_3_OldPainful": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof_3_Rare",
+    "parts": "gd_cork_weap_assaultrifle.A_Weapons_Unique.AR_Vladof_3_OldPainful.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl": {
+    "weapon_type": "GD_Cork_Weap_Lasers.A_Weapons.WT_Dahl_Laser",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Dahl"
+    ],
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl_2_Uncommon": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl_2_Uncommon.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl_3_Rare": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl_2_Uncommon",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl_3_Rare.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl_4_VeryRare": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl_3_Rare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl_4_VeryRare.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion": {
+    "weapon_type": "GD_Cork_Weap_Lasers.A_Weapons.WT_Hyperion_Laser",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Hyperion"
+    ],
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion_2_Uncommon": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion_2_Uncommon.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion_3_Rare": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion_2_Uncommon",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion_3_Rare.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion_4_VeryRare": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion_3_Rare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion_4_VeryRare.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan": {
+    "weapon_type": "GD_Cork_Weap_Lasers.A_Weapons.WT_Maliwan_Laser",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Maliwan"
+    ],
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_2_Uncommon": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_2_Uncommon.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_3_Rare": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_2_Uncommon",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_3_Rare.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_4_VeryRare": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_3_Rare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_4_VeryRare.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Old_Hyperion": {
+    "weapon_type": "GD_Cork_Weap_Lasers.A_Weapons.WT_Hyperion_Laser",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Hyperion_Old"
+    ],
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Old_Hyperion.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Old_Hyperion_2_Uncommon": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Old_Hyperion",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Old_Hyperion_2_Uncommon.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Old_Hyperion_3_Rare": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Old_Hyperion_2_Uncommon",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Old_Hyperion_3_Rare.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Old_Hyperion_4_VeryRare": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Old_Hyperion_3_Rare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Old_Hyperion_4_VeryRare.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore": {
+    "weapon_type": "GD_Cork_Weap_Lasers.A_Weapons.WT_Tediore_Laser",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Tediore"
+    ],
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore_2_Uncommon": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore_2_Uncommon.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore_3_Rare": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore_2_Uncommon",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore_3_Rare.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore_4_VeryRare": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore_3_Rare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore_4_VeryRare.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Legendary.Laser_Dahl_5_Ricochet": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl_4_VeryRare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Legendary.Laser_Dahl_5_Ricochet.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Legendary.Laser_Dahl_5_ZX1": {
+    "weapon_type": "GD_Cork_Weap_Lasers.A_Weapons.WT_Dahl_Laser",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Dahl"
+    ],
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Legendary.Laser_Dahl_5_ZX1.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Legendary.Laser_Old_Hyperion_5_Excalibastard": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Old_Hyperion_4_VeryRare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Legendary.Laser_Old_Hyperion_5_Excalibastard.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Legendary.Laser_Tediore_5_Tesla": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore_4_VeryRare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Legendary.Laser_Tediore_5_Tesla.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Mission.Laser_Dahl_1_Zap": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Mission.Laser_Dahl_1_Zap.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Mission.Laser_Dahl_1_Zap2": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Mission.Laser_Dahl_1_Zap2.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Mission.Laser_Dahl_1_Zap3": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Mission.Laser_Dahl_1_Zap3.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Mission.Laser_Dahl_3_Zap4": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Mission.Laser_Dahl_3_Zap4.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Mission.Laser_Maliwan_PerfectHibernation": {
+    "weapon_type": "GD_Cork_Weap_Lasers.A_Weapons.WT_Maliwan_Laser",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Maliwan"
+    ],
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Mission.Laser_Maliwan_PerfectHibernation.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Dahl_3_Firestarta": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl_2_Uncommon",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Dahl_3_Firestarta.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Hyperion_3_Mining": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion_3_Rare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Hyperion_3_Mining.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Maliwan_3_Blizzard": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_3_Rare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Maliwan_3_Blizzard.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Maliwan_3_VibraPulse": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_2_Uncommon",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Maliwan_3_VibraPulse.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Maliwan_4_Egun": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_4_VeryRare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Maliwan_4_Egun.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Maliwan_4_Rosie": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_4_VeryRare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Maliwan_4_Rosie.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Maliwan_4_SavorySideSaber": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_4_VeryRare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Maliwan_4_SavorySideSaber.PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Tediore_3_Vandergraffen": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore_3_Rare",
+    "parts": "GD_Cork_Weap_Lasers.A_Weapons_Unique.Laser_Tediore_3_Vandergraffen.PartList"
+  },
+  "GD_Cork_Weap_Launchers.A_Weapons_Legendary.RL_Bandit_5_BadaBoom": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Bandit_4_VeryRare",
+    "parts": "GD_Cork_Weap_Launchers.A_Weapons_Legendary.RL_Bandit_5_BadaBoom.PartList"
+  },
+  "GD_Cork_Weap_Launchers.A_Weapons_Legendary.RL_Bandit_5_Thingy": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Bandit_4_VeryRare",
+    "parts": "GD_Cork_Weap_Launchers.A_Weapons_Legendary.RL_Bandit_5_Thingy.PartList"
+  },
+  "GD_Cork_Weap_Launchers.A_Weapons_Legendary.RL_Maliwan_5_Cryophobia": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Maliwan_4_VeryRare",
+    "parts": "GD_Cork_Weap_Launchers.A_Weapons_Legendary.RL_Maliwan_5_Cryophobia.PartList"
+  },
+  "GD_Cork_Weap_Launchers.A_Weapons_Legendary.RL_Torgue_5_Nukem": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Torgue_4_VeryRare",
+    "parts": "GD_Cork_Weap_Launchers.A_Weapons_Legendary.RL_Torgue_5_Nukem.PartList"
+  },
+  "GD_Cork_Weap_Launchers.A_Weapons_Legendary.RL_Vladof_5_Mongol": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Vladof_4_VeryRare",
+    "parts": "GD_Cork_Weap_Launchers.A_Weapons_Legendary.RL_Vladof_5_Mongol.PartList"
+  },
+  "GD_Cork_Weap_Launchers.A_Weapons_Unique.RL_Tediore_3_Rocketeer": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Tediore_2_Uncommon",
+    "parts": "GD_Cork_Weap_Launchers.A_Weapons_Unique.RL_Tediore_3_Rocketeer.PartList"
+  },
+  "GD_Cork_Weap_Launchers.A_Weapons_Unique.RL_Torgue_3_Creamer": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Torgue_3_Rare",
+    "parts": "GD_Cork_Weap_Launchers.A_Weapons_Unique.RL_Torgue_3_Creamer.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Elemental.Pistol_01_Ice": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan_2_Uncommon",
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Elemental.Pistol_01_Ice.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Legendary.Pistol_Bandit_5_Zim": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Bandit_4_VeryRare",
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Legendary.Pistol_Bandit_5_Zim.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Legendary.Pistol_Dahl_5_Blowfly": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Dahl_4_VeryRare",
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Legendary.Pistol_Dahl_5_Blowfly.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Legendary.Pistol_Jakobs_5_Maggie": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs_4_VeryRare",
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Legendary.Pistol_Jakobs_5_Maggie.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Legendary.Pistol_Tediore_5_Shooterang": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Tediore_4_VeryRare",
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Legendary.Pistol_Tediore_5_Shooterang.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Legendary.Pistol_Torgue_5_88Fragnum": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Torgue_4_VeryRare",
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Legendary.Pistol_Torgue_5_88Fragnum.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Dahl_3_GwensOtherHead": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Dahl_3_Rare",
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Dahl_3_GwensOtherHead.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Hyperion_3_Fibber": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_3_Rare",
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Hyperion_3_Fibber.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Hyperion_3_Globber": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_3_Rare",
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Hyperion_3_Globber.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Hyperion_3_LadyFist": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_3_Rare",
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Hyperion_3_LadyFist.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Jakobs_3_Smasher": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs_3_Rare",
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Jakobs_3_Smasher.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Jakobs_CyberColt": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Jakobs_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Jakobs"
+    ],
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Jakobs_CyberColt.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Maliwan_3_Moxxis_Probe": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan_3_Rare",
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Maliwan_3_Moxxis_Probe.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Starter_Dahl_Wilhelm": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Dahl_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Dahl"
+    ],
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Starter_Dahl_Wilhelm.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Starter_Hyperion_JackD": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Hyperion_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Hyperion"
+    ],
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Starter_Hyperion_JackD.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Starter_Jakobs_Nisha": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Jakobs_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Jakobs"
+    ],
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Starter_Jakobs_Nisha.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Starter_Maliwan_Athena": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Maliwan_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Maliwan"
+    ],
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Starter_Maliwan_Athena.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Starter_Torgue_Anna": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Vladof_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Vladof"
+    ],
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Starter_Torgue_Anna.PartList"
+  },
+  "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Starter_Vladof_Fragtrap": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Vladof_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Vladof"
+    ],
+    "parts": "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Starter_Vladof_Fragtrap.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Legendary.SG_Bandit_5_SledgesShotgun": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Bandit_4_VeryRare",
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Legendary.SG_Bandit_5_SledgesShotgun.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Legendary.SG_Hyperion_5_ConferenceCall": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Hyperion_4_VeryRare",
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Legendary.SG_Hyperion_5_ConferenceCall.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Legendary.SG_Jakobs_5_Striker": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Jakobs_4_VeryRare",
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Legendary.SG_Jakobs_5_Striker.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Legendary.SG_Torgue_5_Flakker": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Torgue_4_VeryRare",
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Legendary.SG_Torgue_5_Flakker.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Bandit_3_Boganella": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Bandit_3_Rare",
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Bandit_3_Boganella.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Hyperion_3_HeartBreaker": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Hyperion_3_Rare",
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Hyperion_3_HeartBreaker.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Jakobs_3_Moonface": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Jakobs_2_Uncommon",
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Jakobs_3_Moonface.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Jakobs_Boomacorn": {
+    "weapon_type": "GD_Weap_Shotgun.A_Weapons.WT_Jakobs_Shotgun",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Jakobs"
+    ],
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Jakobs_Boomacorn.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Jakobs_TooScoops": {
+    "weapon_type": "GD_Weap_Shotgun.A_Weapons.WT_Jakobs_Shotgun",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Jakobs"
+    ],
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Jakobs_TooScoops.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Old_Hyperion_3_Bullpup": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Old_Hyperion_3_Rare",
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Old_Hyperion_3_Bullpup.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Tediore_3_Octo": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Tediore_3_Rare",
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Tediore_3_Octo.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Torgue_3_JackOCannon": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Torgue_3_Rare",
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Torgue_3_JackOCannon.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Torgue_3_Torguemada": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Torgue_3_Rare",
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Torgue_3_Torguemada.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Torgue_3_Wombat": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Torgue_3_Rare",
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Torgue_3_Wombat.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Unique.Shotgun_Starter_Hyperion_Wilhelm": {
+    "weapon_type": "GD_Weap_Shotgun.A_Weapons.WT_Hyperion_Shotgun",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Hyperion_Old"
+    ],
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Unique.Shotgun_Starter_Hyperion_Wilhelm.PartList"
+  },
+  "GD_Cork_Weap_Shotgun.A_Weapons_Unique.Shotgun_Starter_Torgue_Anna": {
+    "weapon_type": "GD_Weap_Shotgun.A_Weapons.WT_Torgue_Shotgun",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Torgue"
+    ],
+    "parts": "GD_Cork_Weap_Shotgun.A_Weapons_Unique.Shotgun_Starter_Torgue_Anna.PartList"
+  },
+  "GD_Cork_Weap_SMG.A_Weapons_Legendary.SMG_Dahl_5_Torrent": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Dahl_4_VeryRare",
+    "parts": "GD_Cork_Weap_SMG.A_Weapons_Legendary.SMG_Dahl_5_Torrent.PartList"
+  },
+  "GD_Cork_Weap_SMG.A_Weapons_Legendary.SMG_Hyperion_5_Bitch": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Hyperion_4_VeryRare",
+    "parts": "GD_Cork_Weap_SMG.A_Weapons_Legendary.SMG_Hyperion_5_Bitch.PartList"
+  },
+  "GD_Cork_Weap_SMG.A_Weapons_Legendary.SMG_Maliwan_5_HellFire": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Maliwan_4_VeryRare",
+    "parts": "GD_Cork_Weap_SMG.A_Weapons_Legendary.SMG_Maliwan_5_HellFire.PartList"
+  },
+  "GD_Cork_Weap_SMG.A_Weapons_Legendary.SMG_Tediore_5_IVF": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Tediore_4_VeryRare",
+    "parts": "GD_Cork_Weap_SMG.A_Weapons_Legendary.SMG_Tediore_5_IVF.PartList"
+  },
+  "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Bandit_3_MareksMouth": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Bandit_2_Uncommon",
+    "parts": "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Bandit_3_MareksMouth.PartList"
+  },
+  "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Bandit_3_MeatGrinder": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Bandit_3_Rare",
+    "parts": "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Bandit_3_MeatGrinder.PartList"
+  },
+  "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Maliwan_3_BadTouch": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Maliwan_3_Rare",
+    "parts": "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Maliwan_3_BadTouch.PartList"
+  },
+  "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Maliwan_3_GoodTouch": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Maliwan_3_Rare",
+    "parts": "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Maliwan_3_GoodTouch.PartList"
+  },
+  "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Maliwan_BankReward": {
+    "weapon_type": "GD_Weap_SMG.A_Weapons.WT_SMG_Maliwan",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Maliwan"
+    ],
+    "parts": "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Maliwan_BankReward.PartList"
+  },
+  "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Old_Hyperion_BlackSnake": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion_4_VeryRare",
+    "parts": "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Old_Hyperion_BlackSnake.PartList"
+  },
+  "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Starter_Hyperion_JackD": {
+    "weapon_type": "GD_Weap_SMG.A_Weapons.WT_SMG_Hyperion",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Hyperion"
+    ],
+    "parts": "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Starter_Hyperion_JackD.PartList"
+  },
+  "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Starter_Tediore_Fragtrap": {
+    "weapon_type": "GD_Weap_SMG.A_Weapons.WT_SMG_Tediore",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Tediore"
+    ],
+    "parts": "GD_Cork_Weap_SMG.A_Weapons_Unique.SMG_Starter_Tediore_Fragtrap.PartList"
+  },
+  "GD_Cork_Weap_SniperRifles.A_Weapons_Legendary.Sniper_Dahl_5_Pitchfork": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl_4_VeryRare",
+    "parts": "GD_Cork_Weap_SniperRifles.A_Weapons_Legendary.Sniper_Dahl_5_Pitchfork.PartList"
+  },
+  "GD_Cork_Weap_SniperRifles.A_Weapons_Legendary.Sniper_Hyperion_5_Invader": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion_4_VeryRare",
+    "parts": "GD_Cork_Weap_SniperRifles.A_Weapons_Legendary.Sniper_Hyperion_5_Invader.PartList"
+  },
+  "GD_Cork_Weap_SniperRifles.A_Weapons_Legendary.Sniper_Jakobs_5_Skullmasher": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs_4_VeryRare",
+    "parts": "GD_Cork_Weap_SniperRifles.A_Weapons_Legendary.Sniper_Jakobs_5_Skullmasher.PartList"
+  },
+  "GD_Cork_Weap_SniperRifles.A_Weapons_Legendary.Sniper_Maliwan_5_Magma": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan_4_VeryRare",
+    "parts": "GD_Cork_Weap_SniperRifles.A_Weapons_Legendary.Sniper_Maliwan_5_Magma.PartList"
+  },
+  "GD_Cork_Weap_SniperRifles.A_Weapons_Legendary.Sniper_Vladof_5_Longnail": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof_4_VeryRare",
+    "parts": "GD_Cork_Weap_SniperRifles.A_Weapons_Legendary.Sniper_Vladof_5_Longnail.PartList"
+  },
+  "GD_Cork_Weap_SniperRifles.A_Weapons_Unique.Sniper_Dahl_3_WetWeek": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl_3_Rare",
+    "parts": "GD_Cork_Weap_SniperRifles.A_Weapons_Unique.Sniper_Dahl_3_WetWeek.PartList"
+  },
+  "GD_Cork_Weap_SniperRifles.A_Weapons_Unique.Sniper_Jakobs_3_Razorback": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs_3_Rare",
+    "parts": "GD_Cork_Weap_SniperRifles.A_Weapons_Unique.Sniper_Jakobs_3_Razorback.PartList"
+  },
+  "GD_Cork_Weap_SniperRifles.A_Weapons_Unique.Sniper_Maliwan_3_ChereAmie": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan_3_Rare",
+    "parts": "GD_Cork_Weap_SniperRifles.A_Weapons_Unique.Sniper_Maliwan_3_ChereAmie.PartList"
+  },
+  "GD_Cork_Weap_SniperRifles.A_Weapons_Unique.Sniper_Starter_Jakobs_Nisha": {
+    "weapon_type": "GD_Weap_SniperRifles.A_Weapons.WeaponType_Jakobs_Sniper",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Jakobs"
+    ],
+    "parts": "GD_Cork_Weap_SniperRifles.A_Weapons_Unique.Sniper_Starter_Jakobs_Nisha.PartList"
+  },
+  "GD_Cork_Weap_SniperRifles.A_Weapons_Unique.Sniper_Vladof_3_TheMachine": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof_2_Uncommon",
+    "parts": "GD_Cork_Weap_SniperRifles.A_Weapons_Unique.Sniper_Vladof_3_TheMachine.PartList"
+  },
+  "GD_Cypressure_Weapons.A_Weapons_Unique.AR_Bandit_3_BossNova": {
+    "weapon_type": "GD_Cypressure_Weapons.A_Weapons_Unique.WT_Bandit_AssaultRifle_BossNova",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Bandit"
+    ],
+    "parts": "GD_Cypressure_Weapons.A_Weapons_Unique.AR_Bandit_3_BossNova.PartList"
+  },
+  "GD_Cypressure_Weapons.A_Weapons_Unique.SG_Hyperion_3_CompanyMan": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Hyperion_3_Rare",
+    "parts": "GD_Cypressure_Weapons.A_Weapons_Unique.SG_Hyperion_3_CompanyMan.PartList"
+  },
+  "GD_Cypressure_Weapons.A_Weapons_Unique.SG_Torgue_3_Landscaper2": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Torgue_3_Rare",
+    "parts": "GD_Cypressure_Weapons.A_Weapons_Unique.SG_Torgue_3_Landscaper2.PartList"
+  },
+  "GD_Cypressure_Weapons.A_Weapons_Unique.SMG_Bandit_3_FastTalker": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Bandit_3_Rare",
+    "parts": "GD_Cypressure_Weapons.A_Weapons_Unique.SMG_Bandit_3_FastTalker.PartList"
+  },
+  "GD_DahlPowersuit_Knuckle.Weapons.Knuckle_Laser_Dahl": {
+    "weapon_type": "GD_DahlPowersuit_Knuckle.A_Weapons.WT_Dahl_Knuckle_Laser",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Dahl"
+    ],
+    "parts": "GD_DahlPowersuit_Knuckle.Weapons.Knuckle_Laser_Dahl.PartList"
+  },
+  "GD_Hyperion_TurretShared.Weapons.HyperionTurret_ItemGrade": {
+    "weapon_type": "GD_Hyperion_TurretShared.Weapons.HyperionTurret_WeaponType",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Stock"
+    ]
+  },
+  "GD_ItemGrades.Weapons.ItemGrade_Weapon_BotGun": {
+    "weapon_type": "GD_Weap_BotGun.A_Weapon.WeaponType_BotGun_Weapon",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Stock"
+    ]
+  },
+  "GD_JetFighterShared.Weapon.ItemGrade_JetFighterGun": {
+    "weapon_type": "GD_JetFighterShared.Weapon.WeaponType_JetFighterGun",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Stock"
+    ]
+  },
+  "GD_Ma_Weapons.A_Weapons.AR_Bandit_6_Glitch": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.AR_Bandit_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.AR_Dahl_6_Glitch": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Dahl_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.AR_Dahl_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.AR_Jakobs_6_Glitch": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.AR_Jakobs_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.AR_Torgue_6_Glitch": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Torgue_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.AR_Torgue_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.AR_Vladof_6_Glitch": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.AR_Vladof_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Laser_Dahl_6_Glitch": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Laser_Dahl_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Laser_Hyperion_6_Glitch": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Laser_Hyperion_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Laser_Maliwan_6_Glitch": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Laser_Maliwan_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Laser_Tediore_6_Glitch": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Laser_Tediore_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Pistol_Bandit_6_Glitch": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Bandit_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Pistol_Bandit_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Pistol_Dahl_6_Glitch": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Dahl_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Pistol_Dahl_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Pistol_Hyperion_6_Glitch": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Pistol_Hyperion_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Pistol_Jakobs_6_Glitch": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Pistol_Jakobs_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Pistol_Maliwan_6_Glitch": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Pistol_Maliwan_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Pistol_Old_Hyperion_6_Glitch": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Old_Hyperion_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Pistol_Old_Hyperion_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Pistol_Tediore_6_Glitch": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Tediore_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Pistol_Tediore_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Pistol_Torgue_6_Glitch": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Torgue_4_VeryRare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Pistol_Torgue_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Pistol_Vladof_6_Glitch": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Vladof_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Pistol_Vladof_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.RL_Bandit_6_Glitch": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Bandit_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.RL_Bandit_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.RL_Maliwan_6_Glitch": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Maliwan_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.RL_Maliwan_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.RL_Tediore_6_Glitch": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Tediore_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.RL_Tediore_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.RL_Torgue_6_Glitch": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Torgue_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.RL_Torgue_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.RL_Vladof_6_Glitch": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Vladof_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.RL_Vladof_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.SG_Bandit_6_Glitch": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Bandit_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.SG_Bandit_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.SG_Hyperion_6_Glitch": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Hyperion_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.SG_Hyperion_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.SG_Jakobs_6_Glitch": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Jakobs_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.SG_Jakobs_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.SG_Old_Hyperion_6_Glitch": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Old_Hyperion_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.SG_Old_Hyperion_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.SG_Tediore_6_Glitch": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Tediore_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.SG_Tediore_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.SG_Torgue_6_Glitch": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Torgue_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.SG_Torgue_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.SMG_Bandit_6_Glitch": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Bandit_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.SMG_Bandit_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.SMG_Dahl_6_Glitch": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Dahl_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.SMG_Dahl_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.SMG_Hyperion_6_Glitch": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Hyperion_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.SMG_Hyperion_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.SMG_Maliwan_6_Glitch": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Maliwan_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.SMG_Maliwan_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.SMG_Old_Hyperion_6_Glitch": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.SMG_Old_Hyperion_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.SMG_Tediore_6_Glitch": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Tediore_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.SMG_Tediore_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Sniper_Dahl_6_Glitch": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Sniper_Dahl_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Sniper_Hyperion_6_Glitch": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Sniper_Hyperion_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Sniper_Jakobs_6_Glitch": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Sniper_Jakobs_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Sniper_Maliwan_6_Glitch": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Sniper_Maliwan_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons.Sniper_Vladof_6_Glitch": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons.Sniper_Vladof_6_Glitch.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Legendary.AR_Bandit_5_Fusillade": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons_Legendary.AR_Bandit_5_Fusillade.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Legendary.Laser_Hyperion_5_LongestYard": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Hyperion_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons_Legendary.Laser_Hyperion_5_LongestYard.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Legendary.Laser_Maliwan_5_FusionBeam": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons_Legendary.Laser_Maliwan_5_FusionBeam.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Legendary.Laser_Maliwan_5_Thunderfire": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons_Legendary.Laser_Maliwan_5_Thunderfire.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Legendary.Laser_Tediore_5_LaserDisker": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Tediore_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons_Legendary.Laser_Tediore_5_LaserDisker.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Legendary.Pistol_Jakobs_5_LuckCannon": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons_Legendary.Pistol_Jakobs_5_LuckCannon.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Legendary.Pistol_Vladof_5_Expander": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Vladof_4_VeryRare",
+    "parts": "GD_Ma_Weapons.A_Weapons_Legendary.Pistol_Vladof_5_Expander.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Legendary.RL_Tediore_5_KanedasLaser": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Tediore_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons_Legendary.RL_Tediore_5_KanedasLaser.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Legendary.SG_Jakobs_5_Flayer": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Jakobs_4_VeryRare",
+    "parts": "GD_Ma_Weapons.A_Weapons_Legendary.SG_Jakobs_5_Flayer.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Legendary.SMG_Hyperion_5_CheatCode": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion_4_VeryRare",
+    "parts": "GD_Ma_Weapons.A_Weapons_Legendary.SMG_Hyperion_5_CheatCode.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Legendary.Sniper_Old_Hyperion_5_OmniCannon": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Old_Hyperion_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons_Legendary.Sniper_Old_Hyperion_5_OmniCannon.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Unique.Laser_Dahl_6_Glitch_HeartfullSplodger": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Dahl_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons_Unique.Laser_Dahl_6_Glitch_HeartfullSplodger.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Unique.Laser_Maliwan_3_Enlightenment": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_2_Uncommon",
+    "parts": "GD_Ma_Weapons.A_Weapons_Unique.Laser_Maliwan_3_Enlightenment.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Unique.Laser_Maliwan_3_Minac": {
+    "base": "GD_Cork_Weap_Lasers.A_Weapons.Laser_Maliwan_2_Uncommon",
+    "parts": "GD_Ma_Weapons.A_Weapons_Unique.Laser_Maliwan_3_Minac.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Unique.Pistol_Bandit_3_PartyPopper": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Bandit_2_Uncommon",
+    "parts": "GD_Ma_Weapons.A_Weapons_Unique.Pistol_Bandit_3_PartyPopper.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Unique.Pistol_Maliwan_3_HardReboot": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan_2_Uncommon",
+    "parts": "GD_Ma_Weapons.A_Weapons_Unique.Pistol_Maliwan_3_HardReboot.PartList"
+  },
+  "GD_Ma_Weapons.A_Weapons_Unique.SMG_Bandit_6_Glitch_CutieKiller": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Bandit_3_Rare",
+    "parts": "GD_Ma_Weapons.A_Weapons_Unique.SMG_Bandit_6_Glitch_CutieKiller.PartList"
+  },
+  "GD_Petunia_Weapons.AssaultRifles.AR_Bandit_3_CryBaby": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit_3_Rare",
+    "parts": "GD_Petunia_Weapons.AssaultRifles.AR_Bandit_3_CryBaby.PartList"
+  },
+  "GD_Petunia_Weapons.Launchers.RL_Vladof_5_Menace": {
+    "weapon_type": "GD_Petunia_Weapons.Launchers.WT_Vladof_Launcher_Menace",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Vladof"
+    ],
+    "parts": "GD_Petunia_Weapons.Launchers.RL_Vladof_5_Menace.PartList"
+  },
+  "GD_Petunia_Weapons.Pistols.Pistol_Hyperion_3_T4sr": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_3_Rare",
+    "parts": "GD_Petunia_Weapons.Pistols.Pistol_Hyperion_3_T4sr.PartList"
+  },
+  "GD_Petunia_Weapons.Shotguns.SG_Tediore_3_PartyLine": {
+    "weapon_type": "GD_Petunia_Weapons.Shotguns.WT_Tediore_Shotgun_PartyLine",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Tediore"
+    ],
+    "parts": "GD_Petunia_Weapons.Shotguns.SG_Tediore_3_PartyLine.PartList"
+  },
+  "GD_Petunia_Weapons.SMGs.SMG_Tediore_3_Boxxy": {
+    "weapon_type": "GD_Petunia_Weapons.SMGs.WT_Tediore_SMG_Boxxy",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Tediore"
+    ],
+    "parts": "GD_Petunia_Weapons.SMGs.SMG_Tediore_3_Boxxy.PartList"
+  },
+  "GD_Petunia_Weapons.Snipers.Sniper_Jakobs_3_Plunkett": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs_3_Rare",
+    "parts": "GD_Petunia_Weapons.Snipers.Sniper_Jakobs_3_Plunkett.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit": {
+    "weapon_type": "GD_Weap_AssaultRifle.A_Weapons.WT_Bandit_AssaultRifle",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Bandit"
+    ],
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit_2_Uncommon": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit_2_Uncommon.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit_3_Rare": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit_2_Uncommon",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit_3_Rare.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit_4_VeryRare": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit_3_Rare",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Bandit_4_VeryRare.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Dahl": {
+    "weapon_type": "GD_Weap_AssaultRifle.A_Weapons.WT_Dahl_AssaultRifle",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Dahl"
+    ],
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Dahl.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Dahl_2_Uncommon": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Dahl",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Dahl_2_Uncommon.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Dahl_3_Rare": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Dahl_2_Uncommon",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Dahl_3_Rare.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Dahl_4_VeryRare": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Dahl_3_Rare",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Dahl_4_VeryRare.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs": {
+    "weapon_type": "GD_Weap_AssaultRifle.A_Weapons.WT_Jakobs_AssaultRifle",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Jakobs"
+    ],
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs_2_Uncommon": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs_2_Uncommon.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs_3_Rare": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs_2_Uncommon",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs_3_Rare.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs_4_VeryRare": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs_3_Rare",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Jakobs_4_VeryRare.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Torgue": {
+    "weapon_type": "GD_Weap_AssaultRifle.A_Weapons.WT_Torgue_AssaultRifle",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Torgue"
+    ],
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Torgue.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Torgue_2_Uncommon": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Torgue",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Torgue_2_Uncommon.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Torgue_3_Rare": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Torgue_2_Uncommon",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Torgue_3_Rare.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Torgue_4_VeryRare": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Torgue_3_Rare",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Torgue_4_VeryRare.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof": {
+    "weapon_type": "GD_Weap_AssaultRifle.A_Weapons.WT_Vladof_AssaultRifle",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Vladof"
+    ],
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof_2_Uncommon": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof_2_Uncommon.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof_3_Rare": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof_2_Uncommon",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof_3_Rare.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof_4_VeryRare": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof_3_Rare",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof_4_VeryRare.PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons_Unique.AR_Dahl_1_GBX": {
+    "base": "GD_Weap_AssaultRifle.A_Weapons.AR_Vladof",
+    "parts": "GD_Weap_AssaultRifle.A_Weapons_Unique.AR_Dahl_1_GBX.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Bandit": {
+    "weapon_type": "GD_Weap_Launchers.A_Weapons.WT_Bandit_Launcher",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Bandit"
+    ],
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Bandit.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Bandit_2_Uncommon": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Bandit",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Bandit_2_Uncommon.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Bandit_3_Rare": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Bandit_2_Uncommon",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Bandit_3_Rare.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Bandit_4_VeryRare": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Bandit_3_Rare",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Bandit_4_VeryRare.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Maliwan": {
+    "weapon_type": "GD_Weap_Launchers.A_Weapons.WT_Maliwan_Launcher",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Maliwan"
+    ],
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Maliwan.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Maliwan_2_Uncommon": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Maliwan",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Maliwan_2_Uncommon.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Maliwan_3_Rare": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Maliwan_2_Uncommon",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Maliwan_3_Rare.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Maliwan_4_VeryRare": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Maliwan_3_Rare",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Maliwan_4_VeryRare.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Tediore": {
+    "weapon_type": "GD_Weap_Launchers.A_Weapons.WT_Tediore_Launcher",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Tediore"
+    ],
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Tediore.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Tediore_2_Uncommon": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Tediore",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Tediore_2_Uncommon.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Tediore_3_Rare": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Tediore_2_Uncommon",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Tediore_3_Rare.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Tediore_4_VeryRare": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Tediore_3_Rare",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Tediore_4_VeryRare.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Torgue": {
+    "weapon_type": "GD_Weap_Launchers.A_Weapons.WT_Torgue_Launcher",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Torgue"
+    ],
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Torgue.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Torgue_2_Uncommon": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Torgue",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Torgue_2_Uncommon.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Torgue_3_Rare": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Torgue_2_Uncommon",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Torgue_3_Rare.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Torgue_4_VeryRare": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Torgue_3_Rare",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Torgue_4_VeryRare.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Vladof": {
+    "weapon_type": "GD_Weap_Launchers.A_Weapons.WT_Vladof_Launcher",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Vladof"
+    ],
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Vladof.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Vladof_2_Uncommon": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Vladof",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Vladof_2_Uncommon.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Vladof_3_Rare": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Vladof_2_Uncommon",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Vladof_3_Rare.PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.RL_Vladof_4_VeryRare": {
+    "base": "GD_Weap_Launchers.A_Weapons.RL_Vladof_3_Rare",
+    "parts": "GD_Weap_Launchers.A_Weapons.RL_Vladof_4_VeryRare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Bandit": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Bandit_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Bandit"
+    ],
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Bandit.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Bandit_2_Uncommon": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Bandit",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Bandit_2_Uncommon.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Bandit_3_Rare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Bandit_2_Uncommon",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Bandit_3_Rare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Bandit_4_VeryRare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Bandit_3_Rare",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Bandit_4_VeryRare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Dahl": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Dahl_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Dahl"
+    ],
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Dahl.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Dahl_2_Uncommon": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Dahl",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Dahl_2_Uncommon.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Dahl_3_Rare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Dahl_2_Uncommon",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Dahl_3_Rare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Dahl_4_VeryRare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Dahl_3_Rare",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Dahl_4_VeryRare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Hyperion_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Hyperion"
+    ],
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_2_Uncommon": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_2_Uncommon.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_3_Rare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_2_Uncommon",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_3_Rare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_4_VeryRare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_3_Rare",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_4_VeryRare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Jakobs_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Jakobs"
+    ],
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs_2_Uncommon": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs_2_Uncommon.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs_3_Rare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs_2_Uncommon",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs_3_Rare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs_4_VeryRare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs_3_Rare",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Jakobs_4_VeryRare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Maliwan_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Maliwan"
+    ],
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan_2_Uncommon": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan_2_Uncommon.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan_3_Rare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan_2_Uncommon",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan_3_Rare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan_4_VeryRare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan_3_Rare",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan_4_VeryRare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Old_Hyperion": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Hyperion_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Hyperion_Old"
+    ],
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Old_Hyperion.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Old_Hyperion_2_Uncommon": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Old_Hyperion",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Old_Hyperion_2_Uncommon.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Old_Hyperion_3_Rare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_2_Uncommon",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Old_Hyperion_3_Rare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Old_Hyperion_4_VeryRare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_3_Rare",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Old_Hyperion_4_VeryRare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Tediore": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Tediore_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Tediore"
+    ],
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Tediore.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Tediore_2_Uncommon": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Tediore",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Tediore_2_Uncommon.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Tediore_3_Rare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Tediore_2_Uncommon",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Tediore_3_Rare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Tediore_4_VeryRare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Tediore_3_Rare",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Tediore_4_VeryRare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Torgue": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Torgue_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Torgue"
+    ],
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Torgue.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Torgue_2_Uncommon": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Torgue",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Torgue_2_Uncommon.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Torgue_3_Rare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Torgue_2_Uncommon",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Torgue_3_Rare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Torgue_4_VeryRare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Torgue_3_Rare",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Torgue_4_VeryRare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Vladof": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Vladof_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Vladof"
+    ],
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Vladof.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Vladof_2_Uncommon": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Vladof",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Vladof_2_Uncommon.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Vladof_3_Rare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Vladof_2_Uncommon",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Vladof_3_Rare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons.Pistol_Vladof_4_VeryRare": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Vladof_3_Rare",
+    "parts": "GD_Weap_Pistol.A_Weapons.Pistol_Vladof_4_VeryRare.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons_Elemental.Pistol_Maliwan_2_Fire": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Maliwan_2_Uncommon",
+    "parts": "GD_Weap_Pistol.A_Weapons_Elemental.Pistol_Maliwan_2_Fire.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons_Legendary.Pistol_Hyperion_5_LogansGun": {
+    "base": "GD_Weap_Pistol.A_Weapons.Pistol_Hyperion_4_VeryRare",
+    "parts": "GD_Weap_Pistol.A_Weapons_Legendary.Pistol_Hyperion_5_LogansGun.PartList"
+  },
+  "GD_Weap_Pistol.A_Weapons_Unique.Pistol_Dahl_Starter": {
+    "weapon_type": "GD_Weap_Pistol.A_Weapons.WeaponType_Dahl_Pistol",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Dahl"
+    ],
+    "parts": "GD_Weap_Pistol.A_Weapons_Unique.Pistol_Dahl_Starter.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Bandit": {
+    "weapon_type": "GD_Weap_Shotgun.A_Weapons.WT_Bandit_Shotgun",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Bandit"
+    ],
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Bandit.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Bandit_2_Uncommon": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Bandit",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Bandit_2_Uncommon.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Bandit_3_Rare": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Bandit_2_Uncommon",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Bandit_3_Rare.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Bandit_4_VeryRare": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Bandit_3_Rare",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Bandit_4_VeryRare.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Hyperion": {
+    "weapon_type": "GD_Weap_Shotgun.A_Weapons.WT_Hyperion_Shotgun",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Hyperion"
+    ],
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Hyperion.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Hyperion_2_Uncommon": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Hyperion",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Hyperion_2_Uncommon.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Hyperion_3_Rare": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Hyperion_2_Uncommon",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Hyperion_3_Rare.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Hyperion_4_VeryRare": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Hyperion_3_Rare",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Hyperion_4_VeryRare.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Jakobs": {
+    "weapon_type": "GD_Weap_Shotgun.A_Weapons.WT_Jakobs_Shotgun",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Jakobs"
+    ],
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Jakobs.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Jakobs_2_Uncommon": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Jakobs",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Jakobs_2_Uncommon.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Jakobs_3_Rare": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Jakobs_2_Uncommon",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Jakobs_3_Rare.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Jakobs_4_VeryRare": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Jakobs_3_Rare",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Jakobs_4_VeryRare.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Old_Hyperion": {
+    "weapon_type": "GD_Weap_Shotgun.A_Weapons.WT_Hyperion_Shotgun",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Hyperion_Old"
+    ],
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Old_Hyperion.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Old_Hyperion_2_Uncommon": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Old_Hyperion",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Old_Hyperion_2_Uncommon.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Old_Hyperion_3_Rare": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Old_Hyperion_2_Uncommon",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Old_Hyperion_3_Rare.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Old_Hyperion_4_VeryRare": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Old_Hyperion_3_Rare",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Old_Hyperion_4_VeryRare.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Tediore": {
+    "weapon_type": "GD_Weap_Shotgun.A_Weapons.WT_Tediore_Shotgun",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Tediore"
+    ],
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Tediore.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Tediore_2_Uncommon": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Tediore",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Tediore_2_Uncommon.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Tediore_3_Rare": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Tediore_2_Uncommon",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Tediore_3_Rare.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Tediore_4_VeryRare": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Tediore_3_Rare",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Tediore_4_VeryRare.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Tediore_Shock_2_Uncommon": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Tediore",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Tediore_Shock_2_Uncommon.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Torgue": {
+    "weapon_type": "GD_Weap_Shotgun.A_Weapons.WT_Torgue_Shotgun",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Torgue"
+    ],
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Torgue.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Torgue_2_Uncommon": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Torgue",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Torgue_2_Uncommon.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Torgue_3_Rare": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Torgue_2_Uncommon",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Torgue_3_Rare.PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.SG_Torgue_4_VeryRare": {
+    "base": "GD_Weap_Shotgun.A_Weapons.SG_Torgue_3_Rare",
+    "parts": "GD_Weap_Shotgun.A_Weapons.SG_Torgue_4_VeryRare.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Bandit": {
+    "weapon_type": "GD_Weap_SMG.A_Weapons.WT_SMG_Bandit",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Bandit"
+    ],
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Bandit.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Bandit_2_Uncommon": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Bandit",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Bandit_2_Uncommon.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Bandit_3_Rare": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Bandit_2_Uncommon",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Bandit_3_Rare.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Bandit_4_VeryRare": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Bandit_3_Rare",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Bandit_4_VeryRare.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Dahl": {
+    "weapon_type": "GD_Weap_SMG.A_Weapons.WT_SMG_Dahl",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Dahl"
+    ],
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Dahl.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Dahl_2_Uncommon": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Dahl",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Dahl_2_Uncommon.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Dahl_3_Rare": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Dahl_2_Uncommon",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Dahl_3_Rare.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Dahl_4_VeryRare": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Dahl_3_Rare",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Dahl_4_VeryRare.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Hyperion": {
+    "weapon_type": "GD_Weap_SMG.A_Weapons.WT_SMG_Hyperion",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Hyperion"
+    ],
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Hyperion.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Hyperion_2_Uncommon": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Hyperion",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Hyperion_2_Uncommon.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Hyperion_3_Rare": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Hyperion_2_Uncommon",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Hyperion_3_Rare.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Hyperion_4_VeryRare": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Hyperion_3_Rare",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Hyperion_4_VeryRare.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Maliwan": {
+    "weapon_type": "GD_Weap_SMG.A_Weapons.WT_SMG_Maliwan",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Maliwan"
+    ],
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Maliwan.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Maliwan_2_Uncommon": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Maliwan",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Maliwan_2_Uncommon.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Maliwan_3_Rare": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Maliwan_2_Uncommon",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Maliwan_3_Rare.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Maliwan_4_VeryRare": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Maliwan_3_Rare",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Maliwan_4_VeryRare.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion": {
+    "weapon_type": "GD_Weap_SMG.A_Weapons.WT_SMG_Hyperion",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Hyperion_Old"
+    ],
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion_2_Uncommon": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion_2_Uncommon.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion_3_Rare": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion_2_Uncommon",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion_3_Rare.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion_4_VeryRare": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion_3_Rare",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Old_Hyperion_4_VeryRare.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Tediore": {
+    "weapon_type": "GD_Weap_SMG.A_Weapons.WT_SMG_Tediore",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Tediore"
+    ],
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Tediore.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Tediore_2_Uncommon": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Tediore",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Tediore_2_Uncommon.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Tediore_3_Rare": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Tediore_2_Uncommon",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Tediore_3_Rare.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.SMG_Tediore_4_VeryRare": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Tediore_3_Rare",
+    "parts": "GD_Weap_SMG.A_Weapons.SMG_Tediore_4_VeryRare.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons_Unique.SMG_Dahl_3_Fridgia": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Dahl_3_Rare",
+    "parts": "GD_Weap_SMG.A_Weapons_Unique.SMG_Dahl_3_Fridgia.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons_Unique.SMG_Gearbox_1": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Hyperion",
+    "parts": "GD_Weap_SMG.A_Weapons_Unique.SMG_Gearbox_1.PartList"
+  },
+  "GD_Weap_SMG.A_Weapons_Unique.SMG_Maliwan_3_Frostfire": {
+    "base": "GD_Weap_SMG.A_Weapons.SMG_Maliwan_3_Rare",
+    "parts": "GD_Weap_SMG.A_Weapons_Unique.SMG_Maliwan_3_Frostfire.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl": {
+    "weapon_type": "GD_Weap_SniperRifles.A_Weapons.WeaponType_Dahl_Sniper",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Dahl"
+    ],
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl_2_Uncommon": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl_2_Uncommon.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl_3_Rare": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl_2_Uncommon",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl_3_Rare.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl_4_VeryRare": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl_3_Rare",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Dahl_4_VeryRare.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion": {
+    "weapon_type": "GD_Weap_SniperRifles.A_Weapons.WeaponType_Hyperion_Sniper",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Hyperion"
+    ],
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion_2_Uncommon": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion_2_Uncommon.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion_3_Rare": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion_2_Uncommon",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion_3_Rare.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion_4_VeryRare": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion_3_Rare",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion_4_VeryRare.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs": {
+    "weapon_type": "GD_Weap_SniperRifles.A_Weapons.WeaponType_Jakobs_Sniper",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Jakobs"
+    ],
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs_2_Uncommon": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs_2_Uncommon.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs_3_Rare": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs_2_Uncommon",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs_3_Rare.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs_4_VeryRare": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs_3_Rare",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs_4_VeryRare.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan": {
+    "weapon_type": "GD_Weap_SniperRifles.A_Weapons.WeaponType_Maliwan_Sniper",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Maliwan"
+    ],
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan_2_Uncommon": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan_2_Uncommon.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan_3_Rare": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan_2_Uncommon",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan_3_Rare.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan_4_VeryRare": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan_3_Rare",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan_4_VeryRare.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan_Shock_2_Uncommon": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Maliwan_Shock_2_Uncommon.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Old_Hyperion": {
+    "weapon_type": "GD_Weap_SniperRifles.A_Weapons.WeaponType_Hyperion_Sniper",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Hyperion_Old"
+    ],
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Old_Hyperion.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Old_Hyperion_2_Uncommon": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Old_Hyperion",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Old_Hyperion_2_Uncommon.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Old_Hyperion_3_Rare": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Old_Hyperion_2_Uncommon",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Old_Hyperion_3_Rare.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Old_Hyperion_4_VeryRare": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Old_Hyperion_3_Rare",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Old_Hyperion_4_VeryRare.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof": {
+    "weapon_type": "GD_Weap_SniperRifles.A_Weapons.WeaponType_Vladof_Sniper",
+    "manufacturers": [
+      "GD_Manufacturers.Manufacturers.Vladof"
+    ],
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof_2_Uncommon": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof_2_Uncommon.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof_3_Rare": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof_2_Uncommon",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof_3_Rare.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof_4_VeryRare": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof_3_Rare",
+    "parts": "GD_Weap_SniperRifles.A_Weapons.Sniper_Vladof_4_VeryRare.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons_Unique.Sniper_Gearbox_1": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Jakobs",
+    "parts": "GD_Weap_SniperRifles.A_Weapons_Unique.Sniper_Gearbox_1.PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons_Unique.Sniper_Hyperion_3_FremingtonsEdge": {
+    "base": "GD_Weap_SniperRifles.A_Weapons.Sniper_Hyperion_3_Rare",
+    "parts": "GD_Weap_SniperRifles.A_Weapons_Unique.Sniper_Hyperion_3_FremingtonsEdge.PartList"
+  }
+}

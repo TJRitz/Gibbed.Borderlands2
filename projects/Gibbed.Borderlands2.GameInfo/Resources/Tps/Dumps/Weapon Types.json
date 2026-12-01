@@ -1,0 +1,442 @@
+﻿{
+  "GD_Cork_Weap_Lasers.A_Weapons.WT_Dahl_Laser": {
+    "type": "Laser",
+    "titles": [
+      "GD_Cork_Weap_Lasers.Name.Title_Dahl.Title__Laser"
+    ],
+    "prefixes": [
+      "GD_Cork_Weap_Lasers.Name.Prefix_Dahl.Prefix__Default"
+    ],
+    "body_parts": "GD_Cork_Weap_Lasers.Body.Body_PartList",
+    "grip_parts": "GD_Cork_Weap_Lasers.FrontGrip.FrontGrip_PartList",
+    "barrel_parts": "GD_Cork_Weap_Lasers.Barrel.Barrel_PartList",
+    "sight_parts": "GD_Cork_Weap_Lasers.Sight.Sight_PartList",
+    "stock_parts": "GD_Cork_Weap_Lasers.Stock.Stock_PartList",
+    "elemental_parts": "GD_Cork_Weap_Lasers.elemental.Elemental_PartList",
+    "material_parts": "GD_Cork_Weap_Lasers.ManufacturerMaterials.DahlMaterials_PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.WT_Hyperion_Laser": {
+    "type": "Laser",
+    "titles": [
+      "GD_Cork_Weap_Lasers.Name.Title_Hyperion.Title__Laser"
+    ],
+    "prefixes": [
+      "GD_Cork_Weap_Lasers.Name.Prefix_Hyperion.Prefix__Default"
+    ],
+    "body_parts": "GD_Cork_Weap_Lasers.Body.Body_PartList",
+    "grip_parts": "GD_Cork_Weap_Lasers.FrontGrip.FrontGrip_PartList",
+    "barrel_parts": "GD_Cork_Weap_Lasers.Barrel.Barrel_PartList",
+    "sight_parts": "GD_Cork_Weap_Lasers.Sight.Sight_PartList",
+    "stock_parts": "GD_Cork_Weap_Lasers.Stock.Stock_PartList",
+    "elemental_parts": "GD_Cork_Weap_Lasers.elemental.Elemental_PartList",
+    "material_parts": "GD_Cork_Weap_Lasers.ManufacturerMaterials.HyperionMaterials_PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.WT_Maliwan_Laser": {
+    "type": "Laser",
+    "titles": [
+      "GD_Cork_Weap_Lasers.Name.Title_Maliwan.Title__Laser"
+    ],
+    "prefixes": [
+      "GD_Cork_Weap_Lasers.Name.Prefix_Maliwan.Prefix__Default"
+    ],
+    "body_parts": "GD_Cork_Weap_Lasers.Body.Body_PartList",
+    "grip_parts": "GD_Cork_Weap_Lasers.FrontGrip.FrontGrip_PartList",
+    "barrel_parts": "GD_Cork_Weap_Lasers.Barrel.Barrel_PartList",
+    "sight_parts": "GD_Cork_Weap_Lasers.Sight.Sight_PartList",
+    "stock_parts": "GD_Cork_Weap_Lasers.Stock.Stock_PartList",
+    "elemental_parts": "GD_Cork_Weap_Lasers.elemental.Elemental_PartList",
+    "material_parts": "GD_Cork_Weap_Lasers.ManufacturerMaterials.MaliwanMaterials_PartList"
+  },
+  "GD_Cork_Weap_Lasers.A_Weapons.WT_Tediore_Laser": {
+    "type": "Laser",
+    "titles": [
+      "GD_Cork_Weap_Lasers.Name.Title_Tediore.Title__Laser"
+    ],
+    "prefixes": [
+      "GD_Cork_Weap_Lasers.Name.Prefix_Tediore.Prefix__Default"
+    ],
+    "body_parts": "GD_Cork_Weap_Lasers.Body.Body_PartList",
+    "grip_parts": "GD_Cork_Weap_Lasers.FrontGrip.FrontGrip_PartList",
+    "barrel_parts": "GD_Cork_Weap_Lasers.Barrel.Barrel_PartList",
+    "sight_parts": "GD_Cork_Weap_Lasers.Sight.Sight_PartList",
+    "stock_parts": "GD_Cork_Weap_Lasers.Stock.Stock_PartList",
+    "elemental_parts": "GD_Cork_Weap_Lasers.elemental.Elemental_PartList",
+    "material_parts": "GD_Cork_Weap_Lasers.ManufacturerMaterials.TedioreMaterials_PartList"
+  },
+  "GD_Cypressure_Weapons.A_Weapons_Unique.WT_Bandit_AssaultRifle_BossNova": {
+    "type": "AssaultRifle",
+    "titles": [
+      "GD_Weap_AssaultRifle.Name.Title_Scav.Title__MashineGun"
+    ]
+  },
+  "GD_DahlPowersuit_Knuckle.A_Weapons.WT_Dahl_Knuckle_Laser": {
+    "type": "Laser",
+    "titles": [
+      "GD_Cork_Weap_Lasers.Name.Title_Dahl.Title__Laser"
+    ],
+    "prefixes": [
+      "GD_Cork_Weap_Lasers.Name.Prefix_Dahl.Prefix__Default"
+    ],
+    "body_parts": "GD_Cork_Weap_Lasers.Body.Body_PartList",
+    "grip_parts": "GD_Cork_Weap_Lasers.FrontGrip.FrontGrip_PartList",
+    "barrel_parts": "GD_Cork_Weap_Lasers.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Cork_Weap_Lasers.Stock.Stock_PartList"
+  },
+  "GD_Hyperion_TurretShared.Weapons.HyperionTurret_WeaponType": {
+    "type": "SniperRifle",
+    "stock_parts": "GD_TurretShared.Stock._Stock_PartList"
+  },
+  "GD_JetFighterShared.Weapon.WeaponType_JetFighterGun": {
+    "type": "Laser",
+    "stock_parts": "GD_TurretShared.Stock._Stock_PartList"
+  },
+  "GD_Petunia_Weapons.Launchers.WT_Vladof_Launcher_Menace": {
+    "type": "RocketLauncher",
+    "titles": [
+      "GD_Weap_Launchers.Name.Title_Vladof.Title_Launcher"
+    ],
+    "prefixes": [
+      "GD_Weap_Launchers.Name.Prefix.Prefix__Rocket"
+    ]
+  },
+  "GD_Petunia_Weapons.Shotguns.WT_Tediore_Shotgun_PartyLine": {
+    "type": "Shotgun",
+    "titles": [
+      "GD_Weap_Shotgun.Name.Title_Tediore.Title__Shotgun"
+    ],
+    "body_parts": "GD_Weap_Shotgun.Body.Body_PartList",
+    "sight_parts": "GD_Weap_Shotgun.Barrel.Barrel_PartList"
+  },
+  "GD_Petunia_Weapons.SMGs.WT_Tediore_SMG_Boxxy": {
+    "type": "SMG",
+    "titles": [
+      "GD_Weap_SMG.Name.Title_Tediore.Title__SMG"
+    ],
+    "prefixes": [
+      "GD_Weap_SMG.Name.Prefix_Tediore.Prefix__Disposable"
+    ],
+    "body_parts": "GD_Weap_SMG.Body.Body_PartList",
+    "grip_parts": "GD_Weap_SMG.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_SMG.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_SMG.Stock.Stock_PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.WT_Bandit_AssaultRifle": {
+    "type": "AssaultRifle",
+    "titles": [
+      "GD_Weap_AssaultRifle.Name.Title_Scav.Title__MashineGun"
+    ]
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.WT_Dahl_AssaultRifle": {
+    "type": "AssaultRifle",
+    "titles": [
+      "GD_Weap_AssaultRifle.Name.Title.Title_Rifle"
+    ],
+    "prefixes": [
+      "GD_Weap_AssaultRifle.Name.Prefix_Dahl.Prefix__Battle"
+    ],
+    "body_parts": "GD_Weap_AssaultRifle.Body.Body_PartList",
+    "grip_parts": "GD_Weap_AssaultRifle.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_AssaultRifle.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_AssaultRifle.Stock.Stock_PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.WT_Jakobs_AssaultRifle": {
+    "type": "AssaultRifle",
+    "titles": [
+      "GD_Weap_AssaultRifle.Name.Title.Title_Rifle"
+    ],
+    "prefixes": [
+      "GD_Weap_AssaultRifle.Name.Prefix_Jakobs.Prefix__SemiAuto"
+    ],
+    "body_parts": "GD_Weap_AssaultRifle.Body.Body_PartList",
+    "grip_parts": "GD_Weap_AssaultRifle.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_AssaultRifle.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_AssaultRifle.Stock.Stock_PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.WT_Torgue_AssaultRifle": {
+    "type": "AssaultRifle",
+    "titles": [
+      "GD_Weap_AssaultRifle.Name.Title.Title_Rifle"
+    ],
+    "prefixes": [
+      "GD_Weap_AssaultRifle.Name.Prefix_Torgue.Prefix__Gyrojet"
+    ],
+    "body_parts": "GD_Weap_AssaultRifle.Body.Body_PartList",
+    "grip_parts": "GD_Weap_AssaultRifle.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_AssaultRifle.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_AssaultRifle.Stock.Stock_PartList"
+  },
+  "GD_Weap_AssaultRifle.A_Weapons.WT_Vladof_AssaultRifle": {
+    "type": "AssaultRifle",
+    "titles": [
+      "GD_Weap_AssaultRifle.Name.Title.Title_Rifle"
+    ],
+    "prefixes": [
+      "GD_Weap_AssaultRifle.Name.Prefix_Vladof.Prefix_Assault"
+    ],
+    "body_parts": "GD_Weap_AssaultRifle.Body.Body_PartList",
+    "grip_parts": "GD_Weap_AssaultRifle.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_AssaultRifle.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_AssaultRifle.Stock.Stock_PartList"
+  },
+  "GD_Weap_BotGun.A_Weapon.WeaponType_BotGun_Weapon": {
+    "type": "SMG",
+    "stock_parts": "GD_TurretShared.Stock._Stock_PartList"
+  },
+  "GD_Weap_Launchers.A_Weapons.WT_Bandit_Launcher": {
+    "type": "RocketLauncher",
+    "titles": [
+      "GD_Weap_Launchers.Name.Title.Title_Launcher"
+    ],
+    "prefixes": [
+      "GD_Weap_Launchers.Name.Prefix_Scav.Prefix_Rocket"
+    ]
+  },
+  "GD_Weap_Launchers.A_Weapons.WT_Maliwan_Launcher": {
+    "type": "RocketLauncher",
+    "titles": [
+      "GD_Weap_Launchers.Name.Title_Maliwan.Title_Launcher"
+    ],
+    "prefixes": [
+      "GD_Weap_Launchers.Name.Prefix.Prefix__Rocket"
+    ]
+  },
+  "GD_Weap_Launchers.A_Weapons.WT_Tediore_Launcher": {
+    "type": "RocketLauncher",
+    "titles": [
+      "GD_Weap_Launchers.Name.Title.Title_Launcher"
+    ],
+    "prefixes": [
+      "GD_Weap_Launchers.Name.Prefix.Prefix__Rocket"
+    ]
+  },
+  "GD_Weap_Launchers.A_Weapons.WT_Torgue_Launcher": {
+    "type": "RocketLauncher",
+    "titles": [
+      "GD_Weap_Launchers.Name.Title_Torgue.Title_Launcher"
+    ],
+    "prefixes": [
+      "GD_Weap_Launchers.Name.Prefix_Torgue.Prefix_Rocket"
+    ]
+  },
+  "GD_Weap_Launchers.A_Weapons.WT_Vladof_Launcher": {
+    "type": "RocketLauncher",
+    "titles": [
+      "GD_Weap_Launchers.Name.Title_Vladof.Title_Launcher"
+    ],
+    "prefixes": [
+      "GD_Weap_Launchers.Name.Prefix.Prefix__Rocket"
+    ]
+  },
+  "GD_Weap_Pistol.A_Weapons.WeaponType_Bandit_Pistol": {
+    "type": "Pistol",
+    "titles": [
+      "GD_Weap_Pistol.Name.Title_Scav.Title__Pistal"
+    ]
+  },
+  "GD_Weap_Pistol.A_Weapons.WeaponType_Dahl_Pistol": {
+    "type": "Pistol",
+    "titles": [
+      "GD_Weap_Pistol.Name.Title_Dahl.Title__Repeater"
+    ]
+  },
+  "GD_Weap_Pistol.A_Weapons.WeaponType_Hyperion_Pistol": {
+    "type": "Pistol",
+    "titles": [
+      "GD_Weap_Pistol.Name.Title_Hyperion.Title__Shooter"
+    ],
+    "prefixes": [
+      "GD_Weap_Pistol.Name.Prefix_Hyperion.Prefix__AutoCorrecting"
+    ]
+  },
+  "GD_Weap_Pistol.A_Weapons.WeaponType_Jakobs_Pistol": {
+    "type": "Pistol",
+    "titles": [
+      "GD_Weap_Pistol.Name.Title_Jakobs.Title__Revolver"
+    ]
+  },
+  "GD_Weap_Pistol.A_Weapons.WeaponType_Maliwan_Pistol": {
+    "type": "Pistol",
+    "titles": [
+      "GD_Weap_Pistol.Name.Title_Maliwan.Title__Pistol"
+    ]
+  },
+  "GD_Weap_Pistol.A_Weapons.WeaponType_Tediore_Pistol": {
+    "type": "Pistol",
+    "titles": [
+      "GD_Weap_Pistol.Name.Title_Tediore.Title__Handgun"
+    ],
+    "prefixes": [
+      "GD_Weap_Pistol.Name.Prefix_Tediore.Prefix__Disposable"
+    ]
+  },
+  "GD_Weap_Pistol.A_Weapons.WeaponType_Torgue_Pistol": {
+    "type": "Pistol",
+    "titles": [
+      "GD_Weap_Pistol.Name.Title_Torgue.Title__HandCannon"
+    ]
+  },
+  "GD_Weap_Pistol.A_Weapons.WeaponType_Vladof_Pistol": {
+    "type": "Pistol",
+    "titles": [
+      "GD_Weap_Pistol.Name.Title_Vladof.Title__TMP"
+    ]
+  },
+  "GD_Weap_Shotgun.A_Weapons.WT_Bandit_Shotgun": {
+    "type": "Shotgun",
+    "titles": [
+      "GD_Weap_Shotgun.Name.Title_Bandit.Title__Shotgun"
+    ],
+    "body_parts": "GD_Weap_Shotgun.Body.Body_PartList",
+    "sight_parts": "GD_Weap_Shotgun.Barrel.Barrel_PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.WT_Hyperion_Shotgun": {
+    "type": "Shotgun",
+    "titles": [
+      "GD_Weap_Shotgun.Name.Title_Hyperion.Title__Shotgun"
+    ],
+    "body_parts": "GD_Weap_Shotgun.Body.Body_PartList",
+    "sight_parts": "GD_Weap_Shotgun.Barrel.Barrel_PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.WT_Jakobs_Shotgun": {
+    "type": "Shotgun",
+    "titles": [
+      "GD_Weap_Shotgun.Name.Title_Jakobs.Title__Shotgun"
+    ],
+    "body_parts": "GD_Weap_Shotgun.Body.Body_PartList",
+    "sight_parts": "GD_Weap_Shotgun.Barrel.Barrel_PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.WT_Tediore_Shotgun": {
+    "type": "Shotgun",
+    "titles": [
+      "GD_Weap_Shotgun.Name.Title_Tediore.Title__Shotgun"
+    ],
+    "body_parts": "GD_Weap_Shotgun.Body.Body_PartList",
+    "sight_parts": "GD_Weap_Shotgun.Barrel.Barrel_PartList"
+  },
+  "GD_Weap_Shotgun.A_Weapons.WT_Torgue_Shotgun": {
+    "type": "Shotgun",
+    "titles": [
+      "GD_Weap_Shotgun.Name.Title_Torgue.Title__Shotgun"
+    ],
+    "body_parts": "GD_Weap_Shotgun.Body.Body_PartList",
+    "sight_parts": "GD_Weap_Shotgun.Barrel.Barrel_PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.WT_SMG_Bandit": {
+    "type": "SMG",
+    "titles": [
+      "GD_Weap_SMG.Name.Title_Bandit.Title__Smig"
+    ],
+    "prefixes": [
+      "GD_Weap_SMG.Name.Prefix_Bandit.Prefix__JuryRigged"
+    ],
+    "body_parts": "GD_Weap_SMG.Body.Body_PartList",
+    "grip_parts": "GD_Weap_SMG.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_SMG.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_SMG.Stock.Stock_PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.WT_SMG_Dahl": {
+    "type": "SMG",
+    "titles": [
+      "GD_Weap_SMG.Name.Title.Title_SMG"
+    ],
+    "prefixes": [
+      "GD_Weap_SMG.Name.Prefix_Dahl.Prefix__Burst"
+    ],
+    "body_parts": "GD_Weap_SMG.Body.Body_PartList",
+    "grip_parts": "GD_Weap_SMG.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_SMG.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_SMG.Stock.Stock_PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.WT_SMG_Hyperion": {
+    "type": "SMG",
+    "titles": [
+      "GD_Weap_SMG.Name.Title_Hyperion.Title__SMG"
+    ],
+    "prefixes": [
+      "GD_Weap_SMG.Name.Prefix_Hyperion.Prefix__Stabilizing"
+    ],
+    "body_parts": "GD_Weap_SMG.Body.Body_PartList",
+    "grip_parts": "GD_Weap_SMG.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_SMG.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_SMG.Stock.Stock_PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.WT_SMG_Maliwan": {
+    "type": "SMG",
+    "titles": [
+      "GD_Weap_SMG.Name.Title_Maliwan.Title__SMG"
+    ],
+    "prefixes": [
+      "GD_Weap_SMG.Name.Prefix_Maliwan.Prefix__Technetronic"
+    ],
+    "body_parts": "GD_Weap_SMG.Body.Body_PartList",
+    "grip_parts": "GD_Weap_SMG.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_SMG.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_SMG.Stock.Stock_PartList"
+  },
+  "GD_Weap_SMG.A_Weapons.WT_SMG_Tediore": {
+    "type": "SMG",
+    "titles": [
+      "GD_Weap_SMG.Name.Title_Tediore.Title__SMG"
+    ],
+    "prefixes": [
+      "GD_Weap_SMG.Name.Prefix_Tediore.Prefix__Disposable"
+    ],
+    "body_parts": "GD_Weap_SMG.Body.Body_PartList",
+    "grip_parts": "GD_Weap_SMG.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_SMG.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_SMG.Stock.Stock_PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.WeaponType_Dahl_Sniper": {
+    "type": "SniperRifle",
+    "titles": [
+      "GD_Weap_SniperRifles.Name.Title_Dahl.Title__SniperRifle"
+    ],
+    "prefixes": [
+      "GD_Weap_SniperRifles.Name.Prefix_Dahl.Prefix__BurstFire"
+    ],
+    "body_parts": "GD_Weap_SniperRifles.Body.Body_PartList",
+    "grip_parts": "GD_Weap_SniperRifles.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_SniperRifles.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_SniperRifles.Stock.Stock_PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.WeaponType_Hyperion_Sniper": {
+    "type": "SniperRifle",
+    "titles": [
+      "GD_Weap_SniperRifles.Name.Title.Title_SniperRifle"
+    ],
+    "body_parts": "GD_Weap_SniperRifles.Body.Body_PartList",
+    "grip_parts": "GD_Weap_SniperRifles.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_SniperRifles.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_SniperRifles.Stock.Stock_PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.WeaponType_Jakobs_Sniper": {
+    "type": "SniperRifle",
+    "titles": [
+      "GD_Weap_SniperRifles.Name.Title_Jakobs.Title__SniperRifle"
+    ],
+    "body_parts": "GD_Weap_SniperRifles.Body.Body_PartList",
+    "grip_parts": "GD_Weap_SniperRifles.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_SniperRifles.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_SniperRifles.Stock.Stock_PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.WeaponType_Maliwan_Sniper": {
+    "type": "SniperRifle",
+    "titles": [
+      "GD_Weap_SniperRifles.Name.Title_Maliwan.Title__SniperRifle"
+    ],
+    "body_parts": "GD_Weap_SniperRifles.Body.Body_PartList",
+    "grip_parts": "GD_Weap_SniperRifles.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_SniperRifles.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_SniperRifles.Stock.Stock_PartList"
+  },
+  "GD_Weap_SniperRifles.A_Weapons.WeaponType_Vladof_Sniper": {
+    "type": "SniperRifle",
+    "titles": [
+      "GD_Weap_SniperRifles.Name.Title_Vladof.Title__SniperRifle"
+    ],
+    "body_parts": "GD_Weap_SniperRifles.Body.Body_PartList",
+    "grip_parts": "GD_Weap_SniperRifles.Grip.Grip_PartList",
+    "barrel_parts": "GD_Weap_SniperRifles.Barrel.Barrel_PartList",
+    "stock_parts": "GD_Weap_SniperRifles.Stock.Stock_PartList"
+  }
+}
