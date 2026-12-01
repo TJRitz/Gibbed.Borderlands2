@@ -110,6 +110,8 @@
                 <LineBreak />
                 <Run Text="— More of the editor now follows your theme: the Sync All OP slider, toolbar checkboxes and toggles, the Raw tab's number boxes and filter box, validation highlights, dropdown and submenu scrollbars, lists and tab panels all match your theme instead of showing stock Windows styling." />
                 <LineBreak />
+                <Run Text="— Fixed: Settings checkboxes (like the hide-sections list) could be toggled by clicking empty space far to the right of the box — the clickable area stretched across the whole card. Only the box and its label toggle now." />
+                <LineBreak />
                 <Run Text="— Keyboard shortcuts finished: C / D / B / Delete now work in the Bank too, Ctrl+Delete deletes the selected slot, Ctrl+C copies the code in the Hybrid tab, menus and tooltips show the real shortcuts, and Ctrl+V no longer hijacks pasting text into name boxes (Settings has the full list)." />
             </TextBlock>
             <TextBlock TextWrapping="Wrap"

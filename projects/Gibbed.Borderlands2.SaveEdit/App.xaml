@@ -65,7 +65,6 @@
                         Value="{DynamicResource TjValidationErrorTemplate}" />
             </Style>
             <Style TargetType="{x:Type xctk:ByteUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
-            <Style TargetType="{x:Type xctk:SByteUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:ShortUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:UShortUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:IntegerUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
