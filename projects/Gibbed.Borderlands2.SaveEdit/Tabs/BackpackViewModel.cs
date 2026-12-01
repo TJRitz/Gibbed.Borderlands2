@@ -1622,8 +1622,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // "main parts" leaves the target's own gun alone.
                 if (this.SelectedSyncPartsAspect == "all parts" && copyEverything)
                 {
-                    target.WeaponType = source.WeaponType;
+                    // Balance first: the type must land on a balance that accepts it.
                     target.Balance = source.Balance;
+                    target.WeaponType = source.WeaponType;
                     target.Manufacturer = source.Manufacturer;
                     target.ManufacturerGradeIndex = source.ManufacturerGradeIndex;
                     target.GameStage = source.GameStage;

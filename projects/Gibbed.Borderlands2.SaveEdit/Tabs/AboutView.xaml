@@ -179,6 +179,7 @@
             <Run Text="— Select more than one item at a time in the Backpack and Bank: hold Ctrl to pick items one by one, or Shift to pick a whole range — Delete, Duplicate, Add to Bank/Backpack and Copy Code all work on everything selected." />
             <LineBreak />
             <Run Text="— Add preset to current weapon button next to TJ's Presets: apply Preset 1 or 2 to the weapon you have selected, using that weapon's own type — no second gun of the same type needed." />
+            <Run Text="— Fixed a crash when Sync Parts copied a whole gun onto one whose balance rejects its type (a Jakobs shotgun onto the Flakker): the editor now falls back instead of throwing, and Sync Parts copies the balance before the type." />
             <LineBreak />
             <Run Text="— Missions tab sections start closed." />
             <LineBreak />

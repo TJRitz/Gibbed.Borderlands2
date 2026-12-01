@@ -1239,8 +1239,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (this.SelectedSyncPartsAspect == "all parts")
                 {
-                    target.WeaponType = source.WeaponType;
+                    // Balance first: the type must land on a balance that accepts it.
                     target.Balance = source.Balance;
+                    target.WeaponType = source.WeaponType;
                     target.Manufacturer = source.Manufacturer;
                     target.ManufacturerGradeIndex = source.ManufacturerGradeIndex;
                     target.GameStage = source.GameStage;

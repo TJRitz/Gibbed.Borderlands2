@@ -638,10 +638,16 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void BuildPartAssets()
         {
+            // A type and a balance can each be valid on their own while the
+            // pair is illegal (Sync Parts copying a Jakobs type onto a Flakker
+            // balance, or a hand-picked type the balance rejects), and Create
+            // throws on an illegal pair - so an unsuitable pair falls back to
+            // the None+current lists instead of crashing.
             if (InfoManager.WeaponTypes.TryGetValue(this.WeaponType, out var weaponType) == false ||
                 this.BalanceAssets.Cast<string>().Contains(this.Balance) == false ||
                 InfoManager.WeaponBalance.TryGetValue(this.Balance, out var weaponTypeBalance) == false ||
-                this.Balance == "None")
+                this.Balance == "None" ||
+                weaponTypeBalance.IsSuitableFor(weaponType) == false)
             {
                 this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Manufacturer);
                 this.BodyPartAssets = GroupedAssets(

@@ -808,10 +808,14 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void BuildPartAssets()
         {
+            // Same as weapons: an item and a balance can each be valid while
+            // the pair is illegal, and Create throws on an illegal pair - so
+            // an unsuitable pair falls back to the None+current lists.
             if (InfoManager.Items.TryGetValue(this.Item, out var item) == false ||
                 this.BalanceAssets.Cast<string>().Contains(this.Balance) == false ||
                 InfoManager.ItemBalance.TryGetValue(this.Balance, out var itemBalance) == false ||
-                this.Balance == "None")
+                this.Balance == "None" ||
+                itemBalance.IsSuitableFor(item) == false)
             {
                 this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Manufacturer);
                 this.AlphaPartAssets = GroupedAssets(
