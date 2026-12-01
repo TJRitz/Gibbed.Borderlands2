@@ -8,6 +8,8 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+- Browse Gear button in Backpack and Bank: a weapon/item browser window listing every gun and item by its real name, with DLC, type and search filters. Pick one and it builds whole; swap any legal part and the stat card updates live (damage, accuracy, fire rate, reload, magazine, crit, elemental, sustained DPS at your level and OP level). Shields and grenade mods get stat cards too.
+- God-roll detector in the browser: rates the build God Roll / Great / Good / Holding You Back against the best legal parts for that gun's balance, names the weak-link part, and can apply the best legal build in one click. It also shows how many of TJ's Perfect parts the build already matches.
 - Sync All button in Backpack and Bank: one click brings every weapon and item in that tab up to your saved cap — pick Normal (level 30), TVHM (level 50) or UVHM plus an OP level on a slider (max 80 OP10). Right-click the button to change the cap; the first click asks once, then it remembers. It never syncs gear down.
 - TJ's Presets is one menu now, grouped by weapon type, and it works on the guns you have selected or ticked (select-all applies each gun's own type). SMGs get Hyperion/Dahl grip and stock variants (HH, DH, HD) on top of Preset 1/2. This replaces the old "TJ's Presets" and "Add preset to current weapon" buttons.
 - Settings, logs and backups survive updates: they now live in your AppData folder (%APPDATA%\TJ Ritzs Borderlands 2 Save Editor) instead of next to the exe, so deleting the old folder to update no longer wipes them. Existing settings, logs and backups move over automatically the first time.

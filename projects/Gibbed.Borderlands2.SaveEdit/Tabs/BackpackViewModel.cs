@@ -1613,6 +1613,38 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NewItemPickerIsOpen = false;
         }
 
+        // Added 2026-12-01: the weapon/item browser window. Add
+        // actions land through the same slot paths as the pickers.
+        public void OpenGearBrowser()
+        {
+            var viewModel = new GearBrowserViewModel(
+                this.AddBrowserWeapon,
+                weapon => this.Bank.AddBrowserWeapon(weapon),
+                this.AddBrowserItem,
+                item => this.Bank.AddBrowserItem(item));
+            var window = new GearBrowserWindow(viewModel)
+            {
+                Owner = Application.Current.MainWindow,
+            };
+            window.Show();
+        }
+
+        public void AddBrowserWeapon(BaseWeapon weapon)
+        {
+            weapon.UniqueId = this.GetFreshUniqueId();
+            var viewModel = new BackpackWeaponViewModel(new BackpackWeapon(weapon));
+            this.Slots.Add(viewModel);
+            this.SelectedSlot = viewModel;
+        }
+
+        public void AddBrowserItem(BaseItem item)
+        {
+            item.UniqueId = this.GetFreshUniqueId();
+            var viewModel = new BackpackItemViewModel(new BackpackItem(item));
+            this.Slots.Add(viewModel);
+            this.SelectedSlot = viewModel;
+        }
+
         private void NotifyAddAllTypes()
         {
             this.NotifyOfPropertyChange(nameof(AddAllAllTypes));

@@ -36,5 +36,9 @@
     <EmbeddedResource Include="Resources\Dumps\Weapon Parts.json" />
     <EmbeddedResource Include="Resources\Dumps\Weapon Types.json" />
     <EmbeddedResource Include="Resources\Platform Configurations.json" />
+    <!-- Added 2026-12-01: segregated gear stat numbers for the
+         weapon/item browser (derived from bl2.parts by
+         tools/generate_gear_stats.py; see docs/gear-stat-data.md). -->
+    <EmbeddedResource Include="Resources\GearStats.json" />
   </ItemGroup>
 </Project>

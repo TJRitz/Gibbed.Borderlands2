@@ -272,6 +272,12 @@
                     <Label Content="Open in Hybrid Editor" />
                 </StackPanel>
             </Button>
+            <Button x:Name="OpenGearBrowser"
+                    ToolTip="Browse every weapon and item with a live stat card and god-roll detector">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Browse Gear" />
+                </StackPanel>
+            </Button>
             <Button ToolTip="Copy the codes of the selected slots (or all ticked slots when only one is selected)">
                 <c:Message.Attach>CopyTickedSlotCodes</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">

@@ -1,0 +1,289 @@
+<!-- Added 2026-12-01: weapon/item browser window (TJ Ritz's fork).
+     DLC/set + kind + group + search filters on top, gear list on
+     the left, detail + live stat card + god-roll rating on the
+     right. All brushes are the Tj* theme resources, so the window
+     follows every theme. -->
+<Window x:Class="Gibbed.Borderlands2.SaveEdit.GearBrowserWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+        xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
+        mc:Ignorable="d"
+        Title="Weapon / Item Browser"
+        Width="1060"
+        Height="700"
+        MinWidth="820"
+        MinHeight="520"
+        Background="{DynamicResource TjBackground}"
+        Foreground="{DynamicResource TjText}">
+    <Window.Resources>
+        <local:PartDisplayNameConverter x:Key="PartDisplayNameConverter" />
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Window.Resources>
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="330" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Filters -->
+        <Grid Grid.Row="0"
+              Grid.Column="0"
+              Grid.ColumnSpan="3"
+              Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="210" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="170" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Label Grid.Column="0"
+                   Content="Show:"
+                   VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1"
+                      ItemsSource="{Binding Path=KindOptions}"
+                      SelectedItem="{Binding Path=KindFilter, Mode=TwoWay}"
+                      VerticalAlignment="Center" />
+            <Label Grid.Column="2"
+                   Content="DLC:"
+                   VerticalAlignment="Center"
+                   Margin="10,0,0,0" />
+            <ComboBox Grid.Column="3"
+                      ItemsSource="{Binding Path=SetOptions}"
+                      SelectedItem="{Binding Path=SetFilter, Mode=TwoWay}"
+                      VerticalAlignment="Center" />
+            <Label Grid.Column="4"
+                   Content="Type:"
+                   VerticalAlignment="Center"
+                   Margin="10,0,0,0" />
+            <ComboBox Grid.Column="5"
+                      ItemsSource="{Binding Path=GroupOptions}"
+                      SelectedItem="{Binding Path=GroupFilter, Mode=TwoWay}"
+                      VerticalAlignment="Center" />
+            <Label Grid.Column="6"
+                   Content="Search:"
+                   VerticalAlignment="Center"
+                   Margin="10,0,0,0" />
+            <TextBox Grid.Column="7"
+                     Text="{Binding Path=Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     VerticalAlignment="Center"
+                     Background="{DynamicResource TjControlBackground}"
+                     Foreground="{DynamicResource TjText}" />
+        </Grid>
+
+        <!-- Gear list -->
+        <Border Grid.Row="1"
+                Grid.Column="0"
+                Background="{DynamicResource TjSurface}"
+                BorderBrush="{DynamicResource TjBorder}"
+                BorderThickness="1"
+                CornerRadius="8">
+            <ListBox ItemsSource="{Binding Path=Entries}"
+                     SelectedItem="{Binding Path=SelectedEntry, Mode=TwoWay}"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     Foreground="{DynamicResource TjText}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="4,3">
+                            <TextBlock Text="{Binding Path=DisplayName}"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Path=Detail}"
+                                       Foreground="{DynamicResource TjTextMuted}"
+                                       FontSize="11"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <!-- Detail -->
+        <ScrollViewer Grid.Row="1"
+                      Grid.Column="2"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Background="{DynamicResource TjSurface}"
+                        BorderBrush="{DynamicResource TjBorder}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="14,10">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Path=DisplayName}"
+                                   FontFamily="{DynamicResource TjTitleFont}"
+                                   FontWeight="{DynamicResource TjTitleFontWeight}"
+                                   FontSize="24"
+                                   Foreground="{DynamicResource TjAccent}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Path=DetailText}"
+                                   Foreground="{DynamicResource TjTextMuted}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,10,0,0">
+                            <Label Content="Level:"
+                                   VerticalAlignment="Center" />
+                            <xctk:IntegerUpDown Value="{Binding Path=Level, Mode=TwoWay}"
+                                                Minimum="1"
+                                                Maximum="80"
+                                                Width="70"
+                                                VerticalAlignment="Center" />
+                            <Label Content="OP:"
+                                   VerticalAlignment="Center"
+                                   Margin="12,0,0,0" />
+                            <xctk:IntegerUpDown Value="{Binding Path=Overpower, Mode=TwoWay}"
+                                                Minimum="0"
+                                                Maximum="10"
+                                                Width="60"
+                                                VerticalAlignment="Center" />
+                            <TextBlock Text="Stats update live as you change level and parts."
+                                       Foreground="{DynamicResource TjTextMuted}"
+                                       VerticalAlignment="Center"
+                                       Margin="14,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{DynamicResource TjSurface}"
+                        BorderBrush="{DynamicResource TjBorder}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="14,10"
+                        Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Stat Card"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjAccent}" />
+                        <ItemsControl ItemsSource="{Binding Path=StatLines}"
+                                      Margin="0,6,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="180" />
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Path=Label}"
+                                                   Foreground="{DynamicResource TjTextMuted}" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Path=Value}"
+                                                   FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding Path=Detail}"
+                                                   Foreground="{DynamicResource TjTextMuted}"
+                                                   TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Path=Message}"
+                                   Foreground="{DynamicResource TjTextMuted}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{DynamicResource TjSurface}"
+                        BorderBrush="{DynamicResource TjBorder}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="14,10"
+                        Margin="0,10,0,0"
+                        Visibility="{Binding Path=IsWeapon, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel>
+                        <TextBlock Text="God-Roll Detector"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjAccent}" />
+                        <TextBlock Text="{Binding Path=GodRollText}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,6,0,0" />
+                        <Button Content="Apply Best Legal Build"
+                                Command="{Binding Path=BestBuild}"
+                                HorizontalAlignment="Left"
+                                Margin="0,10,0,0"
+                                ToolTip="Swap every part to the detector's best legal pick for this balance" />
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{DynamicResource TjSurface}"
+                        BorderBrush="{DynamicResource TjBorder}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="14,10"
+                        Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Parts"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjAccent}" />
+                        <ItemsControl ItemsSource="{Binding Path=PartSlots}"
+                                      Margin="0,6,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="130" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Label Grid.Column="0"
+                                               Content="{Binding Path=Label}"
+                                               HorizontalContentAlignment="Right" />
+                                        <ComboBox Grid.Column="1"
+                                                  ItemsSource="{Binding Path=Options}"
+                                                  SelectedItem="{Binding Path=Selected, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Expander Header="What each part does"
+                                  Margin="0,10,0,0">
+                            <TextBlock Text="{Binding Path=PartEffectsText}"
+                                       TextWrapping="Wrap"
+                                       Margin="4,6,0,0" />
+                        </Expander>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Actions -->
+        <StackPanel Grid.Row="2"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="3"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,10,0,0">
+            <Button Content="Add to Backpack"
+                    Command="{Binding Path=AddToBackpack}"
+                    Margin="0,0,8,0"
+                    ToolTip="Add this build to your Backpack at the level shown" />
+            <Button Content="Add to Bank"
+                    Command="{Binding Path=AddToBank}"
+                    ToolTip="Add this build to your Bank at the level shown" />
+        </StackPanel>
+    </Grid>
+</Window>
