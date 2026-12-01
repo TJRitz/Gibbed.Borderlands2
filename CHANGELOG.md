@@ -68,6 +68,7 @@ those lines into that version's section.
 - Add "Add preset to current weapon" button next to TJ's Presets: apply Preset 1 or 2 to the weapon you have selected, using that weapon's own type — no second gun of the same type needed.
 - Fixed a crash when Sync Parts copied a whole gun onto one whose balance rejects its type (a Jakobs shotgun onto the Flakker): the editor now falls back instead of throwing, and Sync Parts copies the balance before the type.
 - Sync Parts "main parts" no longer copies the name: answering No keeps the target's own prefix and title, so a Flakker stays a Flakker instead of becoming a Filled Coach Gun.
+- New Weapon only lists packs that actually have a weapon in them: the Mechromancer pack, Poker Night, Loot Chest 2, Community Day 2013, the extra Headhunter pack and Peony are gone from that menu (they still show in New Item, where they do have things). Krieg's Buzzaxe is out of the weapon picker entirely — it's a skill weapon, not a usable gun.
 - Missions tab sections start closed.
 - Expander headers open with a click anywhere on the row, not just the arrow.
 - Error log file lives in a logs folder next to the exe.

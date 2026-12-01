@@ -1010,6 +1010,15 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Every concrete weapon balance in one set, by real name.
+        // True when a set has at least one weapon the picker can list.
+        // Sets with no weapons (Mechromancer, the customization-only
+        // packs) stay out of the New Weapon menu; they still list in
+        // the New Item menu, where they do have items.
+        public static bool HasListableWeapons(int setId)
+        {
+            return GetWeaponPickerEntries(setId).Count > 0;
+        }
+
         public static List<PickerEntry> GetWeaponPickerEntries(int setId)
         {
             EnsureIndexes();
@@ -1032,6 +1041,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 if (InfoManager.WeaponBalance.TryGetValue(balancePath, out var balance) == false)
+                {
+                    continue;
+                }
+
+                // Krieg's Buzzaxe (Psycho Pack) is a skill weapon, not a
+                // gun you can use: putting it in the backpack crashes the
+                // game when you try to use it, so it never lists here.
+                if (balancePath == "GD_Lilac_SkillsBase.Buzzaxe.Buzzaxe")
                 {
                     continue;
                 }

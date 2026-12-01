@@ -54,13 +54,13 @@
         <ToolBar Name="ButtonBar"
                  DockPanel.Dock="Top">
             <xctk:DropDownButton x:Name="NewWeaponDropDownButton"
-                                 IsEnabled="{Binding Path=HasDownloadablePackages}"
+                                 IsEnabled="{Binding Path=HasWeaponPickerPackages}"
                                  IsOpen="{Binding Path=NewWeaponDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="New Weapon" />
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
-                    <ItemsControl ItemsSource="{Binding Path=DownloadablePackages}"
+                    <ItemsControl ItemsSource="{Binding Path=WeaponPickerPackages}"
                                   Width="Auto"
                                   Height="Auto">
                         <ItemsControl.ItemTemplate>

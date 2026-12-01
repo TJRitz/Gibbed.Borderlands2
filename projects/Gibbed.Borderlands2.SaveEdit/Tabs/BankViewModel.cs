@@ -244,6 +244,23 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this.DownloadablePackages.Any(); }
         }
 
+        // New Weapon only lists sets that actually have a weapon in
+        // them. The Mechromancer pack and the customization-only packs
+        // have none, so they stay out of this menu (they still show
+        // in New Item, where they do have things).
+        public IEnumerable<DownloadablePackageDefinition> WeaponPickerPackages
+        {
+            get
+            {
+                return this.DownloadablePackages.Where(dp => PickerBuilder.HasListableWeapons(dp.Id));
+            }
+        }
+
+        public bool HasWeaponPickerPackages
+        {
+            get { return this.WeaponPickerPackages.Any(); }
+        }
+
         public ObservableCollection<IBaseSlotViewModel> Slots
         {
             get { return this._Slots; }
