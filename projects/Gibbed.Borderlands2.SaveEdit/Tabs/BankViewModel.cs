@@ -2165,6 +2165,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var errors = 0;
+            string pastedCodes = null;
             var viewModels = new List<IBaseSlotViewModel>();
             yield return new DelegateResult(
                 () =>
