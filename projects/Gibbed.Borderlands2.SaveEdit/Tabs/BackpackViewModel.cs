@@ -34,6 +34,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Caliburn.Micro;
 using Caliburn.Micro.Contrib.Results;
 using Gibbed.Borderlands2.FileFormats.Items;
@@ -77,6 +78,26 @@ namespace Gibbed.Borderlands2.SaveEdit
             "customization",
             "mission item",
             "personal",
+        };
+
+        // Added 2026-11-30: the Add All rarity list. "Gemstone" is not
+        // a grade in the data — it is the Fight for Sanctuary prefix
+        // (see PickerBuilder.GemstonePrefixPath): the gemstone guns
+        // grade as Legendary and Pearlescent, so without this choice
+        // there would be no way to ask for them.
+        private static readonly string[] _AddAllRarities = new[]
+        {
+            "All",
+            "Common",
+            "Uncommon",
+            "Rare",
+            "Epic",
+            "Legendary",
+            "Pearlescent",
+            "Seraph",
+            "Effervescent",
+            "Gemstone",
+            "Other",
         };
 
         private static readonly string[] _SyncWeaponAspects = new[]
@@ -251,6 +272,30 @@ namespace Gibbed.Borderlands2.SaveEdit
         private int _NewItemPickerSetId;
         private string _NewItemPickerSetName;
         private ICollectionView _NewItemPickerEntries;
+
+        // Added 2026-11-30: "Add All" — the bulk-add panel next to New
+        // Weapon. One DLC set, the weapon types, one rarity, and Normal
+        // or TJ's Preset 1 / 2; the panel counts the matching guns live
+        // and the Add button builds each one whole (PickerBuilder) and
+        // drops it in the backpack. The matching entries are cached per
+        // set and re-filtered as the boxes change, so ticking a box
+        // never rebuilds the whole set's guns.
+        private readonly ICommand _AddAll;
+        private bool _AddAllDropDownIsOpen;
+        private int _AddAllSetId;
+        private List<PickerBuilder.PickerEntry> _AddAllEntries;
+        private int _AddAllEntriesSetId = -1;
+        private List<PickerBuilder.PickerEntry> _AddAllMatching =
+            new List<PickerBuilder.PickerEntry>();
+        private bool _AddAllPistols = true;
+        private bool _AddAllAssaultRifles = true;
+        private bool _AddAllShotguns = true;
+        private bool _AddAllSmgs = true;
+        private bool _AddAllSniperRifles = true;
+        private bool _AddAllLaunchers = true;
+        private string _AddAllRarity = "All";
+        private int _AddAllPreset;
+        private int _AddAllMatchingCount;
 
         private string _SelectedSyncPartsKind = "weapon";
         private string _SelectedSyncPartsType = "shotgun";
@@ -508,6 +553,248 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Added 2026-11-30: "Add All" — the bulk-add panel next to New
+        // Weapon. The count refreshes when the panel opens and whenever
+        // a box changes; the entries are only rebuilt when the set
+        // changes, so ticking a box re-filters instead of rebuilding.
+        public ICommand AddAll
+        {
+            get { return this._AddAll; }
+        }
+
+        public bool AddAllDropDownIsOpen
+        {
+            get { return this._AddAllDropDownIsOpen; }
+            set
+            {
+                this._AddAllDropDownIsOpen = value;
+                this.NotifyOfPropertyChange(nameof(AddAllDropDownIsOpen));
+                if (value == true)
+                {
+                    // The count is only ever read while the panel is
+                    // open, and the data is only guaranteed loaded once
+                    // the user is working — refresh on open so the
+                    // count is never a stale zero.
+                    this.RefreshAddAllMatches();
+                }
+            }
+        }
+
+        public IEnumerable<string> AddAllRarities
+        {
+            get { return _AddAllRarities; }
+        }
+
+        public string AddAllRarity
+        {
+            get { return this._AddAllRarity; }
+            set
+            {
+                if (value == null || _AddAllRarities.Contains(value) == false)
+                {
+                    value = "All";
+                }
+                this._AddAllRarity = value;
+                this.NotifyOfPropertyChange(nameof(AddAllRarity));
+                this.RefreshAddAllMatches();
+            }
+        }
+
+        public int AddAllSetId
+        {
+            get { return this._AddAllSetId; }
+            set
+            {
+                this._AddAllSetId = value;
+                this.NotifyOfPropertyChange(nameof(AddAllSetId));
+                this.RefreshAddAllMatches();
+            }
+        }
+
+        public bool AddAllAllTypes
+        {
+            get
+            {
+                return this._AddAllPistols == true &&
+                       this._AddAllAssaultRifles == true &&
+                       this._AddAllShotguns == true &&
+                       this._AddAllSmgs == true &&
+                       this._AddAllSniperRifles == true &&
+                       this._AddAllLaunchers == true;
+            }
+            set
+            {
+                this._AddAllPistols = value;
+                this._AddAllAssaultRifles = value;
+                this._AddAllShotguns = value;
+                this._AddAllSmgs = value;
+                this._AddAllSniperRifles = value;
+                this._AddAllLaunchers = value;
+                this.NotifyAddAllTypes();
+                this.RefreshAddAllMatches();
+            }
+        }
+
+        public bool AddAllPistols
+        {
+            get { return this._AddAllPistols; }
+            set
+            {
+                this._AddAllPistols = value;
+                this.NotifyOfPropertyChange(nameof(AddAllPistols));
+                this.NotifyOfPropertyChange(nameof(AddAllAllTypes));
+                this.RefreshAddAllMatches();
+            }
+        }
+
+        public bool AddAllAssaultRifles
+        {
+            get { return this._AddAllAssaultRifles; }
+            set
+            {
+                this._AddAllAssaultRifles = value;
+                this.NotifyOfPropertyChange(nameof(AddAllAssaultRifles));
+                this.NotifyOfPropertyChange(nameof(AddAllAllTypes));
+                this.RefreshAddAllMatches();
+            }
+        }
+
+        public bool AddAllShotguns
+        {
+            get { return this._AddAllShotguns; }
+            set
+            {
+                this._AddAllShotguns = value;
+                this.NotifyOfPropertyChange(nameof(AddAllShotguns));
+                this.NotifyOfPropertyChange(nameof(AddAllAllTypes));
+                this.RefreshAddAllMatches();
+            }
+        }
+
+        public bool AddAllSmgs
+        {
+            get { return this._AddAllSmgs; }
+            set
+            {
+                this._AddAllSmgs = value;
+                this.NotifyOfPropertyChange(nameof(AddAllSmgs));
+                this.NotifyOfPropertyChange(nameof(AddAllAllTypes));
+                this.RefreshAddAllMatches();
+            }
+        }
+
+        public bool AddAllSniperRifles
+        {
+            get { return this._AddAllSniperRifles; }
+            set
+            {
+                this._AddAllSniperRifles = value;
+                this.NotifyOfPropertyChange(nameof(AddAllSniperRifles));
+                this.NotifyOfPropertyChange(nameof(AddAllAllTypes));
+                this.RefreshAddAllMatches();
+            }
+        }
+
+        public bool AddAllLaunchers
+        {
+            get { return this._AddAllLaunchers; }
+            set
+            {
+                this._AddAllLaunchers = value;
+                this.NotifyOfPropertyChange(nameof(AddAllLaunchers));
+                this.NotifyOfPropertyChange(nameof(AddAllAllTypes));
+                this.RefreshAddAllMatches();
+            }
+        }
+
+        public bool AddAllPresetNormal
+        {
+            get { return this._AddAllPreset == 0; }
+            set
+            {
+                if (value == false)
+                {
+                    return;
+                }
+                this._AddAllPreset = 0;
+                this.NotifyAddAllPreset();
+            }
+        }
+
+        public bool AddAllPreset1
+        {
+            get { return this._AddAllPreset == 1; }
+            set
+            {
+                if (value == false)
+                {
+                    return;
+                }
+                this._AddAllPreset = 1;
+                this.NotifyAddAllPreset();
+            }
+        }
+
+        public bool AddAllPreset2
+        {
+            get { return this._AddAllPreset == 2; }
+            set
+            {
+                if (value == false)
+                {
+                    return;
+                }
+                this._AddAllPreset = 2;
+                this.NotifyAddAllPreset();
+            }
+        }
+
+        public int AddAllMatchingCount
+        {
+            get { return this._AddAllMatchingCount; }
+        }
+
+        public string AddAllMatchingText
+        {
+            get
+            {
+                if (this._AddAllMatchingCount == 0)
+                {
+                    return "No guns match — nothing to add.";
+                }
+
+                if (this._AddAllMatchingCount == 1)
+                {
+                    return "1 gun matches.";
+                }
+
+                return string.Format("{0} guns match.", this._AddAllMatchingCount);
+            }
+        }
+
+        public string AddAllButtonText
+        {
+            get
+            {
+                if (this._AddAllMatchingCount == 0)
+                {
+                    return "Add";
+                }
+
+                if (this._AddAllMatchingCount == 1)
+                {
+                    return "Add 1 gun to backpack";
+                }
+
+                return string.Format("Add {0} guns to backpack", this._AddAllMatchingCount);
+            }
+        }
+
+        public bool CanAddAll
+        {
+            get { return this._AddAllMatchingCount > 0; }
+        }
+
         // The Hybrid editor builds weapons and items, so the button
         // is enabled for a selected weapon or a selected item.
         public bool CanOpenSelectedSlotInHybrid
@@ -545,6 +832,29 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(SyncPartsAspects));
                 this.NotifyOfPropertyChange(nameof(SelectedSyncPartsAspect));
                 this.NotifyOfPropertyChange(nameof(CanApplyTJPresets));
+
+                // The type box still came back blank on a kind switch
+                // (Terry, Nov 30): the reset above loses a race with the
+                // type ComboBox's ItemsSource swap — the Selector clears
+                // the stale SelectedItem ("shotgun" is not in the item
+                // list) and the null pushback from that clear lands
+                // after this setter has already re-asserted the first
+                // type, so the box ends up blank. Re-asserting once more
+                // after the binding updates have settled makes this
+                // setter the last writer: DispatcherPriority.Loaded runs
+                // after the binding transfers (DataBind) and the layout
+                // pass (Render), but before any user input (Input) can
+                // be processed, so nothing can beat it. It goes through
+                // the property setter, so it repairs both shapes of the
+                // blank: a nulled field, and a ComboBox desynced from a
+                // correct field (the notify forces the binding to
+                // re-apply the value). The First() is read inside the
+                // callback, so a second fast kind switch still asserts
+                // the right type for the final kind.
+                Dispatcher.CurrentDispatcher.BeginInvoke(new Action(() =>
+                {
+                    this.SelectedSyncPartsType = this.SyncPartsTypes.First();
+                }), DispatcherPriority.Loaded);
             }
         }
 
@@ -658,6 +968,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._ApplyTJPreset2 = new DelegateCommand<object>(o => this.DoApplyTJPreset2());
             this._ApplyPresetToCurrentWeapon1 = new DelegateCommand<object>(o => this.DoApplyPresetToCurrentWeapon1());
             this._ApplyPresetToCurrentWeapon2 = new DelegateCommand<object>(o => this.DoApplyPresetToCurrentWeapon2());
+            this._AddAll = new DelegateCommand<object>(o => this.DoAddAll());
 
             // Modified 2026-11-29: keep slot numbers and tick order up to date.
             this._Slots.CollectionChanged += this.OnSlotsChanged;
@@ -922,6 +1233,232 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.Slots.Add(viewModel);
             this.SelectedSlot = viewModel;
             this.NewItemPickerIsOpen = false;
+        }
+
+        private void NotifyAddAllTypes()
+        {
+            this.NotifyOfPropertyChange(nameof(AddAllAllTypes));
+            this.NotifyOfPropertyChange(nameof(AddAllPistols));
+            this.NotifyOfPropertyChange(nameof(AddAllAssaultRifles));
+            this.NotifyOfPropertyChange(nameof(AddAllShotguns));
+            this.NotifyOfPropertyChange(nameof(AddAllSmgs));
+            this.NotifyOfPropertyChange(nameof(AddAllSniperRifles));
+            this.NotifyOfPropertyChange(nameof(AddAllLaunchers));
+        }
+
+        private void NotifyAddAllPreset()
+        {
+            this.NotifyOfPropertyChange(nameof(AddAllPresetNormal));
+            this.NotifyOfPropertyChange(nameof(AddAllPreset1));
+            this.NotifyOfPropertyChange(nameof(AddAllPreset2));
+        }
+
+        // Rebuilds the set's entries only when the set changed, then
+        // re-filters by the ticked types and the rarity. "Gemstone"
+        // matches the built prefix, not the grade digit (see
+        // PickerBuilder.GemstonePrefixPath): a gemstone gun grades
+        // Legendary or Pearlescent in the data.
+        private void RefreshAddAllMatches()
+        {
+            if (this._AddAllEntries == null || this._AddAllEntriesSetId != this._AddAllSetId)
+            {
+                this._AddAllEntries = PickerBuilder.GetWeaponPickerEntries(this._AddAllSetId);
+                this._AddAllEntriesSetId = this._AddAllSetId;
+            }
+
+            var matching = new List<PickerBuilder.PickerEntry>();
+            foreach (var entry in this._AddAllEntries)
+            {
+                if (this.AddAllAllTypes == false && this.AddAllTypeMatches(entry.Group) == false)
+                {
+                    continue;
+                }
+
+                if (this._AddAllRarity == "Gemstone")
+                {
+                    if (entry.IsGemstone == false)
+                    {
+                        continue;
+                    }
+                }
+                else if (this._AddAllRarity != "All" && entry.SubGroup != this._AddAllRarity)
+                {
+                    continue;
+                }
+
+                matching.Add(entry);
+            }
+
+            this._AddAllMatching = matching;
+            this._AddAllMatchingCount = matching.Count;
+            this.NotifyOfPropertyChange(nameof(AddAllMatchingCount));
+            this.NotifyOfPropertyChange(nameof(AddAllMatchingText));
+            this.NotifyOfPropertyChange(nameof(AddAllButtonText));
+            this.NotifyOfPropertyChange(nameof(CanAddAll));
+        }
+
+        private bool AddAllTypeMatches(string group)
+        {
+            switch (group)
+            {
+                case "Pistols":
+                    return this._AddAllPistols;
+                case "Assault Rifles":
+                    return this._AddAllAssaultRifles;
+                case "Shotguns":
+                    return this._AddAllShotguns;
+                case "SMGs":
+                    return this._AddAllSmgs;
+                case "Sniper Rifles":
+                    return this._AddAllSniperRifles;
+                case "Launchers":
+                    return this._AddAllLaunchers;
+                default:
+                    return false;
+            }
+        }
+
+        // How many guns the backpack holds right now: base 12 + 3 per
+        // backpack SDU the character owns (Black Market tab), max 39.
+        // No save open (no Black Market rows) falls back to the max.
+        private int AddAllCapacity()
+        {
+            var upgrades = this.Shell == null || this.Shell.BlackMarket == null
+                ? null
+                : this.Shell.BlackMarket.Upgrades;
+            if (upgrades != null)
+            {
+                var backpack = upgrades.FirstOrDefault(row => row != null && row.Name == "backpack");
+                if (backpack != null && backpack.IsUnknown == false)
+                {
+                    return backpack.MaxCapacity;
+                }
+            }
+
+            return 39;
+        }
+
+        // Added 2026-11-30: "Add All" — builds every matching gun whole
+        // (PickerBuilder, the same default parts as New Weapon) and
+        // drops it in the backpack. Preset 1 / 2 runs TJ's Perfect on
+        // each gun as it is built; parts a gun's balance can't take are
+        // skipped and counted, exactly like the bulk preset. Duplicates
+        // are allowed — the same build can be added more than once,
+        // like the Hybrid editor. Adding stops at the backpack space
+        // the character actually owns, never crashes, and always
+        // reports what went in.
+        public void DoAddAll()
+        {
+            this.RefreshAddAllMatches();
+            var matching = this._AddAllMatching;
+            if (matching == null || matching.Count == 0)
+            {
+                MessageBox.Show(
+                    "No guns match — nothing to add.",
+                    "Add All",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                this.AddAllDropDownIsOpen = false;
+                return;
+            }
+
+            var capacity = this.AddAllCapacity();
+            var free = capacity - this.Slots.Count;
+            if (free <= 0)
+            {
+                MessageBox.Show(
+                    string.Format("The backpack is already full ({0}/{1}) — buy more backpack space in the Black Market tab to fit more.", this.Slots.Count, capacity),
+                    "Add All",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                this.AddAllDropDownIsOpen = false;
+                return;
+            }
+
+            var wanted = matching.Count;
+            var toAdd = Math.Min(wanted, free);
+            var stoppedFull = toAdd < wanted;
+            var added = 0;
+            var changedParts = 0;
+            var skippedParts = 0;
+            IBackpackSlotViewModel firstAdded = null;
+            for (var i = 0; i < toAdd; i++)
+            {
+                // A picker entry always builds: GetWeaponPickerEntries
+                // already dropped the balances that return null, so
+                // this guard is a safety net, not an expected path.
+                var weapon = PickerBuilder.BuildWeapon(matching[i].BalancePath, this._AddAllSetId);
+                if (weapon == null)
+                {
+                    continue;
+                }
+
+                weapon.UniqueId = this.GetFreshUniqueId();
+                var viewModel = new BackpackWeaponViewModel(new BackpackWeapon(weapon));
+                if (this._AddAllPreset != 0)
+                {
+                    var type = GetWeaponSyncType(viewModel);
+                    if (type != null)
+                    {
+                        int skipped;
+                        changedParts += TJPerfect.ApplyPerfectCounted(viewModel, type, this._AddAllPreset, out skipped);
+                        skippedParts += skipped;
+                    }
+                }
+
+                this.Slots.Add(viewModel);
+                if (firstAdded == null)
+                {
+                    firstAdded = viewModel;
+                }
+                added++;
+            }
+
+            if (firstAdded != null)
+            {
+                this.SelectedSlot = firstAdded;
+            }
+            this.AddAllDropDownIsOpen = false;
+
+            string message;
+            if (stoppedFull == true)
+            {
+                message = string.Format("Added {0} of {1} guns — the backpack is full ({2}/{3}). Buy more backpack space in the Black Market tab to fit more.", added, wanted, this.Slots.Count, capacity);
+            }
+            else if (added == 1)
+            {
+                message = "Added 1 gun to the backpack.";
+            }
+            else
+            {
+                message = string.Format("Added {0} guns to the backpack.", added);
+            }
+
+            if (this._AddAllPreset != 0)
+            {
+                if (changedParts > 0 && skippedParts == 0)
+                {
+                    message += string.Format(" TJ's Preset {0}: {1} part(s) changed.", this._AddAllPreset, changedParts);
+                }
+                else if (changedParts == 0 && skippedParts == 0)
+                {
+                    message += string.Format(" TJ's Preset {0}: already perfect — nothing to change.", this._AddAllPreset);
+                }
+                else if (changedParts == 0)
+                {
+                    message += string.Format(" TJ's Preset {0}: nothing changed — those guns' balances can't take any of the preset parts ({1} skipped).", this._AddAllPreset, skippedParts);
+                }
+                else
+                {
+                    message += string.Format(" TJ's Preset {0}: {1} part(s) changed, {2} skipped — those guns' balances can't take them.", this._AddAllPreset, changedParts, skippedParts);
+                }
+            }
+
+            MessageBox.Show(
+                message,
+                "Add All",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
 
         // Added 2026-11-30: open the selected weapon or item in the

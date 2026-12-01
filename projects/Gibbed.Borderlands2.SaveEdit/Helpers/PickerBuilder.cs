@@ -61,6 +61,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             public string SubGroup { get; set; }
             public int GroupOrder { get; set; }
             public int SubGroupOrder { get; set; }
+
+            // True when the gun this entry builds carries the Gemstone
+            // prefix (Fight for Sanctuary's nameless unique prefix):
+            // those guns are the "gemstones", and the data grades them
+            // Legendary and Pearlescent, not Effervescent, so Add All
+            // needs this flag to find them at all.
+            public bool IsGemstone { get; set; }
         }
 
         // Balance path -> DLC set id, from the Asset Library Manager.
@@ -389,6 +396,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Other";
             }
         }
+
+        // The Gemstone prefix (Fight for Sanctuary): a unique name part
+        // with an EMPTY display name, so guns that carry it show bare
+        // titles. Twelve balances build with it, all in set 22 — the
+        // Hornet, the Infinity, the HellFire, the Toothpick, the Peak
+        // Opener, the World Burn, the Infection Cleaner, the
+        // Swordsplosion, the Brothers, the Morde, the Chaude Mama, and
+        // a test "Fire" pistol that also lists in the picker. The data
+        // grades them Legendary and Pearlescent (the one true
+        // Effervescent balance is the grade-7 Torgue shotgun), so
+        // "add all gemstones" cannot be a rarity filter on the grade
+        // digit: it is this prefix.
+        internal const string GemstonePrefixPath =
+            "GD_Anemone_Weapons.Name.Prefix.Prefix_Gemstone_Rock";
 
         // Rarity for a weapon balance, from the grade digit in the
         // balance name itself ("AR_Bandit_3_Rare_Alien" -> 3 -> Rare).
@@ -1075,6 +1096,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     SubGroup = rarity,
                     GroupOrder = WeaponFamilyOrder(group),
                     SubGroupOrder = RarityOrder(rarity),
+                    IsGemstone = weapon.PrefixPart == GemstonePrefixPath,
                 });
             }
 

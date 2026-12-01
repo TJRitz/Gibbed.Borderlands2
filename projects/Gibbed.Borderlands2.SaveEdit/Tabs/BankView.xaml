@@ -95,14 +95,63 @@
                     </ItemsControl>
                 </xctk:DropDownButton.DropDownContent>
             </xctk:DropDownButton>
-            <Separator />
+            <!-- Added 2026-11-30: "Add All" — bulk-add every gun in a
+                 set that matches the ticked types and the rarity, built
+                 whole (PickerBuilder, same default parts as New
+                 Weapon), Normal or with TJ's Preset 1 / 2. The panel
+                 counts the matches live; the Add button adds what fits
+                 and always reports what went in. The DLC list is the
+                 same grouped set list as New Weapon — packs with no
+                 listable weapons are hidden there, so they are hidden
+                 here too. (The two ButtonBar separators Rick put here
+                 are gone — on dark themes the line is nearly invisible
+                 and they just read as wide empty gaps.) -->
+            <xctk:DropDownButton x:Name="AddAllDropDownButton"
+                                 IsEnabled="{Binding Path=HasWeaponPickerPackages}"
+                                 IsOpen="{Binding Path=AddAllDropDownIsOpen, Mode=TwoWay}">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Add All" />
+                </StackPanel>
+                <xctk:DropDownButton.DropDownContent>
+                    <StackPanel Width="320" Margin="8">
+                        <TextBlock Text="Set" Foreground="{StaticResource TjText}" Margin="0,0,0,2" />
+                        <ComboBox Style="{StaticResource {x:Type ComboBox}}"
+                                  ItemsSource="{Binding Path=WeaponPickerPackages}"
+                                  DisplayMemberPath="DisplayName"
+                                  SelectedValuePath="Id"
+                                  SelectedValue="{Binding Path=AddAllSetId, Mode=TwoWay}" />
+                        <TextBlock Text="Types" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
+                        <CheckBox Content="All" IsChecked="{Binding Path=AddAllAllTypes, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <UniformGrid Columns="2">
+                            <CheckBox Content="Pistols" IsChecked="{Binding Path=AddAllPistols, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Assault Rifles" IsChecked="{Binding Path=AddAllAssaultRifles, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Shotguns" IsChecked="{Binding Path=AddAllShotguns, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="SMGs" IsChecked="{Binding Path=AddAllSmgs, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Sniper Rifles" IsChecked="{Binding Path=AddAllSniperRifles, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Launchers" IsChecked="{Binding Path=AddAllLaunchers, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        </UniformGrid>
+                        <TextBlock Text="Rarity" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
+                        <ComboBox Style="{StaticResource {x:Type ComboBox}}"
+                                  ItemsSource="{Binding Path=AddAllRarities}"
+                                  SelectedItem="{Binding Path=AddAllRarity, Mode=TwoWay}" />
+                        <TextBlock Text="Parts" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
+                        <RadioButton Content="Normal" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPresetNormal, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <RadioButton Content="TJ's Preset 1" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset1, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <RadioButton Content="TJ's Preset 2" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset2, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <TextBlock Text="{Binding Path=AddAllMatchingText}" Foreground="{StaticResource TjText}" Margin="0,8,0,4" />
+                        <Button Command="{Binding Path=AddAll}"
+                                IsEnabled="{Binding Path=CanAddAll}">
+                            <Label Content="{Binding Path=AddAllButtonText}" />
+                        </Button>
+                    </StackPanel>
+                </xctk:DropDownButton.DropDownContent>
+            </xctk:DropDownButton>
             <Button>
                 <c:Message.Attach>PasteCode</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Paste Code" />
                 </StackPanel>
             </Button>
-            <Separator />
             <!-- Added 2026-11-30 (Terry): the Bank gets the same action
                  buttons as the Backpack. Copy/Duplicate/Delete use the
                  Bank's SelectedSlot methods; Add to Backpack is
