@@ -41,9 +41,21 @@
 // the BLCM wiki Hex Edits archive, and Sanity Saver's
 // documented validator spec — see sanity-check-patch-research.md
 // in the project notes.
+//
+// The console card (added with the Multitool absorption) turns
+// on the in-game console for both games: the `set` command
+// enabled, the auto-`say` prefix removed, and the console key
+// written to WillowInput.ini. Console patterns are credited in
+// the Multitool to Shadowevil1996; the full pattern inventory
+// (anchors, version tables, quirks) is in
+// multitool-patterns-full.md in the project notes. The
+// standalone Assault on Dragon Keep game is never targeted by
+// the console patches — the `set` edit breaks it — so console
+// patching refuses exes it positively identifies as that game.
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using Microsoft.Win32;
@@ -102,6 +114,20 @@ namespace Gibbed.Borderlands2.SaveEdit
             // a guessed call target.
             public bool RequiresRecordedOriginal;
 
+            // Optional per-variant exe-version gates, parallel
+            // to OriginalVariants (null = every variant applies
+            // to every version). A variant is skipped when the
+            // exe version falls outside its [min, max] range.
+            // The console `say` site needs this: its patch
+            // mechanism changed with the UHD update, and the
+            // pre-UHD anchor could false-match on a UHD exe
+            // (the Hex Multitool selects the mechanism by exe
+            // version the same way). All variants of a site
+            // share one length and one patch window, so the
+            // Patched mask lines up whichever variant matched.
+            public int[] VariantMinVersions;
+            public int[] VariantMaxVersions;
+
             // The pattern that matches the patched form: patched
             // bytes where Patched sets them, the variant's bytes
             // (or wildcards) elsewhere.
@@ -132,12 +158,27 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Resolves a site against the exe bytes. Returns the
         // match offset, or -1 (not found) / -2 (ambiguous).
-        // patchedForm selects which form to look for.
+        // patchedForm selects which form to look for. version
+        // is the exe's version-enum value (see GetExeVersion);
+        // variants gated outside it are skipped.
         private static int ResolveSite(
-            byte[] bytes, PatchSite site, bool patchedForm)
+            byte[] bytes, PatchSite site, bool patchedForm, int version)
         {
-            foreach (var variant in site.OriginalVariants)
+            for (int v = 0; v < site.OriginalVariants.Length; v++)
             {
+                if (site.VariantMinVersions != null &&
+                    version < site.VariantMinVersions[v])
+                {
+                    continue;
+                }
+
+                if (site.VariantMaxVersions != null &&
+                    version > site.VariantMaxVersions[v])
+                {
+                    continue;
+                }
+
+                var variant = site.OriginalVariants[v];
                 var patterns = new List<byte?[]>();
                 if (patchedForm == true)
                 {
@@ -382,6 +423,242 @@ namespace Gibbed.Borderlands2.SaveEdit
         // when it does not resolve, patching refuses and the
         // read-only diagnostic reports what the scan found.
 
+        // ----------------------------------------------------------------
+        // The console card (Multitool absorption)
+        // ----------------------------------------------------------------
+
+        // The in-game console needs two exe edits plus a config
+        // key (the key lives in WillowInput.ini, handled further
+        // down — it is not a byte patch):
+        //
+        //   * `set` command enable. Stock, the console's `set`
+        //     command is compiled out by a test: add esp, 0xC /
+        //     test eax, eax / jne ... — the patch flips the
+        //     test's second byte C0 -> FF (test eax, edi in
+        //     encoding terms; in practice it makes the branch
+        //     always fall through to the `set` handler). One
+        //     byte changes. Patterns verified from the Hex
+        //     Multitool's library (SetCommandWildcard /
+        //     SetCommandByte; console patterns credited there
+        //     to Shadowevil1996). This edit is what lets text
+        //     mods run in game.
+        //
+        //   * auto-`say` removal. Stock, console input that is
+        //     not a known command gets prefixed with "say " and
+        //     sent as chat text. The prefix is a UTF-16 string
+        //     ("say " = 73 00 61 00 79 00 20 00) inside a longer
+        //     console string; zeroing its first six bytes
+        //     removes the prefix while leaving the space. The
+        //     string layout changed with the UHD update, so
+        //     the site carries a UHD+ variant and a pre-UHD
+        //     variant, selected by exe version exactly like
+        //     the Multitool selects its mechanism. Restore
+        //     writes the correct stock bytes (73 00 61 00
+        //     79 00) — the Multitool has a restore quirk that
+        //     writes "s9y" on one path; not copied here.
+        //
+        // Both sites follow the sanity discipline: exactly one
+        // match per site with the stock bytes as the pre-image,
+        // or nothing is written. Unlike the sanity groups, the
+        // console sites resolve per site — an exe with `set`
+        // already enabled by another tool still gets its `say`
+        // prefix removed (and vice versa).
+        //
+        // The standalone Assault on Dragon Keep game must never
+        // get the `set` edit (it breaks that game); console
+        // patching refuses exes identified as that standalone
+        // (see IsDragonKeepStandalone).
+
+        // `set` site, Borderlands 2. Strict variant: the
+        // Multitool's 12-byte byte-form anchor followed by the
+        // 8-byte site. Loose variant: the site alone, padded
+        // with leading wildcards so both variants share the
+        // patch byte at index 16. Only byte 16 changes
+        // (C0 -> FF).
+        private static PatchSite Bl2SetCommandSite()
+        {
+            var anchored = new byte?[]
+            {
+                0xFF, 0x68, 0x98, 0xE8, 0xF2, 0x01, 0x51, 0xE8,
+                0x14, 0x5B, 0xD3, 0xFF,
+                0x83, 0xC4, 0x0C, 0x85, 0xC0, 0x75, 0x1A, 0x6A,
+            };
+            var plain = new byte?[anchored.Length];
+            var site = new byte?[]
+            {
+                0x83, 0xC4, 0x0C, 0x85, 0xC0, 0x75, 0x1A, 0x6A,
+            };
+            Array.Copy(site, 0, plain, 12, site.Length);
+
+            var patched = new byte?[anchored.Length];
+            patched[16] = 0xFF;
+
+            return new PatchSite()
+            {
+                Name = "Console Set Command",
+                OriginalVariants = new[] { anchored, plain },
+                Patched = patched,
+            };
+        }
+
+        // `set` site, The Pre-Sequel. Same test, one byte
+        // longer (the site ends 6A 01). The Multitool's TPS
+        // byte-form anchor is 16 bytes and already ends with
+        // the site's first four bytes, so the strict variant
+        // is anchor + site[4..8]. Patch byte at index 16.
+        private static PatchSite TpsSetCommandSite()
+        {
+            var anchored = new byte?[]
+            {
+                0xFF, 0x68, 0x90, 0x17, 0xDB, 0x01, 0x51, 0xE8,
+                0xD5, 0x55, 0x58, 0xFF, 0x83, 0xC4, 0x0C, 0x85,
+                0xC0, 0x75, 0x1A, 0x6A, 0x01,
+            };
+            var plain = new byte?[anchored.Length];
+            var site = new byte?[]
+            {
+                0x83, 0xC4, 0x0C, 0x85, 0xC0, 0x75, 0x1A, 0x6A, 0x01,
+            };
+            Array.Copy(site, 0, plain, 12, site.Length);
+
+            var patched = new byte?[anchored.Length];
+            patched[16] = 0xFF;
+
+            return new PatchSite()
+            {
+                Name = "Console Set Command",
+                OriginalVariants = new[] { anchored, plain },
+                Patched = patched,
+            };
+        }
+
+        // The stock "say" window shared by every say variant:
+        // UTF-16 s, a, y (the trailing space pair stays).
+        private static readonly byte[] _SayWindowStock =
+            new byte[] { 0x73, 0x00, 0x61, 0x00, 0x79, 0x00 };
+
+        // `say` site builder. Both variants are 33 bytes with
+        // the six-byte window at index 16, so one Patched mask
+        // serves both. The UHD+ variant is the documented
+        // string pattern (UTF-16 tail of "…aw [GT]" + "say " +
+        // "msg ") with the window written as its literal stock
+        // bytes instead of the Multitool's wildcards — the
+        // pre-image check is the point. The pre-UHD variant is
+        // game-specific (see the two builders below).
+        private static PatchSite SaySite(byte?[] preUhdVariant)
+        {
+            var uhd = new byte?[]
+            {
+                0x61, 0x00, 0x77, 0x00, 0x20, 0x00, 0x5B, 0x00,
+                0x47, 0x00, 0x54, 0x00, 0x5D, 0x00, 0x00, 0x00,
+                0x73, 0x00, 0x61, 0x00, 0x79, 0x00,
+                0x20, 0x00, 0x00, 0x00, 0x00, 0x00,
+                0x6D, 0x73, 0x67, 0x20,
+                null,
+            };
+
+            var patched = new byte?[uhd.Length];
+            for (int i = 0; i < _SayWindowStock.Length; i++)
+            {
+                patched[16 + i] = 0x00;
+            }
+
+            return new PatchSite()
+            {
+                Name = "Console Say Prefix",
+                OriginalVariants = new[] { uhd, preUhdVariant },
+                Patched = patched,
+                VariantMinVersions = new[] { 2, int.MinValue },
+                VariantMaxVersions = new[] { int.MaxValue, 1 },
+            };
+        }
+
+        // Pre-UHD Borderlands 2: the Multitool anchors on the
+        // ASCII tail "ionTime\0" and patches six bytes at
+        // anchor+8. The variant pads eight wildcards in front
+        // so the window lands at index 16 like the UHD+ form;
+        // the fixed content is the anchor plus the literal
+        // stock window (the pre-image check).
+        private static PatchSite Bl2SaySite()
+        {
+            var preUhd = new byte?[33];
+            var anchor = new byte?[]
+            {
+                0x69, 0x6F, 0x6E, 0x54, 0x69, 0x6D, 0x65, 0x00,
+            };
+            Array.Copy(anchor, 0, preUhd, 8, anchor.Length);
+            for (int i = 0; i < _SayWindowStock.Length; i++)
+            {
+                preUhd[16 + i] = _SayWindowStock[i];
+            }
+
+            return SaySite(preUhd);
+        }
+
+        // Pre-UHD Pre-Sequel: the Multitool anchors on the
+        // bytes after the window (space pair, padding, "Poly")
+        // and patches six bytes at anchor-5 — the window's
+        // last byte is the anchor's first. The variant writes
+        // the whole stock sequence: window, then the anchor
+        // tail. Sixteen leading wildcards put the window at
+        // index 16.
+        private static PatchSite TpsSaySite()
+        {
+            var preUhd = new byte?[33];
+            for (int i = 0; i < _SayWindowStock.Length; i++)
+            {
+                preUhd[16 + i] = _SayWindowStock[i];
+            }
+
+            var tail = new byte?[]
+            {
+                0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                0x50, 0x6F, 0x6C, 0x79,
+            };
+            Array.Copy(tail, 0, preUhd, 22, tail.Length);
+
+            return SaySite(preUhd);
+        }
+
+        // The Multitool's Pre-Sequel patch list removes `say`
+        // at a code site instead of the string: the five bytes
+        // before this pattern become push 0 + NOPs
+        // (6A 00 90 90 90). This editor patches the string
+        // form for both games (same end state, and the string
+        // restore bytes are known exactly), but recognizes
+        // the code form as "already removed" so an exe patched
+        // that way is not patched twice or misreported. The
+        // code form's stock bytes are a build-specific push
+        // immediate, so it is never reversed here — restore
+        // says so and points at the backup / Steam verify.
+        private static readonly byte?[] _TpsSayCodePatchedPattern =
+            new byte?[]
+            {
+                0x6A, 0x00, 0x90, 0x90, 0x90,
+                0x8D, 0x4D, 0x98, null, null, null, null, null,
+                0x8D, 0x4D, 0xD4, 0x51,
+            };
+
+        private static readonly PatchGroup _Bl2ConsoleGroup = new PatchGroup()
+        {
+            Name = "Console",
+            Sites = new[]
+            {
+                Bl2SetCommandSite(),
+                Bl2SaySite(),
+            },
+        };
+
+        private static readonly PatchGroup _TpsConsoleGroup = new PatchGroup()
+        {
+            Name = "Console",
+            Sites = new[]
+            {
+                TpsSetCommandSite(),
+                TpsSaySite(),
+            },
+        };
+
         private sealed class PatchProfile
         {
             public GameKind Game;
@@ -393,11 +670,44 @@ namespace Gibbed.Borderlands2.SaveEdit
             public string EpicFolderName;
             public PatchGroup WeaponGroup;
             public PatchGroup ItemGroup;
+            public PatchGroup ConsoleGroup;
 
-            public PatchGroup[] Groups
+            // Documents\My Games\<IniFolderName>\WillowGame\
+            // Config\WillowInput.ini — where ConsoleKey lives.
+            public string IniFolderName;
+
+            // PE FileVersion string -> version-enum value, the
+            // same mapping the Hex Multitool uses to pick patch
+            // mechanisms (2 = UHD, 4 = UHD DLC, ...). Unknown
+            // versions map to FutureVersion, which selects the
+            // modern (UHD+) mechanisms — and the exactly-one
+            // rule still refuses anything that does not match.
+            public Dictionary<string, int> VersionTable;
+            public int FutureVersion;
+
+            // The groups DisableSanityCheck / RestoreOriginal
+            // act on. The console group is patched and restored
+            // separately (EnableConsole / RestoreConsole) so
+            // the two features never undo each other by
+            // accident; RestoreOriginal's whole-exe backup copy
+            // still restores everything the backup holds.
+            public PatchGroup[] SanityGroups
             {
                 get { return new[] { this.WeaponGroup, this.ItemGroup }; }
             }
+        }
+
+        private static Dictionary<string, int> BuildVersionTable(
+            params string[] entries)
+        {
+            var table = new Dictionary<string, int>();
+            foreach (var entry in entries)
+            {
+                var parts = entry.Split('=');
+                table[parts[0]] = int.Parse(parts[1]);
+            }
+
+            return table;
         }
 
         private static readonly PatchProfile _Bl2Profile = new PatchProfile()
@@ -411,6 +721,22 @@ namespace Gibbed.Borderlands2.SaveEdit
             EpicFolderName = "Borderlands2",
             WeaponGroup = _WeaponGroup,
             ItemGroup = _ItemGroup,
+            ConsoleGroup = _Bl2ConsoleGroup,
+            IniFolderName = "Borderlands 2",
+            FutureVersion = 2048,
+            VersionTable = BuildVersionTable(
+                "1.0.38.1055911=1",
+                "1.0.112.1838877=2",
+                "1.0.228.55487=4",
+                "1.0.228.1890495=4",
+                "1.0.18.2132147=8",
+                "1.0.19.2134463=16",
+                "1.0.138.2140712=32",
+                "1.0.145.2209847=64",
+                "1.0.222.2140712=128",
+                "1.0.236.2209847=256",
+                "1.0.179.2464059=512",
+                "1.0.257.2863302=1024"),
         };
 
         private static readonly PatchProfile _TpsProfile = new PatchProfile()
@@ -424,11 +750,102 @@ namespace Gibbed.Borderlands2.SaveEdit
             EpicFolderName = "BorderlandsPreSequel",
             WeaponGroup = _TpsWeaponGroup,
             ItemGroup = _ItemGroup,
+            ConsoleGroup = _TpsConsoleGroup,
+            IniFolderName = "Borderlands The Pre-Sequel",
+            FutureVersion = 1024,
+            VersionTable = BuildVersionTable(
+                "1.0.50.1100103=1",
+                "1.0.94.1838608=2",
+                "1.0.3.2132293=4",
+                "1.0.4.2134471=8",
+                "1.0.110.2140713=16",
+                "1.0.125.2209892=32",
+                "1.0.96.2140713=64",
+                "1.0.107.2209892=128",
+                "1.0.155.2464059=256",
+                "1.0.182.2863302=512"),
         };
 
         private static PatchProfile ProfileFor(GameKind game)
         {
             return game == GameKind.PreSequel ? _TpsProfile : _Bl2Profile;
+        }
+
+        // The exe's version-enum value from its PE FileVersion
+        // string, via the profile's table (the Hex Multitool's
+        // mapping). Anything unlisted or unreadable maps to
+        // the profile's Future value, which selects the modern
+        // (UHD+) patch mechanisms; the exactly-one rule still
+        // refuses exes whose bytes do not match.
+        private static int GetExeVersion(string exePath, PatchProfile profile)
+        {
+            try
+            {
+                var info = FileVersionInfo.GetVersionInfo(exePath);
+                var fileVersion = info.FileVersion;
+                int version;
+                if (fileVersion != null &&
+                    profile.VersionTable.TryGetValue(
+                        fileVersion.Trim(), out version) == true)
+                {
+                    return version;
+                }
+            }
+            catch
+            {
+            }
+
+            return profile.FutureVersion;
+        }
+
+        // The standalone Assault on Dragon Keep game ("Tiny
+        // Tina's Assault on Dragon Keep: A Wonderlands
+        // One-shot Adventure") is a different binary from
+        // Borderlands 2, and the console `set` edit breaks it.
+        // Console patching refuses exes that positively
+        // identify as that standalone — by install path or by
+        // the version resource's product strings. Borderlands
+        // 2 itself (which contains the Dragon Keep DLC) does
+        // not carry these strings in its exe path or product
+        // name, so it is never mistaken for the standalone.
+        public static bool IsDragonKeepStandalone(string exePath)
+        {
+            if (string.IsNullOrEmpty(exePath) == true)
+            {
+                return false;
+            }
+
+            try
+            {
+                if (ContainsDragonKeepMarker(exePath) == true)
+                {
+                    return true;
+                }
+
+                var info = FileVersionInfo.GetVersionInfo(exePath);
+                return ContainsDragonKeepMarker(info.ProductName) == true ||
+                    ContainsDragonKeepMarker(info.FileDescription) == true ||
+                    ContainsDragonKeepMarker(info.InternalName) == true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool ContainsDragonKeepMarker(string text)
+        {
+            if (string.IsNullOrEmpty(text) == true)
+            {
+                return false;
+            }
+
+            return text.IndexOf(
+                    "Dragon Keep", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf(
+                    "One-shot", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                text.IndexOf(
+                    "OneShot", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         // ----------------------------------------------------------------
@@ -777,7 +1194,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public static PatchState GetWeaponPatchState(string exePath, GameKind game)
         {
-            return GetGroupState(exePath, ProfileFor(game).WeaponGroup);
+            var profile = ProfileFor(game);
+            return GetGroupState(exePath, profile, profile.WeaponGroup);
         }
 
         public static PatchState GetItemPatchState(string exePath)
@@ -787,10 +1205,12 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public static PatchState GetItemPatchState(string exePath, GameKind game)
         {
-            return GetGroupState(exePath, ProfileFor(game).ItemGroup);
+            var profile = ProfileFor(game);
+            return GetGroupState(exePath, profile, profile.ItemGroup);
         }
 
-        private static PatchState GetGroupState(string exePath, PatchGroup group)
+        private static PatchState GetGroupState(
+            string exePath, PatchProfile profile, PatchGroup group)
         {
             if (group.IsCovered == false)
             {
@@ -813,10 +1233,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return PatchState.Unreadable;
             }
 
-            return GetGroupStateFromBytes(bytes, group);
+            return GetGroupStateFromBytes(
+                bytes, group, GetExeVersion(exePath, profile));
         }
 
-        private static PatchState GetGroupStateFromBytes(byte[] bytes, PatchGroup group)
+        private static PatchState GetGroupStateFromBytes(
+            byte[] bytes, PatchGroup group, int version)
         {
             if (group.IsCovered == false)
             {
@@ -829,8 +1251,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             foreach (var site in group.Sites)
             {
-                int originalOffset = ResolveSite(bytes, site, false);
-                int patchedOffset = ResolveSite(bytes, site, true);
+                int originalOffset = ResolveSite(bytes, site, false, version);
+                int patchedOffset = ResolveSite(bytes, site, true, version);
 
                 if (originalOffset == -2 || patchedOffset == -2)
                 {
@@ -1049,7 +1471,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // Pre-Sequel exe: append the generic idiom scan
                 // so the report still carries evidence about
                 // where this build's item validator lives.
-                AppendTpsItemIdiomScan(bytes, report);
+                AppendTpsItemIdiomScan(
+                    bytes, report, GetExeVersion(exePath, ProfileFor(game)));
             }
 
             return report.ToString();
@@ -1065,7 +1488,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // item validator's call site ever moves in a future
         // build, this scan is the evidence for finding it.
         private static void AppendTpsItemIdiomScan(
-            byte[] bytes, StringBuilder report)
+            byte[] bytes, StringBuilder report, int version)
         {
             report.AppendLine("additional scan — validator idiom sites (cmp [reg+off],0 / lea / je):");
             int idiomCandidates = 0;
@@ -1073,10 +1496,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             var weaponOffsets = new List<int>();
             foreach (var site in _TpsWeaponGroup.Sites)
             {
-                int offset = ResolveSite(bytes, site, false);
+                int offset = ResolveSite(bytes, site, false, version);
                 if (offset < 0)
                 {
-                    offset = ResolveSite(bytes, site, true);
+                    offset = ResolveSite(bytes, site, true, version);
                 }
 
                 if (offset >= 0)
@@ -1129,6 +1552,50 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Patching
         // ----------------------------------------------------------------
 
+        // Writes the changed byte ranges of an expected image
+        // into the exe in place, then re-reads the exe and
+        // compares it against the expected image byte-for-byte.
+        // Any failure restores the backup immediately. The
+        // caller must have created (and verified) the backup
+        // before calling — no backup, no patch.
+        private static bool WriteAndVerifyImage(
+            string exePath, byte[] expectedImage, List<int[]> ranges,
+            string backupPath, out string error)
+        {
+            error = null;
+
+            try
+            {
+                using (var stream = new FileStream(
+                    exePath, FileMode.Open, FileAccess.Write, FileShare.None))
+                {
+                    foreach (var range in ranges)
+                    {
+                        stream.Seek(range[0], SeekOrigin.Begin);
+                        stream.Write(expectedImage, range[0], range[1]);
+                    }
+
+                    stream.Flush();
+                }
+            }
+            catch (Exception ex)
+            {
+                RestoreFromBackupFile(exePath, backupPath);
+                error = "writing failed (" + ex.Message + ")";
+                return false;
+            }
+
+            string verifyError;
+            if (VerifyPatched(exePath, expectedImage, out verifyError) == false)
+            {
+                RestoreFromBackupFile(exePath, backupPath);
+                error = "verification failed (" + verifyError + ")";
+                return false;
+            }
+
+            return true;
+        }
+
         public static PatchResult DisableSanityCheck(string exePath)
         {
             return DisableSanityCheck(exePath, GameKind.Borderlands2);
@@ -1163,19 +1630,21 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return result;
             }
 
+            int version = GetExeVersion(exePath, profile);
+
             // Every covered group must resolve cleanly: Enabled
             // (patch it) or Disabled (already off, skip it).
             // Anything else refuses the whole patch.
             var groupsToPatch = new List<PatchGroup>();
             var alreadyOff = new List<string>();
-            foreach (var group in profile.Groups)
+            foreach (var group in profile.SanityGroups)
             {
                 if (group.IsCovered == false)
                 {
                     continue;
                 }
 
-                var state = GetGroupStateFromBytes(original, group);
+                var state = GetGroupStateFromBytes(original, group, version);
                 if (state == PatchState.Disabled)
                 {
                     alreadyOff.Add(group.Name);
@@ -1209,7 +1678,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 foreach (var site in group.Sites)
                 {
-                    int offset = ResolveSite(original, site, false);
+                    int offset = ResolveSite(original, site, false, version);
                     if (offset < 0)
                     {
                         result.Message = group.Name + ": " + StateRefusalMessage(
@@ -1252,34 +1721,13 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             result.BackupPath = backupPath;
 
-            // Write only the changed bytes, in place.
-            try
+            // Write only the changed bytes, in place, then
+            // verify against the expected image.
+            string writeError;
+            if (WriteAndVerifyImage(
+                    exePath, patched, ranges, backupPath, out writeError) == false)
             {
-                using (var stream = new FileStream(
-                    exePath, FileMode.Open, FileAccess.Write, FileShare.None))
-                {
-                    foreach (var range in ranges)
-                    {
-                        stream.Seek(range[0], SeekOrigin.Begin);
-                        stream.Write(patched, range[0], range[1]);
-                    }
-
-                    stream.Flush();
-                }
-            }
-            catch (Exception ex)
-            {
-                RestoreFromBackupFile(exePath, backupPath);
-                result.Message = "Writing the patch failed (" + ex.Message + "). The original exe was restored from the backup.";
-                return result;
-            }
-
-            // Verify: re-read and compare against the expected image.
-            string verifyError;
-            if (VerifyPatched(exePath, patched, out verifyError) == false)
-            {
-                RestoreFromBackupFile(exePath, backupPath);
-                result.Message = "The patch did not verify (" + verifyError + "). The original exe was restored from the backup.";
+                result.Message = "The patch did not go in (" + writeError + "). The original exe was restored from the backup.";
                 return result;
             }
 
@@ -1353,14 +1801,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // The backup must itself be a recognized exe: every
                 // covered group in a known state. Refuse a backup
                 // that matches nothing we recognize.
-                foreach (var group in profile.Groups)
+                int backupVersion = GetExeVersion(backupPath, profile);
+                foreach (var group in profile.SanityGroups)
                 {
                     if (group.IsCovered == false)
                     {
                         continue;
                     }
 
-                    var backupState = GetGroupStateFromBytes(backupBytes, group);
+                    var backupState = GetGroupStateFromBytes(
+                        backupBytes, group, backupVersion);
                     if (backupState == PatchState.UnknownBuild ||
                         backupState == PatchState.Ambiguous)
                     {
@@ -1368,6 +1818,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                         return result;
                     }
                 }
+
+                // The console sites are deliberately not part of
+                // this check: the backup copy restores the whole
+                // exe, console state included, and the console
+                // card reports whatever state comes back. Only
+                // the sanity groups gate the restore, as before.
 
                 try
                 {
@@ -1416,15 +1872,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return result;
             }
 
+            int version = GetExeVersion(exePath, profile);
             var groupsToReverse = new List<PatchGroup>();
-            foreach (var group in profile.Groups)
+            foreach (var group in profile.SanityGroups)
             {
                 if (group.IsCovered == false)
                 {
                     continue;
                 }
 
-                var state = GetGroupStateFromBytes(current, group);
+                var state = GetGroupStateFromBytes(current, group, version);
                 if (state == PatchState.Enabled)
                 {
                     continue;
@@ -1461,7 +1918,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         continue;
                     }
 
-                    if (FindRecordedSite(patchRecord, current, site) == null)
+                    if (FindRecordedSite(patchRecord, current, site, version) == null)
                     {
                         result.Message = group.Name + ": this exe's item call was patched without a patch record this editor can use (another tool may have patched it), so the original call bytes cannot be rebuilt safely. Nothing was changed.\n\nTo restore the item sanity check, either restore a backup of the exe or use Steam's \"verify integrity of game files\" — both put the original exe back.";
                         return result;
@@ -1485,7 +1942,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 foreach (var site in group.Sites)
                 {
-                    int offset = ResolveSite(current, site, true);
+                    int offset = ResolveSite(current, site, true, version);
                     if (offset < 0)
                     {
                         result.Message = group.Name + ": " + StateRefusalMessage(
@@ -1499,7 +1956,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     // patched positions.
                     if (site.RequiresRecordedOriginal == true)
                     {
-                        var recorded = FindRecordedSite(patchRecord, current, site);
+                        var recorded = FindRecordedSite(patchRecord, current, site, version);
                         for (int i = 0; i < site.Patched.Length; i++)
                         {
                             if (site.Patched[i].HasValue == true &&
@@ -1527,34 +1984,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            try
-            {
-                using (var stream = new FileStream(
-                    exePath, FileMode.Open, FileAccess.Write, FileShare.None))
-                {
-                    foreach (var range in ranges)
-                    {
-                        stream.Seek(range[0], SeekOrigin.Begin);
-                        stream.Write(restoredBytes, range[0], range[1]);
-                    }
-
-                    stream.Flush();
-                }
-            }
-            catch (Exception ex)
-            {
-                RestoreFromBackupFile(exePath, newBackupPath);
-                result.Message = "Reversing the patch failed (" + ex.Message + "). The exe was put back as it was.";
-                return result;
-            }
-
-            string verifyError;
-            bool statesOk = VerifyPatched(exePath, restoredBytes, out verifyError);
+            string writeError;
+            bool statesOk = WriteAndVerifyImage(
+                exePath, restoredBytes, ranges, newBackupPath, out writeError);
+            string verifyError = writeError;
             if (statesOk == true)
             {
                 foreach (var group in groupsToReverse)
                 {
-                    if (GetGroupState(exePath, group) != PatchState.Enabled)
+                    if (GetGroupState(exePath, profile, group) != PatchState.Enabled)
                     {
                         statesOk = false;
                         verifyError = group.Name + " did not return to the enabled state";
@@ -1590,6 +2028,989 @@ namespace Gibbed.Borderlands2.SaveEdit
                 default:
                     return "This game exe cannot be patched safely. Nothing was changed.";
             }
+        }
+
+        // ----------------------------------------------------------------
+        // Console card: state, enable, restore
+        // ----------------------------------------------------------------
+
+        // Per-site console state for the Settings card.
+        // SetState/SayState reuse PatchState: Enabled = stock
+        // bytes (set off / say present), Disabled = patched
+        // (set on / say removed). SayState counts the
+        // Multitool's TPS code-site form as removed;
+        // SayCodeFormPatched records that form separately
+        // because this editor does not reverse it.
+        internal sealed class ConsoleState
+        {
+            public PatchState SetState = PatchState.ExeMissing;
+            public PatchState SayState = PatchState.ExeMissing;
+            public bool SayStringPatched;
+            public bool SayCodeFormPatched;
+            public string ConsoleKey;
+            public bool IniFound;
+            public bool IniBackupExists;
+            public bool DragonKeepStandalone;
+        }
+
+        public static ConsoleState GetConsoleState(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var state = new ConsoleState();
+            state.DragonKeepStandalone = IsDragonKeepStandalone(exePath);
+
+            var iniPath = ConsoleIniPath(profile);
+            state.IniFound = iniPath != null && File.Exists(iniPath);
+            state.ConsoleKey = GetConsoleKey(profile);
+            state.IniBackupExists = FindNewestIniBackup(profile) != null;
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                return state;
+            }
+
+            byte[] bytes;
+            try
+            {
+                bytes = ReadExeBytes(exePath);
+            }
+            catch
+            {
+                state.SetState = PatchState.Unreadable;
+                state.SayState = PatchState.Unreadable;
+                return state;
+            }
+
+            FillConsoleSiteStates(
+                bytes, profile, GetExeVersion(exePath, profile), state);
+            return state;
+        }
+
+        private static void FillConsoleSiteStates(
+            byte[] bytes, PatchProfile profile, int version, ConsoleState state)
+        {
+            var setSite = profile.ConsoleGroup.Sites[0];
+            var saySite = profile.ConsoleGroup.Sites[1];
+
+            state.SetState = GetSiteState(bytes, setSite, version);
+
+            var sayStringState = GetSiteState(bytes, saySite, version);
+            state.SayStringPatched = sayStringState == PatchState.Disabled;
+            state.SayState = sayStringState;
+            state.SayCodeFormPatched = false;
+
+            if (profile.Game == GameKind.PreSequel)
+            {
+                var codeMatches = FindPattern(bytes, _TpsSayCodePatchedPattern);
+                if (codeMatches.Count > 1)
+                {
+                    state.SayState = PatchState.Ambiguous;
+                }
+                else if (codeMatches.Count == 1)
+                {
+                    state.SayCodeFormPatched = true;
+                    if (sayStringState == PatchState.Enabled)
+                    {
+                        // Removed at the code site by another
+                        // tool; the string itself is still stock.
+                        state.SayState = PatchState.Disabled;
+                    }
+                }
+            }
+        }
+
+        // One site's state: stock (Enabled), patched
+        // (Disabled), or a refusal state. Both forms present,
+        // or either form ambiguous, is Ambiguous.
+        private static PatchState GetSiteState(
+            byte[] bytes, PatchSite site, int version)
+        {
+            int originalOffset = ResolveSite(bytes, site, false, version);
+            int patchedOffset = ResolveSite(bytes, site, true, version);
+
+            if (originalOffset == -2 || patchedOffset == -2)
+            {
+                return PatchState.Ambiguous;
+            }
+
+            if (originalOffset >= 0 && patchedOffset >= 0)
+            {
+                return PatchState.Ambiguous;
+            }
+
+            if (originalOffset >= 0)
+            {
+                return PatchState.Enabled;
+            }
+
+            if (patchedOffset >= 0)
+            {
+                return PatchState.Disabled;
+            }
+
+            return PatchState.UnknownBuild;
+        }
+
+        // Applies a site's patched bytes to the expected image.
+        // The caller has already confirmed the site resolves
+        // in its stock form exactly once.
+        private static bool ApplySitePatch(
+            byte[] original, byte[] patched, PatchSite site,
+            int version, List<int[]> ranges)
+        {
+            int offset = ResolveSite(original, site, false, version);
+            if (offset < 0)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < site.Patched.Length; i++)
+            {
+                if (site.Patched[i].HasValue == true &&
+                    patched[offset + i] != site.Patched[i].Value)
+                {
+                    patched[offset + i] = site.Patched[i].Value;
+                    ranges.Add(new[] { offset + i, 1 });
+                }
+            }
+
+            return true;
+        }
+
+        // Reverses a site's patched bytes back to stock. Both
+        // console sites have fixed stock bytes at their patch
+        // positions (set: C0; say: 73 00 61 00 79 00 — the
+        // correct restore bytes, not the Multitool's "s9y"
+        // quirk), identical across variants, so the strictest
+        // variant's bytes are the restore bytes.
+        private static bool ReverseSitePatch(
+            byte[] current, byte[] restored, PatchSite site,
+            int version, List<int[]> ranges)
+        {
+            int offset = ResolveSite(current, site, true, version);
+            if (offset < 0)
+            {
+                return false;
+            }
+
+            var strictest = site.OriginalVariants[0];
+            for (int i = 0; i < site.Patched.Length; i++)
+            {
+                if (site.Patched[i].HasValue == true &&
+                    strictest[i].HasValue == true &&
+                    restored[offset + i] != strictest[i].Value)
+                {
+                    restored[offset + i] = strictest[i].Value;
+                    ranges.Add(new[] { offset + i, 1 });
+                }
+            }
+
+            return true;
+        }
+
+        public static PatchResult EnableConsole(
+            string exePath, GameKind game, string consoleKey)
+        {
+            var profile = ProfileFor(game);
+            var result = new PatchResult();
+
+            var key = CanonicalConsoleKey(consoleKey);
+            if (key == null)
+            {
+                result.Message = "\"" + consoleKey + "\" is not a console key the editor can set. Pick one from the list. Nothing was changed.";
+                return result;
+            }
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (IsDragonKeepStandalone(exePath) == true)
+            {
+                result.Message = "This looks like the standalone Assault on Dragon Keep game, so the console patches were not applied — the `set` edit breaks that game. Point the card at Borderlands 2 or The Pre-Sequel instead. Nothing was changed.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
+            {
+                result.Message = profile.DisplayName + " is still running. Quit the game first — patching a running game exe is not safe.";
+                return result;
+            }
+
+            byte[] original;
+            try
+            {
+                original = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
+                return result;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            var state = new ConsoleState();
+            FillConsoleSiteStates(original, profile, version, state);
+
+            if (state.SetState != PatchState.Enabled &&
+                state.SetState != PatchState.Disabled)
+            {
+                result.Message = "Console `set` command: " + StateRefusalMessage(state.SetState);
+                return result;
+            }
+
+            if (state.SayState != PatchState.Enabled &&
+                state.SayState != PatchState.Disabled)
+            {
+                result.Message = "Console auto-`say`: " + StateRefusalMessage(state.SayState);
+                return result;
+            }
+
+            var setSite = profile.ConsoleGroup.Sites[0];
+            var saySite = profile.ConsoleGroup.Sites[1];
+            bool patchSet = state.SetState == PatchState.Enabled;
+            bool patchSay = state.SayState == PatchState.Enabled;
+
+            var notes = new List<string>();
+            string backupPath = null;
+
+            if (patchSet == true || patchSay == true)
+            {
+                var patched = (byte[])original.Clone();
+                var ranges = new List<int[]>();
+                if ((patchSet == true &&
+                        ApplySitePatch(original, patched, setSite, version, ranges) == false) ||
+                    (patchSay == true &&
+                        ApplySitePatch(original, patched, saySite, version, ranges) == false))
+                {
+                    result.Message = "A console patch site stopped resolving while the patch was being prepared, so nothing was written.";
+                    return result;
+                }
+
+                string backupError;
+                if (TryCreateBackup(exePath, original, out backupPath, out backupError) == false)
+                {
+                    result.Message = "A backup of " + profile.ExeFileName + " could not be written, so nothing was patched. " + backupError;
+                    return result;
+                }
+
+                result.BackupPath = backupPath;
+
+                string writeError;
+                if (WriteAndVerifyImage(
+                        exePath, patched, ranges, backupPath, out writeError) == false)
+                {
+                    result.Message = "The console patch did not go in (" + writeError + "). The original exe was restored from the backup.";
+                    return result;
+                }
+
+                // Belt and braces: both sites must now read as
+                // patched, not just byte-equal to the image.
+                var check = new ConsoleState();
+                try
+                {
+                    FillConsoleSiteStates(
+                        ReadExeBytes(exePath), profile, version, check);
+                }
+                catch
+                {
+                    check.SetState = PatchState.Unreadable;
+                    check.SayState = PatchState.Unreadable;
+                }
+
+                if (check.SetState != PatchState.Disabled ||
+                    check.SayState != PatchState.Disabled)
+                {
+                    RestoreFromBackupFile(exePath, backupPath);
+                    result.Message = "The console patch wrote but the sites did not read back as patched, so the original exe was restored from the backup.";
+                    return result;
+                }
+
+                if (patchSet == true)
+                {
+                    notes.Add("`set` command enabled");
+                }
+
+                if (patchSay == true)
+                {
+                    notes.Add("auto-`say` prefix removed");
+                }
+            }
+            else
+            {
+                notes.Add("the console is already enabled in this exe");
+                if (state.SayCodeFormPatched == true &&
+                    state.SayStringPatched == false)
+                {
+                    notes.Add("the auto-`say` prefix was already removed by another tool");
+                }
+            }
+
+            // The console key: skip the write when the INI
+            // already has the chosen key.
+            string iniNote;
+            bool iniOk;
+            var currentKey = GetConsoleKey(profile);
+            if (currentKey != null &&
+                string.Equals(currentKey, key, StringComparison.OrdinalIgnoreCase) == true)
+            {
+                iniOk = true;
+                iniNote = "console key already set to " + key + " in WillowInput.ini.";
+            }
+            else
+            {
+                iniOk = TrySetConsoleKey(profile, key, out iniNote);
+            }
+
+            result.Success = iniOk;
+            var message = new StringBuilder();
+            message.Append(iniOk == true
+                ? "Console ready in " + profile.ExeFileName + ": "
+                : "Console patched in " + profile.ExeFileName + ", but the key step needs attention: ");
+            message.Append(string.Join(", ", notes.ToArray()));
+            message.Append(".");
+            if (backupPath != null)
+            {
+                message.Append("\n\nBackup of the original exe:\n" + backupPath);
+            }
+
+            message.Append("\n\n" + iniNote);
+            message.Append("\n\nIn game, press " + key + " to open the console, then type a command — `set` commands (how text mods run) work now, and commands are no longer turned into chat text. Steam's \"verify integrity of game files\" undoes the exe edits — just enable the console again here.");
+            message.Append("\n\nUse \"Restore console\" in Settings → Game Patches to undo this at any time.");
+            result.Message = message.ToString();
+            return result;
+        }
+
+        public static PatchResult RestoreConsole(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var result = new PatchResult();
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (IsDragonKeepStandalone(exePath) == true)
+            {
+                result.Message = "This looks like the standalone Assault on Dragon Keep game, so nothing was changed — this card only patches Borderlands 2 and The Pre-Sequel.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
+            {
+                result.Message = profile.DisplayName + " is still running. Quit the game first, then restore.";
+                return result;
+            }
+
+            byte[] current;
+            try
+            {
+                current = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
+                return result;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            var state = new ConsoleState();
+            FillConsoleSiteStates(current, profile, version, state);
+
+            if (state.SetState != PatchState.Enabled &&
+                state.SetState != PatchState.Disabled)
+            {
+                result.Message = "Console `set` command: " + StateRefusalMessage(state.SetState);
+                return result;
+            }
+
+            if (state.SayState != PatchState.Enabled &&
+                state.SayState != PatchState.Disabled)
+            {
+                result.Message = "Console auto-`say`: " + StateRefusalMessage(state.SayState);
+                return result;
+            }
+
+            var setSite = profile.ConsoleGroup.Sites[0];
+            var saySite = profile.ConsoleGroup.Sites[1];
+            bool reverseSet = state.SetState == PatchState.Disabled;
+            bool reverseSay = state.SayStringPatched == true;
+
+            var notes = new List<string>();
+            string backupPath = null;
+
+            if (reverseSet == true || reverseSay == true)
+            {
+                var restored = (byte[])current.Clone();
+                var ranges = new List<int[]>();
+                if ((reverseSet == true &&
+                        ReverseSitePatch(current, restored, setSite, version, ranges) == false) ||
+                    (reverseSay == true &&
+                        ReverseSitePatch(current, restored, saySite, version, ranges) == false))
+                {
+                    result.Message = "A console patch site stopped resolving while the restore was being prepared, so nothing was written.";
+                    return result;
+                }
+
+                string backupError;
+                if (TryCreateBackup(exePath, current, out backupPath, out backupError) == false)
+                {
+                    result.Message = "A backup of the current exe could not be written, so nothing was changed. " + backupError;
+                    return result;
+                }
+
+                result.BackupPath = backupPath;
+
+                string writeError;
+                if (WriteAndVerifyImage(
+                        exePath, restored, ranges, backupPath, out writeError) == false)
+                {
+                    result.Message = "The console restore did not go in (" + writeError + "). The exe was put back as it was.";
+                    return result;
+                }
+
+                var check = new ConsoleState();
+                try
+                {
+                    FillConsoleSiteStates(
+                        ReadExeBytes(exePath), profile, version, check);
+                }
+                catch
+                {
+                    check.SetState = PatchState.Unreadable;
+                    check.SayStringPatched = true;
+                }
+
+                if ((reverseSet == true && check.SetState != PatchState.Enabled) ||
+                    (reverseSay == true && check.SayStringPatched == true))
+                {
+                    RestoreFromBackupFile(exePath, backupPath);
+                    result.Message = "The console restore wrote but the sites did not read back as stock, so the exe was put back as it was.";
+                    return result;
+                }
+
+                if (reverseSet == true)
+                {
+                    notes.Add("`set` command back to stock");
+                }
+
+                if (reverseSay == true)
+                {
+                    notes.Add("auto-`say` prefix restored");
+                }
+            }
+            else
+            {
+                notes.Add("the console patches are already off in this exe");
+            }
+
+            if (state.SayCodeFormPatched == true)
+            {
+                notes.Add("note: this exe's auto-`say` removal was also done by another tool at a code site whose stock bytes differ per build, so that part was left alone — restore an exe backup (\"Restore original\") or use Steam's \"verify integrity of game files\" to undo it fully");
+            }
+
+            string iniNote;
+            int iniResult = TryRestoreConsoleKey(profile, out iniNote);
+
+            result.Success = iniResult != 2;
+            var message = new StringBuilder();
+            message.Append("Console restored in " + profile.ExeFileName + ": ");
+            message.Append(string.Join(", ", notes.ToArray()));
+            message.Append(".");
+            if (backupPath != null)
+            {
+                message.Append("\n\nThe patched exe was backed up first:\n" + backupPath);
+            }
+
+            message.Append("\n\n" + iniNote);
+            result.Message = message.ToString();
+            return result;
+        }
+
+        // ----------------------------------------------------------------
+        // Console key (WillowInput.ini)
+        // ----------------------------------------------------------------
+
+        // UE3 key names the picker offers. Tilde is the stock
+        // console key; the rest are keys Borderlands leaves
+        // free or rarely uses.
+        public static readonly string[] ConsoleKeyNames = new[]
+        {
+            "Tilde",
+            "F1", "F2", "F3", "F4", "F5", "F6",
+            "F7", "F8", "F9", "F10", "F11", "F12",
+            "Insert", "Home", "End", "PageUp", "PageDown",
+            "Pause", "ScrollLock",
+        };
+
+        private static string CanonicalConsoleKey(string key)
+        {
+            if (string.IsNullOrEmpty(key) == true)
+            {
+                return null;
+            }
+
+            foreach (var name in ConsoleKeyNames)
+            {
+                if (string.Equals(
+                        name, key.Trim(), StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return name;
+                }
+            }
+
+            return null;
+        }
+
+        private static string ConsoleIniPath(PatchProfile profile)
+        {
+            try
+            {
+                var documents = Environment.GetFolderPath(
+                    Environment.SpecialFolder.MyDocuments);
+                if (string.IsNullOrEmpty(documents) == true)
+                {
+                    return null;
+                }
+
+                return Path.Combine(
+                    documents, "My Games", profile.IniFolderName,
+                    "WillowGame", "Config", "WillowInput.ini");
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        // The ConsoleKey currently in WillowInput.ini, or null
+        // when the file, section, or key is absent.
+        public static string GetConsoleKey(GameKind game)
+        {
+            return GetConsoleKey(ProfileFor(game));
+        }
+
+        private static string GetConsoleKey(PatchProfile profile)
+        {
+            try
+            {
+                var path = ConsoleIniPath(profile);
+                if (path == null || File.Exists(path) == false)
+                {
+                    return null;
+                }
+
+                bool utf8Bom;
+                var text = DecodeIniText(File.ReadAllBytes(path), out utf8Bom);
+                return ParseConsoleKey(text);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static string ParseConsoleKey(string text)
+        {
+            string value = null;
+            bool inSection = false;
+            foreach (var rawLine in SplitIniLines(text))
+            {
+                var line = rawLine.Trim();
+                if (line.StartsWith("[") == true)
+                {
+                    inSection = string.Equals(
+                        line, "[Engine.Console]",
+                        StringComparison.OrdinalIgnoreCase);
+                    continue;
+                }
+
+                if (inSection == true && IsConsoleKeyLine(line) == true)
+                {
+                    int equals = line.IndexOf('=');
+                    value = line.Substring(equals + 1).Trim();
+                }
+            }
+
+            return string.IsNullOrEmpty(value) == true ? null : value;
+        }
+
+        private static bool IsConsoleKeyLine(string trimmedLine)
+        {
+            if (trimmedLine.StartsWith(
+                    "ConsoleKey", StringComparison.OrdinalIgnoreCase) == false)
+            {
+                return false;
+            }
+
+            var rest = trimmedLine.Substring("ConsoleKey".Length).TrimStart();
+            return rest.StartsWith("=") == true;
+        }
+
+        private static string[] SplitIniLines(string text)
+        {
+            return text.Split(
+                new[] { "\r\n", "\n" }, StringSplitOptions.None);
+        }
+
+        // Rewrites the [Engine.Console] ConsoleKey value,
+        // preserving every other line. Existing ConsoleKey
+        // lines in the section all get the new value (so the
+        // result is the same whichever one the game reads);
+        // a missing key is inserted under the section header;
+        // a missing section is appended.
+        private static string EditConsoleKeyText(string text, string key)
+        {
+            var newline = text.Contains("\r\n") == true ? "\r\n" : "\n";
+            var lines = new List<string>(SplitIniLines(text));
+
+            int sectionIndex = -1;
+            int sectionEnd = lines.Count;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                var line = lines[i].Trim();
+                if (line.StartsWith("[") == false)
+                {
+                    continue;
+                }
+
+                if (sectionIndex < 0)
+                {
+                    if (string.Equals(
+                            line, "[Engine.Console]",
+                            StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        sectionIndex = i;
+                    }
+                }
+                else
+                {
+                    sectionEnd = i;
+                    break;
+                }
+            }
+
+            if (sectionIndex < 0)
+            {
+                if (lines.Count > 0 && lines[lines.Count - 1] != "")
+                {
+                    lines.Add("");
+                }
+
+                lines.Add("[Engine.Console]");
+                lines.Add("ConsoleKey=" + key);
+                lines.Add("");
+                return string.Join(newline, lines.ToArray());
+            }
+
+            int replaced = 0;
+            for (int i = sectionIndex + 1; i < sectionEnd; i++)
+            {
+                if (IsConsoleKeyLine(lines[i].Trim()) == true)
+                {
+                    lines[i] = "ConsoleKey=" + key;
+                    replaced++;
+                }
+            }
+
+            if (replaced == 0)
+            {
+                lines.Insert(sectionIndex + 1, "ConsoleKey=" + key);
+            }
+
+            return string.Join(newline, lines.ToArray());
+        }
+
+        // INI text round-trip: a UTF-8 BOM file stays UTF-8;
+        // anything else is decoded as ISO-8859-1, which maps
+        // bytes 1:1, so untouched lines re-encode to the exact
+        // original bytes whatever encoding the game used.
+        private static string DecodeIniText(byte[] bytes, out bool utf8Bom)
+        {
+            utf8Bom = bytes.Length >= 3 &&
+                bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+            if (utf8Bom == true)
+            {
+                return Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
+            }
+
+            return Encoding.GetEncoding(28591).GetString(bytes);
+        }
+
+        private static byte[] EncodeIniText(string text, bool utf8Bom)
+        {
+            if (utf8Bom == false)
+            {
+                return Encoding.GetEncoding(28591).GetBytes(text);
+            }
+
+            var body = Encoding.UTF8.GetBytes(text);
+            var bytes = new byte[body.Length + 3];
+            bytes[0] = 0xEF;
+            bytes[1] = 0xBB;
+            bytes[2] = 0xBF;
+            Array.Copy(body, 0, bytes, 3, body.Length);
+            return bytes;
+        }
+
+        private static bool TrySetConsoleKey(
+            PatchProfile profile, string key, out string note)
+        {
+            var iniPath = ConsoleIniPath(profile);
+            if (iniPath == null)
+            {
+                note = "the WillowInput.ini path could not be worked out, so the console key was not set.";
+                return false;
+            }
+
+            if (File.Exists(iniPath) == false)
+            {
+                note = "WillowInput.ini was not found (" + iniPath + "), so the console key was not set. Launch the game once so it creates its config files, then use Enable console again to set the key.";
+                return false;
+            }
+
+            try
+            {
+                var originalBytes = File.ReadAllBytes(iniPath);
+
+                string backupPath;
+                string backupError;
+                if (TryCreateIniBackup(
+                        profile, iniPath, originalBytes,
+                        out backupPath, out backupError) == false)
+                {
+                    note = "a backup of WillowInput.ini could not be written (" + backupError + "), so the console key was not changed.";
+                    return false;
+                }
+
+                bool utf8Bom;
+                var text = DecodeIniText(originalBytes, out utf8Bom);
+                var edited = EditConsoleKeyText(text, key);
+
+                ClearReadOnly(iniPath);
+                File.WriteAllBytes(iniPath, EncodeIniText(edited, utf8Bom));
+
+                var check = GetConsoleKey(profile);
+                if (string.Equals(
+                        check, key, StringComparison.OrdinalIgnoreCase) == false)
+                {
+                    try
+                    {
+                        File.Copy(backupPath, iniPath, true);
+                    }
+                    catch
+                    {
+                    }
+
+                    note = "the console key did not verify after writing, so WillowInput.ini was put back from its backup.";
+                    return false;
+                }
+
+                note = "console key set to " + key + " in WillowInput.ini (backup: " + backupPath + ").";
+                return true;
+            }
+            catch (Exception ex)
+            {
+                note = "setting the console key failed (" + ex.Message + "). You can set it by hand: in " + iniPath + ", under [Engine.Console], set ConsoleKey=" + key + ".";
+                return false;
+            }
+        }
+
+        // Returns 0 = restored, 1 = nothing to restore (no
+        // backup — this editor never changed the key),
+        // 2 = restore attempted and failed.
+        private static int TryRestoreConsoleKey(
+            PatchProfile profile, out string note)
+        {
+            var iniPath = ConsoleIniPath(profile);
+            var backupPath = FindNewestIniBackup(profile);
+            if (backupPath == null || iniPath == null)
+            {
+                note = "no WillowInput.ini backup was found, so the console key was left as it is (this editor only changes the key after backing the file up).";
+                return 1;
+            }
+
+            try
+            {
+                var backupBytes = File.ReadAllBytes(backupPath);
+                var folder = Path.GetDirectoryName(iniPath);
+                if (Directory.Exists(folder) == false)
+                {
+                    Directory.CreateDirectory(folder);
+                }
+
+                ClearReadOnly(iniPath);
+                File.WriteAllBytes(iniPath, backupBytes);
+
+                var restored = File.ReadAllBytes(iniPath);
+                if (BytesEqual(restored, backupBytes) == false)
+                {
+                    note = "the WillowInput.ini restore did not verify byte-for-byte. The backup is still at " + backupPath + " — copy it over WillowInput.ini by hand to finish.";
+                    return 2;
+                }
+
+                var key = GetConsoleKey(profile);
+                note = "WillowInput.ini restored from backup" +
+                    (key != null ? " (console key back to " + key + ")" : "") +
+                    ": " + backupPath;
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                note = "restoring WillowInput.ini failed (" + ex.Message + "). The backup is at " + backupPath + ".";
+                return 2;
+            }
+        }
+
+        private static void ClearReadOnly(string path)
+        {
+            try
+            {
+                if (File.Exists(path) == false)
+                {
+                    return;
+                }
+
+                var attributes = File.GetAttributes(path);
+                if ((attributes & FileAttributes.ReadOnly) != 0)
+                {
+                    File.SetAttributes(
+                        path, attributes & ~FileAttributes.ReadOnly);
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        // Timestamped INI backup beside the INI, plus a second
+        // copy in the AppData game-backups folder (named per
+        // game so the two WillowInput.ini files never collide
+        // there). Same rule as exe backups: at least one copy
+        // must write and verify, or nothing is changed.
+        private static bool TryCreateIniBackup(
+            PatchProfile profile, string iniPath, byte[] originalBytes,
+            out string backupPath, out string error)
+        {
+            backupPath = null;
+            error = null;
+
+            var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            var errors = new List<string>();
+
+            string besidePath = null;
+            try
+            {
+                besidePath = iniPath + _BackupMarker + stamp;
+                File.WriteAllBytes(besidePath, originalBytes);
+                if (BytesEqual(File.ReadAllBytes(besidePath), originalBytes) == false)
+                {
+                    errors.Add("the backup next to WillowInput.ini did not verify");
+                    besidePath = null;
+                }
+            }
+            catch (Exception ex)
+            {
+                errors.Add("backup next to WillowInput.ini failed: " + ex.Message);
+                besidePath = null;
+            }
+
+            string appDataPath = null;
+            try
+            {
+                var folder = AppPaths.GameBackupsFolder;
+                if (folder != null)
+                {
+                    appDataPath = Path.Combine(
+                        folder, IniBackupAppDataName(profile, stamp));
+                    File.WriteAllBytes(appDataPath, originalBytes);
+                    if (BytesEqual(File.ReadAllBytes(appDataPath), originalBytes) == false)
+                    {
+                        errors.Add("the AppData backup did not verify");
+                        appDataPath = null;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                errors.Add("AppData backup failed: " + ex.Message);
+                appDataPath = null;
+            }
+
+            backupPath = besidePath ?? appDataPath;
+            if (backupPath == null)
+            {
+                error = string.Join("; ", errors.ToArray());
+                return false;
+            }
+
+            return true;
+        }
+
+        private static string IniBackupAppDataName(
+            PatchProfile profile, string stamp)
+        {
+            return Path.GetFileNameWithoutExtension(profile.ExeFileName) +
+                ".WillowInput.ini" + _BackupMarker + stamp;
+        }
+
+        private static string FindNewestIniBackup(PatchProfile profile)
+        {
+            var candidates = new List<string>();
+
+            try
+            {
+                var iniPath = ConsoleIniPath(profile);
+                if (iniPath != null)
+                {
+                    var folder = Path.GetDirectoryName(iniPath);
+                    if (Directory.Exists(folder) == true)
+                    {
+                        candidates.AddRange(Directory.GetFiles(
+                            folder, "WillowInput.ini" + _BackupMarker + "*"));
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            try
+            {
+                var folder = AppPaths.GameBackupsFolder;
+                if (folder != null && Directory.Exists(folder) == true)
+                {
+                    candidates.AddRange(Directory.GetFiles(
+                        folder,
+                        Path.GetFileNameWithoutExtension(profile.ExeFileName) +
+                            ".WillowInput.ini" + _BackupMarker + "*"));
+                }
+            }
+            catch
+            {
+            }
+
+            string newest = null;
+            foreach (var candidate in candidates)
+            {
+                if (newest == null ||
+                    string.Compare(
+                        Path.GetFileName(candidate),
+                        Path.GetFileName(newest),
+                        StringComparison.Ordinal) > 0)
+                {
+                    newest = candidate;
+                }
+            }
+
+            return newest;
         }
 
 
@@ -1749,7 +3170,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // recorded offset is where the patched form resolves, and
         // the recorded bytes match the original pattern there.
         private static RecordedSite FindRecordedSite(
-            PatchRecord record, byte[] bytes, PatchSite site)
+            PatchRecord record, byte[] bytes, PatchSite site, int version)
         {
             if (record == null || bytes == null)
             {
@@ -1772,7 +3193,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     continue;
                 }
 
-                if (ResolveSite(bytes, site, true) != recorded.Offset)
+                if (ResolveSite(bytes, site, true, version) != recorded.Offset)
                 {
                     continue;
                 }

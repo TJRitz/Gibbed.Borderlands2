@@ -468,16 +468,17 @@
             </Border>
 
             <!-- Added 2026-12-01 (TJRitz fork): Game Patches. The
-                 editor patches Borderlands2.exe itself (the sanity
-                 check first), so hybrid/modded gear from Custom
-                 Items survives without OpenBLCMM or the Hex
+                 editor patches the game exe itself (the sanity
+                 check first, the in-game console below it), so
+                 hybrid/modded gear from Custom Items survives
+                 and text mods run without OpenBLCMM or the Hex
                  Multitool. A timestamped backup is always made
                  before patching, and Restore puts it back. -->
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel>
                     <TextBlock Text="game patches"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
-                    <TextBlock Text="patch the game itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. Borderlands 2: weapons and items (shields, grenades, class mods, relics) are both covered. The Pre-Sequel: weapons and items (shields, grenades, class mods, Oz kits) are both covered too — the item check uses the same call-site pattern as Borderlands 2, and the editor only patches when that pattern matches your exe exactly once."
+                    <TextBlock Text="patch the game itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. Borderlands 2: weapons and items (shields, grenades, class mods, relics) are both covered. The Pre-Sequel: weapons and items (shields, grenades, class mods, Oz kits) are both covered too — the item check uses the same call-site pattern as Borderlands 2, and the editor only patches when that pattern matches your exe exactly once. the console section below turns on the in-game console for both games — the `set` command, no auto-`say`, and your choice of console key."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -532,7 +533,41 @@
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                     </StackPanel>
-                    <TextBlock Text="how it stays safe: the game must be closed, the patch is found by byte pattern (never a guessed offset) and refused if it doesn't match exactly once, a timestamped backup of the game exe is written and verified before anything changes, and the patched exe is re-checked byte-for-byte afterwards — if anything looks wrong, the backup goes straight back. restore copies that backup back over the exe."
+                    <TextBlock Text="console"
+                               Margin="0,12,0,2"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="turn on the in-game console — the same edits the Hex Multitool makes. the `set` command is how text mods run in game, and removing the auto-`say` prefix stops the game turning your console commands into chat text. the standalone Assault on Dragon Keep game is never patched here: the `set` edit breaks it, so this only ever touches Borderlands 2 and The Pre-Sequel."
+                               Margin="0,0,0,4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="{Binding Path=ConsoleStatusText}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="console key:"
+                               Width="110"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <ComboBox Width="160"
+                                  VerticalAlignment="Center"
+                                  ItemsSource="{Binding Path=ConsoleKeyOptions}"
+                                  SelectedIndex="{Binding Path=SelectedConsoleKeyIndex, Mode=TwoWay}"
+                                  Background="{DynamicResource TjControlBackground}"
+                                  Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource SettingsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Button x:Name="EnableConsole"
+                                Content="enable console"
+                                Padding="8,4" />
+                        <Button x:Name="RestoreConsole"
+                                Content="restore console"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                    </StackPanel>
+                    <TextBlock Text="how it stays safe: the game must be closed, the patch is found by byte pattern (never a guessed offset) and refused if it doesn't match exactly once, a timestamped backup of the game exe is written and verified before anything changes, and the patched exe is re-checked byte-for-byte afterwards — if anything looks wrong, the backup goes straight back. restore copies that backup back over the exe. the console key is written to WillowInput.ini with its own backup first, and restore console puts the exe and the ini back."
                                Margin="0,8,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />

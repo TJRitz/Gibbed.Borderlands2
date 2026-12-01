@@ -1982,6 +1982,23 @@ namespace Gibbed.Borderlands2.SaveEdit
         private string _GamePatchBackupText = "";
         private string _ItemDiagnosticKey = "";
 
+        // Console card state (the `set` command, the auto-`say`
+        // prefix, and the WillowInput.ini console key),
+        // refreshed together with the sanity state.
+        private GamePatcher.PatchState _ConsoleSetState = GamePatcher.PatchState.ExeMissing;
+        private GamePatcher.PatchState _ConsoleSayState = GamePatcher.PatchState.ExeMissing;
+        private bool _ConsoleSayStringPatched;
+        private bool _ConsoleSayCodeForm;
+        private string _ConsoleCurrentKey;
+        private bool _ConsoleIniFound;
+        private bool _ConsoleIniBackupExists;
+        private bool _DragonKeepStandalone;
+        private string _ConsoleStatusText = "";
+        private List<string> _ConsoleKeyOptions =
+            new List<string>(GamePatcher.ConsoleKeyNames);
+        private int _SelectedConsoleKeyIndex;
+        private bool _ConsoleKeySelectionInitialized;
+
         // Runs once when the Settings tab is built: resolve the
         // exe path (remembered, else auto-detect) and read the
         // current patch state.
@@ -2072,6 +2089,91 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this._WeaponPatchState == GamePatcher.PatchState.Ambiguous ||
                     this._ItemPatchState == GamePatcher.PatchState.Ambiguous ||
                     this._GameBackupExists == true;
+            }
+        }
+
+        public string ConsoleStatusText
+        {
+            get { return this._ConsoleStatusText; }
+        }
+
+        public List<string> ConsoleKeyOptions
+        {
+            get { return this._ConsoleKeyOptions; }
+        }
+
+        public int SelectedConsoleKeyIndex
+        {
+            get { return this._SelectedConsoleKeyIndex; }
+
+            set
+            {
+                if (value < 0 || value >= this._ConsoleKeyOptions.Count ||
+                    this._SelectedConsoleKeyIndex == value)
+                {
+                    return;
+                }
+
+                this._SelectedConsoleKeyIndex = value;
+                this.NotifyOfPropertyChange(nameof(SelectedConsoleKeyIndex));
+                this.NotifyOfPropertyChange(nameof(CanEnableConsole));
+            }
+        }
+
+        private string SelectedConsoleKey
+        {
+            get
+            {
+                return this._SelectedConsoleKeyIndex >= 0 &&
+                    this._SelectedConsoleKeyIndex < this._ConsoleKeyOptions.Count
+                    ? this._ConsoleKeyOptions[this._SelectedConsoleKeyIndex]
+                    : "Tilde";
+            }
+        }
+
+        private static bool ConsoleStateBlocked(GamePatcher.PatchState state)
+        {
+            return state == GamePatcher.PatchState.UnknownBuild ||
+                state == GamePatcher.PatchState.Ambiguous ||
+                state == GamePatcher.PatchState.Unreadable ||
+                state == GamePatcher.PatchState.ExeMissing ||
+                state == GamePatcher.PatchState.NotCovered;
+        }
+
+        public bool CanEnableConsole
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true ||
+                    ConsoleStateBlocked(this._ConsoleSetState) == true ||
+                    ConsoleStateBlocked(this._ConsoleSayState) == true)
+                {
+                    return false;
+                }
+
+                bool needsPatch =
+                    this._ConsoleSetState == GamePatcher.PatchState.Enabled ||
+                    this._ConsoleSayState == GamePatcher.PatchState.Enabled;
+                bool keyDiffers = this._ConsoleIniFound == false ||
+                    string.Equals(
+                        this._ConsoleCurrentKey, this.SelectedConsoleKey,
+                        StringComparison.OrdinalIgnoreCase) == false;
+                return needsPatch == true || keyDiffers == true;
+            }
+        }
+
+        public bool CanRestoreConsole
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true)
+                {
+                    return false;
+                }
+
+                return this._ConsoleSetState == GamePatcher.PatchState.Disabled ||
+                    this._ConsoleSayState == GamePatcher.PatchState.Disabled ||
+                    this._ConsoleIniBackupExists == true;
             }
         }
 
@@ -2175,11 +2277,154 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.RunItemDiagnosticIfNeeded();
+            this.RefreshConsoleStateInternal();
 
             this.NotifyOfPropertyChange(nameof(GamePatchStatusText));
             this.NotifyOfPropertyChange(nameof(GamePatchBackupText));
             this.NotifyOfPropertyChange(nameof(CanDisableSanityCheck));
             this.NotifyOfPropertyChange(nameof(CanRestoreGameExe));
+            this.NotifyOfPropertyChange(nameof(ConsoleStatusText));
+            this.NotifyOfPropertyChange(nameof(ConsoleKeyOptions));
+            this.NotifyOfPropertyChange(nameof(SelectedConsoleKeyIndex));
+            this.NotifyOfPropertyChange(nameof(CanEnableConsole));
+            this.NotifyOfPropertyChange(nameof(CanRestoreConsole));
+        }
+
+        // Reads the console state (exe sites + WillowInput.ini
+        // key) and rebuilds the console rows and the key picker.
+        // The picker keeps the user's chosen key across
+        // refreshes; the first refresh selects the key already
+        // in the INI when there is one.
+        private void RefreshConsoleStateInternal()
+        {
+            var previousKey = this.SelectedConsoleKey;
+
+            try
+            {
+                var state = GamePatcher.GetConsoleState(
+                    this.GameExePath, this.GamePatchGame);
+                this._ConsoleSetState = state.SetState;
+                this._ConsoleSayState = state.SayState;
+                this._ConsoleSayStringPatched = state.SayStringPatched;
+                this._ConsoleSayCodeForm = state.SayCodeFormPatched;
+                this._ConsoleCurrentKey = state.ConsoleKey;
+                this._ConsoleIniFound = state.IniFound;
+                this._ConsoleIniBackupExists = state.IniBackupExists;
+                this._DragonKeepStandalone = state.DragonKeepStandalone;
+            }
+            catch
+            {
+                this._ConsoleSetState = GamePatcher.PatchState.Unreadable;
+                this._ConsoleSayState = GamePatcher.PatchState.Unreadable;
+            }
+
+            if (this._DragonKeepStandalone == true)
+            {
+                this._ConsoleStatusText =
+                    "console: not available — this exe looks like the standalone Assault on Dragon Keep game, and the `set` edit breaks it. Point the card at Borderlands 2 or The Pre-Sequel.";
+            }
+            else if (this._ConsoleSetState == GamePatcher.PatchState.ExeMissing)
+            {
+                this._ConsoleStatusText =
+                    "console: game exe not found yet.";
+            }
+            else if (this._ConsoleSetState == GamePatcher.PatchState.Unreadable)
+            {
+                this._ConsoleStatusText =
+                    "console: the game exe could not be read. Check the path above.";
+            }
+            else
+            {
+                this._ConsoleStatusText =
+                    "console `set` command: " + DescribeConsoleSetState(this._ConsoleSetState) +
+                    "\nauto-`say`: " + DescribeConsoleSayState() +
+                    "\nconsole key: " + DescribeConsoleKey();
+            }
+
+            // Rebuild the key picker: the standard list, with
+            // the INI's current key first when it is not one of
+            // the standard names.
+            var options = new List<string>(GamePatcher.ConsoleKeyNames);
+            if (this._ConsoleCurrentKey != null &&
+                options.Exists(name => string.Equals(
+                    name, this._ConsoleCurrentKey,
+                    StringComparison.OrdinalIgnoreCase)) == false)
+            {
+                options.Insert(0, this._ConsoleCurrentKey);
+            }
+
+            this._ConsoleKeyOptions = options;
+
+            var selectKey = this._ConsoleKeySelectionInitialized == false &&
+                this._ConsoleCurrentKey != null
+                ? this._ConsoleCurrentKey
+                : previousKey;
+            int index = options.FindIndex(name => string.Equals(
+                name, selectKey, StringComparison.OrdinalIgnoreCase));
+            if (index < 0 && this._ConsoleCurrentKey != null)
+            {
+                index = options.FindIndex(name => string.Equals(
+                    name, this._ConsoleCurrentKey,
+                    StringComparison.OrdinalIgnoreCase));
+            }
+
+            this._SelectedConsoleKeyIndex = index >= 0 ? index : 0;
+            this._ConsoleKeySelectionInitialized = true;
+        }
+
+        private static string DescribeConsoleSetState(GamePatcher.PatchState state)
+        {
+            switch (state)
+            {
+                case GamePatcher.PatchState.Enabled:
+                    return "OFF — `set` commands (and text mods) will not run.";
+                case GamePatcher.PatchState.Disabled:
+                    return "ON — `set` commands and text mods run.";
+                case GamePatcher.PatchState.UnknownBuild:
+                    return "unknown — this game exe does not match a build the editor knows how to patch, so console patching is off for safety; nothing will be written.";
+                case GamePatcher.PatchState.Ambiguous:
+                    return "unknown — the patch pattern matched more than once in this exe, so console patching is off for safety.";
+                default:
+                    return "unknown.";
+            }
+        }
+
+        private string DescribeConsoleSayState()
+        {
+            switch (this._ConsoleSayState)
+            {
+                case GamePatcher.PatchState.Enabled:
+                    return "present — console commands the game doesn't recognize get sent as chat text.";
+                case GamePatcher.PatchState.Disabled:
+                    if (this._ConsoleSayCodeForm == true &&
+                        this._ConsoleSayStringPatched == false)
+                    {
+                        return "removed (by another tool — Restore console leaves that part to an exe backup or Steam verify).";
+                    }
+
+                    return "removed — commands stay commands.";
+                case GamePatcher.PatchState.UnknownBuild:
+                    return "unknown — this game exe does not match a build the editor knows how to patch, so console patching is off for safety; nothing will be written.";
+                case GamePatcher.PatchState.Ambiguous:
+                    return "unknown — the patch pattern matched more than once in this exe, so console patching is off for safety.";
+                default:
+                    return "unknown.";
+            }
+        }
+
+        private string DescribeConsoleKey()
+        {
+            if (this._ConsoleIniFound == false)
+            {
+                return "WillowInput.ini not found — launch the game once so it creates its config files, then set the key here.";
+            }
+
+            if (this._ConsoleCurrentKey == null)
+            {
+                return "not set in WillowInput.ini yet — pick a key below and enable the console.";
+            }
+
+            return this._ConsoleCurrentKey + " (in WillowInput.ini).";
         }
 
         private static string DescribePatchState(GamePatcher.PatchState state, string kind)
@@ -2294,6 +2539,63 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.RestoreOriginal(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void EnableConsole()
+        {
+            var confirm = MessageBox.Show(
+                "Enable the in-game console in " + this.GamePatchExeName + "?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
+                "• the `set` command is enabled and the auto-`say` prefix is removed — the same edits the Hex Multitool makes\n" +
+                "• the console key (" + this.SelectedConsoleKey + ") is written to WillowInput.ini, after backing that file up too\n" +
+                "• \"Restore console\" puts both back at any time\n\n" +
+                "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo the exe edits — just enable the console again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.EnableConsole(
+                this.GameExePath, this.GamePatchGame, this.SelectedConsoleKey);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreConsole()
+        {
+            var confirm = MessageBox.Show(
+                "Restore the console patches in " + this.GamePatchExeName + "?\n\n" +
+                "The `set` command and the auto-`say` prefix go back to stock, and WillowInput.ini is restored from its backup (the console key goes back to what it was). The sanity check patches are not touched.\n\n" +
+                "Quit the game first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreConsole(this.GameExePath, this.GamePatchGame);
             MessageBox.Show(
                 result.Message,
                 "game patches",
