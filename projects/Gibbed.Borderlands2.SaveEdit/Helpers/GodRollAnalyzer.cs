@@ -233,7 +233,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             GearStatsData.EnsureLoaded();
             ClassModDefinition classMod;
-            RelicDefinition relic;
+            RelicDefinition relic = null;
             var isClassMod = GearStatsData.ClassMods.TryGetValue(item.Item, out classMod);
             var isRelic = isClassMod == false &&
                           GearStatsData.Relics.TryGetValue(item.Item, out relic);
