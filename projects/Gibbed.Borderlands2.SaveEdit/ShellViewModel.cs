@@ -602,9 +602,22 @@ namespace Gibbed.Borderlands2.SaveEdit
             };
             title.SetResourceReference(TextBlock.ForegroundProperty, "TjText");
 
+            // Show the innermost exception: view creation goes
+            // through reflection, so the outer exception is usually
+            // a TargetInvocationException whose message says
+            // nothing. The inner one names the real failure (e.g.
+            // the missing resource key behind the Backpack/Bank
+            // load failure), so a screenshot of this card is
+            // enough to identify it.
+            var root = ex;
+            while (root.InnerException != null)
+            {
+                root = root.InnerException;
+            }
+
             var details = new TextBlock
             {
-                Text = ex.GetType().Name + ": " + ex.Message +
+                Text = root.GetType().Name + ": " + root.Message +
                        "\n\nDetails were written to the error log (see the Error Log section). " +
                        "Picking the section again retries.",
                 TextWrapping = TextWrapping.Wrap,

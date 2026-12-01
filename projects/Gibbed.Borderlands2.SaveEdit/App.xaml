@@ -25,6 +25,7 @@
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              xmlns:conv="clr-namespace:Xceed.Wpf.Toolkit.Core.Converters;assembly=Xceed.Wpf.Toolkit"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:gbx="clr-namespace:Gibbed.Gearbox.WPF;assembly=Gibbed.Gearbox.WPF"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
@@ -384,6 +385,18 @@
                  AdditionConverter is not reachable from here. -->
             <BooleanToVisibilityConverter x:Key="TjColorPickerBooleanToVisibilityConverter" />
             <conv:ColorToSolidColorBrushConverter x:Key="TjColorPickerColorToBrushConverter" />
+            <!-- Shared converters live at application level (moved
+                 2026-12-01): section views are located and built
+                 standalone by Caliburn before they are hosted, so a
+                 StaticResource lookup during their XAML load can
+                 only reach their own resources and these. When
+                 BooleanToVisibilityConverter1 lived only in
+                 ShellView's resources, Backpack, Bank and Currency
+                 failed to load at all ("Cannot find resource
+                 named 'BooleanToVisibilityConverter1'"). -->
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter1" />
+            <gbx:NullToBooleanConverter x:Key="NullToBooleanConverter1" />
+            <local:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter1" />
             <!-- Theme-coloured checkerboard shown behind each colour
                  swatch (and behind the colour on the closed face),
                  so the Transparent swatch still reads as transparent

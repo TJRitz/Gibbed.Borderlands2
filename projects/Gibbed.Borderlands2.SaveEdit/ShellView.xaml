@@ -41,11 +41,12 @@
                     Value="#121212" />
         </Style>
     </d:DesignerProperties.DesignStyle>
-    <UserControl.Resources>
-        <gbx:NullToBooleanConverter x:Key="NullToBooleanConverter1" />
-        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter1" />
-        <local:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter1" />
-    </UserControl.Resources>
+    <!-- The shared converters (BooleanToVisibilityConverter1,
+         NullToBooleanConverter1, InverseBooleanToVisibilityConverter1)
+         live in App.xaml, not here: section views are built
+         standalone before hosting, so their XAML-load resource
+         lookups cannot see this view's resources (that is what
+         broke Backpack/Bank/Currency loading, 2026-12-01). -->
     <!-- Backdrop for the Weeknd album themes: a solid theme-colour
          Border behind everything (the era photos were removed Nov 29 —
          they never showed through clearly enough). On the presets and

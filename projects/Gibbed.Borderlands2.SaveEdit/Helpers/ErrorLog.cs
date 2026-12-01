@@ -141,12 +141,26 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (ex != null)
             {
-                sb.AppendLine("Exception: " + ex.GetType().FullName);
-                sb.AppendLine("Details: " + ex.Message);
-                if (string.IsNullOrEmpty(ex.StackTrace) == false)
+                // Walk the whole chain: reflection-created views
+                // surface as TargetInvocationException wrapping the
+                // real failure, and logging only the outer layer
+                // hides the cause (the Backpack/Bank load failure
+                // logged nothing but the wrapper).
+                var current = ex;
+                var level = 0;
+                while (current != null)
                 {
-                    sb.AppendLine("Stack trace:");
-                    sb.AppendLine(ex.StackTrace);
+                    sb.AppendLine((level == 0 ? "Exception: " : "Caused by: ") +
+                                  current.GetType().FullName);
+                    sb.AppendLine("Details: " + current.Message);
+                    if (string.IsNullOrEmpty(current.StackTrace) == false)
+                    {
+                        sb.AppendLine("Stack trace:");
+                        sb.AppendLine(current.StackTrace);
+                    }
+
+                    current = current.InnerException;
+                    level++;
                 }
             }
 
