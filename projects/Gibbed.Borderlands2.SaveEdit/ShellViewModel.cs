@@ -581,7 +581,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             catch (Exception ex)
             {
                 var sectionName = model.GetType().Name.Replace("ViewModel", string.Empty);
-                ErrorLog.Log(
+                // Qualified: the ErrorLog tab property hides the
+                // static ErrorLog class inside this class.
+                global::Gibbed.Borderlands2.SaveEdit.ErrorLog.Log(
                     "Section '" + sectionName + "' failed to load; showing the error card instead.",
                     ex);
                 this._ActiveSectionView = BuildSectionErrorView(sectionName, ex);
