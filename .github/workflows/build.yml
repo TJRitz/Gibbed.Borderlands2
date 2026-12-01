@@ -1,4 +1,4 @@
-name: Build SaveEdit
+name: TJ Ritz's Borderlands 2 Save Editor
 
 on:
   push:
