@@ -88,7 +88,7 @@
             <TextBlock Text="Fixes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">
-                <Run Text="— Fixed: the editor could open with an empty black content area on every tab — the section dropdown, tab strip and tab control could talk each other into selecting nothing, so no tab ever showed. Section selection now runs through one guarded source that always keeps a tab selected." />
+                <Run Text="— Fixed for real this time: sections that edit your save (General, Backpack, Bank and friends) could show as an empty black pane when no save was open, even though Settings and Updates rendered fine. The first fix stopped the section pickers from selecting nothing, but the old tab host still failed to put save sections on screen. Sections are now hosted directly: every section shows its page the moment you pick it, and with no save open a save section shows a clear 'no save open yet' card with an Open Save button over its (disabled) page instead of a black pane. The Profile section gets the same treatment for profile.bin. Open a save and the card goes away and the section fills in." />
                 <LineBreak />
                 <Run Text="— The theme name no longer repeats in the title bar: the caption shows the app name only, and the theme name stays as the big label at the top right of the toolbar." />
             </TextBlock>

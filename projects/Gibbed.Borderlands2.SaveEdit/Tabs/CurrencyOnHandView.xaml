@@ -34,6 +34,9 @@
                     Value="White" />
         </Style>
     </d:DesignerProperties.DesignStyle>
+    <ScrollViewer ScrollViewer.VerticalScrollBarVisibility="Auto"
+                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                  Background="{DynamicResource TjBackground}">
     <StackPanel Background="{DynamicResource TjBackground}">
         <Expander Header="Currency"
                   IsExpanded="True">
@@ -148,4 +151,5 @@
             </Grid>
         </Expander>
     </StackPanel>
+    </ScrollViewer>
 </UserControl>

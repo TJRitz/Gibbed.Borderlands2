@@ -272,14 +272,49 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _IsFirstAboutSelection;
         private bool _IsAboutSelected;
         // Added 2026-12-01 (TJRitz fork): the one source of truth for
-        // which section is showing. The section dropdown, the tab
-        // strip and the TabControl all bind their SelectedIndex to
-        // this (they used to bind TwoWay to each other in a chain, so
-        // any one of them coercing its index to -1 — a collapsed
-        // selector, a hidden item — emptied the whole content area:
-        // every tab rendered black). 14 is Updates, matching the
-        // _IsAboutSelected start below.
+        // which section is showing. The section dropdown and the tab
+        // strip bind their SelectedIndex to this (they used to bind
+        // TwoWay to each other in a chain, so any one of them
+        // coercing its index to -1 — a collapsed selector, a hidden
+        // item — emptied the whole content area: every tab rendered
+        // black). 14 is Updates, matching the _IsAboutSelected start
+        // below.
+        //
+        // Reworked 2026-12-01 (build #242): the TabControl that used
+        // to host the sections is gone. Even with the guarded index,
+        // save-dependent sections still presented as a black pane
+        // with no save open (Terry, builds #222 and #241) while
+        // app-level sections (Settings, Updates) rendered — the
+        // failure lived in the TabControl content-presentation path
+        // (selection, IsSelected sync and content hosting all had to
+        // agree before a byte of section chrome reached the screen).
+        // The content area is now a single ContentControl bound to
+        // ActiveSection below: changing the index swaps the section
+        // viewmodel, Caliburn locates and binds its view, and the
+        // section renders immediately — save or no save. Save-gated
+        // sections stay disabled until a save opens and show an
+        // empty-state card instead of a black pane.
         private int _SelectedSectionIndex = 14;
+
+        // Section indices, in picker order. Raw (12) has no viewmodel
+        // — its PropertyGrid is hosted directly in ShellView.
+        private const int SectionGeneral = 0;
+        private const int SectionCharacter = 1;
+        private const int SectionVehicle = 2;
+        private const int SectionCurrency = 3;
+        private const int SectionFastTravel = 4;
+        private const int SectionBackpack = 5;
+        private const int SectionBank = 6;
+        private const int SectionHybrid = 7;
+        private const int SectionMissions = 8;
+        private const int SectionSkills = 9;
+        private const int SectionProfile = 10;
+        private const int SectionBlackMarket = 11;
+        private const int SectionRaw = 12;
+        private const int SectionTJRecommendations = 13;
+        private const int SectionUpdates = 14;
+        private const int SectionErrorLog = 15;
+        private const int SectionSettings = 16;
         private bool _steamCloudWarningShown;
         private bool _IsHybridSelected;
         private bool _IsTJRecommendationsSelected;
@@ -321,6 +356,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.NotifyOfPropertyChange(nameof(SaveFile));
                     this.NotifyOfPropertyChange(nameof(IsSectionPickerVisible));
                     this.NotifyOfPropertyChange(nameof(IsGameSwitcherEnabled));
+                    this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
+                    this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
                 }
             }
         }
@@ -375,6 +412,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this._ProfilePath = value;
                     this.NotifyOfPropertyChange(nameof(ProfilePath));
                     this.NotifyOfPropertyChange(nameof(IsSectionPickerVisible));
+                    this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
+                    this.NotifyOfPropertyChange(nameof(ShowProfileEmptyState));
                 }
             }
         }
@@ -416,15 +455,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // The four Is*Selected bools below used to drive TabItem
+        // selection. Since build #242 they are views onto
+        // SelectedSectionIndex: setting one true jumps to that
+        // section, and OnSectionChanged keeps them in sync when the
+        // index moves any other way (dropdown, tab strip).
         public bool IsGeneralSelected
         {
             get { return this._IsGeneralSelected; }
             set
             {
-                if (this._IsGeneralSelected != value)
+                if (value == true)
                 {
-                    this._IsGeneralSelected = value;
-                    this.NotifyOfPropertyChange(nameof(IsGeneralSelected));
+                    this.SelectedSectionIndex = SectionGeneral;
                 }
             }
         }
@@ -449,8 +492,136 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this._SelectedSectionIndex = value;
                     this.NotifyOfPropertyChange(nameof(SelectedSectionIndex));
+                    this.OnSectionChanged();
                 }
             }
+        }
+
+        // Added 2026-12-01 (build #242): the section viewmodel the
+        // content host is showing. ShellView binds its single
+        // ContentControl's View.Model to this, so changing the
+        // section swaps the view immediately. Raw has no viewmodel
+        // (its PropertyGrid is hosted directly in ShellView), so it
+        // maps to null and the host shows nothing behind the grid.
+        public object ActiveSection
+        {
+            get { return this.SectionViewModelForIndex(this._SelectedSectionIndex); }
+        }
+
+        // Save-dependent sections stay disabled until a save opens
+        // (their chrome still renders — the empty-state card sits
+        // over it). Profile waits for profile.bin. App-level
+        // sections (TJ's Picks, Updates, Error Log, Settings) are
+        // always enabled.
+        public bool IsActiveSectionEnabled
+        {
+            get
+            {
+                switch (this._SelectedSectionIndex)
+                {
+                    case SectionProfile:
+                        return string.IsNullOrEmpty(this._ProfilePath) == false;
+                    case SectionTJRecommendations:
+                    case SectionUpdates:
+                    case SectionErrorLog:
+                    case SectionSettings:
+                        return true;
+                    default:
+                        return this._SaveFile != null;
+                }
+            }
+        }
+
+        public bool ShowSaveEmptyState
+        {
+            get
+            {
+                return this._SaveFile == null &&
+                       this._SelectedSectionIndex != SectionProfile &&
+                       this._SelectedSectionIndex != SectionTJRecommendations &&
+                       this._SelectedSectionIndex != SectionUpdates &&
+                       this._SelectedSectionIndex != SectionErrorLog &&
+                       this._SelectedSectionIndex != SectionSettings;
+            }
+        }
+
+        public bool ShowProfileEmptyState
+        {
+            get
+            {
+                return this._SelectedSectionIndex == SectionProfile &&
+                       string.IsNullOrEmpty(this._ProfilePath) == true;
+            }
+        }
+
+        public bool IsRawSectionActive
+        {
+            get { return this._SelectedSectionIndex == SectionRaw; }
+        }
+
+        public bool IsProfileSectionActive
+        {
+            get { return this._SelectedSectionIndex == SectionProfile; }
+        }
+
+        private object SectionViewModelForIndex(int index)
+        {
+            switch (index)
+            {
+                case SectionGeneral: return this._General;
+                case SectionCharacter: return this._Character;
+                case SectionVehicle: return this._Vehicle;
+                case SectionCurrency: return this._CurrencyOnHand;
+                case SectionFastTravel: return this._FastTravel;
+                case SectionBackpack: return this._Backpack;
+                case SectionBank: return this._Bank;
+                case SectionHybrid: return this._Hybrid;
+                case SectionMissions: return this._Mission;
+                case SectionSkills: return this._Skills;
+                case SectionProfile: return this._Profile;
+                case SectionBlackMarket: return this._BlackMarket;
+                case SectionTJRecommendations: return this._TJRecommendations;
+                case SectionUpdates: return this._About;
+                case SectionErrorLog: return this._ErrorLog;
+                case SectionSettings: return this._Settings;
+                default: return null;
+            }
+        }
+
+        private void OnSectionChanged()
+        {
+            if (this._SelectedSectionIndex != SectionUpdates)
+            {
+                this._IsFirstAboutSelection = false;
+            }
+
+            this.SyncSelectedBools();
+            this.NotifyOfPropertyChange(nameof(ActiveSection));
+            this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
+            this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
+            this.NotifyOfPropertyChange(nameof(ShowProfileEmptyState));
+            this.NotifyOfPropertyChange(nameof(IsRawSectionActive));
+            this.NotifyOfPropertyChange(nameof(IsProfileSectionActive));
+
+            // Picking Profile asks for profile.bin the first time
+            // (the old TabItem Selected event did this).
+            if (this._SelectedSectionIndex == SectionProfile)
+            {
+                var context = new ActionExecutionContext { Target = this };
+                Coroutine.BeginExecute(this.OpenProfileIfNeeded().GetEnumerator(), context, null);
+            }
+        }
+
+        private void SyncSelectedBools()
+        {
+            this._IsGeneralSelected = this._SelectedSectionIndex == SectionGeneral;
+            this._IsAboutSelected = this._SelectedSectionIndex == SectionUpdates;
+            this._IsHybridSelected = this._SelectedSectionIndex == SectionHybrid;
+            this._IsTJRecommendationsSelected = this._SelectedSectionIndex == SectionTJRecommendations;
+            this.NotifyOfPropertyChange(nameof(IsGeneralSelected));
+            this.NotifyOfPropertyChange(nameof(IsAboutSelected));
+            this.NotifyOfPropertyChange(nameof(IsHybridSelected));
+            this.NotifyOfPropertyChange(nameof(IsTJRecommendationsSelected));
         }
 
         public bool IsAboutSelected
@@ -458,11 +629,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._IsAboutSelected; }
             set
             {
-                if (this._IsAboutSelected != value)
+                if (value == true)
                 {
-                    this._IsFirstAboutSelection = false;
-                    this._IsAboutSelected = value;
-                    this.NotifyOfPropertyChange(nameof(IsAboutSelected));
+                    this.SelectedSectionIndex = SectionUpdates;
                 }
             }
         }
@@ -474,10 +643,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._IsHybridSelected; }
             set
             {
-                if (this._IsHybridSelected != value)
+                if (value == true)
                 {
-                    this._IsHybridSelected = value;
-                    this.NotifyOfPropertyChange(nameof(IsHybridSelected));
+                    this.SelectedSectionIndex = SectionHybrid;
                 }
             }
         }
@@ -488,10 +656,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._IsTJRecommendationsSelected; }
             set
             {
-                if (this._IsTJRecommendationsSelected != value)
+                if (value == true)
                 {
-                    this._IsTJRecommendationsSelected = value;
-                    this.NotifyOfPropertyChange(nameof(IsTJRecommendationsSelected));
+                    this.SelectedSectionIndex = SectionTJRecommendations;
                 }
             }
         }
