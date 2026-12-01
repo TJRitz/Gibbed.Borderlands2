@@ -187,6 +187,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _NewWeaponDropDownIsOpen;
         private readonly ICommand _NewItem;
         private bool _NewItemDropDownIsOpen;
+        private readonly ICommand _ApplyTJPreset1;
+        private readonly ICommand _ApplyTJPreset2;
+        private bool _TJPresetsDropDownIsOpen;
 
         // The pick-a-gun / pick-an-item popup: after the DLC set
         // is chosen, this lists every weapon/item in that set by
@@ -277,6 +280,41 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this._NewItemDropDownIsOpen = value;
                 this.NotifyOfPropertyChange(nameof(NewItemDropDownIsOpen));
+            }
+        }
+
+        // Added 2026-11-30: "Add TJ's Presets" — the menu button next to
+        // Sync Parts. Its enabled state follows the sync dropdowns (see
+        // TJPerfect.CanApply): weapons only, and only aspects the preset
+        // covers (sight, grip, stock, accessory #1, or all parts).
+        public ICommand ApplyTJPreset1
+        {
+            get { return this._ApplyTJPreset1; }
+        }
+
+        public ICommand ApplyTJPreset2
+        {
+            get { return this._ApplyTJPreset2; }
+        }
+
+        public bool TJPresetsDropDownIsOpen
+        {
+            get { return this._TJPresetsDropDownIsOpen; }
+            set
+            {
+                this._TJPresetsDropDownIsOpen = value;
+                this.NotifyOfPropertyChange(nameof(TJPresetsDropDownIsOpen));
+            }
+        }
+
+        public bool CanApplyTJPresets
+        {
+            get
+            {
+                return TJPerfect.CanApply(
+                    this.SelectedSyncPartsKind,
+                    this.SelectedSyncPartsType,
+                    this.SelectedSyncPartsAspect);
             }
         }
 
@@ -387,6 +425,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(SelectedSyncPartsType));
                 this.NotifyOfPropertyChange(nameof(SyncPartsAspects));
                 this.NotifyOfPropertyChange(nameof(SelectedSyncPartsAspect));
+                this.NotifyOfPropertyChange(nameof(CanApplyTJPresets));
             }
         }
 
@@ -430,6 +469,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._SelectedSyncPartsType = value;
                 this.NotifyOfPropertyChange(nameof(SelectedSyncPartsType));
+                this.NotifyOfPropertyChange(nameof(CanApplyTJPresets));
             }
         }
 
@@ -456,6 +496,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._SelectedSyncPartsAspect = value;
                 this.NotifyOfPropertyChange(nameof(SelectedSyncPartsAspect));
+                this.NotifyOfPropertyChange(nameof(CanApplyTJPresets));
             }
         }
 
@@ -476,6 +517,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._NewItem = new DelegateCommand<int>(this.DoNewItem);
             this._PickNewWeapon = new DelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewWeapon);
             this._PickNewItem = new DelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewItem);
+            this._ApplyTJPreset1 = new DelegateCommand(this.DoApplyTJPreset1);
+            this._ApplyTJPreset2 = new DelegateCommand(this.DoApplyTJPreset2);
 
             // Modified 2026-11-29: forget ticks for slots that leave the bank.
             this._Slots.CollectionChanged += this.OnSlotsChanged;
@@ -859,6 +902,75 @@ namespace Gibbed.Borderlands2.SaveEdit
         // target. If nothing of that kind and type is ticked, the selected
         // slot (or the first slot of that kind and type) is the source and
         // every other slot of that kind and type is a target.
+        // Added 2026-11-30: "Add TJ's Presets" — applies Terry's Perfect
+        // parts (TJPerfect) to EVERY weapon of the selected sync type in
+        // this tab, using the sync dropdowns for type + aspect. Unlike
+        // Sync Parts there is no source gun and no tick logic: the preset
+        // itself is the source. "all parts" applies every Perfect part
+        // for the type; a single aspect applies just that part. Parts a
+        // gun's balance can't take are skipped on that gun (counted in
+        // the summary), never invented and never blanked. The preset
+        // never touches barrel, body, elemental, manufacturer, grade,
+        // level or game stage.
+        public void DoApplyTJPreset1()
+        {
+            this.ApplyTJPreset(1);
+        }
+
+        public void DoApplyTJPreset2()
+        {
+            this.ApplyTJPreset(2);
+        }
+
+        private void ApplyTJPreset(int preset)
+        {
+            var type = this.SelectedSyncPartsType;
+            var targets = this.Slots.OfType<BaseWeaponViewModel>()
+                                    .Where(vm => GetWeaponSyncType(vm) == type)
+                                    .ToList();
+            if (targets.Count == 0)
+            {
+                MessageBox.Show(
+                    string.Format(
+                        "There are no {0}s in the bank to add presets to.",
+                        type),
+                    "TJ's Presets",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                this.TJPresetsDropDownIsOpen = false;
+                return;
+            }
+
+            int skippedParts;
+            int changed = TJPerfect.ApplyPreset(targets, type, this.SelectedSyncPartsAspect, preset, out skippedParts);
+            this.TJPresetsDropDownIsOpen = false;
+
+            var aspects = TJPerfect.AspectsFor(type, this.SelectedSyncPartsAspect, preset);
+            string message;
+            if (changed == 0 && skippedParts == 0)
+            {
+                message = string.Format("Every {0} already has TJ's Preset {1}.", type, preset);
+            }
+            else
+            {
+                message = string.Format(
+                    "Added TJ's Preset {0} ({1}) to {2} {3}{4}.",
+                    preset,
+                    string.Join(", ", aspects),
+                    changed,
+                    type,
+                    changed == 1 ? string.Empty : "s");
+                if (skippedParts > 0)
+                {
+                    message += string.Format(
+                        "\n{0} part{1} skipped - those guns' balances can't take them.",
+                        skippedParts,
+                        skippedParts == 1 ? " was" : "s were");
+                }
+            }
+
+            MessageBox.Show(message, "TJ's Presets", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
         public void SyncPartsFromSelectedSlot()
         {
             if (this.SelectedSyncPartsKind == "item")

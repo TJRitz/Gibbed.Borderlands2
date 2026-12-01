@@ -172,6 +172,8 @@
             <LineBreak />
             <Run Text="— The no-part choice always sits in its own None group at the top of a part dropdown." />
             <LineBreak />
+            <Run Text="— Add TJ's Presets button next to Sync Parts: pick a weapon type and a part up there, then apply TJ's Perfect parts to every gun of that type — Preset 1 or Preset 2, they only differ by accessory." />
+            <LineBreak />
             <Run Text="— Missions tab sections start closed." />
             <LineBreak />
             <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />

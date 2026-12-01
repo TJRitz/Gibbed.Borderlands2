@@ -1,0 +1,391 @@
+// Added 2026-11-30: "Add TJ's Presets" (TJ Ritz's fork of Gibbed's
+// Borderlands 2 Save Editor, zlib license, see LICENSE.txt). Shared by
+// the Backpack and Bank tabs: the button next to Sync Parts applies
+// Terry's Perfect parts to every weapon of the selected sync type.
+//
+// Terry's Perfect is his personal definition of perfect (Nov 29 —
+// everyone has their own, this is his, and he wants EVERYTHING set
+// like this). The Nov 30 addition: TWO presets, because some types
+// have two variants — the presets differ only in the accessory, the
+// sight/grip/stock are the same in both:
+//   Pistols: Maliwan sight, Jakobs grip. Accessory: binary (Preset 1)
+//     or damage (Preset 2).
+//   SMGs: Maliwan sight, Dahl grip, Dahl stock. Accessory: flying
+//     (Preset 1) or damage (Preset 2).
+//   Sniper rifles: Maliwan sight, Jakobs grip, Dahl stock. Accessory:
+//     damage (Preset 1) or crit chance (Preset 2).
+//   Assault rifles: Vladof sight, Jakobs grip, Dahl stock. Accessory:
+//     damage (Preset 1) or wild (Preset 2).
+//   Shotguns: Torgue sight, Jakobs grip, Hyperion stock. Accessory:
+//     vertical grip, ALWAYS, both presets.
+//   Rocket launchers: all Torgue (sight + grip). Accessory: damage
+//     always, both presets.
+// Barrel, Body, Element, Manufacturer and Manufacturer Grade are NOT
+// in the preset and are never touched.
+//
+// How each friendly part was resolved to a real asset path (verified
+// against the fork's dumps, not guessed):
+//   Sights/grips/stocks: exactly one part per manufacturer per weapon
+//     type in Weapon Parts.json, e.g. the Vladof assault-rifle sight
+//     is GD_Weap_AssaultRifle.Sight.AR_Sight_Vladof.
+//   Accessories: by the prefix names the part carries (Weapon
+//     Parts.json "prefixes" -> Weapon Name Parts.json "name"):
+//     binary = the pistol Laser_Double (its prefixes include
+//     "Binary"); damage (pistol) = Tech_2_Damage; flying = the SMG
+//     Body3_Accelerated (its prefixes include "Flying"); damage
+//     (SMG) = Body2_Damage; damage (sniper) = Mount3_Damage; crit
+//     chance = Bipod2_Critical; damage (AR) = BanditClamp_Damage;
+//     wild = BanditClamp_Wild (its prefixes include "Wild"); vertical
+//     grip = SG_Accessory_VerticalGrip; damage (launcher) =
+//     TipCover_Damage.
+//   Every resolved path was checked against the resolved balance part
+//     pools (Weapon Balance.json + Weapon Balance Part Lists.json,
+//     walked through the base chain with the Additive / Selective /
+//     Complete modes, the same resolution the app itself uses): each
+//     path is in the pool of at least one balance of its weapon type.
+//     Coverage is not 100% of balances (e.g. the Maliwan pistol sight
+//     is in 76 of 86 pistol balances — unique/legendary balances with
+//     restricted pools don't take it), so ApplyPreset checks each gun's
+//     own balance pool and skips a part that gun can't take, instead
+//     of inventing a path or blanking the part.
+//   Sniper sight/grip/stock carry a second candidate, the Commander
+//     Lilith DLC (Anemone) duplicate of the same part: the four Lilith
+//     Jakobs sniper balances carry ONLY the Anemone variants, never
+//     the base-game ones, so without the fallback those guns would
+//     keep their own parts.
+//   Accessory #2 has NO preset part for any type: the only
+//     accessory2 entry in the whole data set is the Rapier's bayonet
+//     (a unique gun's own part, not a preset part). In particular the
+//     Nov 29 "damage + fire rate" for assault rifles has no fire-rate
+//     accessory anywhere in the data — no AR balance lists one in
+//     either accessory slot — so the AR presets set accessory #1 to
+//     the damage/wild clamp and leave accessory #2 alone. Terry's
+//     Nov 30 clarification ("assault rifles it's either wild or
+//     damage") is what the two presets now implement.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Gibbed.Borderlands2.SaveEdit
+{
+    internal static class TJPerfect
+    {
+        // The sync dropdown's lowercase aspect strings, in the order
+        // "all parts" applies them.
+        private static readonly string[] _OrderedAspects = new[]
+        {
+            "sight",
+            "grip",
+            "stock",
+            "accessory #1",
+        };
+
+        // Preset tables: sync weapon-type string ("shotgun", "pistol",
+        // "smg", "sniper", "assault rifle", "rocket launcher") ->
+        // aspect -> candidate part paths in priority order. The first
+        // candidate present in the gun's own balance pool wins.
+        private static readonly Dictionary<string, Dictionary<string, string[]>> _Preset1 =
+            new Dictionary<string, Dictionary<string, string[]>>
+        {
+            {
+                "pistol",
+                new Dictionary<string, string[]>
+                {
+                    { "sight", new[] { "GD_Weap_Pistol.Sight.Pistol_Sight_Maliwan" } },
+                    { "grip", new[] { "GD_Weap_Pistol.Grip.Pistol_Grip_Jakobs" } },
+                    { "accessory #1", new[] { "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double" } },
+                }
+            },
+            {
+                "smg",
+                new Dictionary<string, string[]>
+                {
+                    { "sight", new[] { "GD_Weap_SMG.Sight.SMG_Sight_Maliwan" } },
+                    { "grip", new[] { "GD_Weap_SMG.Grip.SMG_Grip_Dahl" } },
+                    { "stock", new[] { "GD_Weap_SMG.Stock.SMG_Stock_Dahl" } },
+                    { "accessory #1", new[] { "GD_Weap_SMG.Accessory.SMG_Accessory_Body3_Accelerated" } },
+                }
+            },
+            {
+                "sniper",
+                new Dictionary<string, string[]>
+                {
+                    { "sight", new[] { "GD_Weap_SniperRifles.Sight.Sniper_Sight_Maliwan", "GD_Anemone_Weap_SniperRifles.Sight.Sniper_Sight_Maliwan" } },
+                    { "grip", new[] { "GD_Weap_SniperRifles.Grip.SR_Grip_Jakobs", "GD_Anemone_Weap_SniperRifles.Grip.SR_Grip_Jakobs" } },
+                    { "stock", new[] { "GD_Weap_SniperRifles.Stock.SR_Stock_Dahl", "GD_Anemone_Weap_SniperRifles.Stock.SR_Stock_Dahl" } },
+                    { "accessory #1", new[] { "GD_Weap_SniperRifles.Accessory.Sniper_Accessory_Mount3_Damage" } },
+                }
+            },
+            {
+                "assault rifle",
+                new Dictionary<string, string[]>
+                {
+                    { "sight", new[] { "GD_Weap_AssaultRifle.Sight.AR_Sight_Vladof" } },
+                    { "grip", new[] { "GD_Weap_AssaultRifle.Grip.AR_Grip_Jakobs" } },
+                    { "stock", new[] { "GD_Weap_AssaultRifle.Stock.AR_Stock_Dahl" } },
+                    { "accessory #1", new[] { "GD_Weap_AssaultRifle.Accessory.AR_Accessory_BanditClamp_Damage" } },
+                }
+            },
+            {
+                "shotgun",
+                new Dictionary<string, string[]>
+                {
+                    { "sight", new[] { "GD_Weap_Shotgun.Sight.SG_Sight_Torgue" } },
+                    { "grip", new[] { "GD_Weap_Shotgun.Grip.SG_Grip_Jakobs" } },
+                    { "stock", new[] { "GD_Weap_Shotgun.Stock.SG_Stock_Hyperion" } },
+                    { "accessory #1", new[] { "GD_Weap_Shotgun.Accessory.SG_Accessory_VerticalGrip" } },
+                }
+            },
+            {
+                "rocket launcher",
+                new Dictionary<string, string[]>
+                {
+                    { "sight", new[] { "GD_Weap_Launchers.Sight.RL_Sight_Torgue" } },
+                    { "grip", new[] { "GD_Weap_Launchers.Grip.L_Grip_Torgue" } },
+                    { "accessory #1", new[] { "GD_Weap_Launchers.Accessory.RL_Accessory_TipCover_Damage" } },
+                }
+            },
+        };
+
+        // Preset 2 differs from Preset 1 only in the accessory: damage
+        // pistols, damage SMGs, crit snipers, wild assault rifles.
+        // Shotguns and launchers are identical in both presets.
+        private static readonly Dictionary<string, Dictionary<string, string[]>> _Preset2 =
+            new Dictionary<string, Dictionary<string, string[]>>
+        {
+            {
+                "pistol",
+                new Dictionary<string, string[]>
+                {
+                    { "sight", new[] { "GD_Weap_Pistol.Sight.Pistol_Sight_Maliwan" } },
+                    { "grip", new[] { "GD_Weap_Pistol.Grip.Pistol_Grip_Jakobs" } },
+                    { "accessory #1", new[] { "GD_Weap_Pistol.Accessory.Pistol_Accessory_Tech_2_Damage" } },
+                }
+            },
+            {
+                "smg",
+                new Dictionary<string, string[]>
+                {
+                    { "sight", new[] { "GD_Weap_SMG.Sight.SMG_Sight_Maliwan" } },
+                    { "grip", new[] { "GD_Weap_SMG.Grip.SMG_Grip_Dahl" } },
+                    { "stock", new[] { "GD_Weap_SMG.Stock.SMG_Stock_Dahl" } },
+                    { "accessory #1", new[] { "GD_Weap_SMG.Accessory.SMG_Accessory_Body2_Damage" } },
+                }
+            },
+            {
+                "sniper",
+                new Dictionary<string, string[]>
+                {
+                    { "sight", new[] { "GD_Weap_SniperRifles.Sight.Sniper_Sight_Maliwan", "GD_Anemone_Weap_SniperRifles.Sight.Sniper_Sight_Maliwan" } },
+                    { "grip", new[] { "GD_Weap_SniperRifles.Grip.SR_Grip_Jakobs", "GD_Anemone_Weap_SniperRifles.Grip.SR_Grip_Jakobs" } },
+                    { "stock", new[] { "GD_Weap_SniperRifles.Stock.SR_Stock_Dahl", "GD_Anemone_Weap_SniperRifles.Stock.SR_Stock_Dahl" } },
+                    { "accessory #1", new[] { "GD_Weap_SniperRifles.Accessory.Sniper_Accessory_Bipod2_Critical" } },
+                }
+            },
+            {
+                "assault rifle",
+                new Dictionary<string, string[]>
+                {
+                    { "sight", new[] { "GD_Weap_AssaultRifle.Sight.AR_Sight_Vladof" } },
+                    { "grip", new[] { "GD_Weap_AssaultRifle.Grip.AR_Grip_Jakobs" } },
+                    { "stock", new[] { "GD_Weap_AssaultRifle.Stock.AR_Stock_Dahl" } },
+                    { "accessory #1", new[] { "GD_Weap_AssaultRifle.Accessory.AR_Accessory_BanditClamp_Wild" } },
+                }
+            },
+            {
+                "shotgun",
+                new Dictionary<string, string[]>
+                {
+                    { "sight", new[] { "GD_Weap_Shotgun.Sight.SG_Sight_Torgue" } },
+                    { "grip", new[] { "GD_Weap_Shotgun.Grip.SG_Grip_Jakobs" } },
+                    { "stock", new[] { "GD_Weap_Shotgun.Stock.SG_Stock_Hyperion" } },
+                    { "accessory #1", new[] { "GD_Weap_Shotgun.Accessory.SG_Accessory_VerticalGrip" } },
+                }
+            },
+            {
+                "rocket launcher",
+                new Dictionary<string, string[]>
+                {
+                    { "sight", new[] { "GD_Weap_Launchers.Sight.RL_Sight_Torgue" } },
+                    { "grip", new[] { "GD_Weap_Launchers.Grip.L_Grip_Torgue" } },
+                    { "accessory #1", new[] { "GD_Weap_Launchers.Accessory.RL_Accessory_TipCover_Damage" } },
+                }
+            },
+        };
+
+        // The preset's part paths for a weapon type (sync dropdown
+        // string) and preset number (1 or 2; anything else reads as
+        // Preset 1). Empty when the type is unknown.
+        public static Dictionary<string, string[]> GetPresetParts(string weaponType, int preset)
+        {
+            var table = preset == 2 ? _Preset2 : _Preset1;
+            Dictionary<string, string[]> parts;
+            if (table.TryGetValue(weaponType, out parts) == false)
+            {
+                return new Dictionary<string, string[]>();
+            }
+            return parts;
+        }
+
+        // The aspects a sync-dropdown choice actually applies, in
+        // order: "all parts" expands to every aspect the preset covers
+        // for this type; a single aspect comes back only when the
+        // preset covers it. Anything else (barrel, body, elemental,
+        // material, prefix, title, game stage, level, accessory #2)
+        // comes back empty — the preset has nothing to do there.
+        // Both presets cover the same aspects, so the preset number
+        // only changes which part path is used, never the list.
+        public static string[] AspectsFor(string weaponType, string aspect, int preset)
+        {
+            var parts = GetPresetParts(weaponType, preset);
+            if (parts.Count == 0)
+            {
+                return new string[0];
+            }
+            if (aspect == "all parts")
+            {
+                var list = new List<string>();
+                foreach (var ordered in _OrderedAspects)
+                {
+                    if (parts.ContainsKey(ordered) == true)
+                    {
+                        list.Add(ordered);
+                    }
+                }
+                return list.ToArray();
+            }
+            if (parts.ContainsKey(aspect) == true)
+            {
+                return new[] { aspect };
+            }
+            return new string[0];
+        }
+
+        // Whether the menu button should be enabled for the current
+        // sync-dropdown state: weapons only, a known weapon type, and
+        // an aspect the preset covers. Pistols and rocket launchers
+        // have no stock in the preset, so stock is disabled for them;
+        // accessory #2 is disabled for every type (no preset part
+        // exists for it — see the header note).
+        public static bool CanApply(string kind, string weaponType, string aspect)
+        {
+            if (kind != "weapon")
+            {
+                return false;
+            }
+            return AspectsFor(weaponType, aspect, 1).Length > 0;
+        }
+
+        // Applies the preset to every weapon in targets (already
+        // filtered to one sync type by the caller). Returns how many
+        // guns actually changed; skippedParts counts the parts that
+        // were skipped because the gun's own balance pool can't take
+        // them. Parts are set through the normal property setters, so
+        // the display name, warnings and dirty state all follow.
+        public static int ApplyPreset(
+            IEnumerable<BaseWeaponViewModel> targets,
+            string weaponType,
+            string aspect,
+            int preset,
+            out int skippedParts)
+        {
+            skippedParts = 0;
+            var parts = GetPresetParts(weaponType, preset);
+            var aspects = AspectsFor(weaponType, aspect, preset);
+            int changed = 0;
+            foreach (var target in targets)
+            {
+                bool anyChanged = false;
+                foreach (var applied in aspects)
+                {
+                    string[] candidates;
+                    if (parts.TryGetValue(applied, out candidates) == false)
+                    {
+                        continue;
+                    }
+                    if (ApplyPart(target, applied, candidates, ref skippedParts) == true)
+                    {
+                        anyChanged = true;
+                    }
+                }
+                if (anyChanged == true)
+                {
+                    changed++;
+                }
+            }
+            return changed;
+        }
+
+        // Sets one part on one gun from its candidate paths (first one
+        // present in the gun's own balance pool wins). Returns true
+        // when the gun actually changed. A part the gun's balance
+        // can't take is skipped (counted, never invented, never
+        // blanked); a gun that already has the part counts as
+        // unchanged, not skipped.
+        private static bool ApplyPart(
+            BaseWeaponViewModel target,
+            string aspect,
+            string[] candidates,
+            ref int skippedParts)
+        {
+            IEnumerable<string> pool = null;
+            string current = null;
+            switch (aspect)
+            {
+                case "sight":
+                    pool = target.SightPartAssets;
+                    current = target.SightPart;
+                    break;
+                case "grip":
+                    pool = target.GripPartAssets;
+                    current = target.GripPart;
+                    break;
+                case "stock":
+                    pool = target.StockPartAssets;
+                    current = target.StockPart;
+                    break;
+                case "accessory #1":
+                    pool = target.Accessory1PartAssets;
+                    current = target.Accessory1Part;
+                    break;
+                default:
+                    return false;
+            }
+            if (pool == null)
+            {
+                skippedParts++;
+                return false;
+            }
+            foreach (var candidate in candidates)
+            {
+                if (pool.Contains(candidate) == false)
+                {
+                    continue;
+                }
+                if (current == candidate)
+                {
+                    return false;
+                }
+                switch (aspect)
+                {
+                    case "sight":
+                        target.SightPart = candidate;
+                        break;
+                    case "grip":
+                        target.GripPart = candidate;
+                        break;
+                    case "stock":
+                        target.StockPart = candidate;
+                        break;
+                    case "accessory #1":
+                        target.Accessory1Part = candidate;
+                        break;
+                }
+                return true;
+            }
+            skippedParts++;
+            return false;
+        }
+    }
+}
