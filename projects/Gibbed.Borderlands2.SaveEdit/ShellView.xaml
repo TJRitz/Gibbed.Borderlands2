@@ -359,6 +359,34 @@
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Control Core Angel">
                                     <Setter Property="FontSize" Value="24" />
                                 </DataTrigger>
+                                <!-- Community theme title sizes (test/community-themes
+                                     branch, 2026-12-01): system fonts at the fixed
+                                     52px title block, sized per the community
+                                     themes spec so long names still fit. -->
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Joltzdude139">
+                                    <Setter Property="FontSize" Value="36" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Ki11er Six">
+                                    <Setter Property="FontSize" Value="36" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="ShadowEvil">
+                                    <Setter Property="FontSize" Value="34" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Admiral Bahroo">
+                                    <Setter Property="FontSize" Value="32" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="King Gothalion">
+                                    <Setter Property="FontSize" Value="34" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="VinylicPuma">
+                                    <Setter Property="FontSize" Value="34" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="LazyData">
+                                    <Setter Property="FontSize" Value="32" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Yoteslaya">
+                                    <Setter Property="FontSize" Value="32" />
+                                </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </TextBlock.Style>

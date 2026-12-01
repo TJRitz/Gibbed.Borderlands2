@@ -198,6 +198,21 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Sir Hammerlock",
             "Captain Scarlett",
             "Professor Nakayama",
+            // Added 2026-12-01 (test/community-themes branch):
+            // Community fan-tribute themes, one per creator. Each maps
+            // to a Themes/Community/*.xaml dictionary via
+            // ThemeManager.FileNameForTheme. Order: the spec's asking
+            // order (ShadowEvil first), Yoteslaya memorial last.
+            // Test build only — a theme ships publicly only after the
+            // creator's blessing (Yoteslaya: Terry's call alone).
+            "ShadowEvil",
+            "Joltzdude139",
+            "Ki11er Six",
+            "LazyData",
+            "VinylicPuma",
+            "King Gothalion",
+            "Admiral Bahroo",
+            "Yoteslaya",
             "Custom",
         };
 
@@ -1017,6 +1032,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Locations",
             "Rarities",
             "Characters",
+            // Added 2026-12-01 (test/community-themes branch): the
+            // Community fan-tribute themes get their own category.
+            "Community",
             "Custom",
         };
 
@@ -1121,6 +1139,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case "Captain Scarlett":
                 case "Professor Nakayama":
                     return "Characters";
+                case "ShadowEvil":
+                case "Joltzdude139":
+                case "Ki11er Six":
+                case "LazyData":
+                case "VinylicPuma":
+                case "King Gothalion":
+                case "Admiral Bahroo":
+                case "Yoteslaya":
+                    return "Community";
                 case "Custom":
                     return "Custom";
                 default:

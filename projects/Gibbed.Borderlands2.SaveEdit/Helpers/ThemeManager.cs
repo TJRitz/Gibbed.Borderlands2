@@ -271,6 +271,27 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "PreSequel/Concordia.xaml";
                 case "Veins of Helios":
                     return "PreSequel/VeinsOfHelios.xaml";
+                // Added 2026-12-01 (test/community-themes branch):
+                // Community fan-tribute themes — one per creator, in
+                // Themes/Community/. Test build only: each ships in a
+                // public build only after the creator's blessing
+                // (Yoteslaya memorial: only on Terry's explicit call).
+                case "Joltzdude139":
+                    return "Community/Joltzdude139.xaml";
+                case "Ki11er Six":
+                    return "Community/Ki11erSix.xaml";
+                case "ShadowEvil":
+                    return "Community/ShadowEvil.xaml";
+                case "Admiral Bahroo":
+                    return "Community/AdmiralBahroo.xaml";
+                case "King Gothalion":
+                    return "Community/KingGothalion.xaml";
+                case "VinylicPuma":
+                    return "Community/VinylicPuma.xaml";
+                case "LazyData":
+                    return "Community/LazyData.xaml";
+                case "Yoteslaya":
+                    return "Community/Yoteslaya.xaml";
                 case "Borderlands Orange":
                 default:
                     return "DarkOrange.xaml";
