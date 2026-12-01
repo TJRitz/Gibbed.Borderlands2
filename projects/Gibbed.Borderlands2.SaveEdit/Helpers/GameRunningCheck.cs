@@ -52,18 +52,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public static bool IsGameRunning(string processName)
-        {
-            try
-            {
-                return Process.GetProcessesByName(processName).Length > 0;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
         public static bool IsBorderlands2Running()
         {
             try
