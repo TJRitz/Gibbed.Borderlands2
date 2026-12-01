@@ -8,10 +8,11 @@
 //
 // The check is two native validators: ValidateWeaponDefinition
 // (nine per-slot branch flips, patterns verified from the
-// community hex-edit archive) and ValidateItemDefinition (no
-// publicly archived Windows patterns — see the item diagnostic
-// below; item sites are only enabled once verified against a
-// real exe, never guessed).
+// community hex-edit archive) and ValidateItemDefinition (one
+// call site, located by the epilogue pattern that follows it;
+// the call is replaced with "return true" — the same bypass
+// the Hex Multitool applies as five NOPs, recovered from its
+// shipped library and credited below).
 //
 // Safety rules (all mandatory, in order):
 //   * Never patch while Borderlands 2 is running.
@@ -34,8 +35,10 @@
 //
 // Pattern research: OpenBLCMM (github.com/BLCM/OpenBLCMM), the
 // Borderlands Hex Multitool (github.com/c0dycode/
-// Borderlands-Hex-Multitool), the BLCM wiki Hex Edits archive
-// (patterns credited to TechnoJackers), and Sanity Saver's
+// Borderlands-Hex-Multitool — weapon patterns credited there to
+// TechnoJackers; the item call-site pattern and its NOP bypass
+// recovered from the Multitool's BorderlandsMTLibrary, v1.40),
+// the BLCM wiki Hex Edits archive, and Sanity Saver's
 // documented validator spec — see sanity-check-patch-research.md
 // in the project notes.
 
@@ -81,6 +84,21 @@ namespace Gibbed.Borderlands2.SaveEdit
             public byte?[][] OriginalVariants;
             public byte?[] Patched;
 
+            // Other patched forms this editor recognizes as
+            // "already disabled" but never writes (the Hex
+            // Multitool's five NOPs at the item call site, where
+            // this editor writes mov eax, 1). Null when none.
+            public byte?[][] AlternatePatchedForms;
+
+            // True when the original bytes cannot be rebuilt
+            // from the pattern alone (the item call's rel32
+            // target differs per game build). Patching records
+            // the original bytes in a patch record next to the
+            // backups; the no-backup reverse restore uses that
+            // record and refuses without it, rather than writing
+            // a guessed call target.
+            public bool RequiresRecordedOriginal;
+
             // The pattern that matches the patched form: patched
             // bytes where Patched sets them, the variant's bytes
             // (or wildcards) elsewhere.
@@ -117,18 +135,35 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             foreach (var variant in site.OriginalVariants)
             {
-                var pattern = patchedForm == true
-                    ? site.PatchedVariant(variant)
-                    : variant;
-                var matches = FindPattern(bytes, pattern);
-                if (matches.Count == 1)
+                var patterns = new List<byte?[]>();
+                if (patchedForm == true)
                 {
-                    return matches[0];
+                    patterns.Add(site.PatchedVariant(variant));
+                    if (site.AlternatePatchedForms != null)
+                    {
+                        foreach (var alternate in site.AlternatePatchedForms)
+                        {
+                            patterns.Add(alternate);
+                        }
+                    }
+                }
+                else
+                {
+                    patterns.Add(variant);
                 }
 
-                if (matches.Count > 1)
+                foreach (var pattern in patterns)
                 {
-                    return -2;
+                    var matches = FindPattern(bytes, pattern);
+                    if (matches.Count == 1)
+                    {
+                        return matches[0];
+                    }
+
+                    if (matches.Count > 1)
+                    {
+                        return -2;
+                    }
                 }
             }
 
@@ -205,16 +240,71 @@ namespace Gibbed.Borderlands2.SaveEdit
         };
 
         // Items (ValidateItemDefinition: shields, grenades, class
-        // mods, relics, usable items). No Windows pattern set is
-        // publicly archived (the BLCM wiki's Windows edits are
-        // weapons-only; the Hex Multitool's item bypass lives in
-        // its binary). Sites stay empty — NotCovered — until the
-        // diagnostic scan below identifies candidates on a real
-        // current exe and they are verified. Never guess bytes.
+        // mods, relics, usable items). One call site, recovered
+        // from the Hex Multitool's BorderlandsMTLibrary (v1.40,
+        // GetItemSanityBytes / EnableItemBypass): the Multitool
+        // locates the call by the 15-byte epilogue that follows
+        // it — add esp, 4 / pop ebp / ret 0x44 / int3 padding —
+        // and NOPs the five call bytes five bytes before the
+        // match. This editor writes mov eax, 1 (B8 01 00 00 00)
+        // instead: same length, but it forces the validator's
+        // true result instead of relying on whatever EAX already
+        // held. The Multitool's NOP form is recognized as
+        // already-disabled. The call's rel32 target differs per
+        // game build, so the original bytes are recorded at
+        // patch time (see RequiresRecordedOriginal) — the
+        // Multitool instead carries a per-version restore table;
+        // recording the actual bytes covers every build the
+        // locator pattern matches, with no table to go stale.
+        // Coverage follows the locator pattern: Steam through
+        // the 2022 update and Epic (the Multitool v1.40 set);
+        // the standalone Assault on Dragon Keep exe is a
+        // different binary and is not targeted here.
+        private static PatchSite ItemCallSite()
+        {
+            var locator = new byte?[]
+            {
+                0x83, 0xC4, 0x04, 0x5D, 0xC2, 0x44, 0x00,
+                0xCC, 0xCC, 0xCC, 0xCC, 0xCC, 0xCC, 0xCC, 0xCC,
+            };
+
+            var original = new byte?[5 + locator.Length];
+            original[0] = 0xE8;
+            // original[1..4] stay wildcards: the rel32 target.
+            Array.Copy(locator, 0, original, 5, locator.Length);
+
+            var patched = new byte?[original.Length];
+            patched[0] = 0xB8;
+            patched[1] = 0x01;
+            patched[2] = 0x00;
+            patched[3] = 0x00;
+            patched[4] = 0x00;
+
+            var multitoolForm = new byte?[original.Length];
+            for (int i = 0; i < 5; i++)
+            {
+                multitoolForm[i] = 0x90;
+            }
+
+            Array.Copy(locator, 0, multitoolForm, 5, locator.Length);
+
+            return new PatchSite()
+            {
+                Name = "Item Validator Call",
+                OriginalVariants = new[] { original },
+                Patched = patched,
+                AlternatePatchedForms = new[] { multitoolForm },
+                RequiresRecordedOriginal = true,
+            };
+        }
+
         private static readonly PatchGroup _ItemGroup = new PatchGroup()
         {
             Name = "Items",
-            Sites = new PatchSite[0],
+            Sites = new[]
+            {
+                ItemCallSite(),
+            },
         };
 
         private static readonly PatchGroup[] _Groups = new[]
@@ -729,15 +819,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Item diagnostic (read-only)
         // ----------------------------------------------------------------
 
-        // Scans the exe for candidate ValidateItemDefinition sites:
-        // the cmp [reg+off],0 / lea / je idiom the weapon check
-        // uses, across registers and part-field offsets, plus the
-        // cmp/je form without the lea. The known weapon sites
-        // (edi family) are reported as the anchor. This writes
-        // nothing — it produces the evidence needed to verify item
-        // patterns on a real exe before any item patching exists.
-        // Returns a human-readable report; candidateCount counts
-        // non-weapon idiom matches.
+        // Scans the exe for the item validator call site: every
+        // match of the 15-byte epilogue locator, classified by
+        // the five bytes before it. This writes nothing — it is
+        // the evidence trail when an exe build does not resolve
+        // cleanly (unknown or ambiguous), so the locator can be
+        // checked against that build. Returns a human-readable
+        // report; candidateCount counts call-site candidates
+        // (original or patched form).
         public static string RunItemDiagnostic(string exePath, out int candidateCount)
         {
             candidateCount = 0;
@@ -758,123 +847,65 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             report.AppendLine("exe size: " + bytes.Length + " bytes");
 
-            // Anchor: where the known weapon sites are.
-            int weaponMin = int.MaxValue;
-            int weaponMax = int.MinValue;
-            foreach (var site in _WeaponGroup.Sites)
+            // The item bypass locates one call site: five call
+            // bytes followed by the 15-byte epilogue locator
+            // (add esp, 4 / pop ebp / ret 0x44 / int3 padding).
+            // List every locator match and classify the five
+            // bytes before it. Patching needs exactly one
+            // candidate in either the original (E8 call) or a
+            // patched (mov eax, 1 / five NOPs) form.
+            var site = _ItemGroup.Sites[0];
+            var locator = new byte?[15];
+            Array.Copy(site.OriginalVariants[0], 5, locator, 0, 15);
+            var locatorMatches = FindPattern(bytes, locator);
+            report.AppendLine("item call locator matches: " + locatorMatches.Count);
+
+            foreach (var match in locatorMatches)
             {
-                int offset = ResolveSite(bytes, site, false);
-                if (offset < 0)
+                int callOffset = match - 5;
+                if (callOffset < 0)
                 {
-                    offset = ResolveSite(bytes, site, true);
-                }
-
-                if (offset >= 0)
-                {
-                    weaponMin = Math.Min(weaponMin, offset);
-                    weaponMax = Math.Max(weaponMax, offset);
-                }
-            }
-
-            if (weaponMin != int.MaxValue)
-            {
-                report.AppendLine(string.Format(
-                    "weapon validator sites span 0x{0:X}..0x{1:X}",
-                    weaponMin, weaponMax));
-            }
-            else
-            {
-                report.AppendLine("weapon validator sites not found (unknown build?)");
-            }
-
-            // Register families: (name, cmp byte, lea byte).
-            // cmp [reg+off], imm8 is 83 <0x78+reg> off imm8;
-            // lea eax, [reg+off] is 8D <0x40+reg> off.
-            var familyNames = new[] { "eax", "ecx", "edx", "ebx", "esi", "edi" };
-            var familyCmpBytes = new byte[] { 0x78, 0x79, 0x7A, 0x7B, 0x7E, 0x7F };
-            var familyLeaBytes = new byte[] { 0x40, 0x41, 0x42, 0x43, 0x46, 0x47 };
-
-            // Single pass: at every 0x83 byte, test every
-            // family/offset/form combination.
-            var hits = new List<string>();
-            for (int start = 0; start + 8 <= bytes.Length; start++)
-            {
-                if (bytes[start] != 0x83)
-                {
+                    report.AppendLine(string.Format(
+                        "  locator at 0x{0:X} (no room for a call before it)", match));
                     continue;
                 }
 
-                for (int f = 0; f < familyNames.Length; f++)
+                var callBytes = new byte[5];
+                Array.Copy(bytes, callOffset, callBytes, 0, 5);
+                string form;
+                if (callBytes[0] == 0xE8)
                 {
-                    if (bytes[start + 1] != familyCmpBytes[f])
-                    {
-                        continue;
-                    }
-
-                    byte offsetByte = bytes[start + 2];
-                    if (offsetByte < 0x08 || offsetByte > 0x48 ||
-                        (offsetByte & 0x03) != 0)
-                    {
-                        continue;
-                    }
-
-                    bool isPatchedForm;
-                    if (bytes[start + 3] == 0x00 && bytes[start + 7] == 0x74)
-                    {
-                        isPatchedForm = false;
-                    }
-                    else if (bytes[start + 3] == 0xFF && bytes[start + 7] == 0x75)
-                    {
-                        isPatchedForm = true;
-                    }
-                    else
-                    {
-                        continue;
-                    }
-
-                    if (bytes[start + 4] != 0x8D ||
-                        bytes[start + 5] != familyLeaBytes[f] ||
-                        bytes[start + 6] != offsetByte)
-                    {
-                        continue;
-                    }
-
-                    bool isWeaponSite = familyNames[f] == "edi" &&
-                        weaponMin != int.MaxValue &&
-                        start >= weaponMin && start <= weaponMax;
-                    string where = weaponMin == int.MaxValue
-                        ? ""
-                        : string.Format(
-                            " ({0} weapon cluster)",
-                            start < weaponMin
-                                ? (weaponMin - start) + " bytes before"
-                                : start > weaponMax
-                                    ? (start - weaponMax) + " bytes after"
-                                    : "inside");
-                    hits.Add(string.Format(
-                        "{0} off 0x{1:X2} {2} form at 0x{3:X}{4}{5}",
-                        familyNames[f],
-                        offsetByte,
-                        isPatchedForm == true ? "patched" : "original",
-                        start,
-                        where,
-                        isWeaponSite == true ? " [known weapon site]" : ""));
-                    if (isWeaponSite == false)
-                    {
-                        candidateCount++;
-                    }
+                    form = "original call (sanity check on)";
+                    candidateCount++;
                 }
+                else if (callBytes[0] == 0xB8 && callBytes[1] == 0x01 &&
+                    callBytes[2] == 0x00 && callBytes[3] == 0x00 &&
+                    callBytes[4] == 0x00)
+                {
+                    form = "patched by this editor (mov eax, 1)";
+                    candidateCount++;
+                }
+                else if (callBytes[0] == 0x90 && callBytes[1] == 0x90 &&
+                    callBytes[2] == 0x90 && callBytes[3] == 0x90 &&
+                    callBytes[4] == 0x90)
+                {
+                    form = "patched with NOPs (Hex Multitool form)";
+                    candidateCount++;
+                }
+                else
+                {
+                    form = "not a call site";
+                }
+
+                report.AppendLine(string.Format(
+                    "  call site at 0x{0:X}: {1} — {2}",
+                    callOffset, BytesToHex(callBytes), form));
             }
 
-            report.AppendLine("cmp/lea/je idiom matches: " + hits.Count +
-                " (" + candidateCount + " non-weapon candidates)");
-            foreach (var hit in hits)
-            {
-                report.AppendLine("  " + hit);
-            }
-
+            report.AppendLine("call-site candidates: " + candidateCount +
+                " (patching requires exactly one)");
             report.AppendLine(
-                "A verified item pattern set = one register family with exactly one match per part offset (0x10..0x30) in a tight cluster. Anything else stays unpatched.");
+                "Zero candidates = this build's item validator call does not match the known locator. More than one = the locator is not unique on this build. Either way nothing is written; send this report to Aurora so the pattern can be checked for this build.");
             return report.ToString();
         }
 
@@ -946,8 +977,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             // Locate every site and build the patched image in memory.
+            // Sites whose original bytes cannot be rebuilt from the
+            // pattern (the item call) have their original segment
+            // captured for the patch record.
             var patched = (byte[])original.Clone();
             var ranges = new List<int[]>();
+            var recordedSites = new List<RecordedSite>();
             foreach (var group in groupsToPatch)
             {
                 foreach (var site in group.Sites)
@@ -958,6 +993,18 @@ namespace Gibbed.Borderlands2.SaveEdit
                         result.Message = group.Name + ": " + StateRefusalMessage(
                             offset == -1 ? PatchState.UnknownBuild : PatchState.Ambiguous);
                         return result;
+                    }
+
+                    if (site.RequiresRecordedOriginal == true)
+                    {
+                        var segment = new byte[site.Patched.Length];
+                        Array.Copy(original, offset, segment, 0, segment.Length);
+                        recordedSites.Add(new RecordedSite()
+                        {
+                            SiteName = site.Name,
+                            Offset = offset,
+                            OriginalBytes = segment,
+                        });
                     }
 
                     for (int i = 0; i < site.Patched.Length; i++)
@@ -1014,6 +1061,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return result;
             }
 
+            // The patch verified: record the original bytes of any
+            // recorded-original sites so the no-backup reverse
+            // restore can put the exact call back. A record that
+            // fails to save does not fail the patch — the backup
+            // restore path still covers undo — but it is noted.
+            string recordNote = "";
+            if (recordedSites.Count > 0)
+            {
+                if (SavePatchRecord(exePath, original.Length, recordedSites) == false)
+                {
+                    recordNote = "\n\nNote: the patch record for the item call could not be saved, so undoing this patch needs the backup above (or Steam's verify) rather than the reverse-patch path.";
+                }
+            }
+
             InvalidateSanityCaches();
             result.Success = true;
             var patchedNames = new List<string>();
@@ -1024,11 +1085,9 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             result.Message = "Sanity check disabled for: " + string.Join(", ", patchedNames.ToArray()) +
                 ". Hybrid and modded gear of those kinds will now survive loading in game." +
-                (_ItemGroup.IsCovered == false
-                    ? "\n\nItems (shields, grenades, class mods, relics) are not covered yet — item hybrids still need the Sanity Saver SDK mod until the item patterns are verified on a real exe (see the diagnostic in the error log)."
-                    : "") +
                 "\n\nBackup of the original exe:\n" + backupPath +
-                "\n\nUse \"Restore original\" in Settings → Game Patches to undo this at any time.";
+                "\n\nUse \"Restore original\" in Settings → Game Patches to undo this at any time." +
+                recordNote;
             return result;
         }
 
@@ -1108,6 +1167,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return result;
                 }
 
+                DeletePatchRecord(exePath);
                 InvalidateSanityCaches();
                 result.Success = true;
                 result.BackupPath = backupPath;
@@ -1158,6 +1218,29 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return result;
             }
 
+            // Sites whose original bytes come from the patch record
+            // (the item call) need a valid record before anything
+            // is written. Without one — patched by another tool, or
+            // the record is gone — reversing would mean guessing a
+            // call target, so refuse and point at the safe routes.
+            var patchRecord = LoadPatchRecord(exePath);
+            foreach (var group in groupsToReverse)
+            {
+                foreach (var site in group.Sites)
+                {
+                    if (site.RequiresRecordedOriginal == false)
+                    {
+                        continue;
+                    }
+
+                    if (FindRecordedSite(patchRecord, current, site) == null)
+                    {
+                        result.Message = group.Name + ": this exe's item call was patched without a patch record this editor can use (another tool may have patched it), so the original call bytes cannot be rebuilt safely. Nothing was changed.\n\nTo restore the item sanity check, either restore a backup of the exe or use Steam's \"verify integrity of game files\" — both put the original exe back.";
+                        return result;
+                    }
+                }
+            }
+
             string newBackupPath;
             string backupError;
             if (TryCreateBackup(exePath, current, out newBackupPath, out backupError) == false)
@@ -1182,8 +1265,26 @@ namespace Gibbed.Borderlands2.SaveEdit
                         return result;
                     }
 
-                    // Reverse: the original bytes are the strictest
-                    // variant's fixed bytes at the patched positions.
+                    // Reverse: recorded-original sites take their
+                    // bytes from the patch record; other sites use
+                    // the strictest variant's fixed bytes at the
+                    // patched positions.
+                    if (site.RequiresRecordedOriginal == true)
+                    {
+                        var recorded = FindRecordedSite(patchRecord, current, site);
+                        for (int i = 0; i < site.Patched.Length; i++)
+                        {
+                            if (site.Patched[i].HasValue == true &&
+                                restoredBytes[offset + i] != recorded.OriginalBytes[i])
+                            {
+                                restoredBytes[offset + i] = recorded.OriginalBytes[i];
+                                ranges.Add(new[] { offset + i, 1 });
+                            }
+                        }
+
+                        continue;
+                    }
+
                     var strictest = site.OriginalVariants[0];
                     for (int i = 0; i < site.Patched.Length; i++)
                     {
@@ -1241,6 +1342,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return result;
             }
 
+            DeletePatchRecord(exePath);
             InvalidateSanityCaches();
             result.Success = true;
             result.Message = "Sanity check restored (patch bytes reversed — no earlier backup was found). The patched exe was backed up first:\n" + newBackupPath;
@@ -1260,6 +1362,266 @@ namespace Gibbed.Borderlands2.SaveEdit
                 default:
                     return "This Borderlands2.exe cannot be patched safely. Nothing was changed.";
             }
+        }
+
+
+        // ----------------------------------------------------------------
+        // Patch record (original bytes for recorded-original sites)
+        // ----------------------------------------------------------------
+
+        // The item call's rel32 target differs per game build, so
+        // patching records the exact original segment here. The
+        // record lives in the AppData game-backups folder, keyed
+        // by exe file name, and is only trusted when it still
+        // lines up with the exe on disk: same exe length, the
+        // recorded offset still resolves as the patched form, and
+        // the recorded bytes still match the original pattern.
+        private sealed class RecordedSite
+        {
+            public string SiteName;
+            public int Offset;
+            public byte[] OriginalBytes;
+        }
+
+        private sealed class PatchRecord
+        {
+            public int ExeLength;
+            public List<RecordedSite> Sites = new List<RecordedSite>();
+        }
+
+        private static string PatchRecordPath(string exePath)
+        {
+            try
+            {
+                var folder = AppPaths.GameBackupsFolder;
+                if (folder == null)
+                {
+                    return null;
+                }
+
+                return Path.Combine(
+                    folder, Path.GetFileName(exePath) + ".tjpatch-record.txt");
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static bool SavePatchRecord(
+            string exePath, int exeLength, List<RecordedSite> sites)
+        {
+            try
+            {
+                var path = PatchRecordPath(exePath);
+                if (path == null)
+                {
+                    return false;
+                }
+
+                var builder = new StringBuilder();
+                builder.AppendLine("TJ Ritz's Borderlands Save Editor — game patch record");
+                builder.AppendLine("exe=" + Path.GetFileName(exePath));
+                builder.AppendLine("exeLength=" + exeLength);
+                foreach (var site in sites)
+                {
+                    builder.AppendLine("site=" + site.SiteName);
+                    builder.AppendLine("offset=" + site.Offset);
+                    builder.AppendLine("original=" + BytesToHex(site.OriginalBytes));
+                }
+
+                File.WriteAllText(path, builder.ToString());
+
+                // Read it back: a record that does not parse is no
+                // record at all.
+                var loaded = LoadPatchRecord(exePath);
+                return loaded != null && loaded.Sites.Count == sites.Count;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static PatchRecord LoadPatchRecord(string exePath)
+        {
+            try
+            {
+                var path = PatchRecordPath(exePath);
+                if (path == null || File.Exists(path) == false)
+                {
+                    return null;
+                }
+
+                var record = new PatchRecord();
+                RecordedSite current = null;
+                foreach (var rawLine in File.ReadAllLines(path))
+                {
+                    var line = rawLine.Trim();
+                    int equals = line.IndexOf('=');
+                    if (equals <= 0)
+                    {
+                        continue;
+                    }
+
+                    var key = line.Substring(0, equals);
+                    var value = line.Substring(equals + 1);
+                    if (key == "exeLength")
+                    {
+                        int length;
+                        if (int.TryParse(value, out length) == true)
+                        {
+                            record.ExeLength = length;
+                        }
+                    }
+                    else if (key == "site")
+                    {
+                        current = new RecordedSite() { SiteName = value };
+                        record.Sites.Add(current);
+                    }
+                    else if (key == "offset" && current != null)
+                    {
+                        int offset;
+                        if (int.TryParse(value, out offset) == true)
+                        {
+                            current.Offset = offset;
+                        }
+                    }
+                    else if (key == "original" && current != null)
+                    {
+                        current.OriginalBytes = HexToBytes(value);
+                    }
+                }
+
+                return record.Sites.Count > 0 ? record : null;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static void DeletePatchRecord(string exePath)
+        {
+            try
+            {
+                var path = PatchRecordPath(exePath);
+                if (path != null && File.Exists(path) == true)
+                {
+                    File.Delete(path);
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        // The recorded site for this patch site, but only when it
+        // still describes the exe bytes in hand: same length, the
+        // recorded offset is where the patched form resolves, and
+        // the recorded bytes match the original pattern there.
+        private static RecordedSite FindRecordedSite(
+            PatchRecord record, byte[] bytes, PatchSite site)
+        {
+            if (record == null || bytes == null)
+            {
+                return null;
+            }
+
+            if (record.ExeLength != 0 && record.ExeLength != bytes.Length)
+            {
+                return null;
+            }
+
+            foreach (var recorded in record.Sites)
+            {
+                if (recorded.SiteName != site.Name ||
+                    recorded.OriginalBytes == null ||
+                    recorded.OriginalBytes.Length != site.Patched.Length ||
+                    recorded.Offset < 0 ||
+                    recorded.Offset + site.Patched.Length > bytes.Length)
+                {
+                    continue;
+                }
+
+                if (ResolveSite(bytes, site, true) != recorded.Offset)
+                {
+                    continue;
+                }
+
+                bool matchesOriginal = true;
+                var variant = site.OriginalVariants[0];
+                for (int i = 0; i < variant.Length; i++)
+                {
+                    if (variant[i].HasValue == true &&
+                        recorded.OriginalBytes[i] != variant[i].Value)
+                    {
+                        matchesOriginal = false;
+                        break;
+                    }
+                }
+
+                if (matchesOriginal == true)
+                {
+                    return recorded;
+                }
+            }
+
+            return null;
+        }
+
+        private static string BytesToHex(byte[] bytes)
+        {
+            var builder = new StringBuilder();
+            foreach (var b in bytes)
+            {
+                builder.Append(b.ToString("X2"));
+            }
+
+            return builder.ToString();
+        }
+
+        private static byte[] HexToBytes(string hex)
+        {
+            if (hex == null || (hex.Length & 1) != 0)
+            {
+                return null;
+            }
+
+            var bytes = new byte[hex.Length / 2];
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                int hi = HexDigit(hex[i * 2]);
+                int lo = HexDigit(hex[i * 2 + 1]);
+                if (hi < 0 || lo < 0)
+                {
+                    return null;
+                }
+
+                bytes[i] = (byte)((hi << 4) | lo);
+            }
+
+            return bytes;
+        }
+
+        private static int HexDigit(char c)
+        {
+            if (c >= '0' && c <= '9')
+            {
+                return c - '0';
+            }
+
+            if (c >= 'A' && c <= 'F')
+            {
+                return c - 'A' + 10;
+            }
+
+            if (c >= 'a' && c <= 'f')
+            {
+                return c - 'a' + 10;
+            }
+
+            return -1;
         }
 
         // ----------------------------------------------------------------

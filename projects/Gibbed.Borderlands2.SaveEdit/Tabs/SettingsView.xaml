@@ -477,7 +477,7 @@
                 <StackPanel>
                     <TextBlock Text="game patches"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
-                    <TextBlock Text="patch Borderlands 2 itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. weapons are covered now; the item check (shields, grenades, class mods, relics) is still being verified, so item hybrids need the Sanity Saver SDK mod for now — the read-only diagnostic below is gathering the evidence."
+                    <TextBlock Text="patch Borderlands 2 itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. weapons and items (shields, grenades, class mods, relics) are both covered — hybrid weapons and hybrid items alike stay put once the check is off."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />

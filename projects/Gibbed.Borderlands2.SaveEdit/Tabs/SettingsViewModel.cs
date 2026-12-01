@@ -2104,7 +2104,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case GamePatcher.PatchState.Ambiguous:
                     return "unknown — the patch pattern matched more than once in this exe, so patching is off for safety. Restore can still put a backup back.";
                 case GamePatcher.PatchState.NotCovered:
-                    return "not covered yet — no verified item patterns for this build, so item hybrids still need the Sanity Saver SDK mod. A read-only diagnostic scan runs below and its results go to the error log, so the patterns can be verified and added.";
+                    return "not covered yet for this build.";
                 case GamePatcher.PatchState.Unreadable:
                     return "could not be read.";
                 default:
@@ -2112,15 +2112,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // While item patterns are unverified, scan the exe
-        // (read-only) for candidate item-validator sites and put
-        // the report in the error log, once per exe version. The
-        // status line shows the candidate count.
+        // When the item call site does not resolve cleanly on
+        // this exe (unknown build or ambiguous), scan it
+        // (read-only) for locator candidates and put the report
+        // in the error log, once per exe version. The status
+        // line shows the candidate count.
         private void RunItemDiagnosticIfNeeded()
         {
             try
             {
-                if (this._ItemPatchState != GamePatcher.PatchState.NotCovered ||
+                if ((this._ItemPatchState != GamePatcher.PatchState.UnknownBuild &&
+                        this._ItemPatchState != GamePatcher.PatchState.Ambiguous) ||
                     this._WeaponPatchState == GamePatcher.PatchState.ExeMissing ||
                     this._WeaponPatchState == GamePatcher.PatchState.Unreadable)
                 {
@@ -2142,7 +2144,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 ErrorLog.Log(report, null);
                 this._GamePatchStatusText +=
                     "\nitem diagnostic: " + candidateCount +
-                    " candidate site(s) found — full report is in the error log (Error Log tab). Send it to Aurora so the item patterns can be verified.";
+                    " call-site candidate(s) found — full report is in the error log (Error Log tab). Send it to Aurora so the item pattern can be checked for this build.";
             }
             catch
             {
@@ -2157,7 +2159,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "What happens:\n" +
                 "• a timestamped backup of Borderlands2.exe is made first (next to the game exe and in your AppData folder)\n" +
                 "• a few bytes in the exe are changed — the same edit OpenBLCMM and the Hex Multitool make\n" +
-                "• hybrid and modded weapons will then survive loading in game (items are covered once their patterns are verified — see the status above)\n" +
+                "• hybrid and modded weapons and items will then survive loading in game\n" +
                 "• \"Restore original\" puts the backup back at any time\n\n" +
                 "Quit Borderlands 2 first if it is running. Steam's \"verify integrity of game files\" will undo this — just disable it again here.\n\n" +
                 "Game exe:\n" + this.GameExePath,
