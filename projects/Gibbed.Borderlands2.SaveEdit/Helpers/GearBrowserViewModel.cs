@@ -35,6 +35,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
+                // Custom Items rows carry their description/author
+                // credit in the picker entry's Detail already.
+                if (this.Entry.Custom != null)
+                {
+                    return this.Entry.Detail;
+                }
+
                 var set = PickerBuilder.DlcDisplayName(this.SetId) ?? "Base Game";
                 return this.Entry.Group + " — " + set;
             }
@@ -129,7 +136,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             this.StatLines = new ObservableCollection<GearStatLine>();
             this.PartSlots = new ObservableCollection<GearBrowserPartSlot>();
-            this.KindOptions = new List<string>() { "All", "Weapons", "Items" };
+            this.KindOptions = new List<string>() { "All", "Weapons", "Items", "Custom Items" };
             this.SetOptions = new List<string>() { "All DLC" };
             this.GroupOptions = new List<string>() { "All" };
 
@@ -265,6 +272,43 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Added 2026-12-01: Custom Items detail — the entry's
+        // warning/requirement note and its community screenshot
+        // (cached local file), shown under the stat card header.
+        private string _NoteText = string.Empty;
+        private string _ScreenshotPath;
+
+        public string NoteText
+        {
+            get { return this._NoteText; }
+            private set
+            {
+                this._NoteText = value;
+                this.NotifyOfPropertyChange(nameof(NoteText));
+            }
+        }
+
+        public string ScreenshotPath
+        {
+            get { return this._ScreenshotPath; }
+            private set
+            {
+                this._ScreenshotPath = value;
+                this.NotifyOfPropertyChange(nameof(ScreenshotPath));
+            }
+        }
+
+        public void SubmitCustomItem()
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(CustomItems.CommunitySubmitUrl);
+            }
+            catch (Exception)
+            {
+            }
+        }
+
         public string GodRollText
         {
             get { return this._GodRollText; }
@@ -350,6 +394,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
+            LoadCustomEntries();
+
             foreach (var group in this._AllEntries
                 .Select(e => e.Group)
                 .Distinct()
@@ -357,12 +403,67 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this.GroupOptions.Add(group);
             }
+
+            // Community catalog refresh: rebuild the custom rows
+            // when the fetch lands (cache/built-in show meanwhile).
+            CustomItems.RefreshCommunityAsync(() =>
+            {
+                System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    this._AllEntries.RemoveAll(e => e.Entry.Custom != null);
+                    LoadCustomEntries();
+                    this.GroupOptions.Clear();
+                    this.GroupOptions.Add("All");
+                    foreach (var group in this._AllEntries
+                        .Select(e => e.Group)
+                        .Distinct()
+                        .OrderBy(g => g, StringComparer.Ordinal))
+                    {
+                        this.GroupOptions.Add(group);
+                    }
+
+                    RefreshEntries();
+                }));
+            });
+        }
+
+        // Added 2026-12-01: Custom Items rows (built-in catalog +
+        // community cache). Their part slots start from the built
+        // gear's actual parts, so hybrids keep their impossible
+        // combos; AddSlot already inserts an out-of-pool selected
+        // part at the top of its list.
+        private void LoadCustomEntries()
+        {
+            foreach (var entry in PickerBuilder.GetCustomWeaponPickerEntries())
+            {
+                this._AllEntries.Add(new GearBrowserEntry()
+                {
+                    Entry = entry,
+                    SetId = entry.Custom.SetId,
+                    IsWeapon = true,
+                });
+            }
+
+            foreach (var entry in PickerBuilder.GetCustomItemPickerEntries())
+            {
+                this._AllEntries.Add(new GearBrowserEntry()
+                {
+                    Entry = entry,
+                    SetId = entry.Custom.SetId,
+                    IsWeapon = false,
+                });
+            }
         }
 
         private void RefreshEntries()
         {
             var filtered = this._AllEntries.Where(e =>
             {
+                if (this._KindFilter == "Custom Items" && e.Entry.Custom == null)
+                {
+                    return false;
+                }
+
                 if (this._KindFilter == "Weapons" && e.IsWeapon == false)
                 {
                     return false;
@@ -410,6 +511,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this.DisplayName = "Pick a weapon or item";
                 this.DetailText = string.Empty;
+                this.NoteText = string.Empty;
+                this.ScreenshotPath = null;
                 this.GodRollText = string.Empty;
                 this.ShowGodRoll = false;
                 this.Message = string.Empty;
@@ -419,9 +522,13 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var entry = this._SelectedEntry;
             this.IsWeapon = entry.IsWeapon;
+            this.NoteText = entry.Entry.Note ?? string.Empty;
+            this.ScreenshotPath = entry.Entry.ScreenshotPath;
             if (entry.IsWeapon == true)
             {
-                this._Weapon = PickerBuilder.BuildWeapon(entry.Entry.BalancePath, entry.SetId);
+                this._Weapon = entry.Entry.Custom != null
+                    ? CustomItems.BuildWeapon(entry.Entry.Custom)
+                    : PickerBuilder.BuildWeapon(entry.Entry.BalancePath, entry.SetId);
                 if (this._Weapon == null)
                 {
                     this.Message = "This weapon couldn't be built from its balance.";
@@ -432,8 +539,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             else
             {
-                this._Item = PickerBuilder.BuildItem(
-                    entry.Entry.BalancePath, entry.Entry.ItemPath, entry.SetId);
+                this._Item = entry.Entry.Custom != null
+                    ? CustomItems.BuildItem(entry.Entry.Custom)
+                    : PickerBuilder.BuildItem(
+                        entry.Entry.BalancePath, entry.Entry.ItemPath, entry.SetId);
                 if (this._Item == null)
                 {
                     this.Message = "This item couldn't be built from its balance.";
@@ -685,6 +794,18 @@ namespace Gibbed.Borderlands2.SaveEdit
             else
             {
                 return;
+            }
+
+            // Custom Items: keep the catalog description/author
+            // credit on the card next to the computed detail.
+            if (this._SelectedEntry.Entry.Custom != null)
+            {
+                this.DetailText = this._SelectedEntry.Entry.DisplayName + " — " +
+                    this.DetailText;
+                if (string.IsNullOrEmpty(this._SelectedEntry.Entry.Detail) == false)
+                {
+                    this.DetailText += Environment.NewLine + this._SelectedEntry.Entry.Detail;
+                }
             }
 
             foreach (var line in stats.Lines)

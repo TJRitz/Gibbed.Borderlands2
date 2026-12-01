@@ -9,6 +9,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+        xmlns:c="http://www.caliburnproject.org"
         xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
         mc:Ignorable="d"
         Title="Weapon / Item Browser"
@@ -133,6 +134,16 @@
                                    Foreground="{DynamicResource TjTextMuted}"
                                    Margin="0,2,0,0"
                                    TextWrapping="Wrap" />
+                        <!-- Added 2026-12-01: Custom Items warning note + community screenshot. -->
+                        <TextBlock Text="{Binding Path=NoteText}"
+                                   Foreground="{DynamicResource TjWarning}"
+                                   Margin="0,4,0,0"
+                                   TextWrapping="Wrap" />
+                        <Image Source="{Binding Path=ScreenshotPath}"
+                               MaxWidth="480"
+                               MaxHeight="270"
+                               HorizontalAlignment="Left"
+                               Margin="0,6,0,0" />
                         <StackPanel Orientation="Horizontal"
                                     Margin="0,10,0,0">
                             <Label Content="Level:"
@@ -277,6 +288,12 @@
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
                     Margin="0,10,0,0">
+            <!-- Added 2026-12-01: community Custom Items submission. -->
+            <Button Content="Submit your item →"
+                    Margin="0,0,8,0"
+                    ToolTip="Share a modded item with the community catalog (opens the Borderlands2-Custom-Items repo)">
+                <c:Message.Attach>SubmitCustomItem</c:Message.Attach>
+            </Button>
             <Button Content="Add to Backpack"
                     Command="{Binding Path=AddToBackpack}"
                     Margin="0,0,8,0"

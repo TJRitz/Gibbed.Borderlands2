@@ -82,18 +82,25 @@
                     <Label Content="New Weapon" />
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
-                    <ItemsControl ItemsSource="{Binding Path=WeaponPickerPackages}"
-                                  Width="Auto"
-                                  Height="Auto">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="gi:DownloadablePackageDefinition">
-                                <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewWeapon}"
-                                        CommandParameter="{Binding Path=Id}">
-                                    <Label Content="{Binding Path=DisplayName}" />
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Path=WeaponPickerPackages}"
+                                      Width="Auto"
+                                      Height="Auto">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="gi:DownloadablePackageDefinition">
+                                    <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewWeapon}"
+                                            CommandParameter="{Binding Path=Id}">
+                                        <Label Content="{Binding Path=DisplayName}" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <!-- Added 2026-12-01: community modded weapons. -->
+                        <Button Command="{Binding Path=NewWeapon}"
+                                CommandParameter="{Binding Path=CustomItemsSetId}">
+                            <Label Content="Custom Items (modded)" />
+                        </Button>
+                    </StackPanel>
                 </xctk:DropDownButton.DropDownContent>
             </xctk:DropDownButton>
             <!-- Added 2026-11-30: "Add All Weapons" — bulk-add every gun in a
@@ -127,18 +134,25 @@
                     <Label Content="New Item" />
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
-                    <ItemsControl ItemsSource="{Binding Path=DownloadablePackages}"
-                                  Width="Auto"
-                                  Height="Auto">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="gi:DownloadablePackageDefinition">
-                                <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewItem}"
-                                        CommandParameter="{Binding Path=Id}">
-                                    <Label Content="{Binding Path=DisplayName}" />
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Path=DownloadablePackages}"
+                                      Width="Auto"
+                                      Height="Auto">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="gi:DownloadablePackageDefinition">
+                                    <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewItem}"
+                                            CommandParameter="{Binding Path=Id}">
+                                        <Label Content="{Binding Path=DisplayName}" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <!-- Added 2026-12-01: community modded items. -->
+                        <Button Command="{Binding Path=NewItem}"
+                                CommandParameter="{Binding Path=CustomItemsSetId}">
+                            <Label Content="Custom Items (modded)" />
+                        </Button>
+                    </StackPanel>
                 </xctk:DropDownButton.DropDownContent>
             </xctk:DropDownButton>
             <!-- Added 2026-11-30: "Add All Items" — bulk-add every item
@@ -393,19 +407,56 @@
                                             HorizontalContentAlignment="Left"
                                             Margin="0,1"
                                             Padding="6,3">
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Path=DisplayName}"
-                                                       Foreground="{DynamicResource TjText}" />
-                                            <TextBlock Text="{Binding Path=Detail}"
-                                                       Foreground="{DynamicResource TjText}"
-                                                       Opacity="0.7"
-                                                       FontSize="11" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <!-- Community screenshot thumbnail (Custom Items rows only; empty otherwise). -->
+                                            <Image Source="{Binding Path=ScreenshotPath}"
+                                                   MaxWidth="96"
+                                                   MaxHeight="54"
+                                                   Margin="0,0,6,0"
+                                                   VerticalAlignment="Center" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Path=DisplayName}"
+                                                           Foreground="{DynamicResource TjText}" />
+                                                <TextBlock Text="{Binding Path=Detail}"
+                                                           Foreground="{DynamicResource TjText}"
+                                                           Opacity="0.7"
+                                                           FontSize="11"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Path=Note}"
+                                                           Foreground="{DynamicResource TjWarning}"
+                                                           FontSize="11"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
                                         </StackPanel>
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
+                    <!-- Added 2026-12-01: Custom Items footer. -->
+                    <StackPanel Margin="0,6,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="{x:Type StackPanel}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Path=IsCustomWeaponPicker}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="Modded gear made by the community. Community items load from the Borderlands2-Custom-Items repo (offline shows the built-in catalog). Hybrids belong here in the Bank — the game deletes them from the backpack on load."
+                                   Foreground="{DynamicResource TjText}"
+                                   Opacity="0.8"
+                                   FontSize="11"
+                                   TextWrapping="Wrap" />
+                        <Button HorizontalAlignment="Left"
+                                Margin="0,4,0,0"
+                                Padding="6,3">
+                            <c:Message.Attach>SubmitCustomItem</c:Message.Attach>
+                            <TextBlock Text="Submit your item →" />
+                        </Button>
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </Popup>
@@ -468,19 +519,56 @@
                                             HorizontalContentAlignment="Left"
                                             Margin="0,1"
                                             Padding="6,3">
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Path=DisplayName}"
-                                                       Foreground="{DynamicResource TjText}" />
-                                            <TextBlock Text="{Binding Path=Detail}"
-                                                       Foreground="{DynamicResource TjText}"
-                                                       Opacity="0.7"
-                                                       FontSize="11" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <!-- Community screenshot thumbnail (Custom Items rows only; empty otherwise). -->
+                                            <Image Source="{Binding Path=ScreenshotPath}"
+                                                   MaxWidth="96"
+                                                   MaxHeight="54"
+                                                   Margin="0,0,6,0"
+                                                   VerticalAlignment="Center" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Path=DisplayName}"
+                                                           Foreground="{DynamicResource TjText}" />
+                                                <TextBlock Text="{Binding Path=Detail}"
+                                                           Foreground="{DynamicResource TjText}"
+                                                           Opacity="0.7"
+                                                           FontSize="11"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Path=Note}"
+                                                           Foreground="{DynamicResource TjWarning}"
+                                                           FontSize="11"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
                                         </StackPanel>
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
+                    <!-- Added 2026-12-01: Custom Items footer. -->
+                    <StackPanel Margin="0,6,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="{x:Type StackPanel}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Path=IsCustomItemPicker}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="Modded gear made by the community. Community items load from the Borderlands2-Custom-Items repo (offline shows the built-in catalog). Hybrids belong here in the Bank — the game deletes them from the backpack on load."
+                                   Foreground="{DynamicResource TjText}"
+                                   Opacity="0.8"
+                                   FontSize="11"
+                                   TextWrapping="Wrap" />
+                        <Button HorizontalAlignment="Left"
+                                Margin="0,4,0,0"
+                                Padding="6,3">
+                            <c:Message.Attach>SubmitCustomItem</c:Message.Attach>
+                            <TextBlock Text="Submit your item →" />
+                        </Button>
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </Popup>

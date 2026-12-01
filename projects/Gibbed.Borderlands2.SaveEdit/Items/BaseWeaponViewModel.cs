@@ -116,9 +116,29 @@ namespace Gibbed.Borderlands2.SaveEdit
             return "Unknown Weapon";
         }
 
+        // Added 2026-12-01: a balance outside the 358-balance game
+        // mapping is a modded (custom) weapon. It groups under
+        // "Custom Items" and, when its name parts don't resolve,
+        // the row shows the raw balance name instead of "Unknown
+        // Weapon" so the user can see what they have.
+        private bool IsCustomBalance
+        {
+            get
+            {
+                return string.IsNullOrEmpty(this.Balance) == false &&
+                    WeaponCategoryData.ByBalance.ContainsKey(this.Balance) == false;
+            }
+        }
+
         private void UpdateDisplayName()
         {
-            this.DisplayName = GenerateDisplayName(this.WeaponType, this.PrefixPart, this.TitlePart);
+            var name = GenerateDisplayName(this.WeaponType, this.PrefixPart, this.TitlePart);
+            if (name == "Unknown Weapon" && this.IsCustomBalance == true)
+            {
+                name = HybridViewModel.FriendlyPartName(this.Balance);
+            }
+
+            this.DisplayName = name;
         }
 
         #region Properties
@@ -163,6 +183,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // tell the list when it changes (e.g. after a sync).
                 this.NotifyOfPropertyChange(nameof(DisplayCategory));
                 this.NotifyOfPropertyChange(nameof(DisplayCategoryOrder));
+                // A custom (unmapped) balance shows its raw name, so
+                // the display name follows the balance too.
+                this.UpdateDisplayName();
                 this.BuildPartAssets();
             }
         }
@@ -483,17 +506,28 @@ namespace Gibbed.Borderlands2.SaveEdit
         // recognized explicitly through WeaponCategoryData, generated
         // from the game data (base chains resolved to each balance's
         // weapon type), so gemstones and every other game weapon land
-        // in their real category. Only a balance the game data doesn't
-        // know (a modded gun) falls back to the balance definition's
-        // type and then to reading the type off the balance path.
+        // in their real category. A balance outside that mapping is
+        // a modded (custom) weapon and groups under "Custom Items"
+        // (2026-12-01; it used to fall back through type guessing
+        // into "Unknown").
         public virtual string DisplayCategory
         {
-            get { return GetDisplayNameForWeaponType(GetWeaponType(this.Balance, this.WeaponType)); }
+            get
+            {
+                return this.IsCustomBalance == true
+                    ? "Custom Items"
+                    : GetDisplayNameForWeaponType(GetWeaponType(this.Balance, this.WeaponType));
+            }
         }
 
         public virtual int DisplayCategoryOrder
         {
-            get { return GetWeaponTypeOrder(GetWeaponType(this.Balance, this.WeaponType)); }
+            get
+            {
+                return this.IsCustomBalance == true
+                    ? 6
+                    : GetWeaponTypeOrder(GetWeaponType(this.Balance, this.WeaponType));
+            }
         }
 
         private static WeaponTypeKind GetWeaponType(string balance, string weaponTypeAsset)

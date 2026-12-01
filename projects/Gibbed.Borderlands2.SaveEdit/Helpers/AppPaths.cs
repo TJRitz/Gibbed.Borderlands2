@@ -181,5 +181,44 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return newFolder;
             }
         }
+
+        // Added 2026-12-01: the community Custom Items catalog
+        // cache (items.json from the Borderlands2-Custom-Items
+        // repo) and its screenshots, in the data folder. Null when
+        // no folder can be used — the catalog then runs on the
+        // built-in entries alone.
+        public static string CommunityItemsCachePath
+        {
+            get
+            {
+                var folder = DataFolder;
+                return folder == null
+                    ? null
+                    : Path.Combine(folder, "community-items.json");
+            }
+        }
+
+        public static string CommunityScreenshotsFolder
+        {
+            get
+            {
+                var folder = DataFolder;
+                if (folder == null)
+                {
+                    return null;
+                }
+
+                try
+                {
+                    var path = Path.Combine(folder, "community-screenshots");
+                    Directory.CreateDirectory(path);
+                    return path;
+                }
+                catch
+                {
+                    return null;
+                }
+            }
+        }
     }
 }

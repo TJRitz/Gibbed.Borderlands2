@@ -591,6 +591,39 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(SyncAllOpLevelValue));
         }
 
+        // Added 2026-12-01: Custom Items in the New Weapon / New
+        // Item dropdowns. The dropdown button binds this sentinel
+        // set id; DoNewWeapon/DoNewItem treat it as the custom
+        // catalog instead of a DLC set. The picker footer (note +
+        // submit link) shows while a custom list is open.
+        public int CustomItemsSetId
+        {
+            get { return CustomItems.CustomSetId; }
+        }
+
+        public bool IsCustomWeaponPicker
+        {
+            get { return this._NewWeaponPickerSetId == CustomItems.CustomSetId; }
+        }
+
+        public bool IsCustomItemPicker
+        {
+            get { return this._NewItemPickerSetId == CustomItems.CustomSetId; }
+        }
+
+        public void SubmitCustomItem()
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(CustomItems.CommunitySubmitUrl);
+            }
+            catch (Exception)
+            {
+                // No browser available: the Updates tab carries the
+                // repo address in text as well.
+            }
+        }
+
         public ICommand PickNewWeapon
         {
             get { return this._PickNewWeapon; }
@@ -1566,15 +1599,46 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             // The second step of the pick-a-gun flow: list every
             // weapon in this set by its real in-game name. Picking
-            // one builds the whole gun (DoPickNewWeapon).
+            // one builds the whole gun (DoPickNewWeapon). The
+            // Custom Items sentinel lists the modded catalog
+            // instead of a DLC set.
             this._NewWeaponPickerSetId = assetLibrarySetId;
-            this.NewWeaponPickerSetName = PickerBuilder.DlcDisplayName(assetLibrarySetId) ?? "Base Game";
-            var weaponEntries = new ListCollectionView(PickerBuilder.GetWeaponPickerEntries(assetLibrarySetId));
+            this.NotifyOfPropertyChange(nameof(IsCustomWeaponPicker));
+            if (assetLibrarySetId == CustomItems.CustomSetId)
+            {
+                this.NewWeaponPickerSetName = "Custom Items";
+                RefreshCustomWeaponEntries();
+                CustomItems.RefreshCommunityAsync(() =>
+                {
+                    Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        if (this._NewWeaponPickerSetId == CustomItems.CustomSetId &&
+                            this.NewWeaponPickerIsOpen == true)
+                        {
+                            RefreshCustomWeaponEntries();
+                        }
+                    }));
+                });
+            }
+            else
+            {
+                this.NewWeaponPickerSetName = PickerBuilder.DlcDisplayName(assetLibrarySetId) ?? "Base Game";
+                var weaponEntries = new ListCollectionView(PickerBuilder.GetWeaponPickerEntries(assetLibrarySetId));
+                weaponEntries.GroupDescriptions.Add(new PropertyGroupDescription("Group"));
+                weaponEntries.GroupDescriptions.Add(new PropertyGroupDescription("SubGroup"));
+                this.NewWeaponPickerEntries = weaponEntries;
+            }
+
+            this.NewWeaponPickerIsOpen = true;
+            this.NewWeaponDropDownIsOpen = false;
+        }
+
+        private void RefreshCustomWeaponEntries()
+        {
+            var weaponEntries = new ListCollectionView(PickerBuilder.GetCustomWeaponPickerEntries());
             weaponEntries.GroupDescriptions.Add(new PropertyGroupDescription("Group"));
             weaponEntries.GroupDescriptions.Add(new PropertyGroupDescription("SubGroup"));
             this.NewWeaponPickerEntries = weaponEntries;
-            this.NewWeaponPickerIsOpen = true;
-            this.NewWeaponDropDownIsOpen = false;
         }
 
         public void DoPickNewWeapon(PickerBuilder.PickerEntry entry)
@@ -1584,7 +1648,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var weapon = PickerBuilder.BuildWeapon(entry.BalancePath, this._NewWeaponPickerSetId);
+            var weapon = entry.Custom != null
+                ? CustomItems.BuildWeapon(entry.Custom)
+                : PickerBuilder.BuildWeapon(entry.BalancePath, this._NewWeaponPickerSetId);
             if (weapon == null)
             {
                 return;
@@ -1601,14 +1667,43 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             // The second step of the pick-an-item flow: list every
             // item in this set by its real in-game name. Picking
-            // one builds the whole item (DoPickNewItem).
+            // one builds the whole item (DoPickNewItem). The Custom
+            // Items sentinel lists the modded catalog instead.
             this._NewItemPickerSetId = assetLibrarySetId;
-            this.NewItemPickerSetName = PickerBuilder.DlcDisplayName(assetLibrarySetId) ?? "Base Game";
-            var itemEntries = new ListCollectionView(PickerBuilder.GetItemPickerEntries(assetLibrarySetId));
-            itemEntries.GroupDescriptions.Add(new PropertyGroupDescription("Group"));
-            this.NewItemPickerEntries = itemEntries;
+            this.NotifyOfPropertyChange(nameof(IsCustomItemPicker));
+            if (assetLibrarySetId == CustomItems.CustomSetId)
+            {
+                this.NewItemPickerSetName = "Custom Items";
+                RefreshCustomItemEntries();
+                CustomItems.RefreshCommunityAsync(() =>
+                {
+                    Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        if (this._NewItemPickerSetId == CustomItems.CustomSetId &&
+                            this.NewItemPickerIsOpen == true)
+                        {
+                            RefreshCustomItemEntries();
+                        }
+                    }));
+                });
+            }
+            else
+            {
+                this.NewItemPickerSetName = PickerBuilder.DlcDisplayName(assetLibrarySetId) ?? "Base Game";
+                var itemEntries = new ListCollectionView(PickerBuilder.GetItemPickerEntries(assetLibrarySetId));
+                itemEntries.GroupDescriptions.Add(new PropertyGroupDescription("Group"));
+                this.NewItemPickerEntries = itemEntries;
+            }
+
             this.NewItemPickerIsOpen = true;
             this.NewItemDropDownIsOpen = false;
+        }
+
+        private void RefreshCustomItemEntries()
+        {
+            var itemEntries = new ListCollectionView(PickerBuilder.GetCustomItemPickerEntries());
+            itemEntries.GroupDescriptions.Add(new PropertyGroupDescription("Group"));
+            this.NewItemPickerEntries = itemEntries;
         }
 
         public void DoPickNewItem(PickerBuilder.PickerEntry entry)
@@ -1618,7 +1713,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var item = PickerBuilder.BuildItem(entry.BalancePath, entry.ItemPath, this._NewItemPickerSetId);
+            var item = entry.Custom != null
+                ? CustomItems.BuildItem(entry.Custom)
+                : PickerBuilder.BuildItem(entry.BalancePath, entry.ItemPath, this._NewItemPickerSetId);
             if (item == null)
             {
                 return;

@@ -215,7 +215,17 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void UpdateDisplayName()
         {
-            this.DisplayName = GenerateDisplayName(this.Item, this.PrefixPart, this.TitlePart);
+            var name = GenerateDisplayName(this.Item, this.PrefixPart, this.TitlePart);
+            // Added 2026-12-01: a custom (unknown) item shows its
+            // raw item name so the user can see what they have.
+            if (name == "Unknown Item" &&
+                string.IsNullOrEmpty(this.Item) == false &&
+                InfoManager.Items.TryGetValue(this.Item, out var _) == false)
+            {
+                name = HybridViewModel.FriendlyPartName(this.Item);
+            }
+
+            this.DisplayName = name;
         }
 
         #region Properties
@@ -572,9 +582,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
+                // Added 2026-12-01: an item the game data doesn't
+                // know is a modded (custom) item — it groups under
+                // "Custom Items" instead of "Unknown", and its row
+                // shows the raw item name (see UpdateDisplayName).
                 if (InfoManager.Items.TryGetValue(this.Item, out var item) == false)
                 {
-                    return "Unknown";
+                    return "Custom Items";
                 }
                 return GetDisplayNameForItemType(item.Type);
             }

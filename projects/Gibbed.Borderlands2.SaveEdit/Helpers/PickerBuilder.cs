@@ -68,6 +68,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Legendary and Pearlescent, not Effervescent, so Add All
             // needs this flag to find them at all.
             public bool IsGemstone { get; set; }
+
+            // Added 2026-12-01: Custom Items rows. Custom is the
+            // catalog entry this row builds (null for ordinary
+            // picker rows); Note is its warning/requirement line;
+            // ScreenshotPath is the cached community screenshot,
+            // shown as a thumbnail when present.
+            public CustomItems.CustomItemEntry Custom { get; set; }
+            public string Note { get; set; }
+            public string ScreenshotPath { get; set; }
         }
 
         // Balance path -> DLC set id, from the Asset Library Manager.
@@ -1189,6 +1198,97 @@ namespace Gibbed.Borderlands2.SaveEdit
                     : string.Compare(a.DisplayName, b.DisplayName, StringComparison.Ordinal);
             });
             return entries;
+        }
+
+        // Added 2026-12-01: the Custom Items picker lists — the
+        // built-in catalog plus the community catalog (cache), one
+        // row per entry, grouped by catalog group with the weapon
+        // family (weapons) as the second level. Picking a row
+        // builds through CustomItems, not the balance pools, so
+        // impossible part combos survive intact.
+        public static List<PickerEntry> GetCustomWeaponPickerEntries()
+        {
+            var entries = new List<PickerEntry>();
+            foreach (var custom in CustomItems.GetAllEntries())
+            {
+                if (custom.IsWeapon == false)
+                {
+                    continue;
+                }
+
+                entries.Add(CustomPickerEntry(custom, custom.Type));
+            }
+
+            SortCustomEntries(entries, true);
+            return entries;
+        }
+
+        public static List<PickerEntry> GetCustomItemPickerEntries()
+        {
+            var entries = new List<PickerEntry>();
+            foreach (var custom in CustomItems.GetAllEntries())
+            {
+                if (custom.IsWeapon == true)
+                {
+                    continue;
+                }
+
+                entries.Add(CustomPickerEntry(custom, null));
+            }
+
+            SortCustomEntries(entries, false);
+            return entries;
+        }
+
+        private static PickerEntry CustomPickerEntry(
+            CustomItems.CustomItemEntry custom, string subGroup)
+        {
+            var detail = custom.Description ?? string.Empty;
+            if (string.IsNullOrEmpty(custom.Author) == false)
+            {
+                detail = detail.Length > 0
+                    ? detail + " — by " + custom.Author
+                    : "by " + custom.Author;
+            }
+
+            return new PickerEntry()
+            {
+                BalancePath = custom.Balance,
+                ItemPath = custom.Item,
+                DisplayName = custom.Name + " (modded)",
+                Detail = detail,
+                Group = custom.Group,
+                SubGroup = subGroup,
+                GroupOrder = CustomItems.GroupOrder(custom.Group),
+                SubGroupOrder = 0,
+                Custom = custom,
+                Note = custom.Note,
+                ScreenshotPath = custom.ScreenshotPath,
+            };
+        }
+
+        private static void SortCustomEntries(List<PickerEntry> entries, bool weapons)
+        {
+            entries.Sort((a, b) =>
+            {
+                var group = a.GroupOrder.CompareTo(b.GroupOrder);
+                if (group != 0)
+                {
+                    return group;
+                }
+
+                if (weapons == true)
+                {
+                    var subGroup = string.Compare(
+                        a.SubGroup, b.SubGroup, StringComparison.Ordinal);
+                    if (subGroup != 0)
+                    {
+                        return subGroup;
+                    }
+                }
+
+                return string.Compare(a.DisplayName, b.DisplayName, StringComparison.Ordinal);
+            });
         }
 
         // Display name for a built weapon: prefix + title from the
