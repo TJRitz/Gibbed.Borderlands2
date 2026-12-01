@@ -15,7 +15,7 @@
 // shipped library and credited below).
 //
 // Safety rules (all mandatory, in order):
-//   * Never patch while Borderlands 2 is running.
+//   * Never patch while the game is running.
 //   * Patch by byte-pattern search with wildcards, never by fixed
 //     offset. A pattern must match exactly once; zero or multiple
 //     matches means "unknown build" and nothing is written.
@@ -262,7 +262,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Coverage follows the locator pattern: Steam through
         // the 2022 update and Epic (the Multitool v1.40 set);
         // the standalone Assault on Dragon Keep exe is a
-        // different binary and is not targeted here.
+        // different binary and is not targeted here. The
+        // Multitool shares this one locator across Borderlands 2
+        // and The Pre-Sequel (its library carries restore tables
+        // for both games, and its item bypass was added "to both
+        // games"), so both game profiles use this same site —
+        // the exactly-one-candidate rule is what confirms the
+        // locator on each exe before anything is written.
         private static PatchSite ItemCallSite()
         {
             var locator = new byte?[]
@@ -367,15 +373,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             },
         };
 
-        // TPS items: no Windows pattern set is publicly archived
-        // either (OpenBLCMM's Windows TPS edits are weapons-only,
-        // same as Borderlands 2). NotCovered until the diagnostic
-        // scan identifies candidates on a real exe.
-        private static readonly PatchGroup _TpsItemGroup = new PatchGroup()
-        {
-            Name = "Items",
-            Sites = new PatchSite[0],
-        };
+        // TPS items use the shared _ItemGroup above: the item
+        // call-site locator is one pattern for both games in
+        // the Hex Multitool's library (see ItemCallSite), so
+        // there is no second pattern set to maintain. The
+        // exactly-one-candidate rule confirms the locator on
+        // each real BorderlandsPreSequel.exe before patching;
+        // when it does not resolve, patching refuses and the
+        // read-only diagnostic reports what the scan found.
 
         private sealed class PatchProfile
         {
@@ -418,7 +423,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             SteamFolderName = "BorderlandsPreSequel",
             EpicFolderName = "BorderlandsPreSequel",
             WeaponGroup = _TpsWeaponGroup,
-            ItemGroup = _TpsItemGroup,
+            ItemGroup = _ItemGroup,
         };
 
         private static PatchProfile ProfileFor(GameKind game)
@@ -975,11 +980,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             report.AppendLine("exe size: " + bytes.Length + " bytes");
-
-            if (game == GameKind.PreSequel)
-            {
-                return RunTpsItemDiagnostic(bytes, report, out candidateCount);
-            }
+            report.AppendLine("game: " + ProfileFor(game).DisplayName);
 
             // The item bypass locates one call site: five call
             // bytes followed by the 15-byte epilogue locator
@@ -987,8 +988,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             // List every locator match and classify the five
             // bytes before it. Patching needs exactly one
             // candidate in either the original (E8 call) or a
-            // patched (mov eax, 1 / five NOPs) form.
-            var site = _ItemGroup.Sites[0];
+            // patched (mov eax, 1 / five NOPs) form. Both games
+            // share this locator, so the scan is the same scan.
+            var site = ProfileFor(game).ItemGroup.Sites[0];
             var locator = new byte?[15];
             Array.Copy(site.OriginalVariants[0], 5, locator, 0, 15);
             var locatorMatches = FindPattern(bytes, locator);
@@ -1040,22 +1042,33 @@ namespace Gibbed.Borderlands2.SaveEdit
                 " (patching requires exactly one)");
             report.AppendLine(
                 "Zero candidates = this build's item validator call does not match the known locator. More than one = the locator is not unique on this build. Either way nothing is written; send this report to Aurora so the pattern can be checked for this build.");
+
+            if (game == GameKind.PreSequel && candidateCount != 1)
+            {
+                // The shared locator did not resolve on this
+                // Pre-Sequel exe: append the generic idiom scan
+                // so the report still carries evidence about
+                // where this build's item validator lives.
+                AppendTpsItemIdiomScan(bytes, report);
+            }
+
             return report.ToString();
         }
 
 
-        // The Pre-Sequel's item-validator patterns are not verified
-        // yet, so its diagnostic is the generic scan: every
-        // cmp [reg+off],0 / lea / je site (the idiom the weapon
-        // check uses), across registers and part-field offsets,
-        // with the known TPS weapon sites (esi family) marked as
-        // the anchor. Read-only; produces the evidence needed to
-        // verify TPS item patterns on a real exe.
-        private static string RunTpsItemDiagnostic(
-            byte[] bytes, StringBuilder report, out int candidateCount)
+        // Extra evidence for a Pre-Sequel exe where the shared
+        // item locator did not resolve to exactly one call
+        // site: every cmp [reg+off],0 / lea / je site (the
+        // idiom the weapon check uses), across registers and
+        // part-field offsets, with the known TPS weapon sites
+        // (esi family) marked as the anchor. Read-only; if the
+        // item validator's call site ever moves in a future
+        // build, this scan is the evidence for finding it.
+        private static void AppendTpsItemIdiomScan(
+            byte[] bytes, StringBuilder report)
         {
-            candidateCount = 0;
-            report.AppendLine("game: Borderlands: The Pre-Sequel (item patterns not verified yet)");
+            report.AppendLine("additional scan — validator idiom sites (cmp [reg+off],0 / lea / je):");
+            int idiomCandidates = 0;
 
             var weaponOffsets = new List<int>();
             foreach (var site in _TpsWeaponGroup.Sites)
@@ -1101,16 +1114,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                             isWeaponSite == true ? " [known weapon site]" : ""));
                         if (isWeaponSite == false)
                         {
-                            candidateCount++;
+                            idiomCandidates++;
                         }
                     }
                 }
             }
 
-            report.AppendLine("non-weapon candidates: " + candidateCount);
+            report.AppendLine("non-weapon idiom candidates: " + idiomCandidates);
             report.AppendLine(
-                "These are candidate item-validator sites. Nothing is written; send this report to Aurora so the TPS item patterns can be verified against a real exe.");
-            return report.ToString();
+                "These are candidate item-validator sites on this build. Nothing is written; send this report to Aurora so the item pattern can be checked for this build.");
         }
 
         // ----------------------------------------------------------------

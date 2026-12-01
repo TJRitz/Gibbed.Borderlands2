@@ -2255,7 +2255,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "What happens:\n" +
                 "• a timestamped backup of " + exeName + " is made first (next to the game exe and in your AppData folder)\n" +
                 "• a few bytes in the exe are changed — the same edit OpenBLCMM and the Hex Multitool make\n" +
-                "• hybrid and modded gear will then survive loading in game (for The Pre-Sequel, weapons are covered now; its item check is still being verified — see the status above)\n" +
+                "• hybrid and modded gear will then survive loading in game\n" +
                 "• \"Restore original\" puts the backup back at any time\n\n" +
                 "Quit " + gameName + " first if it is running. Steam's \"verify integrity of game files\" will undo this — just disable it again here.\n\n" +
                 "Game exe:\n" + this.GameExePath,
