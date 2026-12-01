@@ -1615,6 +1615,12 @@
                 Value="{StaticResource TjText}" />
         <Setter Property="FocusVisualStyle"
                 Value="{x:Null}" />
+        <!-- Added 2026-12-01: size to content so clicks in
+             empty card space beside the label do not toggle.
+             The template root is hit-testable across the
+             whole control, and parents stretch it full-width. -->
+        <Setter Property="HorizontalAlignment"
+                Value="Left" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type CheckBox}">
@@ -1701,6 +1707,12 @@
                 Value="{StaticResource TjText}" />
         <Setter Property="FocusVisualStyle"
                 Value="{x:Null}" />
+        <!-- Added 2026-12-01: size to content so clicks in
+             empty card space beside the label do not toggle.
+             The template root is hit-testable across the
+             whole control, and parents stretch it full-width. -->
+        <Setter Property="HorizontalAlignment"
+                Value="Left" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type RadioButton}">
