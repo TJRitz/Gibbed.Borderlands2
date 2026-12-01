@@ -1,51 +1,74 @@
 # TJ Ritz's Borderlands 2 Save Editor
 
-A fork of Rick Gibbed's Borderlands 2 save editor, with the quality-of-life features players have been asking for since 2017.
+[![Build](https://github.com/TJRitz/Gibbed.Borderlands2/actions/workflows/build.yml/badge.svg)](https://github.com/TJRitz/Gibbed.Borderlands2/actions)
 
-I got tired of setting every gun part one at a time. This fork fixes that, and a lot more.
+A fork of Rick Gibbed's Borderlands 2 save editor, rebuilt from the ground up with the quality-of-life features players have been asking for since 2017.
 
-> **This project is NOT dead — v1.0 is coming soon.** The new build is being worked on right now. Everything is being redesigned from the ground up to make it legitimately better: a modern UI, real part names instead of the game's cryptic codes, a live weapon stat card, and a lot more. The old builds were taken down while the redesign is underway. 1.0 drops soon.
+I got tired of setting every gun part one at a time. This fork fixes that, and a lot more. Designed and tested by TJ Ritz, built with Aurora.
+
+> **v1.0 is coming soon.** The editor is in testing now. The first release will be a zip here on the Releases page — download it, extract it anywhere, and run the exe inside.
 
 ## Download
 
-Grab the latest exe from [Releases](https://github.com/TJRitz/Gibbed.Borderlands2/releases/latest). It's a single standalone exe — no install, just run it.
+Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderlands2/releases/latest). It's a **zip file** — extract it anywhere and run `TJ Ritzs Borderlands 2 Save Editor.exe`. No install.
 
 **Back up your saves first.** This is a beta. Copy your save folder before you edit anything.
 
+**Windows Defender may flag the exe as a Trojan.** That's a false positive — the exe is unsigned, so Defender's heuristics guess wrong. Click **Allow** and it runs fine. Code signing is planned for a later release.
+
 ## What's new in this fork
 
-### Sync Parts (backpack)
-- **Sync Parts button** — pick a source weapon and copy its parts to the other weapons in one click, instead of setting every part by hand.
-- **Three-box picker** — kind (weapon / item), type (shotgun, pistol, smg, sniper, assault rifle, rocket launcher / shield, class mod, grenade mod, relic, customization, mission item, personal), part (all parts, grip, barrel, sight, stock, elemental, accessory #1, accessory #2, material, prefix, title, game stage). All lowercase, so it looks smooth.
-- **"All parts" prompt** — when you pick "all parts", it asks: copy everything (the whole gun, body and all) or just the main parts (grip, barrel, sight, stock, elemental, accessories, material, prefix, title, game stage — the target stays the same gun underneath).
-- Sync only touches slots matching the kind and type you picked. Tick a slot to make it the source; tick nothing and it uses the selected slot.
+### Build any gun in one click
+- **New Weapon / New Item** — pick a DLC set, then pick the weapon or item by its real name. The editor loads all its parts for you, prefix and title included. No more setting parts one by one.
+- **Real names everywhere** — part dropdowns show the actual in-game names (Dahl Assault Rifle, Jakobs Sniper Rifle) instead of the game's cryptic asset codes. The Type box shows the weapon's name and its DLC (Peak Opener Assault Rifle — Commander Lilith and the Fight for Sanctuary).
+- **Grouped pickers and dropdowns** — weapons grouped by type then rarity, items by category (class mods per Vault Hunter, relics, shields, grenade mods, usable items, customizations). Part dropdowns open into collapsible groups by maker, family, or element. Everything starts closed.
 
-### Backpack
-- **Checkboxes + multi-select** — tick items, then bulk Delete, Duplicate, Copy Code, or Add to Bank.
-- **Single-key shortcuts** — C (copy code), D (duplicate), B (add to bank), Delete, on the ticked items.
-- **Reload button** — reload the save without reopening it.
-- **UniqueID batch-paste fix** — pasting several codes at once no longer gives them all the same ID.
+### Sync Parts and TJ's Presets
+- **Sync Parts** — pick a source weapon and copy its parts to the other weapons in one click. Three boxes: kind (weapon / item), type, and part (all parts, grip, barrel, sight, stock, elemental, accessories, material, prefix, title, game stage, level). Answering "all parts" asks whether to copy everything or just the main parts — main parts keeps the target's own name.
+- **TJ's Presets** — one click applies TJ's Perfect parts to every gun of a type: pistols get a Maliwan sight and Jakobs grip, SMGs Maliwan sight, Dahl grip and Dahl stock, and so on. Preset 1 is all damage accessories, Preset 2 swaps in the alternates (binary pistols, flying SMGs, crit snipers, wild assault rifles).
+- **Add preset to current weapon** — apply a preset to just the weapon you have selected, no second gun of the same type needed.
+- **TJ's Picks tab** — TJ's recommendation page: his Perfect parts for every weapon type with buttons that apply them to Backpack and Bank, his Kiss Land theme pick, and his settings pick.
 
-### Updates
-- Gibbed's About page is gone — replaced with our own Updates tab: what's new in this fork, plus how to get help and support the project.
-- Made with love by TJ and Aurora.
+### Hybrid builder
+- **Hybrid tab** — build any weapon from any parts, with no incorrect-part checker getting in the way. Pick a part from any weapon, see the live name preview, then add it to the Backpack or Bank, save, or copy its code.
+- **Open in Hybrid Editor** — a button on Backpack and Bank that loads the selected weapon into the Hybrid editor to mix its parts freely (weapons only).
+
+### Save safety
+- **Save to New Slot** — writes the save to the next free slot and removes the old one, so Steam Cloud can't clobber your edit with the old copy. (Steam Cloud decides from its own cached timestamps, not the file — saving to the same slot can lose your changes.)
+- **Steam Cloud warning** — the editor warns you once per session after saving, so you know to pick LOCAL if Steam asks.
+- **Running-game warning** — warns before saving while Borderlands 2 is still running, since the game can overwrite your edit when it quits.
+- **Auto-backups** — every save you open gets a backup copy in a `backups` folder next to the exe. Saves are written and verified before the old file is replaced.
+- **Save As** — save under a new name, even on a brand-new character.
+
+### Themes and look
+- **31 looks** — 5 preset themes, 12 The Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus a Custom theme to pick your own colours. Each Weeknd album theme uses its own album font for the title.
+- **Modern 2026 UI** — rounded corners, hover feedback, themed dropdowns, scrollbars, tooltips, and context menus, and a dark mode that's actually designed.
+- **Section navigation** — a dropdown (or tabs, your choice) to jump between sections, with a hide-sections option in Settings.
+
+### Quality of life
+- **Multi-select** — hold Ctrl to pick items one by one, or Shift to pick a whole range, in Backpack and Bank. Delete, Duplicate, Add to Bank/Backpack, and Copy Code all work on everything selected.
+- **Balance warnings** — a warning icon next to a manufacturer or body that doesn't match the gun's balance, saying it isn't legal and the game may remove it when you load in. The disable sanity checker box turns the warnings off.
+- **Profile tab** — edit Golden Keys, Badass Rank (one box now), and Badass Tokens from profile.bin.
+- **Black Market SDU tab, Mission tab, Skills tab** — fresh characters load all their skills automatically.
+- **Settings** — update checks, auto-backups, remember last folder, overwrite confirmation, UI size, custom title font, navigation style.
+- **Updates tab** — replaces Gibbed's About page: what's new, an auto-updater, support info, and donations.
+- **Error Log tab** — read the error log right in the editor.
 
 ## Coming next
-- Bank Sync Parts (same three-box picker, for the bank)
-- Sanity-checker switch (turn off the checker that turns modded parts to None)
-- JSON import/export (back up your backpack and bank as JSON)
-- Mission Tab (every mission with its proper name, add a mission you're missing)
-- Skills Tab (skill trees laid out like in the game, with an Add All Skills button)
-- Badass Rank editing (via profile.bin)
-- Pre-Sequel port, then a better Borderlands 1 editor
+- Weapon and item browser with a live stat card and god-roll detector — pick a gun and have it add all the parts correctly on its own.
+- Sync All — one click brings all your gear up to the playthrough cap (never syncs gear down).
+- Infinite ammo, unlock buttons for character and vehicle skins, and an add-a-skill picker.
+- Pre-Sequel port, then a better Borderlands 1 editor.
 
 ## Testers and feedback
 Join the Discord: https://discord.gg/nk88RvaUnB — report bugs, request features, and get the newest builds.
 
 ## Building from source
-Open the solution in Visual Studio 2019 or later and build it. The GitHub Actions workflow `.github/workflows/build.yml` also builds it automatically on every push to master and publishes a release.
+Open `Borderlands 2.sln` in Visual Studio 2019 or later and build the SaveEdit Packaging configuration. The GitHub Actions workflow `.github/workflows/build.yml` also builds it automatically on every push to master and publishes a release on version tags.
 
 ## Credits
 - Original editor by **Rick Gibbed** — https://github.com/gibbed/Gibbed.Borderlands2
 - This is a **modified fork** of Gibbed's editor, plainly marked as such. License: zlib (see LICENSE.md).
-- The fork is **free**. Nobody is forced to pay. Donations are welcome, like Gibbed did.
+- The Kiss Land title font was made by QMM / Alexander.
+- The fork is **free**. Nobody is forced to pay. Donations are welcome: [PayPal](https://www.paypal.me/TerryRitzXO).
+- Made with love by TJ and Aurora ❤️
