@@ -408,7 +408,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             // when the fetch lands (cache/built-in show meanwhile).
             CustomItems.RefreshCommunityAsync(() =>
             {
-                System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                System.Windows.Application.Current.Dispatcher.BeginInvoke(new System.Action(() =>
                 {
                     this._AllEntries.RemoveAll(e => e.Entry.Custom != null);
                     LoadCustomEntries();
