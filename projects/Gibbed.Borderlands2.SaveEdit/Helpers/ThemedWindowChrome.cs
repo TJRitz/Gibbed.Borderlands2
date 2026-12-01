@@ -22,8 +22,8 @@
 
 // Added 2026-12-01 (TJRitz fork): theme-aware title bar for the shell
 // window. The OS-coloured caption is replaced with a custom caption
-// built on System.Windows.Shell.WindowChrome (built into .NET 4.0's
-// PresentationFramework, so no new references): a 34px caption row
+// built on System.Windows.Shell.WindowChrome (set up by
+// reflection: the type is .NET 4.5+, this project targets net40): a 34px caption row
 // painted from the theme brushes (TjSurface + TjBorder, TjText app
 // title, TjAccent theme name), the app icon, and custom minimize /
 // maximize / close buttons (styles TjCaptionButtonStyle /
@@ -66,8 +66,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Reflection;
 using System.Windows.Shapes;
-using System.Windows.Shell;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -112,14 +112,17 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             try
             {
-                var chrome = new WindowChrome
+                // System.Windows.Shell.WindowChrome only exists in
+                // .NET Framework 4.5+ (in 4.0 it lived in the separate
+                // Microsoft.Windows.Shell library), and this project
+                // compiles against net40, so the chrome is built by
+                // reflection. On a true 4.0 runtime the type is
+                // missing and the window keeps its OS caption.
+                var chrome = CreateWindowChrome();
+                if (chrome == null)
                 {
-                    CaptionHeight = _CaptionHeight,
-                    ResizeBorderThickness = new Thickness(_ResizeBorder),
-                    GlassFrameThickness = new Thickness(1.0),
-                    CornerRadius = new CornerRadius(0.0),
-                    UseAeroCaptionButtons = false,
-                };
+                    return;
+                }
 
                 // Caption row: icon, app title + theme name, buttons.
                 var captionGrid = new Grid { ClipToBounds = true };
@@ -190,7 +193,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 var minimizeButton = MakeCaptionButton(
                     "TjCaptionButtonStyle", _MinimizeGlyph, "Minimize",
-                    () => SystemCommands.MinimizeWindow(window));
+                    () => window.WindowState = WindowState.Minimized);
                 var maximizePath = MakeGlyph(_MaximizeGlyph);
                 var maximizeButton = MakeCaptionButton(
                     "TjCaptionButtonStyle", maximizePath, "Maximize",
@@ -198,16 +201,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                     {
                         if (window.WindowState == WindowState.Maximized)
                         {
-                            SystemCommands.RestoreWindow(window);
+                            window.WindowState = WindowState.Normal;
                         }
                         else
                         {
-                            SystemCommands.MaximizeWindow(window);
+                            window.WindowState = WindowState.Maximized;
                         }
                     });
                 var closeButton = MakeCaptionButton(
                     "TjCaptionCloseButtonStyle", _CloseGlyph, "Close",
-                    () => SystemCommands.CloseWindow(window));
+                    () => window.Close());
 
                 var buttonsPanel = new StackPanel
                 {
@@ -285,7 +288,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     window.WindowStyle = WindowStyle.SingleBorderWindow;
                 }
 
-                WindowChrome.SetWindowChrome(window, chrome);
+                SetWindowChrome(window, chrome);
                 applyState();
             }
             catch
@@ -351,9 +354,64 @@ namespace Gibbed.Borderlands2.SaveEdit
                 button.Style = style;
             }
 
-            WindowChrome.SetIsHitTestVisibleInChrome(button, true);
+            SetIsHitTestVisibleInChrome(button);
             button.Click += (sender, args) => onClick();
             return button;
+        }
+
+        private static readonly Type _WindowChromeType =
+            typeof(Window).Assembly.GetType("System.Windows.Shell.WindowChrome");
+
+        private static object CreateWindowChrome()
+        {
+            if (_WindowChromeType == null)
+            {
+                return null;
+            }
+
+            var chrome = Activator.CreateInstance(_WindowChromeType);
+            SetChromeProperty(chrome, "CaptionHeight", _CaptionHeight);
+            SetChromeProperty(chrome, "ResizeBorderThickness", new Thickness(_ResizeBorder));
+            SetChromeProperty(chrome, "GlassFrameThickness", new Thickness(1.0));
+            SetChromeProperty(chrome, "CornerRadius", new CornerRadius(0.0));
+            SetChromeProperty(chrome, "UseAeroCaptionButtons", false);
+            return chrome;
+        }
+
+        private static void SetChromeProperty(object chrome, string name, object value)
+        {
+            var property = _WindowChromeType.GetProperty(name);
+            if (property != null)
+            {
+                property.SetValue(chrome, value, null);
+            }
+        }
+
+        private static void SetWindowChrome(Window window, object chrome)
+        {
+            var method = _WindowChromeType.GetMethod(
+                "SetWindowChrome",
+                BindingFlags.Public | BindingFlags.Static);
+            if (method != null)
+            {
+                method.Invoke(null, new[] { window, chrome });
+            }
+        }
+
+        private static void SetIsHitTestVisibleInChrome(UIElement element)
+        {
+            if (_WindowChromeType == null)
+            {
+                return;
+            }
+
+            var method = _WindowChromeType.GetMethod(
+                "SetIsHitTestVisibleInChrome",
+                BindingFlags.Public | BindingFlags.Static);
+            if (method != null)
+            {
+                method.Invoke(null, new object[] { element, true });
+            }
         }
     }
 }
