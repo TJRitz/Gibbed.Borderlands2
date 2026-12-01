@@ -45,9 +45,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             "https://api.github.com/repos/TJRitz/Gibbed.Borderlands2/releases/latest";
 
         // The exe attached to every release by .github/workflows/build.yml.
+        // From v1.1 on the release asset carries the hyphenated name, so
+        // GitHub never mangles it; the exe file itself keeps its spaced
+        // name (the updater downloads to a temp file and swaps it in).
+        public const string ExeAssetNameHyphenated = "TJ-Ritzs-Borderlands-2-Save-Editor.exe";
         public const string ExeAssetName = "TJ Ritzs Borderlands 2 Save Editor.exe";
         // GitHub replaces spaces with dots in release asset names on every
-        // upload path (web UI, API, gh CLI), so the exe asset is always this.
+        // upload path (web UI, API, gh CLI), so older releases (v1.0)
+        // carry this dotted name instead.
         public const string ExeAssetNameDotted = "TJ.Ritzs.Borderlands.2.Save.Editor.exe";
 
         public sealed class UpdateInfo
@@ -112,7 +117,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
 
                     string name = GetString(asset, "name");
-                    if (name != ExeAssetName && name != ExeAssetNameDotted)
+                    if (name != ExeAssetNameHyphenated &&
+                        name != ExeAssetName &&
+                        name != ExeAssetNameDotted)
                     {
                         continue;
                     }

@@ -102,6 +102,8 @@
                 <Run Text="— Backpack and Bank lists stay smooth with hundreds of weapons and items: the lists now only build the rows on screen instead of every row, with grouping, collapse, tick boxes and multi-select working exactly as before." />
                 <LineBreak />
                 <Run Text="— Settings, logs and backups survive updates: they now live in your AppData folder (%APPDATA%\TJ Ritzs Borderlands 2 Save Editor) instead of next to the exe, so deleting the old folder to update no longer wipes them. Existing settings, logs and backups move over automatically the first time." />
+                <LineBreak />
+                <Run Text="— Release downloads use clean hyphenated names now (TJ-Ritzs-Borderlands-2-Save-Editor.exe and .zip) instead of the dotted names GitHub made out of the spaces. The auto-updater understands the new names and the old ones." />
             </TextBlock>
             <TextBlock Text="Looks &amp; shortcuts" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
             <TextBlock TextWrapping="Wrap"
@@ -314,12 +316,6 @@
                    Margin="4"
                    Foreground="{DynamicResource TjText}">
             <Run Text="Coming next" FontWeight="Bold" FontSize="15" />
-            <LineBreak />
-            <Run Text="— Location theme pack: 34 new themes, one per place from Southern Shelf to Helios Fallen, each coloured from the place and the enemies and vehicles you fight there. Pick Locations in Settings, then a place. Southern Shelf is the ice-white one; Sanctuary wears Crimson Raider green and red." />
-            <LineBreak />
-            <Run Text="— The window title bar follows your theme now: the caption and its minimize, maximize and close buttons recolour with every theme, and the theme name sits in the title bar next to the app name." />
-            <LineBreak />
-            <Run Text="— Long location names shrink to fit the title box, so Wildlife Exploitation Preserve and friends stay readable." />
             <LineBreak />
             <Run Text="— Infinite ammo button in the Black Market tab." />
             <LineBreak />

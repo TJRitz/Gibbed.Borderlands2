@@ -17,15 +17,13 @@ those lines into that version's section.
 
 - Saving is brick-proof now: the editor checks the new save data against the game's own SHA1/CRC32 checks before it touches your file, writes it to a temporary file and checks that too, backs up your current save, and only then swaps the new one in — so a failed save can never overwrite a good one. This also fixes very large saves (over 256 KB, like Add All Weapons builds) writing a block table the game could reject even though the editor's own check passed. Profile saves get the same protection.
 - Old Gibbed icons replaced with modern theme-tinted icons everywhere: right-click menus, warning triangles, the Raw tab and dropdown arrows all follow your theme now, and checked menu items (like the Sync All cap) show their tick.
-- Location theme pack: 34 new themes, one per place from Southern Shelf to Helios Fallen, each coloured from the place and the enemies and vehicles you fight there. Pick Locations in Settings, then a place. Southern Shelf is the ice-white one; Sanctuary wears Crimson Raider green and red.
-- The window title bar follows your theme now: the caption and its minimize, maximize and close buttons recolour with every theme, and the theme name sits in the title bar next to the app name.
-- Long location names shrink to fit the title box, so Wildlife Exploitation Preserve and friends stay readable.
 - Sync All button in Backpack and Bank: one click brings every weapon and item in that tab up to your saved cap — pick Normal (level 30), TVHM (level 50) or UVHM plus an OP level on a slider (max 80 OP10). Right-click the button to change the cap; the first click asks once, then it remembers. It never syncs gear down.
 - Fixed: the Sync All button did nothing when clicked before a cap was picked — the cap menu never opened, so nothing ever synced. The menu opens on the first click now, and picking a cap sticks for next time.
 - Weapons now always land in their real category in the Backpack and Bank lists: every weapon in the game is recognized by its balance (all 358 of them), so gemstone guns like the Dragon Keep Torpedo show under Assault Rifles instead of Unknown.
 - TJ's Presets is one menu now, grouped by weapon type, and it works on the guns you have selected or ticked (select-all applies each gun's own type). SMGs get Hyperion/Dahl grip and stock variants (HH, DH, HD) on top of Preset 1/2. This replaces the old "TJ's Presets" and "Add preset to current weapon" buttons.
 - TJ's Picks page now lists every preset, including the SMG grip/stock variants (HH, DH, HD), with buttons for them and for Preset 1/2 across all weapon types at once.
 - Settings, logs and backups survive updates: they now live in your AppData folder (%APPDATA%\TJ Ritzs Borderlands 2 Save Editor) instead of next to the exe, so deleting the old folder to update no longer wipes them. Existing settings, logs and backups move over automatically the first time.
+- Release downloads use clean hyphenated names now (TJ-Ritzs-Borderlands-2-Save-Editor.exe and .zip) instead of the dotted names GitHub made out of the spaces. The auto-updater understands the new names and the old ones.
 
 ## [1.0] — Dec 1, 2026
 

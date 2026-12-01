@@ -80,7 +80,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 _States.Add(listView, new State());
             }
 
-            VirtualizingPanel.SetIsVirtualizing(listView, true);
+            // net40: the IsVirtualizing setter lives on
+            // VirtualizingStackPanel (it moved to VirtualizingPanel
+            // in 4.5; the 4.5+ runtime forwards it either way).
+            VirtualizingStackPanel.SetIsVirtualizing(listView, true);
             listView.SetValue(_IsVirtualizingWhenGrouping, true);
             listView.SetValue(
                 _ScrollUnit,
@@ -229,10 +232,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             expander.SetValue(_HookedProperty, true);
-            expander.IsExpandedChanged += (s, args) =>
+
+            // net40 Expander has Expanded/Collapsed events (no
+            // IsExpandedChanged CLR event); both record the state.
+            RoutedEventHandler record = (s, args) =>
             {
                 state.ExpandedByGroupPath[key] = expander.IsExpanded;
             };
+            expander.Expanded += record;
+            expander.Collapsed += record;
         }
     }
 }
