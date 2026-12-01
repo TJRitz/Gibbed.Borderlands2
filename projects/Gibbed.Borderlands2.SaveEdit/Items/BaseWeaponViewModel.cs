@@ -527,20 +527,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                // Guarded 2026-12-01: the slot list groups and sorts
-                // by these properties during its first refresh, so a
-                // throw here (odd balance, game-data gap) must never
-                // take the whole Backpack/Bank page down with it.
-                try
-                {
-                    return this.IsCustomBalance == true
-                        ? "Custom Items"
-                        : GetDisplayNameForWeaponType(GetWeaponType(this.Balance, this.WeaponType));
-                }
-                catch
-                {
-                    return "Custom Items";
-                }
+                return this.IsCustomBalance == true
+                    ? "Custom Items"
+                    : GetDisplayNameForWeaponType(GetWeaponType(this.Balance, this.WeaponType));
             }
         }
 
@@ -548,16 +537,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                try
-                {
-                    return this.IsCustomBalance == true
-                        ? 7
-                        : GetWeaponTypeOrder(GetWeaponType(this.Balance, this.WeaponType));
-                }
-                catch
-                {
-                    return 7;
-                }
+                return this.IsCustomBalance == true
+                    ? 7
+                    : GetWeaponTypeOrder(GetWeaponType(this.Balance, this.WeaponType));
             }
         }
 

@@ -91,8 +91,6 @@
                 <Run Text="— Fixed for real this time: sections that edit your save (General, Backpack, Bank and friends) could show as an empty black pane when no save was open, even though Settings and Updates rendered fine. The first fix stopped the section pickers from selecting nothing, but the old tab host still failed to put save sections on screen. Sections are now hosted directly: every section shows its page the moment you pick it, and with no save open a save section shows a clear 'no save open yet' card with an Open Save button over its (disabled) page instead of a black pane. The Profile section gets the same treatment for profile.bin. Open a save and the card goes away and the section fills in." />
                 <LineBreak />
                 <Run Text="— The theme name no longer repeats in the title bar: the caption shows the app name only, and the theme name stays as the big label at the top right of the toolbar." />
-                <LineBreak />
-                <Run Text="— Fixed: picking Backpack or Bank could move the section dropdown without swapping the page — the previous section stayed on screen. Those two pages are now built under a guard when you pick them: if a page ever fails to build, you get a clear error card (and an entry in the error log) instead of the old page silently staying put, and their list shortcuts and smooth-scrolling setup now run after the page is on screen instead of while it is being built. Picking Backpack or Bank swaps the page every time." />
             </TextBlock>
             <TextBlock Text="Custom Items &amp; community catalog" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
             <TextBlock TextWrapping="Wrap"
