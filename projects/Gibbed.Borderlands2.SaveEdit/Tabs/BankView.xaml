@@ -689,7 +689,8 @@
                       ItemsSource="{Binding Source={StaticResource SlotCollectionViewSource}}"
                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                       SelectedValue="{Binding Path=SelectedSlot}"
-                      SelectionMode="Extended">
+                      SelectionMode="Extended"
+                      MaxHeight="{Binding Path=ActualHeight, RelativeSource={RelativeSource AncestorType={x:Type Grid}}}">
                 <!-- Forced dark template (2026-11-30): the default ListView
                      template renders a white empty panel when no save is
                      loaded. This template guarantees the panel matches the
@@ -700,18 +701,26 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="3">
-                            <!-- Scroll fix 2026-11-30: a bare ScrollViewer
-                                 here never shows a bar and the wheel does
-                                 nothing — the stock ListView style's
-                                 ScrollViewer settings (Vertical Auto,
-                                 CanContentScroll) don't reach it, since
-                                 the theme's ListView style doesn't set
-                                 them. Set them here so the list scrolls
-                                 with the themed bar, wheel and keyboard,
-                                 and virtualization stays on. -->
+                            <!-- Scroll fix 2026-11-30, round 2: setting the
+                                 template ScrollViewer's Vertical=Auto /
+                                 CanContentScroll=True was not enough — the
+                                 list still showed no bar and the wheel did
+                                 nothing at runtime, because the template
+                                 ScrollViewer was sized to its full content
+                                 and never had anything to scroll. Two
+                                 changes: (1) CanContentScroll=False, so the
+                                 ScrollViewer scrolls by pixels instead of
+                                 asking the net40 VirtualizingStackPanel to
+                                 scroll logically through the groups — on
+                                 net40 grouping disables virtualization and
+                                 its logical scrolling never reports an
+                                 extent. (2) MaxHeight on the ListView bound
+                                 to the parent Grid's ActualHeight, so the
+                                 list can never grow taller than its cell
+                                 however its ancestors measure it. -->
                             <ScrollViewer VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled"
-                                          CanContentScroll="True"
+                                          CanContentScroll="False"
                                           Focusable="False">
                                 <ItemsPresenter />
                             </ScrollViewer>
