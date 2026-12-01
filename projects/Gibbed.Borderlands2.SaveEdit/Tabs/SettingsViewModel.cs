@@ -199,6 +199,22 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static string _LastFolder = "";
         private static string _NavigationStyle = "Dropdown";
 
+        // Added 2026-12-01 (v1.1): the Sync All cap. Chosen=false
+        // means Sync All has never been set up, so its first click
+        // opens the cap menu instead of syncing. The cap level is
+        // Normal 30, TVHM 50, UVHM 80 + OP level (0-10) — OP10 is
+        // the max, never higher.
+        private static bool _SyncAllCapChosen = false;
+        private static string _SyncAllPlaythrough = "UVHM";
+        private static int _SyncAllOpLevel = 0;
+
+        private static readonly string[] _SyncAllPlaythroughOptions = new[]
+        {
+            "Normal",
+            "TVHM",
+            "UVHM",
+        };
+
         public static SettingsViewModel Current { get; private set; }
 
         public SettingsViewModel()
@@ -207,14 +223,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             Current = this;
         }
 
+        // v1.1: the settings file lives in %APPDATA% so it survives
+        // updates; AppPaths migrates the old next-to-the-exe file
+        // across on first run and falls back to it if %APPDATA% is
+        // unusable.
         private static string SettingsPath
         {
-            get
-            {
-                return Path.Combine(
-                    AppDomain.CurrentDomain.BaseDirectory,
-                    _SettingsFileName);
-            }
+            get { return AppPaths.SettingsPath; }
         }
 
         // Loads the settings file once. Defaults are applied first, so a
@@ -240,6 +255,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             _CustomTitleFont = "Segoe UI";
             _LastFolder = "";
             _NavigationStyle = "Dropdown";
+            _SyncAllCapChosen = false;
+            _SyncAllPlaythrough = "UVHM";
+            _SyncAllOpLevel = 0;
 
             try
             {
@@ -378,6 +396,29 @@ namespace Gibbed.Borderlands2.SaveEdit
                         _NavigationStyle = style;
                     }
                 }
+
+                if (root.TryGetValue("syncAllCapChosen", out value) == true &&
+                    value is JsonBool)
+                {
+                    _SyncAllCapChosen = ((JsonBool)value).Value;
+                }
+
+                if (root.TryGetValue("syncAllPlaythrough", out value) == true &&
+                    value is JsonString)
+                {
+                    string playthrough = ((JsonString)value).Value;
+                    if (Array.IndexOf(_SyncAllPlaythroughOptions, playthrough) >= 0)
+                    {
+                        _SyncAllPlaythrough = playthrough;
+                    }
+                }
+
+                if (root.TryGetValue("syncAllOpLevel", out value) == true &&
+                    value is JsonNumber)
+                {
+                    int opLevel = (int)((JsonNumber)value).Value;
+                    _SyncAllOpLevel = Math.Max(0, Math.Min(10, opLevel));
+                }
             }
             catch
             {
@@ -421,6 +462,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 root.Add("customTitleFont", new JsonString(_CustomTitleFont));
                 root.Add("lastFolder", new JsonString(_LastFolder));
                 root.Add("navigationStyle", new JsonString(_NavigationStyle));
+                root.Add("syncAllCapChosen", new JsonBool(_SyncAllCapChosen));
+                root.Add("syncAllPlaythrough", new JsonString(_SyncAllPlaythrough));
+                root.Add("syncAllOpLevel", new JsonNumber(_SyncAllOpLevel));
 
                 File.WriteAllText(
                     SettingsPath,
@@ -668,6 +712,98 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             _LastFolder = folder;
+            Save();
+        }
+
+        // Sync All cap accessors (v1.1). The Backpack/Bank Sync All
+        // buttons read these; the cap menu writes through
+        // SetSyncAllCap, which marks the cap chosen and saves.
+
+        public static bool CurrentSyncAllCapChosen
+        {
+            get
+            {
+                EnsureLoaded();
+                return _SyncAllCapChosen;
+            }
+        }
+
+        public static string CurrentSyncAllPlaythrough
+        {
+            get
+            {
+                EnsureLoaded();
+                return _SyncAllPlaythrough;
+            }
+        }
+
+        public static int CurrentSyncAllOpLevel
+        {
+            get
+            {
+                EnsureLoaded();
+                return _SyncAllOpLevel;
+            }
+        }
+
+        // The gear level Sync All raises gear to: Normal 30, TVHM
+        // 50, UVHM 80 + OP level. OP10 (90) is the ceiling.
+        public static int CurrentSyncAllCapLevel
+        {
+            get
+            {
+                EnsureLoaded();
+                switch (_SyncAllPlaythrough)
+                {
+                    case "Normal":
+                        return 30;
+                    case "TVHM":
+                        return 50;
+                    default:
+                        return 80 + Math.Max(0, Math.Min(10, _SyncAllOpLevel));
+                }
+            }
+        }
+
+        // Human label for the cap, e.g. "UVHM OP8 (level 88)".
+        public static string CurrentSyncAllCapLabel
+        {
+            get
+            {
+                EnsureLoaded();
+                if (_SyncAllPlaythrough == "UVHM")
+                {
+                    return _SyncAllOpLevel > 0
+                        ? string.Format("UVHM OP{0} (level {1})", _SyncAllOpLevel, 80 + _SyncAllOpLevel)
+                        : "UVHM (level 80)";
+                }
+
+                return string.Format(
+                    "{0} (level {1})",
+                    _SyncAllPlaythrough,
+                    CurrentSyncAllCapLevel);
+            }
+        }
+
+        public static void SetSyncAllCap(string playthrough, int opLevel)
+        {
+            EnsureLoaded();
+            if (Array.IndexOf(_SyncAllPlaythroughOptions, playthrough) < 0)
+            {
+                playthrough = "UVHM";
+            }
+
+            opLevel = Math.Max(0, Math.Min(10, opLevel));
+            if (_SyncAllCapChosen == true &&
+                _SyncAllPlaythrough == playthrough &&
+                _SyncAllOpLevel == opLevel)
+            {
+                return;
+            }
+
+            _SyncAllCapChosen = true;
+            _SyncAllPlaythrough = playthrough;
+            _SyncAllOpLevel = opLevel;
             Save();
         }
 

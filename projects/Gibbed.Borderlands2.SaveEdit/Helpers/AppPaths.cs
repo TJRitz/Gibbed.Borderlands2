@@ -1,0 +1,185 @@
+// Added 2026-12-01 (TJRitz fork, v1.1): settings, logs and backups
+// live in %APPDATA%\TJ Ritzs Borderlands 2 Save Editor\ so they
+// survive updates. Before this they sat next to the exe, and
+// deleting the extracted folder for a new version wiped all three.
+//
+// Migration is one-time and copy-only: when the new file/folder is
+// missing and the old next-to-the-exe one exists, the old content is
+// copied across. Nothing is overwritten and nothing is deleted, so a
+// failed or partial migration can never lose the originals. If
+// %APPDATA% is unavailable or unwritable, every path falls back to
+// the old next-to-the-exe location and the editor behaves exactly
+// like v1.0.
+
+using System;
+using System.IO;
+
+namespace Gibbed.Borderlands2.SaveEdit
+{
+    internal static class AppPaths
+    {
+        private const string _FolderName = "TJ Ritzs Borderlands 2 Save Editor";
+        private const string _SettingsFileName = "SaveEdit.settings.json";
+
+        private static bool _BackupsMigrated;
+
+        private static string ExeFolder
+        {
+            get { return AppDomain.CurrentDomain.BaseDirectory; }
+        }
+
+        // The %APPDATA% data folder, or null when it cannot be used
+        // (no ApplicationData folder, or creating ours fails).
+        private static string DataFolder
+        {
+            get
+            {
+                try
+                {
+                    var appData = Environment.GetFolderPath(
+                        Environment.SpecialFolder.ApplicationData);
+                    if (string.IsNullOrEmpty(appData) == true)
+                    {
+                        return null;
+                    }
+
+                    var folder = Path.Combine(appData, _FolderName);
+                    Directory.CreateDirectory(folder);
+                    return folder;
+                }
+                catch
+                {
+                    return null;
+                }
+            }
+        }
+
+        // SaveEdit.settings.json in the data folder. One-time
+        // migration: an old next-to-the-exe settings file is copied
+        // across only when the new one does not exist yet, so a
+        // newer %APPDATA% file is never overwritten.
+        public static string SettingsPath
+        {
+            get
+            {
+                var oldPath = Path.Combine(ExeFolder, _SettingsFileName);
+                var folder = DataFolder;
+                if (folder == null)
+                {
+                    return oldPath;
+                }
+
+                var newPath = Path.Combine(folder, _SettingsFileName);
+                try
+                {
+                    if (File.Exists(newPath) == false &&
+                        File.Exists(oldPath) == true)
+                    {
+                        File.Copy(oldPath, newPath);
+                    }
+                }
+                catch
+                {
+                    // Migration failed: keep using the old file rather
+                    // than starting from defaults.
+                    return oldPath;
+                }
+
+                return newPath;
+            }
+        }
+
+        // logs/error-log.txt in the data folder. Migrates the v1.0
+        // locations (logs/error-log.txt next to the exe, and the
+        // even older error-log.txt next to the exe) copy-if-absent.
+        public static string LogFilePath
+        {
+            get
+            {
+                var folder = DataFolder;
+                if (folder == null)
+                {
+                    return Path.Combine(ExeFolder, "logs", "error-log.txt");
+                }
+
+                var newPath = Path.Combine(folder, "logs", "error-log.txt");
+                try
+                {
+                    if (File.Exists(newPath) == false)
+                    {
+                        var legacyPaths = new[]
+                        {
+                            Path.Combine(ExeFolder, "logs", "error-log.txt"),
+                            Path.Combine(ExeFolder, "error-log.txt"),
+                        };
+                        foreach (var legacy in legacyPaths)
+                        {
+                            if (File.Exists(legacy) == true)
+                            {
+                                Directory.CreateDirectory(
+                                    Path.GetDirectoryName(newPath));
+                                File.Copy(legacy, newPath);
+                                break;
+                            }
+                        }
+                    }
+                }
+                catch
+                {
+                    // A failed log migration must never break logging:
+                    // the new path is still returned and the next
+                    // write creates the file.
+                }
+
+                return newPath;
+            }
+        }
+
+        // The backups folder in the data folder. One-time migration
+        // copies every old next-to-the-exe backup across, skipping
+        // any name that already exists in the new folder.
+        public static string BackupsFolder
+        {
+            get
+            {
+                var oldFolder = Path.Combine(ExeFolder, "backups");
+                var folder = DataFolder;
+                if (folder == null)
+                {
+                    return oldFolder;
+                }
+
+                var newFolder = Path.Combine(folder, "backups");
+                try
+                {
+                    Directory.CreateDirectory(newFolder);
+                    if (_BackupsMigrated == false)
+                    {
+                        _BackupsMigrated = true;
+                        if (Directory.Exists(oldFolder) == true)
+                        {
+                            foreach (var oldFile in Directory.GetFiles(oldFolder))
+                            {
+                                var newFile = Path.Combine(
+                                    newFolder,
+                                    Path.GetFileName(oldFile));
+                                if (File.Exists(newFile) == false)
+                                {
+                                    File.Copy(oldFile, newFile);
+                                }
+                            }
+                        }
+                    }
+                }
+                catch
+                {
+                    // Migration trouble: fall back to the old folder
+                    // so backups keep working like v1.0.
+                    return oldFolder;
+                }
+
+                return newFolder;
+            }
+        }
+    }
+}

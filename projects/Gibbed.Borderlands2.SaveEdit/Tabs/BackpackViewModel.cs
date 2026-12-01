@@ -252,12 +252,15 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _NewWeaponDropDownIsOpen;
         private readonly ICommand _NewItem;
         private bool _NewItemDropDownIsOpen;
-        private readonly ICommand _ApplyTJPreset1;
-        private readonly ICommand _ApplyTJPreset2;
+        // v1.1: one TJ's Presets menu (grouped by weapon type,
+        // scoped to the selected/ticked guns) replaces the old
+        // "TJ's Presets" + "Add preset to current weapon" buttons.
+        private readonly ICommand _ApplyPresetMenu;
         private bool _TJPresetsDropDownIsOpen;
-        private readonly ICommand _ApplyPresetToCurrentWeapon1;
-        private readonly ICommand _ApplyPresetToCurrentWeapon2;
-        private bool _CurrentWeaponPresetDropDownIsOpen;
+
+        // v1.1: Sync All cap menu (right-click on the Sync All
+        // button; also opened by the first-ever left click).
+        private bool _SyncAllMenuIsOpen;
 
         // The pick-a-gun / pick-an-item popup: after the DLC set
         // is chosen, this lists every weapon/item in that set by
@@ -416,7 +419,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._SelectedSlot = value;
                 this.NotifyOfPropertyChange(nameof(SelectedSlot));
                 this.NotifyOfPropertyChange(nameof(CanOpenSelectedSlotInHybrid));
-                this.NotifyOfPropertyChange(nameof(CanApplyPresetToCurrentWeapon));
+                this.NotifyOfPropertyChange(nameof(CanApplyTJPresets));
             }
         }
 
@@ -450,18 +453,18 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // Added 2026-11-30: "Add TJ's Presets" — the menu button next to
-        // Sync Parts. Its enabled state follows the sync dropdowns (see
-        // TJPerfect.CanApply): weapons only, and only aspects the preset
-        // covers (sight, grip, stock, accessory #1, or all parts).
-        public ICommand ApplyTJPreset1
+        // v1.1: TJ's Presets is ONE menu grouped by weapon type.
+        // Scope is the selected gun(s): a real multi-selection
+        // (highlighted rows) wins, then ticked rows, then the
+        // single selected row (BulkTargets). Menu entries apply
+        // Preset 1 / Preset 2 per type, SMGs also get the four
+        // Hyperion/Dahl grip+stock variants, and the top entries
+        // apply a preset to every scoped gun by its own type.
+        // The command parameter is "type|preset[|variant]" (see
+        // SyncAllHelper.ApplyPresetSelection).
+        public ICommand ApplyPresetMenu
         {
-            get { return this._ApplyTJPreset1; }
-        }
-
-        public ICommand ApplyTJPreset2
-        {
-            get { return this._ApplyTJPreset2; }
+            get { return this._ApplyPresetMenu; }
         }
 
         public bool TJPresetsDropDownIsOpen
@@ -476,43 +479,109 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public bool CanApplyTJPresets
         {
-            get
-            {
-                return TJPerfect.CanApply(
-                    this.SelectedSyncPartsKind,
-                    this.SelectedSyncPartsType,
-                    this.SelectedSyncPartsAspect);
-            }
+            get { return this.BulkTargets().Any(vm => vm is BackpackWeaponViewModel); }
         }
 
-        // Added 2026-11-30: "Add preset to current weapon" — the menu
-        // button next to TJ's Presets. It applies a preset to the weapon
-        // you have selected, using the weapon's own type (see
-        // GetWeaponSyncType) — the sync dropdowns are ignored, so it
-        // works when there is only one weapon in the tab.
-        public ICommand ApplyPresetToCurrentWeapon1
+        // v1.1: Sync All. Left-click syncs this tab's gear to the
+        // saved cap right away; right-click opens the cap menu
+        // (playthrough + OP slider). The first-ever left click
+        // opens the menu instead, because no cap is saved yet.
+        // The cap itself lives in SettingsViewModel so both tabs
+        // share it.
+        public bool SyncAllMenuIsOpen
         {
-            get { return this._ApplyPresetToCurrentWeapon1; }
-        }
-
-        public ICommand ApplyPresetToCurrentWeapon2
-        {
-            get { return this._ApplyPresetToCurrentWeapon2; }
-        }
-
-        public bool CurrentWeaponPresetDropDownIsOpen
-        {
-            get { return this._CurrentWeaponPresetDropDownIsOpen; }
+            get { return this._SyncAllMenuIsOpen; }
             set
             {
-                this._CurrentWeaponPresetDropDownIsOpen = value;
-                this.NotifyOfPropertyChange(nameof(CurrentWeaponPresetDropDownIsOpen));
+                this._SyncAllMenuIsOpen = value;
+                this.NotifyOfPropertyChange(nameof(SyncAllMenuIsOpen));
             }
         }
 
-        public bool CanApplyPresetToCurrentWeapon
+        public string SyncAllCapLabel
         {
-            get { return this.SelectedSlot is BackpackWeaponViewModel; }
+            get
+            {
+                return SettingsViewModel.CurrentSyncAllCapChosen == true
+                    ? SettingsViewModel.CurrentSyncAllCapLabel
+                    : "not set yet — right-click to pick";
+            }
+        }
+
+        public bool SyncAllPlaythroughNormal
+        {
+            get { return SettingsViewModel.CurrentSyncAllPlaythrough == "Normal"; }
+            set
+            {
+                if (value == true)
+                {
+                    this.SetSyncAllPlaythrough("Normal");
+                }
+            }
+        }
+
+        public bool SyncAllPlaythroughTvhm
+        {
+            get { return SettingsViewModel.CurrentSyncAllPlaythrough == "TVHM"; }
+            set
+            {
+                if (value == true)
+                {
+                    this.SetSyncAllPlaythrough("TVHM");
+                }
+            }
+        }
+
+        public bool SyncAllPlaythroughUvhm
+        {
+            get { return SettingsViewModel.CurrentSyncAllPlaythrough == "UVHM"; }
+            set
+            {
+                if (value == true)
+                {
+                    this.SetSyncAllPlaythrough("UVHM");
+                }
+            }
+        }
+
+        public bool IsSyncAllUvhm
+        {
+            get { return SettingsViewModel.CurrentSyncAllPlaythrough == "UVHM"; }
+        }
+
+        public double SyncAllOpLevelValue
+        {
+            get { return SettingsViewModel.CurrentSyncAllOpLevel; }
+            set
+            {
+                int opLevel = Math.Max(0, Math.Min(10, (int)Math.Round(value)));
+                if (opLevel != SettingsViewModel.CurrentSyncAllOpLevel ||
+                    SettingsViewModel.CurrentSyncAllCapChosen == false)
+                {
+                    SettingsViewModel.SetSyncAllCap(
+                        SettingsViewModel.CurrentSyncAllPlaythrough,
+                        opLevel);
+                    this.NotifySyncAllCapChanged();
+                }
+            }
+        }
+
+        private void SetSyncAllPlaythrough(string playthrough)
+        {
+            SettingsViewModel.SetSyncAllCap(
+                playthrough,
+                SettingsViewModel.CurrentSyncAllOpLevel);
+            this.NotifySyncAllCapChanged();
+        }
+
+        private void NotifySyncAllCapChanged()
+        {
+            this.NotifyOfPropertyChange(nameof(SyncAllCapLabel));
+            this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughNormal));
+            this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughTvhm));
+            this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughUvhm));
+            this.NotifyOfPropertyChange(nameof(IsSyncAllUvhm));
+            this.NotifyOfPropertyChange(nameof(SyncAllOpLevelValue));
         }
 
         public ICommand PickNewWeapon
@@ -1271,10 +1340,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._NewItem = new DelegateCommand<int>(this.DoNewItem);
             this._PickNewWeapon = new DelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewWeapon);
             this._PickNewItem = new DelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewItem);
-            this._ApplyTJPreset1 = new DelegateCommand<object>(o => this.DoApplyTJPreset1());
-            this._ApplyTJPreset2 = new DelegateCommand<object>(o => this.DoApplyTJPreset2());
-            this._ApplyPresetToCurrentWeapon1 = new DelegateCommand<object>(o => this.DoApplyPresetToCurrentWeapon1());
-            this._ApplyPresetToCurrentWeapon2 = new DelegateCommand<object>(o => this.DoApplyPresetToCurrentWeapon2());
+            this._ApplyPresetMenu = new DelegateCommand<object>(o => this.ApplyPresetMenuEntry(o));
             this._AddAll = new DelegateCommand<object>(o => this.DoAddAll());
             this._AddAllItems = new DelegateCommand<object>(o => this.DoAddAllItems());
 
@@ -1329,6 +1395,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this._TickOrders.Remove(slot);
             }
+
+            this.NotifyOfPropertyChange(nameof(CanApplyTJPresets));
         }
 
         private void UpdateSlotIndexes()
@@ -1362,6 +1430,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this._SelectedSlots.Remove(removed);
             }
+
+            this.NotifyOfPropertyChange(nameof(CanApplyTJPresets));
         }
 
         // The slots a bulk toolbar action (Copy/Duplicate/Add to Bank/
@@ -2385,64 +2455,72 @@ namespace Gibbed.Borderlands2.SaveEdit
         // narrowed by type. When the part is "all parts", a prompt asks
         // whether to copy everything or just the main parts before
         // anything is synced.
-        // Added 2026-11-30: "Add TJ's Presets" — applies Terry's Perfect
-        // parts (TJPerfect) to EVERY weapon of the selected sync type in
-        // this tab, using the sync dropdowns for type + aspect. Unlike
-        // Sync Parts there is no source gun and no tick logic: the preset
-        // itself is the source. "all parts" applies every Perfect part
-        // for the type; a single aspect applies just that part. Parts a
-        // gun's balance can't take are skipped on that gun (counted in
-        // the summary), never invented and never blanked. The preset
-        // never touches barrel, body, elemental, manufacturer, grade,
-        // level or game stage.
-        public void DoApplyTJPreset1()
+        // v1.1: one entry of the TJ's Presets menu. The parameter
+        // is "type|preset[|variant]" (see SyncAllHelper). Scope is
+        // BulkTargets: highlighted rows, else ticked rows, else
+        // the selected row. Items in scope are ignored — presets
+        // are weapons-only, exactly as before.
+        private void ApplyPresetMenuEntry(object parameter)
         {
-            this.ApplyTJPreset(1);
-        }
+            this.TJPresetsDropDownIsOpen = false;
 
-        public void DoApplyTJPreset2()
-        {
-            this.ApplyTJPreset(2);
-        }
-
-        private void ApplyTJPreset(int preset)
-        {
-            var type = this.SelectedSyncPartsType;
-            var targets = this.Slots.OfType<BackpackWeaponViewModel>()
-                                    .Where(vm => GetWeaponSyncType(vm) == type)
-                                    .ToList();
-            if (targets.Count == 0)
+            var scoped = this.BulkTargets()
+                             .OfType<BackpackWeaponViewModel>()
+                             .ToList();
+            if (scoped.Count == 0)
             {
                 MessageBox.Show(
-                    string.Format(
-                        "There are no {0}s in the backpack to add presets to.",
-                        type),
+                    "Select or tick a weapon first — presets only work on weapons.",
                     "TJ's Presets",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
-                this.TJPresetsDropDownIsOpen = false;
                 return;
             }
 
+            int matchedGuns;
+            int changedGuns;
+            int changedParts;
             int skippedParts;
-            int changed = TJPerfect.ApplyPreset(targets, type, this.SelectedSyncPartsAspect, preset, out skippedParts);
-            this.TJPresetsDropDownIsOpen = false;
+            SyncAllHelper.ApplyPresetSelection(
+                scoped,
+                GetWeaponSyncType,
+                parameter as string,
+                out matchedGuns,
+                out changedGuns,
+                out changedParts,
+                out skippedParts);
 
-            var aspects = TJPerfect.AspectsFor(type, this.SelectedSyncPartsAspect, preset);
-            string message;
-            if (changed == 0 && skippedParts == 0)
+            var fields = (parameter as string ?? string.Empty).Split('|');
+            var wantedType = fields.Length > 0 ? fields[0] : "all";
+            var presetLabel = fields.Length > 1 && fields[1] == "2" ? "Preset 2" : "Preset 1";
+            if (fields.Length > 2 && string.IsNullOrEmpty(fields[2]) == false)
             {
-                message = string.Format("Every {0} already has TJ's Preset {1}.", type, preset);
+                presetLabel += " " + fields[2];
+            }
+
+            string message;
+            if (matchedGuns == 0)
+            {
+                message = string.Format(
+                    "None of the selected guns are {0}.",
+                    SyncAllHelper.TypeLabel(wantedType));
+            }
+            else if (changedGuns == 0 && skippedParts == 0)
+            {
+                message = string.Format(
+                    "Already perfect — the {0} selected {1} already match TJ's {2}.",
+                    matchedGuns,
+                    matchedGuns == 1 ? "gun" : "guns",
+                    presetLabel);
             }
             else
             {
                 message = string.Format(
-                    "Added TJ's Preset {0} ({1}) to {2} {3}{4}.",
-                    preset,
-                    string.Join(", ", aspects),
-                    changed,
-                    type,
-                    changed == 1 ? string.Empty : "s");
+                    "TJ's {0}: {1} part(s) changed on {2} of {3} selected gun(s).",
+                    presetLabel,
+                    changedParts,
+                    changedGuns,
+                    matchedGuns);
                 if (skippedParts > 0)
                 {
                     message += string.Format(
@@ -2455,75 +2533,54 @@ namespace Gibbed.Borderlands2.SaveEdit
             MessageBox.Show(message, "TJ's Presets", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
-        public void DoApplyPresetToCurrentWeapon1()
+        // v1.1: Sync All (left-click). Raises every weapon and
+        // item in the backpack to the saved cap, never down. The
+        // first-ever click opens the cap menu instead (no cap
+        // saved yet); right-click always opens the menu.
+        public void SyncAll()
         {
-            this.ApplyPresetToCurrentWeapon(1);
-        }
-
-        public void DoApplyPresetToCurrentWeapon2()
-        {
-            this.ApplyPresetToCurrentWeapon(2);
-        }
-
-        // Added 2026-11-30: "Add preset to current weapon" — applies
-        // one preset to the selected weapon only, using the weapon's
-        // own type (GetWeaponSyncType), not the sync dropdowns. The
-        // button is disabled unless a weapon is selected; the guards
-        // below are a safety net for the commands firing directly.
-        private void ApplyPresetToCurrentWeapon(int preset)
-        {
-            var weapon = this.SelectedSlot as BackpackWeaponViewModel;
-            if (weapon == null)
+            if (SettingsViewModel.CurrentSyncAllCapChosen == false)
             {
-                MessageBox.Show(
-                    "Select a weapon first — presets only work on weapons.",
-                    "TJ's Presets",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-                this.CurrentWeaponPresetDropDownIsOpen = false;
+                this.SyncAllMenuIsOpen = true;
                 return;
             }
 
-            var type = GetWeaponSyncType(weapon);
-            if (type == null)
-            {
-                MessageBox.Show(
-                    "This weapon's type isn't one the presets cover.",
-                    "TJ's Presets",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-                this.CurrentWeaponPresetDropDownIsOpen = false;
-                return;
-            }
-
-            int skippedParts;
-            int changedParts = TJPerfect.ApplyPerfectCounted(weapon, type, preset, out skippedParts);
-            this.CurrentWeaponPresetDropDownIsOpen = false;
-
-            string message;
-            if (changedParts > 0 && skippedParts == 0)
-            {
-                message = string.Format("TJ's Preset {0} on {1}: {2} part(s) changed.", preset, weapon.DisplayName, changedParts);
-            }
-            else if (changedParts == 0 && skippedParts == 0)
-            {
-                message = string.Format("TJ's Preset {0} on {1}: already perfect — nothing to change.", preset, weapon.DisplayName);
-            }
-            else if (changedParts == 0)
-            {
-                message = string.Format("TJ's Preset {0} on {1}: nothing changed — this gun's balance can't take any of the preset parts ({2} skipped).", preset, weapon.DisplayName, skippedParts);
-            }
-            else
-            {
-                message = string.Format("TJ's Preset {0} on {1}: {2} part(s) changed, {3} skipped — this gun's balance can't take them.", preset, weapon.DisplayName, changedParts, skippedParts);
-            }
-
-            MessageBox.Show(
-                message,
-                "TJ's Presets",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            this.DoSyncAll();
         }
+
+        // The cap menu's "Sync now" button: close the menu and
+        // sync to the cap just picked.
+        public void SyncAllNow()
+        {
+            this.SyncAllMenuIsOpen = false;
+            this.DoSyncAll();
+        }
+
+        private void DoSyncAll()
+        {
+            int capLevel = SettingsViewModel.CurrentSyncAllCapLevel;
+            int raised;
+            int alreadyThere;
+            SyncAllHelper.SyncAllGear(
+                this.Slots.OfType<BackpackWeaponViewModel>(),
+                this.Slots.OfType<BackpackItemViewModel>(),
+                capLevel,
+                out raised,
+                out alreadyThere);
+
+            string message = raised == 0
+                ? string.Format(
+                    "Sync All: everything in the backpack is already at or above {0}. Nothing was synced down.",
+                    SettingsViewModel.CurrentSyncAllCapLabel)
+                : string.Format(
+                    "Sync All: {0} weapon(s)/item(s) raised to {1}. {2} already at or above the cap, left untouched.",
+                    raised,
+                    SettingsViewModel.CurrentSyncAllCapLabel,
+                    alreadyThere);
+
+            MessageBox.Show(message, "Sync All", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
         public void SyncPartsFromSelectedSlot()
         {
             if (this.SelectedSyncPartsKind == "item")

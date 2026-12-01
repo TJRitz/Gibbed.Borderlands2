@@ -44,11 +44,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static bool _Setup;
 
         /// <summary>
-        /// The full path of the log file: logs/error-log.txt next to the exe.
+        /// The full path of the log file: logs/error-log.txt in the
+        /// %APPDATA% data folder (v1.1; AppPaths migrates the old
+        /// next-to-the-exe log across and falls back to it when
+        /// %APPDATA% is unusable).
         /// </summary>
         public static string LogPath
         {
-            get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs", "error-log.txt"); }
+            get { return AppPaths.LogFilePath; }
         }
 
         /// <summary>
@@ -160,15 +163,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                         Directory.CreateDirectory(logDir);
                     }
 
-                    // One-time move: an error-log.txt left next to the exe by
-                    // an older version joins the new logs folder instead of
-                    // being orphaned.
-                    var oldPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "error-log.txt");
-                    if (File.Exists(oldPath) == true && File.Exists(logPath) == false)
-                    {
-                        File.Move(oldPath, logPath);
-                    }
-
+                    // Legacy logs next to the exe are migrated by
+                    // AppPaths.LogFilePath (copy-if-absent).
                     File.AppendAllText(logPath, sb.ToString());
                 }
                 catch

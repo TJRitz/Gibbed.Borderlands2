@@ -187,7 +187,7 @@
             <TextBlock Text="Saving" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">
-                <Run Text="— Save As button next to Save, and every save you open gets a backup copy in a backups folder next to the exe." />
+                <Run Text="— Save As button next to Save, and every save you open gets a backup copy in a backups folder in your AppData folder, so updates can't wipe your backups." />
                 <LineBreak />
                 <Run Text="— Save to New Slot button: writes the save to the next free slot and removes the old one, so Steam Cloud can't clobber it with the old copy." />
                 <LineBreak />
@@ -245,7 +245,7 @@
                 <LineBreak />
                 <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />
                 <LineBreak />
-                <Run Text="— Error log file lives in a logs folder next to the exe." />
+                <Run Text="— Error log file lives in a logs folder in your AppData folder." />
                 <LineBreak />
                 <Run Text="— Error Log tab: read the error log right in the editor." />
                 <LineBreak />
@@ -272,7 +272,9 @@
             <LineBreak />
             <Run Text="— Weapon/item browser with a live stat card and god-roll detector." />
             <LineBreak />
-            <Run Text="— Our own Sync All button, capped at 80 OP10." />
+            <Run Text="— Sync All button in Backpack and Bank: one click brings all gear up to your saved cap — pick Normal, TVHM or UVHM plus an OP level (max 80 OP10), and it never syncs gear down. Right-click the button to change the cap." />
+            <LineBreak />
+            <Run Text="— TJ's Presets is one menu now, grouped by weapon type, and it works on the guns you have selected or ticked. SMGs get Hyperion/Dahl grip and stock variants too." />
             <LineBreak />
             <Run Text="— Infinite ammo button in the Black Market tab." />
             <LineBreak />

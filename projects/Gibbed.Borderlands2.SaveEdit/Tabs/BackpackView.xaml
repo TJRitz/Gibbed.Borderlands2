@@ -604,57 +604,173 @@
                     <Label Content="Sync Parts" />
                 </StackPanel>
             </Button>
-            <!-- Added 2026-11-30: "Add TJ's Presets" — applies Terry's Perfect
-                 parts to every weapon of the selected sync type (weapons only,
-                 sight / grip / stock / accessory #1 or all parts). The menu
-                 picks Preset 1 or Preset 2; they differ only in the accessory.
-                 The command bindings mirror the New Weapon dropdown below. -->
+            <!-- v1.1: Sync All. Left-click syncs every weapon and
+                 item in the backpack up to the saved cap (never
+                 down); right-click opens the cap menu (playthrough
+                 + OP slider). The first-ever left click opens the
+                 menu too, because no cap is saved yet. -->
+            <Button x:Name="SyncAll"
+                    Height="40"
+                    ToolTip="Sync All: raise every weapon and item in the backpack to your saved cap (never syncs gear down). Right-click to pick the cap: Normal, TVHM or UVHM plus an OP level, max 80 OP10.">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Sync All" />
+                </StackPanel>
+                <Button.ContextMenu>
+                    <ContextMenu IsOpen="{Binding Path=SyncAllMenuIsOpen, Mode=TwoWay}">
+                        <MenuItem IsEnabled="False">
+                            <MenuItem.Header>
+                                <TextBlock Text="{Binding Path=SyncAllCapLabel, StringFormat='Cap: {0}'}" />
+                            </MenuItem.Header>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="Normal (level 30)"
+                                  IsCheckable="True"
+                                  StaysOpenOnClick="True"
+                                  IsChecked="{Binding Path=SyncAllPlaythroughNormal, Mode=TwoWay}" />
+                        <MenuItem Header="TVHM (level 50)"
+                                  IsCheckable="True"
+                                  StaysOpenOnClick="True"
+                                  IsChecked="{Binding Path=SyncAllPlaythroughTvhm, Mode=TwoWay}" />
+                        <MenuItem Header="UVHM (level 80 + OP)"
+                                  IsCheckable="True"
+                                  StaysOpenOnClick="True"
+                                  IsChecked="{Binding Path=SyncAllPlaythroughUvhm, Mode=TwoWay}" />
+                        <MenuItem StaysOpenOnClick="True">
+                            <MenuItem.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="OP level:"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0" />
+                                    <Slider Width="140"
+                                            Minimum="0"
+                                            Maximum="10"
+                                            TickFrequency="1"
+                                            IsSnapToTickEnabled="True"
+                                            VerticalAlignment="Center"
+                                            IsEnabled="{Binding Path=IsSyncAllUvhm}"
+                                            Value="{Binding Path=SyncAllOpLevelValue, Mode=TwoWay}" />
+                                    <TextBlock Text="{Binding Path=SyncAllOpLevelValue, StringFormat='OP{0:0}'}"
+                                               VerticalAlignment="Center"
+                                               Margin="8,0,0,0" />
+                                </StackPanel>
+                            </MenuItem.Header>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="Sync now"
+                                  c:Message.Attach="SyncAllNow" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
+            <!-- v1.1: TJ's Presets is one menu grouped by weapon
+                 type, scoped to the selected/ticked guns (this
+                 replaces the old TJ's Presets + Add preset to
+                 current weapon buttons). Top entries apply a
+                 preset to every scoped gun by its own type; the
+                 per-type entries only touch scoped guns of that
+                 type. SMGs also get the Hyperion/Dahl grip+stock
+                 variants. Command parameters are
+                 "type|preset[|variant]". -->
             <xctk:DropDownButton x:Name="TJPresetsDropDownButton"
                                  Height="40"
                                  IsEnabled="{Binding Path=CanApplyTJPresets}"
                                  IsOpen="{Binding Path=TJPresetsDropDownIsOpen, Mode=TwoWay}"
-                                 ToolTip="Add TJ's Preset 1 or 2 to every weapon of the selected type, using the sync boxes above (weapons only - sight, grip, stock and accessory)">
+                                 ToolTip="TJ's Presets for the guns you have selected or ticked, grouped by weapon type. Barrel, body and element are never touched.">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="TJ's Presets" />
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
-                    <StackPanel>
-                        <Button Command="{Binding ApplyTJPreset1}"
-                                ToolTip="TJ's Preset 1: damage pistols, damage SMGs, damage snipers, damage assault rifles, vertical-grip shotguns, damage launchers">
-                            <Label Content="TJ's Preset 1" />
-                        </Button>
-                        <Button Command="{Binding ApplyTJPreset2}"
-                                ToolTip="TJ's Preset 2: binary pistols, flying SMGs, crit snipers, wild assault rifles, vertical-grip shotguns, damage launchers">
-                            <Label Content="TJ's Preset 2" />
-                        </Button>
-                    </StackPanel>
-                </xctk:DropDownButton.DropDownContent>
-            </xctk:DropDownButton>
-            <!-- Added 2026-11-30: "Add preset to current weapon" — applies
-                 TJ's Perfect parts to the selected weapon only (weapons
-                 only, sight / grip / stock / accessory #1). The menu picks
-                 Preset 1 or Preset 2; they differ only in the accessory.
-                 The weapon's own type decides the preset — the sync boxes
-                 above are ignored. -->
-            <xctk:DropDownButton x:Name="CurrentWeaponPresetDropDownButton"
-                                 Height="40"
-                                 IsEnabled="{Binding Path=CanApplyPresetToCurrentWeapon}"
-                                 IsOpen="{Binding Path=CurrentWeaponPresetDropDownIsOpen, Mode=TwoWay}"
-                                 ToolTip="Add TJ's Preset 1 or 2 to the weapon you have selected (weapons only - sight, grip, stock and accessory)">
-                <StackPanel Orientation="Horizontal">
-                    <Label Content="Add preset to current weapon" />
-                </StackPanel>
-                <xctk:DropDownButton.DropDownContent>
-                    <StackPanel>
-                        <Button Command="{Binding ApplyPresetToCurrentWeapon1}"
-                                ToolTip="TJ's Preset 1 on this weapon: damage pistols, damage SMGs, damage snipers, damage assault rifles, vertical-grip shotguns, damage launchers">
-                            <Label Content="Preset 1" />
-                        </Button>
-                        <Button Command="{Binding ApplyPresetToCurrentWeapon2}"
-                                ToolTip="TJ's Preset 2 on this weapon: binary pistols, flying SMGs, crit snipers, wild assault rifles, vertical-grip shotguns, damage launchers">
-                            <Label Content="Preset 2" />
-                        </Button>
-                    </StackPanel>
+                    <ScrollViewer MaxHeight="440"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="Selected guns (each by its own type)"
+                                       FontWeight="Bold"
+                                       Margin="4,4,4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}"
+                                    CommandParameter="all|1"
+                                    ToolTip="Preset 1 on every selected gun: damage pistols/SMGs/snipers/ARs/launchers, vertical-grip shotguns">
+                                <Label Content="Preset 1 — all selected" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}"
+                                    CommandParameter="all|2"
+                                    ToolTip="Preset 2 on every selected gun: binary pistols, flying SMGs, crit snipers, wild ARs, vertical-grip shotguns, damage launchers">
+                                <Label Content="Preset 2 — all selected" />
+                            </Button>
+                            <Separator Margin="4" />
+                            <TextBlock Text="Pistols — Maliwan sight, Jakobs grip"
+                                       FontWeight="Bold"
+                                       Margin="4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="pistol|1">
+                                <Label Content="Preset 1 — damage" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="pistol|2">
+                                <Label Content="Preset 2 — binary" />
+                            </Button>
+                            <Separator Margin="4" />
+                            <TextBlock Text="SMGs — Maliwan sight"
+                                       FontWeight="Bold"
+                                       Margin="4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|1"
+                                    ToolTip="Dahl grip, Dahl stock, damage accessory">
+                                <Label Content="Preset 1 — damage (Dahl/Dahl)" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|2"
+                                    ToolTip="Dahl grip, Dahl stock, flying accessory">
+                                <Label Content="Preset 2 — flying (Dahl/Dahl)" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|1|HH"
+                                    ToolTip="Hyperion grip, Hyperion stock, damage accessory">
+                                <Label Content="HH — Hyperion/Hyperion (damage)" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|1|DH"
+                                    ToolTip="Dahl grip, Hyperion stock, damage accessory">
+                                <Label Content="DH — Dahl/Hyperion (damage)" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|1|HD"
+                                    ToolTip="Hyperion grip, Dahl stock, damage accessory">
+                                <Label Content="HD — Hyperion/Dahl (damage)" />
+                            </Button>
+                            <Separator Margin="4" />
+                            <TextBlock Text="Sniper Rifles — Maliwan sight, Jakobs grip, Dahl stock"
+                                       FontWeight="Bold"
+                                       Margin="4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="sniper|1">
+                                <Label Content="Preset 1 — damage" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="sniper|2">
+                                <Label Content="Preset 2 — crit" />
+                            </Button>
+                            <Separator Margin="4" />
+                            <TextBlock Text="Assault Rifles — Vladof sight, Jakobs grip, Dahl stock"
+                                       FontWeight="Bold"
+                                       Margin="4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="assault rifle|1">
+                                <Label Content="Preset 1 — damage" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="assault rifle|2">
+                                <Label Content="Preset 2 — wild" />
+                            </Button>
+                            <Separator Margin="4" />
+                            <TextBlock Text="Shotguns — Torgue sight, Jakobs grip, Hyperion stock"
+                                       FontWeight="Bold"
+                                       Margin="4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="shotgun|1">
+                                <Label Content="Preset 1 — vertical grip" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="shotgun|2">
+                                <Label Content="Preset 2 — vertical grip" />
+                            </Button>
+                            <Separator Margin="4" />
+                            <TextBlock Text="Rocket Launchers — all Torgue"
+                                       FontWeight="Bold"
+                                       Margin="4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="rocket launcher|1">
+                                <Label Content="Preset 1 — damage" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="rocket launcher|2">
+                                <Label Content="Preset 2 — damage" />
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
                 </xctk:DropDownButton.DropDownContent>
             </xctk:DropDownButton>
             <CheckBox Margin="12,0,0,0"

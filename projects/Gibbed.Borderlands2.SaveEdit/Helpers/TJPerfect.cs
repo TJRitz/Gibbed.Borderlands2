@@ -344,6 +344,39 @@ namespace Gibbed.Borderlands2.SaveEdit
             int preset,
             out int skippedParts)
         {
+            return ApplyPerfectCore(weapon, weaponType, preset, null, null, out skippedParts);
+        }
+
+        // SMG grip/stock variants (v1.1 preset menu): the four
+        // Hyperion/Dahl grip+stock combos. Sight stays Maliwan and
+        // the accessory follows the preset (1 = damage, 2 = flying);
+        // only the grip and stock candidates are swapped. grip and
+        // stock are "Hyperion" or "Dahl". Returns parts changed,
+        // same counting as ApplyPerfectCounted.
+        public static int ApplySmgVariantCounted(
+            BaseWeaponViewModel weapon,
+            string grip,
+            string stock,
+            int preset,
+            out int skippedParts)
+        {
+            return ApplyPerfectCore(
+                weapon,
+                "smg",
+                preset,
+                new[] { "GD_Weap_SMG.Grip.SMG_Grip_" + grip },
+                new[] { "GD_Weap_SMG.Stock.SMG_Stock_" + stock },
+                out skippedParts);
+        }
+
+        private static int ApplyPerfectCore(
+            BaseWeaponViewModel weapon,
+            string weaponType,
+            int preset,
+            string[] gripOverride,
+            string[] stockOverride,
+            out int skippedParts)
+        {
             var parts = GetPresetParts(weaponType, preset);
             var aspects = AspectsFor(weaponType, "all parts", preset);
             skippedParts = 0;
@@ -351,7 +384,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             foreach (var aspect in aspects)
             {
                 string[] candidates;
-                if (parts.TryGetValue(aspect, out candidates) == false)
+                if (aspect == "grip" && gripOverride != null)
+                {
+                    candidates = gripOverride;
+                }
+                else if (aspect == "stock" && stockOverride != null)
+                {
+                    candidates = stockOverride;
+                }
+                else if (parts.TryGetValue(aspect, out candidates) == false)
                 {
                     continue;
                 }

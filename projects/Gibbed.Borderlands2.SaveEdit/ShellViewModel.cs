@@ -523,7 +523,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             try
             {
-                var backupDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "backups");
+                // v1.1: backups live in %APPDATA% so they survive
+                // updates (AppPaths migrates the old folder).
+                var backupDir = AppPaths.BackupsFolder;
                 Directory.CreateDirectory(backupDir);
                 var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
                 var baseName = Path.GetFileNameWithoutExtension(fileName);
