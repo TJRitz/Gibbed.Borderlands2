@@ -542,14 +542,21 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void RefreshActiveSectionView()
         {
-            this._ActiveSectionViewComputed = true;
-
             var model = this.SectionViewModelForIndex(this._SelectedSectionIndex);
             if (model == null)
             {
+                // Raw legitimately has no viewmodel. Any other
+                // index mapping to null means the imports have not
+                // landed yet — leave the computed flag unset so
+                // the next read retries instead of pinning a
+                // blank section.
+                this._ActiveSectionViewComputed =
+                    this._SelectedSectionIndex == SectionRaw;
                 this._ActiveSectionView = null;
                 return;
             }
+
+            this._ActiveSectionViewComputed = true;
 
             object cached;
             if (this._SectionViewCache.TryGetValue(model, out cached) == true)
@@ -560,7 +567,13 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             try
             {
-                var view = ViewLocator.LocateForModel(model, null, null);
+                var view = ViewLocator.LocateForModel(model, null, null) as DependencyObject;
+                if (view == null)
+                {
+                    throw new InvalidOperationException(
+                        "No view could be located for " + model.GetType().Name + ".");
+                }
+
                 ViewModelBinder.Bind(model, view, null);
                 this._SectionViewCache[model] = view;
                 this._ActiveSectionView = view;
