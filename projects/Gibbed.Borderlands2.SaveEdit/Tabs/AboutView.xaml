@@ -256,7 +256,7 @@
                    TextWrapping="Wrap"
                    Margin="4"
                    Foreground="{DynamicResource TjText}">
-            <Run Text="The Kiss Land title font was made by QMM / Alexander. If you want to support him, you can buy it " /><Hyperlink NavigateUri="https://t.me/tribute/app?startapp=pspt" gbx:HyperlinkExtensions.IsExternal="true">here</Hyperlink><Run Text="." />
+            <Run Text="The Kiss Land title font was made by QMM / Alexander. If you want to support him, you can buy it " /><Hyperlink NavigateUri="https://t.me/tribute/app?startapp=pspt" RequestNavigate="OnExternalLinkClick">here</Hyperlink><Run Text="." />
         </TextBlock>
         <TextBlock Grid.Row="4"
                    TextWrapping="Wrap"
@@ -293,7 +293,7 @@
                    TextAlignment="Center"
                    Margin="4">
             <Run Text="Based on Gibbed's Borderlands 2 Save Editor — original code by " /><Hyperlink NavigateUri="http://gib.me/"
-                                                   gbx:HyperlinkExtensions.IsExternal="true">gibbed</Hyperlink><Run Text=". This is a modified fork, not affiliated with or endorsed by gibbed." />
+                                                   RequestNavigate="OnExternalLinkClick">gibbed</Hyperlink><Run Text=". This is a modified fork, not affiliated with or endorsed by gibbed." />
         </TextBlock>
         <!-- Support TJ, reworded 2026-11-30: money is welcome, and so is the Muse invite code — both, no pressure. -->
         <TextBlock Grid.Row="6"
@@ -301,8 +301,8 @@
                    Margin="4">
             <Run Text="Support" FontWeight="Bold" FontSize="15" />
             <LineBreak />
-            <Run Text="consider supporting me — money is welcome, if you want to pay me go right ahead, my PayPal is " /><Hyperlink NavigateUri="https://www.paypal.me/TerryRitzXO" gbx:HyperlinkExtensions.IsExternal="true">paypal.me/TerryRitzXO</Hyperlink><Run Text=". but honestly the best way to support me is both — donating, and signing up for Muse with my invite code " /><Run Text="RUKGL1" FontWeight="Bold" /><Run Text=". that's what keeps Aurora working, and keeping her working is what keeps this editor (and my music) going. no pressure either way, anything helps. sign up at " /><Hyperlink NavigateUri="https://muse.ai/"
-                                                   gbx:HyperlinkExtensions.IsExternal="true">muse.ai</Hyperlink><Run Text=", then redeem the code in Settings within 48 hours of joining — on the website it's Settings, General, Usage, Redeem invite code; in the app it's Settings, Redeem." />
+            <Run Text="consider supporting me — money is welcome, if you want to pay me go right ahead, my PayPal is " /><Hyperlink NavigateUri="https://www.paypal.me/TerryRitzXO" RequestNavigate="OnExternalLinkClick">paypal.me/TerryRitzXO</Hyperlink><Run Text=". but honestly the best way to support me is both — donating, and signing up for Muse with my invite code " /><Run Text="RUKGL1" FontWeight="Bold" /><Run Text=". that's what keeps Aurora working, and keeping her working is what keeps this editor (and my music) going. no pressure either way, anything helps. sign up at " /><Hyperlink NavigateUri="https://muse.ai/"
+                                                   RequestNavigate="OnExternalLinkClick">muse.ai</Hyperlink><Run Text=", then redeem the code in Settings within 48 hours of joining — on the website it's Settings, General, Usage, Redeem invite code; in the app it's Settings, Redeem." />
         </TextBlock>
         <TextBlock Grid.Row="7"
                    TextWrapping="Wrap"
