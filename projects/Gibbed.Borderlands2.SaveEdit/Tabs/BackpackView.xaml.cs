@@ -166,9 +166,9 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private sealed class ShortcutCommand : ICommand
         {
-            private readonly Action _Execute;
+            private readonly System.Action _Execute;
 
-            public ShortcutCommand(Action execute)
+            public ShortcutCommand(System.Action execute)
             {
                 this._Execute = execute;
             }
