@@ -6,9 +6,9 @@ using System.Windows;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    internal partial class GearBrowserWindow : Window
+    public partial class GearBrowserWindow : Window
     {
-        public GearBrowserWindow(GearBrowserViewModel viewModel)
+        internal GearBrowserWindow(GearBrowserViewModel viewModel)
         {
             this.InitializeComponent();
             this.DataContext = viewModel;
