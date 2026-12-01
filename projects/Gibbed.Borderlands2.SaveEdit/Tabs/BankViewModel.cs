@@ -1563,7 +1563,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 RefreshCustomWeaponEntries();
                 CustomItems.RefreshCommunityAsync(() =>
                 {
-                    Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                    Application.Current.Dispatcher.BeginInvoke(new System.Action(() =>
                     {
                         if (this._NewWeaponPickerSetId == CustomItems.CustomSetId &&
                             this.NewWeaponPickerIsOpen == true)
@@ -1630,7 +1630,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 RefreshCustomItemEntries();
                 CustomItems.RefreshCommunityAsync(() =>
                 {
-                    Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                    Application.Current.Dispatcher.BeginInvoke(new System.Action(() =>
                     {
                         if (this._NewItemPickerSetId == CustomItems.CustomSetId &&
                             this.NewItemPickerIsOpen == true)
