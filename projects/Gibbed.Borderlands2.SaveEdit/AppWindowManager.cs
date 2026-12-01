@@ -92,8 +92,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 window.Icon = BitmapFrame.Create(new Uri(_WindowIconPath, UriKind.RelativeOrAbsolute));
                 // Added 2026-12-01 (TJRitz fork): theme-aware title
                 // bar — custom WindowChrome caption painted from the
-                // theme brushes, with the theme name beside the app
-                // title. See Helpers/ThemedWindowChrome.cs.
+                // theme brushes. See Helpers/ThemedWindowChrome.cs.
                 ThemedWindowChrome.Apply(window, _WindowTitle);
             }
 

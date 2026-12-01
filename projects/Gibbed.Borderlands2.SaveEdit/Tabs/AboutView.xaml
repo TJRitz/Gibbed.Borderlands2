@@ -74,7 +74,14 @@
                        Foreground="{DynamicResource TjText}">
                 <Run Text="What's new in the next update" FontWeight="Bold" FontSize="15" />
             </TextBlock>
-            <TextBlock Text="Custom Items &amp; community catalog" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock Text="Fixes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="— Fixed: the editor could open with an empty black content area on every tab — the section dropdown, tab strip and tab control could talk each other into selecting nothing, so no tab ever showed. Section selection now runs through one guarded source that always keeps a tab selected." />
+                <LineBreak />
+                <Run Text="— The theme name no longer repeats in the title bar: the caption shows the app name only, and the theme name stays as the big label at the top right of the toolbar." />
+            </TextBlock>
+            <TextBlock Text="Custom Items &amp; community catalog" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">
                 <Run Text="— Custom Items: community modded gear gets its own category under New Weapon and New Item (and a Custom Items filter in the gear browser). The built-in catalog has 41 verified entries — cut content like the Wisp Jar and the Bloody Harvest Candies, max-roll class mods, and the classic hybrid set (unlimited-ammo Conference Call, 38.2 fire-rate Infinity, nuke pistols, 1M shield, +22 Fleet Banshee) — each with a note on what it does. Hybrids are labelled honestly: the game's sanity check deletes them on load without the Cheat Engine bypass, so keep them in the Bank. Built-in entries come out at your saved Sync All cap." />
@@ -334,7 +341,7 @@
             <LineBreak />
             <Run Text="— Character theme pack: 16 new themes — Roland, Brick, Tiny Tina, Lilith, Mordecai, Handsome Jack, Angel, Mad Moxxi, Marcus, Scooter, Ellie, Claptrap, Mr. Torgue, Sir Hammerlock, Captain Scarlett and Professor Nakayama — each coloured from the character. Pick Characters in Settings, then a character." />
             <LineBreak />
-            <Run Text="— The window title bar follows your theme now: the caption and its minimize, maximize and close buttons recolour with every theme, and the theme name sits in the title bar next to the app name." />
+            <Run Text="— The window title bar follows your theme now: the caption and its minimize, maximize and close buttons recolour with every theme." />
             <LineBreak />
             <Run Text="— Long location names shrink to fit the title box, so Wildlife Exploitation Preserve and friends stay readable." />
             <LineBreak />

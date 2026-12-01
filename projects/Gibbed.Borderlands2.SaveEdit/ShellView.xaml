@@ -163,8 +163,13 @@
                  gated on a save or profile, so the picker has to be
                  reachable on launch. Hidden in Tabs mode (2026-11-30),
                  where the tab strip below replaces it. -->
+            <!-- Fixed 2026-12-01: the dropdown, tab strip and TabControl
+                 used to bind their SelectedIndex TwoWay to each other,
+                 so one selector coercing to -1 emptied the whole
+                 content area (every tab black). All three now bind to
+                 ShellViewModel.SelectedSectionIndex, which refuses -1. -->
             <ComboBox x:Name="SectionPicker"
-                      SelectedIndex="14"
+                      SelectedIndex="{Binding Path=SelectedSectionIndex, Mode=TwoWay}"
                       Width="180"
                       Margin="8,0,0,0"
                       VerticalAlignment="Center"
@@ -366,7 +371,7 @@
                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
                  ScrollViewer.VerticalScrollBarVisibility="Disabled"
                  Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsNavigationTabs, Converter={StaticResource BooleanToVisibilityConverter1}}"
-                 SelectedIndex="{Binding ElementName=SectionPicker, Path=SelectedIndex, Mode=TwoWay}">
+                 SelectedIndex="{Binding Path=SelectedSectionIndex, Mode=TwoWay}">
             <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
                     <StackPanel Orientation="Horizontal" />
@@ -451,11 +456,17 @@
         </ListBox>
         <TabControl x:Name="SectionTabs"
                     TabStripPlacement="Top"
-                    SelectedIndex="{Binding ElementName=SectionPicker, Path=SelectedIndex, Mode=TwoWay}">
+                    SelectedIndex="{Binding Path=SelectedSectionIndex, Mode=TwoWay}">
             <TabControl.Template>
                 <ControlTemplate TargetType="TabControl">
                     <Grid Background="{TemplateBinding Background}">
-                        <ContentPresenter ContentSource="SelectedContent" />
+                        <!-- Named PART_SelectedContentHost (2026-12-01):
+                             TabControl looks this part up by name to
+                             wire its selected-content updates; the
+                             unnamed presenter relied on the
+                             ContentSource binding alone. -->
+                        <ContentPresenter x:Name="PART_SelectedContentHost"
+                                          ContentSource="SelectedContent" />
                     </Grid>
                 </ControlTemplate>
             </TabControl.Template>

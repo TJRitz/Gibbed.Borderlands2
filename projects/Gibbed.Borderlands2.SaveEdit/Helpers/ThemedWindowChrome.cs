@@ -25,7 +25,7 @@
 // built on System.Windows.Shell.WindowChrome (set up by
 // reflection: the type is .NET 4.5+, this project targets net40): a 34px caption row
 // painted from the theme brushes (TjSurface + TjBorder, TjText app
-// title, TjAccent theme name), the app icon, and custom minimize /
+// title), the app icon, and custom minimize /
 // maximize / close buttons (styles TjCaptionButtonStyle /
 // TjCaptionCloseButtonStyle in App.xaml; the close button keeps the
 // standard Windows red hover). Every brush is set with
@@ -154,31 +154,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 };
                 titleText.SetResourceReference(TextBlock.ForegroundProperty, "TjText");
 
-                var themeText = new TextBlock
-                {
-                    FontSize = 12.5,
-                    FontWeight = FontWeights.SemiBold,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Margin = new Thickness(6.0, 0.0, 0.0, 0.0),
-                    MaxWidth = 340.0,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                };
-                themeText.SetResourceReference(TextBlock.ForegroundProperty, "TjAccent");
-                if (SettingsViewModel.Current != null)
-                {
-                    themeText.SetBinding(
-                        TextBlock.TextProperty,
-                        new Binding("Theme")
-                        {
-                            Source = SettingsViewModel.Current,
-                            StringFormat = "— {0}",
-                        });
-                }
-                else
-                {
-                    themeText.Text = "— " + SettingsViewModel.CurrentTheme;
-                }
-
+                // The caption shows the app title only (Terry,
+                // 2026-12-01): the theme name already sits as the big
+                // label at the top right of the toolbar, so repeating
+                // it here showed it twice.
                 var titlePanel = new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
@@ -187,7 +166,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                     Margin = new Thickness(2.0, 0.0, 0.0, 0.0),
                 };
                 titlePanel.Children.Add(titleText);
-                titlePanel.Children.Add(themeText);
                 Grid.SetColumn(titlePanel, 1);
                 captionGrid.Children.Add(titlePanel);
 
@@ -266,12 +244,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 window.Activated += (sender, args) =>
                 {
                     titleText.SetResourceReference(TextBlock.ForegroundProperty, "TjText");
-                    themeText.SetResourceReference(TextBlock.ForegroundProperty, "TjAccent");
                 };
                 window.Deactivated += (sender, args) =>
                 {
                     titleText.SetResourceReference(TextBlock.ForegroundProperty, "TjTextMuted");
-                    themeText.SetResourceReference(TextBlock.ForegroundProperty, "TjTextMuted");
                 };
 
                 // Everything built: swap the content under the caption

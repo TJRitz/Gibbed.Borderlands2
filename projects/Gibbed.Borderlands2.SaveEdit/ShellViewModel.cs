@@ -270,6 +270,15 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _IsGeneralSelected;
         private bool _IsFirstAboutSelection;
         private bool _IsAboutSelected;
+        // Added 2026-12-01 (TJRitz fork): the one source of truth for
+        // which section is showing. The section dropdown, the tab
+        // strip and the TabControl all bind their SelectedIndex to
+        // this (they used to bind TwoWay to each other in a chain, so
+        // any one of them coercing its index to -1 — a collapsed
+        // selector, a hidden item — emptied the whole content area:
+        // every tab rendered black). 14 is Updates, matching the
+        // _IsAboutSelected start below.
+        private int _SelectedSectionIndex = 14;
         private bool _steamCloudWarningShown;
         private bool _IsHybridSelected;
         private bool _IsTJRecommendationsSelected;
@@ -375,6 +384,30 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this._IsGeneralSelected = value;
                     this.NotifyOfPropertyChange(nameof(IsGeneralSelected));
+                }
+            }
+        }
+
+        // Added 2026-12-01 (TJRitz fork): see _SelectedSectionIndex.
+        // A selector pushing -1 (nothing selected) is refused: the
+        // current section stays and the change notification sends
+        // the real index back to every selector, so the content
+        // area can never be left showing nothing.
+        public int SelectedSectionIndex
+        {
+            get { return this._SelectedSectionIndex; }
+            set
+            {
+                if (value < 0)
+                {
+                    this.NotifyOfPropertyChange(nameof(SelectedSectionIndex));
+                    return;
+                }
+
+                if (this._SelectedSectionIndex != value)
+                {
+                    this._SelectedSectionIndex = value;
+                    this.NotifyOfPropertyChange(nameof(SelectedSectionIndex));
                 }
             }
         }
