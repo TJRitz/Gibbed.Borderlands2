@@ -1442,35 +1442,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // How many guns the bank holds right now: base 6 + 2 per bank
-        // SDU the character owns (Black Market tab), max 24. No save
-        // open (no Black Market rows) falls back to the max.
-        private int AddAllCapacity()
-        {
-            var upgrades = this.Shell == null || this.Shell.BlackMarket == null
-                ? null
-                : this.Shell.BlackMarket.Upgrades;
-            if (upgrades != null)
-            {
-                var bank = upgrades.FirstOrDefault(row => row != null && row.Name == "bank");
-                if (bank != null && bank.IsUnknown == false)
-                {
-                    return bank.MaxCapacity;
-                }
-            }
-
-            return 24;
-        }
-
         // Added 2026-11-30: "Add All Weapons" — builds every matching gun whole
         // (PickerBuilder, the same default parts as New Weapon) and
         // drops it in the bank. Preset 1 / 2 runs TJ's Perfect on
         // each gun as it is built; parts a gun's balance can't take are
         // skipped and counted, exactly like the bulk preset. Duplicates
         // are allowed — the same build can be added more than once,
-        // like the Hybrid editor. Adding stops at the bank space
-        // the character actually owns, never crashes, and always
-        // reports what went in.
+        // like the Hybrid editor. There is no cap — the save holds
+        // more than the in-game hold limit, so every match goes in.
+        // Never crashes, and always reports what went in.
         public void DoAddAll()
         {
             this.RefreshAddAllMatches();
@@ -1486,27 +1466,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var capacity = this.AddAllCapacity();
-            var free = capacity - this.Slots.Count;
-            if (free <= 0)
-            {
-                MessageBox.Show(
-                    string.Format("The bank is already full ({0}/{1}) — buy more bank space in the Black Market tab to fit more.", this.Slots.Count, capacity),
-                    "Add All Weapons",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-                this.AddAllDropDownIsOpen = false;
-                return;
-            }
-
-            var wanted = matching.Count;
-            var toAdd = Math.Min(wanted, free);
-            var stoppedFull = toAdd < wanted;
             var added = 0;
             var changedParts = 0;
             var skippedParts = 0;
             IBaseSlotViewModel firstAdded = null;
-            for (var i = 0; i < toAdd; i++)
+            for (var i = 0; i < matching.Count; i++)
             {
                 // A picker entry always builds: GetWeaponPickerEntries
                 // already dropped the balances that return null, so
@@ -1545,11 +1509,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.AddAllDropDownIsOpen = false;
 
             string message;
-            if (stoppedFull == true)
-            {
-                message = string.Format("Added {0} of {1} guns — the bank is full ({2}/{3}). Buy more bank space in the Black Market tab to fit more.", added, wanted, this.Slots.Count, capacity);
-            }
-            else if (added == 1)
+            if (added == 1)
             {
                 message = "Added 1 gun to the bank.";
             }
@@ -1682,9 +1642,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         // item whole (PickerBuilder, the same default parts as New
         // Item) and drops it in the bank. Duplicates are allowed
         // — the same build can be added more than once, like the
-        // Hybrid editor. Adding stops at the bank space the
-        // character actually owns, never crashes, and always reports
-        // what went in.
+        // Hybrid editor. There is no cap — the save holds more than
+        // the in-game hold limit, so every match goes in. Never
+        // crashes, and always reports what went in.
         public void DoAddAllItems()
         {
             this.RefreshAddAllItemsMatches();
@@ -1700,25 +1660,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var capacity = this.AddAllCapacity();
-            var free = capacity - this.Slots.Count;
-            if (free <= 0)
-            {
-                MessageBox.Show(
-                    string.Format("The bank is already full ({0}/{1}) — buy more bank space in the Black Market tab to fit more.", this.Slots.Count, capacity),
-                    "Add All Items",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-                this.AddAllItemsDropDownIsOpen = false;
-                return;
-            }
-
-            var wanted = matching.Count;
-            var toAdd = Math.Min(wanted, free);
-            var stoppedFull = toAdd < wanted;
             var added = 0;
             IBaseSlotViewModel firstAdded = null;
-            for (var i = 0; i < toAdd; i++)
+            for (var i = 0; i < matching.Count; i++)
             {
                 // A picker entry always builds: GetItemPickerEntries
                 // already dropped the balances that return null, so
@@ -1746,11 +1690,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.AddAllItemsDropDownIsOpen = false;
 
             string message;
-            if (stoppedFull == true)
-            {
-                message = string.Format("Added {0} of {1} items — the bank is full ({2}/{3}). Buy more bank space in the Black Market tab to fit more.", added, wanted, this.Slots.Count, capacity);
-            }
-            else if (added == 1)
+            if (added == 1)
             {
                 message = "Added 1 item to the bank.";
             }

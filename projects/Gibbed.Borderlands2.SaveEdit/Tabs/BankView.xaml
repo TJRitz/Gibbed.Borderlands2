@@ -46,6 +46,111 @@
                 <PropertyGroupDescription PropertyName="DisplayGroup" />
             </CollectionViewSource.GroupDescriptions>
         </CollectionViewSource>
+        <!-- Add All panel buttons: a ToggleButton + StaysOpen popup, not a
+             DropDownButton — a DropDownButton closes when a ComboBox
+             inside it opens its own popup, so the panel kept snapping
+             shut while picking. Same modern button look as the toolbar
+             buttons (Height 40, themed face); the checked state shows
+             the pressed face while its panel is open. -->
+        <Style x:Key="AddAllToggleButtonStyle" TargetType="{x:Type ToggleButton}">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Background" Value="{StaticResource TjButtonBackground}" />
+            <Setter Property="Foreground" Value="{StaticResource TjText}" />
+            <Setter Property="BorderBrush" Value="{StaticResource TjBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                        <Grid x:Name="Root" SnapsToDevicePixels="True">
+                            <Border x:Name="Border"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="6" />
+                            <Border x:Name="HoverBorder"
+                                    Background="{DynamicResource TjButtonHover}"
+                                    CornerRadius="6"
+                                    Opacity="0" />
+                            <Border x:Name="PressedBorder"
+                                    Background="{DynamicResource TjAccentDark}"
+                                    CornerRadius="6"
+                                    Opacity="0" />
+                            <Border x:Name="CheckedBorder"
+                                    Background="{DynamicResource TjAccentDark}"
+                                    CornerRadius="6"
+                                    Opacity="0" />
+                            <ContentPresenter x:Name="ContentSite"
+                                              Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              RecognizesAccessKey="True" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="HoverBorder"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1"
+                                                             Duration="0:0:0.1" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="HoverBorder"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0"
+                                                             Duration="0:0:0.1" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PressedBorder"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="1"
+                                                             Duration="0:0:0.08" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PressedBorder"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             To="0"
+                                                             Duration="0:0:0.1" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckedBorder" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.55" />
+                                <Setter Property="Foreground" Value="{DynamicResource TjDisabledText}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
     <DockPanel Background="{DynamicResource TjBackground}">
         <c:Message.Attach>
@@ -78,53 +183,27 @@
                  set that matches the ticked types and the rarity, built
                  whole (PickerBuilder, same default parts as New
                  Weapon), Normal or with TJ's Preset 1 / 2. The panel
-                 counts the matches live; the Add button adds what fits
-                 and always reports what went in. The DLC list is the
-                 same grouped set list as New Weapon — packs with no
-                 listable weapons are hidden there, so they are hidden
-                 here too. (The two ButtonBar separators Rick put here
-                 are gone — on dark themes the line is nearly invisible
-                 and they just read as wide empty gaps.) -->
-            <xctk:DropDownButton x:Name="AddAllDropDownButton"
-                                 IsEnabled="{Binding Path=HasWeaponPickerPackages}"
-                                 IsOpen="{Binding Path=AddAllDropDownIsOpen, Mode=TwoWay}">
+                 counts the matches live; the Add button adds them all
+                 — no limit — and always reports what went in. The DLC
+                 list is the same grouped set list as New Weapon — packs
+                 with no listable weapons are hidden there, so they are
+                 hidden here too. (The two ButtonBar separators Rick put
+                 here are gone — on dark themes the line is nearly
+                 invisible and they just read as wide empty gaps.)
+                 The panel itself lives in a Popup below (StaysOpen=True):
+                 a DropDownButton closes when a ComboBox inside it opens
+                 its own popup, so the panel kept snapping shut while
+                 picking. A ToggleButton + StaysOpen popup stays open
+                 until Add runs or the button is clicked again. -->
+            <ToggleButton x:Name="AddAllDropDownButton"
+                          Style="{StaticResource AddAllToggleButtonStyle}"
+                          IsEnabled="{Binding Path=HasWeaponPickerPackages}"
+                          IsChecked="{Binding Path=AddAllDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Add All Weapons" />
+                    <TextBlock Text="▾" VerticalAlignment="Center" Margin="2,0,0,0" Foreground="{StaticResource TjText}" />
                 </StackPanel>
-                <xctk:DropDownButton.DropDownContent>
-                    <StackPanel Width="320" Margin="8">
-                        <TextBlock Text="Set" Foreground="{StaticResource TjText}" Margin="0,0,0,2" />
-                        <ComboBox Style="{StaticResource {x:Type ComboBox}}"
-                                  ItemsSource="{Binding Path=WeaponPickerPackages}"
-                                  DisplayMemberPath="DisplayName"
-                                  SelectedValuePath="Id"
-                                  SelectedValue="{Binding Path=AddAllSetId, Mode=TwoWay}" />
-                        <TextBlock Text="Types" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
-                        <CheckBox Content="All" IsChecked="{Binding Path=AddAllAllTypes, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <UniformGrid Columns="2">
-                            <CheckBox Content="Pistols" IsChecked="{Binding Path=AddAllPistols, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Assault Rifles" IsChecked="{Binding Path=AddAllAssaultRifles, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Shotguns" IsChecked="{Binding Path=AddAllShotguns, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="SMGs" IsChecked="{Binding Path=AddAllSmgs, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Sniper Rifles" IsChecked="{Binding Path=AddAllSniperRifles, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Launchers" IsChecked="{Binding Path=AddAllLaunchers, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        </UniformGrid>
-                        <TextBlock Text="Rarity" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
-                        <ComboBox Style="{StaticResource {x:Type ComboBox}}"
-                                  ItemsSource="{Binding Path=AddAllRarities}"
-                                  SelectedItem="{Binding Path=AddAllRarity, Mode=TwoWay}" />
-                        <TextBlock Text="Parts" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
-                        <RadioButton Content="Normal" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPresetNormal, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <RadioButton Content="TJ's Preset 1" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset1, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <RadioButton Content="TJ's Preset 2" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset2, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <TextBlock Text="{Binding Path=AddAllMatchingText}" Foreground="{StaticResource TjText}" Margin="0,8,0,4" />
-                        <Button Command="{Binding Path=AddAll}"
-                                IsEnabled="{Binding Path=CanAddAll}">
-                            <Label Content="{Binding Path=AddAllButtonText}" />
-                        </Button>
-                    </StackPanel>
-                </xctk:DropDownButton.DropDownContent>
-            </xctk:DropDownButton>
+            </ToggleButton>
             <xctk:DropDownButton x:Name="NewItemDropDownButton"
                                  IsEnabled="{Binding Path=HasDownloadablePackages}"
                                  IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}">
@@ -149,53 +228,23 @@
             <!-- Added 2026-11-30: "Add All Items" — bulk-add every item
                  in a set that matches the ticked categories, built whole
                  (PickerBuilder, same default parts as New Item). The
-                 panel counts the matches live; the Add button adds what
-                 fits and always reports what went in. The DLC list is
-                 the same set list as New Item — every set, including the
-                 packs with no weapons, since they still have items.
-                 No rarity filter: item balances carry no clean rarity
-                 signal, so it filters by category only. (A ComboBox
-                 nested in a DropDownButton panel can close the panel
-                 when opened — untested without a WPF runtime.) -->
-            <xctk:DropDownButton x:Name="AddAllItemsDropDownButton"
-                                 IsEnabled="{Binding Path=HasDownloadablePackages}"
-                                 IsOpen="{Binding Path=AddAllItemsDropDownIsOpen, Mode=TwoWay}">
+                 panel counts the matches live; the Add button adds them
+                 all — no limit — and always reports what went in. The
+                 DLC list is the same set list as New Item — every set,
+                 including the packs with no weapons, since they still
+                 have items. No rarity filter: item balances carry no
+                 clean rarity signal, so it filters by category only.
+                 The panel itself lives in a Popup below (StaysOpen=True),
+                 same ToggleButton pattern as Add All Weapons. -->
+            <ToggleButton x:Name="AddAllItemsDropDownButton"
+                          Style="{StaticResource AddAllToggleButtonStyle}"
+                          IsEnabled="{Binding Path=HasDownloadablePackages}"
+                          IsChecked="{Binding Path=AddAllItemsDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Add All Items" />
+                    <TextBlock Text="▾" VerticalAlignment="Center" Margin="2,0,0,0" Foreground="{StaticResource TjText}" />
                 </StackPanel>
-                <xctk:DropDownButton.DropDownContent>
-                    <StackPanel Width="320" Margin="8">
-                        <TextBlock Text="Set" Foreground="{StaticResource TjText}" Margin="0,0,0,2" />
-                        <ComboBox Style="{StaticResource {x:Type ComboBox}}"
-                                  ItemsSource="{Binding Path=DownloadablePackages}"
-                                  DisplayMemberPath="DisplayName"
-                                  SelectedValuePath="Id"
-                                  SelectedValue="{Binding Path=AddAllItemsSetId, Mode=TwoWay}" />
-                        <TextBlock Text="Categories" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
-                        <CheckBox Content="All" IsChecked="{Binding Path=AddAllItemsAllCategories, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        <UniformGrid Columns="2">
-                            <CheckBox Content="Axton Class Mods" IsChecked="{Binding Path=AddAllItemsAxton, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Maya Class Mods" IsChecked="{Binding Path=AddAllItemsMaya, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Salvador Class Mods" IsChecked="{Binding Path=AddAllItemsSalvador, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Zer0 Class Mods" IsChecked="{Binding Path=AddAllItemsZer0, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Gaige Class Mods" IsChecked="{Binding Path=AddAllItemsGaige, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Krieg Class Mods" IsChecked="{Binding Path=AddAllItemsKrieg, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Relics" IsChecked="{Binding Path=AddAllItemsRelics, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Shields" IsChecked="{Binding Path=AddAllItemsShields, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Grenade Mods" IsChecked="{Binding Path=AddAllItemsGrenadeMods, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Usable Items" IsChecked="{Binding Path=AddAllItemsUsableItems, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Customizations" IsChecked="{Binding Path=AddAllItemsCustomizations, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Mission Items" IsChecked="{Binding Path=AddAllItemsMissionItems, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                            <CheckBox Content="Other" IsChecked="{Binding Path=AddAllItemsOther, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
-                        </UniformGrid>
-                        <TextBlock Text="{Binding Path=AddAllItemsMatchingText}" Foreground="{StaticResource TjText}" Margin="0,8,0,4" />
-                        <Button Command="{Binding Path=AddAllItems}"
-                                IsEnabled="{Binding Path=CanAddAllItems}">
-                            <Label Content="{Binding Path=AddAllItemsButtonText}" />
-                        </Button>
-                    </StackPanel>
-                </xctk:DropDownButton.DropDownContent>
-            </xctk:DropDownButton>
+            </ToggleButton>
             <Button>
                 <c:Message.Attach>PasteCode</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
@@ -238,6 +287,98 @@
                 </StackPanel>
             </Button>
         </ToolBar>
+        <!-- Add All Weapons panel: StaysOpen=True, so picking a set,
+             ticking types or opening the rarity dropdown never closes
+             it. Closes only when Add runs (the VM sets
+             AddAllDropDownIsOpen false) or the toolbar button is
+             clicked again. -->
+        <Popup PlacementTarget="{Binding ElementName=AddAllDropDownButton}"
+               Placement="Bottom"
+               StaysOpen="True"
+               IsOpen="{Binding Path=AddAllDropDownIsOpen, Mode=TwoWay}">
+            <Border Background="{DynamicResource TjSurface}"
+                    BorderBrush="{DynamicResource TjBorder}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8">
+                <StackPanel Width="320">
+                    <TextBlock Text="Set" Foreground="{StaticResource TjText}" Margin="0,0,0,2" />
+                    <ComboBox Style="{StaticResource {x:Type ComboBox}}"
+                              ItemsSource="{Binding Path=WeaponPickerPackages}"
+                              DisplayMemberPath="DisplayName"
+                              SelectedValuePath="Id"
+                              SelectedValue="{Binding Path=AddAllSetId, Mode=TwoWay}" />
+                    <TextBlock Text="Types" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
+                    <CheckBox Content="All" IsChecked="{Binding Path=AddAllAllTypes, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                    <UniformGrid Columns="2">
+                        <CheckBox Content="Pistols" IsChecked="{Binding Path=AddAllPistols, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Assault Rifles" IsChecked="{Binding Path=AddAllAssaultRifles, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Shotguns" IsChecked="{Binding Path=AddAllShotguns, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="SMGs" IsChecked="{Binding Path=AddAllSmgs, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Sniper Rifles" IsChecked="{Binding Path=AddAllSniperRifles, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Launchers" IsChecked="{Binding Path=AddAllLaunchers, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                    </UniformGrid>
+                    <TextBlock Text="Rarity" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
+                    <ComboBox Style="{StaticResource {x:Type ComboBox}}"
+                              ItemsSource="{Binding Path=AddAllRarities}"
+                              SelectedItem="{Binding Path=AddAllRarity, Mode=TwoWay}" />
+                    <TextBlock Text="Parts" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
+                    <RadioButton Content="Normal" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPresetNormal, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                    <RadioButton Content="TJ's Preset 1" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset1, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                    <RadioButton Content="TJ's Preset 2" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset2, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                    <TextBlock Text="{Binding Path=AddAllMatchingText}" Foreground="{StaticResource TjText}" Margin="0,8,0,4" />
+                    <Button Command="{Binding Path=AddAll}"
+                            IsEnabled="{Binding Path=CanAddAll}">
+                        <Label Content="{Binding Path=AddAllButtonText}" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Popup>
+        <!-- Add All Items panel: StaysOpen=True, same as the weapons
+             panel — picking a set or ticking categories never closes
+             it. Closes only when Add runs or the toolbar button is
+             clicked again. -->
+        <Popup PlacementTarget="{Binding ElementName=AddAllItemsDropDownButton}"
+               Placement="Bottom"
+               StaysOpen="True"
+               IsOpen="{Binding Path=AddAllItemsDropDownIsOpen, Mode=TwoWay}">
+            <Border Background="{DynamicResource TjSurface}"
+                    BorderBrush="{DynamicResource TjBorder}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8">
+                <StackPanel Width="320">
+                    <TextBlock Text="Set" Foreground="{StaticResource TjText}" Margin="0,0,0,2" />
+                    <ComboBox Style="{StaticResource {x:Type ComboBox}}"
+                              ItemsSource="{Binding Path=DownloadablePackages}"
+                              DisplayMemberPath="DisplayName"
+                              SelectedValuePath="Id"
+                              SelectedValue="{Binding Path=AddAllItemsSetId, Mode=TwoWay}" />
+                    <TextBlock Text="Categories" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
+                    <CheckBox Content="All" IsChecked="{Binding Path=AddAllItemsAllCategories, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                    <UniformGrid Columns="2">
+                        <CheckBox Content="Axton Class Mods" IsChecked="{Binding Path=AddAllItemsAxton, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Maya Class Mods" IsChecked="{Binding Path=AddAllItemsMaya, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Salvador Class Mods" IsChecked="{Binding Path=AddAllItemsSalvador, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Zer0 Class Mods" IsChecked="{Binding Path=AddAllItemsZer0, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Gaige Class Mods" IsChecked="{Binding Path=AddAllItemsGaige, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Krieg Class Mods" IsChecked="{Binding Path=AddAllItemsKrieg, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Relics" IsChecked="{Binding Path=AddAllItemsRelics, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Shields" IsChecked="{Binding Path=AddAllItemsShields, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Grenade Mods" IsChecked="{Binding Path=AddAllItemsGrenadeMods, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Usable Items" IsChecked="{Binding Path=AddAllItemsUsableItems, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Customizations" IsChecked="{Binding Path=AddAllItemsCustomizations, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Mission Items" IsChecked="{Binding Path=AddAllItemsMissionItems, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <CheckBox Content="Other" IsChecked="{Binding Path=AddAllItemsOther, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                    </UniformGrid>
+                    <TextBlock Text="{Binding Path=AddAllItemsMatchingText}" Foreground="{StaticResource TjText}" Margin="0,8,0,4" />
+                    <Button Command="{Binding Path=AddAllItems}"
+                            IsEnabled="{Binding Path=CanAddAllItems}">
+                        <Label Content="{Binding Path=AddAllItemsButtonText}" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Popup>
         <!-- Pick-a-weapon popup: the second step of the New Weapon flow.
              Lists every weapon in the chosen set by its real in-game
              name; picking one builds the whole weapon (PickerBuilder).

@@ -1180,15 +1180,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Parts and manufacturers: the union over every balance,
             // resolved for the weapon type that balance belongs to.
             var manufacturers = new HashSet<string>();
-            var bodies = new HashSet<string>();
-            var grips = new HashSet<string>();
-            var barrels = new HashSet<string>();
-            var sights = new HashSet<string>();
-            var stocks = new HashSet<string>();
-            var elementals = new HashSet<string>();
-            var accessories1 = new HashSet<string>();
-            var accessories2 = new HashSet<string>();
-            var materials = new HashSet<string>();
+            // Every part slot gets the ENTIRE weapon part pool, not
+            // just its own slot's parts: Hybrid is the no-checker
+            // builder, so any part can go in any slot. The grouped
+            // views below keep it navigable.
+            var parts = new HashSet<string>();
 
             foreach (var balance in InfoManager.WeaponBalance.Items.Select(kv => kv.Value))
             {
@@ -1210,15 +1206,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                         continue;
                     }
 
-                    AddParts(bodies, resolved.Parts.BodyParts);
-                    AddParts(grips, resolved.Parts.GripParts);
-                    AddParts(barrels, resolved.Parts.BarrelParts);
-                    AddParts(sights, resolved.Parts.SightParts);
-                    AddParts(stocks, resolved.Parts.StockParts);
-                    AddParts(elementals, resolved.Parts.ElementalParts);
-                    AddParts(accessories1, resolved.Parts.Accessory1Parts);
-                    AddParts(accessories2, resolved.Parts.Accessory2Parts);
-                    AddParts(materials, resolved.Parts.MaterialParts);
+                    AddParts(parts, resolved.Parts.BodyParts);
+                    AddParts(parts, resolved.Parts.GripParts);
+                    AddParts(parts, resolved.Parts.BarrelParts);
+                    AddParts(parts, resolved.Parts.SightParts);
+                    AddParts(parts, resolved.Parts.StockParts);
+                    AddParts(parts, resolved.Parts.ElementalParts);
+                    AddParts(parts, resolved.Parts.Accessory1Parts);
+                    AddParts(parts, resolved.Parts.Accessory2Parts);
+                    AddParts(parts, resolved.Parts.MaterialParts);
                 }
             }
 
@@ -1226,31 +1222,31 @@ namespace Gibbed.Borderlands2.SaveEdit
                 BaseWeaponViewModel.CreateAssetList(manufacturers),
                 this.Weapon.Manufacturer);
             this._BodyPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseWeaponViewModel.CreateAssetList(bodies),
+                BaseWeaponViewModel.CreateAssetList(parts),
                 this.Weapon.BodyPart);
             this._GripPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseWeaponViewModel.CreateAssetList(grips),
+                BaseWeaponViewModel.CreateAssetList(parts),
                 this.Weapon.GripPart);
             this._BarrelPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseWeaponViewModel.CreateAssetList(barrels),
+                BaseWeaponViewModel.CreateAssetList(parts),
                 this.Weapon.BarrelPart);
             this._SightPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseWeaponViewModel.CreateAssetList(sights),
+                BaseWeaponViewModel.CreateAssetList(parts),
                 this.Weapon.SightPart);
             this._StockPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseWeaponViewModel.CreateAssetList(stocks),
+                BaseWeaponViewModel.CreateAssetList(parts),
                 this.Weapon.StockPart);
             this._ElementalPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseWeaponViewModel.CreateAssetList(elementals),
+                BaseWeaponViewModel.CreateAssetList(parts),
                 this.Weapon.ElementalPart);
             this._Accessory1PartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseWeaponViewModel.CreateAssetList(accessories1),
+                BaseWeaponViewModel.CreateAssetList(parts),
                 this.Weapon.Accessory1Part);
             this._Accessory2PartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseWeaponViewModel.CreateAssetList(accessories2),
+                BaseWeaponViewModel.CreateAssetList(parts),
                 this.Weapon.Accessory2Part);
             this._MaterialPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseWeaponViewModel.CreateAssetList(materials),
+                BaseWeaponViewModel.CreateAssetList(parts),
                 this.Weapon.MaterialPart);
 
             // Prefix and title: every name part in the game. The normal
@@ -1604,15 +1600,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             // those are skipped — the same guard the display-name
             // registry uses.
             var manufacturers = new HashSet<string>();
-            var alpha = new HashSet<string>();
-            var beta = new HashSet<string>();
-            var gamma = new HashSet<string>();
-            var delta = new HashSet<string>();
-            var epsilon = new HashSet<string>();
-            var zeta = new HashSet<string>();
-            var eta = new HashSet<string>();
-            var theta = new HashSet<string>();
-            var materials = new HashSet<string>();
+            // Every item part slot gets the ENTIRE item part pool —
+            // Alpha-Theta plus Material, all in one set. Hybrid is
+            // the no-checker builder, so any part can go in any slot.
+            // The grouped views below keep it navigable.
+            var parts = new HashSet<string>();
 
             foreach (var balance in InfoManager.ItemBalance.Items.Select(kv => kv.Value))
             {
@@ -1643,15 +1635,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                         continue;
                     }
 
-                    AddParts(alpha, resolved.Parts.AlphaParts);
-                    AddParts(beta, resolved.Parts.BetaParts);
-                    AddParts(gamma, resolved.Parts.GammaParts);
-                    AddParts(delta, resolved.Parts.DeltaParts);
-                    AddParts(epsilon, resolved.Parts.EpsilonParts);
-                    AddParts(zeta, resolved.Parts.ZetaParts);
-                    AddParts(eta, resolved.Parts.EtaParts);
-                    AddParts(theta, resolved.Parts.ThetaParts);
-                    AddParts(materials, resolved.Parts.MaterialParts);
+                    AddParts(parts, resolved.Parts.AlphaParts);
+                    AddParts(parts, resolved.Parts.BetaParts);
+                    AddParts(parts, resolved.Parts.GammaParts);
+                    AddParts(parts, resolved.Parts.DeltaParts);
+                    AddParts(parts, resolved.Parts.EpsilonParts);
+                    AddParts(parts, resolved.Parts.ZetaParts);
+                    AddParts(parts, resolved.Parts.EtaParts);
+                    AddParts(parts, resolved.Parts.ThetaParts);
+                    AddParts(parts, resolved.Parts.MaterialParts);
                 }
             }
 
@@ -1659,31 +1651,31 @@ namespace Gibbed.Borderlands2.SaveEdit
                 BaseItemViewModel.CreateAssetList(manufacturers),
                 this.Item.Manufacturer);
             this._ItemAlphaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseItemViewModel.CreateAssetList(alpha),
+                BaseItemViewModel.CreateAssetList(parts),
                 this.Item.AlphaPart);
             this._ItemBetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseItemViewModel.CreateAssetList(beta),
+                BaseItemViewModel.CreateAssetList(parts),
                 this.Item.BetaPart);
             this._ItemGammaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseItemViewModel.CreateAssetList(gamma),
+                BaseItemViewModel.CreateAssetList(parts),
                 this.Item.GammaPart);
             this._ItemDeltaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseItemViewModel.CreateAssetList(delta),
+                BaseItemViewModel.CreateAssetList(parts),
                 this.Item.DeltaPart);
             this._ItemEpsilonPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseItemViewModel.CreateAssetList(epsilon),
+                BaseItemViewModel.CreateAssetList(parts),
                 this.Item.EpsilonPart);
             this._ItemZetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseItemViewModel.CreateAssetList(zeta),
+                BaseItemViewModel.CreateAssetList(parts),
                 this.Item.ZetaPart);
             this._ItemEtaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseItemViewModel.CreateAssetList(eta),
+                BaseItemViewModel.CreateAssetList(parts),
                 this.Item.EtaPart);
             this._ItemThetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseItemViewModel.CreateAssetList(theta),
+                BaseItemViewModel.CreateAssetList(parts),
                 this.Item.ThetaPart);
             this._ItemMaterialPartAssets = SanityCheckerSettings.IncludeCurrentValue(
-                BaseItemViewModel.CreateAssetList(materials),
+                BaseItemViewModel.CreateAssetList(parts),
                 this.Item.MaterialPart);
 
             // Prefix and title: every item name part in the game.

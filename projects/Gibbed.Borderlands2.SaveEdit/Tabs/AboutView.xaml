@@ -153,11 +153,11 @@
                 <LineBreak />
                 <Run Text="— Add preset to current weapon button next to TJ's Presets: apply Preset 1 or 2 to the weapon you have selected, using that weapon's own type — no second gun of the same type needed." />
                 <LineBreak />
-                <Run Text="— Add All Weapons button on Backpack and Bank: pick a DLC set, then the weapon types and rarity — it builds every matching gun whole and drops it in, Normal or with TJ's Preset 1 or 2. It adds what fits, stops cleanly when the backpack or bank is full, and always says what went in." />
+                <Run Text="— Add All Weapons button on Backpack and Bank: pick a DLC set, then the weapon types and rarity — it builds every matching gun whole and drops it in, Normal or with TJ's Preset 1 or 2. It adds them all — no cap, the save holds more than the in-game hold limit — and always says what went in. The panel stays open while you pick, so opening the set or rarity dropdown no longer snaps it shut." />
                 <LineBreak />
                 <Run Text="— Gemstone is its own rarity in Add All Weapons: the gemstone guns — Dragon Keep's Butt Stallion guns and the Fight for Sanctuary effervescent guns (Hornet, Infinity, HellFire, Toothpick, Swordsplosion and the rest) carry a nameless prefix, so they grade Legendary and Pearlescent in the data — the gemstone choice finds them by that prefix." />
                 <LineBreak />
-                <Run Text="— Add All Items button on Backpack and Bank: pick a DLC set, then the item categories — it builds every matching item whole and drops it in. It adds what fits, stops cleanly when the backpack or bank is full, and always says what went in. Items have no rarity filter: the data has no clean rarity signal for items, so Add All Items filters by category only." />
+                <Run Text="— Add All Items button on Backpack and Bank: pick a DLC set, then the item categories — it builds every matching item whole and drops it in. It adds them all — no cap, the save holds more than the in-game hold limit — and always says what went in. The panel stays open while you pick, so opening the set dropdown no longer snaps it shut. Items have no rarity filter: the data has no clean rarity signal for items, so Add All Items filters by category only." />
                 <LineBreak />
                 <Run Text="— The toolbar now pairs each picker with its own bulk-add: New Weapon then Add All Weapons, New Item then Add All Items." />
                 <LineBreak />
@@ -177,6 +177,8 @@
                 <Run Text="— Hybrid dropdowns show real part names (Dahl Assault Rifle, Jakobs Sniper Rifle) instead of asset paths." />
                 <LineBreak />
                 <Run Text="— Hybrid editor now builds items as well as weapons — any item, any parts, no checker; Open in Hybrid Editor works for items from Backpack and Bank." />
+                <LineBreak />
+                <Run Text="— Hybrid part slots all offer the entire part pool now: every weapon slot (body, grip, barrel, sight, stock, elemental, both accessories, material) lists every weapon part, and every item slot (Alpha through Theta, plus material) lists every item part — still grouped so it stays navigable. Hybrid is the no-checker builder, so any part can go in any slot." />
             </TextBlock>
             <TextBlock Text="Saving" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
             <TextBlock TextWrapping="Wrap"
