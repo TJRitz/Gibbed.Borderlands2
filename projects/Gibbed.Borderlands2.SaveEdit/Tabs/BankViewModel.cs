@@ -448,12 +448,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // The Hybrid editor builds weapons only (it has no
-        // Alpha-Theta item fields), so the button is enabled
-        // for a selected weapon and disabled for an item.
+        // The Hybrid editor builds weapons and items, so the button
+        // is enabled for a selected weapon or a selected item.
         public bool CanOpenSelectedSlotInHybrid
         {
-            get { return this.SelectedSlot is BaseWeaponViewModel; }
+            get { return this.SelectedSlot is BaseWeaponViewModel || this.SelectedSlot is BaseItemViewModel; }
         }
 
         // Modified 2026-11-29: the three Sync Parts dropdowns (kind, type,
@@ -719,20 +718,31 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NewItemPickerIsOpen = false;
         }
 
-        // Added 2026-11-30: open the selected weapon in the Hybrid
-        // editor, all its parts loaded, so its parts can be mixed
-        // freely. Items cannot be opened there — the Hybrid editor
-        // builds weapons only (see CanOpenSelectedSlotInHybrid).
+        // Added 2026-11-30: open the selected weapon or item in the
+        // Hybrid editor, all its parts loaded, so its parts can be
+        // mixed freely. Loading an item switches the Hybrid tab to
+        // item mode; loading a weapon switches it to weapon mode.
         public void OpenSelectedSlotInHybrid()
         {
-            var weapon = this.SelectedSlot?.BaseSlot as BaseWeapon;
-            if (weapon == null || this.Shell == null || this.Shell.Hybrid == null)
+            if (this.Shell == null || this.Shell.Hybrid == null)
             {
                 return;
             }
 
-            this.Shell.Hybrid.LoadWeapon(weapon);
-            this.Shell.IsHybridSelected = true;
+            var weapon = this.SelectedSlot?.BaseSlot as BaseWeapon;
+            if (weapon != null)
+            {
+                this.Shell.Hybrid.LoadWeapon(weapon);
+                this.Shell.IsHybridSelected = true;
+                return;
+            }
+
+            var item = this.SelectedSlot?.BaseSlot as BaseItem;
+            if (item != null)
+            {
+                this.Shell.Hybrid.LoadItem(item);
+                this.Shell.IsHybridSelected = true;
+            }
         }
 
         private static readonly Regex _CodeSignature =
@@ -1184,11 +1194,30 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            TJPerfect.ApplyPerfect(weapon, type, preset);
+            int skippedParts;
+            int changedParts = TJPerfect.ApplyPerfectCounted(weapon, type, preset, out skippedParts);
             this.CurrentWeaponPresetDropDownIsOpen = false;
 
+            string message;
+            if (changedParts > 0 && skippedParts == 0)
+            {
+                message = string.Format("TJ's Preset {0} on {1}: {2} part(s) changed.", preset, weapon.DisplayName, changedParts);
+            }
+            else if (changedParts == 0 && skippedParts == 0)
+            {
+                message = string.Format("TJ's Preset {0} on {1}: already perfect — nothing to change.", preset, weapon.DisplayName);
+            }
+            else if (changedParts == 0)
+            {
+                message = string.Format("TJ's Preset {0} on {1}: nothing changed — this gun's balance can't take any of the preset parts ({2} skipped).", preset, weapon.DisplayName, skippedParts);
+            }
+            else
+            {
+                message = string.Format("TJ's Preset {0} on {1}: {2} part(s) changed, {3} skipped — this gun's balance can't take them.", preset, weapon.DisplayName, changedParts, skippedParts);
+            }
+
             MessageBox.Show(
-                string.Format("TJ's Preset {0} on {1}.", preset, weapon.DisplayName),
+                message,
                 "TJ's Presets",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);

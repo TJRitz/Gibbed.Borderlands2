@@ -29,6 +29,16 @@ namespace Gibbed.Borderlands2.SaveEdit
         private readonly BackpackWeapon _Weapon;
         private readonly BackpackWeaponViewModel _WeaponViewModel;
 
+        // The item being built. Wrapped in a BackpackItemViewModel so
+        // the display name follows the picked parts live. Weapon and
+        // item are separate builds: switching the mode keeps both.
+        private readonly BackpackItem _Item;
+        private readonly BackpackItemViewModel _ItemViewModel;
+
+        // Weapon mode (false) or item mode (true). The Hybrid tab
+        // starts on weapons, the way it always has.
+        private bool _IsItemMode;
+
         private BackpackViewModel _Backpack;
         private BankViewModel _Bank;
         private ShellViewModel _Shell;
@@ -70,6 +80,43 @@ namespace Gibbed.Borderlands2.SaveEdit
         private ICollectionView _PrefixGroupedAssets;
         private ICollectionView _TitleGroupedAssets;
 
+        // Unfiltered item part lists: every part in the game, whatever
+        // item or balance it belongs to. Built once, lazily, on first
+        // use — the same shape as the weapon lists above.
+        private bool _ItemAssetsBuilt;
+        private IEnumerable<string> _ItemTypeAssets;
+        private IEnumerable<string> _ItemBalanceAssets;
+        private IEnumerable<string> _ItemManufacturerAssets;
+        private IEnumerable<string> _ItemAlphaPartAssets;
+        private IEnumerable<string> _ItemBetaPartAssets;
+        private IEnumerable<string> _ItemGammaPartAssets;
+        private IEnumerable<string> _ItemDeltaPartAssets;
+        private IEnumerable<string> _ItemEpsilonPartAssets;
+        private IEnumerable<string> _ItemZetaPartAssets;
+        private IEnumerable<string> _ItemEtaPartAssets;
+        private IEnumerable<string> _ItemThetaPartAssets;
+        private IEnumerable<string> _ItemMaterialPartAssets;
+        private IEnumerable<string> _ItemPrefixPartAssets;
+        private IEnumerable<string> _ItemTitlePartAssets;
+
+        // Grouped views of the item lists: the item dropdown groups by
+        // category; the balance dropdown by the category of the item
+        // it covers; Alpha-Theta by functional family; Material by
+        // manufacturer; Prefix/Title by Prefix/Title.
+        private ICollectionView _ItemTypeGroupedAssets;
+        private ICollectionView _ItemBalanceGroupedAssets;
+        private ICollectionView _ItemAlphaGroupedAssets;
+        private ICollectionView _ItemBetaGroupedAssets;
+        private ICollectionView _ItemGammaGroupedAssets;
+        private ICollectionView _ItemDeltaGroupedAssets;
+        private ICollectionView _ItemEpsilonGroupedAssets;
+        private ICollectionView _ItemZetaGroupedAssets;
+        private ICollectionView _ItemEtaGroupedAssets;
+        private ICollectionView _ItemThetaGroupedAssets;
+        private ICollectionView _ItemMaterialGroupedAssets;
+        private ICollectionView _ItemPrefixGroupedAssets;
+        private ICollectionView _ItemTitleGroupedAssets;
+
         public HybridViewModel()
         {
             this._Weapon = new BackpackWeapon();
@@ -77,6 +124,15 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             // The preview follows the picked parts live.
             this._WeaponViewModel.PropertyChanged += (sender, e) =>
+            {
+                this.NotifyOfPropertyChange(string.Empty);
+            };
+
+            this._Item = new BackpackItem();
+            this._ItemViewModel = new BackpackItemViewModel(this._Item);
+
+            // The preview follows the picked parts live.
+            this._ItemViewModel.PropertyChanged += (sender, e) =>
             {
                 this.NotifyOfPropertyChange(string.Empty);
             };
@@ -119,6 +175,38 @@ namespace Gibbed.Borderlands2.SaveEdit
         public BackpackWeaponViewModel Weapon
         {
             get { return this._WeaponViewModel; }
+        }
+
+        // The item being built.
+        public BackpackItemViewModel Item
+        {
+            get { return this._ItemViewModel; }
+        }
+
+        // True while the Hybrid tab is building an item instead of a
+        // weapon. Opening an item in Hybrid (Open in Hybrid Editor)
+        // turns this on; opening a weapon turns it off. The mode
+        // radio buttons in the tab bind here two-way.
+        public bool IsItemMode
+        {
+            get { return this._IsItemMode; }
+            set
+            {
+                if (this._IsItemMode == value)
+                {
+                    return;
+                }
+
+                this._IsItemMode = value;
+                this.NotifyOfPropertyChange(nameof(IsItemMode));
+                this.NotifyOfPropertyChange(nameof(IsWeaponMode));
+            }
+        }
+
+        public bool IsWeaponMode
+        {
+            get { return this._IsItemMode == false; }
+            set { this.IsItemMode = value == false; }
         }
 
         #region Preview (short names for the picked parts)
@@ -203,6 +291,78 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             return FriendlyPartName(path);
+        }
+        #endregion
+
+        #region Preview (item — short names for the picked parts)
+        public string ItemTypeName
+        {
+            get { return ShortPartName(this.Item.Item); }
+        }
+
+        public string ItemBalanceName
+        {
+            get { return ShortPartName(this.Item.Balance); }
+        }
+
+        public string ItemManufacturerName
+        {
+            get { return ShortPartName(this.Item.Manufacturer); }
+        }
+
+        public string AlphaPartName
+        {
+            get { return ShortPartName(this.Item.AlphaPart); }
+        }
+
+        public string BetaPartName
+        {
+            get { return ShortPartName(this.Item.BetaPart); }
+        }
+
+        public string GammaPartName
+        {
+            get { return ShortPartName(this.Item.GammaPart); }
+        }
+
+        public string DeltaPartName
+        {
+            get { return ShortPartName(this.Item.DeltaPart); }
+        }
+
+        public string EpsilonPartName
+        {
+            get { return ShortPartName(this.Item.EpsilonPart); }
+        }
+
+        public string ZetaPartName
+        {
+            get { return ShortPartName(this.Item.ZetaPart); }
+        }
+
+        public string EtaPartName
+        {
+            get { return ShortPartName(this.Item.EtaPart); }
+        }
+
+        public string ThetaPartName
+        {
+            get { return ShortPartName(this.Item.ThetaPart); }
+        }
+
+        public string ItemMaterialPartName
+        {
+            get { return ShortPartName(this.Item.MaterialPart); }
+        }
+
+        public string ItemPrefixPartName
+        {
+            get { return ShortPartName(this.Item.PrefixPart); }
+        }
+
+        public string ItemTitlePartName
+        {
+            get { return ShortPartName(this.Item.TitlePart); }
         }
         #endregion
 
@@ -337,6 +497,23 @@ namespace Gibbed.Borderlands2.SaveEdit
                 string.IsNullOrEmpty(weaponType.Name) == false)
             {
                 return FriendlyWeaponTypeName(path, weaponType.Name);
+            }
+
+            // Real in-game names for items: the item's own name ("The
+            // Bee", "Orb Shield") and the prefix/title words
+            // ("Corrosive Cloud", "Tesla"). The Backpack/Bank item
+            // editor shows these through the same converter, so it
+            // gets real names here too instead of prettified paths.
+            if (InfoManager.ItemNameParts.TryGetValue(path, out var itemNamePart) == true &&
+                string.IsNullOrEmpty(itemNamePart.Name) == false)
+            {
+                return itemNamePart.Name;
+            }
+
+            if (InfoManager.Items.TryGetValue(path, out var itemDef) == true &&
+                string.IsNullOrEmpty(itemDef.Name) == false)
+            {
+                return itemDef.Name;
             }
 
             return FriendlyNameFromPath(path);
@@ -1266,11 +1443,369 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
         #endregion
 
+        #region Unfiltered asset lists (item)
+        public ICollectionView ItemTypeAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemTypeGroupedAssets;
+            }
+        }
+
+        public ICollectionView ItemBalanceAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemBalanceGroupedAssets;
+            }
+        }
+
+        public IEnumerable<string> ItemManufacturerAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemManufacturerAssets;
+            }
+        }
+
+        public ICollectionView AlphaPartAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemAlphaGroupedAssets;
+            }
+        }
+
+        public ICollectionView BetaPartAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemBetaGroupedAssets;
+            }
+        }
+
+        public ICollectionView GammaPartAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemGammaGroupedAssets;
+            }
+        }
+
+        public ICollectionView DeltaPartAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemDeltaGroupedAssets;
+            }
+        }
+
+        public ICollectionView EpsilonPartAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemEpsilonGroupedAssets;
+            }
+        }
+
+        public ICollectionView ZetaPartAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemZetaGroupedAssets;
+            }
+        }
+
+        public ICollectionView EtaPartAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemEtaGroupedAssets;
+            }
+        }
+
+        public ICollectionView ThetaPartAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemThetaGroupedAssets;
+            }
+        }
+
+        public ICollectionView ItemMaterialPartAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemMaterialGroupedAssets;
+            }
+        }
+
+        public ICollectionView ItemPrefixPartAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemPrefixGroupedAssets;
+            }
+        }
+
+        public ICollectionView ItemTitlePartAssets
+        {
+            get
+            {
+                this.EnsureItemAssets();
+                return this._ItemTitleGroupedAssets;
+            }
+        }
+
+        private void EnsureItemAssets()
+        {
+            if (this._ItemAssetsBuilt == true)
+            {
+                return;
+            }
+            this._ItemAssetsBuilt = true;
+
+            // Item types: every item any balance covers. The same
+            // query the item editor builds its Item list from.
+            IEnumerable<ItemDefinition> resources;
+            resources = InfoManager.ItemBalance.Items
+                .Where(kv => kv.Value.Item != null)
+                .Select(kv => kv.Value.Item);
+            resources = resources.Concat(
+                InfoManager.ItemBalance.Items
+                    .Where(kv => kv.Value.Items != null)
+                    .SelectMany(bd => bd.Value.Items));
+            this._ItemTypeAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(resources.Distinct().Select(t => t.ResourcePath)),
+                this.Item.Item);
+
+            // Balances: every item balance in the game.
+            this._ItemBalanceAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(InfoManager.ItemBalance.Items
+                    .Select(kv => kv.Key)),
+                this.Item.Balance);
+
+            // Parts and manufacturers: the union over every item
+            // balance, resolved for every item that balance covers.
+            // An unsuitable item+balance pair throws on Create, so
+            // those are skipped — the same guard the display-name
+            // registry uses.
+            var manufacturers = new HashSet<string>();
+            var alpha = new HashSet<string>();
+            var beta = new HashSet<string>();
+            var gamma = new HashSet<string>();
+            var delta = new HashSet<string>();
+            var epsilon = new HashSet<string>();
+            var zeta = new HashSet<string>();
+            var eta = new HashSet<string>();
+            var theta = new HashSet<string>();
+            var materials = new HashSet<string>();
+
+            foreach (var balance in InfoManager.ItemBalance.Items.Select(kv => kv.Value))
+            {
+                foreach (var item in PickerBuilder.ResolveItemPaths(balance))
+                {
+                    if (InfoManager.Items.TryGetValue(item, out var itemDef) == false)
+                    {
+                        continue;
+                    }
+
+                    ItemBalanceDefinition resolved;
+                    try
+                    {
+                        resolved = balance.Create(itemDef);
+                    }
+                    catch (ResourceNotFoundException)
+                    {
+                        continue;
+                    }
+
+                    if (resolved.Manufacturers != null)
+                    {
+                        manufacturers.UnionWith(resolved.Manufacturers);
+                    }
+
+                    if (resolved.Parts == null)
+                    {
+                        continue;
+                    }
+
+                    AddParts(alpha, resolved.Parts.AlphaParts);
+                    AddParts(beta, resolved.Parts.BetaParts);
+                    AddParts(gamma, resolved.Parts.GammaParts);
+                    AddParts(delta, resolved.Parts.DeltaParts);
+                    AddParts(epsilon, resolved.Parts.EpsilonParts);
+                    AddParts(zeta, resolved.Parts.ZetaParts);
+                    AddParts(eta, resolved.Parts.EtaParts);
+                    AddParts(theta, resolved.Parts.ThetaParts);
+                    AddParts(materials, resolved.Parts.MaterialParts);
+                }
+            }
+
+            this._ItemManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(manufacturers),
+                this.Item.Manufacturer);
+            this._ItemAlphaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(alpha),
+                this.Item.AlphaPart);
+            this._ItemBetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(beta),
+                this.Item.BetaPart);
+            this._ItemGammaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(gamma),
+                this.Item.GammaPart);
+            this._ItemDeltaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(delta),
+                this.Item.DeltaPart);
+            this._ItemEpsilonPartAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(epsilon),
+                this.Item.EpsilonPart);
+            this._ItemZetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(zeta),
+                this.Item.ZetaPart);
+            this._ItemEtaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(eta),
+                this.Item.EtaPart);
+            this._ItemThetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(theta),
+                this.Item.ThetaPart);
+            this._ItemMaterialPartAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(materials),
+                this.Item.MaterialPart);
+
+            // Prefix and title: every item name part in the game.
+            // The normal item editor leaves these as free text; the
+            // hybrid builder gives them real dropdowns, like the
+            // weapon side does for weapon name parts.
+            var nameParts = InfoManager.ItemNameParts.Items.Select(kv => kv.Key);
+            this._ItemPrefixPartAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(nameParts),
+                this.Item.PrefixPart);
+            this._ItemTitlePartAssets = SanityCheckerSettings.IncludeCurrentValue(
+                BaseItemViewModel.CreateAssetList(nameParts),
+                this.Item.TitlePart);
+
+            // Grouped views for the dropdowns: the item list groups by
+            // category (class mods split per Vault Hunter); the
+            // balance list by the category of the item it covers;
+            // Alpha-Theta by functional family; Material by
+            // manufacturer; Prefix/Title by Prefix/Title.
+            this._ItemTypeGroupedAssets = GroupedAssets(
+                this._ItemTypeAssets,
+                new ItemCategoryGroupConverter(),
+                ItemCategoryGroupConverter.ItemCategoryGroupOrder);
+            this._ItemBalanceGroupedAssets = GroupedAssets(
+                this._ItemBalanceAssets,
+                new ItemBalanceCategoryGroupConverter(),
+                ItemBalanceCategoryGroupConverter.ItemBalanceCategoryGroupOrder);
+            this._ItemAlphaGroupedAssets = GroupedAssets(
+                this._ItemAlphaPartAssets,
+                new ItemPartFamilyGroupConverter(),
+                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+            this._ItemBetaGroupedAssets = GroupedAssets(
+                this._ItemBetaPartAssets,
+                new ItemPartFamilyGroupConverter(),
+                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+            this._ItemGammaGroupedAssets = GroupedAssets(
+                this._ItemGammaPartAssets,
+                new ItemPartFamilyGroupConverter(),
+                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+            this._ItemDeltaGroupedAssets = GroupedAssets(
+                this._ItemDeltaPartAssets,
+                new ItemPartFamilyGroupConverter(),
+                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+            this._ItemEpsilonGroupedAssets = GroupedAssets(
+                this._ItemEpsilonPartAssets,
+                new ItemPartFamilyGroupConverter(),
+                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+            this._ItemZetaGroupedAssets = GroupedAssets(
+                this._ItemZetaPartAssets,
+                new ItemPartFamilyGroupConverter(),
+                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+            this._ItemEtaGroupedAssets = GroupedAssets(
+                this._ItemEtaPartAssets,
+                new ItemPartFamilyGroupConverter(),
+                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+            this._ItemThetaGroupedAssets = GroupedAssets(
+                this._ItemThetaPartAssets,
+                new ItemPartFamilyGroupConverter(),
+                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+            this._ItemMaterialGroupedAssets = GroupedAssets(
+                this._ItemMaterialPartAssets,
+                new PartManufacturerGroupConverter(),
+                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+            this._ItemPrefixGroupedAssets = GroupedAssets(
+                this._ItemPrefixPartAssets,
+                new ItemPartFamilyGroupConverter(),
+                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+            this._ItemTitleGroupedAssets = GroupedAssets(
+                this._ItemTitlePartAssets,
+                new ItemPartFamilyGroupConverter(),
+                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+
+            // Friendly-name lookup for typed text (see
+            // PartDisplayNameConverter): every path in every dropdown
+            // registers its display name, so a typed friendly name that
+            // belongs to exactly one path resolves back to that path.
+            // The display-name registry already covers the item paths,
+            // but registering here keeps the item lists self-contained
+            // the way the weapon lists are.
+            foreach (var assets in new[]
+            {
+                this._ItemTypeAssets,
+                this._ItemBalanceAssets,
+                this._ItemManufacturerAssets,
+                this._ItemAlphaPartAssets,
+                this._ItemBetaPartAssets,
+                this._ItemGammaPartAssets,
+                this._ItemDeltaPartAssets,
+                this._ItemEpsilonPartAssets,
+                this._ItemZetaPartAssets,
+                this._ItemEtaPartAssets,
+                this._ItemThetaPartAssets,
+                this._ItemMaterialPartAssets,
+                this._ItemPrefixPartAssets,
+                this._ItemTitlePartAssets,
+            })
+            {
+                foreach (var asset in assets)
+                {
+                    RegisterDisplayName(asset);
+                }
+            }
+        }
+        #endregion
+
         #region Actions
         public void AddToBackpack()
         {
             if (this.Backpack == null || this.Shell == null || this.Shell.SaveFile == null)
             {
+                return;
+            }
+
+            if (this.IsItemMode == true)
+            {
+                var itemCopy = new BackpackItem(this._Item)
+                {
+                    UniqueId = this.GetFreshUniqueId(),
+                };
+                var itemViewModel = new BackpackItemViewModel(itemCopy);
+                this.Backpack.Slots.Add(itemViewModel);
+                this.Backpack.SelectedSlot = itemViewModel;
                 return;
             }
 
@@ -1287,6 +1822,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             if (this.Bank == null || this.Shell == null || this.Shell.SaveFile == null)
             {
+                return;
+            }
+
+            if (this.IsItemMode == true)
+            {
+                var itemViewModel = new BaseItemViewModel(new BaseItem(this._Item));
+                this.Bank.Slots.Add(itemViewModel);
+                this.Bank.SelectedSlot = itemViewModel;
                 return;
             }
 
@@ -1307,6 +1850,13 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void CopyCode()
         {
+            if (this.IsItemMode == true)
+            {
+                BackpackViewModel.CopyTextToClipboard(
+                    BackpackViewModel.EncodeSlotToCode(this._Item));
+                return;
+            }
+
             BackpackViewModel.CopyTextToClipboard(
                 BackpackViewModel.EncodeSlotToCode(this._Weapon));
         }
@@ -1326,6 +1876,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
+            this.IsItemMode = false;
+
             var viewModel = this._WeaponViewModel;
             viewModel.AssetLibrarySetId = weapon.AssetLibrarySetId;
             viewModel.WeaponType = weapon.WeaponType;
@@ -1344,6 +1896,45 @@ namespace Gibbed.Borderlands2.SaveEdit
             viewModel.PrefixPart = weapon.PrefixPart;
             viewModel.TitlePart = weapon.TitlePart;
             viewModel.GameStage = weapon.GameStage;
+            this.NotifyOfPropertyChange(string.Empty);
+        }
+
+        // Load an item from the Backpack or Bank into the Hybrid
+        // editor, so it can be mixed freely and made broken. Copies
+        // field by field into the same BackpackItem the Hybrid tab
+        // is already bound to: replacing the object would orphan the
+        // UI bindings. The UniqueId is NOT copied — the Hybrid copy
+        // gets a fresh one when it is added back, so the original
+        // slot and the Hybrid copy never share an id. Grade and game
+        // stage come along (they are part of the item as built).
+        // Switches the tab to item mode.
+        public void LoadItem(BaseItem item)
+        {
+            if (item == null)
+            {
+                return;
+            }
+
+            this.IsItemMode = true;
+
+            var viewModel = this._ItemViewModel;
+            viewModel.AssetLibrarySetId = item.AssetLibrarySetId;
+            viewModel.Item = item.Item;
+            viewModel.Balance = item.Balance;
+            viewModel.Manufacturer = item.Manufacturer;
+            viewModel.ManufacturerGradeIndex = item.ManufacturerGradeIndex;
+            viewModel.AlphaPart = item.AlphaPart;
+            viewModel.BetaPart = item.BetaPart;
+            viewModel.GammaPart = item.GammaPart;
+            viewModel.DeltaPart = item.DeltaPart;
+            viewModel.EpsilonPart = item.EpsilonPart;
+            viewModel.ZetaPart = item.ZetaPart;
+            viewModel.EtaPart = item.EtaPart;
+            viewModel.ThetaPart = item.ThetaPart;
+            viewModel.MaterialPart = item.MaterialPart;
+            viewModel.PrefixPart = item.PrefixPart;
+            viewModel.TitlePart = item.TitlePart;
+            viewModel.GameStage = item.GameStage;
             this.NotifyOfPropertyChange(string.Empty);
         }
         #endregion

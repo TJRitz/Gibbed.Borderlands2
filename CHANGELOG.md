@@ -40,7 +40,7 @@ those lines into that version's section.
 - Hybrid dropdowns show real part names (Dahl Assault Rifle, Jakobs Sniper Rifle) instead of asset paths.
 - Backpack and Bank dropdowns show real part names too, and the Type box shows the weapon's name and its DLC (Peak Opener Assault Rifle — Commander Lilith and the Fight for Sanctuary).
 - New Weapon and New Item: pick a DLC set, then pick the weapon or item by its real name — the editor loads all its parts for you, prefix and title included.
-- Open in Hybrid Editor button on Backpack and Bank: open the selected weapon in the Hybrid editor to mix its parts freely (weapons only).
+- Open in Hybrid Editor button on Backpack and Bank: open the selected weapon in the Hybrid editor to mix its parts freely (weapons and items).
 - Character tab cleaned up, level capped at 80 and Overpower at 10.
 - Bank toolbar buttons: Copy Code, Duplicate, Add to Backpack, Delete.
 - New TJ icon.
@@ -70,6 +70,11 @@ those lines into that version's section.
 - Sync Parts "main parts" no longer copies the name: answering No keeps the target's own prefix and title, so a Flakker stays a Flakker instead of becoming a Filled Coach Gun.
 - New Weapon only lists packs that actually have a weapon in them: the Mechromancer pack, Poker Night, Loot Chest 2, Community Day 2013, the extra Headhunter pack and Peony are gone from that menu (they still show in New Item, where they do have things). Krieg's Buzzaxe is out of the weapon picker entirely — it's a skill weapon, not a usable gun.
 - Fixed clicking a weapon twice (or going back to one) wiping its balance and every part to None: the editor's dropdowns no longer follow the list cursor, and a blank pushback from a rebinding dropdown is ignored instead of overwriting the gun. TJ's Picks "Apply theme" also sets the theme category first, so the Settings theme box no longer comes back blank.
+- Sights, grips, stocks, elemental parts and both accessories are free to change now, like Manufacturer and Body already were: pick any part from the weapon family, and a warning icon says when the part isn't legal for this gun's balance. Barrel and Material stay tied to the balance.
+- Part dropdowns no longer show the no-part choice twice: a balance whose own part list holds a real "None" part (like the Leather Longrider's sight) used to list it next to the None entry, so the dropdown read "None (2)".
+- Add preset to current weapon actually fires now: its Preset 1 and Preset 2 buttons never ran at all, because the menu commands looked up the wrong control across the popup boundary.
+- Add preset to current weapon now says what it did: how many parts changed and how many the gun's balance couldn't take, instead of always claiming the preset landed.
+- Hybrid editor now builds items as well as weapons — any item, any parts, no checker; Open in Hybrid Editor works for items from Backpack and Bank.
 - Missions tab sections start closed.
 - Expander headers open with a click anywhere on the row, not just the arrow.
 - Error log file lives in a logs folder next to the exe.

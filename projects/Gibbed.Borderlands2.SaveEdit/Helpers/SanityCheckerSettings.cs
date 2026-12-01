@@ -55,6 +55,29 @@ namespace Gibbed.Borderlands2.SaveEdit
         // already in the list, so this changes nothing there. The on/off
         // switch still controls the validation warnings, so it stays
         // meaningful.
+        // Added 2026-11-30 (TJRitz fork): a real asset part whose name
+        // ends in "_None" (SG_Sight_None, AR_Elemental_None, ...) means
+        // "no part" - exactly what the "None" entry in every drop-down
+        // already means. The two must never show as two rows: the
+        // asset lists drop the real part and keep the sentinel, and a
+        // stored one is treated as the same choice everywhere else.
+        public static bool IsNonePart(string assetPath)
+        {
+            if (string.IsNullOrEmpty(assetPath) == true)
+            {
+                return false;
+            }
+
+            var name = assetPath;
+            var dot = assetPath.LastIndexOf('.');
+            if (dot >= 0)
+            {
+                name = assetPath.Substring(dot + 1);
+            }
+
+            return name.EndsWith("_None", StringComparison.OrdinalIgnoreCase);
+        }
+
         public static IEnumerable<string> IncludeCurrentValue(IEnumerable<string> assets, string currentValue)
         {
             if (string.IsNullOrEmpty(currentValue) == true ||
@@ -64,6 +87,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             if (assets.Contains(currentValue) == true)
+            {
+                return assets;
+            }
+
+            // Added 2026-11-30 (TJRitz fork): a stored "_None" part is
+            // the same choice as the "None" entry already in the list -
+            // appending it would show a second identical "None" row.
+            // The closed box still renders the stored value fine: the
+            // item template shows "None" for it.
+            if (IsNonePart(currentValue) == true &&
+                assets.Contains("None") == true)
             {
                 return assets;
             }

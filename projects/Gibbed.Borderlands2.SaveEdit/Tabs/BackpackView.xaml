@@ -104,7 +104,7 @@
             <Separator />
             <Button x:Name="OpenSelectedSlotInHybrid"
                     IsEnabled="{Binding Path=CanOpenSelectedSlotInHybrid}"
-                    ToolTip="Open the selected weapon in the Hybrid editor, all its parts loaded, so you can mix them freely (weapons only — the Hybrid editor builds weapons)">
+                    ToolTip="Open the selected weapon or item in the Hybrid editor, all its parts loaded, so you can mix them freely">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Open in Hybrid Editor" />
                 </StackPanel>

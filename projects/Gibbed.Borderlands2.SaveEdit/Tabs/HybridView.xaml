@@ -1,4 +1,4 @@
-<!-- Added 2026-11-30: Hybrid tab — build any weapon from any parts.
+<!-- Added 2026-11-30: Hybrid tab — build any weapon or item from any parts.
      Part dropdowns on the left (every part in the game, no checker),
      live preview on the right, Add to Backpack / Add to Bank / Save /
      Copy Code along the bottom. -->
@@ -14,9 +14,11 @@
     <UserControl.Resources>
         <local:PartDisplayNameConverter x:Key="PartDisplayNameConverter" />
         <local:PartDisplayNameWithDlcConverter x:Key="PartDisplayNameWithDlcConverter" />
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
@@ -24,33 +26,816 @@
             <ColumnDefinition Width="3*" />
             <ColumnDefinition Width="2*" />
         </Grid.ColumnDefinitions>
-        <ScrollViewer Grid.Row="0"
+        <StackPanel Grid.Row="0"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    Orientation="Horizontal"
+                    Margin="0,0,0,8">
+            <Label Content="Build:"
+                   VerticalAlignment="Center" />
+            <RadioButton Content="Weapon"
+                         VerticalAlignment="Center"
+                         Margin="8,0,0,0"
+                         IsChecked="{Binding Path=IsWeaponMode, Mode=TwoWay}"
+                         ToolTip="Build a weapon from any parts" />
+            <RadioButton Content="Item"
+                         VerticalAlignment="Center"
+                         Margin="16,0,0,0"
+                         IsChecked="{Binding Path=IsItemMode, Mode=TwoWay}"
+                         ToolTip="Build an item from any parts" />
+        </StackPanel>
+        <ScrollViewer Grid.Row="1"
                       Grid.Column="0"
                       VerticalScrollBarVisibility="Auto">
-            <Grid Margin="0,0,8,0">
+            <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+                <Grid Grid.Row="0"
+                      Margin="0,0,8,0"
+                      Visibility="{Binding Path=IsWeaponMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Row="0"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Set:" />
+                    <Label Grid.Row="0"
+                           Grid.Column="1"
+                           HorizontalContentAlignment="Left"
+                           Content="{Binding Path=Weapon.AssetLibrarySetName}" />
+                    <Label Grid.Row="1"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Type:" />
+                    <gbx:MyComboBox Grid.Row="1"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.WeaponType, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=WeaponTypeAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.WeaponType"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="2"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Balance:" />
+                    <gbx:MyComboBox Grid.Row="2"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.Balance, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=BalanceAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.Balance"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Margin" Value="12,0,0,0" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="13"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="3"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Manufacturer:" />
+                    <gbx:MyComboBox Grid.Row="3"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.Manufacturer, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=ManufacturerAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.Manufacturer"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="4"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Manufacturer Grade:" />
+                    <xctk:IntegerUpDown Grid.Row="4"
+                                        Grid.Column="1"
+                                        Value="{Binding Path=Weapon.ManufacturerGradeIndex, UpdateSourceTrigger=PropertyChanged}"
+                                        Minimum="0"
+                                        Maximum="127"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        Foreground="{DynamicResource TjText}"
+                                        BorderBrush="{DynamicResource TjBorder}" />
+                    <Label Grid.Row="5"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Body:" />
+                    <gbx:MyComboBox Grid.Row="5"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.BodyPart, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=BodyPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.BodyPart"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="6"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Grip:" />
+                    <gbx:MyComboBox Grid.Row="6"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.GripPart, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=GripPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.GripPart"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="7"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Barrel:" />
+                    <gbx:MyComboBox Grid.Row="7"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.BarrelPart, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=BarrelPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.BarrelPart"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="8"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Sight:" />
+                    <gbx:MyComboBox Grid.Row="8"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.SightPart, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=SightPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.SightPart"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="9"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Stock:" />
+                    <gbx:MyComboBox Grid.Row="9"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.StockPart, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=StockPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.StockPart"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="10"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Elemental:" />
+                    <gbx:MyComboBox Grid.Row="10"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.ElementalPart, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=ElementalPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.ElementalPart"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="11"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Accessory 1:" />
+                    <gbx:MyComboBox Grid.Row="11"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.Accessory1Part, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=Accessory1PartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.Accessory1Part"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="12"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Accessory 2:" />
+                    <gbx:MyComboBox Grid.Row="12"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.Accessory2Part, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=Accessory2PartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.Accessory2Part"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="13"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Material:" />
+                    <gbx:MyComboBox Grid.Row="13"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.MaterialPart, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=MaterialPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.MaterialPart"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="14"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Prefix:" />
+                    <gbx:MyComboBox Grid.Row="14"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.PrefixPart, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=PrefixPartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.PrefixPart"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="15"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Title:" />
+                    <gbx:MyComboBox Grid.Row="15"
+                                    Grid.Column="1"
+                                    Style="{StaticResource {x:Type ComboBox}}"
+                                    IsEditable="false"
+                                                    SelectedItem="{Binding Path=Weapon.TitlePart, Mode=TwoWay}"
+                                    ItemsSource="{Binding Path=TitlePartAssets}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                        <ComboBox.Text>
+                            <Binding Path="Weapon.TitlePart"
+                                     UpdateSourceTrigger="PropertyChanged" />
+                        </ComboBox.Text>
+                        <gbx:MyComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
+                                           Foreground="{DynamicResource TjText}" />
+                            </DataTemplate>
+                        </gbx:MyComboBox.ItemTemplate>
+                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="False">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <Label Grid.Row="16"
+                           Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Game Stage:" />
+                    <xctk:IntegerUpDown Grid.Row="16"
+                                        Grid.Column="1"
+                                        Value="{Binding Path=Weapon.GameStage, UpdateSourceTrigger=PropertyChanged}"
+                                        Minimum="0"
+                                        Maximum="127"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        Foreground="{DynamicResource TjText}"
+                                        BorderBrush="{DynamicResource TjBorder}" />
+                </Grid>
+                <Grid Grid.Row="1"
+                      Margin="0,0,8,0"
+                      Visibility="{Binding Path=IsItemMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
                 <Label Grid.Row="0"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -58,21 +843,21 @@
                 <Label Grid.Row="0"
                        Grid.Column="1"
                        HorizontalContentAlignment="Left"
-                       Content="{Binding Path=Weapon.AssetLibrarySetName}" />
+                       Content="{Binding Path=Item.AssetLibrarySetName}" />
                 <Label Grid.Row="1"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
-                       Content="Type:" />
+                       Content="Item:" />
                 <gbx:MyComboBox Grid.Row="1"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.WeaponType, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=WeaponTypeAssets}"
+                                SelectedItem="{Binding Path=Item.Item, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=ItemTypeAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.WeaponType"
+                        <Binding Path="Item.Item"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -117,12 +902,12 @@
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.Balance, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=BalanceAssets}"
+                                SelectedItem="{Binding Path=Item.Balance, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=ItemBalanceAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.Balance"
+                        <Binding Path="Item.Balance"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -157,32 +942,6 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                        <GroupStyle>
-                            <GroupStyle.ContainerStyle>
-                                <Style TargetType="{x:Type GroupItem}">
-                                    <Setter Property="Margin" Value="12,0,0,0" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate>
-                                                <Expander IsExpanded="False">
-                                                    <Expander.Header>
-                                                        <TextBlock FontSize="13"
-                                                                   FontWeight="Bold"
-                                                                   Foreground="{DynamicResource TjText}">
-                                                            <Run Text="{Binding Path=Name, Mode=OneWay}" />
-                                                            <Run Text=" (" />
-                                                            <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
-                                                            <Run Text=")" />
-                                                        </TextBlock>
-                                                    </Expander.Header>
-                                                    <ItemsPresenter />
-                                                </Expander>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </GroupStyle.ContainerStyle>
-                        </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
                 <Label Grid.Row="3"
@@ -193,12 +952,12 @@
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.Manufacturer, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=ManufacturerAssets}"
+                                SelectedItem="{Binding Path=Item.Manufacturer, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=ItemManufacturerAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.Manufacturer"
+                        <Binding Path="Item.Manufacturer"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -214,7 +973,7 @@
                        Content="Manufacturer Grade:" />
                 <xctk:IntegerUpDown Grid.Row="4"
                                     Grid.Column="1"
-                                    Value="{Binding Path=Weapon.ManufacturerGradeIndex, UpdateSourceTrigger=PropertyChanged}"
+                                    Value="{Binding Path=Item.ManufacturerGradeIndex, UpdateSourceTrigger=PropertyChanged}"
                                     Minimum="0"
                                     Maximum="127"
                                     Background="{DynamicResource TjControlBackground}"
@@ -223,17 +982,17 @@
                 <Label Grid.Row="5"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
-                       Content="Body:" />
+                       Content="Alpha:" />
                 <gbx:MyComboBox Grid.Row="5"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.BodyPart, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=BodyPartAssets}"
+                                SelectedItem="{Binding Path=Item.AlphaPart, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=AlphaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.BodyPart"
+                        <Binding Path="Item.AlphaPart"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -273,17 +1032,17 @@
                 <Label Grid.Row="6"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
-                       Content="Grip:" />
+                       Content="Beta:" />
                 <gbx:MyComboBox Grid.Row="6"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.GripPart, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=GripPartAssets}"
+                                SelectedItem="{Binding Path=Item.BetaPart, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=BetaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.GripPart"
+                        <Binding Path="Item.BetaPart"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -323,17 +1082,17 @@
                 <Label Grid.Row="7"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
-                       Content="Barrel:" />
+                       Content="Gamma:" />
                 <gbx:MyComboBox Grid.Row="7"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.BarrelPart, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=BarrelPartAssets}"
+                                SelectedItem="{Binding Path=Item.GammaPart, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=GammaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.BarrelPart"
+                        <Binding Path="Item.GammaPart"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -373,17 +1132,17 @@
                 <Label Grid.Row="8"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
-                       Content="Sight:" />
+                       Content="Delta:" />
                 <gbx:MyComboBox Grid.Row="8"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.SightPart, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=SightPartAssets}"
+                                SelectedItem="{Binding Path=Item.DeltaPart, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=DeltaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.SightPart"
+                        <Binding Path="Item.DeltaPart"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -423,17 +1182,17 @@
                 <Label Grid.Row="9"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
-                       Content="Stock:" />
+                       Content="Epsilon:" />
                 <gbx:MyComboBox Grid.Row="9"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.StockPart, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=StockPartAssets}"
+                                SelectedItem="{Binding Path=Item.EpsilonPart, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=EpsilonPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.StockPart"
+                        <Binding Path="Item.EpsilonPart"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -473,17 +1232,17 @@
                 <Label Grid.Row="10"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
-                       Content="Elemental:" />
+                       Content="Zeta:" />
                 <gbx:MyComboBox Grid.Row="10"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.ElementalPart, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=ElementalPartAssets}"
+                                SelectedItem="{Binding Path=Item.ZetaPart, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=ZetaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.ElementalPart"
+                        <Binding Path="Item.ZetaPart"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -523,17 +1282,17 @@
                 <Label Grid.Row="11"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
-                       Content="Accessory 1:" />
+                       Content="Eta:" />
                 <gbx:MyComboBox Grid.Row="11"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.Accessory1Part, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=Accessory1PartAssets}"
+                                SelectedItem="{Binding Path=Item.EtaPart, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=EtaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.Accessory1Part"
+                        <Binding Path="Item.EtaPart"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -573,17 +1332,17 @@
                 <Label Grid.Row="12"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
-                       Content="Accessory 2:" />
+                       Content="Theta:" />
                 <gbx:MyComboBox Grid.Row="12"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.Accessory2Part, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=Accessory2PartAssets}"
+                                SelectedItem="{Binding Path=Item.ThetaPart, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=ThetaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.Accessory2Part"
+                        <Binding Path="Item.ThetaPart"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -628,12 +1387,12 @@
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.MaterialPart, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=MaterialPartAssets}"
+                                SelectedItem="{Binding Path=Item.MaterialPart, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=ItemMaterialPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.MaterialPart"
+                        <Binding Path="Item.MaterialPart"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -678,12 +1437,12 @@
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.PrefixPart, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=PrefixPartAssets}"
+                                SelectedItem="{Binding Path=Item.PrefixPart, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=ItemPrefixPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.PrefixPart"
+                        <Binding Path="Item.PrefixPart"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -728,12 +1487,12 @@
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false"
-                                                SelectedItem="{Binding Path=Weapon.TitlePart, Mode=TwoWay}"
-                                ItemsSource="{Binding Path=TitlePartAssets}"
+                                SelectedItem="{Binding Path=Item.TitlePart, Mode=TwoWay}"
+                                ItemsSource="{Binding Path=ItemTitlePartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Weapon.TitlePart"
+                        <Binding Path="Item.TitlePart"
                                  UpdateSourceTrigger="PropertyChanged" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
@@ -776,15 +1535,16 @@
                        Content="Game Stage:" />
                 <xctk:IntegerUpDown Grid.Row="16"
                                     Grid.Column="1"
-                                    Value="{Binding Path=Weapon.GameStage, UpdateSourceTrigger=PropertyChanged}"
+                                    Value="{Binding Path=Item.GameStage, UpdateSourceTrigger=PropertyChanged}"
                                     Minimum="0"
                                     Maximum="127"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}"
                                     BorderBrush="{DynamicResource TjBorder}" />
+                </Grid>
             </Grid>
         </ScrollViewer>
-        <Border Grid.Row="0"
+        <Border Grid.Row="1"
                 Grid.Column="1"
                 Margin="8,0,0,0"
                 Padding="12"
@@ -795,24 +1555,238 @@
                 CornerRadius="6">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="{Binding Path=Weapon.DisplayName}"
-                               FontSize="18"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource TjText}"
-                               TextWrapping="Wrap" />
                     <TextBlock Text="Hybrid — any parts, no checker."
                                Margin="0,2,0,10"
                                Foreground="{DynamicResource TjTextMuted}" />
+                    <StackPanel Visibility="{Binding Path=IsWeaponMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <TextBlock Text="{Binding Path=Weapon.DisplayName}"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}"
+                                   TextWrapping="Wrap" />
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Type:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=TypeName}"
+                                       Foreground="{DynamicResource TjText}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Balance:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=BalanceName}"
+                                       Foreground="{DynamicResource TjText}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Manufacturer:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=ManufacturerName}"
+                                       Foreground="{DynamicResource TjText}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Grade:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=Weapon.ManufacturerGradeIndex}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Game Stage:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=Weapon.GameStage}"
+                                       Foreground="{DynamicResource TjText}" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Body:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=BodyPartName}"
+                                       Foreground="{DynamicResource TjText}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Grip:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=GripPartName}"
+                                       Foreground="{DynamicResource TjText}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Barrel:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=BarrelPartName}"
+                                       Foreground="{DynamicResource TjText}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Sight:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=SightPartName}"
+                                       Foreground="{DynamicResource TjText}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Stock:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=StockPartName}"
+                                       Foreground="{DynamicResource TjText}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Elemental:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=ElementalPartName}"
+                                       Foreground="{DynamicResource TjText}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Accessory 1:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=Accessory1PartName}"
+                                       Foreground="{DynamicResource TjText}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Accessory 2:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=Accessory2PartName}"
+                                       Foreground="{DynamicResource TjText}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Material:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=MaterialPartName}"
+                                       Foreground="{DynamicResource TjText}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Prefix:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=PrefixPartName}"
+                                       Foreground="{DynamicResource TjText}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Title:"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding Path=TitlePartName}"
+                                   Foreground="{DynamicResource TjText}"
+                                   TextWrapping="Wrap" />
+                    </Grid>
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding Path=IsItemMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <TextBlock Text="{Binding Path=Item.DisplayName}"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}"
+                                   TextWrapping="Wrap" />
                     <Grid Margin="0,1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="110" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0"
-                                   Text="Type:"
+                                   Text="Item:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=TypeName}"
+                                   Text="{Binding Path=ItemTypeName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
@@ -825,7 +1799,7 @@
                                    Text="Balance:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=BalanceName}"
+                                   Text="{Binding Path=ItemBalanceName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
@@ -838,7 +1812,7 @@
                                    Text="Manufacturer:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=ManufacturerName}"
+                                   Text="{Binding Path=ItemManufacturerName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
@@ -851,7 +1825,7 @@
                                    Text="Grade:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=Weapon.ManufacturerGradeIndex}"
+                                   Text="{Binding Path=Item.ManufacturerGradeIndex}"
                                    Foreground="{DynamicResource TjText}" />
                     </Grid>
                     <Grid Margin="0,1">
@@ -863,7 +1837,7 @@
                                    Text="Game Stage:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=Weapon.GameStage}"
+                                   Text="{Binding Path=Item.GameStage}"
                                    Foreground="{DynamicResource TjText}" />
                     </Grid>
                     <Grid Margin="0,1">
@@ -872,10 +1846,10 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0"
-                                   Text="Body:"
+                                   Text="Alpha:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=BodyPartName}"
+                                   Text="{Binding Path=AlphaPartName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
@@ -885,10 +1859,10 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0"
-                                   Text="Grip:"
+                                   Text="Beta:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=GripPartName}"
+                                   Text="{Binding Path=BetaPartName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
@@ -898,10 +1872,10 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0"
-                                   Text="Barrel:"
+                                   Text="Gamma:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=BarrelPartName}"
+                                   Text="{Binding Path=GammaPartName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
@@ -911,10 +1885,10 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0"
-                                   Text="Sight:"
+                                   Text="Delta:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=SightPartName}"
+                                   Text="{Binding Path=DeltaPartName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
@@ -924,10 +1898,10 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0"
-                                   Text="Stock:"
+                                   Text="Epsilon:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=StockPartName}"
+                                   Text="{Binding Path=EpsilonPartName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
@@ -937,10 +1911,10 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0"
-                                   Text="Elemental:"
+                                   Text="Zeta:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=ElementalPartName}"
+                                   Text="{Binding Path=ZetaPartName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
@@ -950,10 +1924,10 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0"
-                                   Text="Accessory 1:"
+                                   Text="Eta:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=Accessory1PartName}"
+                                   Text="{Binding Path=EtaPartName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
@@ -963,10 +1937,10 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0"
-                                   Text="Accessory 2:"
+                                   Text="Theta:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=Accessory2PartName}"
+                                   Text="{Binding Path=ThetaPartName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
@@ -979,7 +1953,7 @@
                                    Text="Material:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=MaterialPartName}"
+                                   Text="{Binding Path=ItemMaterialPartName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
@@ -992,7 +1966,7 @@
                                    Text="Prefix:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=PrefixPartName}"
+                                   Text="{Binding Path=ItemPrefixPartName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
@@ -1005,14 +1979,15 @@
                                    Text="Title:"
                                    Foreground="{DynamicResource TjTextMuted}" />
                         <TextBlock Grid.Column="1"
-                                   Text="{Binding Path=TitlePartName}"
+                                   Text="{Binding Path=ItemTitlePartName}"
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
+                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
         </Border>
-        <StackPanel Grid.Row="1"
+        <StackPanel Grid.Row="2"
                     Grid.Column="0"
                     Grid.ColumnSpan="2"
                     Orientation="Horizontal"
@@ -1020,18 +1995,18 @@
             <Button x:Name="AddToBackpack"
                     Content="Add to Backpack"
                     Margin="0,0,8,0"
-                    ToolTip="Add this weapon to the backpack" />
+                    ToolTip="Add this weapon or item to the backpack" />
             <Button x:Name="AddToBank"
                     Content="Add to Bank"
                     Margin="0,0,8,0"
-                    ToolTip="Add this weapon to the bank" />
+                    ToolTip="Add this weapon or item to the bank" />
             <Button x:Name="Save"
                     Content="Save"
                     Margin="0,0,8,0"
                     ToolTip="Save the open file (Ctrl+S)" />
             <Button x:Name="CopyCode"
                     Content="Copy Code"
-                    ToolTip="Copy the BL2 code for this weapon to share it" />
+                    ToolTip="Copy the BL2 code for this weapon or item to share it" />
         </StackPanel>
     </Grid>
 </UserControl>

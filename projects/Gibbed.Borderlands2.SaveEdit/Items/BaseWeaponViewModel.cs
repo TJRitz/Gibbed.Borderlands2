@@ -212,6 +212,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Weapon.GripPart = value;
                 this.NotifyOfPropertyChange(nameof(GripPart));
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -246,6 +247,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Weapon.SightPart = value;
                 this.NotifyOfPropertyChange(nameof(SightPart));
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -263,6 +265,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Weapon.StockPart = value;
                 this.NotifyOfPropertyChange(nameof(StockPart));
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -280,6 +283,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Weapon.ElementalPart = value;
                 this.NotifyOfPropertyChange(nameof(ElementalPart));
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -297,6 +301,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Weapon.Accessory1Part = value;
                 this.NotifyOfPropertyChange(nameof(Accessory1Part));
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -314,6 +319,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Weapon.Accessory2Part = value;
                 this.NotifyOfPropertyChange(nameof(Accessory2Part));
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -459,6 +465,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 list.AddRange(items
                     .Distinct()
+                    // Added 2026-11-30 (TJRitz fork): drop real "_None"
+                    // parts (SG_Sight_None, ...) - the "None" entry
+                    // above already is that choice, and keeping both
+                    // shows two identical "None" rows in the drop-down.
+                    .Where(s => SanityCheckerSettings.IsNonePart(s) == false)
                     .OrderBy(s => Regex.Split(s.Replace(" ", ""), "([0-9]+)").Select(convert), _AssetListComparer));
             }
 
@@ -523,8 +534,26 @@ namespace Gibbed.Borderlands2.SaveEdit
         private List<string> _BalanceManufacturers;
         private List<string> _BalanceBodyParts;
         private List<string> _PooledBodyParts;
+        private List<string> _BalanceGripParts;
+        private List<string> _PooledGripParts;
+        private List<string> _BalanceSightParts;
+        private List<string> _PooledSightParts;
+        private List<string> _BalanceStockParts;
+        private List<string> _PooledStockParts;
+        private List<string> _BalanceElementalParts;
+        private List<string> _PooledElementalParts;
+        private List<string> _BalanceAccessory1Parts;
+        private List<string> _PooledAccessory1Parts;
+        private List<string> _BalanceAccessory2Parts;
+        private List<string> _PooledAccessory2Parts;
         private bool _ManufacturerNotInBalance;
         private bool _BodyPartNotInBalance;
+        private bool _GripPartNotInBalance;
+        private bool _SightPartNotInBalance;
+        private bool _StockPartNotInBalance;
+        private bool _ElementalPartNotInBalance;
+        private bool _Accessory1PartNotInBalance;
+        private bool _Accessory2PartNotInBalance;
         #endregion
 
         #region Properties
@@ -642,7 +671,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Added 2026-11-30 (TJRitz fork): true when the picked value is
         // legal for the weapon type but not for this weapon's balance.
-        // Bound to the warning icon next to the Manufacturer/Body rows.
+        // Bound to the warning icons next to the Manufacturer and part rows.
         // False when the sanity checker is disabled.
         public bool ManufacturerNotInBalance
         {
@@ -671,6 +700,95 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 this._BodyPartNotInBalance = value;
                 this.NotifyOfPropertyChange(nameof(BodyPartNotInBalance));
+            }
+        }
+
+        public bool GripPartNotInBalance
+        {
+            get { return this._GripPartNotInBalance; }
+            private set
+            {
+                if (this._GripPartNotInBalance == value)
+                {
+                    return;
+                }
+
+                this._GripPartNotInBalance = value;
+                this.NotifyOfPropertyChange(nameof(GripPartNotInBalance));
+            }
+        }
+        public bool SightPartNotInBalance
+        {
+            get { return this._SightPartNotInBalance; }
+            private set
+            {
+                if (this._SightPartNotInBalance == value)
+                {
+                    return;
+                }
+
+                this._SightPartNotInBalance = value;
+                this.NotifyOfPropertyChange(nameof(SightPartNotInBalance));
+            }
+        }
+
+        public bool StockPartNotInBalance
+        {
+            get { return this._StockPartNotInBalance; }
+            private set
+            {
+                if (this._StockPartNotInBalance == value)
+                {
+                    return;
+                }
+
+                this._StockPartNotInBalance = value;
+                this.NotifyOfPropertyChange(nameof(StockPartNotInBalance));
+            }
+        }
+
+        public bool ElementalPartNotInBalance
+        {
+            get { return this._ElementalPartNotInBalance; }
+            private set
+            {
+                if (this._ElementalPartNotInBalance == value)
+                {
+                    return;
+                }
+
+                this._ElementalPartNotInBalance = value;
+                this.NotifyOfPropertyChange(nameof(ElementalPartNotInBalance));
+            }
+        }
+
+        public bool Accessory1PartNotInBalance
+        {
+            get { return this._Accessory1PartNotInBalance; }
+            private set
+            {
+                if (this._Accessory1PartNotInBalance == value)
+                {
+                    return;
+                }
+
+                this._Accessory1PartNotInBalance = value;
+                this.NotifyOfPropertyChange(nameof(Accessory1PartNotInBalance));
+            }
+        }
+
+        public bool Accessory2PartNotInBalance
+        {
+            get { return this._Accessory2PartNotInBalance; }
+            private set
+            {
+                if (this._Accessory2PartNotInBalance == value)
+                {
+                    return;
+                }
+
+                this._Accessory2PartNotInBalance = value;
+                this.NotifyOfPropertyChange(nameof(Accessory2PartNotInBalance));
             }
         }
         #endregion
@@ -702,6 +820,48 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.BodyPart != "None" &&
                 this._BalanceBodyParts.Contains(this.BodyPart) == false &&
                 this._PooledBodyParts.Contains(this.BodyPart) == true;
+            this.GripPartNotInBalance = enabled &&
+                this._BalanceGripParts != null &&
+                this._PooledGripParts != null &&
+                this.GripPart != null &&
+                this.GripPart != "None" &&
+                this._BalanceGripParts.Contains(this.GripPart) == false &&
+                this._PooledGripParts.Contains(this.GripPart) == true;
+            this.SightPartNotInBalance = enabled &&
+                this._BalanceSightParts != null &&
+                this._PooledSightParts != null &&
+                this.SightPart != null &&
+                this.SightPart != "None" &&
+                this._BalanceSightParts.Contains(this.SightPart) == false &&
+                this._PooledSightParts.Contains(this.SightPart) == true;
+            this.StockPartNotInBalance = enabled &&
+                this._BalanceStockParts != null &&
+                this._PooledStockParts != null &&
+                this.StockPart != null &&
+                this.StockPart != "None" &&
+                this._BalanceStockParts.Contains(this.StockPart) == false &&
+                this._PooledStockParts.Contains(this.StockPart) == true;
+            this.ElementalPartNotInBalance = enabled &&
+                this._BalanceElementalParts != null &&
+                this._PooledElementalParts != null &&
+                this.ElementalPart != null &&
+                this.ElementalPart != "None" &&
+                this._BalanceElementalParts.Contains(this.ElementalPart) == false &&
+                this._PooledElementalParts.Contains(this.ElementalPart) == true;
+            this.Accessory1PartNotInBalance = enabled &&
+                this._BalanceAccessory1Parts != null &&
+                this._PooledAccessory1Parts != null &&
+                this.Accessory1Part != null &&
+                this.Accessory1Part != "None" &&
+                this._BalanceAccessory1Parts.Contains(this.Accessory1Part) == false &&
+                this._PooledAccessory1Parts.Contains(this.Accessory1Part) == true;
+            this.Accessory2PartNotInBalance = enabled &&
+                this._BalanceAccessory2Parts != null &&
+                this._PooledAccessory2Parts != null &&
+                this.Accessory2Part != null &&
+                this.Accessory2Part != "None" &&
+                this._BalanceAccessory2Parts.Contains(this.Accessory2Part) == false &&
+                this._PooledAccessory2Parts.Contains(this.Accessory2Part) == true;
         }
 
         private void BuildBalanceAssets()
@@ -791,18 +951,31 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._BalanceManufacturers = null;
                 this._BalanceBodyParts = null;
                 this._PooledBodyParts = null;
+                this._BalanceGripParts = null;
+                this._PooledGripParts = null;
+                this._BalanceSightParts = null;
+                this._PooledSightParts = null;
+                this._BalanceStockParts = null;
+                this._PooledStockParts = null;
+                this._BalanceElementalParts = null;
+                this._PooledElementalParts = null;
+                this._BalanceAccessory1Parts = null;
+                this._PooledAccessory1Parts = null;
+                this._BalanceAccessory2Parts = null;
+                this._PooledAccessory2Parts = null;
                 this.UpdateBalanceWarnings();
             }
             else
             {
                 var balance = weaponTypeBalance.Create(weaponType);
 
-                // Added 2026-11-30 (TJRitz fork): Manufacturer and Body are
-                // pooled across every balance of this weapon FAMILY, not just
-                // the selected balance - Terry wants to pick any manufacturer
-                // or body for a gun and let the sanity checker warn about a
-                // mismatch instead of locking the list to one manufacturer.
-                // Every other slot stays balance-driven.
+                // Added 2026-11-30 (TJRitz fork): Manufacturer, Body,
+                // Grip, Sight, Stock, Elemental and both Accessories are
+                // pooled across every balance of this weapon FAMILY, not
+                // just the selected balance - Terry wants to pick any
+                // part for a gun and let the sanity checker warn about a
+                // mismatch instead of locking the list to one balance.
+                // Only Barrel and Material stay balance-driven.
                 //
                 // Family, not type: a type IS its manufacturer in the data
                 // (every Vladof assault-rifle balance carries manufacturer
@@ -830,6 +1003,12 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 var manufacturers = new List<string>();
                 var bodyParts = new List<string>();
+                var gripParts = new List<string>();
+                var sightParts = new List<string>();
+                var stockParts = new List<string>();
+                var elementalParts = new List<string>();
+                var accessory1Parts = new List<string>();
+                var accessory2Parts = new List<string>();
                 foreach (var familyType in familyTypes)
                 {
                     foreach (var kv in InfoManager.WeaponBalance.Items)
@@ -845,7 +1024,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                             manufacturers.AddRange(pooledBalance.Manufacturers);
                         }
 
+                        // Create always hands back a full part collection
+                        // (every slot list starts empty, never null), so
+                        // no null check is needed here - unlike
+                        // Manufacturers above, which really can be null.
                         bodyParts.AddRange(pooledBalance.Parts.BodyParts);
+                        gripParts.AddRange(pooledBalance.Parts.GripParts);
+                        sightParts.AddRange(pooledBalance.Parts.SightParts);
+                        stockParts.AddRange(pooledBalance.Parts.StockParts);
+                        elementalParts.AddRange(pooledBalance.Parts.ElementalParts);
+                        accessory1Parts.AddRange(pooledBalance.Parts.Accessory1Parts);
+                        accessory2Parts.AddRange(pooledBalance.Parts.Accessory2Parts);
                     }
                 }
                 // The balance's own lists, for the warnings above: the
@@ -859,13 +1048,37 @@ namespace Gibbed.Borderlands2.SaveEdit
                     ? new List<string>(balance.Parts.BodyParts)
                     : new List<string>();
                 this._PooledBodyParts = bodyParts;
+                this._BalanceGripParts = balance.Parts.GripParts != null
+                    ? new List<string>(balance.Parts.GripParts)
+                    : new List<string>();
+                this._PooledGripParts = gripParts;
+                this._BalanceSightParts = balance.Parts.SightParts != null
+                    ? new List<string>(balance.Parts.SightParts)
+                    : new List<string>();
+                this._PooledSightParts = sightParts;
+                this._BalanceStockParts = balance.Parts.StockParts != null
+                    ? new List<string>(balance.Parts.StockParts)
+                    : new List<string>();
+                this._PooledStockParts = stockParts;
+                this._BalanceElementalParts = balance.Parts.ElementalParts != null
+                    ? new List<string>(balance.Parts.ElementalParts)
+                    : new List<string>();
+                this._PooledElementalParts = elementalParts;
+                this._BalanceAccessory1Parts = balance.Parts.Accessory1Parts != null
+                    ? new List<string>(balance.Parts.Accessory1Parts)
+                    : new List<string>();
+                this._PooledAccessory1Parts = accessory1Parts;
+                this._BalanceAccessory2Parts = balance.Parts.Accessory2Parts != null
+                    ? new List<string>(balance.Parts.Accessory2Parts)
+                    : new List<string>();
+                this._PooledAccessory2Parts = accessory2Parts;
                 this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(manufacturers), this.Manufacturer);
                 this.BodyPartAssets = GroupedAssets(
                     SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(bodyParts), this.BodyPart),
                     new PartManufacturerGroupConverter(),
                     PartManufacturerGroupConverter.PartManufacturerGroupOrder);
                 this.GripPartAssets = GroupedAssets(
-                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.GripParts), this.GripPart),
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(gripParts), this.GripPart),
                     new PartManufacturerGroupConverter(),
                     PartManufacturerGroupConverter.PartManufacturerGroupOrder);
                 this.BarrelPartAssets = GroupedAssets(
@@ -873,23 +1086,23 @@ namespace Gibbed.Borderlands2.SaveEdit
                     new PartManufacturerGroupConverter(),
                     PartManufacturerGroupConverter.PartManufacturerGroupOrder);
                 this.SightPartAssets = GroupedAssets(
-                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.SightParts), this.SightPart),
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(sightParts), this.SightPart),
                     new PartManufacturerGroupConverter(),
                     PartManufacturerGroupConverter.PartManufacturerGroupOrder);
                 this.StockPartAssets = GroupedAssets(
-                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.StockParts), this.StockPart),
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(stockParts), this.StockPart),
                     new PartManufacturerGroupConverter(),
                     PartManufacturerGroupConverter.PartManufacturerGroupOrder);
                 this.ElementalPartAssets = GroupedAssets(
-                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.ElementalParts), this.ElementalPart),
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(elementalParts), this.ElementalPart),
                     new PartElementGroupConverter(),
                     PartElementGroupConverter.PartElementGroupOrder);
                 this.Accessory1PartAssets = GroupedAssets(
-                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.Accessory1Parts), this.Accessory1Part),
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(accessory1Parts), this.Accessory1Part),
                     new AccessoryFamilyGroupConverter(),
                     AccessoryFamilyGroupConverter.AccessoryFamilyGroupOrder);
                 this.Accessory2PartAssets = GroupedAssets(
-                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.Accessory2Parts), this.Accessory2Part),
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(accessory2Parts), this.Accessory2Part),
                     new AccessoryFamilyGroupConverter(),
                     AccessoryFamilyGroupConverter.AccessoryFamilyGroupOrder);
                 this.MaterialPartAssets = GroupedAssets(

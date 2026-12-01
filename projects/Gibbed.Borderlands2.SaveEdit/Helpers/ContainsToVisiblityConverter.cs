@@ -79,6 +79,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
+            // Added 2026-11-30 (TJRitz fork): a real "_None" part
+            // (SG_Sight_None, ...) is the same choice as the "None"
+            // entry - the asset lists no longer carry the real part, so
+            // a stored one would otherwise flag this icon even though
+            // the gun is fine. Treat it as contained when "None" is in
+            // the list.
+            if (values[1] is string nonePartValue &&
+                SanityCheckerSettings.IsNonePart(nonePartValue) == true &&
+                values[0] is System.Collections.IEnumerable enumerable2 &&
+                enumerable2.Cast<object>().Contains("None") == true)
+            {
+                return Visibility.Collapsed;
+            }
+
             return Visibility.Visible;
         }
 

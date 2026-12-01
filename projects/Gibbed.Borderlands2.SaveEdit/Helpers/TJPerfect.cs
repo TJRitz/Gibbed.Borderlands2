@@ -328,9 +328,26 @@ namespace Gibbed.Borderlands2.SaveEdit
             string weaponType,
             int preset)
         {
+            int skippedParts;
+            ApplyPerfectCounted(weapon, weaponType, preset, out skippedParts);
+        }
+
+        // Counting form of ApplyPerfect, for the single-weapon button:
+        // returns how many parts actually changed, and skippedParts
+        // counts the parts the gun's balance pool can't take - so the
+        // button can say what it did instead of always claiming the
+        // preset landed. A gun that already has the part counts as
+        // unchanged, not skipped, same as ApplyPreset.
+        public static int ApplyPerfectCounted(
+            BaseWeaponViewModel weapon,
+            string weaponType,
+            int preset,
+            out int skippedParts)
+        {
             var parts = GetPresetParts(weaponType, preset);
             var aspects = AspectsFor(weaponType, "all parts", preset);
-            int skippedParts = 0;
+            skippedParts = 0;
+            int changed = 0;
             foreach (var aspect in aspects)
             {
                 string[] candidates;
@@ -338,8 +355,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     continue;
                 }
-                ApplyPart(weapon, aspect, candidates, ref skippedParts);
+                if (ApplyPart(weapon, aspect, candidates, ref skippedParts) == true)
+                {
+                    changed++;
+                }
             }
+            return changed;
         }
 
         // Sets one part on one gun from its candidate paths (first one

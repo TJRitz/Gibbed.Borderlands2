@@ -385,21 +385,12 @@
         <DockPanel Grid.Row="6"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
+                        <Image DockPanel.Dock="Right"
                    Width="16"
                    Margin="2,0,0,0"
                    Source="..\Resources\fugue\exclamation.png"
-                   ToolTip="Unsupported value, weapon will probably be deleted.">
-                <Image.Visibility>
-                    <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
-                        <Binding ElementName="GripPartComboBox"
-                                 Path="ItemsSource"
-                                 Mode="OneWay" />
-                        <Binding Path="GripPart"
-                                 Mode="OneWay" />
-                    </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                   ToolTip="This grip doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
+                   Visibility="{Binding Path=GripPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="GripPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=GripPart, Mode=TwoWay}"
@@ -527,21 +518,12 @@
         <DockPanel Grid.Row="8"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
+                        <Image DockPanel.Dock="Right"
                    Width="16"
                    Margin="2,0,0,0"
                    Source="..\Resources\fugue\exclamation.png"
-                   ToolTip="Unsupported value, weapon will probably be deleted.">
-                <Image.Visibility>
-                    <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
-                        <Binding ElementName="SightPartComboBox"
-                                 Path="ItemsSource"
-                                 Mode="OneWay" />
-                        <Binding Path="SightPart"
-                                 Mode="OneWay" />
-                    </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                   ToolTip="This sight doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
+                   Visibility="{Binding Path=SightPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="SightPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=SightPart, Mode=TwoWay}"
@@ -598,21 +580,12 @@
         <DockPanel Grid.Row="9"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
+                        <Image DockPanel.Dock="Right"
                    Width="16"
                    Margin="2,0,0,0"
                    Source="..\Resources\fugue\exclamation.png"
-                   ToolTip="Unsupported value, weapon will probably be deleted.">
-                <Image.Visibility>
-                    <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
-                        <Binding ElementName="StockPartComboBox"
-                                 Path="ItemsSource"
-                                 Mode="OneWay" />
-                        <Binding Path="StockPart"
-                                 Mode="OneWay" />
-                    </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                   ToolTip="This stock doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
+                   Visibility="{Binding Path=StockPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="StockPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=StockPart, Mode=TwoWay}"
@@ -669,21 +642,12 @@
         <DockPanel Grid.Row="10"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
+                        <Image DockPanel.Dock="Right"
                    Width="16"
                    Margin="2,0,0,0"
                    Source="..\Resources\fugue\exclamation.png"
-                   ToolTip="Unsupported value, weapon will probably be deleted.">
-                <Image.Visibility>
-                    <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
-                        <Binding ElementName="ElementalPartComboBox"
-                                 Path="ItemsSource"
-                                 Mode="OneWay" />
-                        <Binding Path="ElementalPart"
-                                 Mode="OneWay" />
-                    </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                   ToolTip="This elemental part doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
+                   Visibility="{Binding Path=ElementalPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ElementalPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=ElementalPart, Mode=TwoWay}"
@@ -740,21 +704,12 @@
         <DockPanel Grid.Row="11"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
+                        <Image DockPanel.Dock="Right"
                    Width="16"
                    Margin="2,0,0,0"
                    Source="..\Resources\fugue\exclamation.png"
-                   ToolTip="Unsupported value, weapon will probably be deleted.">
-                <Image.Visibility>
-                    <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
-                        <Binding ElementName="Accessory1PartComboBox"
-                                 Path="ItemsSource"
-                                 Mode="OneWay" />
-                        <Binding Path="Accessory1Part"
-                                 Mode="OneWay" />
-                    </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                   ToolTip="This accessory doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
+                   Visibility="{Binding Path=Accessory1PartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="Accessory1PartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Accessory1Part, Mode=TwoWay}"
@@ -811,21 +766,12 @@
         <DockPanel Grid.Row="12"
                    Grid.Column="1"
                    LastChildFill="True">
-            <Image DockPanel.Dock="Right"
+                        <Image DockPanel.Dock="Right"
                    Width="16"
                    Margin="2,0,0,0"
                    Source="..\Resources\fugue\exclamation.png"
-                   ToolTip="Unsupported value, weapon will probably be deleted.">
-                <Image.Visibility>
-                    <MultiBinding Converter="{StaticResource ContainsToVisiblityConverter1}">
-                        <Binding ElementName="Accessory2PartComboBox"
-                                 Path="ItemsSource"
-                                 Mode="OneWay" />
-                        <Binding Path="Accessory2Part"
-                                 Mode="OneWay" />
-                    </MultiBinding>
-                </Image.Visibility>
-            </Image>
+                   ToolTip="This accessory doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
+                   Visibility="{Binding Path=Accessory2PartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="Accessory2PartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Accessory2Part, Mode=TwoWay}"

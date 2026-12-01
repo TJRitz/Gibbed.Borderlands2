@@ -130,7 +130,7 @@
             <LineBreak />
             <Run Text="— New Weapon and New Item: pick a DLC set, then pick the weapon or item by its real name — the editor loads all its parts for you, prefix and title included." />
             <LineBreak />
-            <Run Text="— Open in Hybrid Editor button on Backpack and Bank: open the selected weapon in the Hybrid editor to mix its parts freely (weapons only)." />
+            <Run Text="— Open in Hybrid Editor button on Backpack and Bank: open the selected weapon in the Hybrid editor to mix its parts freely (weapons and items)." />
             <LineBreak />
             <Run Text="— Character tab cleaned up, level capped at 80 and Overpower at 10." />
             <LineBreak />
@@ -186,6 +186,16 @@
             <Run Text="— New Weapon only lists packs that actually have a weapon in them: the Mechromancer pack, Poker Night, Loot Chest 2, Community Day 2013, the extra Headhunter pack and Peony are gone from that menu (they still show in New Item, where they do have things). Krieg's Buzzaxe is out of the weapon picker entirely — it's a skill weapon, not a usable gun." />
             <LineBreak />
             <Run Text="— Fixed clicking a weapon twice (or going back to one) wiping its balance and every part to None: the editor's dropdowns no longer follow the list cursor, and a blank pushback from a rebinding dropdown is ignored instead of overwriting the gun. TJ's Picks &quot;Apply theme&quot; also sets the theme category first, so the Settings theme box no longer comes back blank." />
+            <LineBreak />
+            <Run Text="— Sights, grips, stocks, elemental parts and both accessories are free to change now, like Manufacturer and Body already were: pick any part from the weapon family, and a warning icon says when the part isn't legal for this gun's balance. Barrel and Material stay tied to the balance." />
+            <LineBreak />
+            <Run Text="— Part dropdowns no longer show the no-part choice twice: a balance whose own part list holds a real &quot;None&quot; part (like the Leather Longrider's sight) used to list it next to the None entry, so the dropdown read &quot;None (2)&quot;." />
+            <LineBreak />
+            <Run Text="— Add preset to current weapon actually fires now: its Preset 1 and Preset 2 buttons never ran at all, because the menu commands looked up the wrong control across the popup boundary." />
+            <LineBreak />
+            <Run Text="— Add preset to current weapon now says what it did: how many parts changed and how many the gun's balance couldn't take, instead of always claiming the preset landed." />
+            <LineBreak />
+            <Run Text="— Hybrid editor now builds items as well as weapons — any item, any parts, no checker; Open in Hybrid Editor works for items from Backpack and Bank." />
             <LineBreak />
             <Run Text="— Missions tab sections start closed." />
             <LineBreak />

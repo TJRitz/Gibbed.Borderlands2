@@ -594,7 +594,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         #region Assets
-        private static IEnumerable<string> CreateAssetList(IEnumerable<string> items)
+        // Internal so the Hybrid tab can build its unfiltered item
+        // lists from the same helper (the weapon side already does
+        // this with BaseWeaponViewModel.CreateAssetList).
+        internal static IEnumerable<string> CreateAssetList(IEnumerable<string> items)
         {
             var list = new List<string>()
             {
@@ -613,6 +616,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 list.AddRange(items
                     .Distinct()
+                    // Added 2026-11-30 (TJRitz fork): drop real "_None"
+                    // parts (SG_Sight_None, ...) - the "None" entry
+                    // above already is that choice, and keeping both
+                    // shows two identical "None" rows in the drop-down.
+                    .Where(s => SanityCheckerSettings.IsNonePart(s) == false)
                     .OrderBy(s => Regex.Split(s.Replace(" ", ""), "([0-9]+)").Select(convert), _AssetListComparer));
             }
 
