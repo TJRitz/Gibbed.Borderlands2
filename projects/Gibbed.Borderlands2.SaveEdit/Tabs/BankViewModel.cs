@@ -517,8 +517,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._NewItem = new DelegateCommand<int>(this.DoNewItem);
             this._PickNewWeapon = new DelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewWeapon);
             this._PickNewItem = new DelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewItem);
-            this._ApplyTJPreset1 = new DelegateCommand(this.DoApplyTJPreset1);
-            this._ApplyTJPreset2 = new DelegateCommand(this.DoApplyTJPreset2);
+            this._ApplyTJPreset1 = new DelegateCommand<object>(o => this.DoApplyTJPreset1());
+            this._ApplyTJPreset2 = new DelegateCommand<object>(o => this.DoApplyTJPreset2());
 
             // Modified 2026-11-29: forget ticks for slots that leave the bank.
             this._Slots.CollectionChanged += this.OnSlotsChanged;
