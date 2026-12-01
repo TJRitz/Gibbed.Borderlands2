@@ -364,11 +364,11 @@
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
                     <StackPanel>
-                        <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:DropDownButton}}, Path=DataContext.ApplyTJPreset1}"
+                        <Button Command="{Binding ElementName=TJPresetsDropDownButton, Path=DataContext.ApplyTJPreset1}"
                                 ToolTip="TJ's Preset 1: damage pistols, damage SMGs, damage snipers, damage assault rifles, vertical-grip shotguns, damage launchers">
                             <Label Content="TJ's Preset 1" />
                         </Button>
-                        <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:DropDownButton}}, Path=DataContext.ApplyTJPreset2}"
+                        <Button Command="{Binding ElementName=TJPresetsDropDownButton, Path=DataContext.ApplyTJPreset2}"
                                 ToolTip="TJ's Preset 2: binary pistols, flying SMGs, crit snipers, wild assault rifles, vertical-grip shotguns, damage launchers">
                             <Label Content="TJ's Preset 2" />
                         </Button>
@@ -391,11 +391,11 @@
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
                     <StackPanel>
-                        <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:DropDownButton}}, Path=DataContext.ApplyPresetToCurrentWeapon1}"
+                        <Button Command="{Binding ElementName=CurrentWeaponPresetDropDownButton, Path=DataContext.ApplyPresetToCurrentWeapon1}"
                                 ToolTip="TJ's Preset 1 on this weapon: damage pistols, damage SMGs, damage snipers, damage assault rifles, vertical-grip shotguns, damage launchers">
                             <Label Content="Preset 1" />
                         </Button>
-                        <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:DropDownButton}}, Path=DataContext.ApplyPresetToCurrentWeapon2}"
+                        <Button Command="{Binding ElementName=CurrentWeaponPresetDropDownButton, Path=DataContext.ApplyPresetToCurrentWeapon2}"
                                 ToolTip="TJ's Preset 2 on this weapon: binary pistols, flying SMGs, crit snipers, wild assault rifles, vertical-grip shotguns, damage launchers">
                             <Label Content="Preset 2" />
                         </Button>
