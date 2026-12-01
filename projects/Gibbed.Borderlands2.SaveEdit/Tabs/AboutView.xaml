@@ -118,6 +118,8 @@
                 <LineBreak />
                 <Run Text="— Backpack and Bank lists are grouped now: weapons sit in collapsible sections by type (pistols, SMGs, assault rifles, shotguns, sniper rifles, rocket launchers) and items by kind (shields, grenade mods, class mods, relics, customizations, mission items) — the editor knows what each thing is from its balance, so anything you add lands in the right section straight away, no trip in-game needed." />
                 <LineBreak />
+                <Run Text="— Backpack and Bank lists scroll now: the mouse wheel and the themed scrollbar work on the left lists, so everything below the fold is reachable." />
+                <LineBreak />
                 <Run Text="— New Weapon and New Item: pick a DLC set, then pick the weapon or item by its real name — the editor loads all its parts for you, prefix and title included." />
                 <LineBreak />
                 <Run Text="— Backpack and Bank dropdowns show real part names too, and the Type box shows the weapon's name and its DLC (Peak Opener Assault Rifle — Commander Lilith and the Fight for Sanctuary)." />
@@ -237,7 +239,7 @@
                 <LineBreak />
                 <Run Text="— Character tab cleaned up, level capped at 80 and Overpower at 10." />
                 <LineBreak />
-                <Run Text="— Bank toolbar buttons: Copy Code, Duplicate, Add to Backpack, Delete." />
+                <Run Text="— Bank toolbar buttons are in the same order as Backpack now — the only difference is Add to Backpack instead of Add to Bank." />
                 <LineBreak />
                 <Run Text="— Missions tab sections start closed." />
                 <LineBreak />
@@ -280,13 +282,9 @@
             <LineBreak />
             <Run Text="— SHA1 hash fix." />
             <LineBreak />
-            <Run Text="— Relics and class mods recognised." />
-            <LineBreak />
             <Run Text="— OP levels working." />
             <LineBreak />
             <Run Text="— Skill points past the cap." />
-            <LineBreak />
-            <Run Text="— DLC and Gearbox weapons and Community Day skins." />
             <LineBreak />
             <Run Text="— Pre-Sequel port." />
             <LineBreak />

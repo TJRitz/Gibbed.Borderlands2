@@ -6,13 +6,13 @@ A fork of Rick Gibbed's Borderlands 2 save editor, rebuilt from the ground up wi
 
 I got tired of setting every gun part one at a time. This fork fixes that, and a lot more. Designed and tested by TJ Ritz, built with Aurora.
 
-> **v1.0 is coming soon.** The editor is in testing now. The first release will be a zip here on the Releases page — download it, extract it anywhere, and run the exe inside.
+> **v1.0 is out now.** The first release is a zip here on the Releases page — download it, extract it anywhere, and run the exe inside.
 
 ## Download
 
 Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderlands2/releases/latest). It's a **zip file** — extract it anywhere and run `TJ Ritzs Borderlands 2 Save Editor.exe`. No install.
 
-**Back up your saves first.** This is a beta. Copy your save folder before you edit anything.
+**Back up your saves first.** Copy your save folder before you edit anything.
 
 **Windows Defender may flag the exe as a Trojan.** That's a false positive — the exe is unsigned, so Defender's heuristics guess wrong. Click **Allow** and it runs fine. Code signing is planned for a later release.
 
@@ -21,7 +21,8 @@ Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderl
 ### Build any gun in one click
 - **New Weapon / New Item** — pick a DLC set, then pick the weapon or item by its real name. The editor loads all its parts for you, prefix and title included. No more setting parts one by one.
 - **Real names everywhere** — part dropdowns show the actual in-game names (Dahl Assault Rifle, Jakobs Sniper Rifle) instead of the game's cryptic asset codes. The Type box shows the weapon's name and its DLC (Peak Opener Assault Rifle — Commander Lilith and the Fight for Sanctuary).
-- **Grouped pickers and dropdowns** — weapons grouped by type then rarity, items by category (class mods per Vault Hunter, relics, shields, grenade mods, usable items, customizations). Part dropdowns open into collapsible groups by maker, family, or element. Everything starts closed.
+- **Add All Weapons / Add All Items** — pick a DLC set, then the weapon types and rarity (or the item categories), and it builds every matching gun or item whole, straight into your Backpack or Bank. No cap.
+- **Grouped Backpack and Bank lists** — weapons sit in collapsible sections by type, items by kind, so the editor knows what everything is from its balance, and the lists scroll so you can reach it all.
 
 ### Sync Parts and TJ's Presets
 - **Sync Parts** — pick a source weapon and copy its parts to the other weapons in one click. Three boxes: kind (weapon / item), type, and part (all parts, grip, barrel, sight, stock, elemental, accessories, material, prefix, title, game stage, level). Answering "all parts" asks whether to copy everything or just the main parts — main parts keeps the target's own name.
@@ -31,7 +32,7 @@ Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderl
 
 ### Hybrid builder
 - **Hybrid tab** — build any weapon from any parts, with no incorrect-part checker getting in the way. Pick a part from any weapon, see the live name preview, then add it to the Backpack or Bank, save, or copy its code.
-- **Open in Hybrid Editor** — a button on Backpack and Bank that loads the selected weapon into the Hybrid editor to mix its parts freely (weapons only).
+- **Open in Hybrid Editor** — a button on Backpack and Bank that loads the selected weapon or item into the Hybrid editor to mix its parts freely.
 
 ### Save safety
 - **Save to New Slot** — writes the save to the next free slot and removes the old one, so Steam Cloud can't clobber your edit with the old copy. (Steam Cloud decides from its own cached timestamps, not the file — saving to the same slot can lose your changes.)
@@ -58,6 +59,7 @@ Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderl
 - Weapon and item browser with a live stat card and god-roll detector — pick a gun and have it add all the parts correctly on its own.
 - Sync All — one click brings all your gear up to the playthrough cap (never syncs gear down).
 - Infinite ammo, unlock buttons for character and vehicle skins, and an add-a-skill picker.
+- Custom presets in Settings, settings that survive updates, and reorderable toolbar buttons.
 - Pre-Sequel port, then a better Borderlands 1 editor.
 
 ## Testers and feedback

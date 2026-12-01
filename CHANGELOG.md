@@ -8,9 +8,7 @@ those lines into that version's section.
 
 ## [Unreleased]
 
-- Backpack and Bank lists are grouped now: weapons sit in collapsible sections by type (pistols, SMGs, assault rifles, shotguns, sniper rifles, rocket launchers) and items by kind (shields, grenade mods, class mods, relics, customizations, mission items) — the editor knows what each thing is from its balance, so anything you add lands in the right section straight away, no trip in-game needed. The Weapons and Items totals stay at the top.
-
-## [1.0] — unreleased
+## [1.0] — Dec 1, 2026
 
 - 31 looks: 5 preset themes, 12 Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus a Custom theme to pick your own colours. Pick a theme set first, then a theme.
 - Theme name shown in the toolbar.
@@ -42,7 +40,7 @@ those lines into that version's section.
 - New Weapon and New Item: pick a DLC set, then pick the weapon or item by its real name — the editor loads all its parts for you, prefix and title included.
 - Open in Hybrid Editor button on Backpack and Bank: open the selected weapon in the Hybrid editor to mix its parts freely (weapons and items).
 - Character tab cleaned up, level capped at 80 and Overpower at 10.
-- Bank toolbar buttons: Copy Code, Duplicate, Add to Backpack, Delete.
+- Bank toolbar buttons are in the same order as Backpack now — the only difference is Add to Backpack instead of Add to Bank.
 - New TJ icon.
 - Modern 2026 look: rounded corners, hover feedback, dark mode.
 - Toolbar buttons match the theme (New Weapon and New Item included).
@@ -57,6 +55,8 @@ those lines into that version's section.
 - Save to New Slot button: writes the save to the next free slot and removes the old one, so Steam Cloud can't clobber it with the old copy.
 - Normal Save still saves to the same slot, as before.
 - New Weapon and New Item pickers are grouped and collapsible now: weapons by type then rarity, items by category (class mods per Vault Hunter, relics, shields, grenade mods, usable items, customizations).
+- Backpack and Bank lists are grouped now: weapons sit in collapsible sections by type (pistols, SMGs, assault rifles, shotguns, sniper rifles, rocket launchers) and items by kind (shields, grenade mods, class mods, relics, customizations, mission items) — the editor knows what each thing is from its balance, so anything you add lands in the right section straight away, no trip in-game needed. The Weapons and Items totals stay at the top.
+- Backpack and Bank lists scroll now: the mouse wheel and the themed scrollbar work on the left lists, so everything below the fold is reachable.
 - The three sync-parts dropdowns are the same height as the Sync Parts button now.
 - Manufacturer and Body are free to change now: pick any manufacturer or body for the weapon type, not just the ones from its balance.
 - Manufacturer and Body now warn when they don't match the gun's balance: a warning icon next to the part says it isn't legal and the game may remove it when you load in. The disable sanity checker box turns the warnings off.
