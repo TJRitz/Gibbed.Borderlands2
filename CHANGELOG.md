@@ -63,7 +63,7 @@ those lines into that version's section.
 - Part dropdowns are grouped now: open a grip, barrel or sight and the parts sit in collapsible groups by maker, family or element, just like the pickers.
 - The no-part choice always sits in its own None group at the top of a part dropdown.
 - Add TJ's Presets button next to Sync Parts: pick a weapon type and a part up there, then apply TJ's Perfect parts to every gun of that type — Preset 1 or Preset 2, they only differ by accessory.
-- TJ's Picks tab: Terry's recommendation page — his Perfect parts for every weapon type with Add to your guns buttons (Preset 1 or 2, both Backpack and Bank), his Kiss Land theme pick, and his settings pick.
+- TJ's Picks tab: TJ's recommendation page — his Perfect parts for every weapon type with Add to your guns buttons (Preset 1 or 2, both Backpack and Bank), his Kiss Land theme pick, and his settings pick.
 - Select more than one item at a time in the Backpack and Bank: hold Ctrl to pick items one by one, or Shift to pick a whole range — Delete, Duplicate, Add to Bank/Backpack and Copy Code all work on everything selected.
 - Add "Add preset to current weapon" button next to TJ's Presets: apply Preset 1 or 2 to the weapon you have selected, using that weapon's own type — no second gun of the same type needed.
 - Fixed a crash when Sync Parts copied a whole gun onto one whose balance rejects its type (a Jakobs shotgun onto the Flakker): the editor now falls back instead of throwing, and Sync Parts copies the balance before the type.
@@ -75,8 +75,10 @@ those lines into that version's section.
 - Add preset to current weapon actually fires now: its Preset 1 and Preset 2 buttons never ran at all, because the menu commands looked up the wrong control across the popup boundary.
 - Add preset to current weapon now says what it did: how many parts changed and how many the gun's balance couldn't take, instead of always claiming the preset landed.
 - Hybrid editor now builds items as well as weapons — any item, any parts, no checker; Open in Hybrid Editor works for items from Backpack and Bank.
-- Add All button on Backpack and Bank: pick a DLC set, then the weapon types and rarity — it builds every matching gun whole and drops it in, Normal or with TJ's Preset 1 or 2. It adds what fits, stops cleanly when the backpack or bank is full, and always says what went in.
-- Gemstone is its own rarity in Add All: the gemstone guns — Dragon Keep's Butt Stallion guns and the Fight for Sanctuary effervescent guns (Hornet, Infinity, HellFire, Toothpick, Swordsplosion and the rest) carry a nameless prefix, so they grade Legendary and Pearlescent in the data — the gemstone choice finds them by that prefix.
+- Add All Weapons button on Backpack and Bank: pick a DLC set, then the weapon types and rarity — it builds every matching gun whole and drops it in, Normal or with TJ's Preset 1 or 2. It adds what fits, stops cleanly when the backpack or bank is full, and always says what went in.
+- Gemstone is its own rarity in Add All Weapons: the gemstone guns — Dragon Keep's Butt Stallion guns and the Fight for Sanctuary effervescent guns (Hornet, Infinity, HellFire, Toothpick, Swordsplosion and the rest) carry a nameless prefix, so they grade Legendary and Pearlescent in the data — the gemstone choice finds them by that prefix.
+- Add All Items button on Backpack and Bank: pick a DLC set, then the item categories — it builds every matching item whole and drops it in. It adds what fits, stops cleanly when the backpack or bank is full, and always says what went in. Items have no rarity filter: the data has no clean rarity signal for items, so Add All Items filters by category only.
+- The toolbar now pairs each picker with its own bulk-add: New Weapon then Add All Weapons, New Item then Add All Items.
 - Switching the sync-parts kind from weapon to item (or back) no longer leaves the type box blank: the first type shows at once — shield for item, shotgun for weapon.
 - The toolbar divider lines on Backpack and Bank are gone — on dark themes they were nearly invisible and just read as wide empty gaps.
 - Missions tab sections start closed.

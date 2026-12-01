@@ -74,28 +74,7 @@
                     </ItemsControl>
                 </xctk:DropDownButton.DropDownContent>
             </xctk:DropDownButton>
-            <xctk:DropDownButton x:Name="NewItemDropDownButton"
-                                 IsEnabled="{Binding Path=HasDownloadablePackages}"
-                                 IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}">
-                <StackPanel Orientation="Horizontal">
-                    <Label Content="New Item" />
-                </StackPanel>
-                <xctk:DropDownButton.DropDownContent>
-                    <ItemsControl ItemsSource="{Binding Path=DownloadablePackages}"
-                                  Width="Auto"
-                                  Height="Auto">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="gi:DownloadablePackageDefinition">
-                                <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewItem}"
-                                        CommandParameter="{Binding Path=Id}">
-                                    <Label Content="{Binding Path=DisplayName}" />
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </xctk:DropDownButton.DropDownContent>
-            </xctk:DropDownButton>
-            <!-- Added 2026-11-30: "Add All" — bulk-add every gun in a
+            <!-- Added 2026-11-30: "Add All Weapons" — bulk-add every gun in a
                  set that matches the ticked types and the rarity, built
                  whole (PickerBuilder, same default parts as New
                  Weapon), Normal or with TJ's Preset 1 / 2. The panel
@@ -110,7 +89,7 @@
                                  IsEnabled="{Binding Path=HasWeaponPickerPackages}"
                                  IsOpen="{Binding Path=AddAllDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Add All" />
+                    <Label Content="Add All Weapons" />
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
                     <StackPanel Width="320" Margin="8">
@@ -142,6 +121,77 @@
                         <Button Command="{Binding Path=AddAll}"
                                 IsEnabled="{Binding Path=CanAddAll}">
                             <Label Content="{Binding Path=AddAllButtonText}" />
+                        </Button>
+                    </StackPanel>
+                </xctk:DropDownButton.DropDownContent>
+            </xctk:DropDownButton>
+            <xctk:DropDownButton x:Name="NewItemDropDownButton"
+                                 IsEnabled="{Binding Path=HasDownloadablePackages}"
+                                 IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="New Item" />
+                </StackPanel>
+                <xctk:DropDownButton.DropDownContent>
+                    <ItemsControl ItemsSource="{Binding Path=DownloadablePackages}"
+                                  Width="Auto"
+                                  Height="Auto">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="gi:DownloadablePackageDefinition">
+                                <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewItem}"
+                                        CommandParameter="{Binding Path=Id}">
+                                    <Label Content="{Binding Path=DisplayName}" />
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </xctk:DropDownButton.DropDownContent>
+            </xctk:DropDownButton>
+            <!-- Added 2026-11-30: "Add All Items" — bulk-add every item
+                 in a set that matches the ticked categories, built whole
+                 (PickerBuilder, same default parts as New Item). The
+                 panel counts the matches live; the Add button adds what
+                 fits and always reports what went in. The DLC list is
+                 the same set list as New Item — every set, including the
+                 packs with no weapons, since they still have items.
+                 No rarity filter: item balances carry no clean rarity
+                 signal, so it filters by category only. (A ComboBox
+                 nested in a DropDownButton panel can close the panel
+                 when opened — untested without a WPF runtime.) -->
+            <xctk:DropDownButton x:Name="AddAllItemsDropDownButton"
+                                 IsEnabled="{Binding Path=HasDownloadablePackages}"
+                                 IsOpen="{Binding Path=AddAllItemsDropDownIsOpen, Mode=TwoWay}">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Add All Items" />
+                </StackPanel>
+                <xctk:DropDownButton.DropDownContent>
+                    <StackPanel Width="320" Margin="8">
+                        <TextBlock Text="Set" Foreground="{StaticResource TjText}" Margin="0,0,0,2" />
+                        <ComboBox Style="{StaticResource {x:Type ComboBox}}"
+                                  ItemsSource="{Binding Path=DownloadablePackages}"
+                                  DisplayMemberPath="DisplayName"
+                                  SelectedValuePath="Id"
+                                  SelectedValue="{Binding Path=AddAllItemsSetId, Mode=TwoWay}" />
+                        <TextBlock Text="Categories" Foreground="{StaticResource TjText}" Margin="0,8,0,2" />
+                        <CheckBox Content="All" IsChecked="{Binding Path=AddAllItemsAllCategories, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        <UniformGrid Columns="2">
+                            <CheckBox Content="Axton Class Mods" IsChecked="{Binding Path=AddAllItemsAxton, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Maya Class Mods" IsChecked="{Binding Path=AddAllItemsMaya, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Salvador Class Mods" IsChecked="{Binding Path=AddAllItemsSalvador, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Zer0 Class Mods" IsChecked="{Binding Path=AddAllItemsZer0, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Gaige Class Mods" IsChecked="{Binding Path=AddAllItemsGaige, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Krieg Class Mods" IsChecked="{Binding Path=AddAllItemsKrieg, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Relics" IsChecked="{Binding Path=AddAllItemsRelics, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Shields" IsChecked="{Binding Path=AddAllItemsShields, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Grenade Mods" IsChecked="{Binding Path=AddAllItemsGrenadeMods, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Usable Items" IsChecked="{Binding Path=AddAllItemsUsableItems, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Customizations" IsChecked="{Binding Path=AddAllItemsCustomizations, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Mission Items" IsChecked="{Binding Path=AddAllItemsMissionItems, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                            <CheckBox Content="Other" IsChecked="{Binding Path=AddAllItemsOther, Mode=TwoWay}" Foreground="{StaticResource TjText}" />
+                        </UniformGrid>
+                        <TextBlock Text="{Binding Path=AddAllItemsMatchingText}" Foreground="{StaticResource TjText}" Margin="0,8,0,4" />
+                        <Button Command="{Binding Path=AddAllItems}"
+                                IsEnabled="{Binding Path=CanAddAllItems}">
+                            <Label Content="{Binding Path=AddAllItemsButtonText}" />
                         </Button>
                     </StackPanel>
                 </xctk:DropDownButton.DropDownContent>

@@ -274,7 +274,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private string _NewItemPickerSetName;
         private ICollectionView _NewItemPickerEntries;
 
-        // Added 2026-11-30: "Add All" — the bulk-add panel next to New
+        // Added 2026-11-30: "Add All Weapons" — the bulk-add panel next to New
         // Weapon. One DLC set, the weapon types, one rarity, and Normal
         // or TJ's Preset 1 / 2; the panel counts the matching guns live
         // and the Add button builds each one whole (PickerBuilder) and
@@ -297,6 +297,37 @@ namespace Gibbed.Borderlands2.SaveEdit
         private string _AddAllRarity = "All";
         private int _AddAllPreset;
         private int _AddAllMatchingCount;
+        // Added 2026-11-30: "Add All Items" — the bulk-add panel next
+        // to New Item. One DLC set and the item categories; the panel
+        // counts the matching items live and the Add button builds each
+        // one whole (PickerBuilder) and drops it in the backpack. No
+        // rarity filter: item balances carry no clean rarity signal
+        // (only 24 of 1,421 carry a grade digit, and the rarity words
+        // in balance names are folder names, not the item's rarity),
+        // so it filters by category only. The matching entries are
+        // cached per set and re-filtered as the boxes change, so
+        // ticking a box never rebuilds the whole set's items.
+        private readonly ICommand _AddAllItems;
+        private bool _AddAllItemsDropDownIsOpen;
+        private int _AddAllItemsSetId;
+        private List<PickerBuilder.PickerEntry> _AddAllItemsEntries;
+        private int _AddAllItemsEntriesSetId = -1;
+        private List<PickerBuilder.PickerEntry> _AddAllItemsMatching =
+            new List<PickerBuilder.PickerEntry>();
+        private bool _AddAllItemsAxton = true;
+        private bool _AddAllItemsMaya = true;
+        private bool _AddAllItemsSalvador = true;
+        private bool _AddAllItemsZer0 = true;
+        private bool _AddAllItemsGaige = true;
+        private bool _AddAllItemsKrieg = true;
+        private bool _AddAllItemsRelics = true;
+        private bool _AddAllItemsShields = true;
+        private bool _AddAllItemsGrenadeMods = true;
+        private bool _AddAllItemsUsableItems = true;
+        private bool _AddAllItemsCustomizations = true;
+        private bool _AddAllItemsMissionItems = true;
+        private bool _AddAllItemsOther = true;
+        private int _AddAllItemsMatchingCount;
 
         private string _SelectedSyncPartsKind = "weapon";
         private string _SelectedSyncPartsType = "shotgun";
@@ -554,7 +585,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // Added 2026-11-30: "Add All" — the bulk-add panel next to New
+        // Added 2026-11-30: "Add All Weapons" — the bulk-add panel next to New
         // Weapon. The count refreshes when the panel opens and whenever
         // a box changes; the entries are only rebuilt when the set
         // changes, so ticking a box re-filters instead of rebuilding.
@@ -796,6 +827,281 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._AddAllMatchingCount > 0; }
         }
 
+        // Added 2026-11-30: "Add All Items" — the bulk-add panel next
+        // to New Item. The count refreshes when the panel opens and
+        // whenever a box changes; the entries are only rebuilt when
+        // the set changes, so ticking a box re-filters instead of
+        // rebuilding.
+        public ICommand AddAllItems
+        {
+            get { return this._AddAllItems; }
+        }
+
+        public bool AddAllItemsDropDownIsOpen
+        {
+            get { return this._AddAllItemsDropDownIsOpen; }
+            set
+            {
+                this._AddAllItemsDropDownIsOpen = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsDropDownIsOpen));
+                if (value == true)
+                {
+                    this.RefreshAddAllItemsMatches();
+                }
+            }
+        }
+
+        public int AddAllItemsSetId
+        {
+            get { return this._AddAllItemsSetId; }
+            set
+            {
+                this._AddAllItemsSetId = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsSetId));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsAllCategories
+        {
+            get
+            {
+                return this._AddAllItemsAxton == true &&
+                return this._AddAllItemsMaya == true &&
+                return this._AddAllItemsSalvador == true &&
+                return this._AddAllItemsZer0 == true &&
+                return this._AddAllItemsGaige == true &&
+                return this._AddAllItemsKrieg == true &&
+                return this._AddAllItemsRelics == true &&
+                return this._AddAllItemsShields == true &&
+                return this._AddAllItemsGrenadeMods == true &&
+                return this._AddAllItemsUsableItems == true &&
+                return this._AddAllItemsCustomizations == true &&
+                return this._AddAllItemsMissionItems == true &&
+                return this._AddAllItemsOther == true;
+            }
+            set
+            {
+                this._AddAllItemsAxton = value;
+                this._AddAllItemsMaya = value;
+                this._AddAllItemsSalvador = value;
+                this._AddAllItemsZer0 = value;
+                this._AddAllItemsGaige = value;
+                this._AddAllItemsKrieg = value;
+                this._AddAllItemsRelics = value;
+                this._AddAllItemsShields = value;
+                this._AddAllItemsGrenadeMods = value;
+                this._AddAllItemsUsableItems = value;
+                this._AddAllItemsCustomizations = value;
+                this._AddAllItemsMissionItems = value;
+                this._AddAllItemsOther = value;
+                this.NotifyAddAllItemsCategories();
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsAxton
+        {
+            get { return this._AddAllItemsAxton; }
+            set
+            {
+                this._AddAllItemsAxton = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAxton));
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsMaya
+        {
+            get { return this._AddAllItemsMaya; }
+            set
+            {
+                this._AddAllItemsMaya = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsMaya));
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsSalvador
+        {
+            get { return this._AddAllItemsSalvador; }
+            set
+            {
+                this._AddAllItemsSalvador = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsSalvador));
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsZer0
+        {
+            get { return this._AddAllItemsZer0; }
+            set
+            {
+                this._AddAllItemsZer0 = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsZer0));
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsGaige
+        {
+            get { return this._AddAllItemsGaige; }
+            set
+            {
+                this._AddAllItemsGaige = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsGaige));
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsKrieg
+        {
+            get { return this._AddAllItemsKrieg; }
+            set
+            {
+                this._AddAllItemsKrieg = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsKrieg));
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsRelics
+        {
+            get { return this._AddAllItemsRelics; }
+            set
+            {
+                this._AddAllItemsRelics = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsRelics));
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsShields
+        {
+            get { return this._AddAllItemsShields; }
+            set
+            {
+                this._AddAllItemsShields = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsShields));
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsGrenadeMods
+        {
+            get { return this._AddAllItemsGrenadeMods; }
+            set
+            {
+                this._AddAllItemsGrenadeMods = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsGrenadeMods));
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsUsableItems
+        {
+            get { return this._AddAllItemsUsableItems; }
+            set
+            {
+                this._AddAllItemsUsableItems = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsUsableItems));
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsCustomizations
+        {
+            get { return this._AddAllItemsCustomizations; }
+            set
+            {
+                this._AddAllItemsCustomizations = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsCustomizations));
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsMissionItems
+        {
+            get { return this._AddAllItemsMissionItems; }
+            set
+            {
+                this._AddAllItemsMissionItems = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsMissionItems));
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public bool AddAllItemsOther
+        {
+            get { return this._AddAllItemsOther; }
+            set
+            {
+                this._AddAllItemsOther = value;
+                this.NotifyOfPropertyChange(nameof(AddAllItemsOther));
+                this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+                this.RefreshAddAllItemsMatches();
+            }
+        }
+
+        public int AddAllItemsMatchingCount
+        {
+            get { return this._AddAllItemsMatchingCount; }
+        }
+
+        public string AddAllItemsMatchingText
+        {
+            get
+            {
+                if (this._AddAllItemsMatchingCount == 0)
+                {
+                    return "No items match — nothing to add.";
+                }
+
+                if (this._AddAllItemsMatchingCount == 1)
+                {
+                    return "1 item matches.";
+                }
+
+                return string.Format("{0} items match.", this._AddAllItemsMatchingCount);
+            }
+        }
+
+        public string AddAllItemsButtonText
+        {
+            get
+            {
+                if (this._AddAllItemsMatchingCount == 0)
+                {
+                    return "Add";
+                }
+
+                if (this._AddAllItemsMatchingCount == 1)
+                {
+                    return "Add 1 item to backpack";
+                }
+
+                return string.Format("Add {0} items to backpack", this._AddAllItemsMatchingCount);
+            }
+        }
+
+        public bool CanAddAllItems
+        {
+            get { return this._AddAllItemsMatchingCount > 0; }
+        }
+
         // The Hybrid editor builds weapons and items, so the button
         // is enabled for a selected weapon or a selected item.
         public bool CanOpenSelectedSlotInHybrid
@@ -970,6 +1276,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._ApplyPresetToCurrentWeapon1 = new DelegateCommand<object>(o => this.DoApplyPresetToCurrentWeapon1());
             this._ApplyPresetToCurrentWeapon2 = new DelegateCommand<object>(o => this.DoApplyPresetToCurrentWeapon2());
             this._AddAll = new DelegateCommand<object>(o => this.DoAddAll());
+            this._AddAllItems = new DelegateCommand<object>(o => this.DoAddAllItems());
 
             // Modified 2026-11-29: keep slot numbers and tick order up to date.
             this._Slots.CollectionChanged += this.OnSlotsChanged;
@@ -1339,7 +1646,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             return 39;
         }
 
-        // Added 2026-11-30: "Add All" — builds every matching gun whole
+        // Added 2026-11-30: "Add All Weapons" — builds every matching gun whole
         // (PickerBuilder, the same default parts as New Weapon) and
         // drops it in the backpack. Preset 1 / 2 runs TJ's Perfect on
         // each gun as it is built; parts a gun's balance can't take are
@@ -1356,7 +1663,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 MessageBox.Show(
                     "No guns match — nothing to add.",
-                    "Add All",
+                    "Add All Weapons",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 this.AddAllDropDownIsOpen = false;
@@ -1369,7 +1676,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 MessageBox.Show(
                     string.Format("The backpack is already full ({0}/{1}) — buy more backpack space in the Black Market tab to fit more.", this.Slots.Count, capacity),
-                    "Add All",
+                    "Add All Weapons",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 this.AddAllDropDownIsOpen = false;
@@ -1457,11 +1764,191 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             MessageBox.Show(
                 message,
-                "Add All",
+                "Add All Weapons",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }
 
+        private void NotifyAddAllItemsCategories()
+        {
+            this.NotifyOfPropertyChange(nameof(AddAllItemsAllCategories));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsAxton));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsMaya));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsSalvador));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsZer0));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsGaige));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsKrieg));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsRelics));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsShields));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsGrenadeMods));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsUsableItems));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsCustomizations));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsMissionItems));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsOther));
+        }
+
+        // Rebuilds the set's entries only when the set changed, then
+        // re-filters by the ticked categories. No rarity filter: item
+        // balances carry no clean rarity signal.
+        private void RefreshAddAllItemsMatches()
+        {
+            if (this._AddAllItemsEntries == null || this._AddAllItemsEntriesSetId != this._AddAllItemsSetId)
+            {
+                this._AddAllItemsEntries = PickerBuilder.GetItemPickerEntries(this._AddAllItemsSetId);
+                this._AddAllItemsEntriesSetId = this._AddAllItemsSetId;
+            }
+
+            var matching = new List<PickerBuilder.PickerEntry>();
+            foreach (var entry in this._AddAllItemsEntries)
+            {
+                if (this.AddAllItemsAllCategories == false && this.AddAllItemsCategoryMatches(entry.Group) == false)
+                {
+                    continue;
+                }
+
+                matching.Add(entry);
+            }
+
+            this._AddAllItemsMatching = matching;
+            this._AddAllItemsMatchingCount = matching.Count;
+            this.NotifyOfPropertyChange(nameof(AddAllItemsMatchingCount));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsMatchingText));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsButtonText));
+            this.NotifyOfPropertyChange(nameof(CanAddAllItems));
+        }
+
+        private bool AddAllItemsCategoryMatches(string group)
+        {
+            switch (group)
+            {
+                case "Axton Class Mods":
+                    return this._AddAllItemsAxton;
+                case "Maya Class Mods":
+                    return this._AddAllItemsMaya;
+                case "Salvador Class Mods":
+                    return this._AddAllItemsSalvador;
+                case "Zer0 Class Mods":
+                    return this._AddAllItemsZer0;
+                case "Gaige Class Mods":
+                    return this._AddAllItemsGaige;
+                case "Krieg Class Mods":
+                    return this._AddAllItemsKrieg;
+                case "Relics":
+                    return this._AddAllItemsRelics;
+                case "Shields":
+                    return this._AddAllItemsShields;
+                case "Grenade Mods":
+                    return this._AddAllItemsGrenadeMods;
+                case "Usable Items":
+                    return this._AddAllItemsUsableItems;
+                case "Customizations":
+                    return this._AddAllItemsCustomizations;
+                case "Mission Items":
+                    return this._AddAllItemsMissionItems;
+                case "Other":
+                    return this._AddAllItemsOther;
+                case "Class Mods":
+                    // Dragon Keep class mods in the shared A_Item_Lilac
+                    // folder carry no hunter name: they match when any
+                    // class-mod box is ticked.
+                    return this._AddAllItemsAxton == true ||
+                           this._AddAllItemsMaya == true ||
+                           this._AddAllItemsSalvador == true ||
+                           this._AddAllItemsZer0 == true ||
+                           this._AddAllItemsGaige == true ||
+                           this._AddAllItemsKrieg == true;
+                default:
+                    return this._AddAllItemsOther;
+            }
+        }
+
+        // Added 2026-11-30: "Add All Items" — builds every matching
+        // item whole (PickerBuilder, the same default parts as New
+        // Item) and drops it in the backpack. Duplicates are allowed
+        // — the same build can be added more than once, like the
+        // Hybrid editor. Adding stops at the backpack space the
+        // character actually owns, never crashes, and always reports
+        // what went in.
+        public void DoAddAllItems()
+        {
+            this.RefreshAddAllItemsMatches();
+            var matching = this._AddAllItemsMatching;
+            if (matching == null || matching.Count == 0)
+            {
+                MessageBox.Show(
+                    "No items match — nothing to add.",
+                    "Add All Items",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                this.AddAllItemsDropDownIsOpen = false;
+                return;
+            }
+
+            var capacity = this.AddAllCapacity();
+            var free = capacity - this.Slots.Count;
+            if (free <= 0)
+            {
+                MessageBox.Show(
+                    string.Format("The backpack is already full ({0}/{1}) — buy more backpack space in the Black Market tab to fit more.", this.Slots.Count, capacity),
+                    "Add All Items",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                this.AddAllItemsDropDownIsOpen = false;
+                return;
+            }
+
+            var wanted = matching.Count;
+            var toAdd = Math.Min(wanted, free);
+            var stoppedFull = toAdd < wanted;
+            var added = 0;
+            IBackpackSlotViewModel firstAdded = null;
+            for (var i = 0; i < toAdd; i++)
+            {
+                // A picker entry always builds: GetItemPickerEntries
+                // already dropped the balances that return null, so
+                // this guard is a safety net, not an expected path.
+                var item = PickerBuilder.BuildItem(matching[i].BalancePath, matching[i].ItemPath, this._AddAllItemsSetId);
+                if (item == null)
+                {
+                    continue;
+                }
+
+                item.UniqueId = this.GetFreshUniqueId();
+                var viewModel = new BackpackItemViewModel(new BackpackItem(item));
+                this.Slots.Add(viewModel);
+                if (firstAdded == null)
+                {
+                    firstAdded = viewModel;
+                }
+                added++;
+            }
+
+            if (firstAdded != null)
+            {
+                this.SelectedSlot = firstAdded;
+            }
+            this.AddAllItemsDropDownIsOpen = false;
+
+            string message;
+            if (stoppedFull == true)
+            {
+                message = string.Format("Added {0} of {1} items — the backpack is full ({2}/{3}). Buy more backpack space in the Black Market tab to fit more.", added, wanted, this.Slots.Count, capacity);
+            }
+            else if (added == 1)
+            {
+                message = "Added 1 item to the backpack.";
+            }
+            else
+            {
+                message = string.Format("Added {0} items to the backpack.", added);
+            }
+
+            MessageBox.Show(
+                message,
+                "Add All Items",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
         // Added 2026-11-30: open the selected weapon or item in the
         // Hybrid editor, all its parts loaded, so its parts can be
         // mixed freely. Loading an item switches the Hybrid tab to

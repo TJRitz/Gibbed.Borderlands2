@@ -68,155 +68,186 @@
                     Padding="10,4"
                     Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BooleanToVisibilityConverter}}" />
         </StackPanel>
-        <TextBlock Grid.Row="2"
-                   TextWrapping="Wrap"
-                   Margin="4"
-                   Foreground="{DynamicResource TjText}">
-            <Run Text="What's new in v1.0" FontWeight="Bold" FontSize="15" />
-            <LineBreak />
-            <Run Text="— 31 looks: 5 preset themes, 12 Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus a Custom theme to pick your own colours. Pick a theme set first, then a theme." />
-            <LineBreak />
-            <Run Text="— Theme name shown in the toolbar." />
-            <LineBreak />
-            <Run Text="— Each Weeknd album theme uses its own album font for the title." />
-            <LineBreak />
-            <Run Text="— Album title text is bigger and easier to read." />
-            <LineBreak />
-            <Run Text="— Vault Hunter themes are in game order: Axton, Maya, Salvador, Zer0, then Gaige and Krieg." />
-            <LineBreak />
-            <Run Text="— Manufacturer themes are in alphabetical order." />
-            <LineBreak />
-            <Run Text="— The colour picker follows your theme now: dark popup, readable headings, modern buttons." />
-            <LineBreak />
-            <Run Text="— Updates tab replacing About, with support info and donations." />
-            <LineBreak />
-            <Run Text="— Auto updater: check for new versions and install them from the Updates section above." />
-            <LineBreak />
-            <Run Text="— Save As button next to Save, and every save you open gets a backup copy in a backups folder next to the exe." />
-            <LineBreak />
-            <Run Text="— Black Market SDU tab." />
-            <LineBreak />
-            <Run Text="— Profile tab and profile.bin picker." />
-            <LineBreak />
-            <Run Text="— Golden Keys editor in the Profile tab." />
-            <LineBreak />
-            <Run Text="— Badass Rank is one box now, and Badass Tokens has its own box." />
-            <LineBreak />
-            <Run Text="— Section dropdown navigation (shows the current section on launch, readable on every theme)." />
-            <LineBreak />
-            <Run Text="— Section dropdown highlight is the hover colour on all 30 themes: the selected section stays readable instead of a solid accent bar." />
-            <LineBreak />
-            <Run Text="— Sanity checker toggle on Backpack and Bank, with readable text on every theme." />
-            <LineBreak />
-            <Run Text="— Mission tab and Skills tab." />
-            <LineBreak />
-            <Run Text="— Fresh characters load all their skills automatically." />
-            <LineBreak />
-            <Run Text="— JSON import/export." />
-            <LineBreak />
-            <Run Text="— Bank Sync Parts and Backpack Sync Parts." />
-            <LineBreak />
-            <Run Text="— Sync Parts: new 'level' aspect for weapons and items." />
-            <LineBreak />
-            <Run Text="— Hybrid item builder: build any weapon from any parts, no checker." />
-            <LineBreak />
-            <Run Text="— Hybrid part dropdowns grouped by weapon family: Pistols, SMGs, Shotguns, Sniper Rifles, Assault Rifles, Launchers — no more one endless list." />
-            <LineBreak />
-            <Run Text="— Hybrid dropdowns are select-only now: click anywhere to open one and pick — no typing." />
-            <LineBreak />
-            <Run Text="— Hybrid dropdowns show real part names (Dahl Assault Rifle, Jakobs Sniper Rifle) instead of asset paths." />
-            <LineBreak />
-            <Run Text="— Backpack and Bank dropdowns show real part names too, and the Type box shows the weapon's name and its DLC (Peak Opener Assault Rifle — Commander Lilith and the Fight for Sanctuary)." />
-            <LineBreak />
-            <Run Text="— New Weapon and New Item: pick a DLC set, then pick the weapon or item by its real name — the editor loads all its parts for you, prefix and title included." />
-            <LineBreak />
-            <Run Text="— Open in Hybrid Editor button on Backpack and Bank: open the selected weapon in the Hybrid editor to mix its parts freely (weapons and items)." />
-            <LineBreak />
-            <Run Text="— Character tab cleaned up, level capped at 80 and Overpower at 10." />
-            <LineBreak />
-            <Run Text="— Bank toolbar buttons: Copy Code, Duplicate, Add to Backpack, Delete." />
-            <LineBreak />
-            <Run Text="— New TJ icon." />
-            <LineBreak />
-            <Run Text="— Modern 2026 look: rounded corners, hover feedback, dark mode." />
-            <LineBreak />
-            <Run Text="— Toolbar buttons match the theme (New Weapon and New Item included)." />
-            <LineBreak />
-            <Run Text="— Every button in the editor matches the toolbar buttons, including the number-box spinners and the Raw tab." />
-            <LineBreak />
-            <Run Text="— Backpack and Bank panels match the theme, no white boxes." />
-            <LineBreak />
-            <Run Text="— Raw tab rework: readable rows, whole-block expand, collections shown as read-only labels." />
-            <LineBreak />
-            <Run Text="— Picker blanking fix: part boxes no longer go blank." />
-            <LineBreak />
-            <Run Text="— Loaded weapons and items show their parts in the dropdowns again (Backpack, Bank and Hybrid)." />
-            <LineBreak />
-            <Run Text="— Toolbar buttons are 40 tall now: bigger than the too-small 28, smaller than the stretched 52." />
-            <LineBreak />
-            <Run Text="— Prefix and Title are plain text boxes now: they never had a dropdown list, so the empty arrow is gone." />
-            <LineBreak />
-            <Run Text="— Save to New Slot button: writes the save to the next free slot and removes the old one, so Steam Cloud can't clobber it with the old copy." />
-            <LineBreak />
-            <Run Text="— Normal Save still saves to the same slot, as before." />
-            <LineBreak />
-            <Run Text="— New Weapon and New Item pickers are grouped and collapsible now: weapons by type then rarity, items by category (class mods per Vault Hunter, relics, shields, grenade mods, usable items, customizations)." />
-            <LineBreak />
-            <Run Text="— The three sync-parts dropdowns are the same height as the Sync Parts button now." />
-            <LineBreak />
-            <Run Text="— Manufacturer and Body are free to change now: pick any manufacturer or body for the weapon type, not just the ones from its balance." />
-            <LineBreak />
-            <Run Text="— Manufacturer and Body now warn when they don't match the gun's balance: a warning icon next to the part says it isn't legal and the game may remove it when you load in. The disable sanity checker box turns the warnings off." />
-            <LineBreak />
-            <Run Text="— Part dropdowns are grouped now: open a grip, barrel or sight and the parts sit in collapsible groups by maker, family or element, just like the pickers." />
-            <LineBreak />
-            <Run Text="— The no-part choice always sits in its own None group at the top of a part dropdown." />
-            <LineBreak />
-            <Run Text="— Add TJ's Presets button next to Sync Parts: pick a weapon type and a part up there, then apply TJ's Perfect parts to every gun of that type — Preset 1 or Preset 2, they only differ by accessory." />
-            <LineBreak />
-            <Run Text="— TJ's Picks tab: Terry's recommendation page — his Perfect parts for every weapon type with Add to your guns buttons (Preset 1 or 2, both Backpack and Bank), his Kiss Land theme pick, and his settings pick." />
-            <LineBreak />
-            <Run Text="— Select more than one item at a time in the Backpack and Bank: hold Ctrl to pick items one by one, or Shift to pick a whole range — Delete, Duplicate, Add to Bank/Backpack and Copy Code all work on everything selected." />
-            <LineBreak />
-            <Run Text="— Add preset to current weapon button next to TJ's Presets: apply Preset 1 or 2 to the weapon you have selected, using that weapon's own type — no second gun of the same type needed." />
-            <Run Text="— Fixed a crash when Sync Parts copied a whole gun onto one whose balance rejects its type (a Jakobs shotgun onto the Flakker): the editor now falls back instead of throwing, and Sync Parts copies the balance before the type." />
-            <LineBreak />
-            <Run Text="— Sync Parts &quot;main parts&quot; no longer copies the name: answering No keeps the target's own prefix and title, so a Flakker stays a Flakker instead of becoming a Filled Coach Gun." />
-            <LineBreak />
-            <Run Text="— New Weapon only lists packs that actually have a weapon in them: the Mechromancer pack, Poker Night, Loot Chest 2, Community Day 2013, the extra Headhunter pack and Peony are gone from that menu (they still show in New Item, where they do have things). Krieg's Buzzaxe is out of the weapon picker entirely — it's a skill weapon, not a usable gun." />
-            <LineBreak />
-            <Run Text="— Fixed clicking a weapon twice (or going back to one) wiping its balance and every part to None: the editor's dropdowns no longer follow the list cursor, and a blank pushback from a rebinding dropdown is ignored instead of overwriting the gun. TJ's Picks &quot;Apply theme&quot; also sets the theme category first, so the Settings theme box no longer comes back blank." />
-            <LineBreak />
-            <Run Text="— Sights, grips, stocks, elemental parts and both accessories are free to change now, like Manufacturer and Body already were: pick any part from the weapon family, and a warning icon says when the part isn't legal for this gun's balance. Barrel and Material stay tied to the balance." />
-            <LineBreak />
-            <Run Text="— Part dropdowns no longer show the no-part choice twice: a balance whose own part list holds a real &quot;None&quot; part (like the Leather Longrider's sight) used to list it next to the None entry, so the dropdown read &quot;None (2)&quot;." />
-            <LineBreak />
-            <Run Text="— Add preset to current weapon actually fires now: its Preset 1 and Preset 2 buttons never ran at all, because the menu commands looked up the wrong control across the popup boundary." />
-            <LineBreak />
-            <Run Text="— Add preset to current weapon now says what it did: how many parts changed and how many the gun's balance couldn't take, instead of always claiming the preset landed." />
-            <LineBreak />
-            <Run Text="— Hybrid editor now builds items as well as weapons — any item, any parts, no checker; Open in Hybrid Editor works for items from Backpack and Bank." />
-            <LineBreak />
-            <Run Text="— Add All button on Backpack and Bank: pick a DLC set, then the weapon types and rarity — it builds every matching gun whole and drops it in, Normal or with TJ's Preset 1 or 2. It adds what fits, stops cleanly when the backpack or bank is full, and always says what went in." />
-            <LineBreak />
-            <Run Text="— Gemstone is its own rarity in Add All: the gemstone guns — Dragon Keep's Butt Stallion guns and the Fight for Sanctuary effervescent guns (Hornet, Infinity, HellFire, Toothpick, Swordsplosion and the rest) carry a nameless prefix, so they grade Legendary and Pearlescent in the data — the gemstone choice finds them by that prefix." />
-            <LineBreak />
-            <Run Text="— Switching the sync-parts kind from weapon to item (or back) no longer leaves the type box blank: the first type shows at once — shield for item, shotgun for weapon." />
-            <LineBreak />
-            <Run Text="— The toolbar divider lines on Backpack and Bank are gone — on dark themes they were nearly invisible and just read as wide empty gaps." />
-            <LineBreak />
-            <Run Text="— Missions tab sections start closed." />
-            <LineBreak />
-            <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />
-            <LineBreak />
-            <Run Text="— Error log file lives in a logs folder next to the exe." />
-            <LineBreak />
-            <Run Text="— Error Log tab: read the error log right in the editor." />
-            <LineBreak />
-            <Run Text="— Releases ship as a zip — extract it anywhere and run the exe." />
-            <LineBreak />
-            <Run Text="— Settings: auto-maximise toggle, hide sections." />
-        </TextBlock>
+        <StackPanel Grid.Row="2"
+                    Margin="4">
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="What's new in v1.0" FontWeight="Bold" FontSize="15" />
+            </TextBlock>
+            <TextBlock Text="Looks &amp; themes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="— 31 looks: 5 preset themes, 12 Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus a Custom theme to pick your own colours. Pick a theme set first, then a theme." />
+                <LineBreak />
+                <Run Text="— Theme name shown in the toolbar." />
+                <LineBreak />
+                <Run Text="— Each Weeknd album theme uses its own album font for the title." />
+                <LineBreak />
+                <Run Text="— Album title text is bigger and easier to read." />
+                <LineBreak />
+                <Run Text="— Vault Hunter themes are in game order: Axton, Maya, Salvador, Zer0, then Gaige and Krieg." />
+                <LineBreak />
+                <Run Text="— Manufacturer themes are in alphabetical order." />
+                <LineBreak />
+                <Run Text="— The colour picker follows your theme now: dark popup, readable headings, modern buttons." />
+                <LineBreak />
+                <Run Text="— Section dropdown navigation (shows the current section on launch, readable on every theme)." />
+                <LineBreak />
+                <Run Text="— Section dropdown highlight is the hover colour on all 30 themes: the selected section stays readable instead of a solid accent bar." />
+                <LineBreak />
+                <Run Text="— Modern 2026 look: rounded corners, hover feedback, dark mode." />
+                <LineBreak />
+                <Run Text="— Toolbar buttons match the theme (New Weapon and New Item included)." />
+                <LineBreak />
+                <Run Text="— Every button in the editor matches the toolbar buttons, including the number-box spinners and the Raw tab." />
+                <LineBreak />
+                <Run Text="— Backpack and Bank panels match the theme, no white boxes." />
+                <LineBreak />
+                <Run Text="— Raw tab rework: readable rows, whole-block expand, collections shown as read-only labels." />
+                <LineBreak />
+                <Run Text="— Toolbar buttons are 40 tall now: bigger than the too-small 28, smaller than the stretched 52." />
+                <LineBreak />
+                <Run Text="— New TJ icon." />
+                <LineBreak />
+                <Run Text="— The toolbar divider lines on Backpack and Bank are gone — on dark themes they were nearly invisible and just read as wide empty gaps." />
+            </TextBlock>
+            <TextBlock Text="Pickers &amp; parts" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="— New Weapon and New Item pickers are grouped and collapsible now: weapons by type then rarity, items by category (class mods per Vault Hunter, relics, shields, grenade mods, usable items, customizations)." />
+                <LineBreak />
+                <Run Text="— New Weapon and New Item: pick a DLC set, then pick the weapon or item by its real name — the editor loads all its parts for you, prefix and title included." />
+                <LineBreak />
+                <Run Text="— Backpack and Bank dropdowns show real part names too, and the Type box shows the weapon's name and its DLC (Peak Opener Assault Rifle — Commander Lilith and the Fight for Sanctuary)." />
+                <LineBreak />
+                <Run Text="— Open in Hybrid Editor button on Backpack and Bank: open the selected weapon in the Hybrid editor to mix its parts freely (weapons and items)." />
+                <LineBreak />
+                <Run Text="— Part dropdowns are grouped now: open a grip, barrel or sight and the parts sit in collapsible groups by maker, family or element, just like the pickers." />
+                <LineBreak />
+                <Run Text="— The no-part choice always sits in its own None group at the top of a part dropdown." />
+                <LineBreak />
+                <Run Text="— Prefix and Title are plain text boxes now: they never had a dropdown list, so the empty arrow is gone." />
+                <LineBreak />
+                <Run Text="— Manufacturer and Body are free to change now: pick any manufacturer or body for the weapon type, not just the ones from its balance." />
+                <LineBreak />
+                <Run Text="— Manufacturer and Body now warn when they don't match the gun's balance: a warning icon next to the part says it isn't legal and the game may remove it when you load in. The disable sanity checker box turns the warnings off." />
+                <LineBreak />
+                <Run Text="— Sights, grips, stocks, elemental parts and both accessories are free to change now, like Manufacturer and Body already were: pick any part from the weapon family, and a warning icon says when the part isn't legal for this gun's balance. Barrel and Material stay tied to the balance." />
+                <LineBreak />
+                <Run Text="— Sanity checker toggle on Backpack and Bank, with readable text on every theme." />
+            </TextBlock>
+            <TextBlock Text="Sync &amp; presets" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="— Bank Sync Parts and Backpack Sync Parts." />
+                <LineBreak />
+                <Run Text="— Sync Parts: new 'level' aspect for weapons and items." />
+                <LineBreak />
+                <Run Text="— The three sync-parts dropdowns are the same height as the Sync Parts button now." />
+                <LineBreak />
+                <Run Text="— Add TJ's Presets button next to Sync Parts: pick a weapon type and a part up there, then apply TJ's Perfect parts to every gun of that type — Preset 1 or Preset 2, they only differ by accessory." />
+                <LineBreak />
+                <Run Text="— TJ's Picks tab: TJ's recommendation page — his Perfect parts for every weapon type with Add to your guns buttons (Preset 1 or 2, both Backpack and Bank), his Kiss Land theme pick, and his settings pick." />
+                <LineBreak />
+                <Run Text="— Select more than one item at a time in the Backpack and Bank: hold Ctrl to pick items one by one, or Shift to pick a whole range — Delete, Duplicate, Add to Bank/Backpack and Copy Code all work on everything selected." />
+                <LineBreak />
+                <Run Text="— Add preset to current weapon button next to TJ's Presets: apply Preset 1 or 2 to the weapon you have selected, using that weapon's own type — no second gun of the same type needed." />
+                <LineBreak />
+                <Run Text="— Add All Weapons button on Backpack and Bank: pick a DLC set, then the weapon types and rarity — it builds every matching gun whole and drops it in, Normal or with TJ's Preset 1 or 2. It adds what fits, stops cleanly when the backpack or bank is full, and always says what went in." />
+                <LineBreak />
+                <Run Text="— Gemstone is its own rarity in Add All Weapons: the gemstone guns — Dragon Keep's Butt Stallion guns and the Fight for Sanctuary effervescent guns (Hornet, Infinity, HellFire, Toothpick, Swordsplosion and the rest) carry a nameless prefix, so they grade Legendary and Pearlescent in the data — the gemstone choice finds them by that prefix." />
+                <LineBreak />
+                <Run Text="— Add All Items button on Backpack and Bank: pick a DLC set, then the item categories — it builds every matching item whole and drops it in. It adds what fits, stops cleanly when the backpack or bank is full, and always says what went in. Items have no rarity filter: the data has no clean rarity signal for items, so Add All Items filters by category only." />
+                <LineBreak />
+                <Run Text="— The toolbar now pairs each picker with its own bulk-add: New Weapon then Add All Weapons, New Item then Add All Items." />
+                <LineBreak />
+                <Run Text="— Bulk-add: add all legendaries, all gemstones, and more at once." />
+                <LineBreak />
+                <Run Text="— TJ's Perfect part preset with bulk apply." />
+            </TextBlock>
+            <TextBlock Text="Hybrid" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="— Hybrid item builder: build any weapon from any parts, no checker." />
+                <LineBreak />
+                <Run Text="— Hybrid part dropdowns grouped by weapon family: Pistols, SMGs, Shotguns, Sniper Rifles, Assault Rifles, Launchers — no more one endless list." />
+                <LineBreak />
+                <Run Text="— Hybrid dropdowns are select-only now: click anywhere to open one and pick — no typing." />
+                <LineBreak />
+                <Run Text="— Hybrid dropdowns show real part names (Dahl Assault Rifle, Jakobs Sniper Rifle) instead of asset paths." />
+                <LineBreak />
+                <Run Text="— Hybrid editor now builds items as well as weapons — any item, any parts, no checker; Open in Hybrid Editor works for items from Backpack and Bank." />
+            </TextBlock>
+            <TextBlock Text="Saving" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="— Save As button next to Save, and every save you open gets a backup copy in a backups folder next to the exe." />
+                <LineBreak />
+                <Run Text="— Save to New Slot button: writes the save to the next free slot and removes the old one, so Steam Cloud can't clobber it with the old copy." />
+                <LineBreak />
+                <Run Text="— Normal Save still saves to the same slot, as before." />
+            </TextBlock>
+            <TextBlock Text="Fixes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="— Picker blanking fix: part boxes no longer go blank." />
+                <LineBreak />
+                <Run Text="— Loaded weapons and items show their parts in the dropdowns again (Backpack, Bank and Hybrid)." />
+                <LineBreak />
+                <Run Text="— Fixed a crash when Sync Parts copied a whole gun onto one whose balance rejects its type (a Jakobs shotgun onto the Flakker): the editor now falls back instead of throwing, and Sync Parts copies the balance before the type." />
+                <LineBreak />
+                <Run Text="— Sync Parts &quot;main parts&quot; no longer copies the name: answering No keeps the target's own prefix and title, so a Flakker stays a Flakker instead of becoming a Filled Coach Gun." />
+                <LineBreak />
+                <Run Text="— New Weapon only lists packs that actually have a weapon in them: the Mechromancer pack, Poker Night, Loot Chest 2, Community Day 2013, the extra Headhunter pack and Peony are gone from that menu (they still show in New Item, where they do have things). Krieg's Buzzaxe is out of the weapon picker entirely — it's a skill weapon, not a usable gun." />
+                <LineBreak />
+                <Run Text="— Fixed clicking a weapon twice (or going back to one) wiping its balance and every part to None: the editor's dropdowns no longer follow the list cursor, and a blank pushback from a rebinding dropdown is ignored instead of overwriting the gun. TJ's Picks &quot;Apply theme&quot; also sets the theme category first, so the Settings theme box no longer comes back blank." />
+                <LineBreak />
+                <Run Text="— Part dropdowns no longer show the no-part choice twice: a balance whose own part list holds a real &quot;None&quot; part (like the Leather Longrider's sight) used to list it next to the None entry, so the dropdown read &quot;None (2)&quot;." />
+                <LineBreak />
+                <Run Text="— Add preset to current weapon actually fires now: its Preset 1 and Preset 2 buttons never ran at all, because the menu commands looked up the wrong control across the popup boundary." />
+                <LineBreak />
+                <Run Text="— Add preset to current weapon now says what it did: how many parts changed and how many the gun's balance couldn't take, instead of always claiming the preset landed." />
+                <LineBreak />
+                <Run Text="— Switching the sync-parts kind from weapon to item (or back) no longer leaves the type box blank: the first type shows at once — shield for item, shotgun for weapon." />
+            </TextBlock>
+            <TextBlock Text="And more" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="— Updates tab replacing About, with support info and donations." />
+                <LineBreak />
+                <Run Text="— Auto updater: check for new versions and install them from the Updates section above." />
+                <LineBreak />
+                <Run Text="— Black Market SDU tab." />
+                <LineBreak />
+                <Run Text="— Profile tab and profile.bin picker." />
+                <LineBreak />
+                <Run Text="— Golden Keys editor in the Profile tab." />
+                <LineBreak />
+                <Run Text="— Badass Rank is one box now, and Badass Tokens has its own box." />
+                <LineBreak />
+                <Run Text="— Mission tab and Skills tab." />
+                <LineBreak />
+                <Run Text="— Fresh characters load all their skills automatically." />
+                <LineBreak />
+                <Run Text="— JSON import/export." />
+                <LineBreak />
+                <Run Text="— Character tab cleaned up, level capped at 80 and Overpower at 10." />
+                <LineBreak />
+                <Run Text="— Bank toolbar buttons: Copy Code, Duplicate, Add to Backpack, Delete." />
+                <LineBreak />
+                <Run Text="— Missions tab sections start closed." />
+                <LineBreak />
+                <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />
+                <LineBreak />
+                <Run Text="— Error log file lives in a logs folder next to the exe." />
+                <LineBreak />
+                <Run Text="— Error Log tab: read the error log right in the editor." />
+                <LineBreak />
+                <Run Text="— Releases ship as a zip — extract it anywhere and run the exe." />
+                <LineBreak />
+                <Run Text="— Settings: auto-maximise toggle, hide sections." />
+            </TextBlock>
+        </StackPanel>
         <!-- Font credit — the Kiss Land title font is Alexander's (QMM) own
              work. No link for now: his Boosty page (boosty.to/quality_motion_music)
              was checked Nov 30, 2026 and is BANNED — "the user is blocked" —
@@ -237,10 +268,6 @@
             <Run Text="— Weapon/item browser with a live stat card and god-roll detector." />
             <LineBreak />
             <Run Text="— Our own Sync All button, capped at 80 OP10." />
-            <LineBreak />
-            <Run Text="— Bulk-add: add all legendaries, all gemstones, and more at once." />
-            <LineBreak />
-            <Run Text="— Terry's Perfect part preset with bulk apply." />
             <LineBreak />
             <Run Text="— Infinite ammo button in the Black Market tab." />
             <LineBreak />
