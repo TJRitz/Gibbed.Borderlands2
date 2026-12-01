@@ -30,6 +30,7 @@ using System.Windows.Data;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
+using WeaponTypeKind = Gibbed.Borderlands2.GameInfo.WeaponType;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -473,7 +474,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return GetWeaponTypeOrder(GetWeaponType(this.Balance)); }
         }
 
-        private static WeaponType GetWeaponType(string balance)
+        private static WeaponTypeKind GetWeaponType(string balance)
         {
             if (string.IsNullOrEmpty(balance) == false &&
                 InfoManager.WeaponBalance.TryGetValue(balance, out var definition) == true &&
@@ -486,58 +487,58 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (balance.IndexOf("Weap_Pistol", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
-                    return WeaponType.Pistol;
+                    return WeaponTypeKind.Pistol;
                 }
                 if (balance.IndexOf("Weap_SMG", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
-                    return WeaponType.SMG;
+                    return WeaponTypeKind.SMG;
                 }
                 if (balance.IndexOf("Weap_AssaultRifle", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
-                    return WeaponType.AssaultRifle;
+                    return WeaponTypeKind.AssaultRifle;
                 }
                 if (balance.IndexOf("Weap_Shotgun", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
-                    return WeaponType.Shotgun;
+                    return WeaponTypeKind.Shotgun;
                 }
                 if (balance.IndexOf("Weap_SniperRifle", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
-                    return WeaponType.SniperRifle;
+                    return WeaponTypeKind.SniperRifle;
                 }
                 if (balance.IndexOf("Weap_Launcher", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
-                    return WeaponType.RocketLauncher;
+                    return WeaponTypeKind.RocketLauncher;
                 }
             }
 
-            return WeaponType.Unknown;
+            return WeaponTypeKind.Unknown;
         }
 
-        private static string GetDisplayNameForWeaponType(WeaponType weaponType)
+        private static string GetDisplayNameForWeaponType(WeaponTypeKind weaponType)
         {
             switch (weaponType)
             {
-                case WeaponType.Pistol:
+                case WeaponTypeKind.Pistol:
                 {
                     return "Pistols";
                 }
-                case WeaponType.SMG:
+                case WeaponTypeKind.SMG:
                 {
                     return "SMGs";
                 }
-                case WeaponType.AssaultRifle:
+                case WeaponTypeKind.AssaultRifle:
                 {
                     return "Assault Rifles";
                 }
-                case WeaponType.Shotgun:
+                case WeaponTypeKind.Shotgun:
                 {
                     return "Shotguns";
                 }
-                case WeaponType.SniperRifle:
+                case WeaponTypeKind.SniperRifle:
                 {
                     return "Sniper Rifles";
                 }
-                case WeaponType.RocketLauncher:
+                case WeaponTypeKind.RocketLauncher:
                 {
                     return "Rocket Launchers";
                 }
@@ -546,31 +547,31 @@ namespace Gibbed.Borderlands2.SaveEdit
             return "Unknown";
         }
 
-        private static int GetWeaponTypeOrder(WeaponType weaponType)
+        private static int GetWeaponTypeOrder(WeaponTypeKind weaponType)
         {
             switch (weaponType)
             {
-                case WeaponType.Pistol:
+                case WeaponTypeKind.Pistol:
                 {
                     return 0;
                 }
-                case WeaponType.SMG:
+                case WeaponTypeKind.SMG:
                 {
                     return 1;
                 }
-                case WeaponType.AssaultRifle:
+                case WeaponTypeKind.AssaultRifle:
                 {
                     return 2;
                 }
-                case WeaponType.Shotgun:
+                case WeaponTypeKind.Shotgun:
                 {
                     return 3;
                 }
-                case WeaponType.SniperRifle:
+                case WeaponTypeKind.SniperRifle:
                 {
                     return 4;
                 }
-                case WeaponType.RocketLauncher:
+                case WeaponTypeKind.RocketLauncher:
                 {
                     return 5;
                 }
