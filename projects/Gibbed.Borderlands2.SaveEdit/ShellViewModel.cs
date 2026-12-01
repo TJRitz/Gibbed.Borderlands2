@@ -27,6 +27,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using Caliburn.Micro;
 using Caliburn.Micro.Contrib;
@@ -498,14 +499,120 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Added 2026-12-01 (build #242): the section viewmodel the
-        // content host is showing. ShellView binds its single
-        // ContentControl's View.Model to this, so changing the
-        // section swaps the view immediately. Raw has no viewmodel
-        // (its PropertyGrid is hosted directly in ShellView), so it
-        // maps to null and the host shows nothing behind the grid.
+        // content host is showing. Raw has no viewmodel (its
+        // PropertyGrid is hosted directly in ShellView), so it maps
+        // to null and the host shows nothing behind the grid.
         public object ActiveSection
         {
             get { return this.SectionViewModelForIndex(this._SelectedSectionIndex); }
+        }
+
+        // Fixed 2026-12-01 (build #243 follow-up): the section VIEW
+        // the content host is showing, located and bound here under
+        // a guard instead of through Caliburn's View.Model attached
+        // property. View.Model locates the view inside a binding
+        // update, so when locating or binding a section's view
+        // threw (Backpack and Bank on build #243), the binding
+        // engine swallowed it and the content area silently kept
+        // showing the previous section — the dropdown moved, the
+        // page did not. Hosting explicitly means a section always
+        // swaps: either its real view, or a visible error card
+        // naming the failure (also written to the error log).
+        // Successfully built views are cached per section viewmodel
+        // so switching back is instant and keeps scroll state;
+        // failures are not cached, so re-picking the section
+        // retries.
+        private object _ActiveSectionView;
+        private bool _ActiveSectionViewComputed;
+        private readonly Dictionary<object, object> _SectionViewCache =
+            new Dictionary<object, object>();
+
+        public object ActiveSectionView
+        {
+            get
+            {
+                if (this._ActiveSectionViewComputed == false)
+                {
+                    this.RefreshActiveSectionView();
+                }
+
+                return this._ActiveSectionView;
+            }
+        }
+
+        private void RefreshActiveSectionView()
+        {
+            this._ActiveSectionViewComputed = true;
+
+            var model = this.SectionViewModelForIndex(this._SelectedSectionIndex);
+            if (model == null)
+            {
+                this._ActiveSectionView = null;
+                return;
+            }
+
+            object cached;
+            if (this._SectionViewCache.TryGetValue(model, out cached) == true)
+            {
+                this._ActiveSectionView = cached;
+                return;
+            }
+
+            try
+            {
+                var view = ViewLocator.LocateForModel(model, null, null);
+                ViewModelBinder.Bind(model, view, null);
+                this._SectionViewCache[model] = view;
+                this._ActiveSectionView = view;
+            }
+            catch (Exception ex)
+            {
+                var sectionName = model.GetType().Name.Replace("ViewModel", string.Empty);
+                ErrorLog.Log(
+                    "Section '" + sectionName + "' failed to load; showing the error card instead.",
+                    ex);
+                this._ActiveSectionView = BuildSectionErrorView(sectionName, ex);
+            }
+        }
+
+        private static object BuildSectionErrorView(string sectionName, Exception ex)
+        {
+            var title = new TextBlock
+            {
+                Text = "The " + sectionName + " section failed to load.",
+                FontSize = 16,
+                FontWeight = FontWeights.Bold,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 8),
+            };
+            title.SetResourceReference(TextBlock.ForegroundProperty, "TjText");
+
+            var details = new TextBlock
+            {
+                Text = ex.GetType().Name + ": " + ex.Message +
+                       "\n\nDetails were written to the error log (see the Error Log section). " +
+                       "Picking the section again retries.",
+                TextWrapping = TextWrapping.Wrap,
+                MaxWidth = 560,
+            };
+            details.SetResourceReference(TextBlock.ForegroundProperty, "TjText");
+
+            var stack = new StackPanel();
+            stack.Children.Add(title);
+            stack.Children.Add(details);
+
+            var card = new Border
+            {
+                Child = stack,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(24),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            card.SetResourceReference(Border.BackgroundProperty, "TjSurface");
+            card.SetResourceReference(Border.BorderBrushProperty, "TjBorder");
+            return card;
         }
 
         // Save-dependent sections stay disabled until a save opens
@@ -596,7 +703,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.SyncSelectedBools();
+            this.RefreshActiveSectionView();
             this.NotifyOfPropertyChange(nameof(ActiveSection));
+            this.NotifyOfPropertyChange(nameof(ActiveSectionView));
             this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
             this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
             this.NotifyOfPropertyChange(nameof(ShowProfileEmptyState));

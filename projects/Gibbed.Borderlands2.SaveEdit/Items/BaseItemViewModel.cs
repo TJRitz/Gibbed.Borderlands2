@@ -583,15 +583,26 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                // Added 2026-12-01: an item the game data doesn't
-                // know is a modded (custom) item — it groups under
-                // "Custom Items" instead of "Unknown", and its row
-                // shows the raw item name (see UpdateDisplayName).
-                if (InfoManager.Items.TryGetValue(this.Item, out var item) == false)
+                // Guarded 2026-12-01: the slot list groups and sorts
+                // by these properties during its first refresh, so a
+                // throw here (odd item, game-data gap) must never
+                // take the whole Backpack/Bank page down with it.
+                try
+                {
+                    // Added 2026-12-01: an item the game data doesn't
+                    // know is a modded (custom) item — it groups under
+                    // "Custom Items" instead of "Unknown", and its row
+                    // shows the raw item name (see UpdateDisplayName).
+                    if (InfoManager.Items.TryGetValue(this.Item, out var item) == false)
+                    {
+                        return "Custom Items";
+                    }
+                    return GetDisplayNameForItemType(item.Type);
+                }
+                catch
                 {
                     return "Custom Items";
                 }
-                return GetDisplayNameForItemType(item.Type);
             }
         }
 
@@ -599,11 +610,18 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                if (InfoManager.Items.TryGetValue(this.Item, out var item) == false)
+                try
+                {
+                    if (InfoManager.Items.TryGetValue(this.Item, out var item) == false)
+                    {
+                        return 7;
+                    }
+                    return GetItemTypeOrder(item.Type);
+                }
+                catch
                 {
                     return 7;
                 }
-                return GetItemTypeOrder(item.Type);
             }
         }
         #endregion

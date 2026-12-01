@@ -70,9 +70,6 @@
              checked state shows the pressed face while a panel is open. -->
     </UserControl.Resources>
     <DockPanel Background="{DynamicResource TjBackground}">
-        <c:Message.Attach>
-            [Shortcut Control+V] = [Action PasteCode]
-        </c:Message.Attach>
         <ToolBar Name="ButtonBar"
                  DockPanel.Dock="Top">
             <xctk:DropDownButton x:Name="NewWeaponDropDownButton"
@@ -890,17 +887,15 @@
                      so they never steal keys while typing.
                      NOTE: WPF KeyGesture does not allow a bare letter
                      key (None+C throws at startup), so C / D / B are
-                     handled from KeyDown in the ViewModel instead of
-                     via [Shortcut]; Delete and the Ctrl layer use
-                     [Shortcut]. The full list is in Settings. -->
+                     handled from KeyDown in the ViewModel. Delete and
+                     the Ctrl layer are KeyBindings installed by the
+                     view's code-behind on Loaded (they used to be
+                     [Shortcut] attaches here; moved 2026-12-01 so
+                     nothing shortcut-related runs while the view is
+                     being created). The full list is in Settings. -->
                 <c:Message.Attach>
                     [Event KeyDown] = [Action OnBankKeyDown($eventArgs)];
                     [Event SelectionChanged] = [Action OnSlotsSelectionChanged($eventArgs)];
-                    [Shortcut Delete] = [Action DeleteTickedSlots];
-                    [Shortcut Control+C] = [Action CopySelectedSlotCode];
-                    [Shortcut Control+D] = [Action DuplicateSelectedSlot];
-                    [Shortcut Control+B] = [Action UnbankSelectedSlot];
-                    [Shortcut Control+Delete] = [Action DeleteSelectedSlot];
                 </c:Message.Attach>
                 <ListView.GroupStyle>
                     <GroupStyle>

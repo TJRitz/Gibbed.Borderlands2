@@ -472,7 +472,7 @@
             <ListBoxItem Content="Settings" />
         </ListBox>
         <!-- Section hosting (reworked 2026-12-01, build #242): one
-             ContentControl bound to ShellViewModel.ActiveSection.
+             ContentControl bound to ShellViewModel.ActiveSectionView.
              The old TabControl host presented save-dependent
              sections as a black pane with no save open (Terry,
              builds #222/#241) while app-level sections rendered.
@@ -503,8 +503,15 @@
                 </Button>
             </StackPanel>
             <Grid Grid.Row="1">
+                <!-- Fixed 2026-12-01: Content binds to
+                     ShellViewModel.ActiveSectionView, which locates
+                     and binds the section view under a guard. The
+                     old c:View.Model binding located views inside a
+                     binding update, so a view that failed to build
+                     (Backpack/Bank) left the previous section on
+                     screen with no sign of the failure. -->
                 <ContentControl x:Name="SectionHost"
-                                c:View.Model="{Binding Path=ActiveSection}"
+                                Content="{Binding Path=ActiveSectionView}"
                                 IsEnabled="{Binding Path=IsActiveSectionEnabled}" />
                 <xctk:PropertyGrid AutoGenerateProperties="False"
                                                    PropertyContainerStyle="{StaticResource ThemedPropertyItemStyle}"
