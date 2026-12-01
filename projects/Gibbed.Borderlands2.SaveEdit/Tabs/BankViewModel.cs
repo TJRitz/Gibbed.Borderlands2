@@ -30,6 +30,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Data;
 using Caliburn.Micro;
@@ -182,6 +183,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         private readonly List<KeyValuePair<BankSlot, Exception>> _BrokenSlots;
 
         private IBaseSlotViewModel _SelectedSlot;
+
+        // Multi-select (Ctrl/Shift+click): the rows currently selected in
+        // the list, kept in sync from SelectionChanged. A real
+        // multi-selection (more than one row) is the target set for the
+        // toolbar actions; a single selection leaves everything else
+        // untouched. Bank ticks stay sync-only and are never used here.
+        private readonly List<IBaseSlotViewModel> _SelectedSlots =
+            new List<IBaseSlotViewModel>();
 
         private readonly ICommand _NewWeapon;
         private bool _NewWeaponDropDownIsOpen;
@@ -532,6 +541,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (e.Action == NotifyCollectionChangedAction.Reset)
             {
                 BankSlotTick.ForgetAll();
+                this._SelectedSlots.Clear();
             }
 
             if (e.OldItems != null)
@@ -541,6 +551,50 @@ namespace Gibbed.Borderlands2.SaveEdit
                     BankSlotTick.ForgetSlot(item);
                 }
             }
+        }
+
+        // Multi-select (Ctrl/Shift+click): keep the mirror of the list's
+        // selection up to date. The mirror is only ever read, never
+        // written, by the action methods below.
+        public void OnSlotsSelectionChanged(SelectionChangedEventArgs e)
+        {
+            if (e == null)
+            {
+                return;
+            }
+
+            foreach (var added in e.AddedItems.OfType<IBaseSlotViewModel>())
+            {
+                if (this._SelectedSlots.Contains(added) == false)
+                {
+                    this._SelectedSlots.Add(added);
+                }
+            }
+
+            foreach (var removed in e.RemovedItems.OfType<IBaseSlotViewModel>())
+            {
+                this._SelectedSlots.Remove(removed);
+            }
+        }
+
+        // The slots an action (context menu, Ctrl+C/D/B, toolbar) should
+        // act on. A real multi-selection wins; otherwise just the
+        // selected slot. Ticked slots are deliberately NOT included:
+        // bank ticks are for targeted sync, and right-clicking a row
+        // must act on the row you clicked.
+        private List<IBaseSlotViewModel> SelectionTargets()
+        {
+            if (this._SelectedSlots.Count > 1)
+            {
+                return this._SelectedSlots.ToList();
+            }
+
+            if (this.SelectedSlot != null)
+            {
+                return new List<IBaseSlotViewModel> { this.SelectedSlot };
+            }
+
+            return new List<IBaseSlotViewModel>();
         }
 
         public void DoNewWeapon(int assetLibrarySetId)
@@ -723,13 +777,40 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Modified 2026-11-30: encode one slot to its BL2(...) code.
+        // Null when the slot has nothing to encode.
+        private string EncodeSlotCode(IBaseSlotViewModel slot)
+        {
+            if (slot == null ||
+                slot.BaseSlot == null)
+            {
+                return null;
+            }
+
+            // just a hack until I add a way to override the unique ID in Encode()
+            var copy = (IPackableSlot)slot.BaseSlot.Clone();
+            copy.UniqueId = 0;
+
+            var data = BaseDataHelper.Encode(copy, Platform.PC);
+            var sb = new StringBuilder();
+            sb.Append("BL2(");
+            sb.Append(Convert.ToBase64String(data, Base64FormattingOptions.None));
+            sb.Append(")");
+            return sb.ToString();
+        }
+
+        // Modified 2026-11-30: copy the codes of the selected slots
+        // (one code per line). A multi-selection copies all of them;
+        // a single selection copies just that slot's code.
         public IEnumerable<IResult> CopySelectedSlotCode()
         {
             yield return new DelegateResult(
                 () =>
                 {
-                    if (this.SelectedSlot == null ||
-                        this.SelectedSlot.BaseSlot == null)
+                    var codes = this.SelectionTargets()
+                        .Select(vm => this.EncodeSlotCode(vm))
+                        .Where(code => code != null);
+                    if (codes.Any() == false)
                     {
                         if (MyClipboard.SetText("") != MyClipboard.Result.Success)
                         {
@@ -742,17 +823,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         return;
                     }
 
-                    // just a hack until I add a way to override the unique ID in Encode()
-                    var copy = (IPackableSlot)this.SelectedSlot.BaseSlot.Clone();
-                    copy.UniqueId = 0;
-
-                    var data = BaseDataHelper.Encode(copy, Platform.PC);
-                    var sb = new StringBuilder();
-                    sb.Append("BL2(");
-                    sb.Append(Convert.ToBase64String(data, Base64FormattingOptions.None));
-                    sb.Append(")");
-
-                    if (MyClipboard.SetText(sb.ToString()) != MyClipboard.Result.Success)
+                    if (MyClipboard.SetText(string.Join(Environment.NewLine, codes)) != MyClipboard.Result.Success)
                     {
                         MessageBox.Show(
                             "Clipboard failure.",
@@ -763,14 +834,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 });
         }
 
-        public void DuplicateSelectedSlot()
+        // Modified 2026-11-30: duplicate one slot and return its new
+        // view model.
+        private IBaseSlotViewModel DuplicateSlot(IBaseSlotViewModel slot)
         {
-            if (this.SelectedSlot == null)
-            {
-                return;
-            }
-
-            var copy = (IPackableSlot)this.SelectedSlot.BaseSlot.Clone();
+            var copy = (IPackableSlot)slot.BaseSlot.Clone();
             copy.UniqueId = new Random().Next(int.MinValue, int.MaxValue);
             // TODO: check other item unique IDs to prevent rare collisions
 
@@ -778,13 +846,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var viewModel = new BaseWeaponViewModel(weapon);
                 this.Slots.Add(viewModel);
-                this.SelectedSlot = viewModel;
+                return viewModel;
             }
             else if (copy is BaseItem item)
             {
                 var viewModel = new BaseItemViewModel(item);
                 this.Slots.Add(viewModel);
-                this.SelectedSlot = viewModel;
+                return viewModel;
             }
             else
             {
@@ -792,34 +860,84 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public void UnbankSelectedSlot()
+        // Modified 2026-11-30: duplicate the selected slots. A
+        // multi-selection duplicates all of them; a single selection
+        // duplicates just that slot, as before.
+        public void DuplicateSelectedSlot()
         {
-            if (this.SelectedSlot == null)
+            var targets = this.SelectionTargets();
+            if (targets.Count == 0)
             {
                 return;
             }
 
-            var slot = this.SelectedSlot.BaseSlot;
-            this.Slots.Remove(this.SelectedSlot);
+            IBaseSlotViewModel lastCopy = null;
+            foreach (var target in targets)
+            {
+                lastCopy = this.DuplicateSlot(target);
+            }
 
-            if (slot is BaseWeapon weapon)
+            if (lastCopy != null)
+            {
+                this.SelectedSlot = lastCopy;
+            }
+        }
+
+        // Modified 2026-11-30: move one slot to the backpack.
+        private void UnbankSlot(IBaseSlotViewModel slot)
+        {
+            var baseSlot = slot.BaseSlot;
+            this.Slots.Remove(slot);
+
+            if (baseSlot is BaseWeapon weapon)
             {
                 this.Backpack.Slots.Add(new BackpackWeaponViewModel(new BackpackWeapon(weapon)));
             }
-            else if (slot is BaseItem item)
+            else if (baseSlot is BaseItem item)
             {
                 this.Backpack.Slots.Add(new BackpackItemViewModel(new BackpackItem(item)));
             }
         }
 
-        public void DeleteSelectedSlot()
+        // Modified 2026-11-30: move the selected slots to the backpack.
+        // A multi-selection moves all of them; a single selection moves
+        // just that slot, as before.
+        public void UnbankSelectedSlot()
         {
-            if (this.SelectedSlot == null)
+            var targets = this.SelectionTargets();
+            if (targets.Count == 0)
             {
                 return;
             }
 
-            this.Slots.Remove(this.SelectedSlot);
+            foreach (var target in targets)
+            {
+                this.UnbankSlot(target);
+            }
+
+            if (this.SelectedSlot != null &&
+                this.Slots.Contains(this.SelectedSlot) == false)
+            {
+                this.SelectedSlot = this.Slots.FirstOrDefault();
+            }
+        }
+
+        // Modified 2026-11-30: delete the selected slots. A
+        // multi-selection deletes all of them; a single selection
+        // deletes just that slot, as before.
+        public void DeleteSelectedSlot()
+        {
+            var targets = this.SelectionTargets();
+            if (targets.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var target in targets)
+            {
+                this.Slots.Remove(target);
+            }
+
             this.SelectedSlot = this.Slots.FirstOrDefault();
         }
 

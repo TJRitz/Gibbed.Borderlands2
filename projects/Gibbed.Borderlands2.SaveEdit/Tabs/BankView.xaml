@@ -107,26 +107,26 @@
                  buttons as the Backpack. Copy/Duplicate/Delete use the
                  Bank's SelectedSlot methods; Add to Backpack is
                  UnbankSelectedSlot, which moves the slot to the backpack. -->
-            <Button ToolTip="Copy the code of the selected slot">
+            <Button ToolTip="Copy the codes of the selected slots">
                 <c:Message.Attach>CopySelectedSlotCode</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Copy Code" />
                 </StackPanel>
             </Button>
             <Button x:Name="DuplicateSelectedSlot"
-                    ToolTip="Duplicate the selected slot">
+                    ToolTip="Duplicate the selected slots">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Duplicate" />
                 </StackPanel>
             </Button>
             <Button x:Name="UnbankSelectedSlot"
-                    ToolTip="Move the selected slot to the backpack">
+                    ToolTip="Move the selected slots to the backpack">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Add to Backpack" />
                 </StackPanel>
             </Button>
             <Button x:Name="DeleteSelectedSlot"
-                    ToolTip="Delete the selected slot">
+                    ToolTip="Delete the selected slots">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Delete" />
                 </StackPanel>
@@ -370,11 +370,11 @@
                 <xctk:DropDownButton.DropDownContent>
                     <StackPanel>
                         <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:DropDownButton}}, Path=DataContext.ApplyTJPreset1}"
-                                ToolTip="TJ's Preset 1: binary pistols, flying SMGs, damage snipers, damage assault rifles, vertical-grip shotguns, damage launchers">
+                                ToolTip="TJ's Preset 1: damage pistols, damage SMGs, damage snipers, damage assault rifles, vertical-grip shotguns, damage launchers">
                             <Label Content="TJ's Preset 1" />
                         </Button>
                         <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:DropDownButton}}, Path=DataContext.ApplyTJPreset2}"
-                                ToolTip="TJ's Preset 2: damage pistols, damage SMGs, crit snipers, wild assault rifles, vertical-grip shotguns, damage launchers">
+                                ToolTip="TJ's Preset 2: binary pistols, flying SMGs, crit snipers, wild assault rifles, vertical-grip shotguns, damage launchers">
                             <Label Content="TJ's Preset 2" />
                         </Button>
                     </StackPanel>
@@ -404,7 +404,7 @@
                       ItemsSource="{Binding Source={StaticResource SlotCollectionViewSource}}"
                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                       SelectedValue="{Binding Path=SelectedSlot}"
-                      SelectionMode="Single">
+                      SelectionMode="Extended">
                 <!-- Forced dark template (2026-11-30): the default ListView
                      template renders a white empty panel when no save is
                      loaded. This template guarantees the panel matches the
@@ -422,6 +422,7 @@
                     </ControlTemplate>
                 </ListView.Template>
                 <c:Message.Attach>
+                    [Event SelectionChanged] = [Action OnSlotsSelectionChanged($eventArgs)];
                     [Shortcut Delete] = [Action DeleteSelectedSlot];
                     [Shortcut Control+C] = [Action CopySelectedSlotCode];
                     [Shortcut Control+D] = [Action DuplicateSelectedSlot];

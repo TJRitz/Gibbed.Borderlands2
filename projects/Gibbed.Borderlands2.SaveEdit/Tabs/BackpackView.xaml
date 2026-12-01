@@ -109,26 +109,26 @@
                     <Label Content="Open in Hybrid Editor" />
                 </StackPanel>
             </Button>
-            <Button ToolTip="Copy the codes of all ticked slots (or the selected slot if none are ticked)">
+            <Button ToolTip="Copy the codes of the selected slots (or all ticked slots when only one is selected)">
                 <c:Message.Attach>CopyTickedSlotCodes</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Copy Code" />
                 </StackPanel>
             </Button>
             <Button x:Name="DuplicateTickedSlots"
-                    ToolTip="Duplicate all ticked slots (or the selected slot if none are ticked)">
+                    ToolTip="Duplicate the selected slots (or all ticked slots when only one is selected)">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Duplicate" />
                 </StackPanel>
             </Button>
             <Button x:Name="BankTickedSlots"
-                    ToolTip="Move all ticked slots to the bank (or the selected slot if none are ticked)">
+                    ToolTip="Move the selected slots to the bank (or all ticked slots when only one is selected)">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Add to Bank" />
                 </StackPanel>
             </Button>
             <Button x:Name="DeleteTickedSlots"
-                    ToolTip="Delete all ticked slots (or the selected slot if none are ticked)">
+                    ToolTip="Delete the selected slots (or all ticked slots when only one is selected)">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Delete" />
                 </StackPanel>
@@ -365,11 +365,11 @@
                 <xctk:DropDownButton.DropDownContent>
                     <StackPanel>
                         <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:DropDownButton}}, Path=DataContext.ApplyTJPreset1}"
-                                ToolTip="TJ's Preset 1: binary pistols, flying SMGs, damage snipers, damage assault rifles, vertical-grip shotguns, damage launchers">
+                                ToolTip="TJ's Preset 1: damage pistols, damage SMGs, damage snipers, damage assault rifles, vertical-grip shotguns, damage launchers">
                             <Label Content="TJ's Preset 1" />
                         </Button>
                         <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:DropDownButton}}, Path=DataContext.ApplyTJPreset2}"
-                                ToolTip="TJ's Preset 2: damage pistols, damage SMGs, crit snipers, wild assault rifles, vertical-grip shotguns, damage launchers">
+                                ToolTip="TJ's Preset 2: binary pistols, flying SMGs, crit snipers, wild assault rifles, vertical-grip shotguns, damage launchers">
                             <Label Content="TJ's Preset 2" />
                         </Button>
                     </StackPanel>
@@ -394,7 +394,7 @@
                       ItemsSource="{Binding Source={StaticResource SlotCollectionViewSource}}"
                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                       SelectedValue="{Binding Path=SelectedSlot}"
-                      SelectionMode="Single">
+                      SelectionMode="Extended">
                 <!-- Forced dark template (2026-11-30): the default ListView
                      template renders a white empty panel when no save is
                      loaded. This template guarantees the panel matches the
@@ -415,12 +415,14 @@
                      slots (bulk actions). They only fire when the backpack list has
                      focus, so they do not steal keys while typing in a text field;
                      the actions also check for a focused text box. The Ctrl
-                     versions still work on the selected slot only.
+                     versions work on the selected slots (all of them,
+                     when more than one is selected).
                      NOTE: WPF KeyGesture does not allow a bare letter key
                      (None+C throws at startup), so C / D / B are handled from
                      KeyDown in the ViewModel instead of via [Shortcut]. -->
                 <c:Message.Attach>
                     [Event KeyDown] = [Action OnBackpackKeyDown($eventArgs)];
+                    [Event SelectionChanged] = [Action OnSlotsSelectionChanged($eventArgs)];
                     [Shortcut Delete] = [Action DeleteTickedSlots];
                     [Shortcut Control+C] = [Action CopySelectedSlotCode];
                     [Shortcut Control+D] = [Action DuplicateSelectedSlot];

@@ -249,6 +249,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         private readonly Dictionary<IBackpackSlotViewModel, int> _TickOrders =
             new Dictionary<IBackpackSlotViewModel, int>();
         private int _TickCounter;
+
+        // Multi-select (Ctrl/Shift+click): the rows currently selected in
+        // the list, kept in sync from SelectionChanged. A real
+        // multi-selection (more than one row) is the target set for the
+        // bulk toolbar actions; a single selection leaves the tick-box
+        // workflow untouched.
+        private readonly List<IBackpackSlotViewModel> _SelectedSlots =
+            new List<IBackpackSlotViewModel>();
         #endregion
 
         #region Properties
@@ -595,6 +603,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (e.Action == NotifyCollectionChangedAction.Reset)
             {
                 this._TickOrders.Clear();
+                this._SelectedSlots.Clear();
             }
 
             if (e.NewItems != null)
@@ -642,6 +651,75 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 slot.Index = index++;
             }
+        }
+
+        // Multi-select (Ctrl/Shift+click): keep the mirror of the list's
+        // selection up to date. The mirror is only ever read, never
+        // written, by the action methods below.
+        public void OnSlotsSelectionChanged(SelectionChangedEventArgs e)
+        {
+            if (e == null)
+            {
+                return;
+            }
+
+            foreach (var added in e.AddedItems.OfType<IBackpackSlotViewModel>())
+            {
+                if (this._SelectedSlots.Contains(added) == false)
+                {
+                    this._SelectedSlots.Add(added);
+                }
+            }
+
+            foreach (var removed in e.RemovedItems.OfType<IBackpackSlotViewModel>())
+            {
+                this._SelectedSlots.Remove(removed);
+            }
+        }
+
+        // The slots a bulk toolbar action (Copy/Duplicate/Add to Bank/
+        // Delete) should act on. A real multi-selection (more than one
+        // row) is the newest pick and wins over the tick boxes;
+        // otherwise the ticked slots; otherwise just the selected slot.
+        private List<IBackpackSlotViewModel> BulkTargets()
+        {
+            if (this._SelectedSlots.Count > 1)
+            {
+                return this._SelectedSlots.ToList();
+            }
+
+            var ticked = this.TickedSlots.ToList();
+            if (ticked.Count > 0)
+            {
+                return ticked;
+            }
+
+            if (this.SelectedSlot != null)
+            {
+                return new List<IBackpackSlotViewModel> { this.SelectedSlot };
+            }
+
+            return new List<IBackpackSlotViewModel>();
+        }
+
+        // The slots a single-slot action (context menu, Ctrl+C/D/B)
+        // should act on. A real multi-selection wins; otherwise just
+        // the selected slot. Ticked slots are deliberately NOT
+        // included here: right-clicking a row must act on the row
+        // you clicked, not on whatever is ticked elsewhere.
+        private List<IBackpackSlotViewModel> SelectionTargets()
+        {
+            if (this._SelectedSlots.Count > 1)
+            {
+                return this._SelectedSlots.ToList();
+            }
+
+            if (this.SelectedSlot != null)
+            {
+                return new List<IBackpackSlotViewModel> { this.SelectedSlot };
+            }
+
+            return new List<IBackpackSlotViewModel>();
         }
 
         // Modified 2026-11-29: a fresh unique ID that does not collide with
@@ -930,13 +1008,18 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Modified 2026-11-30: copy the codes of the selected slots
+        // (one code per line). A multi-selection copies all of them;
+        // a single selection copies just that slot's code.
         public IEnumerable<IResult> CopySelectedSlotCode()
         {
             yield return new DelegateResult(
                 () =>
                 {
-                    if (this.SelectedSlot == null ||
-                        this.SelectedSlot.BackpackSlot == null)
+                    var codes = this.SelectionTargets()
+                        .Where(vm => vm.BackpackSlot != null)
+                        .Select(vm => EncodeSlotToCode(vm.BackpackSlot));
+                    if (codes.Any() == false)
                     {
                         if (MyClipboard.SetText("") != MyClipboard.Result.Success)
                         {
@@ -949,13 +1032,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                         return;
                     }
 
-                    CopyTextToClipboard(EncodeSlotToCode(this.SelectedSlot.BackpackSlot));
+                    CopyTextToClipboard(string.Join(Environment.NewLine, codes));
                 });
         }
 
         // Modified 2026-11-29: copy the codes of all ticked slots at once
         // (one code per line, so they paste back as a batch). If nothing is
         // ticked, it copies just the selected slot's code.
+        // Modified 2026-11-30: a real multi-selection (Ctrl/Shift+click)
+        // wins over the tick boxes (see BulkTargets).
         public IEnumerable<IResult> CopyTickedSlotCodes()
         {
             yield return new DelegateResult(
@@ -966,13 +1051,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         return;
                     }
 
-                    var targets = this.TickedSlots.ToList();
-                    if (targets.Count == 0 &&
-                        this.SelectedSlot != null &&
-                        this.SelectedSlot.BackpackSlot != null)
-                    {
-                        targets.Add(this.SelectedSlot);
-                    }
+                    var targets = this.BulkTargets();
 
                     var codes = targets
                         .Where(vm => vm.BackpackSlot != null)
@@ -1011,18 +1090,33 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Modified 2026-11-30: duplicate the selected slots. A
+        // multi-selection duplicates all of them; a single selection
+        // duplicates just that slot, as before.
         public void DuplicateSelectedSlot()
         {
-            if (this.SelectedSlot == null)
+            var targets = this.SelectionTargets();
+            if (targets.Count == 0)
             {
                 return;
             }
 
-            this.SelectedSlot = this.DuplicateSlot(this.SelectedSlot);
+            IBackpackSlotViewModel lastCopy = null;
+            foreach (var target in targets)
+            {
+                lastCopy = this.DuplicateSlot(target);
+            }
+
+            if (lastCopy != null)
+            {
+                this.SelectedSlot = lastCopy;
+            }
         }
 
         // Modified 2026-11-29: duplicate all ticked slots at once. If nothing
         // is ticked, it duplicates just the selected slot.
+        // Modified 2026-11-30: a real multi-selection (Ctrl/Shift+click)
+        // wins over the tick boxes (see BulkTargets).
         public void DuplicateTickedSlots()
         {
             if (IsTypingInTextField() == true)
@@ -1030,10 +1124,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var targets = this.TickedSlots.ToList();
+            var targets = this.BulkTargets();
             if (targets.Count == 0)
             {
-                this.DuplicateSelectedSlot();
                 return;
             }
 
@@ -1065,29 +1158,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Modified 2026-11-30: move the selected slots to the bank. A
+        // multi-selection moves all of them; a single selection moves
+        // just that slot, as before.
         public void BankSelectedSlot()
         {
-            if (this.SelectedSlot == null)
-            {
-                return;
-            }
-
-            this.BankSlot(this.SelectedSlot);
-        }
-
-        // Modified 2026-11-29: move all ticked slots to the bank at once.
-        // If nothing is ticked, it banks just the selected slot.
-        public void BankTickedSlots()
-        {
-            if (IsTypingInTextField() == true)
-            {
-                return;
-            }
-
-            var targets = this.TickedSlots.ToList();
+            var targets = this.SelectionTargets();
             if (targets.Count == 0)
             {
-                this.BankSelectedSlot();
                 return;
             }
 
@@ -1103,19 +1181,58 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public void DeleteSelectedSlot()
+        // Modified 2026-11-29: move all ticked slots to the bank at once.
+        // If nothing is ticked, it banks just the selected slot.
+        // Modified 2026-11-30: a real multi-selection (Ctrl/Shift+click)
+        // wins over the tick boxes (see BulkTargets).
+        public void BankTickedSlots()
         {
-            if (this.SelectedSlot == null)
+            if (IsTypingInTextField() == true)
             {
                 return;
             }
 
-            this.Slots.Remove(this.SelectedSlot);
+            var targets = this.BulkTargets();
+            if (targets.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var target in targets)
+            {
+                this.BankSlot(target);
+            }
+
+            if (this.SelectedSlot != null &&
+                this.Slots.Contains(this.SelectedSlot) == false)
+            {
+                this.SelectedSlot = this.Slots.FirstOrDefault();
+            }
+        }
+
+        // Modified 2026-11-30: delete the selected slots. A
+        // multi-selection deletes all of them; a single selection
+        // deletes just that slot, as before.
+        public void DeleteSelectedSlot()
+        {
+            var targets = this.SelectionTargets();
+            if (targets.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var target in targets)
+            {
+                this.Slots.Remove(target);
+            }
+
             this.SelectedSlot = this.Slots.FirstOrDefault();
         }
 
         // Modified 2026-11-29: delete all ticked slots at once. If nothing
         // is ticked, it deletes just the selected slot.
+        // Modified 2026-11-30: a real multi-selection (Ctrl/Shift+click)
+        // wins over the tick boxes (see BulkTargets).
         public void DeleteTickedSlots()
         {
             if (IsTypingInTextField() == true)
@@ -1123,10 +1240,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var targets = this.TickedSlots.ToList();
+            var targets = this.BulkTargets();
             if (targets.Count == 0)
             {
-                this.DeleteSelectedSlot();
                 return;
             }
 

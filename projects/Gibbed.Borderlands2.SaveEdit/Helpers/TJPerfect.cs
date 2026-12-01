@@ -93,7 +93,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     { "sight", new[] { "GD_Weap_Pistol.Sight.Pistol_Sight_Maliwan" } },
                     { "grip", new[] { "GD_Weap_Pistol.Grip.Pistol_Grip_Jakobs" } },
-                    { "accessory #1", new[] { "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double" } },
+                    { "accessory #1", new[] { "GD_Weap_Pistol.Accessory.Pistol_Accessory_Tech_2_Damage" } },
                 }
             },
             {
@@ -103,7 +103,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     { "sight", new[] { "GD_Weap_SMG.Sight.SMG_Sight_Maliwan" } },
                     { "grip", new[] { "GD_Weap_SMG.Grip.SMG_Grip_Dahl" } },
                     { "stock", new[] { "GD_Weap_SMG.Stock.SMG_Stock_Dahl" } },
-                    { "accessory #1", new[] { "GD_Weap_SMG.Accessory.SMG_Accessory_Body3_Accelerated" } },
+                    { "accessory #1", new[] { "GD_Weap_SMG.Accessory.SMG_Accessory_Body2_Damage" } },
                 }
             },
             {
@@ -147,8 +147,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             },
         };
 
-        // Preset 2 differs from Preset 1 only in the accessory: damage
-        // pistols, damage SMGs, crit snipers, wild assault rifles.
+        // Preset 2 differs from Preset 1 only in the accessory: binary
+        // pistols, flying SMGs, crit snipers, wild assault rifles.
         // Shotguns and launchers are identical in both presets.
         private static readonly Dictionary<string, Dictionary<string, string[]>> _Preset2 =
             new Dictionary<string, Dictionary<string, string[]>>
@@ -159,7 +159,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     { "sight", new[] { "GD_Weap_Pistol.Sight.Pistol_Sight_Maliwan" } },
                     { "grip", new[] { "GD_Weap_Pistol.Grip.Pistol_Grip_Jakobs" } },
-                    { "accessory #1", new[] { "GD_Weap_Pistol.Accessory.Pistol_Accessory_Tech_2_Damage" } },
+                    { "accessory #1", new[] { "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double" } },
                 }
             },
             {
@@ -169,7 +169,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     { "sight", new[] { "GD_Weap_SMG.Sight.SMG_Sight_Maliwan" } },
                     { "grip", new[] { "GD_Weap_SMG.Grip.SMG_Grip_Dahl" } },
                     { "stock", new[] { "GD_Weap_SMG.Stock.SMG_Stock_Dahl" } },
-                    { "accessory #1", new[] { "GD_Weap_SMG.Accessory.SMG_Accessory_Body2_Damage" } },
+                    { "accessory #1", new[] { "GD_Weap_SMG.Accessory.SMG_Accessory_Body3_Accelerated" } },
                 }
             },
             {

@@ -694,29 +694,56 @@ namespace Gibbed.Borderlands2.SaveEdit
                 var balance = weaponTypeBalance.Create(weaponType);
 
                 // Added 2026-11-30 (TJRitz fork): Manufacturer and Body are
-                // pooled across every balance of this weapon TYPE, not just
+                // pooled across every balance of this weapon FAMILY, not just
                 // the selected balance - Terry wants to pick any manufacturer
                 // or body for a gun and let the sanity checker warn about a
                 // mismatch instead of locking the list to one manufacturer.
                 // Every other slot stays balance-driven.
-                var manufacturers = new List<string>();
-                var bodyParts = new List<string>();
-                foreach (var kv in InfoManager.WeaponBalance.Items)
+                //
+                // Family, not type: a type IS its manufacturer in the data
+                // (every Vladof assault-rifle balance carries manufacturer
+                // Vladof, and so on for all 57 types), so pooling by type
+                // could only ever offer the one manufacturer the gun
+                // already has. Pooling by family is what offers the other
+                // makers of the same weapon.
+                var family = PickerBuilder.FamilyNameForPath(weaponType.ResourcePath);
+                var familyTypes = new List<WeaponTypeDefinition>();
+                if (family != null)
                 {
-                    if (kv.Value.IsSuitableFor(weaponType) == false)
+                    foreach (var typeEntry in InfoManager.WeaponTypes.Items)
                     {
-                        continue;
+                        if (PickerBuilder.FamilyNameForPath(typeEntry.Key) == family)
+                        {
+                            familyTypes.Add(typeEntry.Value);
+                        }
                     }
-
-                    var pooledBalance = kv.Value.Create(weaponType);
-                    if (pooledBalance.Manufacturers != null)
-                    {
-                        manufacturers.AddRange(pooledBalance.Manufacturers);
-                    }
-
-                    bodyParts.AddRange(pooledBalance.Parts.BodyParts);
                 }
 
+                if (familyTypes.Count == 0)
+                {
+                    familyTypes.Add(weaponType);
+                }
+
+                var manufacturers = new List<string>();
+                var bodyParts = new List<string>();
+                foreach (var familyType in familyTypes)
+                {
+                    foreach (var kv in InfoManager.WeaponBalance.Items)
+                    {
+                        if (kv.Value.IsSuitableFor(familyType) == false)
+                        {
+                            continue;
+                        }
+
+                        var pooledBalance = kv.Value.Create(familyType);
+                        if (pooledBalance.Manufacturers != null)
+                        {
+                            manufacturers.AddRange(pooledBalance.Manufacturers);
+                        }
+
+                        bodyParts.AddRange(pooledBalance.Parts.BodyParts);
+                    }
+                }
                 // The balance's own lists, for the warnings above: the
                 // pooled lists cannot tell a cross-balance pick from a
                 // legal one. A null Manufacturers list means the balance

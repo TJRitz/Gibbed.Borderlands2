@@ -55,7 +55,7 @@
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjTextMuted}"
                        Margin="0,2,0,0">
-                <Run Text="Maliwan sight, Jakobs grip. Accessory: binary (Preset 1) or damage (Preset 2)." />
+                <Run Text="Maliwan sight, Jakobs grip. Accessory: damage (Preset 1) or binary (Preset 2)." />
             </TextBlock>
             <StackPanel Orientation="Horizontal"
                         Margin="0,4,0,0">
@@ -79,7 +79,7 @@
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjTextMuted}"
                        Margin="0,2,0,0">
-                <Run Text="Maliwan sight, Dahl grip, Dahl stock. Accessory: flying (Preset 1) or damage (Preset 2)." />
+                <Run Text="Maliwan sight, Dahl grip, Dahl stock. Accessory: damage (Preset 1) or flying (Preset 2)." />
             </TextBlock>
             <StackPanel Orientation="Horizontal"
                         Margin="0,4,0,0">
