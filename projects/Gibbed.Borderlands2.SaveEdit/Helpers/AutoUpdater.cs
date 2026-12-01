@@ -46,6 +46,9 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // The exe attached to every release by .github/workflows/build.yml.
         public const string ExeAssetName = "TJ Ritzs Borderlands 2 Save Editor.exe";
+        // GitHub replaces spaces with dots in release asset names on every
+        // upload path (web UI, API, gh CLI), so the exe asset is always this.
+        public const string ExeAssetNameDotted = "TJ.Ritzs.Borderlands.2.Save.Editor.exe";
 
         public sealed class UpdateInfo
         {
@@ -109,7 +112,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
 
                     string name = GetString(asset, "name");
-                    if (name != ExeAssetName)
+                    if (name != ExeAssetName && name != ExeAssetNameDotted)
                     {
                         continue;
                     }
