@@ -1262,7 +1262,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 GroupOrder = CustomItems.GroupOrder(custom.Group),
                 SubGroupOrder = 0,
                 Custom = custom,
-                Note = custom.Note,
+                Note = CustomItems.DisplayNote(custom),
                 ScreenshotPath = custom.ScreenshotPath,
             };
         }

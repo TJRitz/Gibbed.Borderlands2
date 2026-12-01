@@ -220,5 +220,34 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
         }
+
+        // Added 2026-12-01: second copies of the Borderlands2.exe
+        // backups made by Game Patches (Settings), in the data
+        // folder. The main backup sits next to the game exe; this
+        // one survives even if the game folder is cleaned out.
+        // Null when no folder can be used — Game Patches then
+        // relies on the next-to-the-exe backup alone.
+        public static string GameBackupsFolder
+        {
+            get
+            {
+                var folder = DataFolder;
+                if (folder == null)
+                {
+                    return null;
+                }
+
+                try
+                {
+                    var path = Path.Combine(folder, "game-backups");
+                    Directory.CreateDirectory(path);
+                    return path;
+                }
+                catch
+                {
+                    return null;
+                }
+            }
+        }
     }
 }

@@ -9,8 +9,10 @@
 //     byte-identical against the editor's own codec rules, so each
 //     one builds through the ordinary slot paths. Hybrids carry a
 //     warning: the game's sanity check deletes them on load
-//     unless it is disabled (OpenBLCMM hex edit or the
-//     Sanity Saver SDK mod) — keep them in the Bank.
+//     unless it is disabled (Settings → Game Patches in this
+//     editor, OpenBLCMM hex edit, or the Sanity Saver SDK
+//     mod) — keep them in the Bank. When this PC's game
+//     already has the check disabled, the notes say so.
 //
 //   * The community catalog: items.json from the public
 //     TJRitz/Borderlands2-Custom-Items repo, fetched over HTTPS,
@@ -80,6 +82,28 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 get { return this.Code != null; }
             }
+        }
+
+        // The note as shown in the pickers and gear browser. When
+        // this PC's Borderlands2.exe already has the sanity check
+        // disabled (GamePatcher can see the patched bytes), hybrid
+        // warnings say so instead of warning about a check that
+        // is not there.
+        public static string DisplayNote(CustomItemEntry entry)
+        {
+            var note = entry == null ? null : entry.Note;
+            if (string.IsNullOrEmpty(note) == true)
+            {
+                return note;
+            }
+
+            if (note.IndexOf("sanity check is disabled", StringComparison.Ordinal) >= 0 &&
+                GamePatcher.IsSanityCheckDisabledFor(entry.IsWeapon) == true)
+            {
+                return note + " Your game already has the sanity check disabled, so this one is safe to carry.";
+            }
+
+            return note;
         }
 
         public static int GroupOrder(string group)
@@ -703,7 +727,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Class Mod (Maya)",
                 Description = "Legendary Siren built on Antagonist shield parts: cooldown and gun damage with the Antagonist's spike effect.",
-                Note = "Hybrid — unverified. Treat as Bank only unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod).",
+                Note = "Hybrid — unverified. Treat as Bank only unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod).",
                 IsWeapon = false,
                 SetId = 9,
                 Item = "GD_ClassMods.A_Item_Siren.ClassMod_Siren_Z_LegendarySiren",
@@ -717,7 +741,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Rocket Launcher",
                 Description = "Norfleet hybrid with stacked damage parts from the 2013 black-rarity era.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_Launchers.A_Weapons.WT_Maliwan_Launcher",
@@ -731,7 +755,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Rocket Launcher",
                 Description = "Ahab (Gee's no-drop balance) hybrid with Norfleet and Badaboom parts stacked in.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 1,
                 WeaponType = "GD_Weap_Launchers.A_Weapons.WT_Torgue_Launcher",
@@ -745,7 +769,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Rocket Launcher",
                 Description = "Nukem hybrid with stacked damage parts.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_Launchers.A_Weapons.WT_Torgue_Launcher",
@@ -759,7 +783,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Shotgun",
                 Description = "Conference Call with Infinity infinite-ammo behaviour grafted on.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_Shotgun.A_Weapons.WT_Hyperion_Shotgun",
@@ -773,7 +797,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Shotgun",
                 Description = "Conference Call with stacked fire-rate parts.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_Shotgun.A_Weapons.WT_Hyperion_Shotgun",
@@ -787,7 +811,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Pistol",
                 Description = "Infinity with fire-rate parts stacked to 38.2 (legit max is 10.4).",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_Pistol.A_Weapons.WeaponType_Vladof_Pistol",
@@ -801,7 +825,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Assault Rifle",
                 Description = "Shredifier balance firing rockets.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_AssaultRifle.A_Weapons.WT_Vladof_AssaultRifle",
@@ -815,7 +839,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Assault Rifle",
                 Description = "Shredifier balance firing Nukem nukes.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_AssaultRifle.A_Weapons.WT_Vladof_AssaultRifle",
@@ -829,7 +853,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Rocket Launcher",
                 Description = "Nukem with Infinity infinite ammo.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_Launchers.A_Weapons.WT_Torgue_Launcher",
@@ -843,7 +867,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Shotgun",
                 Description = "Shotgun 1340 balance firing infinite nukes.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_Shotgun.A_Weapons.WT_Hyperion_Shotgun",
@@ -857,7 +881,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Assault Rifle",
                 Description = "Shredifier with stacked fire-rate parts — a minigun hose.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_AssaultRifle.A_Weapons.WT_Vladof_AssaultRifle",
@@ -871,7 +895,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Rocket Launcher",
                 Description = "Self-knockback build for rocket jumping. Bring a huge shield.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_AssaultRifle.A_Weapons.WT_Vladof_AssaultRifle",
@@ -885,7 +909,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Pistol",
                 Description = "Jakobs pistol firing Nukem nukes.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_Pistol.A_Weapons.WeaponType_Jakobs_Pistol",
@@ -899,7 +923,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Pistol",
                 Description = "Infinity balance with Madhous! bouncing-bullet behaviour.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_Pistol.A_Weapons.WeaponType_Vladof_Pistol",
@@ -913,7 +937,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Pistol",
                 Description = "Infinity balance firing Norfleet orbs with infinite ammo.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_Pistol.A_Weapons.WeaponType_Vladof_Pistol",
@@ -927,7 +951,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Pistol",
                 Description = "Norfleet balance dressed as a Rubi — the old modded Rubi build.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 9,
                 WeaponType = "GD_Weap_Launchers.A_Weapons.WT_Torgue_Launcher",
@@ -941,7 +965,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "SMG",
                 Description = "Extreme self-knockback jump gun.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_SMG.A_Weapons.WT_SMG_Bandit",
@@ -955,7 +979,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Shield",
                 Description = "Capacity parts stacked to roughly one million shield.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = false,
                 SetId = 0,
                 Item = "GD_Shields.A_Item.Shield_Chimera_05_Legendary",
@@ -969,7 +993,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Shield",
                 Description = "Bee with multiple elemental capacitors stacked.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = false,
                 SetId = 0,
                 Item = "GD_Shields.A_Item.Shield_Impact_05_Legendary",
@@ -983,7 +1007,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Shield",
                 Description = "Bee immune to both fire and corrosive (a legit Bee takes one immunity).",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = false,
                 SetId = 0,
                 Item = "GD_Shields.A_Item.Shield_Impact_05_Legendary",
@@ -997,7 +1021,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Grenade Mod",
                 Description = "Magic Missile with stacked grenade parts.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = false,
                 SetId = 9,
                 Item = "GD_Aster_GrenadeMods.A_Item.GrenadeMod_MagicSpell",
@@ -1011,7 +1035,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Relic",
                 Description = "Vitality relic with its health bonus part repeated across slots.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = false,
                 SetId = 0,
                 Item = "GD_Artifacts.A_Item.Artifact_Vitality",
@@ -1025,7 +1049,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Relic",
                 Description = "Strength relic with melee parts repeated across slots.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = false,
                 SetId = 0,
                 Item = "GD_Artifacts.A_Item.Artifact_Strength",
@@ -1039,7 +1063,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Relic",
                 Description = "Moxxi's Endowment with XP-bonus parts stacked.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = false,
                 SetId = 0,
                 Item = "GD_Artifacts.A_Item_Unique.Artifact_Endowment",
@@ -1053,7 +1077,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Class Mod (Axton)",
                 Description = "Pointman with Grit parts repeated — near-invincible with 5 points in Grit.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = false,
                 SetId = 0,
                 Item = "GD_ClassMods.A_Item_Soldier.ClassMod_Soldier_Pointman",
@@ -1067,7 +1091,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Class Mod (Maya)",
                 Description = "Banshee with the Fleet part repeated in eight slots: +22 Fleet.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = false,
                 SetId = 0,
                 Item = "GD_ClassMods.A_Item_Siren.ClassMod_Siren_Banshee",
@@ -1081,7 +1105,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Shield",
                 Description = "Rough Rider with capacity driven to zero for Fleet builds.",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = false,
                 SetId = 4,
                 Item = "GD_Sage_Shields.A_Item_Custom.Shield_Buckler",
@@ -1095,7 +1119,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Group = "Hybrids — Bank / sanity check off",
                 Type = "Pistol",
                 Description = "Infinity with a slag elemental part — a combo the game never rolls. Authored from parts (the circulating 'slag' codes decode to Shock).",
-                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (OpenBLCMM hex edit or the Sanity Saver SDK mod). Keep it in the Bank.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
                 IsWeapon = true,
                 SetId = 0,
                 WeaponType = "GD_Weap_Pistol.A_Weapons.WeaponType_Vladof_Pistol",

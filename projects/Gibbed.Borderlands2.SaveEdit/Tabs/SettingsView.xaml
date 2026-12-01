@@ -467,6 +467,64 @@
                 </StackPanel>
             </Border>
 
+            <!-- Added 2026-12-01 (TJRitz fork): Game Patches. The
+                 editor patches Borderlands2.exe itself (the sanity
+                 check first), so hybrid/modded gear from Custom
+                 Items survives without OpenBLCMM or the Hex
+                 Multitool. A timestamped backup is always made
+                 before patching, and Restore puts it back. -->
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="game patches"
+                               Style="{StaticResource SettingsCardHeadingStyle}" />
+                    <TextBlock Text="patch Borderlands 2 itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. weapons are covered now; the item check (shields, grenades, class mods, relics) is still being verified, so item hybrids need the Sanity Saver SDK mod for now — the read-only diagnostic below is gathering the evidence."
+                               Margin="0,0,0,4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="game exe:"
+                               Width="110"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <TextBox Width="380"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding Path=GameExePath, Mode=TwoWay}"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}" />
+                        <Button x:Name="BrowseForGameExe"
+                                Content="browse…"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Path=GamePatchStatusText}"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="{Binding Path=GamePatchBackupText}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <StackPanel Style="{StaticResource SettingsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Button x:Name="DisableSanityCheck"
+                                Content="disable sanity check"
+                                Padding="8,4" />
+                        <Button x:Name="RestoreGameExe"
+                                Content="restore original"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                        <Button x:Name="RefreshGamePatchState"
+                                Content="check again"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                    </StackPanel>
+                    <TextBlock Text="how it stays safe: the game must be closed, the patch is found by byte pattern (never a guessed offset) and refused if it doesn't match exactly once, a timestamped backup of Borderlands2.exe is written and verified before anything changes, and the patched exe is re-checked byte-for-byte afterwards — if anything looks wrong, the backup goes straight back. restore copies that backup back over the exe."
+                               Margin="0,8,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                </StackPanel>
+            </Border>
+
             <!-- Added 2026-12-01 (TJRitz fork): the full keyboard
                  shortcut list, so the plain-key layer is written down
                  somewhere in the app instead of living only in

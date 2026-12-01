@@ -1,0 +1,1559 @@
+// Added 2026-12-01 (TJRitz fork): Game Patches — patch the game's
+// own exe from inside the editor, starting with the item sanity
+// check. The sanity check deletes hybrid/modded gear on load; with
+// it disabled, hybrids survive (see Custom Items). Until now that
+// meant a separate tool (OpenBLCMM's hex edit, the Borderlands Hex
+// Multitool, or the Sanity Saver SDK mod). This does the same edit
+// here so the editor is an all-in-one tool.
+//
+// The check is two native validators: ValidateWeaponDefinition
+// (nine per-slot branch flips, patterns verified from the
+// community hex-edit archive) and ValidateItemDefinition (no
+// publicly archived Windows patterns — see the item diagnostic
+// below; item sites are only enabled once verified against a
+// real exe, never guessed).
+//
+// Safety rules (all mandatory, in order):
+//   * Never patch while Borderlands 2 is running.
+//   * Patch by byte-pattern search with wildcards, never by fixed
+//     offset. A pattern must match exactly once; zero or multiple
+//     matches means "unknown build" and nothing is written.
+//   * Before any write, a timestamped backup of the exe is made
+//     next to the exe (and a second copy in the AppData data
+//     folder). If no backup can be written, nothing is patched.
+//   * The backup is read back and compared byte-for-byte with the
+//     original before the patch goes in.
+//   * Only the bytes that differ are written, in place. The file
+//     is then re-read and verified: same length, patched pattern
+//     present exactly once, and every byte outside the patch
+//     ranges identical to the backup. Any mismatch restores the
+//     backup immediately.
+//   * Restore copies the newest backup back over the exe and
+//     verifies byte-identity. With no backup, restore reverses
+//     the patch bytes instead (after backing up the patched exe).
+//
+// Pattern research: OpenBLCMM (github.com/BLCM/OpenBLCMM), the
+// Borderlands Hex Multitool (github.com/c0dycode/
+// Borderlands-Hex-Multitool), the BLCM wiki Hex Edits archive
+// (patterns credited to TechnoJackers), and Sanity Saver's
+// documented validator spec — see sanity-check-patch-research.md
+// in the project notes.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using Microsoft.Win32;
+
+namespace Gibbed.Borderlands2.SaveEdit
+{
+    internal static class GamePatcher
+    {
+        internal enum PatchState
+        {
+            ExeMissing,     // no exe path / file not there
+            Enabled,        // original bytes found: sanity check on
+            Disabled,       // patched bytes found: sanity check off
+            UnknownBuild,   // neither pattern found
+            Ambiguous,      // a pattern matched more than once
+            Unreadable,     // file could not be read
+            NotCovered,     // no verified patterns for this group yet
+        }
+
+        internal sealed class PatchResult
+        {
+            public bool Success;
+            public string Message;
+            public string BackupPath;
+        }
+
+        // One patch site. OriginalVariants are tried strictest
+        // first (null entries are wildcards): the first variant
+        // with exactly one match wins; a variant with more than
+        // one match means the site is ambiguous and patching
+        // refuses. Patched has the same length as the variants;
+        // null entries mean "leave this byte as it is" (jump
+        // displacements, which drift between builds), non-null
+        // entries are the bytes written.
+        private sealed class PatchSite
+        {
+            public string Name;
+            public byte?[][] OriginalVariants;
+            public byte?[] Patched;
+
+            // The pattern that matches the patched form: patched
+            // bytes where Patched sets them, the variant's bytes
+            // (or wildcards) elsewhere.
+            public byte?[] PatchedVariant(byte?[] originalVariant)
+            {
+                var pattern = new byte?[originalVariant.Length];
+                for (int i = 0; i < pattern.Length; i++)
+                {
+                    pattern[i] = this.Patched[i].HasValue == true
+                        ? this.Patched[i]
+                        : originalVariant[i];
+                }
+
+                return pattern;
+            }
+        }
+
+        private sealed class PatchGroup
+        {
+            public string Name;
+            public PatchSite[] Sites;
+
+            public bool IsCovered
+            {
+                get { return this.Sites != null && this.Sites.Length > 0; }
+            }
+        }
+
+        // Resolves a site against the exe bytes. Returns the
+        // match offset, or -1 (not found) / -2 (ambiguous).
+        // patchedForm selects which form to look for.
+        private static int ResolveSite(
+            byte[] bytes, PatchSite site, bool patchedForm)
+        {
+            foreach (var variant in site.OriginalVariants)
+            {
+                var pattern = patchedForm == true
+                    ? site.PatchedVariant(variant)
+                    : variant;
+                var matches = FindPattern(bytes, pattern);
+                if (matches.Count == 1)
+                {
+                    return matches[0];
+                }
+
+                if (matches.Count > 1)
+                {
+                    return -2;
+                }
+            }
+
+            return -1;
+        }
+
+        // ----------------------------------------------------------------
+        // Patch sites
+        // ----------------------------------------------------------------
+
+        // Weapons: one site per part slot inside
+        // ValidateWeaponDefinition. Each site is
+        //   cmp dword ptr [edi+off], 0
+        //   lea eax, [edi+off]
+        //   je  skip-validation
+        // and the patch flips it to cmp -1 / jne, so the skip is
+        // always taken (a part field is never -1) and the slot's
+        // legality test never runs. Only bytes 3 and 7 change.
+        // Stock and Material carry the jump displacement (0x11)
+        // in the strict variant to stay unique; the loose variant
+        // wildcards it and is only used when it still matches
+        // exactly once.
+        private static PatchSite WeaponSite(string name, byte offset, bool needsDisplacement)
+        {
+            var strict = new byte?[]
+            {
+                0x83, 0x7F, offset, 0x00, 0x8D, 0x47, offset, 0x74,
+            };
+            var variants = new List<byte?[]>();
+            if (needsDisplacement == true)
+            {
+                var strictWithDisplacement = new byte?[9];
+                Array.Copy(strict, strictWithDisplacement, 8);
+                strictWithDisplacement[8] = 0x11;
+                variants.Add(strictWithDisplacement);
+
+                var loose = new byte?[9];
+                Array.Copy(strict, loose, 8);
+                loose[8] = null;
+                variants.Add(loose);
+            }
+            else
+            {
+                variants.Add(strict);
+            }
+
+            var patched = new byte?[variants[0].Length];
+            patched[3] = 0xFF;
+            patched[7] = 0x75;
+
+            return new PatchSite()
+            {
+                Name = name,
+                OriginalVariants = variants.ToArray(),
+                Patched = patched,
+            };
+        }
+
+        private static readonly PatchGroup _WeaponGroup = new PatchGroup()
+        {
+            Name = "Weapons",
+            Sites = new[]
+            {
+                WeaponSite("Weapon Body", 0x10, false),
+                WeaponSite("Weapon Grip", 0x14, false),
+                WeaponSite("Weapon Barrel", 0x18, false),
+                WeaponSite("Weapon Sight", 0x1C, false),
+                WeaponSite("Weapon Stock", 0x20, true),
+                WeaponSite("Weapon Element", 0x24, false),
+                WeaponSite("Weapon Accessory 1", 0x28, false),
+                WeaponSite("Weapon Accessory 2", 0x2C, false),
+                WeaponSite("Weapon Material", 0x30, true),
+            },
+        };
+
+        // Items (ValidateItemDefinition: shields, grenades, class
+        // mods, relics, usable items). No Windows pattern set is
+        // publicly archived (the BLCM wiki's Windows edits are
+        // weapons-only; the Hex Multitool's item bypass lives in
+        // its binary). Sites stay empty — NotCovered — until the
+        // diagnostic scan below identifies candidates on a real
+        // current exe and they are verified. Never guess bytes.
+        private static readonly PatchGroup _ItemGroup = new PatchGroup()
+        {
+            Name = "Items",
+            Sites = new PatchSite[0],
+        };
+
+        private static readonly PatchGroup[] _Groups = new[]
+        {
+            _WeaponGroup,
+            _ItemGroup,
+        };
+
+        // ----------------------------------------------------------------
+        // Finding the game
+        // ----------------------------------------------------------------
+
+        // Best-effort auto-detect: Steam (registry + libraryfolders),
+        // Epic (launcher manifests), then the usual install folders.
+        // Returns null when nothing is found — the user can Browse.
+        public static string FindBorderlands2Exe()
+        {
+            foreach (var candidate in CandidateExePaths())
+            {
+                try
+                {
+                    if (File.Exists(candidate) == true)
+                    {
+                        return candidate;
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            return null;
+        }
+
+        private static IEnumerable<string> CandidateExePaths()
+        {
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            // Steam's uninstall registry entry names the install
+            // folder directly (the same key OpenBLCMM reads).
+            foreach (var path in SteamUninstallCandidatePaths())
+            {
+                if (seen.Add(path) == true)
+                {
+                    yield return path;
+                }
+            }
+
+            // Steam libraries.
+            foreach (var steamRoot in SteamRoots())
+            {
+                foreach (var library in SteamLibraries(steamRoot))
+                {
+                    var path = Path.Combine(
+                        library,
+                        "steamapps", "common", "Borderlands 2",
+                        "Binaries", "Win32", "Borderlands2.exe");
+                    if (seen.Add(path) == true)
+                    {
+                        yield return path;
+                    }
+                }
+            }
+
+            // Epic Games Launcher manifests.
+            foreach (var path in EpicCandidatePaths())
+            {
+                if (seen.Add(path) == true)
+                {
+                    yield return path;
+                }
+            }
+
+            // Usual fixed locations, as a last resort.
+            var fixedPaths = new[]
+            {
+                @"C:\Program Files (x86)\Steam\steamapps\common\Borderlands 2\Binaries\Win32\Borderlands2.exe",
+                @"C:\Program Files\Steam\steamapps\common\Borderlands 2\Binaries\Win32\Borderlands2.exe",
+                @"C:\Program Files\Epic Games\Borderlands2\Binaries\Win32\Borderlands2.exe",
+                @"C:\Program Files (x86)\Epic Games\Borderlands2\Binaries\Win32\Borderlands2.exe",
+            };
+            foreach (var path in fixedPaths)
+            {
+                if (seen.Add(path) == true)
+                {
+                    yield return path;
+                }
+            }
+        }
+
+        // HKLM\...\Uninstall\Steam App 49520 → InstallLocation.
+        private static IEnumerable<string> SteamUninstallCandidatePaths()
+        {
+            var paths = new List<string>();
+            var keyNames = new[]
+            {
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 49520",
+                @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 49520",
+            };
+
+            foreach (var keyName in keyNames)
+            {
+                try
+                {
+                    using (var key = Registry.LocalMachine.OpenSubKey(keyName))
+                    {
+                        if (key == null)
+                        {
+                            continue;
+                        }
+
+                        var installLocation = key.GetValue("InstallLocation") as string;
+                        if (string.IsNullOrEmpty(installLocation) == false)
+                        {
+                            paths.Add(Path.Combine(
+                                installLocation, "Binaries", "Win32", "Borderlands2.exe"));
+                        }
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            return paths;
+        }
+
+        private static IEnumerable<string> SteamRoots()
+        {
+            var roots = new List<string>();
+
+            try
+            {
+                using (var key = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam"))
+                {
+                    if (key != null)
+                    {
+                        var path = key.GetValue("SteamPath") as string;
+                        if (string.IsNullOrEmpty(path) == false)
+                        {
+                            roots.Add(path.Replace('/', '\\'));
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            try
+            {
+                using (var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\Valve\Steam"))
+                {
+                    if (key != null)
+                    {
+                        var path = key.GetValue("InstallPath") as string;
+                        if (string.IsNullOrEmpty(path) == false)
+                        {
+                            roots.Add(path);
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            try
+            {
+                using (var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Valve\Steam"))
+                {
+                    if (key != null)
+                    {
+                        var path = key.GetValue("InstallPath") as string;
+                        if (string.IsNullOrEmpty(path) == false)
+                        {
+                            roots.Add(path);
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            return roots;
+        }
+
+        // The Steam root itself plus every library in
+        // steamapps\libraryfolders.vdf.
+        private static IEnumerable<string> SteamLibraries(string steamRoot)
+        {
+            var libraries = new List<string>();
+            libraries.Add(steamRoot);
+
+            try
+            {
+                var vdfPath = Path.Combine(steamRoot, "steamapps", "libraryfolders.vdf");
+                if (File.Exists(vdfPath) == true)
+                {
+                    var text = File.ReadAllText(vdfPath);
+                    // libraryfolders.vdf lists each library as
+                    // "path"  "D:\\SteamLibrary" — pull those values.
+                    int index = 0;
+                    while (true)
+                    {
+                        int keyIndex = text.IndexOf("\"path\"", index, StringComparison.OrdinalIgnoreCase);
+                        if (keyIndex < 0)
+                        {
+                            break;
+                        }
+
+                        int valueStart = text.IndexOf('"', keyIndex + 6);
+                        if (valueStart < 0)
+                        {
+                            break;
+                        }
+
+                        int valueEnd = text.IndexOf('"', valueStart + 1);
+                        if (valueEnd < 0)
+                        {
+                            break;
+                        }
+
+                        var value = text.Substring(valueStart + 1, valueEnd - valueStart - 1)
+                            .Replace("\\\\", "\\");
+                        if (string.IsNullOrEmpty(value) == false)
+                        {
+                            libraries.Add(value);
+                        }
+
+                        index = valueEnd + 1;
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            return libraries;
+        }
+
+        // Epic manifests are JSON .item files under
+        // %ProgramData%\Epic\EpicGamesLauncher\Data\Manifests with an
+        // InstallLocation per game. Pick the Borderlands 2 one.
+        private static IEnumerable<string> EpicCandidatePaths()
+        {
+            var paths = new List<string>();
+
+            try
+            {
+                var programData = Environment.GetFolderPath(
+                    Environment.SpecialFolder.CommonApplicationData);
+                var manifestFolder = Path.Combine(
+                    programData, "Epic", "EpicGamesLauncher", "Data", "Manifests");
+                if (Directory.Exists(manifestFolder) == false)
+                {
+                    return paths;
+                }
+
+                foreach (var manifestPath in Directory.GetFiles(manifestFolder, "*.item"))
+                {
+                    try
+                    {
+                        var text = File.ReadAllText(manifestPath);
+                        if (text.IndexOf("Borderlands", StringComparison.OrdinalIgnoreCase) < 0)
+                        {
+                            continue;
+                        }
+
+                        var installLocation = JsonStringValue(text, "InstallLocation");
+                        if (string.IsNullOrEmpty(installLocation) == true)
+                        {
+                            continue;
+                        }
+
+                        paths.Add(Path.Combine(
+                            installLocation, "Binaries", "Win32", "Borderlands2.exe"));
+                        paths.Add(Path.Combine(
+                            installLocation, "Borderlands2", "Binaries", "Win32", "Borderlands2.exe"));
+                    }
+                    catch
+                    {
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            return paths;
+        }
+
+        // Minimal "key": "value" extraction for the Epic manifests —
+        // enough for InstallLocation without a JSON dependency.
+        private static string JsonStringValue(string text, string key)
+        {
+            var needle = "\"" + key + "\"";
+            int keyIndex = text.IndexOf(needle, StringComparison.Ordinal);
+            if (keyIndex < 0)
+            {
+                return null;
+            }
+
+            int colon = text.IndexOf(':', keyIndex + needle.Length);
+            if (colon < 0)
+            {
+                return null;
+            }
+
+            int valueStart = text.IndexOf('"', colon);
+            if (valueStart < 0)
+            {
+                return null;
+            }
+
+            var builder = new StringBuilder();
+            for (int i = valueStart + 1; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (c == '\\' && i + 1 < text.Length)
+                {
+                    builder.Append(text[i + 1]);
+                    i++;
+                    continue;
+                }
+
+                if (c == '"')
+                {
+                    return builder.ToString();
+                }
+
+                builder.Append(c);
+            }
+
+            return null;
+        }
+
+        // ----------------------------------------------------------------
+        // Reading patch state
+        // ----------------------------------------------------------------
+
+        public static PatchState GetWeaponPatchState(string exePath)
+        {
+            return GetGroupState(exePath, _WeaponGroup);
+        }
+
+        public static PatchState GetItemPatchState(string exePath)
+        {
+            return GetGroupState(exePath, _ItemGroup);
+        }
+
+        private static PatchState GetGroupState(string exePath, PatchGroup group)
+        {
+            if (group.IsCovered == false)
+            {
+                return PatchState.NotCovered;
+            }
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                return PatchState.ExeMissing;
+            }
+
+            byte[] bytes;
+            try
+            {
+                bytes = ReadExeBytes(exePath);
+            }
+            catch
+            {
+                return PatchState.Unreadable;
+            }
+
+            return GetGroupStateFromBytes(bytes, group);
+        }
+
+        private static PatchState GetGroupStateFromBytes(byte[] bytes, PatchGroup group)
+        {
+            if (group.IsCovered == false)
+            {
+                return PatchState.NotCovered;
+            }
+
+            bool anyOriginal = false;
+            bool anyPatched = false;
+            bool anyMissing = false;
+
+            foreach (var site in group.Sites)
+            {
+                int originalOffset = ResolveSite(bytes, site, false);
+                int patchedOffset = ResolveSite(bytes, site, true);
+
+                if (originalOffset == -2 || patchedOffset == -2)
+                {
+                    return PatchState.Ambiguous;
+                }
+
+                if (originalOffset >= 0 && patchedOffset >= 0)
+                {
+                    return PatchState.Ambiguous;
+                }
+
+                if (originalOffset >= 0)
+                {
+                    anyOriginal = true;
+                }
+                else if (patchedOffset >= 0)
+                {
+                    anyPatched = true;
+                }
+                else
+                {
+                    anyMissing = true;
+                }
+            }
+
+            if (anyOriginal == true && anyPatched == true)
+            {
+                // Some sites patched, some not — a half-patched exe
+                // (another tool, or an interrupted write). Treat as
+                // ambiguous: restore is the safe move.
+                return PatchState.Ambiguous;
+            }
+
+            if (anyMissing == true)
+            {
+                // At least one site matches neither form: this
+                // build's code differs from the known patterns.
+                // Refuse rather than patch a subset.
+                return PatchState.UnknownBuild;
+            }
+
+            if (anyPatched == true)
+            {
+                return PatchState.Disabled;
+            }
+
+            if (anyOriginal == true)
+            {
+                return PatchState.Enabled;
+            }
+
+            return PatchState.UnknownBuild;
+        }
+
+        // Session caches for the Custom Items hybrid notes:
+        // detection reads the exe once per group, then remembers.
+        // Invalidated whenever this editor patches or restores.
+        private static bool? _WeaponDisabledCache;
+        private static bool? _ItemDisabledCache;
+
+        // True when the sanity check for that kind of gear is off
+        // in this PC's game exe (patched bytes present). Used by
+        // the hybrid notes: a weapon hybrid only needs the weapon
+        // check off, an item hybrid only the item check.
+        public static bool IsSanityCheckDisabledFor(bool weapon)
+        {
+            if (weapon == true && _WeaponDisabledCache.HasValue == true)
+            {
+                return _WeaponDisabledCache.Value;
+            }
+
+            if (weapon == false && _ItemDisabledCache.HasValue == true)
+            {
+                return _ItemDisabledCache.Value;
+            }
+
+            bool disabled = false;
+            try
+            {
+                var exePath = SettingsViewModel.CurrentBorderlands2ExePath;
+                if (string.IsNullOrEmpty(exePath) == true ||
+                    File.Exists(exePath) == false)
+                {
+                    exePath = FindBorderlands2Exe();
+                }
+
+                if (string.IsNullOrEmpty(exePath) == false)
+                {
+                    var state = weapon == true
+                        ? GetWeaponPatchState(exePath)
+                        : GetItemPatchState(exePath);
+                    disabled = state == PatchState.Disabled;
+                }
+            }
+            catch
+            {
+                disabled = false;
+            }
+
+            if (weapon == true)
+            {
+                _WeaponDisabledCache = disabled;
+            }
+            else
+            {
+                _ItemDisabledCache = disabled;
+            }
+
+            return disabled;
+        }
+
+        private static void InvalidateSanityCaches()
+        {
+            _WeaponDisabledCache = null;
+            _ItemDisabledCache = null;
+        }
+
+        // ----------------------------------------------------------------
+        // Item diagnostic (read-only)
+        // ----------------------------------------------------------------
+
+        // Scans the exe for candidate ValidateItemDefinition sites:
+        // the cmp [reg+off],0 / lea / je idiom the weapon check
+        // uses, across registers and part-field offsets, plus the
+        // cmp/je form without the lea. The known weapon sites
+        // (edi family) are reported as the anchor. This writes
+        // nothing — it produces the evidence needed to verify item
+        // patterns on a real exe before any item patching exists.
+        // Returns a human-readable report; candidateCount counts
+        // non-weapon idiom matches.
+        public static string RunItemDiagnostic(string exePath, out int candidateCount)
+        {
+            candidateCount = 0;
+            var report = new StringBuilder();
+            report.AppendLine("Game Patches item diagnostic (read-only scan, nothing written)");
+            report.AppendLine("exe: " + exePath);
+
+            byte[] bytes;
+            try
+            {
+                bytes = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                report.AppendLine("could not read exe: " + ex.Message);
+                return report.ToString();
+            }
+
+            report.AppendLine("exe size: " + bytes.Length + " bytes");
+
+            // Anchor: where the known weapon sites are.
+            int weaponMin = int.MaxValue;
+            int weaponMax = int.MinValue;
+            foreach (var site in _WeaponGroup.Sites)
+            {
+                int offset = ResolveSite(bytes, site, false);
+                if (offset < 0)
+                {
+                    offset = ResolveSite(bytes, site, true);
+                }
+
+                if (offset >= 0)
+                {
+                    weaponMin = Math.Min(weaponMin, offset);
+                    weaponMax = Math.Max(weaponMax, offset);
+                }
+            }
+
+            if (weaponMin != int.MaxValue)
+            {
+                report.AppendLine(string.Format(
+                    "weapon validator sites span 0x{0:X}..0x{1:X}",
+                    weaponMin, weaponMax));
+            }
+            else
+            {
+                report.AppendLine("weapon validator sites not found (unknown build?)");
+            }
+
+            // Register families: (name, cmp byte, lea byte).
+            // cmp [reg+off], imm8 is 83 <0x78+reg> off imm8;
+            // lea eax, [reg+off] is 8D <0x40+reg> off.
+            var familyNames = new[] { "eax", "ecx", "edx", "ebx", "esi", "edi" };
+            var familyCmpBytes = new byte[] { 0x78, 0x79, 0x7A, 0x7B, 0x7E, 0x7F };
+            var familyLeaBytes = new byte[] { 0x40, 0x41, 0x42, 0x43, 0x46, 0x47 };
+
+            // Single pass: at every 0x83 byte, test every
+            // family/offset/form combination.
+            var hits = new List<string>();
+            for (int start = 0; start + 8 <= bytes.Length; start++)
+            {
+                if (bytes[start] != 0x83)
+                {
+                    continue;
+                }
+
+                for (int f = 0; f < familyNames.Length; f++)
+                {
+                    if (bytes[start + 1] != familyCmpBytes[f])
+                    {
+                        continue;
+                    }
+
+                    byte offsetByte = bytes[start + 2];
+                    if (offsetByte < 0x08 || offsetByte > 0x48 ||
+                        (offsetByte & 0x03) != 0)
+                    {
+                        continue;
+                    }
+
+                    bool isPatchedForm;
+                    if (bytes[start + 3] == 0x00 && bytes[start + 7] == 0x74)
+                    {
+                        isPatchedForm = false;
+                    }
+                    else if (bytes[start + 3] == 0xFF && bytes[start + 7] == 0x75)
+                    {
+                        isPatchedForm = true;
+                    }
+                    else
+                    {
+                        continue;
+                    }
+
+                    if (bytes[start + 4] != 0x8D ||
+                        bytes[start + 5] != familyLeaBytes[f] ||
+                        bytes[start + 6] != offsetByte)
+                    {
+                        continue;
+                    }
+
+                    bool isWeaponSite = familyNames[f] == "edi" &&
+                        weaponMin != int.MaxValue &&
+                        start >= weaponMin && start <= weaponMax;
+                    string where = weaponMin == int.MaxValue
+                        ? ""
+                        : string.Format(
+                            " ({0} weapon cluster)",
+                            start < weaponMin
+                                ? (weaponMin - start) + " bytes before"
+                                : start > weaponMax
+                                    ? (start - weaponMax) + " bytes after"
+                                    : "inside");
+                    hits.Add(string.Format(
+                        "{0} off 0x{1:X2} {2} form at 0x{3:X}{4}{5}",
+                        familyNames[f],
+                        offsetByte,
+                        isPatchedForm == true ? "patched" : "original",
+                        start,
+                        where,
+                        isWeaponSite == true ? " [known weapon site]" : ""));
+                    if (isWeaponSite == false)
+                    {
+                        candidateCount++;
+                    }
+                }
+            }
+
+            report.AppendLine("cmp/lea/je idiom matches: " + hits.Count +
+                " (" + candidateCount + " non-weapon candidates)");
+            foreach (var hit in hits)
+            {
+                report.AppendLine("  " + hit);
+            }
+
+            report.AppendLine(
+                "A verified item pattern set = one register family with exactly one match per part offset (0x10..0x30) in a tight cluster. Anything else stays unpatched.");
+            return report.ToString();
+        }
+
+        // ----------------------------------------------------------------
+        // Patching
+        // ----------------------------------------------------------------
+
+        public static PatchResult DisableSanityCheck(string exePath)
+        {
+            var result = new PatchResult();
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = "Borderlands2.exe was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsBorderlands2Running() == true)
+            {
+                result.Message = "Borderlands 2 is still running. Quit the game first — patching a running game exe is not safe.";
+                return result;
+            }
+
+            byte[] original;
+            try
+            {
+                original = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = "Borderlands2.exe could not be read: " + ex.Message;
+                return result;
+            }
+
+            // Every covered group must resolve cleanly: Enabled
+            // (patch it) or Disabled (already off, skip it).
+            // Anything else refuses the whole patch.
+            var groupsToPatch = new List<PatchGroup>();
+            var alreadyOff = new List<string>();
+            foreach (var group in _Groups)
+            {
+                if (group.IsCovered == false)
+                {
+                    continue;
+                }
+
+                var state = GetGroupStateFromBytes(original, group);
+                if (state == PatchState.Disabled)
+                {
+                    alreadyOff.Add(group.Name);
+                    continue;
+                }
+
+                if (state != PatchState.Enabled)
+                {
+                    result.Message = group.Name + ": " + StateRefusalMessage(state);
+                    return result;
+                }
+
+                groupsToPatch.Add(group);
+            }
+
+            if (groupsToPatch.Count == 0)
+            {
+                result.Success = true;
+                result.Message = "The sanity check is already disabled in this exe. Nothing to do.";
+                return result;
+            }
+
+            // Locate every site and build the patched image in memory.
+            var patched = (byte[])original.Clone();
+            var ranges = new List<int[]>();
+            foreach (var group in groupsToPatch)
+            {
+                foreach (var site in group.Sites)
+                {
+                    int offset = ResolveSite(original, site, false);
+                    if (offset < 0)
+                    {
+                        result.Message = group.Name + ": " + StateRefusalMessage(
+                            offset == -1 ? PatchState.UnknownBuild : PatchState.Ambiguous);
+                        return result;
+                    }
+
+                    for (int i = 0; i < site.Patched.Length; i++)
+                    {
+                        if (site.Patched[i].HasValue == true &&
+                            patched[offset + i] != site.Patched[i].Value)
+                        {
+                            patched[offset + i] = site.Patched[i].Value;
+                            ranges.Add(new[] { offset + i, 1 });
+                        }
+                    }
+                }
+            }
+
+            // Backup first. No backup, no patch.
+            string backupPath;
+            string backupError;
+            if (TryCreateBackup(exePath, original, out backupPath, out backupError) == false)
+            {
+                result.Message = "A backup of Borderlands2.exe could not be written, so nothing was patched. " + backupError;
+                return result;
+            }
+
+            result.BackupPath = backupPath;
+
+            // Write only the changed bytes, in place.
+            try
+            {
+                using (var stream = new FileStream(
+                    exePath, FileMode.Open, FileAccess.Write, FileShare.None))
+                {
+                    foreach (var range in ranges)
+                    {
+                        stream.Seek(range[0], SeekOrigin.Begin);
+                        stream.Write(patched, range[0], range[1]);
+                    }
+
+                    stream.Flush();
+                }
+            }
+            catch (Exception ex)
+            {
+                RestoreFromBackupFile(exePath, backupPath);
+                result.Message = "Writing the patch failed (" + ex.Message + "). The original exe was restored from the backup.";
+                return result;
+            }
+
+            // Verify: re-read and compare against the expected image.
+            string verifyError;
+            if (VerifyPatched(exePath, patched, out verifyError) == false)
+            {
+                RestoreFromBackupFile(exePath, backupPath);
+                result.Message = "The patch did not verify (" + verifyError + "). The original exe was restored from the backup.";
+                return result;
+            }
+
+            InvalidateSanityCaches();
+            result.Success = true;
+            var patchedNames = new List<string>();
+            foreach (var group in groupsToPatch)
+            {
+                patchedNames.Add(group.Name);
+            }
+
+            result.Message = "Sanity check disabled for: " + string.Join(", ", patchedNames.ToArray()) +
+                ". Hybrid and modded gear of those kinds will now survive loading in game." +
+                (_ItemGroup.IsCovered == false
+                    ? "\n\nItems (shields, grenades, class mods, relics) are not covered yet — item hybrids still need the Sanity Saver SDK mod until the item patterns are verified on a real exe (see the diagnostic in the error log)."
+                    : "") +
+                "\n\nBackup of the original exe:\n" + backupPath +
+                "\n\nUse \"Restore original\" in Settings → Game Patches to undo this at any time.";
+            return result;
+        }
+
+        public static PatchResult RestoreOriginal(string exePath)
+        {
+            var result = new PatchResult();
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = "Borderlands2.exe was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsBorderlands2Running() == true)
+            {
+                result.Message = "Borderlands 2 is still running. Quit the game first, then restore.";
+                return result;
+            }
+
+            var backupPath = FindNewestBackup(exePath);
+            if (backupPath != null)
+            {
+                byte[] backupBytes;
+                try
+                {
+                    backupBytes = File.ReadAllBytes(backupPath);
+                }
+                catch (Exception ex)
+                {
+                    result.Message = "The backup could not be read: " + ex.Message;
+                    return result;
+                }
+
+                // The backup must itself be a recognized exe: every
+                // covered group in a known state. Refuse a backup
+                // that matches nothing we recognize.
+                foreach (var group in _Groups)
+                {
+                    if (group.IsCovered == false)
+                    {
+                        continue;
+                    }
+
+                    var backupState = GetGroupStateFromBytes(backupBytes, group);
+                    if (backupState == PatchState.UnknownBuild ||
+                        backupState == PatchState.Ambiguous)
+                    {
+                        result.Message = "The newest backup (" + backupPath + ") does not match a recognized Borderlands2.exe build, so it was not restored. Nothing was changed.";
+                        return result;
+                    }
+                }
+
+                try
+                {
+                    File.Copy(backupPath, exePath, true);
+                }
+                catch (Exception ex)
+                {
+                    result.Message = "Restoring failed: " + ex.Message;
+                    return result;
+                }
+
+                // Verify byte-identity with the backup.
+                try
+                {
+                    var restored = ReadExeBytes(exePath);
+                    if (BytesEqual(restored, backupBytes) == false)
+                    {
+                        result.Message = "The restore did not verify byte-for-byte. The backup is still at:\n" + backupPath + "\n\nCopy it over Borderlands2.exe by hand to finish the restore.";
+                        return result;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    result.Message = "The restore could not be verified: " + ex.Message + "\n\nThe backup is still at:\n" + backupPath;
+                    return result;
+                }
+
+                InvalidateSanityCaches();
+                result.Success = true;
+                result.BackupPath = backupPath;
+                result.Message = "Original Borderlands2.exe restored from backup. The sanity check is back on.\n\nBackup used:\n" + backupPath;
+                return result;
+            }
+
+            // No backup: reverse the patch bytes instead, after
+            // backing up the current (patched) exe.
+            byte[] current;
+            try
+            {
+                current = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = "Borderlands2.exe could not be read: " + ex.Message;
+                return result;
+            }
+
+            var groupsToReverse = new List<PatchGroup>();
+            foreach (var group in _Groups)
+            {
+                if (group.IsCovered == false)
+                {
+                    continue;
+                }
+
+                var state = GetGroupStateFromBytes(current, group);
+                if (state == PatchState.Enabled)
+                {
+                    continue;
+                }
+
+                if (state != PatchState.Disabled)
+                {
+                    result.Message = group.Name + ": " + StateRefusalMessage(state);
+                    return result;
+                }
+
+                groupsToReverse.Add(group);
+            }
+
+            if (groupsToReverse.Count == 0)
+            {
+                result.Success = true;
+                result.Message = "This exe already has the sanity check on. Nothing to restore.";
+                return result;
+            }
+
+            string newBackupPath;
+            string backupError;
+            if (TryCreateBackup(exePath, current, out newBackupPath, out backupError) == false)
+            {
+                result.Message = "A backup of the current exe could not be written, so nothing was changed. " + backupError;
+                return result;
+            }
+
+            result.BackupPath = newBackupPath;
+
+            var restoredBytes = (byte[])current.Clone();
+            var ranges = new List<int[]>();
+            foreach (var group in groupsToReverse)
+            {
+                foreach (var site in group.Sites)
+                {
+                    int offset = ResolveSite(current, site, true);
+                    if (offset < 0)
+                    {
+                        result.Message = group.Name + ": " + StateRefusalMessage(
+                            offset == -1 ? PatchState.UnknownBuild : PatchState.Ambiguous);
+                        return result;
+                    }
+
+                    // Reverse: the original bytes are the strictest
+                    // variant's fixed bytes at the patched positions.
+                    var strictest = site.OriginalVariants[0];
+                    for (int i = 0; i < site.Patched.Length; i++)
+                    {
+                        if (site.Patched[i].HasValue == true &&
+                            strictest[i].HasValue == true &&
+                            restoredBytes[offset + i] != strictest[i].Value)
+                        {
+                            restoredBytes[offset + i] = strictest[i].Value;
+                            ranges.Add(new[] { offset + i, 1 });
+                        }
+                    }
+                }
+            }
+
+            try
+            {
+                using (var stream = new FileStream(
+                    exePath, FileMode.Open, FileAccess.Write, FileShare.None))
+                {
+                    foreach (var range in ranges)
+                    {
+                        stream.Seek(range[0], SeekOrigin.Begin);
+                        stream.Write(restoredBytes, range[0], range[1]);
+                    }
+
+                    stream.Flush();
+                }
+            }
+            catch (Exception ex)
+            {
+                RestoreFromBackupFile(exePath, newBackupPath);
+                result.Message = "Reversing the patch failed (" + ex.Message + "). The exe was put back as it was.";
+                return result;
+            }
+
+            string verifyError;
+            bool statesOk = VerifyPatched(exePath, restoredBytes, out verifyError);
+            if (statesOk == true)
+            {
+                foreach (var group in groupsToReverse)
+                {
+                    if (GetGroupState(exePath, group) != PatchState.Enabled)
+                    {
+                        statesOk = false;
+                        verifyError = group.Name + " did not return to the enabled state";
+                        break;
+                    }
+                }
+            }
+
+            if (statesOk == false)
+            {
+                RestoreFromBackupFile(exePath, newBackupPath);
+                result.Message = "The reverse patch did not verify (" + (verifyError ?? "state check failed") + "). The exe was put back as it was.";
+                return result;
+            }
+
+            InvalidateSanityCaches();
+            result.Success = true;
+            result.Message = "Sanity check restored (patch bytes reversed — no earlier backup was found). The patched exe was backed up first:\n" + newBackupPath;
+            return result;
+        }
+
+        private static string StateRefusalMessage(PatchState state)
+        {
+            switch (state)
+            {
+                case PatchState.UnknownBuild:
+                    return "This Borderlands2.exe does not match any build the editor knows how to patch, so nothing was changed. This can happen with a new game update — the editor needs updated patch data for it.";
+                case PatchState.Ambiguous:
+                    return "The patch pattern matched this exe in more than one place, so patching would be a guess. Nothing was changed.";
+                case PatchState.Unreadable:
+                    return "Borderlands2.exe could not be read. Nothing was changed.";
+                default:
+                    return "This Borderlands2.exe cannot be patched safely. Nothing was changed.";
+            }
+        }
+
+        // ----------------------------------------------------------------
+        // Backups
+        // ----------------------------------------------------------------
+
+        private const string _BackupMarker = ".tjbackup-";
+
+        // Writes a timestamped backup next to the exe, plus a second
+        // copy in the AppData data folder (game-backups). At least
+        // one must succeed and verify byte-identical to the
+        // original bytes. Returns the path of the beside-exe backup
+        // when it exists, else the AppData one.
+        private static bool TryCreateBackup(
+            string exePath, byte[] originalBytes,
+            out string backupPath, out string error)
+        {
+            backupPath = null;
+            error = null;
+
+            var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            var exeFolder = Path.GetDirectoryName(exePath);
+            var exeName = Path.GetFileName(exePath);
+            var errors = new List<string>();
+
+            string besidePath = null;
+            try
+            {
+                besidePath = Path.Combine(exeFolder, exeName + _BackupMarker + stamp);
+                File.WriteAllBytes(besidePath, originalBytes);
+                var readBack = File.ReadAllBytes(besidePath);
+                if (BytesEqual(readBack, originalBytes) == false)
+                {
+                    errors.Add("the backup next to the exe did not verify");
+                    besidePath = null;
+                }
+            }
+            catch (Exception ex)
+            {
+                errors.Add("backup next to the exe failed: " + ex.Message);
+                besidePath = null;
+            }
+
+            string appDataPath = null;
+            try
+            {
+                var folder = AppPaths.GameBackupsFolder;
+                if (folder != null)
+                {
+                    appDataPath = Path.Combine(folder, exeName + _BackupMarker + stamp);
+                    File.WriteAllBytes(appDataPath, originalBytes);
+                    var readBack = File.ReadAllBytes(appDataPath);
+                    if (BytesEqual(readBack, originalBytes) == false)
+                    {
+                        errors.Add("the AppData backup did not verify");
+                        appDataPath = null;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                errors.Add("AppData backup failed: " + ex.Message);
+                appDataPath = null;
+            }
+
+            backupPath = besidePath ?? appDataPath;
+            if (backupPath == null)
+            {
+                error = string.Join("; ", errors.ToArray());
+                return false;
+            }
+
+            return true;
+        }
+
+        // Newest backup for this exe: beside the exe first (by
+        // timestamp in the name), then the AppData folder.
+        public static string FindNewestBackup(string exePath)
+        {
+            if (string.IsNullOrEmpty(exePath) == true)
+            {
+                return null;
+            }
+
+            var exeName = Path.GetFileName(exePath);
+            var candidates = new List<string>();
+
+            try
+            {
+                var exeFolder = Path.GetDirectoryName(exePath);
+                if (Directory.Exists(exeFolder) == true)
+                {
+                    candidates.AddRange(Directory.GetFiles(
+                        exeFolder, exeName + _BackupMarker + "*"));
+                }
+            }
+            catch
+            {
+            }
+
+            try
+            {
+                var folder = AppPaths.GameBackupsFolder;
+                if (folder != null && Directory.Exists(folder) == true)
+                {
+                    candidates.AddRange(Directory.GetFiles(
+                        folder, exeName + _BackupMarker + "*"));
+                }
+            }
+            catch
+            {
+            }
+
+            string newest = null;
+            foreach (var candidate in candidates)
+            {
+                if (newest == null ||
+                    string.Compare(
+                        Path.GetFileName(candidate),
+                        Path.GetFileName(newest),
+                        StringComparison.Ordinal) > 0)
+                {
+                    newest = candidate;
+                }
+            }
+
+            return newest;
+        }
+
+        private static bool RestoreFromBackupFile(string exePath, string backupPath)
+        {
+            try
+            {
+                if (backupPath != null && File.Exists(backupPath) == true)
+                {
+                    File.Copy(backupPath, exePath, true);
+                    return true;
+                }
+            }
+            catch
+            {
+            }
+
+            return false;
+        }
+
+        // ----------------------------------------------------------------
+        // Byte helpers
+        // ----------------------------------------------------------------
+
+        private static byte[] ReadExeBytes(string exePath)
+        {
+            // ReadWrite share so a running game does not block the
+            // state check (patching itself refuses while running).
+            using (var stream = new FileStream(
+                exePath, FileMode.Open, FileAccess.Read,
+                FileShare.ReadWrite | FileShare.Delete))
+            {
+                var bytes = new byte[stream.Length];
+                int offset = 0;
+                while (offset < bytes.Length)
+                {
+                    int read = stream.Read(bytes, offset, bytes.Length - offset);
+                    if (read <= 0)
+                    {
+                        break;
+                    }
+
+                    offset += read;
+                }
+
+                return bytes;
+            }
+        }
+
+        // All offsets where the pattern matches (wildcards = null).
+        private static List<int> FindPattern(byte[] bytes, byte?[] pattern)
+        {
+            var matches = new List<int>();
+            if (pattern == null || pattern.Length == 0 ||
+                bytes.Length < pattern.Length)
+            {
+                return matches;
+            }
+
+            // Anchor on the first non-wildcard byte for speed.
+            int anchor = 0;
+            while (anchor < pattern.Length && pattern[anchor].HasValue == false)
+            {
+                anchor++;
+            }
+
+            if (anchor >= pattern.Length)
+            {
+                return matches;
+            }
+
+            byte anchorByte = pattern[anchor].Value;
+            int lastStart = bytes.Length - pattern.Length;
+
+            // Jump between anchor-byte occurrences instead of
+            // testing every offset — the exe is tens of MB and
+            // state checks run at Settings startup.
+            int searchFrom = anchor;
+            while (searchFrom < bytes.Length)
+            {
+                int anchorPos = Array.IndexOf(
+                    bytes, anchorByte, searchFrom, bytes.Length - searchFrom);
+                if (anchorPos < 0)
+                {
+                    break;
+                }
+
+                int start = anchorPos - anchor;
+                if (start > lastStart)
+                {
+                    break;
+                }
+
+                bool match = true;
+                for (int i = 0; i < pattern.Length; i++)
+                {
+                    if (pattern[i].HasValue == true &&
+                        bytes[start + i] != pattern[i].Value)
+                    {
+                        match = false;
+                        break;
+                    }
+                }
+
+                if (match == true)
+                {
+                    matches.Add(start);
+                }
+
+                searchFrom = anchorPos + 1;
+            }
+
+            return matches;
+        }
+
+        private static bool BytesEqual(byte[] a, byte[] b)
+        {
+            if (a == null || b == null || a.Length != b.Length)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < a.Length; i++)
+            {
+                if (a[i] != b[i])
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // The file on disk must equal the expected image, which
+        // itself differs from the pre-patch bytes only inside the
+        // patch ranges (guaranteed by construction).
+        private static bool VerifyPatched(
+            string exePath, byte[] expected, out string error)
+        {
+            error = null;
+
+            byte[] actual;
+            try
+            {
+                actual = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                error = "re-read failed: " + ex.Message;
+                return false;
+            }
+
+            if (actual.Length != expected.Length)
+            {
+                error = "file length changed";
+                return false;
+            }
+
+            for (int i = 0; i < actual.Length; i++)
+            {
+                if (actual[i] != expected[i])
+                {
+                    error = "byte at offset " + i + " is not what was written";
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+}

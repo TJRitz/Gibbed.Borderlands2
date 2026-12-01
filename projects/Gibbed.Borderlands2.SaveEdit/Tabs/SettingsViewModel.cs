@@ -43,8 +43,10 @@ using System.ComponentModel.Composition;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Windows;
 using System.Windows.Media;
 using Caliburn.Micro;
+using Microsoft.Win32;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -283,6 +285,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static string _SyncAllPlaythrough = "UVHM";
         private static int _SyncAllOpLevel = 0;
 
+        // Added 2026-12-01 (Game Patches): where Borderlands2.exe
+        // lives, for the sanity-check patch. Empty means "not set
+        // yet" — the Settings tab auto-detects it (Steam/Epic) and
+        // stores what it finds, and Browse overrides it.
+        private static string _Borderlands2ExePath = "";
+
         private static readonly string[] _SyncAllPlaythroughOptions = new[]
         {
             "Normal",
@@ -296,6 +304,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             EnsureLoaded();
             Current = this;
+            this.InitializeGamePatch();
         }
 
         // v1.1: the settings file lives in %APPDATA% so it survives
@@ -333,6 +342,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             _SyncAllCapChosen = false;
             _SyncAllPlaythrough = "UVHM";
             _SyncAllOpLevel = 0;
+            _Borderlands2ExePath = "";
 
             try
             {
@@ -494,6 +504,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                     int opLevel = (int)((JsonNumber)value).Value;
                     _SyncAllOpLevel = Math.Max(0, Math.Min(10, opLevel));
                 }
+
+                if (root.TryGetValue("borderlands2ExePath", out value) == true &&
+                    value is JsonString)
+                {
+                    _Borderlands2ExePath = ((JsonString)value).Value;
+                }
             }
             catch
             {
@@ -540,6 +556,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 root.Add("syncAllCapChosen", new JsonBool(_SyncAllCapChosen));
                 root.Add("syncAllPlaythrough", new JsonString(_SyncAllPlaythrough));
                 root.Add("syncAllOpLevel", new JsonNumber(_SyncAllOpLevel));
+                root.Add("borderlands2ExePath", new JsonString(_Borderlands2ExePath));
 
                 File.WriteAllText(
                     SettingsPath,
@@ -889,6 +906,35 @@ namespace Gibbed.Borderlands2.SaveEdit
                 EnsureLoaded();
                 return _NavigationStyle;
             }
+        }
+
+        // Game Patches: the remembered Borderlands2.exe path.
+        // GamePatcher reads this for the Custom Items hybrid notes
+        // (is the sanity check already off on this PC?).
+        public static string CurrentBorderlands2ExePath
+        {
+            get
+            {
+                EnsureLoaded();
+                return _Borderlands2ExePath;
+            }
+        }
+
+        public static void SetBorderlands2ExePath(string path)
+        {
+            EnsureLoaded();
+            if (path == null)
+            {
+                path = "";
+            }
+
+            if (_Borderlands2ExePath == path)
+            {
+                return;
+            }
+
+            _Borderlands2ExePath = path;
+            Save();
         }
 
         public static bool IsSectionHidden(string section)
@@ -1828,6 +1874,336 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.NotifyOfPropertyChange(nameof(HideErrorLog));
                 }
             }
+        }
+
+        // Added 2026-12-01 (TJRitz fork): Game Patches. The editor
+        // can disable the game's item sanity check itself (the
+        // same hex edit OpenBLCMM / the Hex Multitool do), so
+        // hybrid and modded gear from Custom Items survives
+        // loading without a separate tool. GamePatcher does the
+        // work; this is just the Settings card around it. The
+        // backup/restore path is spelled out in the card so it is
+        // obvious where the original exe went.
+
+        private GamePatcher.PatchState _WeaponPatchState = GamePatcher.PatchState.ExeMissing;
+        private GamePatcher.PatchState _ItemPatchState = GamePatcher.PatchState.NotCovered;
+        private bool _GameBackupExists;
+        private string _GamePatchStatusText = "";
+        private string _GamePatchBackupText = "";
+        private string _ItemDiagnosticKey = "";
+
+        // Runs once when the Settings tab is built: resolve the
+        // exe path (remembered, else auto-detect) and read the
+        // current patch state.
+        private void InitializeGamePatch()
+        {
+            try
+            {
+                EnsureLoaded();
+                if (string.IsNullOrEmpty(_Borderlands2ExePath) == true ||
+                    File.Exists(_Borderlands2ExePath) == false)
+                {
+                    var detected = GamePatcher.FindBorderlands2Exe();
+                    if (string.IsNullOrEmpty(detected) == false)
+                    {
+                        SetBorderlands2ExePath(detected);
+                    }
+                }
+            }
+            catch
+            {
+                // Detection trouble just means Browse is needed.
+            }
+
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public string GameExePath
+        {
+            get
+            {
+                EnsureLoaded();
+                return _Borderlands2ExePath;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (value == null)
+                {
+                    value = "";
+                }
+
+                if (_Borderlands2ExePath == value)
+                {
+                    return;
+                }
+
+                SetBorderlands2ExePath(value);
+                this.NotifyOfPropertyChange(nameof(GameExePath));
+                this.RefreshGamePatchStateInternal();
+            }
+        }
+
+        public string GamePatchStatusText
+        {
+            get { return this._GamePatchStatusText; }
+        }
+
+        public string GamePatchBackupText
+        {
+            get { return this._GamePatchBackupText; }
+        }
+
+        public bool CanDisableSanityCheck
+        {
+            get
+            {
+                bool anyEnabled =
+                    this._WeaponPatchState == GamePatcher.PatchState.Enabled ||
+                    this._ItemPatchState == GamePatcher.PatchState.Enabled;
+                bool anyBlocked =
+                    this._WeaponPatchState == GamePatcher.PatchState.UnknownBuild ||
+                    this._WeaponPatchState == GamePatcher.PatchState.Ambiguous ||
+                    this._WeaponPatchState == GamePatcher.PatchState.Unreadable ||
+                    this._ItemPatchState == GamePatcher.PatchState.UnknownBuild ||
+                    this._ItemPatchState == GamePatcher.PatchState.Ambiguous ||
+                    this._ItemPatchState == GamePatcher.PatchState.Unreadable;
+                return anyEnabled == true && anyBlocked == false;
+            }
+        }
+
+        public bool CanRestoreGameExe
+        {
+            get
+            {
+                return this._WeaponPatchState == GamePatcher.PatchState.Disabled ||
+                    this._ItemPatchState == GamePatcher.PatchState.Disabled ||
+                    this._WeaponPatchState == GamePatcher.PatchState.Ambiguous ||
+                    this._ItemPatchState == GamePatcher.PatchState.Ambiguous ||
+                    this._GameBackupExists == true;
+            }
+        }
+
+        public void BrowseForGameExe()
+        {
+            var dialog = new OpenFileDialog();
+            dialog.Title = "find Borderlands2.exe";
+            dialog.Filter = "Borderlands2.exe|Borderlands2.exe|Programs (*.exe)|*.exe";
+            dialog.FileName = "Borderlands2.exe";
+
+            try
+            {
+                var current = this.GameExePath;
+                if (string.IsNullOrEmpty(current) == false)
+                {
+                    var folder = Path.GetDirectoryName(current);
+                    if (string.IsNullOrEmpty(folder) == false &&
+                        Directory.Exists(folder) == true)
+                    {
+                        dialog.InitialDirectory = folder;
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            if (dialog.ShowDialog() == true)
+            {
+                this.GameExePath = dialog.FileName;
+            }
+        }
+
+        public void RefreshGamePatchState()
+        {
+            // Re-detect when the remembered path is gone (game
+            // moved, new Steam library, ...).
+            try
+            {
+                if (string.IsNullOrEmpty(this.GameExePath) == true ||
+                    File.Exists(this.GameExePath) == false)
+                {
+                    var detected = GamePatcher.FindBorderlands2Exe();
+                    if (string.IsNullOrEmpty(detected) == false)
+                    {
+                        SetBorderlands2ExePath(detected);
+                        this.NotifyOfPropertyChange(nameof(GameExePath));
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            this.RefreshGamePatchStateInternal();
+        }
+
+        private void RefreshGamePatchStateInternal()
+        {
+            try
+            {
+                this._WeaponPatchState = GamePatcher.GetWeaponPatchState(this.GameExePath);
+                this._ItemPatchState = GamePatcher.GetItemPatchState(this.GameExePath);
+            }
+            catch
+            {
+                this._WeaponPatchState = GamePatcher.PatchState.Unreadable;
+                this._ItemPatchState = GamePatcher.PatchState.Unreadable;
+            }
+
+            if (this._WeaponPatchState == GamePatcher.PatchState.ExeMissing)
+            {
+                this._GamePatchStatusText =
+                    "Borderlands2.exe not found yet. Use Browse to point at it — it usually lives in Borderlands 2\\Binaries\\Win32.";
+            }
+            else if (this._WeaponPatchState == GamePatcher.PatchState.Unreadable)
+            {
+                this._GamePatchStatusText =
+                    "Borderlands2.exe could not be read. Check the path above.";
+            }
+            else
+            {
+                this._GamePatchStatusText =
+                    "weapons sanity check: " + DescribePatchState(this._WeaponPatchState, "weapon") +
+                    "\nitems sanity check: " + DescribePatchState(this._ItemPatchState, "item");
+            }
+
+            try
+            {
+                var backup = GamePatcher.FindNewestBackup(this.GameExePath);
+                this._GameBackupExists = backup != null;
+                this._GamePatchBackupText = backup != null
+                    ? "newest backup of the game exe: " + backup
+                    : "no backup yet — one is made automatically before patching, next to the game exe and in your AppData folder, so Restore can always put the original back.";
+            }
+            catch
+            {
+                this._GameBackupExists = false;
+                this._GamePatchBackupText = "";
+            }
+
+            this.RunItemDiagnosticIfNeeded();
+
+            this.NotifyOfPropertyChange(nameof(GamePatchStatusText));
+            this.NotifyOfPropertyChange(nameof(GamePatchBackupText));
+            this.NotifyOfPropertyChange(nameof(CanDisableSanityCheck));
+            this.NotifyOfPropertyChange(nameof(CanRestoreGameExe));
+        }
+
+        private static string DescribePatchState(GamePatcher.PatchState state, string kind)
+        {
+            switch (state)
+            {
+                case GamePatcher.PatchState.Enabled:
+                    return "ON — the game will delete hybrid " + kind + "s when it loads.";
+                case GamePatcher.PatchState.Disabled:
+                    return "OFF — hybrid " + kind + "s will survive loading. (Steam's \"verify integrity of game files\" turns it back on; just disable it again here.)";
+                case GamePatcher.PatchState.UnknownBuild:
+                    return "unknown — this Borderlands2.exe does not match a build the editor knows how to patch (a game update can cause this). Patching is off for safety; nothing will be written.";
+                case GamePatcher.PatchState.Ambiguous:
+                    return "unknown — the patch pattern matched more than once in this exe, so patching is off for safety. Restore can still put a backup back.";
+                case GamePatcher.PatchState.NotCovered:
+                    return "not covered yet — no verified item patterns for this build, so item hybrids still need the Sanity Saver SDK mod. A read-only diagnostic scan runs below and its results go to the error log, so the patterns can be verified and added.";
+                case GamePatcher.PatchState.Unreadable:
+                    return "could not be read.";
+                default:
+                    return "unknown.";
+            }
+        }
+
+        // While item patterns are unverified, scan the exe
+        // (read-only) for candidate item-validator sites and put
+        // the report in the error log, once per exe version. The
+        // status line shows the candidate count.
+        private void RunItemDiagnosticIfNeeded()
+        {
+            try
+            {
+                if (this._ItemPatchState != GamePatcher.PatchState.NotCovered ||
+                    this._WeaponPatchState == GamePatcher.PatchState.ExeMissing ||
+                    this._WeaponPatchState == GamePatcher.PatchState.Unreadable)
+                {
+                    return;
+                }
+
+                var exePath = this.GameExePath;
+                var info = new FileInfo(exePath);
+                var key = exePath + "|" + info.Length + "|" +
+                    info.LastWriteTimeUtc.Ticks;
+                if (this._ItemDiagnosticKey == key)
+                {
+                    return;
+                }
+
+                this._ItemDiagnosticKey = key;
+                int candidateCount;
+                var report = GamePatcher.RunItemDiagnostic(exePath, out candidateCount);
+                ErrorLog.Log(report, null);
+                this._GamePatchStatusText +=
+                    "\nitem diagnostic: " + candidateCount +
+                    " candidate site(s) found — full report is in the error log (Error Log tab). Send it to Aurora so the item patterns can be verified.";
+            }
+            catch
+            {
+                // The diagnostic must never break Settings.
+            }
+        }
+
+        public void DisableSanityCheck()
+        {
+            var confirm = MessageBox.Show(
+                "Disable the sanity check in Borderlands2.exe?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of Borderlands2.exe is made first (next to the game exe and in your AppData folder)\n" +
+                "• a few bytes in the exe are changed — the same edit OpenBLCMM and the Hex Multitool make\n" +
+                "• hybrid and modded weapons will then survive loading in game (items are covered once their patterns are verified — see the status above)\n" +
+                "• \"Restore original\" puts the backup back at any time\n\n" +
+                "Quit Borderlands 2 first if it is running. Steam's \"verify integrity of game files\" will undo this — just disable it again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.DisableSanityCheck(this.GameExePath);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreGameExe()
+        {
+            var confirm = MessageBox.Show(
+                "Restore the original Borderlands2.exe?\n\n" +
+                "The newest backup is copied back over the game exe and checked byte-for-byte. The sanity check will be back on, so the game will delete hybrid and modded gear on load again.\n\n" +
+                "Quit Borderlands 2 first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreOriginal(this.GameExePath);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
         }
     }
 }
