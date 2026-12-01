@@ -4,7 +4,11 @@
 // embedded in the GameInfo assembly (numbers derived from
 // bl2.parts by tools/generate_gear_stats.py; see
 // docs/gear-stat-data.md) and computes live weapon/shield/grenade
-// stat cards with the math in docs/weapon-stat-math.md:
+// stat cards with the math in docs/weapon-stat-math.md (class-mod
+// and relic cards use sections 18-19: gradeCount comes from the
+// item's actual parts -- relic grade is the Theta Upgrade_Grade
+// index, class-mod skill boosts come from the Alpha
+// specialization part; class-mod stats count OP, relics don't):
 //   beta = 1.13 ^ (level + OP); only damage and elemental damage
 //   scale with level. Per attribute:
 //   Final = [(Base + PreAdd) * (1 + ScaleSum)] + PostAdd, with
@@ -72,6 +76,116 @@ namespace Gibbed.Borderlands2.SaveEdit
         public List<GearEffect> Effects = new List<GearEffect>();
     }
 
+    // ---- Class-mod / relic data (GearStats.json sections
+    // classMods, classModParts, relics, relicEnableParts,
+    // gradeTables, balanceConstants; math in
+    // docs/weapon-stat-math.md sections 18-19). ----
+
+    internal sealed class ClassModSkillSlot
+    {
+        public string Slot;
+        public string Skill;
+        public double DefinitionIncrease;
+        public bool DefinitionActivated;
+    }
+
+    internal sealed class ClassModStat
+    {
+        public string Slot;
+        public string Attribute;
+        public string Label;
+        public string Init;
+        public double Scale = 1;
+        public double PerGrade;
+        public double DefinitionIncrease;
+        public bool DefinitionActivated;
+    }
+
+    internal sealed class ClassModFlat
+    {
+        public string Slot;
+        public string Attribute;
+        public string Label;
+        public string Kind;
+        public double Scale;
+        public double PerGrade;
+        public double Base;
+        public bool ScalesWithLevel;
+        public double DefinitionIncrease;
+        public bool DefinitionActivated;
+    }
+
+    internal sealed class ClassModDefinition
+    {
+        public string Character;
+        public List<ClassModSkillSlot> SkillSlots = new List<ClassModSkillSlot>();
+        public List<ClassModStat> Stats = new List<ClassModStat>();
+        public List<ClassModFlat> Flats = new List<ClassModFlat>();
+    }
+
+    internal sealed class ClassModPart
+    {
+        public string Kind;
+        public string Slot;
+        public double Increase;
+        // Whether this part's upgrade activates its slot
+        // (bActivateSlot). Defaults to true when the data omits
+        // the field: A0 stat parts activate their slot in
+        // practice.
+        public bool Activated = true;
+        public Dictionary<string, double> Increases =
+            new Dictionary<string, double>(StringComparer.Ordinal);
+    }
+
+    internal sealed class RelicEffect
+    {
+        public string Slot;
+        public string Attribute;
+        public string Label;
+        public double ScaleConstant;
+        public double PerGrade;
+        public double BaseConstant = 1;
+        public bool Flat;
+    }
+
+    internal sealed class RelicDefinition
+    {
+        public List<RelicEffect> Effects = new List<RelicEffect>();
+        public List<string> DefinitionActivatedSlots = new List<string>();
+    }
+
+    internal sealed class ItemGradeBand
+    {
+        public int MinLevel;
+        public int MaxLevel;
+        public double Grade;
+    }
+
+    internal sealed class GearGradeTables
+    {
+        public int RelicGradeMin;
+        public int RelicGradeMax = 15;
+        public List<ItemGradeBand> ClassModItemGrade = new List<ItemGradeBand>();
+        public int? SkillPointCap;
+        public string CombinationRule;
+    }
+
+    internal sealed class GearBalanceConstants
+    {
+        public double? UniversalBalanceScaler;
+        public double? UniversalBalanceMultiplierHealthShields;
+        public double? HealthRegenerationScaler;
+
+        public bool HasHealthShieldConstants
+        {
+            get
+            {
+                return this.UniversalBalanceScaler.HasValue == true &&
+                       this.UniversalBalanceMultiplierHealthShields.HasValue == true;
+            }
+        }
+    }
+
     internal static class GearStatsData
     {
         private static bool _Loaded;
@@ -85,6 +199,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             new Dictionary<string, GearDefinition>(StringComparer.Ordinal);
         public static readonly Dictionary<string, GearPart> ItemParts =
             new Dictionary<string, GearPart>(StringComparer.Ordinal);
+
+        public static readonly Dictionary<string, ClassModDefinition> ClassMods =
+            new Dictionary<string, ClassModDefinition>(StringComparer.Ordinal);
+        public static readonly Dictionary<string, ClassModPart> ClassModParts =
+            new Dictionary<string, ClassModPart>(StringComparer.Ordinal);
+        public static readonly Dictionary<string, RelicDefinition> Relics =
+            new Dictionary<string, RelicDefinition>(StringComparer.Ordinal);
+        public static readonly Dictionary<string, List<string>> RelicEnableParts =
+            new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        public static readonly GearGradeTables GradeTables = new GearGradeTables();
+        public static readonly GearBalanceConstants BalanceConstants = new GearBalanceConstants();
 
         public static string LoadError
         {
@@ -128,6 +253,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                     LoadParts(root, "weaponParts", WeaponParts);
                     LoadDefinitions(root, "itemDefinitions", ItemDefinitions);
                     LoadParts(root, "itemParts", ItemParts);
+                    LoadClassMods(root);
+                    LoadClassModParts(root);
+                    LoadRelics(root);
+                    LoadRelicEnableParts(root);
+                    LoadGradeTables(root);
+                    LoadBalanceConstants(root);
                 }
             }
             catch (Exception ex)
@@ -302,6 +433,372 @@ namespace Gibbed.Borderlands2.SaveEdit
             return effects;
         }
 
+        // Class-mod / relic sections are optional: an older
+        // GearStats.json without them simply leaves the
+        // dictionaries empty and those cards report no data.
+        private static void LoadClassMods(JsonObject root)
+        {
+            JsonValue value;
+            if (root.TryGetValue("classMods", out value) == false)
+            {
+                return;
+            }
+
+            var obj = value as JsonObject;
+            if (obj == null)
+            {
+                return;
+            }
+
+            foreach (var member in obj.Members)
+            {
+                var defObj = member.Value as JsonObject;
+                if (defObj == null)
+                {
+                    continue;
+                }
+
+                var definition = new ClassModDefinition()
+                {
+                    Character = GetString(defObj, "character"),
+                };
+
+                JsonValue slotsValue;
+                if (defObj.TryGetValue("skillSlots", out slotsValue) == true)
+                {
+                    var array = slotsValue as JsonArray;
+                    if (array != null)
+                    {
+                        foreach (var item in array.Items)
+                        {
+                            var itemObj = item as JsonObject;
+                            if (itemObj == null)
+                            {
+                                continue;
+                            }
+
+                            definition.SkillSlots.Add(new ClassModSkillSlot()
+                            {
+                                Slot = GetString(itemObj, "slot"),
+                                Skill = GetString(itemObj, "skill"),
+                                DefinitionIncrease = GetNumber(itemObj, "definitionIncrease"),
+                                DefinitionActivated = GetBool(itemObj, "definitionActivated"),
+                            });
+                        }
+                    }
+                }
+
+                JsonValue statsValue;
+                if (defObj.TryGetValue("stats", out statsValue) == true)
+                {
+                    var array = statsValue as JsonArray;
+                    if (array != null)
+                    {
+                        foreach (var item in array.Items)
+                        {
+                            var itemObj = item as JsonObject;
+                            if (itemObj == null)
+                            {
+                                continue;
+                            }
+
+                            var scale = GetNullableNumber(itemObj, "scale");
+                            definition.Stats.Add(new ClassModStat()
+                            {
+                                Slot = GetString(itemObj, "slot"),
+                                Attribute = GetString(itemObj, "attribute"),
+                                Label = GetString(itemObj, "label"),
+                                Init = GetString(itemObj, "init"),
+                                Scale = scale.HasValue == true ? scale.Value : 1,
+                                PerGrade = GetNumber(itemObj, "perGrade"),
+                                DefinitionIncrease = GetNumber(itemObj, "definitionIncrease"),
+                                DefinitionActivated = GetBool(itemObj, "definitionActivated"),
+                            });
+                        }
+                    }
+                }
+
+                JsonValue flatsValue;
+                if (defObj.TryGetValue("flats", out flatsValue) == true)
+                {
+                    var array = flatsValue as JsonArray;
+                    if (array != null)
+                    {
+                        foreach (var item in array.Items)
+                        {
+                            var itemObj = item as JsonObject;
+                            if (itemObj == null)
+                            {
+                                continue;
+                            }
+
+                            definition.Flats.Add(new ClassModFlat()
+                            {
+                                Slot = GetString(itemObj, "slot"),
+                                Attribute = GetString(itemObj, "attribute"),
+                                Label = GetString(itemObj, "label"),
+                                Kind = GetString(itemObj, "kind"),
+                                Scale = GetNumber(itemObj, "scale"),
+                                PerGrade = GetNumber(itemObj, "perGrade"),
+                                Base = GetNumber(itemObj, "base"),
+                                ScalesWithLevel = GetBool(itemObj, "scalesWithLevel"),
+                                DefinitionIncrease = GetNumber(itemObj, "definitionIncrease"),
+                                DefinitionActivated = GetBool(itemObj, "definitionActivated"),
+                            });
+                        }
+                    }
+                }
+
+                ClassMods[member.Key] = definition;
+            }
+        }
+
+        private static void LoadClassModParts(JsonObject root)
+        {
+            JsonValue value;
+            if (root.TryGetValue("classModParts", out value) == false)
+            {
+                return;
+            }
+
+            var obj = value as JsonObject;
+            if (obj == null)
+            {
+                return;
+            }
+
+            foreach (var member in obj.Members)
+            {
+                var partObj = member.Value as JsonObject;
+                if (partObj == null)
+                {
+                    continue;
+                }
+
+                var part = new ClassModPart()
+                {
+                    Kind = GetString(partObj, "kind"),
+                    Slot = GetString(partObj, "slot"),
+                    Increase = GetNumber(partObj, "increase"),
+                    Activated = GetBoolDefault(partObj, "activated", true),
+                };
+
+                JsonValue increasesValue;
+                if (partObj.TryGetValue("increases", out increasesValue) == true)
+                {
+                    var increases = increasesValue as JsonObject;
+                    if (increases != null)
+                    {
+                        foreach (var increase in increases.Members)
+                        {
+                            var num = increase.Value as JsonNumber;
+                            if (num != null)
+                            {
+                                part.Increases[increase.Key] = num.Value;
+                            }
+                        }
+                    }
+                }
+
+                ClassModParts[member.Key] = part;
+            }
+        }
+
+        private static void LoadRelics(JsonObject root)
+        {
+            JsonValue value;
+            if (root.TryGetValue("relics", out value) == false)
+            {
+                return;
+            }
+
+            var obj = value as JsonObject;
+            if (obj == null)
+            {
+                return;
+            }
+
+            foreach (var member in obj.Members)
+            {
+                var defObj = member.Value as JsonObject;
+                if (defObj == null)
+                {
+                    continue;
+                }
+
+                var definition = new RelicDefinition();
+                JsonValue effectsValue;
+                if (defObj.TryGetValue("effects", out effectsValue) == true)
+                {
+                    var array = effectsValue as JsonArray;
+                    if (array != null)
+                    {
+                        foreach (var item in array.Items)
+                        {
+                            var itemObj = item as JsonObject;
+                            if (itemObj == null)
+                            {
+                                continue;
+                            }
+
+                            var baseConstant = GetNullableNumber(itemObj, "baseConstant");
+                            definition.Effects.Add(new RelicEffect()
+                            {
+                                Slot = GetString(itemObj, "slot"),
+                                Attribute = GetString(itemObj, "attribute"),
+                                Label = GetString(itemObj, "label"),
+                                ScaleConstant = GetNumber(itemObj, "scaleConstant"),
+                                PerGrade = GetNumber(itemObj, "perGrade"),
+                                BaseConstant = baseConstant.HasValue == true ? baseConstant.Value : 1,
+                                Flat = GetBool(itemObj, "flat"),
+                            });
+                        }
+                    }
+                }
+
+                JsonValue activatedValue;
+                if (defObj.TryGetValue("definitionActivatedSlots", out activatedValue) == true)
+                {
+                    var activatedArray = activatedValue as JsonArray;
+                    if (activatedArray != null)
+                    {
+                        foreach (var item in activatedArray.Items)
+                        {
+                            var str = item as JsonString;
+                            if (str != null)
+                            {
+                                definition.DefinitionActivatedSlots.Add(str.Value);
+                            }
+                        }
+                    }
+                }
+
+                Relics[member.Key] = definition;
+            }
+        }
+
+        private static void LoadRelicEnableParts(JsonObject root)
+        {
+            JsonValue value;
+            if (root.TryGetValue("relicEnableParts", out value) == false)
+            {
+                return;
+            }
+
+            var obj = value as JsonObject;
+            if (obj == null)
+            {
+                return;
+            }
+
+            foreach (var member in obj.Members)
+            {
+                var array = member.Value as JsonArray;
+                if (array == null)
+                {
+                    continue;
+                }
+
+                var slots = new List<string>();
+                foreach (var item in array.Items)
+                {
+                    var str = item as JsonString;
+                    if (str != null)
+                    {
+                        slots.Add(str.Value);
+                    }
+                }
+
+                RelicEnableParts[member.Key] = slots;
+            }
+        }
+
+        private static void LoadGradeTables(JsonObject root)
+        {
+            JsonValue value;
+            if (root.TryGetValue("gradeTables", out value) == false)
+            {
+                return;
+            }
+
+            var obj = value as JsonObject;
+            if (obj == null)
+            {
+                return;
+            }
+
+            GradeTables.RelicGradeMin = (int)Math.Round(GetNumber(obj, "relicGradeMin"));
+            var relicMax = GetNullableNumber(obj, "relicGradeMax");
+            if (relicMax.HasValue == true)
+            {
+                GradeTables.RelicGradeMax = (int)Math.Round(relicMax.Value);
+            }
+
+            var cap = GetNullableNumber(obj, "skillPointCap");
+            GradeTables.SkillPointCap = cap.HasValue == true
+                ? (int?)((int)Math.Round(cap.Value))
+                : null;
+            GradeTables.CombinationRule = GetString(obj, "combinationRule");
+
+            JsonValue bandsValue;
+            if (obj.TryGetValue("classModItemGrade", out bandsValue) == true)
+            {
+                var array = bandsValue as JsonArray;
+                if (array != null)
+                {
+                    foreach (var item in array.Items)
+                    {
+                        var itemObj = item as JsonObject;
+                        if (itemObj == null)
+                        {
+                            continue;
+                        }
+
+                        GradeTables.ClassModItemGrade.Add(new ItemGradeBand()
+                        {
+                            MinLevel = (int)Math.Round(GetNumber(itemObj, "minLevel")),
+                            MaxLevel = (int)Math.Round(GetNumber(itemObj, "maxLevel")),
+                            Grade = GetNumber(itemObj, "grade"),
+                        });
+                    }
+                }
+            }
+        }
+
+        private static void LoadBalanceConstants(JsonObject root)
+        {
+            JsonValue value;
+            if (root.TryGetValue("balanceConstants", out value) == false)
+            {
+                return;
+            }
+
+            var obj = value as JsonObject;
+            if (obj == null)
+            {
+                return;
+            }
+
+            BalanceConstants.UniversalBalanceScaler =
+                GetNullableNumber(obj, "universalBalanceScaler");
+            BalanceConstants.UniversalBalanceMultiplierHealthShields =
+                GetNullableNumber(obj, "universalBalanceMultiplierHealthShields");
+            BalanceConstants.HealthRegenerationScaler =
+                GetNullableNumber(obj, "healthRegenerationScaler");
+        }
+
+        private static double? GetNullableNumber(JsonObject obj, string key)
+        {
+            JsonValue value;
+            if (obj.TryGetValue(key, out value) == false)
+            {
+                return null;
+            }
+
+            var num = value as JsonNumber;
+            return num == null ? (double?)null : num.Value;
+        }
+
         private static string GetString(JsonObject obj, string key)
         {
             JsonValue value;
@@ -336,6 +833,18 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var boolean = value as JsonBool;
             return boolean != null && boolean.Value;
+        }
+
+        private static bool GetBoolDefault(JsonObject obj, string key, bool fallback)
+        {
+            JsonValue value;
+            if (obj.TryGetValue(key, out value) == false)
+            {
+                return fallback;
+            }
+
+            var boolean = value as JsonBool;
+            return boolean == null ? fallback : boolean.Value;
         }
     }
 
@@ -833,12 +1342,30 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return result;
             }
 
-            GearDefinition definition;
-            if (item == null ||
-                GearStatsData.ItemDefinitions.TryGetValue(item.Item, out definition) == false)
+            if (item == null)
             {
-                result.Message = "Stat cards cover shields and grenade mods so far. " +
-                                 "Class mods and relics don't have stat data yet.";
+                result.Message = "No stat data for this item yet.";
+                return result;
+            }
+
+            ClassModDefinition classMod;
+            if (GearStatsData.ClassMods.TryGetValue(item.Item, out classMod) == true)
+            {
+                return ComputeClassMod(item, classMod, level, overpower);
+            }
+
+            RelicDefinition relic;
+            if (GearStatsData.Relics.TryGetValue(item.Item, out relic) == true)
+            {
+                return ComputeRelic(item, relic, level, overpower);
+            }
+
+            GearDefinition definition;
+            if (GearStatsData.ItemDefinitions.TryGetValue(item.Item, out definition) == false)
+            {
+                result.Message = "No stat data for this item yet. " +
+                                 "Stat cards cover weapons, shields, grenade mods, " +
+                                 "class mods and relics that have data.";
                 return result;
             }
 
@@ -970,6 +1497,756 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             return result;
+        }
+
+        // ---- Class mods and relics (rule resolved from the
+        // dumps; see gradeTables.combinationRule and
+        // docs/weapon-stat-math.md sections 18-19):
+        //   gradeCount(slot) = AttributeSlotBaseGrade +
+        //     sum(GradeIncrease from definition + equipped parts)
+        //     - 1, clamped >= 0; a slot applies only if an
+        //     upgrade with bActivateSlot=True targets it.
+        // Class mods (BaseGrade 1): gradeCount =
+        // definitionIncrease + partIncrease (max 6, no level
+        // table). Stat bonus = Init(ItemLevel + OPLevel) x scale
+        // + perGrade x gradeCount -- OP counts for class-mod
+        // stats. Skill points = floor(base(ItemLevel) + 0.34 x
+        // gradeCount), base 1/2/3/4 at <25/25/38/50, OP not
+        // counted. Relics (BaseGrade 0): gradeCount = Theta
+        // Upgrade part index 0-15; bonus = scaleConstant x
+        // ItemLevel + perGrade x gradeCount, OP does not add;
+        // flat effects use baseConstant + perGrade x gradeCount.
+
+        public static bool IsClassMod(BaseItem item)
+        {
+            GearStatsData.EnsureLoaded();
+            return item != null && GearStatsData.ClassMods.ContainsKey(item.Item);
+        }
+
+        public static bool IsRelic(BaseItem item)
+        {
+            GearStatsData.EnsureLoaded();
+            return item != null && GearStatsData.Relics.ContainsKey(item.Item);
+        }
+
+        // Relic level and class-mod skill-point level: item
+        // level only, OP excluded.
+        public static int EffectiveItemLevel(int level)
+        {
+            return Math.Max(1, Math.Min(80, level));
+        }
+
+        // Class-mod stat/flat level: OP counts, up to 90.
+        public static int ClassModEffectiveLevel(int level, int overpower)
+        {
+            return Math.Max(1, Math.Min(80, level)) + Math.Max(0, Math.Min(10, overpower));
+        }
+
+        private static ClassModPart SpecPart(BaseItem item)
+        {
+            ClassModPart spec;
+            if (item != null &&
+                GearStatsData.ClassModParts.TryGetValue(item.AlphaPart, out spec) == true &&
+                spec.Kind == "spec")
+            {
+                return spec;
+            }
+
+            return null;
+        }
+
+        // A skill slot applies when the definition activates it
+        // or the specialization part names it (presence in the
+        // increases map is activation, even at 0 or negative;
+        // Spec_NoSkill names none).
+        public static bool SkillSlotActivated(BaseItem item, ClassModSkillSlot slot)
+        {
+            if (slot.DefinitionActivated == true)
+            {
+                return true;
+            }
+
+            var spec = SpecPart(item);
+            return spec != null && slot.Slot != null &&
+                   spec.Increases.ContainsKey(slot.Slot);
+        }
+
+        public static double SkillGradeCount(BaseItem item, ClassModSkillSlot slot)
+        {
+            var gradeCount = slot.DefinitionIncrease;
+            var spec = SpecPart(item);
+            double increase;
+            if (spec != null && slot.Slot != null &&
+                spec.Increases.TryGetValue(slot.Slot, out increase) == true)
+            {
+                gradeCount += increase;
+            }
+
+            return Math.Max(0, gradeCount);
+        }
+
+        private static ClassModPart StatPartForSlot(BaseItem item, string slot)
+        {
+            if (item == null || string.IsNullOrEmpty(slot) == true)
+            {
+                return null;
+            }
+
+            foreach (var partPath in new[] { item.BetaPart, item.GammaPart, item.MaterialPart })
+            {
+                ClassModPart part;
+                if (string.IsNullOrEmpty(partPath) == false &&
+                    GearStatsData.ClassModParts.TryGetValue(partPath, out part) == true &&
+                    part.Kind == "stat" &&
+                    string.Equals(part.Slot, slot, StringComparison.Ordinal) == true)
+                {
+                    return part;
+                }
+            }
+
+            return null;
+        }
+
+        public static double StatGradeCount(
+            BaseItem item, string slot, double definitionIncrease)
+        {
+            var gradeCount = definitionIncrease;
+            var part = StatPartForSlot(item, slot);
+            if (part != null)
+            {
+                gradeCount += part.Increase;
+            }
+
+            return Math.Max(0, gradeCount);
+        }
+
+        public static bool StatSlotActivated(
+            BaseItem item, string slot, bool definitionActivated)
+        {
+            if (definitionActivated == true)
+            {
+                return true;
+            }
+
+            var part = StatPartForSlot(item, slot);
+            return part != null && part.Activated == true;
+        }
+
+        public static int SkillPointBase(int level)
+        {
+            var effective = EffectiveItemLevel(level);
+            if (effective < 25)
+            {
+                return 1;
+            }
+
+            if (effective < 38)
+            {
+                return 2;
+            }
+
+            if (effective < 50)
+            {
+                return 3;
+            }
+
+            return 4;
+        }
+
+        public static int SkillPoints(int level, double gradeCount)
+        {
+            return Math.Max(0,
+                (int)Math.Floor(SkillPointBase(level) + 0.34 * Math.Max(0, gradeCount)));
+        }
+
+        // Points this slot actually grants (0 when the slot is
+        // not activated).
+        public static int SkillSlotPoints(BaseItem item, ClassModSkillSlot slot, int level)
+        {
+            return SkillSlotActivated(item, slot) == true
+                ? SkillPoints(level, SkillGradeCount(item, slot))
+                : 0;
+        }
+
+        // The next item level at which this slot gains a point,
+        // or -1 when it never does again.
+        public static int NextSkillPointLevel(int level, double gradeCount)
+        {
+            var current = SkillPoints(level, gradeCount);
+            for (var next = EffectiveItemLevel(level) + 1; next <= 80; next++)
+            {
+                if (SkillPoints(next, gradeCount) > current)
+                {
+                    return next;
+                }
+            }
+
+            return -1;
+        }
+
+        // effectiveLevel includes OP for class mods (up to 90).
+        public static double ClassModInitValue(string init, int effectiveLevel)
+        {
+            var level = Math.Max(1, Math.Min(90, effectiveLevel));
+            switch (init)
+            {
+                case "Weak":
+                    return 0.01 * (10 + 0.40 * level);
+                case "Medium":
+                    return 0.01 * (12 + 0.45 * level);
+                case "Strong":
+                    return 0.01 * (15 + 0.50 * level);
+                case "WeakNegative":
+                    return -0.01 * (10 + 0.40 * level);
+                case "MediumNegative":
+                    return -0.01 * (12 + 0.45 * level);
+                case "StrongNegative":
+                    return -0.01 * (15 + 0.50 * level);
+                case "AmmoRegen":
+                    return 0.04 * level;
+                default:
+                    return 0;
+            }
+        }
+
+        public static double ClassModStatValue(
+            ClassModStat stat, int effectiveLevel, double gradeCount)
+        {
+            return ClassModInitValue(stat.Init, effectiveLevel) * stat.Scale +
+                   stat.PerGrade * Math.Max(0, gradeCount);
+        }
+
+        // Flat health/shield/regen value:
+        // multiplier x scaler^effLevel x (scale + perGrade x
+        // gradeCount). Returns null when the constants are not
+        // in the data.
+        public static double? ClassModFlatValue(
+            ClassModFlat flat, int effectiveLevel, double gradeCount)
+        {
+            var constants = GearStatsData.BalanceConstants;
+            var level = Math.Max(1, Math.Min(90, effectiveLevel));
+            var bracket = flat.Scale + flat.PerGrade * Math.Max(0, gradeCount);
+            switch (flat.Kind)
+            {
+                case "health":
+                case "shield":
+                    if (constants.HasHealthShieldConstants == false)
+                    {
+                        return null;
+                    }
+
+                    return constants.UniversalBalanceMultiplierHealthShields.Value *
+                           Math.Pow(constants.UniversalBalanceScaler.Value, level) * bracket;
+                case "healthRegen":
+                    if (constants.UniversalBalanceScaler.HasValue == false ||
+                        constants.HealthRegenerationScaler.HasValue == false)
+                    {
+                        return null;
+                    }
+
+                    return constants.HealthRegenerationScaler.Value *
+                           Math.Pow(constants.UniversalBalanceScaler.Value, level) * bracket;
+                default:
+                    return null;
+            }
+        }
+
+        public static double RelicEffectValue(
+            RelicEffect effect, int level, double gradeCount)
+        {
+            if (effect.Flat == true)
+            {
+                return effect.BaseConstant + effect.PerGrade * Math.Max(0, gradeCount);
+            }
+
+            return effect.BaseConstant * effect.ScaleConstant *
+                   EffectiveItemLevel(level) + effect.PerGrade * Math.Max(0, gradeCount);
+        }
+
+        // Relic gradeCount = the Theta part's Upgrade_Grade
+        // index (GD_Artifacts.Upgrade.Upgrade_Grade0..15).
+        // Returns -1 when the part path carries no grade index.
+        public static int RelicGrade(BaseItem item)
+        {
+            if (item == null || string.IsNullOrEmpty(item.ThetaPart) == true)
+            {
+                return -1;
+            }
+
+            var marker = item.ThetaPart.LastIndexOf("Upgrade_Grade", StringComparison.Ordinal);
+            if (marker < 0)
+            {
+                return -1;
+            }
+
+            var digits = string.Empty;
+            for (var i = marker + "Upgrade_Grade".Length; i < item.ThetaPart.Length; i++)
+            {
+                if (char.IsDigit(item.ThetaPart[i]) == false)
+                {
+                    break;
+                }
+
+                digits += item.ThetaPart[i];
+            }
+
+            int grade;
+            return int.TryParse(digits, NumberStyles.None,
+                CultureInfo.InvariantCulture, out grade) == true ? grade : -1;
+        }
+
+        // Effects that apply: definition-activated slots plus
+        // slots switched on by equipped Enable parts. When
+        // neither source names any slot, every effect shows.
+        public static List<RelicEffect> EnabledRelicEffects(
+            BaseItem item, RelicDefinition definition)
+        {
+            var enabledSlots = new List<string>(definition.DefinitionActivatedSlots);
+            if (item != null)
+            {
+                foreach (var partPath in ItemPartPaths(item))
+                {
+                    List<string> slots;
+                    if (string.IsNullOrEmpty(partPath) == false &&
+                        GearStatsData.RelicEnableParts.TryGetValue(partPath, out slots) == true)
+                    {
+                        enabledSlots.AddRange(slots);
+                    }
+                }
+            }
+
+            if (enabledSlots.Count == 0)
+            {
+                return new List<RelicEffect>(definition.Effects);
+            }
+
+            return definition.Effects
+                .Where(e => e.Slot != null && enabledSlots.Contains(e.Slot))
+                .ToList();
+        }
+
+        public static IEnumerable<string> ItemPartPaths(BaseItem item)
+        {
+            yield return item.AlphaPart;
+            yield return item.BetaPart;
+            yield return item.GammaPart;
+            yield return item.DeltaPart;
+            yield return item.EpsilonPart;
+            yield return item.ZetaPart;
+            yield return item.EtaPart;
+            yield return item.ThetaPart;
+            yield return item.MaterialPart;
+        }
+
+        private static string SkillDisplayName(string skillPath)
+        {
+            var definition = SkillsViewModel.GetSkillDefinition(skillPath) ??
+                SkillsViewModel.GetSkillDefinitionByName(
+                    SkillsViewModel.GetSkillName(skillPath));
+            if (definition != null)
+            {
+                return definition.DisplayName;
+            }
+
+            return SkillsViewModel.SplitSkillName(
+                SkillsViewModel.GetSkillName(skillPath));
+        }
+
+        private static GearStatResult ComputeClassMod(
+            BaseItem item, ClassModDefinition definition, int level, int overpower)
+        {
+            var result = new GearStatResult();
+            var itemLevel = EffectiveItemLevel(level);
+            var effectiveLevel = ClassModEffectiveLevel(level, overpower);
+            result.HasData = true;
+
+            if (string.IsNullOrEmpty(definition.Character) == false)
+            {
+                result.Lines.Add(new GearStatLine()
+                {
+                    Label = "Character",
+                    Value = definition.Character,
+                });
+            }
+
+            foreach (var slot in definition.SkillSlots)
+            {
+                if (SkillSlotActivated(item, slot) == false)
+                {
+                    continue;
+                }
+
+                var gradeCount = SkillGradeCount(item, slot);
+                var points = SkillPoints(itemLevel, gradeCount);
+                var detail = "At level " + itemLevel;
+                var next = NextSkillPointLevel(itemLevel, gradeCount);
+                if (next > 0)
+                {
+                    detail += "; +" + (points + 1) + " at level " + next;
+                }
+
+                result.Lines.Add(new GearStatLine()
+                {
+                    Label = SkillDisplayName(slot.Skill),
+                    Value = "+" + points,
+                    Detail = detail,
+                });
+            }
+
+            foreach (var stat in definition.Stats)
+            {
+                if (StatSlotActivated(item, stat.Slot, stat.DefinitionActivated) == false)
+                {
+                    continue;
+                }
+
+                var gradeCount = StatGradeCount(item, stat.Slot, stat.DefinitionIncrease);
+                var value = ClassModStatValue(stat, effectiveLevel, gradeCount);
+                result.Lines.Add(new GearStatLine()
+                {
+                    Label = string.IsNullOrEmpty(stat.Label) == false
+                        ? stat.Label
+                        : FriendlyAttribute(stat.Attribute, stat.Slot) ?? "Bonus",
+                    Value = FormatClassModStatValue(stat, value),
+                    Detail = ClassModStatDetail(stat, value, gradeCount, effectiveLevel),
+                });
+            }
+
+            foreach (var flat in definition.Flats)
+            {
+                if (StatSlotActivated(item, flat.Slot, flat.DefinitionActivated) == false)
+                {
+                    continue;
+                }
+
+                result.Lines.Add(ComputeClassModFlat(item, flat, effectiveLevel));
+            }
+
+            DescribeClassModParts(item, definition, result);
+
+            if (overpower > 0)
+            {
+                result.Message = "Class-mod stats scale with OP (effective level " +
+                                 effectiveLevel + "); skill points use item level only.";
+            }
+
+            return result;
+        }
+
+        private static string FormatClassModStatValue(ClassModStat stat, double value)
+        {
+            if (stat.Init == "AmmoRegen")
+            {
+                return value.ToString("0.00", CultureInfo.InvariantCulture) + " ammo/s";
+            }
+
+            return Percent(value);
+        }
+
+        private static string ClassModStatDetail(
+            ClassModStat stat, double value, double gradeCount, int effectiveLevel)
+        {
+            var detail = "Grade " + gradeCount.ToString("0.##", CultureInfo.InvariantCulture) +
+                         " at effective level " + effectiveLevel;
+            if (value < 0)
+            {
+                var label = (stat.Label ?? string.Empty) + " " + (stat.Attribute ?? string.Empty);
+                if (label.IndexOf("Reload", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    detail += " — penalty: slower reload";
+                }
+                else if (label.IndexOf("Recoil", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         label.IndexOf("Spread", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         label.IndexOf("Accuracy", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    detail += " — improvement: tighter accuracy";
+                }
+                else
+                {
+                    detail += " — penalty";
+                }
+            }
+
+            return detail;
+        }
+
+        private static GearStatLine ComputeClassModFlat(
+            BaseItem item, ClassModFlat flat, int effectiveLevel)
+        {
+            var label = string.IsNullOrEmpty(flat.Label) == false ? flat.Label : "Bonus";
+            var gradeCount = StatGradeCount(item, flat.Slot, flat.DefinitionIncrease);
+
+            switch (flat.Kind)
+            {
+                case "grenadeCapacity":
+                    return new GearStatLine()
+                    {
+                        Label = label,
+                        Value = SignedCount(flat.Base + flat.PerGrade * gradeCount),
+                        Detail = "Fixed count, grade " +
+                                 gradeCount.ToString("0.##", CultureInfo.InvariantCulture),
+                    };
+                case "killSkillDuration":
+                    if (flat.Base == 0 && flat.PerGrade == 0)
+                    {
+                        return new GearStatLine()
+                        {
+                            Label = label,
+                            Value = "—",
+                            Detail = "Exact value is stored in the save",
+                        };
+                    }
+
+                    return new GearStatLine()
+                    {
+                        Label = label,
+                        Value = "+" + (flat.Base + flat.PerGrade * gradeCount)
+                            .ToString("0.00", CultureInfo.InvariantCulture) + "s",
+                    };
+                case "health":
+                case "shield":
+                case "healthRegen":
+                    var value = ClassModFlatValue(flat, effectiveLevel, gradeCount);
+                    if (value.HasValue == false)
+                    {
+                        return ScalesWithLevelLine(label);
+                    }
+
+                    return new GearStatLine()
+                    {
+                        Label = label,
+                        Value = (value.Value >= 0 ? "+" : string.Empty) +
+                                FormatNumber(value.Value) +
+                                (flat.Kind == "healthRegen" ? "/s" : string.Empty),
+                        Detail = value.Value < 0 ? "Penalty" : null,
+                    };
+                default:
+                    if (flat.ScalesWithLevel == true)
+                    {
+                        var scaled = ClassModFlatValue(
+                            new ClassModFlat()
+                            {
+                                Kind = "health",
+                                Scale = flat.Scale,
+                                PerGrade = flat.PerGrade,
+                            },
+                            effectiveLevel, gradeCount);
+                        if (scaled.HasValue == false)
+                        {
+                            return ScalesWithLevelLine(label);
+                        }
+
+                        return new GearStatLine()
+                        {
+                            Label = label,
+                            Value = (scaled.Value >= 0 ? "+" : string.Empty) +
+                                    FormatNumber(scaled.Value),
+                        };
+                    }
+
+                    return new GearStatLine()
+                    {
+                        Label = label,
+                        Value = (flat.Base + flat.PerGrade * gradeCount >= 0
+                            ? "+"
+                            : string.Empty) +
+                            FormatNumber(flat.Base + flat.PerGrade * gradeCount),
+                    };
+            }
+        }
+
+        private static string SignedCount(double value)
+        {
+            var count = Math.Round(value);
+            return (count > 0 ? "+" : string.Empty) +
+                   count.ToString(CultureInfo.InvariantCulture);
+        }
+
+        private static GearStatLine ScalesWithLevelLine(string label)
+        {
+            return new GearStatLine()
+            {
+                Label = label,
+                Value = "—",
+                Detail = "Scales with level (exact value is stored in the save)",
+            };
+        }
+
+        private static void DescribeClassModParts(
+            BaseItem item, ClassModDefinition definition, GearStatResult result)
+        {
+            var spec = SpecPart(item);
+            if (spec != null)
+            {
+                var parts = new List<string>();
+                foreach (var slot in definition.SkillSlots)
+                {
+                    double increase;
+                    if (slot.Slot != null &&
+                        spec.Increases.TryGetValue(slot.Slot, out increase) == true)
+                    {
+                        parts.Add(SkillDisplayName(slot.Skill) + " " +
+                                  Signed(increase) + " grades");
+                    }
+                }
+
+                result.PartEffects.Add("Alpha — Specialization: " +
+                    (parts.Count > 0 ? string.Join("; ", parts.ToArray()) : "no skill slots activated") +
+                    ".");
+            }
+
+            var statSlots = new[]
+            {
+                Tuple.Create("Beta", item.BetaPart),
+                Tuple.Create("Gamma", item.GammaPart),
+                Tuple.Create("Material", item.MaterialPart),
+            };
+            foreach (var statSlot in statSlots)
+            {
+                ClassModPart part;
+                if (string.IsNullOrEmpty(statSlot.Item2) == true ||
+                    GearStatsData.ClassModParts.TryGetValue(statSlot.Item2, out part) == false ||
+                    part.Kind != "stat")
+                {
+                    continue;
+                }
+
+                var label = part.Slot;
+                foreach (var stat in definition.Stats)
+                {
+                    if (stat.Slot == part.Slot && string.IsNullOrEmpty(stat.Label) == false)
+                    {
+                        label = stat.Label;
+                        break;
+                    }
+                }
+
+                result.PartEffects.Add(statSlot.Item1 + " — " + label + " " +
+                                       Signed(part.Increase) + " grades" +
+                                       (part.Activated == true ? string.Empty : " (slot not activated)") +
+                                       ".");
+            }
+        }
+
+        private static GearStatResult ComputeRelic(
+            BaseItem item, RelicDefinition definition, int level, int overpower)
+        {
+            var result = new GearStatResult();
+            var itemLevel = EffectiveItemLevel(level);
+            result.HasData = true;
+
+            var grade = RelicGrade(item);
+            var gradeMax = GearStatsData.GradeTables.RelicGradeMax;
+            if (grade < 0)
+            {
+                grade = GearStatsData.GradeTables.RelicGradeMin;
+                result.MissingData.Add("Theta grade part");
+            }
+
+            result.Lines.Add(new GearStatLine()
+            {
+                Label = "Relic Grade",
+                Value = grade.ToString(CultureInfo.InvariantCulture),
+                Detail = "Grade " + grade + " of " + gradeMax +
+                         " (Theta part), at level " + itemLevel,
+            });
+
+            var enabled = EnabledRelicEffects(item, definition);
+            foreach (var effect in enabled)
+            {
+                var value = RelicEffectValue(effect, itemLevel, grade);
+                result.Lines.Add(new GearStatLine()
+                {
+                    Label = RelicEffectLabel(effect, value),
+                    Value = FormatRelicEffectValue(effect, value),
+                    Detail = RelicEffectDetail(effect, value),
+                });
+            }
+
+            if (enabled.Count < definition.Effects.Count)
+            {
+                result.PartEffects.Add("Enable parts switch on " + enabled.Count +
+                    " of " + definition.Effects.Count + " effect slots.");
+            }
+
+            var notes = new List<string>();
+            if (result.MissingData.Count > 0)
+            {
+                notes.Add("The Theta part carries no grade index, so grade " +
+                          grade + " is assumed.");
+            }
+
+            if (overpower > 0)
+            {
+                notes.Add("OP levels don't raise relic bonuses past level 80, " +
+                          "but they improve the odds of a max-grade roll.");
+            }
+
+            if (notes.Count > 0)
+            {
+                result.Message = string.Join(" ", notes.ToArray());
+            }
+
+            return result;
+        }
+
+        private static string RelicEffectLabel(RelicEffect effect, double value)
+        {
+            var label = string.IsNullOrEmpty(effect.Label) == false
+                ? effect.Label
+                : FriendlyAttribute(effect.Attribute, effect.Slot) ?? "Bonus";
+            var probe = label + " " + (effect.Attribute ?? string.Empty);
+            if (probe.IndexOf("Resistance", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                var element = label.Replace("Resistance", string.Empty)
+                    .Replace("resistance", string.Empty).Trim();
+                return (string.IsNullOrEmpty(element) == false ? element + " " : string.Empty) +
+                       "damage taken";
+            }
+
+            return label;
+        }
+
+        private static string FormatRelicEffectValue(RelicEffect effect, double value)
+        {
+            // Flat capacity effects (Stockpile grenades) are
+            // counts; other flat effects (SlotGrade reload /
+            // fire-rate, Deputy-style damage) are fractions and
+            // display as percentages.
+            if (effect.Flat == true &&
+                (effect.Label ?? string.Empty).IndexOf(
+                    "Capacity", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return SignedCount(value);
+            }
+
+            return Percent(value);
+        }
+
+        private static string RelicEffectDetail(RelicEffect effect, double value)
+        {
+            var probe = (effect.Label ?? string.Empty) + " " + (effect.Attribute ?? string.Empty);
+            if (probe.IndexOf("Resistance", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "Resistance — less damage taken";
+            }
+
+            if (value < 0 &&
+                (probe.IndexOf("Reload", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 probe.IndexOf("FireInterval", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 probe.IndexOf("Recoil", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 probe.IndexOf("Spread", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 probe.IndexOf("Accuracy", StringComparison.OrdinalIgnoreCase) >= 0))
+            {
+                return "Improvement — faster reload / fire rate, tighter accuracy";
+            }
+
+            if (value < 0)
+            {
+                return "Penalty";
+            }
+
+            return null;
         }
 
         private static string SpecialLabel(string attribute)

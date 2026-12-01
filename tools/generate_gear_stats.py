@@ -36,6 +36,15 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DUMPS_DIR = REPO_ROOT / "projects/Gibbed.Borderlands2.GameInfo/Resources/Dumps"
 OUT_JSON = REPO_ROOT / "projects/Gibbed.Borderlands2.GameInfo/Resources/GearStats.json"
 OUT_DOCS = REPO_ROOT / "docs/gear-stat-data.md"
+DEFAULT_FRAGMENT = REPO_ROOT / "cm_relic_fragment.json"
+FRAGMENT_KEYS = [
+    "classMods",
+    "classModParts",
+    "relics",
+    "relicEnableParts",
+    "gradeTables",
+    "balanceConstants",
+]
 
 WEAPON_FILES = ["pistols", "rifles", "smgs", "shotguns", "snipers", "launchers"]
 # bl2.parts part category -> schema slot (semantic slot; see slot notes in
@@ -537,7 +546,10 @@ in `GearStats.json`; regenerate instead.
 ## Schema
 
 Top level: `metadata`, `weaponDefinitions`, `weaponParts`,
-`itemDefinitions`, `itemParts`. Keys are asset paths.
+`itemDefinitions`, `itemParts`, plus the merged class-mod/relic
+sections (`classMods`, `classModParts`, `relics`,
+`relicEnableParts`, `gradeTables`, `balanceConstants`). Keys are
+asset paths.
 
 - **Weapon definition:** `name`, `base[]` (`attribute`, `value`,
   `levelScaled`), `grades[]` (grade conversion table: `slot`,
@@ -678,8 +690,10 @@ the correct card.
 
 ## Caveats
 
-- Class mods and relics have no bl2.parts source and are absent
-  (item definitions cover shields/grenades only).
+- Class mods and relics have no bl2.parts source; their sections
+  come from the merged cm_relic_fragment.json (see the class-mod /
+  relic section of docs/gear-stat-data.md; item definitions still
+  cover shields/grenades only).
 - The Buzzaxe weapon definition is absent (no source data).
 - Three mapped effects reference attributes bl2.parts marks invalid
   (`WeaponMeleeDamage` x1, `WeaponBulletSpeed` x2); they are kept as
@@ -693,13 +707,144 @@ the correct card.
     OUT_DOCS.write_text(doc, encoding="utf-8")
 
 
+# --------------------------------------------------------------------------
+# Class-mod / relic fragment merge
+# --------------------------------------------------------------------------
+
+def _is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def validate_fragment(fragment):
+    """Check the class-mod/relic fragment against the schema the C#
+    loader expects. Returns a list of problems (empty = valid)."""
+    problems = []
+    if not isinstance(fragment, dict):
+        return ["fragment root is not an object"]
+
+    for key in ("classMods", "classModParts", "relics", "relicEnableParts"):
+        if key in fragment and not isinstance(fragment[key], dict):
+            problems.append(f"{key} is not an object")
+
+    for path, cm in (fragment.get("classMods") or {}).items():
+        if not isinstance(cm, dict):
+            problems.append(f"classMods[{path}] is not an object")
+            continue
+        for slot in cm.get("skillSlots") or []:
+            if not _is_number(slot.get("definitionIncrease")):
+                problems.append(f"classMods[{path}] skill slot definitionIncrease not numeric")
+        for stat in cm.get("stats") or []:
+            for field in ("scale", "perGrade", "definitionIncrease"):
+                if field in stat and not _is_number(stat[field]):
+                    problems.append(f"classMods[{path}] stat {field} not numeric")
+        for flat in cm.get("flats") or []:
+            for field in ("scale", "perGrade", "base", "definitionIncrease"):
+                if field in flat and not _is_number(flat[field]):
+                    problems.append(f"classMods[{path}] flat {field} not numeric")
+
+    for path, part in (fragment.get("classModParts") or {}).items():
+        if not isinstance(part, dict):
+            problems.append(f"classModParts[{path}] is not an object")
+            continue
+        if "activated" in part and not isinstance(part["activated"], bool):
+            problems.append(f"classModParts[{path}] activated not boolean")
+        if part.get("kind") == "stat" and not _is_number(part.get("increase")):
+            problems.append(f"classModParts[{path}] increase not numeric")
+        for slot, inc in (part.get("increases") or {}).items():
+            if not _is_number(inc):
+                problems.append(f"classModParts[{path}] increases[{slot}] not numeric")
+
+    for path, relic in (fragment.get("relics") or {}).items():
+        if not isinstance(relic, dict):
+            problems.append(f"relics[{path}] is not an object")
+            continue
+        activated = relic.get("definitionActivatedSlots")
+        if activated is not None and not isinstance(activated, list):
+            problems.append(f"relics[{path}] definitionActivatedSlots not a list")
+        for effect in relic.get("effects") or []:
+            for field in ("scaleConstant", "perGrade", "baseConstant"):
+                if field in effect and not _is_number(effect[field]):
+                    problems.append(f"relics[{path}] effect {field} not numeric")
+
+    grade_tables = fragment.get("gradeTables") or {}
+    if not isinstance(grade_tables, dict):
+        problems.append("gradeTables is not an object")
+    else:
+        for band in grade_tables.get("classModItemGrade") or []:
+            for field in ("minLevel", "maxLevel", "grade"):
+                if not _is_number(band.get(field)):
+                    problems.append(f"gradeTables band {field} not numeric")
+
+    constants = fragment.get("balanceConstants") or {}
+    if not isinstance(constants, dict):
+        problems.append("balanceConstants is not an object")
+    else:
+        for key, value in constants.items():
+            if value is not None and not _is_number(value):
+                problems.append(f"balanceConstants[{key}] not numeric or null")
+
+    return problems
+
+
+def merge_fragment(stats, fragment_path):
+    """Merge the class-mod/relic fragment into the stats dict in
+    place. Missing fragment = warn and skip (the bl2.parts
+    sections are complete without it). Untouched sections keep
+    their exact bytes: the output is dumped with the same
+    indent/sort_keys settings the file was written with, which
+    round-trips byte-for-byte (verified against the shipped
+    GearStats.json)."""
+    fragment_path = Path(fragment_path)
+    if not fragment_path.is_file():
+        print(f"WARNING: class-mod/relic fragment not found at "
+              f"{fragment_path}; merging skipped", file=sys.stderr)
+        return False
+
+    fragment = json.loads(fragment_path.read_text(encoding="utf-8"))
+    problems = validate_fragment(fragment)
+    if problems:
+        for problem in problems:
+            print(f"fragment problem: {problem}", file=sys.stderr)
+        sys.exit("class-mod/relic fragment failed validation")
+
+    merged = []
+    for key in FRAGMENT_KEYS:
+        if key in fragment:
+            stats[key] = fragment[key]
+            merged.append(key)
+    print(f"merged fragment sections: {', '.join(merged) or 'none'}")
+    return True
+
+
+def merge_only(fragment_path, out_path=OUT_JSON):
+    """Merge the fragment into the existing GearStats.json
+    without regenerating the bl2.parts sections."""
+    stats = json.loads(Path(out_path).read_text(encoding="utf-8"))
+    if not merge_fragment(stats, fragment_path):
+        return 1
+    Path(out_path).write_text(
+        json.dumps(stats, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    print(f"wrote {out_path}")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", default="/tmp/bl2parts/_data",
                         help="bl2.parts _data directory (pinned commit)")
     parser.add_argument("--validate-only", action="store_true",
                         help="regenerate in memory and validate without writing")
+    parser.add_argument("--fragment", default=str(DEFAULT_FRAGMENT),
+                        help="class-mod/relic fragment JSON to merge in")
+    parser.add_argument("--merge-only", action="store_true",
+                        help="only merge the fragment into the existing "
+                             "GearStats.json (no bl2.parts regeneration)")
     args = parser.parse_args()
+
+    if args.merge_only:
+        return merge_only(args.fragment)
 
     source_dir = Path(args.source)
     if not source_dir.is_dir():
@@ -715,6 +860,7 @@ def main():
         pass
 
     stats, report, dumps = generate(source_dir)
+    merge_fragment(stats, args.fragment)
     ok, val_lines, val_extra = validate(stats)
     cov = coverage(stats, dumps)
 

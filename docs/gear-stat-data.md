@@ -446,10 +446,132 @@ the Torgue conditional) lands on 1.58M at effective level 90, while
 the level-88 reading matches it directly. OP10 DPUH at ~2.01M x2 is
 the correct card.
 
+## Class mods and relics
+
+Class-mod and relic data does not come from bl2.parts. It arrives as a
+separate fragment (`cm_relic_fragment.json`, produced from the item
+balance/part dumps) and is merged into `GearStats.json` by
+`tools/generate_gear_stats.py` — either during a full regeneration or
+on its own with `--merge-only`. The merge validates the fragment
+against the schema below and leaves the bl2.parts sections untouched
+(the file round-trips byte-for-byte under the same dump settings).
+When the fragment is absent the merge is skipped with a warning and
+class-mod/relic cards report no data.
+
+### Schema
+
+- **`classMods`** (keyed by item definition path): `character`
+  (nullable), `skillSlots[]` (`slot`, `skill` asset path,
+  `definitionIncrease`), `stats[]` (`slot`, `attribute`, `label`,
+  `init` — Weak | Medium | Strong | WeakNegative | MediumNegative |
+  StrongNegative | AmmoRegen — `scale`, `perGrade`,
+  `definitionIncrease`, `definitionActivated`), `flats[]`
+  (`slot`, `attribute`, `label`, `kind` — health | shield |
+  healthRegen | grenadeCapacity | killSkillDuration | other —
+  `scale`, `perGrade`, `base`, `scalesWithLevel`,
+  `definitionIncrease`, `definitionActivated`).
+- **`classModParts`** (keyed by part path): specialization parts
+  (`kind: "spec"`, `increases` mapping skill slot → grade increase;
+  presence of a slot letter activates that skill) and stat parts
+  (`kind: "stat"`, `slot`, `increase`, `activated`). The Alpha part
+  is the specialization part; Beta/Gamma carry the primary stat
+  parts and Material the penalty part.
+- **`relics`** (keyed by item definition path): `effects[]` (`slot`,
+  `attribute`, `label`, `scaleConstant`, `perGrade`, `baseConstant`,
+  `flat`) and `definitionActivatedSlots[]`.
+- **`relicEnableParts`** (keyed by part path): the effect slots that
+  part switches on. A relic card shows only enabled effects; a relic
+  with no Enable parts in the data shows all of its effects.
+- **`gradeTables`**: `relicGradeMin`/`relicGradeMax` (0–15),
+  `classModItemGrade` (empty — no level→grade table exists),
+  `skillPointCap` (null — no cap), `combinationRule` (the grade
+  rule above), `classModGradeNote`.
+- **`balanceConstants`**: `universalBalanceScaler` (1.13),
+  `universalBalanceMultiplierHealthShields` (80),
+  `healthRegenerationScaler` (0.5). Each is nullable in the schema;
+  null would make cards say the bonus scales with level instead of
+  inventing a number.
+
+### Math (docs/weapon-stat-math.md sections 18–19)
+
+The rule, resolved from the dumps (also recorded verbatim in
+`gradeTables.combinationRule`):
+
+> gradeCount(slot) = AttributeSlotBaseGrade + sum of GradeIncrease
+> over all AttributeSlotUpgrades for that slot (item definition +
+> equipped parts) − 1, clamped at 0 where the slot enforces
+> MinimumGrade=0; the slot applies only if an upgrade with
+> bActivateSlot=True targets it.
+
+- **Class mods** (BaseGrade 1): gradeCount = definitionIncrease +
+  partIncrease, max 6. There is no level→grade table
+  (`classModItemGrade` is empty). A skill slot applies when the
+  definition activates it (`definitionActivated`) or the Alpha
+  specialization part names it — presence in the part's `increases`
+  map is activation, even at 0 or negative (Spec_NoSkill names
+  none). A stat/flat slot applies when the definition activates it
+  or the equipped Beta/Gamma/Material stat part for that slot is
+  flagged `activated` (absent flag defaults to activated: A0 parts
+  activate their slot in practice).
+- **Class-mod stat** = `Init(ItemLevel + OPLevel) x Scale +
+  PerGrade x gradeCount` — OP counts, effective level up to 90.
+  Weak = 0.01 x (10 + 0.40L), Medium = 0.01 x (12 + 0.45L),
+  Strong = 0.01 x (15 + 0.50L), negative variants negated,
+  AmmoRegen = 0.04L ammo/s.
+- **Skill points** = `floor(base(ItemLevel) + 0.34 x gradeCount)`,
+  base 1 below level 25, 2 at 25–37, 3 at 38–49, 4 at 50+. OP is
+  not counted in the base; there is no cap. Activated slots always
+  show at least +1 (base ≥ 1, gradeCount clamped ≥ 0).
+- **Flats**: health/shield = `80 x 1.13^effLevel x (scale +
+  perGrade x gradeCount)`; health regen = `0.5 x 1.13^effLevel x
+  (scale + perGrade x gradeCount)` (constants in
+  `balanceConstants`: scaler 1.13, multiplier 80, regen 0.5;
+  effLevel includes OP). Grenade capacity is a fixed count
+  (`base + perGrade x gradeCount`, rounded). Kill-skill duration =
+  `base + perGrade x gradeCount` seconds. If the constants were
+  ever null the card falls back to an honest "scales with level"
+  line instead of inventing a number.
+- **Relics** (BaseGrade 0): gradeCount = the Theta part's
+  `Upgrade_Grade` index (0–15; families vary 0–2 / 0–5 / 8–15 /
+  fixed 15). Bonus = `ScaleConstant x ItemLevel + PerGrade x
+  gradeCount`; OP does not add to relic level (cap 80) and the
+  card says so when OP > 0. An effect shows when its slot is in
+  `definitionActivatedSlots` or an equipped Enable part switches
+  it on; a relic with neither shows all effects. Flat effects use
+  `baseConstant + perGrade x gradeCount` — capacity flats display
+  as counts, SlotGrade reload/fire-rate flats (baseConstant =
+  perGrade = scale, i.e. scale x (grade+1)) display as percentage
+  reductions (−40% reload time at grade 15 for Allegiance).
+  Resistance shows as reduced damage taken; accuracy/recoil/
+  reload/fire-rate negatives are improvements and labelled as
+  such.
+
+### God-roll rules for items
+
+- **Class mods**: every legal part in the balance's pools is tried
+  (same pools the part pickers use), scored with the real formulas
+  (stat value at effective level incl. OP with the trial part's
+  gradeCount; skill points with the trial specialization part;
+  inactive slots score 0). Score = each stat bonus normalized 0–1
+  between the worst and best its legal stat parts can reach, plus
+  each skill slot's points as a fraction of the best its legal
+  specialization parts reach. Overall ratio = current score /
+  per-slot-best score; bands match weapons (≥ 99.5% God Roll,
+  ≥ 95% Great, ≥ 85% Good, else Holding You Back). Weak link = slot
+  with the lowest ratio. Skill points are level- and
+  specialization-set, not rolled per skill, and the rating says so.
+- **Relics**: score = Theta grade / max grade, blended 50/50 with
+  the fraction of effect slots switched on when the balance offers
+  Enable choices. Weak link = the Theta grade (or the missing
+  Enable); the card names the effect with the largest percentage
+  shortfall against its max-grade value. Apply Best Legal Build
+  sets the max-grade Theta part and the best Enable parts.
+
 ## Caveats
 
-- Class mods and relics have no bl2.parts source and are absent
-  (item definitions cover shields/grenades only).
+- Class mods and relics have no bl2.parts source; their data comes
+  from the merged fragment described above (item definitions still
+  cover shields/grenades only).
 - The Buzzaxe weapon definition is absent (no source data).
 - Three mapped effects reference attributes bl2.parts marks invalid
   (`WeaponMeleeDamage` x1, `WeaponBulletSpeed` x2); they are kept as

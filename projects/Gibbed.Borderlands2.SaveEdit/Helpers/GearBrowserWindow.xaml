@@ -206,7 +206,7 @@
                         CornerRadius="8"
                         Padding="14,10"
                         Margin="0,10,0,0"
-                        Visibility="{Binding Path=IsWeapon, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        Visibility="{Binding Path=ShowGodRoll, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel>
                         <TextBlock Text="God-Roll Detector"
                                    FontSize="16"
@@ -219,7 +219,7 @@
                                 Command="{Binding Path=BestBuild}"
                                 HorizontalAlignment="Left"
                                 Margin="0,10,0,0"
-                                ToolTip="Swap every part to the detector's best legal pick for this balance" />
+                                ToolTip="Swap every part to the detector's best legal pick for this balance (for relics, the max-grade Theta part)" />
                     </StackPanel>
                 </Border>
 

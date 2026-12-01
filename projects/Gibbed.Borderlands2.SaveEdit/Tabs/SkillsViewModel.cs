@@ -766,6 +766,29 @@ namespace Gibbed.Borderlands2.SaveEdit
             return null;
         }
 
+        // Lookup by bare skill name (last path segment), for
+        // callers whose paths use a different middle segment --
+        // class-mod data names skills as
+        // GD_Siren_Skills.SkillGradeModifiers.Ward while the
+        // table keys them by tree (GD_Siren_Skills.Motion.Ward).
+        internal static SkillDefinition GetSkillDefinitionByName(string skillName)
+        {
+            if (string.IsNullOrEmpty(skillName) == true)
+            {
+                return null;
+            }
+
+            foreach (var definition in SkillTable.Values)
+            {
+                if (GetSkillName(definition.Code) == skillName)
+                {
+                    return definition;
+                }
+            }
+
+            return null;
+        }
+
         internal static ClassInfo GetClassInfo(string playerClass)
         {
             if (string.IsNullOrEmpty(playerClass) == true)

@@ -305,6 +305,18 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        private bool _ShowGodRoll;
+
+        public bool ShowGodRoll
+        {
+            get { return this._ShowGodRoll; }
+            private set
+            {
+                this._ShowGodRoll = value;
+                this.NotifyOfPropertyChange(nameof(ShowGodRoll));
+            }
+        }
+
         private void LoadEntries()
         {
             foreach (var set in InfoManager.AssetLibraryManager.Sets.OrderBy(s => s.Id))
@@ -399,6 +411,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.DisplayName = "Pick a weapon or item";
                 this.DetailText = string.Empty;
                 this.GodRollText = string.Empty;
+                this.ShowGodRoll = false;
                 this.Message = string.Empty;
                 this.PartEffectsText = string.Empty;
                 return;
@@ -646,6 +659,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 stats = GearStatEngine.ComputeWeapon(this._Weapon, this._Level, this._Overpower);
                 var godRoll = GodRollAnalyzer.Analyze(this._Weapon, this._Level, this._Overpower);
                 this.GodRollText = GodRollAnalyzer.Describe(godRoll);
+                this.ShowGodRoll = true;
             }
             else if (this._Item != null)
             {
@@ -654,7 +668,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this._SelectedEntry.Group + " — " +
                     (PickerBuilder.DlcDisplayName(this._SelectedEntry.SetId) ?? "Base Game");
                 stats = GearStatEngine.ComputeItem(this._Item, this._Level, this._Overpower);
-                this.GodRollText = string.Empty;
+                if (GearStatEngine.IsClassMod(this._Item) == true ||
+                    GearStatEngine.IsRelic(this._Item) == true)
+                {
+                    var itemGodRoll = GodRollAnalyzer.AnalyzeItem(
+                        this._Item, this._Level, this._Overpower);
+                    this.GodRollText = GodRollAnalyzer.Describe(itemGodRoll);
+                    this.ShowGodRoll = true;
+                }
+                else
+                {
+                    this.GodRollText = string.Empty;
+                    this.ShowGodRoll = false;
+                }
             }
             else
             {
@@ -673,6 +699,25 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void ApplyBestBuild()
         {
+            if (this._Item != null &&
+                (GearStatEngine.IsClassMod(this._Item) == true ||
+                 GearStatEngine.IsRelic(this._Item) == true))
+            {
+                var itemGodRoll = GodRollAnalyzer.AnalyzeItem(
+                    this._Item, this._Level, this._Overpower);
+                foreach (var slotResult in itemGodRoll.Slots)
+                {
+                    var slot = this.PartSlots.FirstOrDefault(s => s.Label == slotResult.Slot);
+                    if (slot != null && slot.Selected != slotResult.BestPart)
+                    {
+                        slot.SetSelectedQuietly(slotResult.BestPart);
+                        OnPartChanged(slot);
+                    }
+                }
+
+                return;
+            }
+
             if (this._Weapon == null)
             {
                 return;

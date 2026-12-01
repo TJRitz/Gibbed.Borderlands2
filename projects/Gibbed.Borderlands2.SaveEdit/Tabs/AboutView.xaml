@@ -319,7 +319,9 @@
             <LineBreak />
             <Run Text="— Location theme pack: 34 new themes, one per place from Southern Shelf to Helios Fallen, each coloured from the place and the enemies and vehicles you fight there. Pick Locations in Settings, then a place. Southern Shelf is the ice-white one; Sanctuary wears Crimson Raider green and red." />
             <LineBreak />
-            <Run Text="— Rarity theme pack: 10 new themes, one for every loot rarity from Common to Effervescent, each coloured from its rarity colour. Pick Rarities in Settings, then a rarity. Legendary is the orange beam colour; Effervescent mixes violet, teal and pink like its rainbow beam." />
+<Run Text="— Rarity theme pack: 10 new themes, one for every loot rarity from Common to Effervescent, each coloured from its rarity colour. Pick Rarities in Settings, then a rarity. Legendary is the orange beam colour; Effervescent mixes violet, teal and pink like its rainbow beam." />
+            <LineBreak />
+            <Run Text="— Class-mod and relic stat cards in the browser: skill boosts at your level, stat bonuses and penalties, relic grade and bonuses — plus god-roll ratings for class mods and relics, with Apply Best Legal Build." />
             <LineBreak />
             <Run Text="— Character theme pack: 16 new themes — Roland, Brick, Tiny Tina, Lilith, Mordecai, Handsome Jack, Angel, Mad Moxxi, Marcus, Scooter, Ellie, Claptrap, Mr. Torgue, Sir Hammerlock, Captain Scarlett and Professor Nakayama — each coloured from the character. Pick Characters in Settings, then a character." />
             <LineBreak />
