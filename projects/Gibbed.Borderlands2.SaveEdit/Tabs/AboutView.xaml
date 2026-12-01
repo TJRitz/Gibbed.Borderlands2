@@ -317,6 +317,16 @@
                    Foreground="{DynamicResource TjText}">
             <Run Text="Coming next" FontWeight="Bold" FontSize="15" />
             <LineBreak />
+            <Run Text="— Location theme pack: 34 new themes, one per place from Southern Shelf to Helios Fallen, each coloured from the place and the enemies and vehicles you fight there. Pick Locations in Settings, then a place. Southern Shelf is the ice-white one; Sanctuary wears Crimson Raider green and red." />
+            <LineBreak />
+            <Run Text="— Rarity theme pack: 10 new themes, one for every loot rarity from Common to Effervescent, each coloured from its rarity colour. Pick Rarities in Settings, then a rarity. Legendary is the orange beam colour; Effervescent mixes violet, teal and pink like its rainbow beam." />
+            <LineBreak />
+            <Run Text="— Character theme pack: 16 new themes — Roland, Brick, Tiny Tina, Lilith, Mordecai, Handsome Jack, Angel, Mad Moxxi, Marcus, Scooter, Ellie, Claptrap, Mr. Torgue, Sir Hammerlock, Captain Scarlett and Professor Nakayama — each coloured from the character. Pick Characters in Settings, then a character." />
+            <LineBreak />
+            <Run Text="— The window title bar follows your theme now: the caption and its minimize, maximize and close buttons recolour with every theme, and the theme name sits in the title bar next to the app name." />
+            <LineBreak />
+            <Run Text="— Long location names shrink to fit the title box, so Wildlife Exploitation Preserve and friends stay readable." />
+            <LineBreak />
             <Run Text="— Infinite ammo button in the Black Market tab." />
             <LineBreak />
             <Run Text="— Unlock all character skins and vehicle skins buttons." />

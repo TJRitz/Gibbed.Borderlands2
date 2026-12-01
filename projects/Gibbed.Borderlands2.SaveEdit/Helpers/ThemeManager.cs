@@ -193,6 +193,71 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Locations/DigistructPeak.xaml";
                 case "Helios Fallen":
                     return "Locations/HeliosFallen.xaml";
+                // Added 2026-12-01: Rarity themes — one per loot
+                // rarity, in rarity order (Common first,
+                // Effervescent last), in Themes/Rarities/. Each is
+                // coloured from its rarity colour (spec:
+                // rarity-character-themes-spec.md in the project
+                // notes).
+                case "Common":
+                    return "Rarities/Common.xaml";
+                case "Uncommon":
+                    return "Rarities/Uncommon.xaml";
+                case "Rare":
+                    return "Rarities/Rare.xaml";
+                case "Epic":
+                    return "Rarities/Epic.xaml";
+                case "Legendary":
+                    return "Rarities/Legendary.xaml";
+                case "E-Tech":
+                    return "Rarities/E-Tech.xaml";
+                case "Pearlescent":
+                    return "Rarities/Pearlescent.xaml";
+                case "Seraph":
+                    return "Rarities/Seraph.xaml";
+                case "Gemstone":
+                    return "Rarities/Gemstone.xaml";
+                case "Effervescent":
+                    return "Rarities/Effervescent.xaml";
+                // Added 2026-12-01: Character themes — 16 named
+                // characters, in Themes/Characters/. Each is
+                // coloured from the character's own look (spec:
+                // rarity-character-themes-spec.md in the project
+                // notes). Handsome Jack leads with blue so he does
+                // not read as the Hyperion theme; Mr. Torgue leads
+                // with logo blue for the same reason.
+                case "Roland":
+                    return "Characters/Roland.xaml";
+                case "Brick":
+                    return "Characters/Brick.xaml";
+                case "Tiny Tina":
+                    return "Characters/TinyTina.xaml";
+                case "Lilith":
+                    return "Characters/Lilith.xaml";
+                case "Mordecai":
+                    return "Characters/Mordecai.xaml";
+                case "Handsome Jack":
+                    return "Characters/HandsomeJack.xaml";
+                case "Angel":
+                    return "Characters/Angel.xaml";
+                case "Mad Moxxi":
+                    return "Characters/MadMoxxi.xaml";
+                case "Marcus":
+                    return "Characters/Marcus.xaml";
+                case "Scooter":
+                    return "Characters/Scooter.xaml";
+                case "Ellie":
+                    return "Characters/Ellie.xaml";
+                case "Claptrap":
+                    return "Characters/Claptrap.xaml";
+                case "Mr. Torgue":
+                    return "Characters/MrTorgue.xaml";
+                case "Sir Hammerlock":
+                    return "Characters/SirHammerlock.xaml";
+                case "Captain Scarlett":
+                    return "Characters/CaptainScarlett.xaml";
+                case "Professor Nakayama":
+                    return "Characters/ProfessorNakayama.xaml";
                 case "Borderlands Orange":
                 default:
                     return "DarkOrange.xaml";

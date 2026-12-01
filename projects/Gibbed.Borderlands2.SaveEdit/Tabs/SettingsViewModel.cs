@@ -21,8 +21,10 @@
  */
 
 // Settings tab — added 2026-11-29 for the TJRitz fork. App-level settings
-// (not per-save): a named theme (five presets, eleven Weeknd album themes,
-// or Custom with the user's own colours picked in the Settings tab), which
+// (not per-save): a named theme (ninety-one themes: five presets, twelve
+// Weeknd album themes, six Vault Hunters, seven manufacturers, thirty-four
+// locations, ten rarities, sixteen characters, or Custom with the user's
+// own colours picked in the Settings tab), which
 // sections are hidden from the section dropdown, and auto-maximize. Added 2026-11-30:
 // update check on startup, backups on open, last folder, overwrite prompt, text size,
 // Custom title font, and dropdown/tabs navigation. Settings persist to
@@ -158,6 +160,39 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Dragon Keep",
             "Digistruct Peak",
             "Helios Fallen",
+            // Added 2026-12-01: Rarity themes, one per loot rarity,
+            // in rarity order (Common first, Effervescent last).
+            // Each maps to a Themes/Rarities/*.xaml dictionary via
+            // ThemeManager.FileNameForTheme.
+            "Common",
+            "Uncommon",
+            "Rare",
+            "Epic",
+            "Legendary",
+            "E-Tech",
+            "Pearlescent",
+            "Seraph",
+            "Gemstone",
+            "Effervescent",
+            // Added 2026-12-01: Character themes, 16 named
+            // characters. Each maps to a Themes/Characters/*.xaml
+            // dictionary via ThemeManager.FileNameForTheme.
+            "Roland",
+            "Brick",
+            "Tiny Tina",
+            "Lilith",
+            "Mordecai",
+            "Handsome Jack",
+            "Angel",
+            "Mad Moxxi",
+            "Marcus",
+            "Scooter",
+            "Ellie",
+            "Claptrap",
+            "Mr. Torgue",
+            "Sir Hammerlock",
+            "Captain Scarlett",
+            "Professor Nakayama",
             "Custom",
         };
 
@@ -885,10 +920,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return _ThemeOptionValues; }
         }
 
-        // Theme categories (2026-11-30): with sixty-five themes, the
+        // Theme categories (2026-11-30): with ninety-one themes, the
         // picker is split into a category dropdown + a theme dropdown.
-        // Each theme belongs to exactly one category. (Locations
-        // added 2026-12-01.)
+        // Each theme belongs to exactly one category. (Locations,
+        // Rarities and Characters added 2026-12-01.)
         private static readonly string[] _ThemeCategories = new[]
         {
             "Presets",
@@ -896,6 +931,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Vault Hunters",
             "Manufacturers",
             "Locations",
+            "Rarities",
+            "Characters",
             "Custom",
         };
 
@@ -972,6 +1009,34 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case "Digistruct Peak":
                 case "Helios Fallen":
                     return "Locations";
+                case "Common":
+                case "Uncommon":
+                case "Rare":
+                case "Epic":
+                case "Legendary":
+                case "E-Tech":
+                case "Pearlescent":
+                case "Seraph":
+                case "Gemstone":
+                case "Effervescent":
+                    return "Rarities";
+                case "Roland":
+                case "Brick":
+                case "Tiny Tina":
+                case "Lilith":
+                case "Mordecai":
+                case "Handsome Jack":
+                case "Angel":
+                case "Mad Moxxi":
+                case "Marcus":
+                case "Scooter":
+                case "Ellie":
+                case "Claptrap":
+                case "Mr. Torgue":
+                case "Sir Hammerlock":
+                case "Captain Scarlett":
+                case "Professor Nakayama":
+                    return "Characters";
                 case "Custom":
                     return "Custom";
                 default:
