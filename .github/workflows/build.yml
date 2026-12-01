@@ -45,18 +45,20 @@ jobs:
           TJ Ritz's Borderlands 2 Save Editor
 
           What's new in v1.0:
-          - 31 themes: 5 presets, 12 Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus Custom
-          - Theme name in the toolbar, one title font for all themes
-          - Updates tab with auto updater and support info
-          - Save As button, and every save you open gets a backup in a backups folder next to the exe
+          - 31 themes: 5 presets, 12 Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus Custom — each album theme uses its own album font for the title
+          - Theme name in the toolbar; modern 2026 look with rounded corners, hover feedback and dark mode
+          - Updates tab replacing About, with auto updater, support info and donations
+          - New Weapon and New Item pickers: pick a DLC set, then the weapon or item by its real name — the editor loads all its parts for you, prefix and title included
+          - Backpack and Bank lists grouped by type and kind, and they scroll — the editor knows what each thing is from its balance, so anything you add lands in the right section straight away
+          - Part dropdowns show real names and are grouped by maker, family or element; Manufacturer, Body, sights, grips, stocks, elemental parts and both accessories are free to change, with a warning when a part isn't legal for the gun's balance
+          - Sync Parts on Backpack and Bank, with a new level aspect; TJ's Presets and TJ's Picks apply TJ's Perfect parts in bulk, or to just the weapon you have selected
+          - Add All Weapons and Add All Items: build every matching gun or item whole, straight into your Backpack or Bank — no cap
+          - Hybrid builder: any weapon or item from any parts, no checker, with the entire part pool in every slot; Open in Hybrid Editor on Backpack and Bank
+          - Multi-select in Backpack and Bank (Ctrl or Shift); Save As, Save to New Slot, and a backup of every save you open; Bank toolbar matches Backpack
+          - Black Market SDU tab, Profile tab with Golden Keys editor, Mission and Skills tabs, JSON import/export
           - Error Log tab, error log in a logs folder next to the exe
-          - Black Market SDU tab
-          - Profile tab with Golden Keys editor
-          - Section dropdown navigation, Backpack and Bank Sync Parts
-          - Mission and Skills tabs, fresh characters load all skills
-          - JSON import/export, Bank toolbar buttons, new TJ icon
-          - Modern 2026 look, themed buttons, panels and Raw tab
-          - Part picker blanking fix
+          - Character tab cleaned up, level capped at 80 and Overpower at 10; section dropdown navigation; sanity checker toggle
+          - Releases ship as a zip — extract it anywhere and run the exe
 
           Download the .zip, extract it anywhere, and run the exe.
 
