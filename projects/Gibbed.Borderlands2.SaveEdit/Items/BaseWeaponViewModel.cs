@@ -702,7 +702,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 //
                 // Family, not type: a type IS its manufacturer in the data
                 // (every Vladof assault-rifle balance carries manufacturer
-                // Vladof, and so on for all 57 types), so pooling by type
+                // Vladof, and so on for all 36 types), so pooling by type
                 // could only ever offer the one manufacturer the gun
                 // already has. Pooling by family is what offers the other
                 // makers of the same weapon.

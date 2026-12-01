@@ -178,6 +178,8 @@
             <LineBreak />
             <Run Text="— Select more than one item at a time in the Backpack and Bank: hold Ctrl to pick items one by one, or Shift to pick a whole range — Delete, Duplicate, Add to Bank/Backpack and Copy Code all work on everything selected." />
             <LineBreak />
+            <Run Text="— Add preset to current weapon button next to TJ's Presets: apply Preset 1 or 2 to the weapon you have selected, using that weapon's own type — no second gun of the same type needed." />
+            <LineBreak />
             <Run Text="— Missions tab sections start closed." />
             <LineBreak />
             <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />

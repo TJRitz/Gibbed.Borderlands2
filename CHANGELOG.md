@@ -65,6 +65,7 @@ those lines into that version's section.
 - Add TJ's Presets button next to Sync Parts: pick a weapon type and a part up there, then apply TJ's Perfect parts to every gun of that type — Preset 1 or Preset 2, they only differ by accessory.
 - TJ's Picks tab: Terry's recommendation page — his Perfect parts for every weapon type with Add to your guns buttons (Preset 1 or 2, both Backpack and Bank), his Kiss Land theme pick, and his settings pick.
 - Select more than one item at a time in the Backpack and Bank: hold Ctrl to pick items one by one, or Shift to pick a whole range — Delete, Duplicate, Add to Bank/Backpack and Copy Code all work on everything selected.
+- Add "Add preset to current weapon" button next to TJ's Presets: apply Preset 1 or 2 to the weapon you have selected, using that weapon's own type — no second gun of the same type needed.
 - Missions tab sections start closed.
 - Expander headers open with a click anywhere on the row, not just the arrow.
 - Error log file lives in a logs folder next to the exe.

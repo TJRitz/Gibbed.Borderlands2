@@ -217,6 +217,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         private readonly ICommand _ApplyTJPreset1;
         private readonly ICommand _ApplyTJPreset2;
         private bool _TJPresetsDropDownIsOpen;
+        private readonly ICommand _ApplyPresetToCurrentWeapon1;
+        private readonly ICommand _ApplyPresetToCurrentWeapon2;
+        private bool _CurrentWeaponPresetDropDownIsOpen;
 
         // The pick-a-gun / pick-an-item popup: after the DLC set
         // is chosen, this lists every weapon/item in that set by
@@ -303,6 +306,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._SelectedSlot = value;
                 this.NotifyOfPropertyChange(nameof(SelectedSlot));
                 this.NotifyOfPropertyChange(nameof(CanOpenSelectedSlotInHybrid));
+                this.NotifyOfPropertyChange(nameof(CanApplyPresetToCurrentWeapon));
             }
         }
 
@@ -369,6 +373,36 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.SelectedSyncPartsType,
                     this.SelectedSyncPartsAspect);
             }
+        }
+
+        // Added 2026-11-30: "Add preset to current weapon" — the menu
+        // button next to TJ's Presets. It applies a preset to the weapon
+        // you have selected, using the weapon's own type (see
+        // GetWeaponSyncType) — the sync dropdowns are ignored, so it
+        // works when there is only one weapon in the tab.
+        public ICommand ApplyPresetToCurrentWeapon1
+        {
+            get { return this._ApplyPresetToCurrentWeapon1; }
+        }
+
+        public ICommand ApplyPresetToCurrentWeapon2
+        {
+            get { return this._ApplyPresetToCurrentWeapon2; }
+        }
+
+        public bool CurrentWeaponPresetDropDownIsOpen
+        {
+            get { return this._CurrentWeaponPresetDropDownIsOpen; }
+            set
+            {
+                this._CurrentWeaponPresetDropDownIsOpen = value;
+                this.NotifyOfPropertyChange(nameof(CurrentWeaponPresetDropDownIsOpen));
+            }
+        }
+
+        public bool CanApplyPresetToCurrentWeapon
+        {
+            get { return this.SelectedSlot is BackpackWeaponViewModel; }
         }
 
         public ICommand PickNewWeapon
@@ -590,6 +624,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._PickNewItem = new DelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewItem);
             this._ApplyTJPreset1 = new DelegateCommand<object>(o => this.DoApplyTJPreset1());
             this._ApplyTJPreset2 = new DelegateCommand<object>(o => this.DoApplyTJPreset2());
+            this._ApplyPresetToCurrentWeapon1 = new DelegateCommand<object>(o => this.DoApplyPresetToCurrentWeapon1());
+            this._ApplyPresetToCurrentWeapon2 = new DelegateCommand<object>(o => this.DoApplyPresetToCurrentWeapon2());
 
             // Modified 2026-11-29: keep slot numbers and tick order up to date.
             this._Slots.CollectionChanged += this.OnSlotsChanged;
@@ -1409,6 +1445,57 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             MessageBox.Show(message, "TJ's Presets", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        public void DoApplyPresetToCurrentWeapon1()
+        {
+            this.ApplyPresetToCurrentWeapon(1);
+        }
+
+        public void DoApplyPresetToCurrentWeapon2()
+        {
+            this.ApplyPresetToCurrentWeapon(2);
+        }
+
+        // Added 2026-11-30: "Add preset to current weapon" — applies
+        // one preset to the selected weapon only, using the weapon's
+        // own type (GetWeaponSyncType), not the sync dropdowns. The
+        // button is disabled unless a weapon is selected; the guards
+        // below are a safety net for the commands firing directly.
+        private void ApplyPresetToCurrentWeapon(int preset)
+        {
+            var weapon = this.SelectedSlot as BackpackWeaponViewModel;
+            if (weapon == null)
+            {
+                MessageBox.Show(
+                    "Select a weapon first — presets only work on weapons.",
+                    "TJ's Presets",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                this.CurrentWeaponPresetDropDownIsOpen = false;
+                return;
+            }
+
+            var type = GetWeaponSyncType(weapon);
+            if (type == null)
+            {
+                MessageBox.Show(
+                    "This weapon's type isn't one the presets cover.",
+                    "TJ's Presets",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                this.CurrentWeaponPresetDropDownIsOpen = false;
+                return;
+            }
+
+            TJPerfect.ApplyPerfect(weapon, type, preset);
+            this.CurrentWeaponPresetDropDownIsOpen = false;
+
+            MessageBox.Show(
+                string.Format("TJ's Preset {0} on {1}.", preset, weapon.DisplayName),
+                "TJ's Presets",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
         public void SyncPartsFromSelectedSlot()
         {

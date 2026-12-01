@@ -375,6 +375,33 @@
                     </StackPanel>
                 </xctk:DropDownButton.DropDownContent>
             </xctk:DropDownButton>
+            <!-- Added 2026-11-30: "Add preset to current weapon" — applies
+                 TJ's Perfect parts to the selected weapon only (weapons
+                 only, sight / grip / stock / accessory #1). The menu picks
+                 Preset 1 or Preset 2; they differ only in the accessory.
+                 The weapon's own type decides the preset — the sync boxes
+                 above are ignored. -->
+            <xctk:DropDownButton x:Name="CurrentWeaponPresetDropDownButton"
+                                 Height="40"
+                                 IsEnabled="{Binding Path=CanApplyPresetToCurrentWeapon}"
+                                 IsOpen="{Binding Path=CurrentWeaponPresetDropDownIsOpen, Mode=TwoWay}"
+                                 ToolTip="Add TJ's Preset 1 or 2 to the weapon you have selected (weapons only - sight, grip, stock and accessory)">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Add preset to current weapon" />
+                </StackPanel>
+                <xctk:DropDownButton.DropDownContent>
+                    <StackPanel>
+                        <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:DropDownButton}}, Path=DataContext.ApplyPresetToCurrentWeapon1}"
+                                ToolTip="TJ's Preset 1 on this weapon: damage pistols, damage SMGs, damage snipers, damage assault rifles, vertical-grip shotguns, damage launchers">
+                            <Label Content="Preset 1" />
+                        </Button>
+                        <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type xctk:DropDownButton}}, Path=DataContext.ApplyPresetToCurrentWeapon2}"
+                                ToolTip="TJ's Preset 2 on this weapon: binary pistols, flying SMGs, crit snipers, wild assault rifles, vertical-grip shotguns, damage launchers">
+                            <Label Content="Preset 2" />
+                        </Button>
+                    </StackPanel>
+                </xctk:DropDownButton.DropDownContent>
+            </xctk:DropDownButton>
             <CheckBox Margin="12,0,0,0"
                       VerticalAlignment="Center"
                       Foreground="{DynamicResource TjText}"
