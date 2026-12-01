@@ -397,19 +397,29 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // The Gemstone prefix (Fight for Sanctuary): a unique name part
-        // with an EMPTY display name, so guns that carry it show bare
-        // titles. Twelve balances build with it, all in set 22 — the
-        // Hornet, the Infinity, the HellFire, the Toothpick, the Peak
-        // Opener, the World Burn, the Infection Cleaner, the
+        // Gemstone prefixes live in TWO DLCs. Anemone (Fight for
+        // Sanctuary) has one, Prefix_Gemstone_Rock — the effervescent
+        // guns: the Hornet, the Infinity, the HellFire, the Toothpick,
+        // the Peak Opener, the World Burn, the Infection Cleaner, the
         // Swordsplosion, the Brothers, the Morde, the Chaude Mama, and
-        // a test "Fire" pistol that also lists in the picker. The data
+        // a test "Fire" pistol. Aster (Dragon Keep) has eight —
+        // Aquamarine, Citrine, CubicZerconia, Diamond, Emerald, Garnet,
+        // Quartz, Rock — the Butt Stallion guns, fed Eridium after the
+        // DLC is beaten. Every one of them is a name part with an EMPTY
+        // display name, so guns that carry it show bare titles. The data
         // grades them Legendary and Pearlescent (the one true
         // Effervescent balance is the grade-7 Torgue shotgun), so
         // "add all gemstones" cannot be a rarity filter on the grade
-        // digit: it is this prefix.
+        // digit: it is this prefix family, matched by name.
         internal const string GemstonePrefixPath =
             "GD_Anemone_Weapons.Name.Prefix.Prefix_Gemstone_Rock";
+
+        // True for any gemstone prefix path, Anemone or Aster.
+        internal static bool IsGemstonePrefix(string path)
+        {
+            return string.IsNullOrEmpty(path) == false
+                && path.IndexOf("Gemstone", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
 
         // Rarity for a weapon balance, from the grade digit in the
         // balance name itself ("AR_Bandit_3_Rare_Alien" -> 3 -> Rare).
@@ -1096,7 +1106,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     SubGroup = rarity,
                     GroupOrder = WeaponFamilyOrder(group),
                     SubGroupOrder = RarityOrder(rarity),
-                    IsGemstone = weapon.PrefixPart == GemstonePrefixPath,
+                    IsGemstone = IsGemstonePrefix(weapon.PrefixPart),
                 });
             }
 

@@ -81,10 +81,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         };
 
         // Added 2026-11-30: the Add All rarity list. "Gemstone" is not
-        // a grade in the data — it is the Fight for Sanctuary prefix
-        // (see PickerBuilder.GemstonePrefixPath): the gemstone guns
-        // grade as Legendary and Pearlescent, so without this choice
-        // there would be no way to ask for them.
+        // a grade in the data — it is a prefix family in two DLCs
+        // (see PickerBuilder.IsGemstonePrefix): Dragon Keep's Butt
+        // Stallion guns and the Fight for Sanctuary effervescent guns.
+        // They grade as Legendary and Pearlescent, so without this
+        // choice there would be no way to ask for them.
         private static readonly string[] _AddAllRarities = new[]
         {
             "All",
@@ -851,7 +852,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // re-apply the value). The First() is read inside the
                 // callback, so a second fast kind switch still asserts
                 // the right type for the final kind.
-                Dispatcher.CurrentDispatcher.BeginInvoke(new Action(() =>
+                Dispatcher.CurrentDispatcher.BeginInvoke(new System.Action(() =>
                 {
                     this.SelectedSyncPartsType = this.SyncPartsTypes.First();
                 }), DispatcherPriority.Loaded);
@@ -1256,7 +1257,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Rebuilds the set's entries only when the set changed, then
         // re-filters by the ticked types and the rarity. "Gemstone"
         // matches the built prefix, not the grade digit (see
-        // PickerBuilder.GemstonePrefixPath): a gemstone gun grades
+        // PickerBuilder.IsGemstonePrefix): a gemstone gun grades
         // Legendary or Pearlescent in the data.
         private void RefreshAddAllMatches()
         {
