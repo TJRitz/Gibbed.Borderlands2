@@ -122,7 +122,7 @@
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
                     </StackPanel>
-                    <TextBlock Text="thirty-one looks. five presets, twelve Weeknd album themes, six Vault Hunters, seven manufacturers, or Custom to pick your own colours."
+                    <TextBlock Text="sixty-five looks. five presets, twelve Weeknd album themes, six Vault Hunters, seven manufacturers, thirty-four locations, or Custom to pick your own colours."
                                Margin="0,2,0,0"
                                Foreground="{DynamicResource TjTextMuted}" />
                 </StackPanel>

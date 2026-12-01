@@ -44,7 +44,7 @@ Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderl
 - **Save As** — save under a new name, even on a brand-new character.
 
 ### Themes and look
-- **31 looks** — 5 preset themes, 12 The Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus a Custom theme to pick your own colours. Each Weeknd album theme uses its own album font for the title.
+- **65 looks** — 5 preset themes, 12 The Weeknd album themes, 6 Vault Hunters, 7 manufacturers, 34 location themes (one per place, coloured from the place and the enemies and vehicles you fight there), plus a Custom theme to pick your own colours. Each Weeknd album theme uses its own album font for the title, each location theme uses a fitting system font, and the window title bar follows the theme too.
 - **Modern 2026 UI** — rounded corners, hover feedback, themed dropdowns, scrollbars, tooltips, and context menus, and a dark mode that's actually designed. The old Gibbed bitmap icons are gone: menus, warning triangles and the Raw tab use modern icons that follow your theme, and sliders, toolbar checkboxes, number boxes and validation highlights match the theme instead of showing stock Windows styling.
 - **Section navigation** — a dropdown (or tabs, your choice) to jump between sections, with a hide-sections option in Settings.
 

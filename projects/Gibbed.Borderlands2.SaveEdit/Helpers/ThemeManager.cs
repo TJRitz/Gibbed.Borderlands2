@@ -119,6 +119,80 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Manufacturers/Hyperion.xaml";
                 case "Torgue":
                     return "Manufacturers/Torgue.xaml";
+                // Added 2026-12-01: Location themes — 34 places, in
+                // game-progression order, in Themes/Locations/. Each
+                // is coloured from the place and the enemies and
+                // vehicles fought there (spec: location-themes-spec.md
+                // in the project notes). Southern Shelf alone carries
+                // the ice-white identity; The Fridge is enemy-led.
+                case "Southern Shelf":
+                    return "Locations/SouthernShelf.xaml";
+                case "Three Horns Divide":
+                    return "Locations/ThreeHornsDivide.xaml";
+                case "Three Horns Valley":
+                    return "Locations/ThreeHornsValley.xaml";
+                case "Sanctuary":
+                    return "Locations/Sanctuary.xaml";
+                case "Frostburn Canyon":
+                    return "Locations/FrostburnCanyon.xaml";
+                case "The Fridge":
+                    return "Locations/TheFridge.xaml";
+                case "The Dust":
+                    return "Locations/TheDust.xaml";
+                case "Bloodshot Stronghold":
+                    return "Locations/BloodshotStronghold.xaml";
+                case "Tundra Express":
+                    return "Locations/TundraExpress.xaml";
+                case "The Highlands":
+                    return "Locations/TheHighlands.xaml";
+                case "Wildlife Exploitation Preserve":
+                    return "Locations/WildlifeExploitationPreserve.xaml";
+                case "Caustic Caverns":
+                    return "Locations/CausticCaverns.xaml";
+                case "Opportunity":
+                    return "Locations/Opportunity.xaml";
+                case "Lynchwood":
+                    return "Locations/Lynchwood.xaml";
+                case "Thousand Cuts":
+                    return "Locations/ThousandCuts.xaml";
+                case "Sawtooth Cauldron":
+                    return "Locations/SawtoothCauldron.xaml";
+                case "Arid Nexus Badlands":
+                    return "Locations/AridNexusBadlands.xaml";
+                case "Arid Nexus Boneyard":
+                    return "Locations/AridNexusBoneyard.xaml";
+                case "Eridium Blight":
+                    return "Locations/EridiumBlight.xaml";
+                case "Hero's Pass":
+                    return "Locations/HerosPass.xaml";
+                case "Vault of the Warrior":
+                    return "Locations/VaultOfTheWarrior.xaml";
+                case "Terramorphous Peak":
+                    return "Locations/TerramorphousPeak.xaml";
+                case "Fink's Slaughterhouse":
+                    return "Locations/FinksSlaughterhouse.xaml";
+                case "Southpaw Steam & Power":
+                    return "Locations/SouthpawSteamAndPower.xaml";
+                case "Control Core Angel":
+                    return "Locations/ControlCoreAngel.xaml";
+                case "Oasis":
+                    return "Locations/Oasis.xaml";
+                case "Wurmwater":
+                    return "Locations/Wurmwater.xaml";
+                case "Hayter's Folly":
+                    return "Locations/HaytersFolly.xaml";
+                case "Badass Crater":
+                    return "Locations/BadassCrater.xaml";
+                case "Hunter's Grotto":
+                    return "Locations/HuntersGrotto.xaml";
+                case "Flamerock Refuge":
+                    return "Locations/FlamerockRefuge.xaml";
+                case "Dragon Keep":
+                    return "Locations/DragonKeep.xaml";
+                case "Digistruct Peak":
+                    return "Locations/DigistructPeak.xaml";
+                case "Helios Fallen":
+                    return "Locations/HeliosFallen.xaml";
                 case "Borderlands Orange":
                 default:
                     return "DarkOrange.xaml";

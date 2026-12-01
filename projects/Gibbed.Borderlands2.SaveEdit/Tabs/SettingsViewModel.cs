@@ -118,6 +118,46 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Tediore",
             "Torgue",
             "Vladof",
+            // Added 2026-12-01: Location themes, one per place, in
+            // game-progression order (Southern Shelf first, Helios
+            // Fallen last). Each maps to a Themes/Locations/*.xaml
+            // dictionary via ThemeManager.FileNameForTheme. The
+            // Bunker folds into Thousand Cuts and Friendship Gulag
+            // into The Dust, so neither has its own entry.
+            "Southern Shelf",
+            "Three Horns Divide",
+            "Three Horns Valley",
+            "Sanctuary",
+            "Frostburn Canyon",
+            "The Fridge",
+            "The Dust",
+            "Bloodshot Stronghold",
+            "Tundra Express",
+            "The Highlands",
+            "Wildlife Exploitation Preserve",
+            "Caustic Caverns",
+            "Opportunity",
+            "Lynchwood",
+            "Thousand Cuts",
+            "Sawtooth Cauldron",
+            "Arid Nexus Badlands",
+            "Arid Nexus Boneyard",
+            "Eridium Blight",
+            "Hero's Pass",
+            "Vault of the Warrior",
+            "Terramorphous Peak",
+            "Fink's Slaughterhouse",
+            "Southpaw Steam & Power",
+            "Control Core Angel",
+            "Oasis",
+            "Wurmwater",
+            "Hayter's Folly",
+            "Badass Crater",
+            "Hunter's Grotto",
+            "Flamerock Refuge",
+            "Dragon Keep",
+            "Digistruct Peak",
+            "Helios Fallen",
             "Custom",
         };
 
@@ -845,15 +885,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return _ThemeOptionValues; }
         }
 
-        // Theme categories (2026-11-30): with thirty-one themes, the
+        // Theme categories (2026-11-30): with sixty-five themes, the
         // picker is split into a category dropdown + a theme dropdown.
-        // Each theme belongs to exactly one category.
+        // Each theme belongs to exactly one category. (Locations
+        // added 2026-12-01.)
         private static readonly string[] _ThemeCategories = new[]
         {
             "Presets",
             "Weeknd Albums",
             "Vault Hunters",
             "Manufacturers",
+            "Locations",
             "Custom",
         };
 
@@ -895,6 +937,41 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case "Torgue":
                 case "Vladof":
                     return "Manufacturers";
+                case "Southern Shelf":
+                case "Three Horns Divide":
+                case "Three Horns Valley":
+                case "Sanctuary":
+                case "Frostburn Canyon":
+                case "The Fridge":
+                case "The Dust":
+                case "Bloodshot Stronghold":
+                case "Tundra Express":
+                case "The Highlands":
+                case "Wildlife Exploitation Preserve":
+                case "Caustic Caverns":
+                case "Opportunity":
+                case "Lynchwood":
+                case "Thousand Cuts":
+                case "Sawtooth Cauldron":
+                case "Arid Nexus Badlands":
+                case "Arid Nexus Boneyard":
+                case "Eridium Blight":
+                case "Hero's Pass":
+                case "Vault of the Warrior":
+                case "Terramorphous Peak":
+                case "Fink's Slaughterhouse":
+                case "Southpaw Steam & Power":
+                case "Control Core Angel":
+                case "Oasis":
+                case "Wurmwater":
+                case "Hayter's Folly":
+                case "Badass Crater":
+                case "Hunter's Grotto":
+                case "Flamerock Refuge":
+                case "Dragon Keep":
+                case "Digistruct Peak":
+                case "Helios Fallen":
+                    return "Locations";
                 case "Custom":
                     return "Custom";
                 default:

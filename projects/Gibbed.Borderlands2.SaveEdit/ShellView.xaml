@@ -295,6 +295,48 @@
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Dawn FM (Collector's)">
                                     <Setter Property="FontSize" Value="34" />
                                 </DataTrigger>
+                                <!-- Location title sizes (2026-12-01): long place
+                                     names shrink so they fit the fixed 52px title
+                                     block beside the toolbar instead of squeezing
+                                     it. Sizes account for each theme's title font
+                                     width (Arial Black and Lucida Console draw
+                                     wide, Times New Roman and Impact narrow).
+                                     Short location names keep the default 28, and
+                                     the Custom theme still shows "Custom" — no
+                                     trigger below matches it. -->
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Wildlife Exploitation Preserve">
+                                    <Setter Property="FontSize" Value="20" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Southpaw Steam &amp; Power">
+                                    <Setter Property="FontSize" Value="20" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Bloodshot Stronghold">
+                                    <Setter Property="FontSize" Value="20" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Arid Nexus Badlands">
+                                    <Setter Property="FontSize" Value="22" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Arid Nexus Boneyard">
+                                    <Setter Property="FontSize" Value="22" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Vault of the Warrior">
+                                    <Setter Property="FontSize" Value="24" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Fink's Slaughterhouse">
+                                    <Setter Property="FontSize" Value="24" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Terramorphous Peak">
+                                    <Setter Property="FontSize" Value="24" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Three Horns Divide">
+                                    <Setter Property="FontSize" Value="24" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Three Horns Valley">
+                                    <Setter Property="FontSize" Value="24" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Control Core Angel">
+                                    <Setter Property="FontSize" Value="24" />
+                                </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </TextBlock.Style>

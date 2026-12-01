@@ -1,0 +1,359 @@
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+
+// Added 2026-12-01 (TJRitz fork): theme-aware title bar for the shell
+// window. The OS-coloured caption is replaced with a custom caption
+// built on System.Windows.Shell.WindowChrome (built into .NET 4.0's
+// PresentationFramework, so no new references): a 34px caption row
+// painted from the theme brushes (TjSurface + TjBorder, TjText app
+// title, TjAccent theme name), the app icon, and custom minimize /
+// maximize / close buttons (styles TjCaptionButtonStyle /
+// TjCaptionCloseButtonStyle in App.xaml; the close button keeps the
+// standard Windows red hover). Every brush is set with
+// SetResourceReference, so the caption recolours live when the theme
+// changes, exactly like the rest of the editor.
+//
+// What WindowChrome keeps for free: drag-move by the caption,
+// double-click caption to maximize/restore, Aero snap (drag to edge,
+// Win+arrow keys), resize borders (ResizeBorderThickness), the
+// right-click / Alt+Space system menu, and the taskbar title
+// (window.Title is untouched). The buttons opt into hit-testing with
+// WindowChrome.SetIsHitTestVisibleInChrome; everything else in the
+// caption row lets drags through.
+//
+// Maximized compensation: a maximized WindowChrome window extends
+// past the screen edges by the resize border, which would clip the
+// caption buttons. The root border gets a margin of the resize
+// border thickness while maximized (and 0 otherwise), updated on
+// StateChanged and Loaded.
+//
+// Honest caveats:
+// - Windows 11 snap-layouts flyout (hovering the maximize button)
+//   does not appear: it needs the OS to hit-test the maximize button
+//   as HTMAXBUTTON, which custom chrome buttons do not report. Snap
+//   by dragging or Win+arrows still works. UseAeroCaptionButtons
+//   would restore the flyout but bring back OS-coloured buttons, so
+//   it stays off.
+// - GlassFrameThickness is 1px so DWM keeps the window drop shadow;
+//   the root border paints over that pixel, so no glass shows.
+// - All sizes are WPF device-independent units, so the caption scales
+//   with the display DPI like the rest of the window; per-monitor
+//   DPI behaviour follows the app's existing manifest settings.
+// - If anything here throws, Apply restores the plain window: the
+//   editor never breaks over its title bar.
+
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Shell;
+
+namespace Gibbed.Borderlands2.SaveEdit
+{
+    internal static class ThemedWindowChrome
+    {
+        private const double _CaptionHeight = 34.0;
+        private const double _ResizeBorder = 6.0;
+
+        private const string _MinimizeGlyph = "M 0,6 L 12,6";
+        private const string _MaximizeGlyph = "M 1,1 L 11,1 L 11,11 L 1,11 Z";
+        private const string _RestoreGlyph = "M 3,3 L 11,3 L 11,11 L 3,11 Z M 1,9 L 1,1 L 9,1 L 9,3 M 3,9 L 1,9";
+        private const string _CloseGlyph = "M 1,1 L 11,11 M 11,1 L 1,11";
+
+        public static void Apply(Window window, string appTitle)
+        {
+            if (window == null)
+            {
+                return;
+            }
+
+            var content = window.Content as UIElement;
+            if (content == null)
+            {
+                // Caliburn normally sets the content before EnsureWindow
+                // returns, but if it ever arrives later, retry once the
+                // window has loaded instead of skipping the chrome.
+                RoutedEventHandler retry = null;
+                retry = (sender, args) =>
+                {
+                    window.Loaded -= retry;
+                    Apply(window, appTitle);
+                };
+                window.Loaded += retry;
+                return;
+            }
+
+            var appliedBorder = content as Border;
+            if (appliedBorder != null && (appliedBorder.Tag as string) == "TjThemedChrome")
+            {
+                return;
+            }
+
+            try
+            {
+                var chrome = new WindowChrome
+                {
+                    CaptionHeight = _CaptionHeight,
+                    ResizeBorderThickness = new Thickness(_ResizeBorder),
+                    GlassFrameThickness = new Thickness(1.0),
+                    CornerRadius = new CornerRadius(0.0),
+                    UseAeroCaptionButtons = false,
+                };
+
+                // Caption row: icon, app title + theme name, buttons.
+                var captionGrid = new Grid { ClipToBounds = true };
+                captionGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                captionGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
+                captionGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                if (window.Icon != null)
+                {
+                    var icon = new Image
+                    {
+                        Source = window.Icon,
+                        Width = 16.0,
+                        Height = 16.0,
+                        Margin = new Thickness(10.0, 0.0, 6.0, 0.0),
+                        VerticalAlignment = VerticalAlignment.Center,
+                    };
+                    Grid.SetColumn(icon, 0);
+                    captionGrid.Children.Add(icon);
+                }
+
+                var titleText = new TextBlock
+                {
+                    Text = appTitle,
+                    FontSize = 12.5,
+                    FontWeight = FontWeights.SemiBold,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                };
+                titleText.SetResourceReference(TextBlock.ForegroundProperty, "TjText");
+
+                var themeText = new TextBlock
+                {
+                    FontSize = 12.5,
+                    FontWeight = FontWeights.SemiBold,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(6.0, 0.0, 0.0, 0.0),
+                    MaxWidth = 340.0,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                };
+                themeText.SetResourceReference(TextBlock.ForegroundProperty, "TjAccent");
+                if (SettingsViewModel.Current != null)
+                {
+                    themeText.SetBinding(
+                        TextBlock.TextProperty,
+                        new Binding("Theme")
+                        {
+                            Source = SettingsViewModel.Current,
+                            StringFormat = "— {0}",
+                        });
+                }
+                else
+                {
+                    themeText.Text = "— " + SettingsViewModel.CurrentTheme;
+                }
+
+                var titlePanel = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Margin = new Thickness(2.0, 0.0, 0.0, 0.0),
+                };
+                titlePanel.Children.Add(titleText);
+                titlePanel.Children.Add(themeText);
+                Grid.SetColumn(titlePanel, 1);
+                captionGrid.Children.Add(titlePanel);
+
+                var minimizeButton = MakeCaptionButton(
+                    "TjCaptionButtonStyle", _MinimizeGlyph, "Minimize",
+                    () => SystemCommands.MinimizeWindow(window));
+                var maximizePath = MakeGlyph(_MaximizeGlyph);
+                var maximizeButton = MakeCaptionButton(
+                    "TjCaptionButtonStyle", maximizePath, "Maximize",
+                    () =>
+                    {
+                        if (window.WindowState == WindowState.Maximized)
+                        {
+                            SystemCommands.RestoreWindow(window);
+                        }
+                        else
+                        {
+                            SystemCommands.MaximizeWindow(window);
+                        }
+                    });
+                var closeButton = MakeCaptionButton(
+                    "TjCaptionCloseButtonStyle", _CloseGlyph, "Close",
+                    () => SystemCommands.CloseWindow(window));
+
+                var buttonsPanel = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                buttonsPanel.Children.Add(minimizeButton);
+                buttonsPanel.Children.Add(maximizeButton);
+                buttonsPanel.Children.Add(closeButton);
+                Grid.SetColumn(buttonsPanel, 2);
+                captionGrid.Children.Add(buttonsPanel);
+
+                var caption = new Border
+                {
+                    BorderThickness = new Thickness(0.0, 0.0, 0.0, 1.0),
+                    Child = captionGrid,
+                };
+                caption.SetResourceReference(Border.BackgroundProperty, "TjSurface");
+                caption.SetResourceReference(Border.BorderBrushProperty, "TjBorder");
+
+                // Root: caption row over the original shell content,
+                // wrapped in a themed 1px window border.
+                var rootGrid = new Grid();
+                rootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(_CaptionHeight) });
+                rootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1.0, GridUnitType.Star) });
+                Grid.SetRow(caption, 0);
+                rootGrid.Children.Add(caption);
+
+                var root = new Border
+                {
+                    BorderThickness = new Thickness(1.0),
+                    Child = rootGrid,
+                    Tag = "TjThemedChrome",
+                };
+                root.SetResourceReference(Border.BackgroundProperty, "TjBackground");
+                root.SetResourceReference(Border.BorderBrushProperty, "TjBorder");
+
+                // State: maximized margin compensation + glyph swap.
+                Action applyState = () =>
+                {
+                    bool maximized = window.WindowState == WindowState.Maximized;
+                    root.Margin = maximized
+                        ? new Thickness(_ResizeBorder)
+                        : new Thickness(0.0);
+                    maximizePath.Data = Geometry.Parse(maximized ? _RestoreGlyph : _MaximizeGlyph);
+                    maximizeButton.ToolTip = maximized ? "Restore" : "Maximize";
+                };
+                window.StateChanged += (sender, args) => applyState();
+                window.Loaded += (sender, args) => applyState();
+
+                // Inactive window: caption text dims to the muted tone,
+                // like an OS caption losing focus.
+                window.Activated += (sender, args) =>
+                {
+                    titleText.SetResourceReference(TextBlock.ForegroundProperty, "TjText");
+                    themeText.SetResourceReference(TextBlock.ForegroundProperty, "TjAccent");
+                };
+                window.Deactivated += (sender, args) =>
+                {
+                    titleText.SetResourceReference(TextBlock.ForegroundProperty, "TjTextMuted");
+                    themeText.SetResourceReference(TextBlock.ForegroundProperty, "TjTextMuted");
+                };
+
+                // Everything built: swap the content under the caption
+                // and turn the chrome on.
+                window.Content = null;
+                Grid.SetRow(content, 1);
+                rootGrid.Children.Add(content);
+                window.Content = root;
+                if (window.IsVisible == false)
+                {
+                    // WindowStyle cannot change once the window is shown;
+                    // it is already SingleBorderWindow by default, this
+                    // just pins it on the normal pre-show path.
+                    window.WindowStyle = WindowStyle.SingleBorderWindow;
+                }
+
+                WindowChrome.SetWindowChrome(window, chrome);
+                applyState();
+            }
+            catch
+            {
+                // Never break the editor over its title bar: put the
+                // original content back and leave the OS caption.
+                try
+                {
+                    var parent = VisualTreeHelper.GetParent(content) as Panel;
+                    if (parent != null)
+                    {
+                        parent.Children.Remove(content);
+                    }
+
+                    window.Content = content;
+                }
+                catch
+                {
+                }
+            }
+        }
+
+        private static Path MakeGlyph(string data)
+        {
+            var path = new Path
+            {
+                Data = Geometry.Parse(data),
+                Width = 12.0,
+                Height = 12.0,
+                StrokeThickness = 1.0,
+                SnapsToDevicePixels = true,
+            };
+            // Glyph colour follows the button Foreground, so the close
+            // glyph turns white on its red hover (App.xaml styles).
+            path.SetBinding(
+                Shape.StrokeProperty,
+                new Binding("Foreground")
+                {
+                    RelativeSource = new RelativeSource(
+                        RelativeSourceMode.FindAncestor, typeof(Button), 1),
+                });
+            return path;
+        }
+
+        private static Button MakeCaptionButton(string styleKey, string glyph, string toolTip, Action onClick)
+        {
+            return MakeCaptionButton(styleKey, MakeGlyph(glyph), toolTip, onClick);
+        }
+
+        private static Button MakeCaptionButton(string styleKey, Path glyph, string toolTip, Action onClick)
+        {
+            var button = new Button
+            {
+                Content = glyph,
+                ToolTip = toolTip,
+            };
+
+            var style = Application.Current != null
+                ? Application.Current.TryFindResource(styleKey) as Style
+                : null;
+            if (style != null)
+            {
+                button.Style = style;
+            }
+
+            WindowChrome.SetIsHitTestVisibleInChrome(button, true);
+            button.Click += (sender, args) => onClick();
+            return button;
+        }
+    }
+}
