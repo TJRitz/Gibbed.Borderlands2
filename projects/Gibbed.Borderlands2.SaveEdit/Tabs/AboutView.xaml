@@ -167,6 +167,11 @@
             <Run Text="— Manufacturer and Body are free to change now: pick any manufacturer or body for the weapon type, not just the ones from its balance." />
             <LineBreak />
             <Run Text="— Manufacturer and Body now warn when they don't match the gun's balance: a warning icon next to the part says it isn't legal and the game may remove it when you load in. The disable sanity checker box turns the warnings off." />
+            <LineBreak />
+            <Run Text="— Part dropdowns are grouped now: open a grip, barrel or sight and the parts sit in collapsible groups by maker, family or element, just like the pickers." />
+            <LineBreak />
+            <Run Text="— The no-part choice always sits in its own None group at the top of a part dropdown." />
+            <LineBreak />
             <Run Text="— Missions tab sections start closed." />
             <LineBreak />
             <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />

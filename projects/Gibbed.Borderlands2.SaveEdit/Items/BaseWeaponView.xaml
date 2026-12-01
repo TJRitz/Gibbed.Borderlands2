@@ -38,7 +38,7 @@
         </Style>
     </d:DesignerProperties.DesignStyle>
     <UserControl.Resources>
-        <gbx:ContainsToVisiblityConverter x:Key="ContainsToVisiblityConverter1" />
+        <local:ContainsToVisiblityConverter x:Key="ContainsToVisiblityConverter1" />
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter1" />
         <local:PartDisplayNameConverter x:Key="PartDisplayNameConverter" />
         <local:PartDisplayNameWithDlcConverter x:Key="PartDisplayNameWithDlcConverter" />
@@ -124,6 +124,33 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="False">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="15"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TjText}">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </gbx:MyComboBox.GroupStyle>
                 <gbx:MyComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
@@ -168,6 +195,59 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="False">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="15"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TjText}">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Margin" Value="12,0,0,0" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="False">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="13"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TjText}">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </gbx:MyComboBox.GroupStyle>
                 <gbx:MyComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
@@ -263,6 +343,33 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="False">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="15"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TjText}">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </gbx:MyComboBox.GroupStyle>
                 <gbx:MyComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -307,6 +414,33 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="False">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="15"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TjText}">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </gbx:MyComboBox.GroupStyle>
                 <gbx:MyComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -351,6 +485,33 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="False">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="15"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TjText}">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </gbx:MyComboBox.GroupStyle>
                 <gbx:MyComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -395,6 +556,33 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="False">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="15"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TjText}">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </gbx:MyComboBox.GroupStyle>
                 <gbx:MyComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -439,6 +627,33 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="False">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="15"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TjText}">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </gbx:MyComboBox.GroupStyle>
                 <gbx:MyComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -483,6 +698,33 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="False">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="15"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TjText}">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </gbx:MyComboBox.GroupStyle>
                 <gbx:MyComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -527,6 +769,33 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="False">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="15"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TjText}">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </gbx:MyComboBox.GroupStyle>
                 <gbx:MyComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -571,6 +840,33 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="False">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="15"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TjText}">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </gbx:MyComboBox.GroupStyle>
                 <gbx:MyComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -615,6 +911,33 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
+                <gbx:MyComboBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="False">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="15"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TjText}">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </gbx:MyComboBox.GroupStyle>
                 <gbx:MyComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"

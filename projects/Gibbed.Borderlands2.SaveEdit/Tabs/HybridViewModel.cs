@@ -52,7 +52,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         private IEnumerable<string> _TitlePartAssets;
 
         // Grouped views of the long lists: the same assets, shown in the
-        // dropdowns in sections by weapon family instead of one flat wall.
+        // dropdowns in sections instead of one flat wall. Each list groups
+        // by its own key: type/prefix/title by weapon family, balance by
+        // family then rarity, body/grip/barrel/sight/stock/material by
+        // manufacturer, elemental by element, accessories by stem.
         private ICollectionView _WeaponTypeGroupedAssets;
         private ICollectionView _BalanceGroupedAssets;
         private ICollectionView _BodyGroupedAssets;
@@ -1085,20 +1088,66 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.Weapon.TitlePart);
 
             // Grouped views for the dropdowns: each long list is shown in
-            // sections by weapon family instead of one flat wall.
-            this._WeaponTypeGroupedAssets = GroupedAssets(this._WeaponTypeAssets);
-            this._BalanceGroupedAssets = GroupedAssets(this._BalanceAssets);
-            this._BodyGroupedAssets = GroupedAssets(this._BodyPartAssets);
-            this._GripGroupedAssets = GroupedAssets(this._GripPartAssets);
-            this._BarrelGroupedAssets = GroupedAssets(this._BarrelPartAssets);
-            this._SightGroupedAssets = GroupedAssets(this._SightPartAssets);
-            this._StockGroupedAssets = GroupedAssets(this._StockPartAssets);
-            this._ElementalGroupedAssets = GroupedAssets(this._ElementalPartAssets);
-            this._Accessory1GroupedAssets = GroupedAssets(this._Accessory1PartAssets);
-            this._Accessory2GroupedAssets = GroupedAssets(this._Accessory2PartAssets);
-            this._MaterialGroupedAssets = GroupedAssets(this._MaterialPartAssets);
-            this._PrefixGroupedAssets = GroupedAssets(this._PrefixPartAssets);
-            this._TitleGroupedAssets = GroupedAssets(this._TitlePartAssets);
+            // sections by its own key (see the assignments below) instead
+            // of one flat wall. The source is sorted by (group order,
+            // group name, path) before wrapping, so groups appear in a
+            // fixed order (None first, real groups in order, Other last)
+            // and items stay path-sorted inside each group — the groups
+            // themselves show in first-occurrence order.
+            this._WeaponTypeGroupedAssets = GroupedAssets(
+                this._WeaponTypeAssets,
+                new WeaponFamilyGroupConverter(),
+                WeaponFamilyGroupConverter.WeaponFamilyGroupOrder);
+            this._BalanceGroupedAssets = GroupedAssets(
+                this._BalanceAssets,
+                new WeaponFamilyGroupConverter(),
+                WeaponFamilyGroupConverter.WeaponFamilyGroupOrder,
+                new BalanceRarityGroupConverter(),
+                BalanceRarityGroupConverter.BalanceRarityGroupOrder);
+            this._BodyGroupedAssets = GroupedAssets(
+                this._BodyPartAssets,
+                new PartManufacturerGroupConverter(),
+                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+            this._GripGroupedAssets = GroupedAssets(
+                this._GripPartAssets,
+                new PartManufacturerGroupConverter(),
+                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+            this._BarrelGroupedAssets = GroupedAssets(
+                this._BarrelPartAssets,
+                new PartManufacturerGroupConverter(),
+                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+            this._SightGroupedAssets = GroupedAssets(
+                this._SightPartAssets,
+                new PartManufacturerGroupConverter(),
+                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+            this._StockGroupedAssets = GroupedAssets(
+                this._StockPartAssets,
+                new PartManufacturerGroupConverter(),
+                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+            this._ElementalGroupedAssets = GroupedAssets(
+                this._ElementalPartAssets,
+                new PartElementGroupConverter(),
+                PartElementGroupConverter.PartElementGroupOrder);
+            this._Accessory1GroupedAssets = GroupedAssets(
+                this._Accessory1PartAssets,
+                new AccessoryFamilyGroupConverter(),
+                AccessoryFamilyGroupConverter.AccessoryFamilyGroupOrder);
+            this._Accessory2GroupedAssets = GroupedAssets(
+                this._Accessory2PartAssets,
+                new AccessoryFamilyGroupConverter(),
+                AccessoryFamilyGroupConverter.AccessoryFamilyGroupOrder);
+            this._MaterialGroupedAssets = GroupedAssets(
+                this._MaterialPartAssets,
+                new PartManufacturerGroupConverter(),
+                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+            this._PrefixGroupedAssets = GroupedAssets(
+                this._PrefixPartAssets,
+                new WeaponFamilyGroupConverter(),
+                WeaponFamilyGroupConverter.WeaponFamilyGroupOrder);
+            this._TitleGroupedAssets = GroupedAssets(
+                this._TitlePartAssets,
+                new WeaponFamilyGroupConverter(),
+                WeaponFamilyGroupConverter.WeaponFamilyGroupOrder);
 
             // Friendly-name lookup for typed text (see
             // PartDisplayNameConverter): every path in every dropdown
@@ -1129,76 +1178,75 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // One grouping level: the source is sorted by (group order,
+        // group name, path) before wrapping, so the groups show in a
+        // fixed order and the items stay path-sorted inside each group.
+        // The default is the old family grouping, for callers that do
+        // not name a key.
         private static ICollectionView GroupedAssets(IEnumerable<string> assets)
         {
-            var view = new ListCollectionView(assets.ToList());
+            return GroupedAssets(
+                assets,
+                new WeaponFamilyGroupConverter(),
+                WeaponFamilyGroupConverter.WeaponFamilyGroupOrder);
+        }
+
+        private static ICollectionView GroupedAssets(
+            IEnumerable<string> assets,
+            IValueConverter converter,
+            Func<string, int> groupOrder)
+        {
+            var grouped = assets
+                .Select(path => new
+                {
+                    Path = path,
+                    Group = (string)converter.Convert(
+                        path, typeof(string), null, CultureInfo.InvariantCulture),
+                })
+                .OrderBy(item => groupOrder(item.Group))
+                .ThenBy(item => item.Group, StringComparer.Ordinal)
+                .ThenBy(item => item.Path, StringComparer.Ordinal)
+                .Select(item => item.Path)
+                .ToList();
+            var view = new ListCollectionView(grouped);
             view.GroupDescriptions.Add(new PropertyGroupDescription(
-                ".", new WeaponFamilyGroupConverter()));
+                ".", converter));
             return view;
         }
 
-        /// <summary>
-        /// Maps a full asset path to its weapon family, for grouping the
-        /// Hybrid dropdowns: GD_Weap_Pistol -> Pistols, GD_Weap_SMG ->
-        /// SMGs, GD_Weap_Shotgun -> Shotguns, GD_Weap_SniperRifle(s) ->
-        /// Sniper Rifles, GD_Weap_AssaultRifle -> Assault Rifles,
-        /// GD_Weap_Launcher(s) -> Launchers. Resolves through the data
-        /// first, so DLC weapons land in their real family instead of
-        /// "Other" (the Peak Opener is an assault rifle even though its
-        /// package is GD_Anemone_Weapons). Anything else -> Other.
-        /// </summary>
-        private sealed class WeaponFamilyGroupConverter : IValueConverter
+        // Two grouping levels (Balance: family, then rarity inside it):
+        // sorted by (first-group order, first-group name, second-group
+        // order, second-group name, path), so both levels appear in a
+        // fixed order.
+        private static ICollectionView GroupedAssets(
+            IEnumerable<string> assets,
+            IValueConverter firstConverter,
+            Func<string, int> firstGroupOrder,
+            IValueConverter secondConverter,
+            Func<string, int> secondGroupOrder)
         {
-            public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-            {
-                var path = value as string;
-                if (string.IsNullOrEmpty(path) == true)
+            var grouped = assets
+                .Select(path => new
                 {
-                    return "Other";
-                }
-                if (path == "None")
-                {
-                    return "None";
-                }
-                // Resolved through the data first: a type's own Type,
-                // a balance's resolved type, a part's class code or a
-                // class word in the path.
-                var family = PickerBuilder.FamilyNameForPath(path);
-                if (family != null)
-                {
-                    return family;
-                }
-                if (path.StartsWith("GD_Weap_Pistol", StringComparison.OrdinalIgnoreCase) == true)
-                {
-                    return "Pistols";
-                }
-                if (path.StartsWith("GD_Weap_SMG", StringComparison.OrdinalIgnoreCase) == true)
-                {
-                    return "SMGs";
-                }
-                if (path.StartsWith("GD_Weap_Shotgun", StringComparison.OrdinalIgnoreCase) == true)
-                {
-                    return "Shotguns";
-                }
-                if (path.StartsWith("GD_Weap_SniperRifle", StringComparison.OrdinalIgnoreCase) == true)
-                {
-                    return "Sniper Rifles";
-                }
-                if (path.StartsWith("GD_Weap_AssaultRifle", StringComparison.OrdinalIgnoreCase) == true)
-                {
-                    return "Assault Rifles";
-                }
-                if (path.StartsWith("GD_Weap_Launcher", StringComparison.OrdinalIgnoreCase) == true)
-                {
-                    return "Launchers";
-                }
-                return "Other";
-            }
-
-            public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-            {
-                throw new NotSupportedException();
-            }
+                    Path = path,
+                    FirstGroup = (string)firstConverter.Convert(
+                        path, typeof(string), null, CultureInfo.InvariantCulture),
+                    SecondGroup = (string)secondConverter.Convert(
+                        path, typeof(string), null, CultureInfo.InvariantCulture),
+                })
+                .OrderBy(item => firstGroupOrder(item.FirstGroup))
+                .ThenBy(item => item.FirstGroup, StringComparer.Ordinal)
+                .ThenBy(item => secondGroupOrder(item.SecondGroup))
+                .ThenBy(item => item.SecondGroup, StringComparer.Ordinal)
+                .ThenBy(item => item.Path, StringComparer.Ordinal)
+                .Select(item => item.Path)
+                .ToList();
+            var view = new ListCollectionView(grouped);
+            view.GroupDescriptions.Add(new PropertyGroupDescription(
+                ".", firstConverter));
+            view.GroupDescriptions.Add(new PropertyGroupDescription(
+                ".", secondConverter));
+            return view;
         }
 
         private static void AddParts(HashSet<string> destination, IEnumerable<string> source)
@@ -1310,6 +1358,431 @@ namespace Gibbed.Borderlands2.SaveEdit
             while (this.Backpack != null &&
                    this.Backpack.Slots.Any(vm => vm.BackpackSlot.UniqueId == uniqueId));
             return uniqueId;
+        }
+    }
+
+    /// <summary>
+    /// Maps a full asset path to its weapon family, for grouping the
+    /// Hybrid dropdowns: GD_Weap_Pistol -> Pistols, GD_Weap_SMG ->
+    /// SMGs, GD_Weap_Shotgun -> Shotguns, GD_Weap_SniperRifle(s) ->
+    /// Sniper Rifles, GD_Weap_AssaultRifle -> Assault Rifles,
+    /// GD_Weap_Launcher(s) -> Launchers. Resolves through the data
+    /// first, so DLC weapons land in their real family instead of
+    /// "Other" (the Peak Opener is an assault rifle even though its
+    /// package is GD_Anemone_Weapons). Anything else -> Other.
+    /// Public so the Backpack/Bank tabs can group by the same key.
+    /// </summary>
+    public sealed class WeaponFamilyGroupConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var path = value as string;
+            if (string.IsNullOrEmpty(path) == true)
+            {
+                return "Other";
+            }
+            if (path == "None")
+            {
+                return "None";
+            }
+            // Resolved through the data first: a type's own Type,
+            // a balance's resolved type, a part's class code or a
+            // class word in the path.
+            var family = PickerBuilder.FamilyNameForPath(path);
+            if (family != null)
+            {
+                return family;
+            }
+            if (path.StartsWith("GD_Weap_Pistol", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return "Pistols";
+            }
+            if (path.StartsWith("GD_Weap_SMG", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return "SMGs";
+            }
+            if (path.StartsWith("GD_Weap_Shotgun", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return "Shotguns";
+            }
+            if (path.StartsWith("GD_Weap_SniperRifle", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return "Sniper Rifles";
+            }
+            if (path.StartsWith("GD_Weap_AssaultRifle", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return "Assault Rifles";
+            }
+            if (path.StartsWith("GD_Weap_Launcher", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return "Launchers";
+            }
+            return "Other";
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotSupportedException();
+        }
+
+        // Group order for the dropdowns: "None" first, then the
+        // families in picker order, "Other" last.
+        public static int WeaponFamilyGroupOrder(string group)
+        {
+            if (group == "None")
+            {
+                return -1;
+            }
+
+            return PickerBuilder.WeaponFamilyOrder(group);
+        }
+    }
+
+    /// <summary>
+    /// Maps a weapon part path to its manufacturer, for grouping the
+    /// Hybrid body/grip/barrel/sight/stock/material dropdowns. The
+    /// maker is a token of the last segment ("SR_Barrel_Dahl" ->
+    /// Dahl, "Mat_Jakobs_5_Brothers" -> Jakobs). Parts with no maker
+    /// in the data (Alien/unique barrels, Gearbox/Buzzaxe/Teapot
+    /// parts, and the game's own "Malwan" misspelling) honestly go
+    /// in "Other". Public so the Backpack/Bank tabs can group by the
+    /// same key.
+    /// </summary>
+    public sealed class PartManufacturerGroupConverter : IValueConverter
+    {
+        private static readonly string[] _Makers =
+        {
+            "Bandit", "Dahl", "Hyperion", "Jakobs",
+            "Maliwan", "Tediore", "Torgue", "Vladof",
+        };
+
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return PartManufacturerGroup(value as string);
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotSupportedException();
+        }
+
+        public static string PartManufacturerGroup(string path)
+        {
+            if (string.IsNullOrEmpty(path) == true)
+            {
+                return "Other";
+            }
+
+            if (path == "None")
+            {
+                return "None";
+            }
+
+            var last = LastSegment(path);
+            var tokens = last.Split(
+                new[] { '_' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var token in tokens)
+            {
+                // A "None" token is the no-part sentinel (Sight_None,
+                // Elemental_None, ...): it belongs in the None group,
+                // not Other.
+                if (string.Equals(token, "None", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return "None";
+                }
+
+                // Short tokens ("AR", "SR", "Mat") cannot name a
+                // maker; a 4-letter token is the shortest that can
+                // ("Dahl", or a 4-letter prefix of a maker).
+                if (token.Length < 4)
+                {
+                    continue;
+                }
+
+                foreach (var maker in _Makers)
+                {
+                    if (string.Equals(token, maker, StringComparison.OrdinalIgnoreCase) == true ||
+                        token.StartsWith(maker, StringComparison.OrdinalIgnoreCase) == true ||
+                        maker.StartsWith(token, StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        return maker;
+                    }
+                }
+            }
+
+            return "Other";
+        }
+
+        // Group order for the dropdowns: "None" first, then the
+        // makers alphabetically, "Other" last.
+        public static int PartManufacturerGroupOrder(string group)
+        {
+            switch (group)
+            {
+                case "None":
+                    return -1;
+                case "Bandit":
+                    return 0;
+                case "Dahl":
+                    return 1;
+                case "Hyperion":
+                    return 2;
+                case "Jakobs":
+                    return 3;
+                case "Maliwan":
+                    return 4;
+                case "Tediore":
+                    return 5;
+                case "Torgue":
+                    return 6;
+                case "Vladof":
+                    return 7;
+                default:
+                    return 100;
+            }
+        }
+
+        private static string LastSegment(string path)
+        {
+            var index = path.LastIndexOf('.');
+            if (index >= 0 && index + 1 < path.Length)
+            {
+                return path.Substring(index + 1);
+            }
+
+            return path;
+        }
+    }
+
+    /// <summary>
+    /// Maps an elemental part path to its element, for grouping the
+    /// Hybrid elemental dropdown ("Pistol_Elemental_Fire" -> Fire).
+    /// Explosive has no elemental parts in the data; it is covered
+    /// anyway. Anything with no element token goes in "Other".
+    /// Public so the Backpack/Bank tabs can group by the same key.
+    /// </summary>
+    public sealed class PartElementGroupConverter : IValueConverter
+    {
+        private static readonly string[] _Elements =
+        {
+            "Fire", "Shock", "Corrosive", "Slag", "Explosive",
+        };
+
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return PartElementGroup(value as string);
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotSupportedException();
+        }
+
+        public static string PartElementGroup(string path)
+        {
+            if (string.IsNullOrEmpty(path) == true)
+            {
+                return "Other";
+            }
+
+            if (path == "None")
+            {
+                return "None";
+            }
+
+            var last = LastSegment(path);
+            var tokens = last.Split(
+                new[] { '_' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var token in tokens)
+            {
+                // A "None" token is the no-part sentinel
+                // (Elemental_None): it belongs in the None group,
+                // not Other.
+                if (string.Equals(token, "None", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return "None";
+                }
+
+                foreach (var element in _Elements)
+                {
+                    if (string.Equals(token, element, StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        return element;
+                    }
+                }
+            }
+
+            return "Other";
+        }
+
+        // Group order for the dropdowns: "None" first, then the
+        // elements in game order, "Other" last.
+        public static int PartElementGroupOrder(string group)
+        {
+            switch (group)
+            {
+                case "None":
+                    return -1;
+                case "Fire":
+                    return 0;
+                case "Shock":
+                    return 1;
+                case "Corrosive":
+                    return 2;
+                case "Slag":
+                    return 3;
+                case "Explosive":
+                    return 4;
+                default:
+                    return 100;
+            }
+        }
+
+        private static string LastSegment(string path)
+        {
+            var index = path.LastIndexOf('.');
+            if (index >= 0 && index + 1 < path.Length)
+            {
+                return path.Substring(index + 1);
+            }
+
+            return path;
+        }
+    }
+
+    /// <summary>
+    /// Maps an accessory part path to its stem, for grouping the
+    /// Hybrid accessory dropdowns: the token after "Accessory", with
+    /// trailing digits stripped ("Sniper_Accessory_Bayonet1" ->
+    /// Bayonet, "Sniper_Accessory_Bipod1_Accuracy" -> Bipod,
+    /// "AR_Accessory_BanditClamp_Damage" -> BanditClamp). Parts with
+    /// no "Accessory" token (the Buzzaxe Claw, the WorldBurn barrel)
+    /// go in "Other". Public so the Backpack/Bank tabs can group by
+    /// the same key.
+    /// </summary>
+    public sealed class AccessoryFamilyGroupConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return AccessoryFamilyGroup(value as string);
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotSupportedException();
+        }
+
+        public static string AccessoryFamilyGroup(string path)
+        {
+            if (string.IsNullOrEmpty(path) == true)
+            {
+                return "Other";
+            }
+
+            if (path == "None")
+            {
+                return "None";
+            }
+
+            var last = LastSegment(path);
+            var tokens = last.Split(
+                new[] { '_' }, StringSplitOptions.RemoveEmptyEntries);
+            for (var i = 0; i + 1 < tokens.Length; i++)
+            {
+                if (string.Equals(tokens[i], "Accessory", StringComparison.OrdinalIgnoreCase) == false)
+                {
+                    continue;
+                }
+
+                var stem = tokens[i + 1];
+                while (stem.Length > 0 &&
+                       char.IsDigit(stem[stem.Length - 1]) == true)
+                {
+                    stem = stem.Substring(0, stem.Length - 1);
+                }
+
+                if (string.IsNullOrEmpty(stem) == true)
+                {
+                    return "Other";
+                }
+
+                return stem;
+            }
+
+            return "Other";
+        }
+
+        // Group order for the dropdowns: "None" first, "Other" last,
+        // and every stem at 0 so the sort falls through to the group
+        // name — the stems show alphabetically.
+        public static int AccessoryFamilyGroupOrder(string group)
+        {
+            if (group == "None")
+            {
+                return -1;
+            }
+
+            if (group == "Other")
+            {
+                return 100;
+            }
+
+            return 0;
+        }
+
+        private static string LastSegment(string path)
+        {
+            var index = path.LastIndexOf('.');
+            if (index >= 0 && index + 1 < path.Length)
+            {
+                return path.Substring(index + 1);
+            }
+
+            return path;
+        }
+    }
+
+    /// <summary>
+    /// Maps a weapon balance path to its rarity, for the second
+    /// grouping level of the Hybrid balance dropdown (family, then
+    /// rarity). The rarity comes from the grade digit in the balance
+    /// name, via PickerBuilder.RarityForBalance; balances with no
+    /// grade digit go in "Other". Public so the Backpack/Bank tabs
+    /// can group by the same key.
+    /// </summary>
+    public sealed class BalanceRarityGroupConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return BalanceRarityGroup(value as string);
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotSupportedException();
+        }
+
+        public static string BalanceRarityGroup(string path)
+        {
+            if (path == "None")
+            {
+                return "None";
+            }
+
+            return PickerBuilder.RarityForBalance(path);
+        }
+
+        // Group order for the dropdowns: "None" first, then the
+        // rarities in game order (PickerBuilder.RarityOrder already
+        // puts "Other" last, at 8).
+        public static int BalanceRarityGroupOrder(string group)
+        {
+            if (group == "None")
+            {
+                return -1;
+            }
+
+            return PickerBuilder.RarityOrder(group);
         }
     }
 

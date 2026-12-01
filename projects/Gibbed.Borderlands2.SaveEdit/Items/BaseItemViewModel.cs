@@ -23,6 +23,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows.Data;
@@ -78,9 +79,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             };
             this._ItemTypeFilters = itemTypeFilters;
 
+            // Sorted by item category first, so the grouped Item
+            // drop-down lists its categories in picker order.
             this.ItemAssets = SanityCheckerSettings.IncludeCurrentValue(
                 CreateAssetList(resources.Distinct().Select(t => t.ResourcePath)),
-                this.Item);
+                this.Item)
+                .OrderBy(itemPath => ItemCategoryGroupConverter.ItemCategoryGroupOrder(
+                    ItemCategoryGroupConverter.ItemCategoryGroup(itemPath)))
+                .ThenBy(itemPath => ItemCategoryGroupConverter.ItemCategoryGroup(itemPath), StringComparer.Ordinal)
+                .ThenBy(itemPath => itemPath, StringComparer.Ordinal)
+                .ToList();
             this.BuildBalanceAssets();
             this.UpdateDisplayName();
 
@@ -90,11 +98,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             // flag, so this view model listens for the flag change through
             // a weak self-unsubscribing handler - the static event must
             // never keep a discarded slot view model alive.
-            var weakSelf = new WeakReference<BaseItemViewModel>(this);
+            var weakSelf = new WeakReference(this);
             EventHandler sanityHandler = null;
             sanityHandler = (sender, e) =>
             {
-                if (weakSelf.TryGetTarget(out var viewModel) == true)
+                var viewModel = weakSelf.Target as BaseItemViewModel;
+                if (viewModel != null)
                 {
                     viewModel.UpdateBalanceWarnings();
                 }
@@ -107,6 +116,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             this._FilteredItemAssets = CollectionViewSource.GetDefaultView(this.ItemAssets);
             this._FilteredItemAssets.Filter += this.FilterItem;
+            this._FilteredItemAssets.GroupDescriptions.Add(new PropertyGroupDescription(
+                ".", new ItemCategoryGroupConverter()));
 
             ItemTypeFilter selectedItemFilter = null;
             if (InfoManager.Items.TryGetValue(item.Item, out var itemDef) == true)
@@ -510,23 +521,47 @@ namespace Gibbed.Borderlands2.SaveEdit
             return list;
         }
 
+        // Added 2026-11-30 (TJRitz fork): wrap a flat asset list in a
+        // grouped view for the drop-downs, so the long lists show in
+        // sections instead of one flat wall. The source is sorted by
+        // (group order, group name, path), so the groups come out in
+        // their intended order and the items inside each group are
+        // alphabetical. Grouping is a PropertyGroupDescription on the
+        // item itself (".") with the converter that names the group.
+        private static string GroupName(IValueConverter converter, string path)
+        {
+            return converter.Convert(path, typeof(string), null, CultureInfo.InvariantCulture) as string ?? "Other";
+        }
+
+        private static ICollectionView GroupedAssets(IEnumerable<string> assets, IValueConverter converter, Func<string, int> groupOrder)
+        {
+            var list = assets
+                .OrderBy(p => groupOrder(GroupName(converter, p)))
+                .ThenBy(p => GroupName(converter, p), StringComparer.Ordinal)
+                .ThenBy(p => p, StringComparer.Ordinal)
+                .ToList();
+            var view = new ListCollectionView(list);
+            view.GroupDescriptions.Add(new PropertyGroupDescription(".", converter));
+            return view;
+        }
+
         #region Fields
         private IEnumerable<string> _ItemAssets;
         private readonly IEnumerable<ItemTypeFilter> _ItemTypeFilters;
         private ItemTypeFilter _SelectedItemTypeFilter;
         private readonly ICollectionView _FilteredItemAssets;
 
-        private IEnumerable<string> _BalanceAssets;
+        private ICollectionView _BalanceAssets;
         private IEnumerable<string> _ManufacturerAssets;
-        private IEnumerable<string> _AlphaPartAssets;
-        private IEnumerable<string> _BetaPartAssets;
-        private IEnumerable<string> _GammaPartAssets;
-        private IEnumerable<string> _DeltaPartAssets;
-        private IEnumerable<string> _EpsilonPartAssets;
-        private IEnumerable<string> _ZetaPartAssets;
-        private IEnumerable<string> _EtaPartAssets;
-        private IEnumerable<string> _ThetaPartAssets;
-        private IEnumerable<string> _MaterialPartAssets;
+        private ICollectionView _AlphaPartAssets;
+        private ICollectionView _BetaPartAssets;
+        private ICollectionView _GammaPartAssets;
+        private ICollectionView _DeltaPartAssets;
+        private ICollectionView _EpsilonPartAssets;
+        private ICollectionView _ZetaPartAssets;
+        private ICollectionView _EtaPartAssets;
+        private ICollectionView _ThetaPartAssets;
+        private ICollectionView _MaterialPartAssets;
 
         // Added 2026-11-30 (TJRitz fork): the current balance's own lists,
         // for the "doesn't match the balance" warnings. The drop-down lists
@@ -571,7 +606,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._FilteredItemAssets; }
         }
 
-        public IEnumerable<string> BalanceAssets
+        public ICollectionView BalanceAssets
         {
             get { return this._BalanceAssets; }
             private set
@@ -591,7 +626,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> AlphaPartAssets
+        public ICollectionView AlphaPartAssets
         {
             get { return this._AlphaPartAssets; }
             private set
@@ -601,7 +636,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> BetaPartAssets
+        public ICollectionView BetaPartAssets
         {
             get { return this._BetaPartAssets; }
             private set
@@ -611,7 +646,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> GammaPartAssets
+        public ICollectionView GammaPartAssets
         {
             get { return this._GammaPartAssets; }
             private set
@@ -621,7 +656,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> DeltaPartAssets
+        public ICollectionView DeltaPartAssets
         {
             get { return this._DeltaPartAssets; }
             private set
@@ -631,7 +666,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> EpsilonPartAssets
+        public ICollectionView EpsilonPartAssets
         {
             get { return this._EpsilonPartAssets; }
             private set
@@ -641,7 +676,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> ZetaPartAssets
+        public ICollectionView ZetaPartAssets
         {
             get { return this._ZetaPartAssets; }
             private set
@@ -651,7 +686,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> EtaPartAssets
+        public ICollectionView EtaPartAssets
         {
             get { return this._EtaPartAssets; }
             private set
@@ -661,7 +696,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> ThetaPartAssets
+        public ICollectionView ThetaPartAssets
         {
             get { return this._ThetaPartAssets; }
             private set
@@ -671,7 +706,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> MaterialPartAssets
+        public ICollectionView MaterialPartAssets
         {
             get { return this._MaterialPartAssets; }
             private set
@@ -749,17 +784,23 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             if (InfoManager.Items.TryGetValue(this.Item, out var item) == true)
             {
-                this.BalanceAssets = SanityCheckerSettings.IncludeCurrentValue(
-                    CreateAssetList(InfoManager.ItemBalance.Items
-                        .Where(kv => kv.Value.IsSuitableFor(item) == true)
-                        .Select(kv => kv.Key)),
-                    this.Balance);
+                this.BalanceAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(
+                        CreateAssetList(InfoManager.ItemBalance.Items
+                            .Where(kv => kv.Value.IsSuitableFor(item) == true)
+                            .Select(kv => kv.Key)),
+                        this.Balance),
+                    new ItemBalanceCategoryGroupConverter(),
+                    ItemBalanceCategoryGroupConverter.ItemBalanceCategoryGroupOrder);
             }
             else
             {
-                this.BalanceAssets = SanityCheckerSettings.IncludeCurrentValue(
-                    CreateAssetList(null),
-                    this.Balance);
+                this.BalanceAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(
+                        CreateAssetList(null),
+                        this.Balance),
+                    new ItemBalanceCategoryGroupConverter(),
+                    ItemBalanceCategoryGroupConverter.ItemBalanceCategoryGroupOrder);
             }
 
             this.BuildPartAssets();
@@ -768,21 +809,51 @@ namespace Gibbed.Borderlands2.SaveEdit
         private void BuildPartAssets()
         {
             if (InfoManager.Items.TryGetValue(this.Item, out var item) == false ||
-                this.BalanceAssets.Contains(this.Balance) == false ||
+                this.BalanceAssets.Cast<string>().Contains(this.Balance) == false ||
                 InfoManager.ItemBalance.TryGetValue(this.Balance, out var itemBalance) == false ||
                 this.Balance == "None")
             {
                 this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Manufacturer);
-                this.AlphaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.AlphaPart);
-                this.AlphaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.AlphaPart);
-                this.BetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.BetaPart);
-                this.GammaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.GammaPart);
-                this.DeltaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.DeltaPart);
-                this.EpsilonPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.EpsilonPart);
-                this.ZetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.ZetaPart);
-                this.EtaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.EtaPart);
-                this.ThetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.ThetaPart);
-                this.MaterialPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.MaterialPart);
+                this.AlphaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.AlphaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.AlphaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.AlphaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.BetaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.BetaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.GammaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.GammaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.DeltaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.DeltaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.EpsilonPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.EpsilonPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.ZetaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.ZetaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.EtaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.EtaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.ThetaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.ThetaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.MaterialPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.MaterialPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
                 this._BalanceManufacturers = null;
                 this._BalanceAlphaParts = null;
                 this._PooledAlphaParts = null;
@@ -838,18 +909,289 @@ namespace Gibbed.Borderlands2.SaveEdit
                     : new List<string>();
                 this._PooledAlphaParts = alphaParts;
                 this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(manufacturers), this.Manufacturer);
-                this.AlphaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(alphaParts), this.AlphaPart);
-                this.BetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.BetaParts), this.BetaPart);
-                this.GammaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.GammaParts), this.GammaPart);
-                this.DeltaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.DeltaParts), this.DeltaPart);
-                this.EpsilonPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.EpsilonParts), this.EpsilonPart);
-                this.ZetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.ZetaParts), this.ZetaPart);
-                this.EtaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.EtaParts), this.EtaPart);
-                this.ThetaPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.ThetaParts), this.ThetaPart);
-                this.MaterialPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.MaterialParts), this.MaterialPart);
+                this.AlphaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(alphaParts), this.AlphaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.BetaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.BetaParts), this.BetaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.GammaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.GammaParts), this.GammaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.DeltaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.DeltaParts), this.DeltaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.EpsilonPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.EpsilonParts), this.EpsilonPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.ZetaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.ZetaParts), this.ZetaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.EtaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.EtaParts), this.EtaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.ThetaPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.ThetaParts), this.ThetaPart),
+                    new ItemPartFamilyGroupConverter(),
+                    ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+                this.MaterialPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.MaterialParts), this.MaterialPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
                 this.UpdateBalanceWarnings();
             }
         }
         #endregion
     }
+
+    // Added 2026-11-30 (TJRitz fork): group names for the categorized
+    // item drop-downs. Item slots group by the part's own functional
+    // family (shields Alpha=Body, Beta=Battery, Gamma=Capacitor,
+    // Delta=Accessory, Material=material; class mods Alpha=
+    // Specialization, Beta/Gamma=Primary Stat; grenades Alpha=Payload,
+    // Beta=Delivery, Gamma=Trigger, Eta=Child Count, Zeta=Damage
+    // Radius, Theta=Status Damage; relics Alpha..Delta=Relic Effect),
+    // the Item/Balance lists group by item category, and Material
+    // groups by manufacturer through the shared converter. "Other"
+    // is honest: a part lands there only when no group can be derived
+    // from its path.
+    public sealed class ItemPartFamilyGroupConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return ItemPartFamilyGroup(value as string);
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotSupportedException();
+        }
+
+        public static string ItemPartFamilyGroup(string path)
+        {
+            if (string.IsNullOrEmpty(path) == true)
+            {
+                return "Other";
+            }
+
+            if (path == "None")
+            {
+                return "None";
+            }
+
+            var lastSegment = path;
+            var dotIndex = path.LastIndexOf('.');
+            if (dotIndex >= 0 && dotIndex + 1 < path.Length)
+            {
+                lastSegment = path.Substring(dotIndex + 1);
+            }
+
+            var tokens = lastSegment.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length == 0)
+            {
+                return "Other";
+            }
+
+            string stem;
+            if (tokens[0] == "Iris" || tokens[0] == "Gladiolus" || tokens[0] == "Orchid" ||
+                tokens[0] == "Aster" || tokens[0] == "Anemone")
+            {
+                // A DLC word leads the name (seraph/raid parts): the
+                // functional word is the last token, e.g.
+                // Iris_Seraph_GrenadeMod_Crossfire_Part_Damage6 -> Damage.
+                // The trailing digit run is a grade/index, not a
+                // family of its own (Grade 8-15 would be 8 one-item
+                // groups) - strip it, as the accessory stems do.
+                stem = tokens[tokens.Length - 1];
+                stem = Regex.Replace(stem, "[0-9]+$", string.Empty);
+            }
+            else
+            {
+                stem = tokens[0];
+                // A single trailing digit is a grade/index suffix
+                // (Body1 -> Body); a longer digit run is part of the
+                // name (PrimaryStat02 -> Primary Stat 2).
+                if (stem.Length > 1 &&
+                    char.IsDigit(stem[stem.Length - 1]) == true &&
+                    char.IsDigit(stem[stem.Length - 2]) == false)
+                {
+                    stem = stem.Substring(0, stem.Length - 1);
+                }
+            }
+
+            if (stem == "EnableFirst" || stem == "EnableSecond" ||
+                stem == "EnableThird" || stem == "EnableFourth")
+            {
+                return "Relic Effect";
+            }
+
+            if (stem == "Spec")
+            {
+                return "Specialization";
+            }
+
+            var pretty = PrettifyPartFamilyStem(stem);
+            if (string.IsNullOrEmpty(pretty) == true)
+            {
+                return "Other";
+            }
+
+            return pretty;
+        }
+
+        // Group order for the drop-downs: "None" first, families
+        // alphabetical (0, so the sort falls through to the family
+        // name), "Other" last.
+        public static int ItemPartFamilyGroupOrder(string group)
+        {
+            if (group == "None")
+            {
+                return -1;
+            }
+
+            if (group == "Other")
+            {
+                return 100;
+            }
+
+            return 0;
+        }
+
+        // "ChildCount" -> "Child Count", "PrimaryStat02" -> "Primary
+        // Stat 2", "CandyPart" -> "Candy".
+        private static string PrettifyPartFamilyStem(string stem)
+        {
+            if (string.IsNullOrEmpty(stem) == true)
+            {
+                return string.Empty;
+            }
+
+            // A space before a capital that follows a lowercase letter.
+            var pretty = Regex.Replace(stem, "([a-z])([A-Z])", "$1 $2");
+            // Digit runs become their own word, without leading zeros.
+            pretty = Regex.Replace(pretty, "[0-9]+", match =>
+            {
+                var digits = match.Value.TrimStart('0');
+                return " " + (digits.Length == 0 ? "0" : digits) + " ";
+            });
+            pretty = Regex.Replace(pretty, "\\s+", " ").Trim();
+            if (pretty.EndsWith(" Part", StringComparison.Ordinal) == true)
+            {
+                pretty = pretty.Substring(0, pretty.Length - " Part".Length);
+            }
+
+            return pretty;
+        }
+    }
+
+    /// <summary>
+    /// Maps an item path to its picker category, for grouping the Item
+    /// drop-down (class mods split per Vault Hunter, everything else
+    /// by item type). An unknown path honestly goes in "Other".
+    /// </summary>
+    public sealed class ItemCategoryGroupConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return ItemCategoryGroup(value as string);
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotSupportedException();
+        }
+
+        public static string ItemCategoryGroup(string itemPath)
+        {
+            if (string.IsNullOrEmpty(itemPath) == true)
+            {
+                return "Other";
+            }
+
+            if (itemPath == "None")
+            {
+                return "None";
+            }
+
+            if (InfoManager.Items.TryGetValue(itemPath, out var itemDef) == false)
+            {
+                return "Other";
+            }
+
+            return PickerBuilder.ItemGroupName(itemDef, itemPath);
+        }
+
+        // Group order for the drop-downs: "None" first, then the
+        // picker order (hunters' class mods, Relics, Shields, Grenade
+        // Mods, Usable Items, Customizations, Mission Items), "Other" last.
+        public static int ItemCategoryGroupOrder(string group)
+        {
+            if (group == "None")
+            {
+                return -1;
+            }
+
+            return PickerBuilder.ItemGroupOrder(group);
+        }
+    }
+
+    /// <summary>
+    /// Maps an item balance path to the category of the item it
+    /// covers, for grouping the Balance drop-down. The balance is
+    /// resolved through its base chain the way
+    /// PickerBuilder.ResolveItemPaths does; a balance that covers no
+    /// item honestly goes in "Other".
+    /// </summary>
+    public sealed class ItemBalanceCategoryGroupConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return ItemBalanceCategoryGroup(value as string);
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotSupportedException();
+        }
+
+        public static string ItemBalanceCategoryGroup(string balancePath)
+        {
+            if (string.IsNullOrEmpty(balancePath) == true)
+            {
+                return "Other";
+            }
+
+            if (balancePath == "None")
+            {
+                return "None";
+            }
+
+            if (InfoManager.ItemBalance.TryGetValue(balancePath, out var balance) == false)
+            {
+                return "Other";
+            }
+
+            var itemPaths = PickerBuilder.ResolveItemPaths(balance);
+            if (itemPaths == null || itemPaths.Count == 0)
+            {
+                return "Other";
+            }
+
+            return ItemCategoryGroupConverter.ItemCategoryGroup(itemPaths[0]);
+        }
+
+        // Same order as the item categories.
+        public static int ItemBalanceCategoryGroupOrder(string group)
+        {
+            return ItemCategoryGroupConverter.ItemCategoryGroupOrder(group);
+        }
+    }
+
 }

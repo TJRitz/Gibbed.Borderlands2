@@ -22,8 +22,11 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Windows.Data;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
@@ -51,11 +54,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             this._Weapon = weapon ?? throw new ArgumentNullException(nameof(weapon));
 
-            this.WeaponTypeAssets = SanityCheckerSettings.IncludeCurrentValue(
-                CreateAssetList(InfoManager.WeaponBalance.Items
-                    .Where(kv => kv.Value.WeaponType != null)
-                    .Select(kv => kv.Value.WeaponType.ResourcePath)),
-                this.WeaponType);
+            this.WeaponTypeAssets = GroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    CreateAssetList(InfoManager.WeaponBalance.Items
+                        .Where(kv => kv.Value.WeaponType != null)
+                        .Select(kv => kv.Value.WeaponType.ResourcePath)),
+                    this.WeaponType),
+                new WeaponFamilyGroupConverter(),
+                WeaponFamilyGroupConverter.WeaponFamilyGroupOrder);
             this.BuildBalanceAssets();
             this.UpdateDisplayName();
 
@@ -65,11 +71,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             // flag, so this view model listens for the flag change through
             // a weak self-unsubscribing handler - the static event must
             // never keep a discarded slot view model alive.
-            var weakSelf = new WeakReference<BaseWeaponViewModel>(this);
+            var weakSelf = new WeakReference(this);
             EventHandler sanityHandler = null;
             sanityHandler = (sender, e) =>
             {
-                if (weakSelf.TryGetTarget(out var viewModel) == true)
+                var viewModel = weakSelf.Target as BaseWeaponViewModel;
+                if (viewModel != null)
                 {
                     viewModel.UpdateBalanceWarnings();
                 }
@@ -360,18 +367,56 @@ namespace Gibbed.Borderlands2.SaveEdit
             return list;
         }
 
+        // Added 2026-11-30 (TJRitz fork): wrap a flat asset list in a
+        // grouped view for the drop-downs, so the long lists show in
+        // sections instead of one flat wall. The source is sorted by
+        // (group order, group name, path), so the groups come out in
+        // their intended order and the items inside each group are
+        // alphabetical. Grouping is a PropertyGroupDescription on the
+        // item itself (".") with the converter that names the group.
+        private static string GroupName(IValueConverter converter, string path)
+        {
+            return converter.Convert(path, typeof(string), null, CultureInfo.InvariantCulture) as string ?? "Other";
+        }
+
+        private static ICollectionView GroupedAssets(IEnumerable<string> assets, IValueConverter converter, Func<string, int> groupOrder)
+        {
+            var list = assets
+                .OrderBy(p => groupOrder(GroupName(converter, p)))
+                .ThenBy(p => GroupName(converter, p), StringComparer.Ordinal)
+                .ThenBy(p => p, StringComparer.Ordinal)
+                .ToList();
+            var view = new ListCollectionView(list);
+            view.GroupDescriptions.Add(new PropertyGroupDescription(".", converter));
+            return view;
+        }
+
+        // Nested variant for Balance: family first, rarity inside it.
+        private static ICollectionView GroupedAssets(IEnumerable<string> assets, IValueConverter firstConverter, Func<string, int> firstGroupOrder, IValueConverter secondConverter, Func<string, int> secondGroupOrder)
+        {
+            var list = assets
+                .OrderBy(p => firstGroupOrder(GroupName(firstConverter, p)))
+                .ThenBy(p => secondGroupOrder(GroupName(secondConverter, p)))
+                .ThenBy(p => p, StringComparer.Ordinal)
+                .ToList();
+            var view = new ListCollectionView(list);
+            view.GroupDescriptions.Add(new PropertyGroupDescription(".", firstConverter));
+            view.GroupDescriptions.Add(new PropertyGroupDescription(".", secondConverter));
+            return view;
+        }
+
         #region Fields
-        private IEnumerable<string> _BalanceAssets;
+        private ICollectionView _BalanceAssets;
         private IEnumerable<string> _ManufacturerAssets;
-        private IEnumerable<string> _BodyPartAssets;
-        private IEnumerable<string> _GripPartAssets;
-        private IEnumerable<string> _BarrelPartAssets;
-        private IEnumerable<string> _SightPartAssets;
-        private IEnumerable<string> _StockPartAssets;
-        private IEnumerable<string> _ElementalPartAssets;
-        private IEnumerable<string> _Accessory1PartAssets;
-        private IEnumerable<string> _Accessory2PartAssets;
-        private IEnumerable<string> _MaterialPartAssets;
+        private ICollectionView _BodyPartAssets;
+        private ICollectionView _GripPartAssets;
+        private ICollectionView _BarrelPartAssets;
+        private ICollectionView _SightPartAssets;
+        private ICollectionView _StockPartAssets;
+        private ICollectionView _ElementalPartAssets;
+        private ICollectionView _Accessory1PartAssets;
+        private ICollectionView _Accessory2PartAssets;
+        private ICollectionView _MaterialPartAssets;
 
         // Added 2026-11-30 (TJRitz fork): the current balance's own lists,
         // for the "doesn't match the balance" warnings. The drop-down lists
@@ -385,9 +430,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         #endregion
 
         #region Properties
-        public IEnumerable<string> WeaponTypeAssets { get; private set; }
+        public ICollectionView WeaponTypeAssets { get; private set; }
 
-        public IEnumerable<string> BalanceAssets
+        public ICollectionView BalanceAssets
         {
             get { return this._BalanceAssets; }
             private set
@@ -407,7 +452,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> BodyPartAssets
+        public ICollectionView BodyPartAssets
         {
             get { return this._BodyPartAssets; }
             private set
@@ -417,7 +462,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> GripPartAssets
+        public ICollectionView GripPartAssets
         {
             get { return this._GripPartAssets; }
             private set
@@ -427,7 +472,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> BarrelPartAssets
+        public ICollectionView BarrelPartAssets
         {
             get { return this._BarrelPartAssets; }
             private set
@@ -437,7 +482,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> SightPartAssets
+        public ICollectionView SightPartAssets
         {
             get { return this._SightPartAssets; }
             private set
@@ -447,7 +492,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> StockPartAssets
+        public ICollectionView StockPartAssets
         {
             get { return this._StockPartAssets; }
             private set
@@ -457,7 +502,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> ElementalPartAssets
+        public ICollectionView ElementalPartAssets
         {
             get { return this._ElementalPartAssets; }
             private set
@@ -467,7 +512,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> Accessory1PartAssets
+        public ICollectionView Accessory1PartAssets
         {
             get { return this._Accessory1PartAssets; }
             private set
@@ -477,7 +522,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> Accessory2PartAssets
+        public ICollectionView Accessory2PartAssets
         {
             get { return this._Accessory2PartAssets; }
             private set
@@ -487,7 +532,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> MaterialPartAssets
+        public ICollectionView MaterialPartAssets
         {
             get { return this._MaterialPartAssets; }
             private set
@@ -565,17 +610,27 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             if (InfoManager.WeaponTypes.TryGetValue(this.WeaponType, out var weaponType) == false)
             {
-                this.BalanceAssets = SanityCheckerSettings.IncludeCurrentValue(
-                    CreateAssetList(null),
-                    this.Balance);
+                this.BalanceAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(
+                        CreateAssetList(null),
+                        this.Balance),
+                    new WeaponFamilyGroupConverter(),
+                    WeaponFamilyGroupConverter.WeaponFamilyGroupOrder,
+                    new BalanceRarityGroupConverter(),
+                    BalanceRarityGroupConverter.BalanceRarityGroupOrder);
             }
             else
             {
-                this.BalanceAssets = SanityCheckerSettings.IncludeCurrentValue(
-                    CreateAssetList(InfoManager.WeaponBalance.Items
-                        .Where(bd => bd.Value.IsSuitableFor(weaponType) == true)
-                        .Select(kv => kv.Key)),
-                    this.Balance);
+                this.BalanceAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(
+                        CreateAssetList(InfoManager.WeaponBalance.Items
+                            .Where(bd => bd.Value.IsSuitableFor(weaponType) == true)
+                            .Select(kv => kv.Key)),
+                        this.Balance),
+                    new WeaponFamilyGroupConverter(),
+                    WeaponFamilyGroupConverter.WeaponFamilyGroupOrder,
+                    new BalanceRarityGroupConverter(),
+                    BalanceRarityGroupConverter.BalanceRarityGroupOrder);
             }
 
             this.BuildPartAssets();
@@ -584,21 +639,51 @@ namespace Gibbed.Borderlands2.SaveEdit
         private void BuildPartAssets()
         {
             if (InfoManager.WeaponTypes.TryGetValue(this.WeaponType, out var weaponType) == false ||
-                this.BalanceAssets.Contains(this.Balance) == false ||
+                this.BalanceAssets.Cast<string>().Contains(this.Balance) == false ||
                 InfoManager.WeaponBalance.TryGetValue(this.Balance, out var weaponTypeBalance) == false ||
                 this.Balance == "None")
             {
                 this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Manufacturer);
-                this.BodyPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.BodyPart);
-                this.BodyPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.BodyPart);
-                this.GripPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.GripPart);
-                this.BarrelPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.BarrelPart);
-                this.SightPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.SightPart);
-                this.StockPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.StockPart);
-                this.ElementalPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.ElementalPart);
-                this.Accessory1PartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Accessory1Part);
-                this.Accessory2PartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Accessory2Part);
-                this.MaterialPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.MaterialPart);
+                this.BodyPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.BodyPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+                this.BodyPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.BodyPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+                this.GripPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.GripPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+                this.BarrelPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.BarrelPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+                this.SightPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.SightPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+                this.StockPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.StockPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+                this.ElementalPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.ElementalPart),
+                    new PartElementGroupConverter(),
+                    PartElementGroupConverter.PartElementGroupOrder);
+                this.Accessory1PartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Accessory1Part),
+                    new AccessoryFamilyGroupConverter(),
+                    AccessoryFamilyGroupConverter.AccessoryFamilyGroupOrder);
+                this.Accessory2PartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Accessory2Part),
+                    new AccessoryFamilyGroupConverter(),
+                    AccessoryFamilyGroupConverter.AccessoryFamilyGroupOrder);
+                this.MaterialPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.MaterialPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
                 this._BalanceManufacturers = null;
                 this._BalanceBodyParts = null;
                 this._PooledBodyParts = null;
@@ -644,15 +729,42 @@ namespace Gibbed.Borderlands2.SaveEdit
                     : new List<string>();
                 this._PooledBodyParts = bodyParts;
                 this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(manufacturers), this.Manufacturer);
-                this.BodyPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(bodyParts), this.BodyPart);
-                this.GripPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.GripParts), this.GripPart);
-                this.BarrelPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.BarrelParts), this.BarrelPart);
-                this.SightPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.SightParts), this.SightPart);
-                this.StockPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.StockParts), this.StockPart);
-                this.ElementalPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.ElementalParts), this.ElementalPart);
-                this.Accessory1PartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.Accessory1Parts), this.Accessory1Part);
-                this.Accessory2PartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.Accessory2Parts), this.Accessory2Part);
-                this.MaterialPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.MaterialParts), this.MaterialPart);
+                this.BodyPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(bodyParts), this.BodyPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+                this.GripPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.GripParts), this.GripPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+                this.BarrelPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.BarrelParts), this.BarrelPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+                this.SightPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.SightParts), this.SightPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+                this.StockPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.StockParts), this.StockPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
+                this.ElementalPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.ElementalParts), this.ElementalPart),
+                    new PartElementGroupConverter(),
+                    PartElementGroupConverter.PartElementGroupOrder);
+                this.Accessory1PartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.Accessory1Parts), this.Accessory1Part),
+                    new AccessoryFamilyGroupConverter(),
+                    AccessoryFamilyGroupConverter.AccessoryFamilyGroupOrder);
+                this.Accessory2PartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.Accessory2Parts), this.Accessory2Part),
+                    new AccessoryFamilyGroupConverter(),
+                    AccessoryFamilyGroupConverter.AccessoryFamilyGroupOrder);
+                this.MaterialPartAssets = GroupedAssets(
+                    SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.MaterialParts), this.MaterialPart),
+                    new PartManufacturerGroupConverter(),
+                    PartManufacturerGroupConverter.PartManufacturerGroupOrder);
                 this.UpdateBalanceWarnings();
             }
         }
