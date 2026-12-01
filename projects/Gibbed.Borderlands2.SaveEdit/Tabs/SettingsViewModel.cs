@@ -1999,6 +1999,16 @@ namespace Gibbed.Borderlands2.SaveEdit
         private int _SelectedConsoleKeyIndex;
         private bool _ConsoleKeySelectionInitialized;
 
+        // Array-limit card state (the 100-entry cap and its
+        // truncation warning), refreshed together with the
+        // sanity state. The Legacy flags mean an older tool's
+        // bytes removed the cap; Remove upgrades them.
+        private GamePatcher.PatchState _ArrayLimitState = GamePatcher.PatchState.ExeMissing;
+        private GamePatcher.PatchState _ArrayMessageState = GamePatcher.PatchState.ExeMissing;
+        private bool _ArrayLimitLegacy;
+        private bool _ArrayMessageLegacy;
+        private string _ArrayLimitStatusText = "";
+
         // Runs once when the Settings tab is built: resolve the
         // exe path (remembered, else auto-detect) and read the
         // current patch state.
@@ -2131,7 +2141,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private static bool ConsoleStateBlocked(GamePatcher.PatchState state)
+        private static bool PatchStateBlocked(GamePatcher.PatchState state)
         {
             return state == GamePatcher.PatchState.UnknownBuild ||
                 state == GamePatcher.PatchState.Ambiguous ||
@@ -2145,8 +2155,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 if (this._DragonKeepStandalone == true ||
-                    ConsoleStateBlocked(this._ConsoleSetState) == true ||
-                    ConsoleStateBlocked(this._ConsoleSayState) == true)
+                    PatchStateBlocked(this._ConsoleSetState) == true ||
+                    PatchStateBlocked(this._ConsoleSayState) == true)
                 {
                     return false;
                 }
@@ -2174,6 +2184,45 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return this._ConsoleSetState == GamePatcher.PatchState.Disabled ||
                     this._ConsoleSayState == GamePatcher.PatchState.Disabled ||
                     this._ConsoleIniBackupExists == true;
+            }
+        }
+
+        public string ArrayLimitStatusText
+        {
+            get { return this._ArrayLimitStatusText; }
+        }
+
+        public bool CanRemoveArrayLimit
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true ||
+                    PatchStateBlocked(this._ArrayLimitState) == true ||
+                    PatchStateBlocked(this._ArrayMessageState) == true)
+                {
+                    return false;
+                }
+
+                // Something to do when a site is still stock or
+                // carries an older tool's bytes to upgrade.
+                return this._ArrayLimitState == GamePatcher.PatchState.Enabled ||
+                    this._ArrayMessageState == GamePatcher.PatchState.Enabled ||
+                    this._ArrayLimitLegacy == true ||
+                    this._ArrayMessageLegacy == true;
+            }
+        }
+
+        public bool CanRestoreArrayLimit
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true)
+                {
+                    return false;
+                }
+
+                return this._ArrayLimitState == GamePatcher.PatchState.Disabled ||
+                    this._ArrayMessageState == GamePatcher.PatchState.Disabled;
             }
         }
 
@@ -2278,6 +2327,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             this.RunItemDiagnosticIfNeeded();
             this.RefreshConsoleStateInternal();
+            this.RefreshArrayLimitStateInternal();
 
             this.NotifyOfPropertyChange(nameof(GamePatchStatusText));
             this.NotifyOfPropertyChange(nameof(GamePatchBackupText));
@@ -2288,6 +2338,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(SelectedConsoleKeyIndex));
             this.NotifyOfPropertyChange(nameof(CanEnableConsole));
             this.NotifyOfPropertyChange(nameof(CanRestoreConsole));
+            this.NotifyOfPropertyChange(nameof(ArrayLimitStatusText));
+            this.NotifyOfPropertyChange(nameof(CanRemoveArrayLimit));
+            this.NotifyOfPropertyChange(nameof(CanRestoreArrayLimit));
         }
 
         // Reads the console state (exe sites + WillowInput.ini
@@ -2407,6 +2460,86 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "unknown — this game exe does not match a build the editor knows how to patch, so console patching is off for safety; nothing will be written.";
                 case GamePatcher.PatchState.Ambiguous:
                     return "unknown — the patch pattern matched more than once in this exe, so console patching is off for safety.";
+                default:
+                    return "unknown.";
+            }
+        }
+
+        // Reads the array-limit state (cap site + warning
+        // site) and rebuilds the array-limit rows.
+        private void RefreshArrayLimitStateInternal()
+        {
+            try
+            {
+                var state = GamePatcher.GetArrayLimitState(
+                    this.GameExePath, this.GamePatchGame);
+                this._ArrayLimitState = state.LimitState;
+                this._ArrayMessageState = state.MessageState;
+                this._ArrayLimitLegacy = state.LimitLegacy;
+                this._ArrayMessageLegacy = state.MessageLegacy;
+            }
+            catch
+            {
+                this._ArrayLimitState = GamePatcher.PatchState.Unreadable;
+                this._ArrayMessageState = GamePatcher.PatchState.Unreadable;
+            }
+
+            if (this._DragonKeepStandalone == true)
+            {
+                this._ArrayLimitStatusText =
+                    "array limit: not available — this exe looks like the standalone Assault on Dragon Keep game. Point the card at Borderlands 2 or The Pre-Sequel.";
+            }
+            else if (this._ArrayLimitState == GamePatcher.PatchState.ExeMissing)
+            {
+                this._ArrayLimitStatusText =
+                    "array limit: game exe not found yet.";
+            }
+            else if (this._ArrayLimitState == GamePatcher.PatchState.Unreadable)
+            {
+                this._ArrayLimitStatusText =
+                    "array limit: the game exe could not be read. Check the path above.";
+            }
+            else
+            {
+                this._ArrayLimitStatusText =
+                    "array limit: " + DescribeArrayLimitState() +
+                    "\ntruncation warning: " + DescribeArrayMessageState();
+            }
+        }
+
+        private string DescribeArrayLimitState()
+        {
+            switch (this._ArrayLimitState)
+            {
+                case GamePatcher.PatchState.Enabled:
+                    return "capped at 100 entries — big text mods get cut off.";
+                case GamePatcher.PatchState.Disabled:
+                    return this._ArrayLimitLegacy == true
+                        ? "removed (old-style patch) — an older tool's bytes; Remove upgrades them to the modern form."
+                        : "removed — big text mods load past the 100-entry cap.";
+                case GamePatcher.PatchState.UnknownBuild:
+                    return "unknown — this game exe does not match a build the editor knows how to patch, so array-limit patching is off for safety; nothing will be written.";
+                case GamePatcher.PatchState.Ambiguous:
+                    return "unknown — the patch pattern matched more than once in this exe, so array-limit patching is off for safety.";
+                default:
+                    return "unknown.";
+            }
+        }
+
+        private string DescribeArrayMessageState()
+        {
+            switch (this._ArrayMessageState)
+            {
+                case GamePatcher.PatchState.Enabled:
+                    return "present — the game prints its array-too-large warning when a dump is cut off.";
+                case GamePatcher.PatchState.Disabled:
+                    return this._ArrayMessageLegacy == true
+                        ? "removed (old-style patch) — the old bytes still print the warning at exactly 100 entries; Remove upgrades them."
+                        : "removed — no warning printed.";
+                case GamePatcher.PatchState.UnknownBuild:
+                    return "unknown — this game exe does not match a build the editor knows how to patch, so array-limit patching is off for safety; nothing will be written.";
+                case GamePatcher.PatchState.Ambiguous:
+                    return "unknown — the patch pattern matched more than once in this exe, so array-limit patching is off for safety.";
                 default:
                     return "unknown.";
             }
@@ -2596,6 +2729,62 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.RestoreConsole(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RemoveArrayLimit()
+        {
+            var confirm = MessageBox.Show(
+                "Remove the 100-entry array limit in " + this.GamePatchExeName + "?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
+                "• the cap and its truncation warning are patched out — the modern form of the edit OpenBLCMM makes (an older tool's patch bytes are upgraded to match)\n" +
+                "• big text mods then load past the game's 100-entry array cap instead of being cut off\n" +
+                "• \"Restore array limit\" puts the cap back at any time\n\n" +
+                "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just remove the limit again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.EnableArrayLimit(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreArrayLimit()
+        {
+            var confirm = MessageBox.Show(
+                "Restore the 100-entry array limit in " + this.GamePatchExeName + "?\n\n" +
+                "The cap and its truncation warning go back to stock, so big text mods get cut off at 100 entries again. The sanity check and console patches are not touched.\n\n" +
+                "Quit the game first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreArrayLimit(this.GameExePath, this.GamePatchGame);
             MessageBox.Show(
                 result.Message,
                 "game patches",

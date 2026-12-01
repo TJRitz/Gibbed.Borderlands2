@@ -478,7 +478,7 @@
                 <StackPanel>
                     <TextBlock Text="game patches"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
-                    <TextBlock Text="patch the game itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. Borderlands 2: weapons and items (shields, grenades, class mods, relics) are both covered. The Pre-Sequel: weapons and items (shields, grenades, class mods, Oz kits) are both covered too — the item check uses the same call-site pattern as Borderlands 2, and the editor only patches when that pattern matches your exe exactly once. the console section below turns on the in-game console for both games — the `set` command, no auto-`say`, and your choice of console key."
+                    <TextBlock Text="patch the game itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. Borderlands 2: weapons and items (shields, grenades, class mods, relics) are both covered. The Pre-Sequel: weapons and items (shields, grenades, class mods, Oz kits) are both covered too — the item check uses the same call-site pattern as Borderlands 2, and the editor only patches when that pattern matches your exe exactly once. the console section below turns on the in-game console for both games — the `set` command, no auto-`say`, and your choice of console key. the array limit section removes the game's 100-entry array cap, so big text mods load whole."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -567,7 +567,29 @@
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                     </StackPanel>
-                    <TextBlock Text="how it stays safe: the game must be closed, the patch is found by byte pattern (never a guessed offset) and refused if it doesn't match exactly once, a timestamped backup of the game exe is written and verified before anything changes, and the patched exe is re-checked byte-for-byte afterwards — if anything looks wrong, the backup goes straight back. restore copies that backup back over the exe. the console key is written to WillowInput.ini with its own backup first, and restore console puts the exe and the ini back."
+                    <TextBlock Text="array limit"
+                               Margin="0,12,0,2"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="the game cuts off any console array longer than 100 entries, which breaks big text mods. remove the cap and its warning message and large mods load past the limit whole. if an older tool already patched this the old way, the rows below say so — those bytes still print the warning at exactly 100 entries, and Remove upgrades them to the modern form."
+                               Margin="0,0,0,4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="{Binding Path=ArrayLimitStatusText}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <StackPanel Style="{StaticResource SettingsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Button x:Name="RemoveArrayLimit"
+                                Content="remove array limit"
+                                Padding="8,4" />
+                        <Button x:Name="RestoreArrayLimit"
+                                Content="restore array limit"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                    </StackPanel>
+                    <TextBlock Text="how it stays safe: the game must be closed, the patch is found by byte pattern (never a guessed offset) and refused if it doesn't match exactly once, a timestamped backup of the game exe is written and verified before anything changes, and the patched exe is re-checked byte-for-byte afterwards — if anything looks wrong, the backup goes straight back. restore copies that backup back over the exe. the console key is written to WillowInput.ini with its own backup first, restore console puts the exe and the ini back, and restore array limit puts the cap back."
                                Margin="0,8,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />

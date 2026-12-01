@@ -52,6 +52,19 @@
 // standalone Assault on Dragon Keep game is never targeted by
 // the console patches — the `set` edit breaks it — so console
 // patching refuses exes it positively identifies as that game.
+//
+// The array-limit card (Multitool absorption, step 2)
+// removes the 100-entry cap the game puts on console
+// arrays: past 100 entries a dump is truncated and a
+// warning prints, which breaks large text mods. Two sites
+// (the cap compare and the warning branch) are patched
+// with the modern byte forms OpenBLCMM documents; the Hex
+// Multitool still ships the older single-byte forms, which
+// this editor recognizes as "removed (old-style)" and
+// upgrades on enable — the old message form still prints
+// the warning at exactly 100 entries. Patterns and the
+// old/modern distinction are from multitool-patterns-full.md
+// §5 in the project notes.
 
 using System;
 using System.Collections.Generic;
@@ -105,6 +118,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             // this editor writes mov eax, 1). Null when none.
             public byte?[][] AlternatePatchedForms;
 
+            // The older patched form of this site, as a mask
+            // like Patched (null entries keep the variant's
+            // byte): the Hex Multitool's single-byte array-limit
+            // forms, where this editor writes OpenBLCMM's modern
+            // bytes. A site found in its legacy form counts as
+            // patched, but enabling upgrades it to the modern
+            // form and the state rows say "old-style". Null when
+            // the site has no legacy form.
+            public byte?[] LegacyPatched;
+
             // True when the original bytes cannot be rebuilt
             // from the pattern alone (the item call's rel32
             // target differs per game build). Patching records
@@ -143,6 +166,22 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 return pattern;
             }
+
+            // The pattern that matches the legacy patched form:
+            // legacy bytes where LegacyPatched sets them, the
+            // variant's bytes (or wildcards) elsewhere.
+            public byte?[] LegacyVariant(byte?[] originalVariant)
+            {
+                var pattern = new byte?[originalVariant.Length];
+                for (int i = 0; i < pattern.Length; i++)
+                {
+                    pattern[i] = this.LegacyPatched[i].HasValue == true
+                        ? this.LegacyPatched[i]
+                        : originalVariant[i];
+                }
+
+                return pattern;
+            }
         }
 
         private sealed class PatchGroup
@@ -156,13 +195,27 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // Resolves a site against the exe bytes. Returns the
-        // match offset, or -1 (not found) / -2 (ambiguous).
-        // patchedForm selects which form to look for. version
-        // is the exe's version-enum value (see GetExeVersion);
-        // variants gated outside it are skipped.
-        private static int ResolveSite(
-            byte[] bytes, PatchSite site, bool patchedForm, int version)
+        // Which form a site was found in. Stock is the
+        // unpatched bytes; Patched is this editor's form (or
+        // an equivalent alternate another tool writes);
+        // LegacyPatched is an older tool's form this editor
+        // upgrades on enable.
+        private enum SiteForm
+        {
+            Stock,
+            Patched,
+            LegacyPatched,
+            Unknown,
+            Ambiguous,
+        }
+
+        // Resolves one form of a site against the exe bytes.
+        // Returns the match offset, or -1 (not found) / -2
+        // (ambiguous). version is the exe's version-enum
+        // value (see GetExeVersion); variants gated outside
+        // it are skipped.
+        private static int ResolveSiteForm(
+            byte[] bytes, PatchSite site, int version, SiteForm form)
         {
             for (int v = 0; v < site.OriginalVariants.Length; v++)
             {
@@ -180,7 +233,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 var variant = site.OriginalVariants[v];
                 var patterns = new List<byte?[]>();
-                if (patchedForm == true)
+                if (form == SiteForm.Patched)
                 {
                     patterns.Add(site.PatchedVariant(variant));
                     if (site.AlternatePatchedForms != null)
@@ -189,6 +242,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                         {
                             patterns.Add(alternate);
                         }
+                    }
+                }
+                else if (form == SiteForm.LegacyPatched)
+                {
+                    if (site.LegacyPatched != null)
+                    {
+                        patterns.Add(site.LegacyVariant(variant));
                     }
                 }
                 else
@@ -212,6 +272,91 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             return -1;
+        }
+
+        // Resolves a site against the exe bytes. Returns the
+        // match offset, or -1 (not found) / -2 (ambiguous).
+        // patchedForm selects which form to look for; the
+        // patched search also matches legacy forms, so a
+        // site patched the old way still reads as patched
+        // (ClassifySite tells the forms apart where the
+        // distinction matters).
+        private static int ResolveSite(
+            byte[] bytes, PatchSite site, bool patchedForm, int version)
+        {
+            if (patchedForm == false)
+            {
+                return ResolveSiteForm(bytes, site, version, SiteForm.Stock);
+            }
+
+            int offset = ResolveSiteForm(bytes, site, version, SiteForm.Patched);
+            if (offset != -1)
+            {
+                return offset;
+            }
+
+            return ResolveSiteForm(bytes, site, version, SiteForm.LegacyPatched);
+        }
+
+        // Classifies a site: which form its bytes are in.
+        // More than one form matching (or any form matching
+        // twice) is Ambiguous — patching refuses rather than
+        // guessing which site is real.
+        private static SiteForm ClassifySite(
+            byte[] bytes, PatchSite site, int version, out int offset)
+        {
+            int stock = ResolveSiteForm(bytes, site, version, SiteForm.Stock);
+            int patched = ResolveSiteForm(bytes, site, version, SiteForm.Patched);
+            int legacy = ResolveSiteForm(bytes, site, version, SiteForm.LegacyPatched);
+
+            if (stock == -2 || patched == -2 || legacy == -2)
+            {
+                offset = -1;
+                return SiteForm.Ambiguous;
+            }
+
+            int found = 0;
+            if (stock >= 0)
+            {
+                found++;
+            }
+
+            if (patched >= 0)
+            {
+                found++;
+            }
+
+            if (legacy >= 0)
+            {
+                found++;
+            }
+
+            if (found > 1)
+            {
+                offset = -1;
+                return SiteForm.Ambiguous;
+            }
+
+            if (stock >= 0)
+            {
+                offset = stock;
+                return SiteForm.Stock;
+            }
+
+            if (patched >= 0)
+            {
+                offset = patched;
+                return SiteForm.Patched;
+            }
+
+            if (legacy >= 0)
+            {
+                offset = legacy;
+                return SiteForm.LegacyPatched;
+            }
+
+            offset = -1;
+            return SiteForm.Unknown;
         }
 
         // ----------------------------------------------------------------
@@ -659,6 +804,192 @@ namespace Gibbed.Borderlands2.SaveEdit
             },
         };
 
+        // ----------------------------------------------------------------
+        // The array-limit card (Multitool absorption, step 2)
+        // ----------------------------------------------------------------
+
+        // The game caps console arrays at 100 entries: a dump
+        // past 100 is truncated and a warning prints, which
+        // breaks large text mods. Two sites lift the cap:
+        //
+        //   * the limit site: the `jle` guarding the cap,
+        //     right before the cmp-100 anchor. Stock 7E (jle)
+        //     becomes EB (jmp) so the cap path is always
+        //     skipped.
+        //   * the message site: the branch that prints the
+        //     truncation warning. Borderlands 2 jumps over
+        //     it with a six-byte EB 7F + NOPs; The Pre-Sequel
+        //     flips its jl to jmp with one byte.
+        //
+        // The Hex Multitool still writes the older forms
+        // (limit 7E -> 75, BL2 message 8C -> 85): jne instead
+        // of jmp, which still conditions on the compare — the
+        // old message form prints the warning at exactly 100
+        // entries. This editor writes the modern forms
+        // OpenBLCMM documents and recognizes the old ones as
+        // legacy (see PatchSite.LegacyPatched): enabling
+        // upgrades them, restoring writes stock bytes either
+        // way. Patterns verified from the Multitool's library
+        // (c0dycode; its pattern set credited there to
+        // TechnoJackers) and OpenBLCMM's hex dictionary —
+        // multitool-patterns-full.md §5 in the project notes.
+        // Byte patterns are format facts; the patching engine
+        // here is this editor's own.
+
+        // The limit site, shared by both games: the patch
+        // byte is the jle immediately before the cmp-100
+        // anchor. Only byte 0 changes (7E -> EB; the
+        // Multitool's legacy form writes 75).
+        private static PatchSite ArrayLimitSite()
+        {
+            var original = new byte?[]
+            {
+                0x7E, 0x05, 0xB9, 0x64, 0x00, 0x00, 0x00,
+                0x3B, 0xF9, 0x0F, 0x8D,
+            };
+
+            var patched = new byte?[original.Length];
+            patched[0] = 0xEB;
+
+            var legacy = new byte?[original.Length];
+            legacy[0] = 0x75;
+
+            return new PatchSite()
+            {
+                Name = "Array Limit",
+                OriginalVariants = new[] { original },
+                Patched = patched,
+                LegacyPatched = legacy,
+            };
+        }
+
+        private static readonly PatchSite _ArrayLimitSite = ArrayLimitSite();
+
+        // The stock warning-branch window shared by both
+        // Borderlands 2 message variants: jl +0x7B as a
+        // six-byte near jump (0F 8C 7B 00 00 00). The modern
+        // form replaces all six bytes; the legacy form only
+        // flips 8C -> 85.
+        private static readonly byte[] _Bl2ArrayMessageStock =
+            new byte[] { 0x0F, 0x8C, 0x7B, 0x00, 0x00, 0x00 };
+
+        // Borderlands 2 message site. Both variants are 23
+        // bytes with the six-byte window at index 6. The UHD+
+        // variant is the documented wildcard form (cmp eax,
+        // 100, the window, then the dump code) with the
+        // window written as its literal stock bytes — the
+        // pre-image check is the point; the stack
+        // displacement stays wildcarded. The pre-UHD variant
+        // is the Multitool's byte-pattern form (literal
+        // displacement), padded with leading wildcards so
+        // the window lands at index 6 like the UHD+ form.
+        // Version-gated like the console say site: the
+        // mechanism's surroundings changed with UHD.
+        private static PatchSite Bl2ArrayMessageSite()
+        {
+            var uhd = new byte?[]
+            {
+                0x8B, 0x40, 0x04, 0x83, 0xF8, 0x64,
+                0x0F, 0x8C, 0x7B, 0x00, 0x00, 0x00,
+                0x8B, 0x8D, null, null, null, null,
+                0x83, 0xC0, 0x9D, 0x50, 0x68,
+            };
+
+            var preUhd = new byte?[uhd.Length];
+            for (int i = 0; i < _Bl2ArrayMessageStock.Length; i++)
+            {
+                preUhd[6 + i] = _Bl2ArrayMessageStock[i];
+            }
+
+            var tail = new byte?[]
+            {
+                0x8B, 0x8D, 0x9C, 0xEE, 0xFF, 0xFF,
+                0x83, 0xC0, 0x9D, 0x50,
+            };
+            Array.Copy(tail, 0, preUhd, 12, tail.Length);
+
+            var patched = new byte?[uhd.Length];
+            var modern = new byte[] { 0xEB, 0x7F, 0x90, 0x90, 0x90, 0x90 };
+            for (int i = 0; i < modern.Length; i++)
+            {
+                patched[6 + i] = modern[i];
+            }
+
+            var legacy = new byte?[uhd.Length];
+            legacy[7] = 0x85;
+
+            return new PatchSite()
+            {
+                Name = "Array Limit Message",
+                OriginalVariants = new[] { uhd, preUhd },
+                Patched = patched,
+                LegacyPatched = legacy,
+                VariantMinVersions = new[] { 2, int.MinValue },
+                VariantMaxVersions = new[] { int.MaxValue, 1 },
+            };
+        }
+
+        // The Pre-Sequel message site: one byte (the jl
+        // before the dump code) flips 7C -> EB. The strict
+        // variant is the documented wildcard form (cmp eax,
+        // 100, the branch, then the dump code) with the
+        // displacement wildcarded; the loose variant is the
+        // Multitool's byte-pattern form (literal
+        // displacement), padded so the branch byte stays at
+        // index 6. The legacy form writes 75 (jne) — the
+        // original BLCMM-era edit; the Multitool already
+        // writes the modern EB here.
+        private static PatchSite TpsArrayMessageSite()
+        {
+            var strict = new byte?[]
+            {
+                0x8B, 0x40, 0x04, 0x83, 0xF8, 0x64,
+                0x7C, 0x7B, 0x8B, 0x8D, null, null, null, null,
+                0x83, 0xC0, 0x9D, 0x50, 0x68,
+            };
+
+            var loose = new byte?[strict.Length];
+            var site = new byte?[]
+            {
+                0x7C, 0x7B, 0x8B, 0x8D, 0x94, 0xEE, 0xFF, 0xFF,
+            };
+            Array.Copy(site, 0, loose, 6, site.Length);
+
+            var patched = new byte?[strict.Length];
+            patched[6] = 0xEB;
+
+            var legacy = new byte?[strict.Length];
+            legacy[6] = 0x75;
+
+            return new PatchSite()
+            {
+                Name = "Array Limit Message",
+                OriginalVariants = new[] { strict, loose },
+                Patched = patched,
+                LegacyPatched = legacy,
+            };
+        }
+
+        private static readonly PatchGroup _Bl2ArrayLimitGroup = new PatchGroup()
+        {
+            Name = "Array Limit",
+            Sites = new[]
+            {
+                _ArrayLimitSite,
+                Bl2ArrayMessageSite(),
+            },
+        };
+
+        private static readonly PatchGroup _TpsArrayLimitGroup = new PatchGroup()
+        {
+            Name = "Array Limit",
+            Sites = new[]
+            {
+                _ArrayLimitSite,
+                TpsArrayMessageSite(),
+            },
+        };
+
         private sealed class PatchProfile
         {
             public GameKind Game;
@@ -671,6 +1002,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             public PatchGroup WeaponGroup;
             public PatchGroup ItemGroup;
             public PatchGroup ConsoleGroup;
+            public PatchGroup ArrayLimitGroup;
 
             // Documents\My Games\<IniFolderName>\WillowGame\
             // Config\WillowInput.ini — where ConsoleKey lives.
@@ -686,11 +1018,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             public int FutureVersion;
 
             // The groups DisableSanityCheck / RestoreOriginal
-            // act on. The console group is patched and restored
-            // separately (EnableConsole / RestoreConsole) so
-            // the two features never undo each other by
-            // accident; RestoreOriginal's whole-exe backup copy
-            // still restores everything the backup holds.
+            // act on. The console and array-limit groups are
+            // patched and restored separately (EnableConsole /
+            // RestoreConsole, EnableArrayLimit /
+            // RestoreArrayLimit) so the features never undo
+            // each other by accident; RestoreOriginal's
+            // whole-exe backup copy still restores everything
+            // the backup holds.
             public PatchGroup[] SanityGroups
             {
                 get { return new[] { this.WeaponGroup, this.ItemGroup }; }
@@ -722,6 +1056,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             WeaponGroup = _WeaponGroup,
             ItemGroup = _ItemGroup,
             ConsoleGroup = _Bl2ConsoleGroup,
+            ArrayLimitGroup = _Bl2ArrayLimitGroup,
             IniFolderName = "Borderlands 2",
             FutureVersion = 2048,
             VersionTable = BuildVersionTable(
@@ -751,6 +1086,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             WeaponGroup = _TpsWeaponGroup,
             ItemGroup = _ItemGroup,
             ConsoleGroup = _TpsConsoleGroup,
+            ArrayLimitGroup = _TpsArrayLimitGroup,
             IniFolderName = "Borderlands The Pre-Sequel",
             FutureVersion = 1024,
             VersionTable = BuildVersionTable(
@@ -1819,10 +2155,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                 }
 
-                // The console sites are deliberately not part of
-                // this check: the backup copy restores the whole
-                // exe, console state included, and the console
-                // card reports whatever state comes back. Only
+                // The console and array-limit sites are
+                // deliberately not part of this check: the
+                // backup copy restores the whole exe, console
+                // and array-limit state included, and their
+                // cards report whatever state comes back. Only
                 // the sanity groups gate the restore, as before.
 
                 try
@@ -2152,6 +2489,24 @@ namespace Gibbed.Borderlands2.SaveEdit
             return PatchState.UnknownBuild;
         }
 
+        // Writes a site's patched bytes into the expected
+        // image at a resolved offset, recording the changed
+        // ranges.
+        private static void WritePatchedBytes(
+            byte[] patched, PatchSite site, int offset,
+            List<int[]> ranges)
+        {
+            for (int i = 0; i < site.Patched.Length; i++)
+            {
+                if (site.Patched[i].HasValue == true &&
+                    patched[offset + i] != site.Patched[i].Value)
+                {
+                    patched[offset + i] = site.Patched[i].Value;
+                    ranges.Add(new[] { offset + i, 1 });
+                }
+            }
+        }
+
         // Applies a site's patched bytes to the expected image.
         // The caller has already confirmed the site resolves
         // in its stock form exactly once.
@@ -2165,25 +2520,37 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return false;
             }
 
-            for (int i = 0; i < site.Patched.Length; i++)
-            {
-                if (site.Patched[i].HasValue == true &&
-                    patched[offset + i] != site.Patched[i].Value)
-                {
-                    patched[offset + i] = site.Patched[i].Value;
-                    ranges.Add(new[] { offset + i, 1 });
-                }
-            }
-
+            WritePatchedBytes(patched, site, offset, ranges);
             return true;
         }
 
-        // Reverses a site's patched bytes back to stock. Both
-        // console sites have fixed stock bytes at their patch
-        // positions (set: C0; say: 73 00 61 00 79 00 — the
-        // correct restore bytes, not the Multitool's "s9y"
-        // quirk), identical across variants, so the strictest
-        // variant's bytes are the restore bytes.
+        // Upgrades a site found in its legacy patched form to
+        // this editor's modern form (the array-limit sites:
+        // an older tool's jne becomes jmp). The caller has
+        // already confirmed the site classifies as legacy.
+        private static bool UpgradeSitePatch(
+            byte[] original, byte[] patched, PatchSite site,
+            int version, List<int[]> ranges)
+        {
+            int offset = ResolveSiteForm(
+                original, site, version, SiteForm.LegacyPatched);
+            if (offset < 0)
+            {
+                return false;
+            }
+
+            WritePatchedBytes(patched, site, offset, ranges);
+            return true;
+        }
+
+        // Reverses a site's patched bytes back to stock. The
+        // console and array-limit sites have fixed stock
+        // bytes at their patch positions (set: C0; say:
+        // 73 00 61 00 79 00 — the correct restore bytes, not
+        // the Multitool's "s9y" quirk; array limit: 7E, the
+        // 0F 8C window, 7C), identical across variants and
+        // across the modern/legacy patched forms, so the
+        // strictest variant's bytes are the restore bytes.
         private static bool ReverseSitePatch(
             byte[] current, byte[] restored, PatchSite site,
             int version, List<int[]> ranges)
@@ -2531,6 +2898,373 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             message.Append("\n\n" + iniNote);
             result.Message = message.ToString();
+            return result;
+        }
+
+        // ----------------------------------------------------------------
+        // Array-limit card: state, enable, restore
+        // ----------------------------------------------------------------
+
+        // Per-site array-limit state for the Settings card.
+        // LimitState/MessageState reuse PatchState: Enabled =
+        // stock bytes (cap on / warning present), Disabled =
+        // removed. The Legacy flags record removal by an
+        // older tool's bytes (the Hex Multitool's forms),
+        // which enabling upgrades to the modern form.
+        internal sealed class ArrayLimitState
+        {
+            public PatchState LimitState = PatchState.ExeMissing;
+            public bool LimitLegacy;
+            public PatchState MessageState = PatchState.ExeMissing;
+            public bool MessageLegacy;
+            public bool DragonKeepStandalone;
+        }
+
+        public static ArrayLimitState GetArrayLimitState(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var state = new ArrayLimitState();
+            state.DragonKeepStandalone = IsDragonKeepStandalone(exePath);
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                return state;
+            }
+
+            byte[] bytes;
+            try
+            {
+                bytes = ReadExeBytes(exePath);
+            }
+            catch
+            {
+                state.LimitState = PatchState.Unreadable;
+                state.MessageState = PatchState.Unreadable;
+                return state;
+            }
+
+            FillArrayLimitSiteStates(
+                bytes, profile, GetExeVersion(exePath, profile), state);
+            return state;
+        }
+
+        private static void FillArrayLimitSiteStates(
+            byte[] bytes, PatchProfile profile, int version,
+            ArrayLimitState state)
+        {
+            var limitSite = profile.ArrayLimitGroup.Sites[0];
+            var messageSite = profile.ArrayLimitGroup.Sites[1];
+
+            int offset;
+            var limitForm = ClassifySite(bytes, limitSite, version, out offset);
+            state.LimitState = FormToPatchState(limitForm);
+            state.LimitLegacy = limitForm == SiteForm.LegacyPatched;
+
+            var messageForm = ClassifySite(bytes, messageSite, version, out offset);
+            state.MessageState = FormToPatchState(messageForm);
+            state.MessageLegacy = messageForm == SiteForm.LegacyPatched;
+        }
+
+        private static PatchState FormToPatchState(SiteForm form)
+        {
+            switch (form)
+            {
+                case SiteForm.Stock:
+                    return PatchState.Enabled;
+                case SiteForm.Patched:
+                case SiteForm.LegacyPatched:
+                    return PatchState.Disabled;
+                case SiteForm.Ambiguous:
+                    return PatchState.Ambiguous;
+                default:
+                    return PatchState.UnknownBuild;
+            }
+        }
+
+        public static PatchResult EnableArrayLimit(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var result = new PatchResult();
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (IsDragonKeepStandalone(exePath) == true)
+            {
+                result.Message = "This looks like the standalone Assault on Dragon Keep game, so the array-limit patches were not applied — this card only patches Borderlands 2 and The Pre-Sequel. Nothing was changed.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
+            {
+                result.Message = profile.DisplayName + " is still running. Quit the game first — patching a running game exe is not safe.";
+                return result;
+            }
+
+            byte[] original;
+            try
+            {
+                original = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
+                return result;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            var limitSite = profile.ArrayLimitGroup.Sites[0];
+            var messageSite = profile.ArrayLimitGroup.Sites[1];
+
+            int offset;
+            var limitForm = ClassifySite(original, limitSite, version, out offset);
+            var messageForm = ClassifySite(original, messageSite, version, out offset);
+
+            if (limitForm == SiteForm.Unknown || limitForm == SiteForm.Ambiguous)
+            {
+                result.Message = "Array limit: " + StateRefusalMessage(FormToPatchState(limitForm));
+                return result;
+            }
+
+            if (messageForm == SiteForm.Unknown || messageForm == SiteForm.Ambiguous)
+            {
+                result.Message = "Array limit message: " + StateRefusalMessage(FormToPatchState(messageForm));
+                return result;
+            }
+
+            bool patchLimit = limitForm == SiteForm.Stock;
+            bool upgradeLimit = limitForm == SiteForm.LegacyPatched;
+            bool patchMessage = messageForm == SiteForm.Stock;
+            bool upgradeMessage = messageForm == SiteForm.LegacyPatched;
+
+            if (patchLimit == false && upgradeLimit == false &&
+                patchMessage == false && upgradeMessage == false)
+            {
+                result.Success = true;
+                result.Message = "The array limit is already removed in this exe, with the modern patch bytes. Nothing to do.";
+                return result;
+            }
+
+            var patched = (byte[])original.Clone();
+            var ranges = new List<int[]>();
+            if ((patchLimit == true &&
+                    ApplySitePatch(original, patched, limitSite, version, ranges) == false) ||
+                (upgradeLimit == true &&
+                    UpgradeSitePatch(original, patched, limitSite, version, ranges) == false) ||
+                (patchMessage == true &&
+                    ApplySitePatch(original, patched, messageSite, version, ranges) == false) ||
+                (upgradeMessage == true &&
+                    UpgradeSitePatch(original, patched, messageSite, version, ranges) == false))
+            {
+                result.Message = "An array-limit patch site stopped resolving while the patch was being prepared, so nothing was written.";
+                return result;
+            }
+
+            string backupPath;
+            string backupError;
+            if (TryCreateBackup(exePath, original, out backupPath, out backupError) == false)
+            {
+                result.Message = "A backup of " + profile.ExeFileName + " could not be written, so nothing was patched. " + backupError;
+                return result;
+            }
+
+            result.BackupPath = backupPath;
+
+            string writeError;
+            if (WriteAndVerifyImage(
+                    exePath, patched, ranges, backupPath, out writeError) == false)
+            {
+                result.Message = "The array-limit patch did not go in (" + writeError + "). The original exe was restored from the backup.";
+                return result;
+            }
+
+            // Belt and braces: both sites must now read as
+            // removed with the modern bytes, not just
+            // byte-equal to the image.
+            var check = new ArrayLimitState();
+            try
+            {
+                FillArrayLimitSiteStates(
+                    ReadExeBytes(exePath), profile, version, check);
+            }
+            catch
+            {
+                check.LimitState = PatchState.Unreadable;
+                check.MessageState = PatchState.Unreadable;
+            }
+
+            if (check.LimitState != PatchState.Disabled ||
+                check.LimitLegacy == true ||
+                check.MessageState != PatchState.Disabled ||
+                check.MessageLegacy == true)
+            {
+                RestoreFromBackupFile(exePath, backupPath);
+                result.Message = "The array-limit patch wrote but the sites did not read back as removed, so the original exe was restored from the backup.";
+                return result;
+            }
+
+            var notes = new List<string>();
+            if (patchLimit == true)
+            {
+                notes.Add("100-entry array cap removed");
+            }
+            else if (upgradeLimit == true)
+            {
+                notes.Add("array cap patch upgraded from the old-style bytes to the modern form");
+            }
+
+            if (patchMessage == true)
+            {
+                notes.Add("truncation warning removed");
+            }
+            else if (upgradeMessage == true)
+            {
+                notes.Add("warning patch upgraded from the old-style bytes (which still printed at exactly 100 entries) to the modern form");
+            }
+
+            result.Success = true;
+            result.Message = "Array limit removed in " + profile.ExeFileName + ": " +
+                string.Join(", ", notes.ToArray()) +
+                ".\n\nBig text mods now load past the game's 100-entry array cap instead of being cut off. Steam's \"verify integrity of game files\" undoes this — just remove the limit again here." +
+                "\n\nBackup of the original exe:\n" + backupPath +
+                "\n\nUse \"Restore array limit\" in Settings → Game Patches to undo this at any time.";
+            return result;
+        }
+
+        public static PatchResult RestoreArrayLimit(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var result = new PatchResult();
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (IsDragonKeepStandalone(exePath) == true)
+            {
+                result.Message = "This looks like the standalone Assault on Dragon Keep game, so nothing was changed — this card only patches Borderlands 2 and The Pre-Sequel.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
+            {
+                result.Message = profile.DisplayName + " is still running. Quit the game first, then restore.";
+                return result;
+            }
+
+            byte[] current;
+            try
+            {
+                current = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
+                return result;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            var limitSite = profile.ArrayLimitGroup.Sites[0];
+            var messageSite = profile.ArrayLimitGroup.Sites[1];
+
+            int offset;
+            var limitForm = ClassifySite(current, limitSite, version, out offset);
+            var messageForm = ClassifySite(current, messageSite, version, out offset);
+
+            if (limitForm == SiteForm.Unknown || limitForm == SiteForm.Ambiguous)
+            {
+                result.Message = "Array limit: " + StateRefusalMessage(FormToPatchState(limitForm));
+                return result;
+            }
+
+            if (messageForm == SiteForm.Unknown || messageForm == SiteForm.Ambiguous)
+            {
+                result.Message = "Array limit message: " + StateRefusalMessage(FormToPatchState(messageForm));
+                return result;
+            }
+
+            bool reverseLimit = limitForm != SiteForm.Stock;
+            bool reverseMessage = messageForm != SiteForm.Stock;
+
+            if (reverseLimit == false && reverseMessage == false)
+            {
+                result.Success = true;
+                result.Message = "This exe already has the stock 100-entry array cap. Nothing to restore.";
+                return result;
+            }
+
+            var restored = (byte[])current.Clone();
+            var ranges = new List<int[]>();
+            if ((reverseLimit == true &&
+                    ReverseSitePatch(current, restored, limitSite, version, ranges) == false) ||
+                (reverseMessage == true &&
+                    ReverseSitePatch(current, restored, messageSite, version, ranges) == false))
+            {
+                result.Message = "An array-limit patch site stopped resolving while the restore was being prepared, so nothing was written.";
+                return result;
+            }
+
+            string backupPath;
+            string backupError;
+            if (TryCreateBackup(exePath, current, out backupPath, out backupError) == false)
+            {
+                result.Message = "A backup of the current exe could not be written, so nothing was changed. " + backupError;
+                return result;
+            }
+
+            result.BackupPath = backupPath;
+
+            string writeError;
+            if (WriteAndVerifyImage(
+                    exePath, restored, ranges, backupPath, out writeError) == false)
+            {
+                result.Message = "The array-limit restore did not go in (" + writeError + "). The exe was put back as it was.";
+                return result;
+            }
+
+            var check = new ArrayLimitState();
+            try
+            {
+                FillArrayLimitSiteStates(
+                    ReadExeBytes(exePath), profile, version, check);
+            }
+            catch
+            {
+                check.LimitState = PatchState.Unreadable;
+                check.MessageState = PatchState.Unreadable;
+            }
+
+            if (check.LimitState != PatchState.Enabled ||
+                check.MessageState != PatchState.Enabled)
+            {
+                RestoreFromBackupFile(exePath, backupPath);
+                result.Message = "The array-limit restore wrote but the sites did not read back as stock, so the exe was put back as it was.";
+                return result;
+            }
+
+            var notes = new List<string>();
+            if (reverseLimit == true)
+            {
+                notes.Add("100-entry array cap back on");
+            }
+
+            if (reverseMessage == true)
+            {
+                notes.Add("truncation warning restored");
+            }
+
+            result.Success = true;
+            result.Message = "Array limit restored in " + profile.ExeFileName + ": " +
+                string.Join(", ", notes.ToArray()) +
+                ".\n\nThe patched exe was backed up first:\n" + backupPath;
             return result;
         }
 
