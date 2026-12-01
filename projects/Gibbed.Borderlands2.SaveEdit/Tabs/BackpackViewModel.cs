@@ -2483,7 +2483,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             int skippedParts;
             SyncAllHelper.ApplyPresetSelection(
                 scoped,
-                GetWeaponSyncType,
+                w => GetWeaponSyncType(w as BackpackWeaponViewModel),
                 parameter as string,
                 out matchedGuns,
                 out changedGuns,
