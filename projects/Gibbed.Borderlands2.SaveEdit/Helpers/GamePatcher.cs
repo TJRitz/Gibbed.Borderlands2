@@ -82,6 +82,25 @@
 // is left uncovered rather than guessed at, and its vault
 // space readback truncates to a byte, where this editor
 // reads the full Int32 it wrote.
+//
+// The max-level card (Multitool absorption, step 4 — the
+// last one) raises the level cap past the stock 80
+// (Borderlands 2) / 70 (The Pre-Sequel). The cap is
+// computed in two places that must agree — a base-cap
+// call replaced with a constant, and one DLC-cap global
+// raised so the DLC sum reaches the same number — plus
+// an enemy-scaling clamp that stops enemies scaling past
+// the cap, and a vestigial base-50 byte that is verified
+// but never changes value. Every site is resolved by
+// pattern with a pre-image strong enough to refuse a
+// wrong build: the base-cap call must land on the game's
+// own "return 50" function, and the scaling global's
+// neighbours must still sum to the stock cap. Derivations
+// were settled against real exes by disassembly (the
+// Multitool's own sources disagreed on two of them; the
+// code structure decided). Patterns and restore tables
+// are from multitool-patterns-full.md §6; the level-key
+// location is credited there to Shadowevil1996.
 
 using System;
 using System.Collections.Generic;
@@ -637,13 +656,20 @@ namespace Gibbed.Borderlands2.SaveEdit
         // 8-byte site. Loose variant: the site alone, padded
         // with leading wildcards so both variants share the
         // patch byte at index 16. Only byte 16 changes
-        // (C0 -> FF).
+        // (C0 -> FF). The anchor's push immediate (bytes
+        // 2-5) and call displacement (bytes 8-11) are
+        // build-specific — an absolute string address and a
+        // call target — so they are wildcarded: the literal
+        // anchor matched no real exe (verified against a
+        // 1.0.257.2863302 build, where the plain variant
+        // carried the site), while the wildcarded anchor
+        // matches exactly once.
         private static PatchSite Bl2SetCommandSite()
         {
             var anchored = new byte?[]
             {
-                0xFF, 0x68, 0x98, 0xE8, 0xF2, 0x01, 0x51, 0xE8,
-                0x14, 0x5B, 0xD3, 0xFF,
+                0xFF, 0x68, null, null, null, null, 0x51, 0xE8,
+                null, null, null, null,
                 0x83, 0xC4, 0x0C, 0x85, 0xC0, 0x75, 0x1A, 0x6A,
             };
             var plain = new byte?[anchored.Length];
@@ -669,12 +695,17 @@ namespace Gibbed.Borderlands2.SaveEdit
         // byte-form anchor is 16 bytes and already ends with
         // the site's first four bytes, so the strict variant
         // is anchor + site[4..8]. Patch byte at index 16.
+        // The anchor's push immediate and call displacement
+        // drift between builds exactly like Borderlands 2's,
+        // so bytes 2-5 and 8-11 are wildcarded (the literal
+        // anchor matched no real exe; the wildcarded one
+        // matches exactly once).
         private static PatchSite TpsSetCommandSite()
         {
             var anchored = new byte?[]
             {
-                0xFF, 0x68, 0x90, 0x17, 0xDB, 0x01, 0x51, 0xE8,
-                0xD5, 0x55, 0x58, 0xFF, 0x83, 0xC4, 0x0C, 0x85,
+                0xFF, 0x68, null, null, null, null, 0x51, 0xE8,
+                null, null, null, null, 0x83, 0xC4, 0x0C, 0x85,
                 0xC0, 0x75, 0x1A, 0x6A, 0x01,
             };
             var plain = new byte?[anchored.Length];
@@ -1198,11 +1229,15 @@ namespace Gibbed.Borderlands2.SaveEdit
         // byte and a space Int32. The game uses the space
         // once purchased SDUs bring capacity to the trigger
         // count, so stock trigger and stock space are both
-        // the SDU maximum: 39 backpack slots in both games,
-        // a 16-slot bank in Borderlands 2, 36 in The
-        // Pre-Sequel. Applying writes the stock trigger
-        // back alongside the chosen space, so the space
-        // takes over exactly when the SDUs max out.
+        // the SDU maximum: 39 backpack slots and a 24-slot
+        // bank in both games. (The bank figures were first
+        // wired as 16 / 36 from secondary sources; the real
+        // exes settled it — the capacity clamp at the
+        // anchor reads cmp/mov 24 in both games, and 24 is
+        // the bank SDU maximum: 6 base + 9 upgrades x 2.)
+        // Applying writes the stock trigger back alongside
+        // the chosen space, so the space takes over exactly
+        // when the SDUs max out.
         private static ValueLayout BackpackLayout(
             int vaultTriggerOffset, int vaultStockSpace)
         {
@@ -1221,6 +1256,266 @@ namespace Gibbed.Borderlands2.SaveEdit
                     TriggerSlot("Vault trigger", vaultTriggerOffset, vaultStockSpace),
                     SpaceSlot("Vault space", vaultTriggerOffset + 4, vaultStockSpace),
                 },
+            };
+        }
+
+        // ----------------------------------------------------------------
+        // Max level site data (Multitool absorption, step 4)
+        // ----------------------------------------------------------------
+        //
+        // The level cap is computed by two functions that
+        // must agree, plus an enemy-scaling clamp:
+        //
+        //   * LevelCheck2 takes the base cap from a call to a
+        //     tiny function that returns 50, adds each owned
+        //     DLC's contribution, and clamps the result to
+        //     LevelCheck1's sum. Raising the cap replaces
+        //     the call with `mov eax, <v>` — and <v> must
+        //     equal the target max, because the clamp takes
+        //     the smaller of the two computations.
+        //   * LevelCheck1 returns 50 plus one global per
+        //     level-cap DLC (Borderlands 2: 11 + 11 + 8 =
+        //     80 with the Lilith DLC; The Pre-Sequel: 10 +
+        //     10 = 70). The patch raises ONE of those globals
+        //     (the "scaling" byte — the low byte of its
+        //     Int32) so the sum reaches the same max. The
+        //     50 in its `lea` is the LevelCheck1 site: it is
+        //     verified (it must read 0x32) but never changes
+        //     value — the Multitool writes 0x32 over 0x32.
+        //   * The enemy-scaling site is a `jge` that clamps
+        //     a scaled enemy level to the cap; NOPing it
+        //     lets enemies scale past the stock cap.
+        //
+        // Derivations (where each write lands relative to
+        // its pattern) were settled by disassembling real
+        // exes: the Multitool's exe and DLL disagreed on
+        // the Borderlands 2 enemy site (+7 vs +12 — +12 is
+        // the function epilogue and would corrupt it; +7
+        // is the `jge`) and the Pre-Sequel LevelCheck2
+        // site (+13 vs +11 — +11 is a readback offset in
+        // the DLL, +13 is the call). Pre-UHD variants
+        // cannot be settled from a UHD+ exe, so they stay
+        // version-gated behind pre-images that refuse a
+        // wrong derivation: the LevelCheck2 call must land
+        // on the game's `return 50` function, the scaling
+        // global's neighbours must still sum to the stock
+        // cap, and the enemy site must hold `7D 02`.
+        //
+        // Site specs are version-banded like the value
+        // layouts: the first spec whose version range
+        // contains the exe version applies.
+
+        private sealed class MaxLevelSiteSpec
+        {
+            public byte?[] Pattern;
+            public int SiteDelta;   // site offset = match + SiteDelta
+            public int MinVersion;
+            public int MaxVersion;
+        }
+
+        private sealed class MaxLevelProfile
+        {
+            public MaxLevelSiteSpec[] LevelCheck1Specs;
+            public MaxLevelSiteSpec[] ScalingSpecs;
+            public MaxLevelSiteSpec[] EnemySpecs;
+
+            // Stock LevelCheck2 call bytes per exe version
+            // (the Multitool's restore tables), used only
+            // when no recorded originals exist — and only
+            // when the entry's call still lands on the
+            // game's `return 50` function in the exe in
+            // hand. A same-version build with a different
+            // call target exists (the item call site proved
+            // it), so the table alone is never trusted.
+            public Dictionary<int, byte[]> LevelCheck2StockByVersion;
+            public byte[] LevelCheck2StockPreUhd;
+        }
+
+        private static MaxLevelSiteSpec MaxLevelSpec(
+            byte?[] pattern, int siteDelta, int minVersion, int maxVersion)
+        {
+            return new MaxLevelSiteSpec()
+            {
+                Pattern = pattern,
+                SiteDelta = siteDelta,
+                MinVersion = minVersion,
+                MaxVersion = maxVersion,
+            };
+        }
+
+        // The LevelCheck1 patterns. UHD form (both games,
+        // 2 <= version < 4 for Borderlands 2, version >= 2
+        // for The Pre-Sequel): the 0x32 is the lea
+        // displacement at match+14. DLC form (Borderlands 2
+        // version >= 4, where a third global joined the
+        // sum): the 0x32 is a literal pattern byte at
+        // match+21.
+        private static byte?[] LevelCheck1UhdPattern()
+        {
+            return new byte?[]
+            {
+                0xA1, null, null, null, null, 0x8B, 0x0D,
+                null, null, null, null, 0x8D, 0x44, 0x01, null, 0xC3,
+            };
+        }
+
+        private static byte?[] LevelCheck1DlcPattern()
+        {
+            return new byte?[]
+            {
+                0x8B, 0x0D, null, null, null, null, 0x03, 0x0D,
+                null, null, null, null, 0x8B, 0x15, null, null,
+                null, null, 0x8D, 0x44, 0x11, 0x32, 0xC3,
+            };
+        }
+
+        // The LevelCheck2 function prologue, shared by both
+        // games and every version. The call to the base-cap
+        // function sits at match+13.
+        private static readonly byte?[] _LevelCheck2Pattern = new byte?[]
+        {
+            0xCC, 0xCC, 0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x08,
+            0x56, 0x57, 0x89, 0x4D, 0xF8,
+        };
+
+        // The scaling patterns locate the DLC-cap globals
+        // table in .data. Borderlands 2's UHD wildcard
+        // covers the table's tail (the -1.0 floats after
+        // the cap globals); the scaling global sits before
+        // the match (-9 with the Lilith global present,
+        // -1 without it). The Pre-Sequel's UHD pattern is
+        // the table itself (31, 28, 31, 30 — unrelated
+        // globals after the two cap globals), scaling
+        // global at -8.
+        private static byte?[] Bl2ScalingUhdPattern()
+        {
+            return new byte?[]
+            {
+                0x00, 0x00, 0x00, null, 0x00, 0x00, 0x00, null,
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0xBF,
+                0x00, 0x00, 0x80, 0xBF, 0x00, 0x00, 0x80, 0xBF,
+                0x00, 0x00, 0x80, 0xBF, 0x1F,
+            };
+        }
+
+        private static MaxLevelProfile Bl2MaxLevelProfile()
+        {
+            return new MaxLevelProfile()
+            {
+                LevelCheck1Specs = new[]
+                {
+                    MaxLevelSpec(LevelCheck1DlcPattern(), 21, 4, int.MaxValue),
+                    MaxLevelSpec(LevelCheck1UhdPattern(), 14, 2, 3),
+                    MaxLevelSpec(
+                        new byte?[] { 0xC3, 0x55, 0x8B, 0xEC, 0x83, 0x3D, 0xB8 },
+                        -1, int.MinValue, 1),
+                },
+                ScalingSpecs = new[]
+                {
+                    MaxLevelSpec(Bl2ScalingUhdPattern(), -9, 4, int.MaxValue),
+                    MaxLevelSpec(Bl2ScalingUhdPattern(), -1, 2, 3),
+                    MaxLevelSpec(
+                        new byte?[]
+                        {
+                            0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00,
+                            0x00, 0x00, 0x80, 0xBF,
+                        },
+                        -5, int.MinValue, 1),
+                },
+                EnemySpecs = new[]
+                {
+                    MaxLevelSpec(
+                        new byte?[]
+                        {
+                            0x5E, 0x8B, 0xE5, 0x5D, 0xC3, 0x3B, 0xF0,
+                            null, null, 0x8B, 0xC6, 0x5E, 0x8B, 0xE5,
+                            0x5D, 0xC3,
+                        },
+                        7, 2, int.MaxValue),
+                    MaxLevelSpec(
+                        new byte?[]
+                        {
+                            0x01, 0x00, 0x00, 0x00, 0x5E, 0x8B, 0xE5,
+                            0x5D, 0xC3, 0x3B, 0xF0,
+                        },
+                        11, int.MinValue, 1),
+                },
+                LevelCheck2StockByVersion = new Dictionary<int, byte[]>()
+                {
+                    { 4, new byte[] { 0xE8, 0xB0, 0x7C, 0xDD, 0xFF } },
+                    { 8, new byte[] { 0xE8, 0xF0, 0x6D, 0xDD, 0xFF } },
+                    { 16, new byte[] { 0xE8, 0xE0, 0x6A, 0xDD, 0xFF } },
+                    { 32, new byte[] { 0xE8, 0xD0, 0x77, 0xDD, 0xFF } },
+                    { 64, new byte[] { 0xE8, 0xC0, 0x6B, 0xDD, 0xFF } },
+                    { 128, new byte[] { 0xE8, 0x10, 0x8B, 0xDD, 0xFF } },
+                    { 256, new byte[] { 0xE8, 0x30, 0x7E, 0xDD, 0xFF } },
+                    { 512, new byte[] { 0xE8, 0x80, 0x70, 0xDD, 0xFF } },
+                    { 1024, new byte[] { 0xE8, 0x50, 0x6F, 0xDD, 0xFF } },
+                },
+                LevelCheck2StockPreUhd =
+                    new byte[] { 0xE8, 0x60, 0x26, 0x1A, 0xFF },
+            };
+        }
+
+        private static MaxLevelProfile TpsMaxLevelProfile()
+        {
+            return new MaxLevelProfile()
+            {
+                LevelCheck1Specs = new[]
+                {
+                    MaxLevelSpec(LevelCheck1UhdPattern(), 14, 2, int.MaxValue),
+                    MaxLevelSpec(
+                        new byte?[]
+                        {
+                            0xC3, 0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68,
+                            0x6D, 0x21, 0x61, 0x01,
+                        },
+                        -1, int.MinValue, 1),
+                },
+                ScalingSpecs = new[]
+                {
+                    MaxLevelSpec(
+                        new byte?[]
+                        {
+                            0x1F, 0x00, 0x00, 0x00, 0x1C, 0x00, 0x00,
+                            0x00, 0x1F, 0x00, 0x00, 0x00, 0x1E, 0x00,
+                            0x00, 0x00,
+                        },
+                        -8, 2, int.MaxValue),
+                    MaxLevelSpec(
+                        new byte?[]
+                        {
+                            0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0xBF,
+                            0x00, 0x00, 0x80, 0xBF, 0x00, 0x00, 0x80,
+                            0xBF, 0x00, 0x00, 0x80, 0xBF, 0x00, 0x00,
+                            0x80, 0xBF, 0x00, 0x00, 0x80, 0xBF, 0x00,
+                            0x00, 0x80, 0xBF,
+                        },
+                        -5, int.MinValue, 1),
+                },
+                EnemySpecs = new[]
+                {
+                    MaxLevelSpec(
+                        new byte?[]
+                        {
+                            0x08, 0x5E, 0xB8, 0x01, 0x00, 0x00, 0x00,
+                            0x5B, 0xC3, 0x3B, 0xD8,
+                        },
+                        11, int.MinValue, int.MaxValue),
+                },
+                LevelCheck2StockByVersion = new Dictionary<int, byte[]>()
+                {
+                    { 4, new byte[] { 0xE8, 0x30, 0x39, 0xDC, 0xFF } },
+                    { 8, new byte[] { 0xE8, 0x30, 0x43, 0xDC, 0xFF } },
+                    { 16, new byte[] { 0xE8, 0xA0, 0x36, 0xDC, 0xFF } },
+                    { 32, new byte[] { 0xE8, 0xD0, 0x45, 0xDC, 0xFF } },
+                    { 64, new byte[] { 0xE8, 0x60, 0x48, 0xDC, 0xFF } },
+                    { 128, new byte[] { 0xE8, 0xE0, 0x44, 0xDC, 0xFF } },
+                    { 256, new byte[] { 0xE8, 0x50, 0x42, 0xDC, 0xFF } },
+                    { 512, new byte[] { 0xE8, 0x10, 0x4A, 0xDC, 0xFF } },
+                },
+                LevelCheck2StockPreUhd =
+                    new byte[] { 0xE8, 0x40, 0xA2, 0x93, 0xFF },
             };
         }
 
@@ -1246,6 +1541,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             public ValueLayout[] CurrencyLayouts;
             public ValueLayout BackpackLayout;
 
+            // Max-level site data (four-site patch, resolved
+            // by its own machinery — see ResolveMaxLevel).
+            public MaxLevelProfile MaxLevel;
+
             // Documents\My Games\<IniFolderName>\WillowGame\
             // Config\WillowInput.ini — where ConsoleKey lives.
             public string IniFolderName;
@@ -1260,15 +1559,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             public int FutureVersion;
 
             // The groups DisableSanityCheck / RestoreOriginal
-            // act on. The console and array-limit groups and
-            // the value tables are patched and restored
-            // separately (EnableConsole / RestoreConsole,
-            // EnableArrayLimit / RestoreArrayLimit,
-            // ApplyCurrencyCaps / RestoreCurrencyCaps,
-            // ApplyBackpackSpace / RestoreBackpackSpace) so
-            // the features never undo each other by accident;
-            // RestoreOriginal's whole-exe backup copy still
-            // restores everything the backup holds.
+            // act on. The console and array-limit groups, the
+            // value tables, and max level are patched and
+            // restored separately (EnableConsole /
+            // RestoreConsole, EnableArrayLimit /
+            // RestoreArrayLimit, ApplyCurrencyCaps /
+            // RestoreCurrencyCaps, ApplyBackpackSpace /
+            // RestoreBackpackSpace, ApplyMaxLevel /
+            // RestoreMaxLevel) so the features never undo
+            // each other by accident; RestoreOriginal's
+            // whole-exe backup copy still restores
+            // everything the backup holds.
             public PatchGroup[] SanityGroups
             {
                 get { return new[] { this.WeaponGroup, this.ItemGroup }; }
@@ -1306,7 +1607,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Bl2CurrencyUhdLayout(),
                 Bl2CurrencyPreUhdLayout(),
             },
-            BackpackLayout = BackpackLayout(42, 16),
+            BackpackLayout = BackpackLayout(42, 24),
+            MaxLevel = Bl2MaxLevelProfile(),
             IniFolderName = "Borderlands 2",
             FutureVersion = 2048,
             VersionTable = BuildVersionTable(
@@ -1341,7 +1643,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 TpsCurrencyUhdLayout(),
             },
-            BackpackLayout = BackpackLayout(39, 36),
+            BackpackLayout = BackpackLayout(39, 24),
+            MaxLevel = TpsMaxLevelProfile(),
             IniFolderName = "Borderlands The Pre-Sequel",
             FutureVersion = 1024,
             VersionTable = BuildVersionTable(
@@ -3720,6 +4023,25 @@ namespace Gibbed.Borderlands2.SaveEdit
             return StockValueOfSlot(ProfileFor(game).BackpackLayout, "Vault space");
         }
 
+        // Max level bounds for the Settings card. The cap
+        // is stored in single bytes, so 255 is the hard
+        // ceiling. Borderlands 2's OP levels add on top of
+        // the cap (OP10 = +10); past a combined 100, loot
+        // and ammo stop spawning correctly and saves can
+        // break, so a Borderlands 2 max above 90 earns the
+        // OP warning. The Pre-Sequel has no OP levels.
+        public const int MaxLevelMaxValue = 255;
+        public const int MaxLevelOpSafeMax = 90;
+
+        // The stock cap for display before an exe is read
+        // (current builds). GetMaxLevelState reports the
+        // version-exact stock cap once an exe resolves —
+        // pre-Lilith Borderlands 2 builds stock at 72.
+        public static int MaxLevelDefaultStockCap(GameKind game)
+        {
+            return game == GameKind.Borderlands2 ? 80 : 70;
+        }
+
         private static int StockValueOfSlot(ValueLayout layout, string slotName)
         {
             foreach (var slot in layout.Slots)
@@ -4473,6 +4795,1288 @@ namespace Gibbed.Borderlands2.SaveEdit
                     : ".\n\nNo recorded originals were found, so the stock space was written.") +
                 "\n\nThe patched exe was backed up first:\n" + backupPath;
             return result;
+        }
+
+        // ----------------------------------------------------------------
+        // Max level: state, apply, restore
+        // ----------------------------------------------------------------
+        //
+        // Four sites (see the site data above): LevelCheck1
+        // (vestigial 0x32, verified only), LevelCheck2 (the
+        // base-cap call, replaced with `mov eax, <v>`), the
+        // scaling global (one DLC-cap byte), and the enemy
+        // clamp (`jge` NOPed). The two cap computations
+        // must agree, so status requires LevelCheck2 and
+        // the scaling byte to decode to the same max.
+        // State reuses PatchState: Enabled = stock cap,
+        // Disabled = raised cap (CurrentMax says to what).
+
+        internal sealed class MaxLevelState
+        {
+            public PatchState State = PatchState.ExeMissing;
+            public int CurrentMax = -1;
+            public int StockMax = -1;
+            public bool HasRecord;
+            public bool DragonKeepStandalone;
+
+            // True when RestoreMaxLevel can run: a clean
+            // raised cap, or a mixed state where every site
+            // still resolved (restore writes the stock
+            // forms back site by site).
+            public bool CanRestore;
+        }
+
+        public static MaxLevelState GetMaxLevelState(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var state = new MaxLevelState();
+            state.DragonKeepStandalone = IsDragonKeepStandalone(exePath);
+            state.StockMax = MaxLevelDefaultStockCap(game);
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                return state;
+            }
+
+            byte[] bytes;
+            try
+            {
+                bytes = ReadExeBytes(exePath);
+            }
+            catch
+            {
+                state.State = PatchState.Unreadable;
+                return state;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            var resolution = ResolveMaxLevel(bytes, profile, version);
+            state.State = resolution.State;
+            state.CurrentMax = resolution.CurrentMax;
+            state.StockMax = resolution.StockMax;
+            state.HasRecord =
+                ValidMaxLevelRecord(exePath, bytes, resolution) != null;
+            state.CanRestore =
+                resolution.State == PatchState.Disabled ||
+                (resolution.State == PatchState.Ambiguous &&
+                    resolution.FailedSite == null);
+            return state;
+        }
+
+        private enum MaxLevelSiteForm
+        {
+            Stock,
+            Patched,
+            Unknown,
+            Ambiguous,
+        }
+
+        private sealed class MaxLevelResolution
+        {
+            public PatchState State = PatchState.UnknownBuild;
+            public int CurrentMax = -1;
+            public int StockMax = -1;
+            public int LevelCheck1Offset = -1;
+            public int LevelCheck2Offset = -1;
+            public int ScalingOffset = -1;
+            public int EnemyOffset = -1;
+            public MaxLevelSiteForm LevelCheck1Form = MaxLevelSiteForm.Unknown;
+            public MaxLevelSiteForm LevelCheck2Form = MaxLevelSiteForm.Unknown;
+            public MaxLevelSiteForm ScalingForm = MaxLevelSiteForm.Unknown;
+            public MaxLevelSiteForm EnemyForm = MaxLevelSiteForm.Unknown;
+
+            // Display name of the site that refused, when a
+            // single site is to blame. Null for mixed states
+            // (every site resolved, but not to one answer).
+            public string FailedSite;
+        }
+
+        private static MaxLevelResolution ResolveMaxLevel(
+            byte[] bytes, PatchProfile profile, int version)
+        {
+            var resolution = new MaxLevelResolution();
+            resolution.StockMax = MaxLevelStockCap(profile.Game, version);
+
+            var pe = ParsePeImage(bytes);
+
+            int offset;
+            resolution.LevelCheck1Form = ResolveLevelCheck1Site(
+                bytes, profile, version, out offset);
+            resolution.LevelCheck1Offset = offset;
+
+            int levelCheck2Max;
+            resolution.LevelCheck2Form = ResolveLevelCheck2Site(
+                bytes, profile, version, pe, out offset, out levelCheck2Max);
+            resolution.LevelCheck2Offset = offset;
+
+            int scalingMax;
+            resolution.ScalingForm = ResolveScalingSite(
+                bytes, profile, version, out offset, out scalingMax);
+            resolution.ScalingOffset = offset;
+
+            resolution.EnemyForm = ResolveEnemySite(
+                bytes, profile, version, out offset);
+            resolution.EnemyOffset = offset;
+
+            var forms = new[]
+            {
+                resolution.LevelCheck1Form,
+                resolution.LevelCheck2Form,
+                resolution.ScalingForm,
+                resolution.EnemyForm,
+            };
+            var names = new[]
+            {
+                "level-check 1", "level-check 2", "scaling", "enemy-scaling",
+            };
+
+            for (int i = 0; i < forms.Length; i++)
+            {
+                if (forms[i] == MaxLevelSiteForm.Ambiguous)
+                {
+                    resolution.State = PatchState.Ambiguous;
+                    resolution.FailedSite = names[i];
+                    return resolution;
+                }
+            }
+
+            for (int i = 0; i < forms.Length; i++)
+            {
+                if (forms[i] == MaxLevelSiteForm.Unknown)
+                {
+                    resolution.State = PatchState.UnknownBuild;
+                    resolution.FailedSite = names[i];
+                    return resolution;
+                }
+            }
+
+            // Every site resolved. LevelCheck1 is vestigial
+            // (0x32 either way), so the verdict comes from
+            // the other three.
+            if (resolution.LevelCheck2Form == MaxLevelSiteForm.Stock &&
+                resolution.ScalingForm == MaxLevelSiteForm.Stock &&
+                resolution.EnemyForm == MaxLevelSiteForm.Stock)
+            {
+                resolution.State = PatchState.Enabled;
+                resolution.CurrentMax = resolution.StockMax;
+                return resolution;
+            }
+
+            if (resolution.LevelCheck2Form == MaxLevelSiteForm.Patched &&
+                resolution.ScalingForm == MaxLevelSiteForm.Patched &&
+                resolution.EnemyForm == MaxLevelSiteForm.Patched &&
+                levelCheck2Max == scalingMax)
+            {
+                resolution.State = PatchState.Disabled;
+                resolution.CurrentMax = levelCheck2Max;
+                return resolution;
+            }
+
+            resolution.State = PatchState.Ambiguous;
+            return resolution;
+        }
+
+        private static MaxLevelSiteSpec MaxLevelSpecFor(
+            MaxLevelSiteSpec[] specs, int version)
+        {
+            foreach (var spec in specs)
+            {
+                if (version >= spec.MinVersion && version <= spec.MaxVersion)
+                {
+                    return spec;
+                }
+            }
+
+            return null;
+        }
+
+        private static MaxLevelSiteForm ResolveLevelCheck1Site(
+            byte[] bytes, PatchProfile profile, int version, out int offset)
+        {
+            offset = -1;
+
+            var spec = MaxLevelSpecFor(profile.MaxLevel.LevelCheck1Specs, version);
+            if (spec == null)
+            {
+                return MaxLevelSiteForm.Unknown;
+            }
+
+            var matches = FindPattern(bytes, spec.Pattern);
+            if (matches.Count > 1)
+            {
+                return MaxLevelSiteForm.Ambiguous;
+            }
+
+            if (matches.Count == 0)
+            {
+                return MaxLevelSiteForm.Unknown;
+            }
+
+            int site = matches[0] + spec.SiteDelta;
+            if (site < 0 || site >= bytes.Length || bytes[site] != 0x32)
+            {
+                return MaxLevelSiteForm.Unknown;
+            }
+
+            offset = site;
+            return MaxLevelSiteForm.Stock;
+        }
+
+        private static MaxLevelSiteForm ResolveLevelCheck2Site(
+            byte[] bytes, PatchProfile profile, int version, PeImage pe,
+            out int offset, out int decodedMax)
+        {
+            offset = -1;
+            decodedMax = -1;
+
+            var matches = FindPattern(bytes, _LevelCheck2Pattern);
+            if (matches.Count > 1)
+            {
+                return MaxLevelSiteForm.Ambiguous;
+            }
+
+            if (matches.Count == 0)
+            {
+                return MaxLevelSiteForm.Unknown;
+            }
+
+            int site = matches[0] + 13;
+            if (site + 5 > bytes.Length)
+            {
+                return MaxLevelSiteForm.Unknown;
+            }
+
+            if (bytes[site] == 0xE8)
+            {
+                // Stock only when the call still lands on
+                // the game's own `return 50` base-cap
+                // function — the pre-image that keeps a
+                // wrong-build derivation from writing.
+                var callBytes = SliceBytes(bytes, site, 5);
+                if (LevelCheck2CallTargetsBaseCap(
+                        bytes, pe, site, callBytes) == false)
+                {
+                    return MaxLevelSiteForm.Unknown;
+                }
+
+                offset = site;
+                decodedMax = MaxLevelStockCap(profile.Game, version);
+                return MaxLevelSiteForm.Stock;
+            }
+
+            if (bytes[site] == 0xB8 &&
+                bytes[site + 2] == 0 &&
+                bytes[site + 3] == 0 &&
+                bytes[site + 4] == 0)
+            {
+                int max = MaxLevelFromLevelCheck2Value(
+                    profile.Game, version, bytes[site + 1]);
+                if (max < MaxLevelStockCap(profile.Game, version) ||
+                    max > MaxLevelMaxValue)
+                {
+                    return MaxLevelSiteForm.Unknown;
+                }
+
+                offset = site;
+                decodedMax = max;
+                return MaxLevelSiteForm.Patched;
+            }
+
+            return MaxLevelSiteForm.Unknown;
+        }
+
+        private static MaxLevelSiteForm ResolveScalingSite(
+            byte[] bytes, PatchProfile profile, int version,
+            out int offset, out int decodedMax)
+        {
+            offset = -1;
+            decodedMax = -1;
+
+            var spec = MaxLevelSpecFor(profile.MaxLevel.ScalingSpecs, version);
+            if (spec == null)
+            {
+                return MaxLevelSiteForm.Unknown;
+            }
+
+            var matches = FindPattern(bytes, spec.Pattern);
+            if (matches.Count > 1)
+            {
+                return MaxLevelSiteForm.Ambiguous;
+            }
+
+            if (matches.Count == 0)
+            {
+                return MaxLevelSiteForm.Unknown;
+            }
+
+            int site = matches[0] + spec.SiteDelta;
+            if (site < 0 || site + 12 > bytes.Length)
+            {
+                return MaxLevelSiteForm.Unknown;
+            }
+
+            if (MaxLevelScalingNeighboursOk(
+                    bytes, profile.Game, version, site) == false)
+            {
+                return MaxLevelSiteForm.Unknown;
+            }
+
+            int value = ReadInt32LE(bytes, site);
+            if (value == MaxLevelScalingStockByte(profile.Game))
+            {
+                offset = site;
+                decodedMax = MaxLevelStockCap(profile.Game, version);
+                return MaxLevelSiteForm.Stock;
+            }
+
+            int max = value + MaxLevelScalingK(profile.Game, version);
+            if (value < 0 || value > 255 ||
+                max <= MaxLevelStockCap(profile.Game, version) ||
+                max > MaxLevelMaxValue)
+            {
+                return MaxLevelSiteForm.Unknown;
+            }
+
+            offset = site;
+            decodedMax = max;
+            return MaxLevelSiteForm.Patched;
+        }
+
+        private static MaxLevelSiteForm ResolveEnemySite(
+            byte[] bytes, PatchProfile profile, int version, out int offset)
+        {
+            offset = -1;
+
+            var spec = MaxLevelSpecFor(profile.MaxLevel.EnemySpecs, version);
+            if (spec == null)
+            {
+                return MaxLevelSiteForm.Unknown;
+            }
+
+            var matches = FindPattern(bytes, spec.Pattern);
+            if (matches.Count > 1)
+            {
+                return MaxLevelSiteForm.Ambiguous;
+            }
+
+            if (matches.Count == 0)
+            {
+                return MaxLevelSiteForm.Unknown;
+            }
+
+            int site = matches[0] + spec.SiteDelta;
+            if (site < 0 || site + 2 > bytes.Length)
+            {
+                return MaxLevelSiteForm.Unknown;
+            }
+
+            if (bytes[site] == 0x7D && bytes[site + 1] == 0x02)
+            {
+                offset = site;
+                return MaxLevelSiteForm.Stock;
+            }
+
+            if (bytes[site] == 0x90 && bytes[site + 1] == 0x90)
+            {
+                offset = site;
+                return MaxLevelSiteForm.Patched;
+            }
+
+            return MaxLevelSiteForm.Unknown;
+        }
+
+        // The DLC-cap globals after the scaling global must
+        // still hold their stock contributions, so the
+        // LevelCheck1 sum (50 + scaling + neighbours) is
+        // the stock cap before patching and the raised cap
+        // after. A build whose table layout differs fails
+        // here and refuses instead of mis-writing.
+        private static bool MaxLevelScalingNeighboursOk(
+            byte[] bytes, GameKind game, int version, int site)
+        {
+            if (game == GameKind.Borderlands2)
+            {
+                if (version >= 4)
+                {
+                    return ReadInt32LE(bytes, site + 4) == 11 &&
+                        ReadInt32LE(bytes, site + 8) == 8;
+                }
+
+                return ReadInt32LE(bytes, site + 4) == 11;
+            }
+
+            return ReadInt32LE(bytes, site + 4) == 10;
+        }
+
+        private static int MaxLevelStockCap(GameKind game, int version)
+        {
+            if (game == GameKind.Borderlands2)
+            {
+                return version >= 4 ? 80 : 72;
+            }
+
+            return 70;
+        }
+
+        // The constant written at LevelCheck2 for a target
+        // max. LevelCheck2's result is clamped to
+        // LevelCheck1's sum, so both computations must
+        // land on the max: Borderlands 2 before the Lilith
+        // DLC and The Pre-Sequel reach it through DLC
+        // contributions the constant has to leave room
+        // for (max - 22 / max - 20), where current
+        // Borderlands 2 writes the max itself.
+        private static int MaxLevelLevelCheck2Value(
+            GameKind game, int version, int maxLevel)
+        {
+            if (game == GameKind.Borderlands2)
+            {
+                return version >= 4 ? maxLevel : maxLevel - 22;
+            }
+
+            return maxLevel - 20;
+        }
+
+        private static int MaxLevelFromLevelCheck2Value(
+            GameKind game, int version, int value)
+        {
+            if (game == GameKind.Borderlands2)
+            {
+                return version >= 4 ? value : value + 22;
+            }
+
+            return value + 20;
+        }
+
+        // max = scaling byte + K (50 base + neighbours).
+        private static int MaxLevelScalingK(GameKind game, int version)
+        {
+            if (game == GameKind.Borderlands2)
+            {
+                return version >= 4 ? 69 : 61;
+            }
+
+            return 60;
+        }
+
+        private static int MaxLevelScalingStockByte(GameKind game)
+        {
+            return game == GameKind.Borderlands2 ? 11 : 10;
+        }
+
+        private static string MaxLevelRefusalMessage(
+            MaxLevelResolution resolution)
+        {
+            if (resolution.State == PatchState.Ambiguous &&
+                resolution.FailedSite == null)
+            {
+                return "The max-level sites in this exe are in mixed states (some stock, some raised, or raised to different caps) — likely another tool patched part of it. Nothing was changed. Restore the exe from a backup or Steam's \"verify integrity of game files\", then apply the max level here.";
+            }
+
+            string site = resolution.FailedSite ?? "max level";
+            if (resolution.State == PatchState.Ambiguous)
+            {
+                return "The " + site + " pattern matched this exe in more than one place, so patching would be a guess. Nothing was changed.";
+            }
+
+            return "The " + site + " site in this exe does not match any build the editor knows how to patch, so nothing was changed. This can happen with a new game update — the editor needs updated patch data for it.";
+        }
+
+        // ----------------------------------------------------------------
+        // PE section map (for the LevelCheck2 call check)
+        // ----------------------------------------------------------------
+        //
+        // Just enough of the PE headers to translate
+        // between file offsets and virtual addresses and to
+        // know which sections are executable. Any parse
+        // failure returns null, which fails the call check
+        // and refuses — never guesses.
+
+        private sealed class PeSection
+        {
+            public uint VirtualAddress;
+            public uint RawPointer;
+            public uint RawSize;
+            public bool Executable;
+        }
+
+        private sealed class PeImage
+        {
+            public ulong ImageBase;
+            public List<PeSection> Sections = new List<PeSection>();
+        }
+
+        private static PeImage ParsePeImage(byte[] bytes)
+        {
+            try
+            {
+                if (bytes.Length < 0x40 ||
+                    bytes[0] != 0x4D || bytes[1] != 0x5A)
+                {
+                    return null;
+                }
+
+                int peOffset = ReadInt32LE(bytes, 0x3C);
+                if (peOffset < 0 || peOffset + 24 > bytes.Length)
+                {
+                    return null;
+                }
+
+                if (bytes[peOffset] != 0x50 || bytes[peOffset + 1] != 0x45 ||
+                    bytes[peOffset + 2] != 0 || bytes[peOffset + 3] != 0)
+                {
+                    return null;
+                }
+
+                int sectionCount = ReadUInt16LE(bytes, peOffset + 6);
+                int optionalSize = ReadUInt16LE(bytes, peOffset + 20);
+                if (sectionCount <= 0 || sectionCount > 96)
+                {
+                    return null;
+                }
+
+                var pe = new PeImage();
+                int optional = peOffset + 24;
+                int magic = ReadUInt16LE(bytes, optional);
+                if (magic == 0x10B)
+                {
+                    pe.ImageBase = (uint)ReadInt32LE(bytes, optional + 28);
+                }
+                else if (magic == 0x20B)
+                {
+                    pe.ImageBase =
+                        (uint)ReadInt32LE(bytes, optional + 24) |
+                        ((ulong)(uint)ReadInt32LE(bytes, optional + 28) << 32);
+                }
+                else
+                {
+                    return null;
+                }
+
+                int sectionTable = optional + optionalSize;
+                if (sectionTable + sectionCount * 40 > bytes.Length)
+                {
+                    return null;
+                }
+
+                for (int i = 0; i < sectionCount; i++)
+                {
+                    int at = sectionTable + i * 40;
+                    uint characteristics = (uint)ReadInt32LE(bytes, at + 36);
+                    pe.Sections.Add(new PeSection()
+                    {
+                        VirtualAddress = (uint)ReadInt32LE(bytes, at + 12),
+                        RawPointer = (uint)ReadInt32LE(bytes, at + 20),
+                        RawSize = (uint)ReadInt32LE(bytes, at + 16),
+                        Executable = (characteristics & 0x20000000) != 0,
+                    });
+                }
+
+                return pe;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static int ReadUInt16LE(byte[] bytes, int offset)
+        {
+            return bytes[offset] | (bytes[offset + 1] << 8);
+        }
+
+        private static bool TryOffsetToVa(
+            PeImage pe, int offset, out ulong va)
+        {
+            va = 0;
+            if (pe == null || offset < 0)
+            {
+                return false;
+            }
+
+            foreach (var section in pe.Sections)
+            {
+                if (offset >= section.RawPointer &&
+                    offset < section.RawPointer + section.RawSize)
+                {
+                    va = pe.ImageBase + section.VirtualAddress +
+                        (ulong)(offset - section.RawPointer);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool TryVaToOffset(
+            PeImage pe, ulong va, out int offset, out bool executable)
+        {
+            offset = -1;
+            executable = false;
+            if (pe == null || va < pe.ImageBase)
+            {
+                return false;
+            }
+
+            ulong rva = va - pe.ImageBase;
+            foreach (var section in pe.Sections)
+            {
+                if (rva >= section.VirtualAddress &&
+                    rva < section.VirtualAddress + section.RawSize)
+                {
+                    offset = (int)(section.RawPointer +
+                        (rva - section.VirtualAddress));
+                    executable = section.Executable;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // True when the five call bytes, placed at the
+        // LevelCheck2 site, call the game's base-cap
+        // function (`mov eax, 50; ret`) in an executable
+        // section. Guards both the stock pre-image and
+        // the restore table.
+        private static bool LevelCheck2CallTargetsBaseCap(
+            byte[] bytes, PeImage pe, int site, byte[] callBytes)
+        {
+            if (pe == null || callBytes == null ||
+                callBytes.Length != 5 || callBytes[0] != 0xE8)
+            {
+                return false;
+            }
+
+            ulong siteVa;
+            if (TryOffsetToVa(pe, site, out siteVa) == false)
+            {
+                return false;
+            }
+
+            int rel = ReadInt32LE(callBytes, 1);
+            ulong targetVa = (ulong)((long)siteVa + 5 + rel);
+
+            int targetOffset;
+            bool executable;
+            if (TryVaToOffset(pe, targetVa, out targetOffset, out executable) == false ||
+                executable == false)
+            {
+                return false;
+            }
+
+            if (targetOffset + 6 > bytes.Length)
+            {
+                return false;
+            }
+
+            return bytes[targetOffset] == 0xB8 &&
+                bytes[targetOffset + 1] == 0x32 &&
+                bytes[targetOffset + 2] == 0 &&
+                bytes[targetOffset + 3] == 0 &&
+                bytes[targetOffset + 4] == 0 &&
+                bytes[targetOffset + 5] == 0xC3;
+        }
+
+        private static byte[] SliceBytes(byte[] bytes, int offset, int length)
+        {
+            var slice = new byte[length];
+            Array.Copy(bytes, offset, slice, 0, length);
+            return slice;
+        }
+
+        // Writes site bytes into the updated image,
+        // recording the changed range. Returns false when
+        // the bytes are already there.
+        private static bool WriteMaxLevelBytes(
+            byte[] updated, int offset, byte[] siteBytes, List<int[]> ranges)
+        {
+            bool same = true;
+            for (int i = 0; i < siteBytes.Length; i++)
+            {
+                if (updated[offset + i] != siteBytes[i])
+                {
+                    same = false;
+                    break;
+                }
+            }
+
+            if (same == true)
+            {
+                return false;
+            }
+
+            Array.Copy(siteBytes, 0, updated, offset, siteBytes.Length);
+            ranges.Add(new[] { offset, siteBytes.Length });
+            return true;
+        }
+
+        public static PatchResult ApplyMaxLevel(
+            string exePath, GameKind game, int maxLevel)
+        {
+            var profile = ProfileFor(game);
+            var result = new PatchResult();
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (IsDragonKeepStandalone(exePath) == true)
+            {
+                result.Message = "This looks like the standalone Assault on Dragon Keep game, so the max level was not changed — this card only patches Borderlands 2 and The Pre-Sequel. Nothing was changed.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
+            {
+                result.Message = profile.DisplayName + " is still running. Quit the game first — patching a running game exe is not safe.";
+                return result;
+            }
+
+            byte[] original;
+            try
+            {
+                original = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
+                return result;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            int stock = MaxLevelStockCap(game, version);
+            if (maxLevel < stock || maxLevel > MaxLevelMaxValue)
+            {
+                result.Message = "The max level for " + profile.DisplayName +
+                    " must be between " + stock + " (stock) and " +
+                    MaxLevelMaxValue + ", so nothing was changed.";
+                return result;
+            }
+
+            var resolution = ResolveMaxLevel(original, profile, version);
+            if (resolution.State != PatchState.Enabled &&
+                resolution.State != PatchState.Disabled)
+            {
+                result.Message = MaxLevelRefusalMessage(resolution);
+                return result;
+            }
+
+            if (resolution.State == PatchState.Disabled &&
+                resolution.CurrentMax == maxLevel)
+            {
+                result.Success = true;
+                result.Message = "The max level in this exe is already " +
+                    maxLevel + ". Nothing to do.";
+                return result;
+            }
+
+            // The stock cap itself is Restore's job: writing
+            // it through Apply would leave the sites in
+            // mixed forms (a raised-form LevelCheck2 with a
+            // stock scaling byte), which status rightly
+            // refuses to call either state.
+            if (maxLevel == stock)
+            {
+                if (resolution.State == PatchState.Enabled)
+                {
+                    result.Success = true;
+                    result.Message = "The max level in this exe is already the stock " +
+                        stock + ". Nothing to do.";
+                    return result;
+                }
+
+                result.Message = stock + " is the stock cap for " +
+                    profile.DisplayName +
+                    " — use \"Restore max level\" to put it back. Nothing was changed.";
+                return result;
+            }
+
+            var updated = (byte[])original.Clone();
+            var ranges = new List<int[]>();
+            WriteMaxLevelBytes(
+                updated, resolution.LevelCheck2Offset,
+                new byte[]
+                {
+                    0xB8,
+                    (byte)MaxLevelLevelCheck2Value(game, version, maxLevel),
+                    0, 0, 0,
+                },
+                ranges);
+            WriteMaxLevelBytes(
+                updated, resolution.ScalingOffset,
+                new byte[]
+                {
+                    (byte)(maxLevel - MaxLevelScalingK(game, version)),
+                },
+                ranges);
+            WriteMaxLevelBytes(
+                updated, resolution.EnemyOffset,
+                new byte[] { 0x90, 0x90 }, ranges);
+            // LevelCheck1 is vestigial (0x32 either way):
+            // resolution verified it, and it is never
+            // written.
+
+            if (ranges.Count == 0)
+            {
+                result.Success = true;
+                result.Message = "The max level in this exe is already " +
+                    maxLevel + ". Nothing to do.";
+                return result;
+            }
+
+            string backupPath;
+            string error;
+            var outcome = ExecuteValuePatch(
+                exePath, original, updated, ranges,
+                checkBytes =>
+                {
+                    var check = ResolveMaxLevel(checkBytes, profile, version);
+                    return check.State == PatchState.Disabled &&
+                        check.CurrentMax == maxLevel;
+                },
+                out backupPath, out error);
+            if (outcome != ValueWriteOutcome.Success)
+            {
+                result.Message = ValueWriteFailureMessage(
+                    outcome, profile, "max level", error, false);
+                return result;
+            }
+
+            result.BackupPath = backupPath;
+
+            // A raise from stock remembers the exact
+            // originals for Restore. A raise from an
+            // already-raised exe keeps the record it has;
+            // with no record, Restore falls back to the
+            // guarded version table.
+            bool recorded = true;
+            if (resolution.State == PatchState.Enabled)
+            {
+                recorded = SaveMaxLevelRecord(
+                    exePath, original, resolution, maxLevel);
+            }
+
+            result.Success = true;
+            result.Message = "Max level raised to " + maxLevel + " in " +
+                profile.ExeFileName + " (stock is " + stock + ")." +
+                (game == GameKind.Borderlands2 &&
+                    maxLevel > MaxLevelOpSafeMax
+                    ? "\n\nOP warning: OP levels add on top of this cap (OP10 = +10), so at OP10 the effective level is " +
+                        (maxLevel + 10) +
+                        ". Keep max level + OP at 100 or below — past that, loot and ammo stop spawning correctly and saves can break."
+                    : "") +
+                "\n\nCharacters can now level past " + stock +
+                ", and enemies scale with them. Steam's \"verify integrity of game files\" undoes this — just apply the max level again here." +
+                (recorded == true
+                    ? ""
+                    : "\n\nNote: the original max-level bytes could not be recorded, so Restore will use the editor's version table instead of the exact bytes that were here.") +
+                "\n\nBackup of the original exe:\n" + backupPath +
+                "\n\nUse \"Restore max level\" in Settings → Game Patches to put the stock cap back.";
+            return result;
+        }
+
+        public static PatchResult RestoreMaxLevel(
+            string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var result = new PatchResult();
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (IsDragonKeepStandalone(exePath) == true)
+            {
+                result.Message = "This looks like the standalone Assault on Dragon Keep game, so nothing was changed — this card only patches Borderlands 2 and The Pre-Sequel.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
+            {
+                result.Message = profile.DisplayName + " is still running. Quit the game first, then restore.";
+                return result;
+            }
+
+            byte[] current;
+            try
+            {
+                current = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
+                return result;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            var resolution = ResolveMaxLevel(current, profile, version);
+
+            if (resolution.State == PatchState.Enabled)
+            {
+                DeleteMaxLevelRecord(exePath);
+                result.Success = true;
+                result.Message = "The max level in this exe is already the stock " +
+                    resolution.StockMax + ". Nothing to restore.";
+                return result;
+            }
+
+            // Restore works from a clean raised state or a
+            // mixed one, as long as every site individually
+            // resolved to a known form.
+            if (resolution.LevelCheck1Form == MaxLevelSiteForm.Unknown ||
+                resolution.LevelCheck1Form == MaxLevelSiteForm.Ambiguous ||
+                resolution.LevelCheck2Form == MaxLevelSiteForm.Unknown ||
+                resolution.LevelCheck2Form == MaxLevelSiteForm.Ambiguous ||
+                resolution.ScalingForm == MaxLevelSiteForm.Unknown ||
+                resolution.ScalingForm == MaxLevelSiteForm.Ambiguous ||
+                resolution.EnemyForm == MaxLevelSiteForm.Unknown ||
+                resolution.EnemyForm == MaxLevelSiteForm.Ambiguous)
+            {
+                result.Message = MaxLevelRefusalMessage(resolution);
+                return result;
+            }
+
+            // The stock LevelCheck2 call: recorded
+            // originals first, then the version table.
+            // Either way the call must still land on the
+            // game's base-cap function in this exe — a
+            // same-version build with a different call
+            // target exists, so an unchecked table entry
+            // could corrupt the call.
+            var pe = ParsePeImage(current);
+            byte[] levelCheck2Stock = null;
+            bool fromRecord = false;
+            var record = ValidMaxLevelRecord(exePath, current, resolution);
+            if (record != null &&
+                LevelCheck2CallTargetsBaseCap(
+                    current, pe, resolution.LevelCheck2Offset,
+                    record.LevelCheck2Bytes) == true)
+            {
+                levelCheck2Stock = record.LevelCheck2Bytes;
+                fromRecord = true;
+            }
+            else
+            {
+                byte[] tableBytes = null;
+                if (version < 2)
+                {
+                    tableBytes = profile.MaxLevel.LevelCheck2StockPreUhd;
+                }
+                else
+                {
+                    profile.MaxLevel.LevelCheck2StockByVersion.TryGetValue(
+                        version, out tableBytes);
+                }
+
+                if (tableBytes != null &&
+                    LevelCheck2CallTargetsBaseCap(
+                        current, pe, resolution.LevelCheck2Offset,
+                        tableBytes) == true)
+                {
+                    levelCheck2Stock = tableBytes;
+                }
+            }
+
+            if (resolution.LevelCheck2Form == MaxLevelSiteForm.Patched &&
+                levelCheck2Stock == null)
+            {
+                result.Message = "The stock max-level bytes for this exe build could not be confirmed (no recorded originals, and the version table entry does not check out against this exe), so nothing was changed. Restore the exe from a backup or Steam's \"verify integrity of game files\" to put the stock cap back.";
+                return result;
+            }
+
+            var restored = (byte[])current.Clone();
+            var ranges = new List<int[]>();
+            bool levelCheck2Restored = false;
+            if (resolution.LevelCheck2Form == MaxLevelSiteForm.Patched)
+            {
+                levelCheck2Restored = WriteMaxLevelBytes(
+                    restored, resolution.LevelCheck2Offset,
+                    levelCheck2Stock, ranges);
+            }
+
+            if (resolution.ScalingForm == MaxLevelSiteForm.Patched)
+            {
+                WriteMaxLevelBytes(
+                    restored, resolution.ScalingOffset,
+                    new byte[]
+                    {
+                        (byte)MaxLevelScalingStockByte(game),
+                    },
+                    ranges);
+            }
+
+            if (resolution.EnemyForm == MaxLevelSiteForm.Patched)
+            {
+                WriteMaxLevelBytes(
+                    restored, resolution.EnemyOffset,
+                    new byte[] { 0x7D, 0x02 }, ranges);
+            }
+
+            if (ranges.Count == 0)
+            {
+                DeleteMaxLevelRecord(exePath);
+                result.Success = true;
+                result.Message = "The max level in this exe is already the stock " +
+                    resolution.StockMax + ". Nothing to restore.";
+                return result;
+            }
+
+            string backupPath;
+            string error;
+            var outcome = ExecuteValuePatch(
+                exePath, current, restored, ranges,
+                checkBytes =>
+                {
+                    var check = ResolveMaxLevel(checkBytes, profile, version);
+                    return check.State == PatchState.Enabled;
+                },
+                out backupPath, out error);
+            if (outcome != ValueWriteOutcome.Success)
+            {
+                result.Message = ValueWriteFailureMessage(
+                    outcome, profile, "max level", error, true);
+                return result;
+            }
+
+            result.BackupPath = backupPath;
+            DeleteMaxLevelRecord(exePath);
+
+            result.Success = true;
+            result.Message = "Max level restored to the stock " +
+                resolution.StockMax + " in " + profile.ExeFileName + "." +
+                (levelCheck2Restored == true
+                    ? (fromRecord == true
+                        ? "\n\nThose are the exact bytes that were in the exe before this editor first raised the cap."
+                        : "\n\nNo recorded originals were found, so the stock bytes for this exe version were written (checked against the exe first).")
+                    : "") +
+                "\n\nThe patched exe was backed up first:\n" + backupPath;
+            return result;
+        }
+
+        // ----------------------------------------------------------------
+        // Max level record: the site bytes that were in
+        // the exe before this editor first raised the cap,
+        // so Restore writes the exact stock call back. One
+        // text file per exe next to the backups, mirroring
+        // the value record. A record only counts when it
+        // still describes the exe in hand: same length and
+        // the sites still resolve at the recorded offsets.
+        // ----------------------------------------------------------------
+
+        private sealed class MaxLevelRecord
+        {
+            public int ExeLength;
+            public int LevelCheck1Offset = -1;
+            public byte[] LevelCheck1Bytes;
+            public int LevelCheck2Offset = -1;
+            public byte[] LevelCheck2Bytes;
+            public int ScalingOffset = -1;
+            public byte[] ScalingBytes;
+            public int EnemyOffset = -1;
+            public byte[] EnemyBytes;
+            public int AppliedMax = -1;
+        }
+
+        private static string MaxLevelRecordPath(string exePath)
+        {
+            try
+            {
+                var folder = AppPaths.GameBackupsFolder;
+                if (folder == null)
+                {
+                    return null;
+                }
+
+                return Path.Combine(
+                    folder, Path.GetFileName(exePath) + ".tjmaxlevel-record.txt");
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static MaxLevelRecord LoadMaxLevelRecord(string exePath)
+        {
+            try
+            {
+                var path = MaxLevelRecordPath(exePath);
+                if (path == null || File.Exists(path) == false)
+                {
+                    return null;
+                }
+
+                var record = new MaxLevelRecord();
+                foreach (var rawLine in File.ReadAllLines(path))
+                {
+                    var line = rawLine.Trim();
+                    int equals = line.IndexOf('=');
+                    if (equals <= 0)
+                    {
+                        continue;
+                    }
+
+                    var key = line.Substring(0, equals);
+                    var value = line.Substring(equals + 1);
+                    int parsed;
+                    switch (key)
+                    {
+                        case "exeLength":
+                            if (int.TryParse(value, out parsed) == true)
+                            {
+                                record.ExeLength = parsed;
+                            }
+
+                            break;
+                        case "levelCheck1Offset":
+                            if (int.TryParse(value, out parsed) == true)
+                            {
+                                record.LevelCheck1Offset = parsed;
+                            }
+
+                            break;
+                        case "levelCheck1Bytes":
+                            record.LevelCheck1Bytes = HexToBytes(value);
+                            break;
+                        case "levelCheck2Offset":
+                            if (int.TryParse(value, out parsed) == true)
+                            {
+                                record.LevelCheck2Offset = parsed;
+                            }
+
+                            break;
+                        case "levelCheck2Bytes":
+                            record.LevelCheck2Bytes = HexToBytes(value);
+                            break;
+                        case "scalingOffset":
+                            if (int.TryParse(value, out parsed) == true)
+                            {
+                                record.ScalingOffset = parsed;
+                            }
+
+                            break;
+                        case "scalingBytes":
+                            record.ScalingBytes = HexToBytes(value);
+                            break;
+                        case "enemyOffset":
+                            if (int.TryParse(value, out parsed) == true)
+                            {
+                                record.EnemyOffset = parsed;
+                            }
+
+                            break;
+                        case "enemyBytes":
+                            record.EnemyBytes = HexToBytes(value);
+                            break;
+                        case "appliedMax":
+                            if (int.TryParse(value, out parsed) == true)
+                            {
+                                record.AppliedMax = parsed;
+                            }
+
+                            break;
+                    }
+                }
+
+                if (record.LevelCheck2Bytes == null ||
+                    record.LevelCheck2Bytes.Length != 5)
+                {
+                    return null;
+                }
+
+                return record;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static MaxLevelRecord ValidMaxLevelRecord(
+            string exePath, byte[] bytes, MaxLevelResolution resolution)
+        {
+            var record = LoadMaxLevelRecord(exePath);
+            if (record == null)
+            {
+                return null;
+            }
+
+            if (record.ExeLength != bytes.Length ||
+                record.LevelCheck2Offset != resolution.LevelCheck2Offset ||
+                record.ScalingOffset != resolution.ScalingOffset ||
+                record.EnemyOffset != resolution.EnemyOffset)
+            {
+                return null;
+            }
+
+            return record;
+        }
+
+        private static bool SaveMaxLevelRecord(
+            string exePath, byte[] original,
+            MaxLevelResolution resolution, int appliedMax)
+        {
+            try
+            {
+                var path = MaxLevelRecordPath(exePath);
+                if (path == null)
+                {
+                    return false;
+                }
+
+                var builder = new StringBuilder();
+                builder.AppendLine("TJ Ritz's Borderlands Save Editor — max level patch record");
+                builder.AppendLine("exe=" + Path.GetFileName(exePath));
+                builder.AppendLine("exeLength=" + original.Length);
+                builder.AppendLine("levelCheck1Offset=" + resolution.LevelCheck1Offset);
+                builder.AppendLine("levelCheck1Bytes=" + BytesToHex(
+                    SliceBytes(original, resolution.LevelCheck1Offset, 1)));
+                builder.AppendLine("levelCheck2Offset=" + resolution.LevelCheck2Offset);
+                builder.AppendLine("levelCheck2Bytes=" + BytesToHex(
+                    SliceBytes(original, resolution.LevelCheck2Offset, 5)));
+                builder.AppendLine("scalingOffset=" + resolution.ScalingOffset);
+                builder.AppendLine("scalingBytes=" + BytesToHex(
+                    SliceBytes(original, resolution.ScalingOffset, 1)));
+                builder.AppendLine("enemyOffset=" + resolution.EnemyOffset);
+                builder.AppendLine("enemyBytes=" + BytesToHex(
+                    SliceBytes(original, resolution.EnemyOffset, 2)));
+                builder.AppendLine("appliedMax=" + appliedMax);
+                File.WriteAllText(path, builder.ToString());
+
+                // Read it back: a record that does not parse
+                // is no record at all.
+                var loaded = LoadMaxLevelRecord(exePath);
+                return loaded != null &&
+                    loaded.ExeLength == original.Length &&
+                    loaded.LevelCheck2Offset == resolution.LevelCheck2Offset;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static void DeleteMaxLevelRecord(string exePath)
+        {
+            try
+            {
+                var path = MaxLevelRecordPath(exePath);
+                if (path != null && File.Exists(path) == true)
+                {
+                    File.Delete(path);
+                }
+            }
+            catch
+            {
+            }
         }
 
         // ----------------------------------------------------------------

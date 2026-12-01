@@ -478,7 +478,7 @@
                 <StackPanel>
                     <TextBlock Text="game patches"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
-                    <TextBlock Text="patch the game itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. Borderlands 2: weapons and items (shields, grenades, class mods, relics) are both covered. The Pre-Sequel: weapons and items (shields, grenades, class mods, Oz kits) are both covered too — the item check uses the same call-site pattern as Borderlands 2, and the editor only patches when that pattern matches your exe exactly once. the console section below turns on the in-game console for both games — the `set` command, no auto-`say`, and your choice of console key. the array limit section removes the game's 100-entry array cap, so big text mods load whole. the currency caps section raises how much cash, eridium and tokens a character can hold, and the backpack &amp; bank space section raises how many slots the game allows once the matching SDUs are bought."
+                    <TextBlock Text="patch the game itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. Borderlands 2: weapons and items (shields, grenades, class mods, relics) are both covered. The Pre-Sequel: weapons and items (shields, grenades, class mods, Oz kits) are both covered too — the item check uses the same call-site pattern as Borderlands 2, and the editor only patches when that pattern matches your exe exactly once. the console section below turns on the in-game console for both games — the `set` command, no auto-`say`, and your choice of console key. the array limit section removes the game's 100-entry array cap, so big text mods load whole. the currency caps section raises how much cash, eridium and tokens a character can hold, the backpack &amp; bank space section raises how many slots the game allows once the matching SDUs are bought, and the max level section raises the level cap past the stock 80 (Borderlands 2) / 70 (The Pre-Sequel), with enemies scaling along."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -714,7 +714,45 @@
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                     </StackPanel>
-                    <TextBlock Text="how it stays safe: the game must be closed, the patch is found by byte pattern (never a guessed offset) and refused if it doesn't match exactly once, a timestamped backup of the game exe is written and verified before anything changes, and the patched exe is re-checked byte-for-byte afterwards — if anything looks wrong, the backup goes straight back. restore copies that backup back over the exe. the console key is written to WillowInput.ini with its own backup first, restore console puts the exe and the ini back, and restore array limit puts the cap back. currency caps and backpack &amp; bank space are numbers in the exe, so the editor also remembers the numbers that were there before it first changed them — restore currency caps and restore space write those exact numbers back."
+                    <TextBlock Text="max level"
+                               Margin="0,12,0,2"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="raise the level cap past the stock 80 in Borderlands 2 / 70 in The Pre-Sequel — characters keep leveling and enemies scale with them. characters already above the cap keep their level and gear if you restore; they just stop gaining levels. Borderlands 2: OP levels add on top of the cap, so keep max level + OP at 100 or below — the editor warns you when the number you type crosses that line."
+                               Margin="0,0,0,4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="{Binding Path=MaxLevelStatusText}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <StackPanel Style="{StaticResource SettingsRowStyle}">
+                        <Label Content="max level:"
+                               Width="140"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <TextBox Width="160"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding Path=MaxLevelInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Path=MaxLevelOpWarningText}"
+                               Visibility="{Binding Path=MaxLevelOpWarningVisibility}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjAccent}" />
+                    <StackPanel Style="{StaticResource SettingsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Button x:Name="ApplyMaxLevel"
+                                Content="apply max level"
+                                Padding="8,4" />
+                        <Button x:Name="RestoreMaxLevel"
+                                Content="restore max level"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                    </StackPanel>
+                    <TextBlock Text="how it stays safe: the game must be closed, the patch is found by byte pattern (never a guessed offset) and refused if it doesn't match exactly once, a timestamped backup of the game exe is written and verified before anything changes, and the patched exe is re-checked byte-for-byte afterwards — if anything looks wrong, the backup goes straight back. restore copies that backup back over the exe. the console key is written to WillowInput.ini with its own backup first, restore console puts the exe and the ini back, and restore array limit puts the cap back. currency caps and backpack &amp; bank space are numbers in the exe, so the editor also remembers the numbers that were there before it first changed them — restore currency caps and restore space write those exact numbers back. max level works the same way: the editor remembers the exact stock bytes before it first raises the cap, and restore max level writes them back."
                                Margin="0,8,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />

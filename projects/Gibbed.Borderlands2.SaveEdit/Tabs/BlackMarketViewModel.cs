@@ -65,8 +65,10 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // The SDUs, in the exact order the save stores them.
         // Borderlands 2 has nine; The Pre-Sequel adds laser ammo
-        // as a tenth entry at the end, and its bank goes further
-        // (36 slots).
+        // as a tenth entry at the end. Both games' banks top
+        // out at 24 slots (9 upgrades) — settled against the
+        // real exes, whose bank capacity clamp reads 24 in
+        // both games.
         internal static SduDefinition[] Definitions
         {
             get
@@ -100,7 +102,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             new SduDefinition("sniper ammo", 7, 48, 12, "max capacity"),
             new SduDefinition("grenades", 7, 3, 1, "max capacity"),
             new SduDefinition("backpack", 9, 12, 3, "max slots"),
-            new SduDefinition("bank", 15, 6, 2, "max slots"),
+            new SduDefinition("bank", 9, 6, 2, "max slots"),
             new SduDefinition("laser ammo", 7, 500, 250, "max capacity"),
         };
 

@@ -2037,6 +2037,17 @@ namespace Gibbed.Borderlands2.SaveEdit
         private string _BackpackSpaceInput = "";
         private string _VaultSpaceInput = "";
 
+        // Max-level card state, same refresh. StockMax is
+        // version-exact once an exe resolves (72 on
+        // pre-Lilith Borderlands 2 builds, else 80 / 70).
+        private GamePatcher.PatchState _MaxLevelState = GamePatcher.PatchState.ExeMissing;
+        private int _MaxLevelCurrent;
+        private int _MaxLevelStock;
+        private bool _MaxLevelCanRestore;
+        private bool _MaxLevelHasRecord;
+        private string _MaxLevelStatusText = "";
+        private string _MaxLevelInput = "";
+
         // Runs once when the Settings tab is built: resolve the
         // exe path (remembered, else auto-detect) and read the
         // current patch state.
@@ -2573,6 +2584,104 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        public string MaxLevelStatusText
+        {
+            get { return this._MaxLevelStatusText; }
+        }
+
+        public string MaxLevelInput
+        {
+            get { return this._MaxLevelInput; }
+
+            set
+            {
+                if (this._MaxLevelInput == value)
+                {
+                    return;
+                }
+
+                this._MaxLevelInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(MaxLevelInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyMaxLevel));
+                this.NotifyOfPropertyChange(nameof(MaxLevelOpWarningText));
+                this.NotifyOfPropertyChange(nameof(MaxLevelOpWarningVisibility));
+            }
+        }
+
+        // Borderlands 2 only: OP levels add on top of the
+        // cap, and past a combined 100 loot and ammo stop
+        // spawning correctly and saves can break. Warns
+        // (never blocks) when the typed max crosses the
+        // OP-safe line.
+        public string MaxLevelOpWarningText
+        {
+            get
+            {
+                int value;
+                if (this.GamePatchGame != GameKind.Borderlands2 ||
+                    TryParseValueInput(
+                        this._MaxLevelInput,
+                        this._MaxLevelStock,
+                        GamePatcher.MaxLevelMaxValue,
+                        out value) == false ||
+                    value <= GamePatcher.MaxLevelOpSafeMax)
+                {
+                    return "";
+                }
+
+                return "OP warning: OP levels add on top of this cap (OP10 = +10), so at OP10 the effective level is " +
+                    (value + 10) +
+                    ". Keep max level + OP at 100 or below — past that, loot and ammo stop spawning correctly and saves can break.";
+            }
+        }
+
+        public Visibility MaxLevelOpWarningVisibility
+        {
+            get
+            {
+                return string.IsNullOrEmpty(this.MaxLevelOpWarningText) == true
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
+        }
+
+        public bool CanApplyMaxLevel
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true ||
+                    (this._MaxLevelState != GamePatcher.PatchState.Enabled &&
+                        this._MaxLevelState != GamePatcher.PatchState.Disabled))
+                {
+                    return false;
+                }
+
+                int value;
+                if (TryParseValueInput(
+                        this._MaxLevelInput,
+                        this._MaxLevelStock,
+                        GamePatcher.MaxLevelMaxValue,
+                        out value) == false)
+                {
+                    return false;
+                }
+
+                // The stock cap itself goes through Restore,
+                // not Apply.
+                return value > this._MaxLevelStock &&
+                    value != this._MaxLevelCurrent;
+            }
+        }
+
+        public bool CanRestoreMaxLevel
+        {
+            get
+            {
+                return this._DragonKeepStandalone == false &&
+                    this._MaxLevelCanRestore == true;
+            }
+        }
+
         public void BrowseForGameExe()
         {
             var exeName = this.GamePatchExeName;
@@ -2677,6 +2786,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.RefreshArrayLimitStateInternal();
             this.RefreshCurrencyStateInternal();
             this.RefreshBackpackStateInternal();
+            this.RefreshMaxLevelStateInternal();
 
             this.NotifyOfPropertyChange(nameof(GamePatchStatusText));
             this.NotifyOfPropertyChange(nameof(GamePatchBackupText));
@@ -2707,6 +2817,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(VaultSpaceInput));
             this.NotifyOfPropertyChange(nameof(CanApplyBackpackSpace));
             this.NotifyOfPropertyChange(nameof(CanRestoreBackpackSpace));
+            this.NotifyOfPropertyChange(nameof(MaxLevelStatusText));
+            this.NotifyOfPropertyChange(nameof(MaxLevelInput));
+            this.NotifyOfPropertyChange(nameof(MaxLevelOpWarningText));
+            this.NotifyOfPropertyChange(nameof(MaxLevelOpWarningVisibility));
+            this.NotifyOfPropertyChange(nameof(CanApplyMaxLevel));
+            this.NotifyOfPropertyChange(nameof(CanRestoreMaxLevel));
         }
 
         // Reads the console state (exe sites + WillowInput.ini
@@ -3037,6 +3153,60 @@ namespace Gibbed.Borderlands2.SaveEdit
                         : " (stock is " + FormatCapValue(vaultStock) + ")");
             this._BackpackSpaceInput = FormatCapValue(this._BackpackSpaceValue);
             this._VaultSpaceInput = FormatCapValue(this._VaultSpaceValue);
+        }
+
+        private void RefreshMaxLevelStateInternal()
+        {
+            try
+            {
+                var state = GamePatcher.GetMaxLevelState(
+                    this.GameExePath, this.GamePatchGame);
+                this._MaxLevelState = state.State;
+                this._MaxLevelCurrent = state.CurrentMax;
+                this._MaxLevelStock = state.StockMax;
+                this._MaxLevelCanRestore = state.CanRestore;
+                this._MaxLevelHasRecord = state.HasRecord;
+            }
+            catch
+            {
+                this._MaxLevelState = GamePatcher.PatchState.Unreadable;
+                this._MaxLevelCanRestore = false;
+            }
+
+            if (this._DragonKeepStandalone == true)
+            {
+                this._MaxLevelStatusText =
+                    "max level: not available — this exe looks like the standalone Assault on Dragon Keep game. Point the card at Borderlands 2 or The Pre-Sequel.";
+                return;
+            }
+
+            switch (this._MaxLevelState)
+            {
+                case GamePatcher.PatchState.ExeMissing:
+                    this._MaxLevelStatusText =
+                        "max level: game exe not found yet.";
+                    return;
+                case GamePatcher.PatchState.Unreadable:
+                    this._MaxLevelStatusText =
+                        "max level: the game exe could not be read. Check the path above.";
+                    return;
+                case GamePatcher.PatchState.UnknownBuild:
+                    this._MaxLevelStatusText =
+                        "max level: unknown — this game exe does not match a build the editor knows how to patch, so max-level patching is off for safety; nothing will be written.";
+                    return;
+                case GamePatcher.PatchState.Ambiguous:
+                    this._MaxLevelStatusText = this._MaxLevelCanRestore == true
+                        ? "max level: mixed — the max-level sites are in mixed states (some stock, some raised), likely from another tool. Restore max level puts the stock cap back."
+                        : "max level: unknown — a max-level pattern matched more than once in this exe, so max-level patching is off for safety.";
+                    return;
+            }
+
+            this._MaxLevelStatusText =
+                "max level: " + FormatCapValue(this._MaxLevelCurrent) +
+                    (this._MaxLevelCurrent == this._MaxLevelStock
+                        ? " (stock)"
+                        : " (stock is " + FormatCapValue(this._MaxLevelStock) + ")");
+            this._MaxLevelInput = FormatCapValue(this._MaxLevelCurrent);
         }
 
         private string DescribeConsoleKey()
@@ -3451,6 +3621,86 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.RestoreBackpackSpace(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void ApplyMaxLevel()
+        {
+            int maxLevel;
+            if (TryParseValueInput(
+                    this._MaxLevelInput,
+                    this._MaxLevelStock,
+                    GamePatcher.MaxLevelMaxValue,
+                    out maxLevel) == false)
+            {
+                MessageBox.Show(
+                    "Max level must be a whole number between " +
+                    FormatCapValue(this._MaxLevelStock) +
+                    " (stock) and " +
+                    FormatCapValue(GamePatcher.MaxLevelMaxValue) +
+                    ". Nothing was changed.",
+                    "game patches",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            var opWarning = this.MaxLevelOpWarningText;
+            var confirm = MessageBox.Show(
+                "Raise the max level in " + this.GamePatchExeName + " to " + maxLevel + "?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
+                "• the level-cap sites in the exe are changed — the same edit the Hex Multitool makes\n" +
+                "• characters can level past " + FormatCapValue(this._MaxLevelStock) + " and enemies scale with them\n" +
+                "• \"Restore max level\" puts the stock cap back at any time\n\n" +
+                (string.IsNullOrEmpty(opWarning) == true
+                    ? ""
+                    : opWarning + "\n\n") +
+                "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just apply the max level again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.ApplyMaxLevel(
+                this.GameExePath, this.GamePatchGame, maxLevel);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreMaxLevel()
+        {
+            var confirm = MessageBox.Show(
+                "Restore the max level in " + this.GamePatchExeName + "?\n\n" +
+                "The cap goes back to the stock " + FormatCapValue(this._MaxLevelStock) + ". Characters already above it keep their level and gear — they just stop gaining levels until the cap is raised again. The sanity check, console, array-limit, currency and space patches are not touched.\n\n" +
+                "Quit the game first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreMaxLevel(this.GameExePath, this.GamePatchGame);
             MessageBox.Show(
                 result.Message,
                 "game patches",
