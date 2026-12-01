@@ -249,15 +249,14 @@
             </TextBlock>
         </StackPanel>
         <!-- Font credit — the Kiss Land title font is Alexander's (QMM) own
-             work. No link for now: his Boosty page (boosty.to/quality_motion_music)
-             was checked Nov 30, 2026 and is BANNED — "the user is blocked" —
-             with nothing to buy, so a buy link would be dead. Add a link here
-             later if Terry picks one (YouTube / Telegram). -->
+             work. He sells it through Telegram (Tribute bot):
+             https://t.me/tribute/app?startapp=pspt — added Nov 30, 2026.
+             His old Boosty page is BANNED, so that link stays out. -->
         <TextBlock Grid.Row="3"
                    TextWrapping="Wrap"
                    Margin="4"
                    Foreground="{DynamicResource TjText}">
-            <Run Text="The Kiss Land title font was made by QMM / Alexander." />
+            <Run Text="The Kiss Land title font was made by QMM / Alexander. If you want to support him, you can buy it " /><Hyperlink NavigateUri="https://t.me/tribute/app?startapp=pspt" gbx:HyperlinkExtensions.IsExternal="true">here</Hyperlink><Run Text="." />
         </TextBlock>
         <TextBlock Grid.Row="4"
                    TextWrapping="Wrap"

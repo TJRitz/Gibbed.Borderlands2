@@ -867,18 +867,18 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 return this._AddAllItemsAxton == true &&
-                return this._AddAllItemsMaya == true &&
-                return this._AddAllItemsSalvador == true &&
-                return this._AddAllItemsZer0 == true &&
-                return this._AddAllItemsGaige == true &&
-                return this._AddAllItemsKrieg == true &&
-                return this._AddAllItemsRelics == true &&
-                return this._AddAllItemsShields == true &&
-                return this._AddAllItemsGrenadeMods == true &&
-                return this._AddAllItemsUsableItems == true &&
-                return this._AddAllItemsCustomizations == true &&
-                return this._AddAllItemsMissionItems == true &&
-                return this._AddAllItemsOther == true;
+                this._AddAllItemsMaya == true &&
+                this._AddAllItemsSalvador == true &&
+                this._AddAllItemsZer0 == true &&
+                this._AddAllItemsGaige == true &&
+                this._AddAllItemsKrieg == true &&
+                this._AddAllItemsRelics == true &&
+                this._AddAllItemsShields == true &&
+                this._AddAllItemsGrenadeMods == true &&
+                this._AddAllItemsUsableItems == true &&
+                this._AddAllItemsCustomizations == true &&
+                this._AddAllItemsMissionItems == true &&
+                this._AddAllItemsOther == true;
             }
             set
             {
