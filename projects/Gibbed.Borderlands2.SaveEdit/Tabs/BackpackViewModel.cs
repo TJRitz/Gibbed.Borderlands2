@@ -120,7 +120,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         // The "main parts" half of the "all parts" choice: every weapon
         // part except the body. Game stage is included (it is a part in
         // the dropdown); the identity (type, balance, manufacturer,
-        // grade) is not copied with main parts.
+        // grade) is not copied with main parts, and neither are prefix
+        // and title — the name is made of those two, so the target keeps
+        // its own name instead of taking the source gun's.
         private static readonly string[] _SyncWeaponMainParts = new[]
         {
             "grip",
@@ -131,14 +133,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             "accessory #1",
             "accessory #2",
             "material",
-            "prefix",
-            "title",
             "game stage",
         };
 
         // Item parts. "all parts" is the first entry; "everything" also
         // copies the item itself, while "main parts" copies just these
-        // parts (alpha through title) with no identity change.
+        // parts (alpha through material) with no identity change — prefix
+        // and title stay out, so the target keeps its own name.
         private static readonly string[] _SyncItemAspects = new[]
         {
             "all parts",
@@ -154,6 +155,21 @@ namespace Gibbed.Borderlands2.SaveEdit
             "prefix",
             "title",
             "level",
+        };
+
+        // The "main parts" half of the "all parts" choice for items:
+        // every item part except prefix and title.
+        private static readonly string[] _SyncItemMainParts = new[]
+        {
+            "alpha",
+            "beta",
+            "gamma",
+            "delta",
+            "epsilon",
+            "zeta",
+            "eta",
+            "theta",
+            "material",
         };
 
         static BackpackViewModel()
@@ -1705,9 +1721,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             // "all parts" asks what to copy first (only when there is
             // actually something to sync to). Cancel syncs nothing.
-            // "main parts" for items is the same part list as
-            // "everything" (alpha through title); the only difference
-            // is that "everything" also copies the item itself.
+            // "main parts" for items copies alpha through material;
+            // "everything" also copies prefix, title and the item itself.
             var copyEverything = true;
             var syncedAspect = this.SelectedSyncPartsAspect;
             if (this.SelectedSyncPartsAspect == "all parts" && targets.Count > 0)
@@ -1723,7 +1738,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var aspects = this.SelectedSyncPartsAspect == "all parts"
-                ? _SyncItemAspects.Skip(1)
+                ? (copyEverything ? _SyncItemAspects.Skip(1).ToArray() : _SyncItemMainParts)
                 : new[] { this.SelectedSyncPartsAspect };
 
             var synced = 0;
