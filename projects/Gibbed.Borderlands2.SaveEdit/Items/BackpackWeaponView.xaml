@@ -39,6 +39,7 @@
     </d:DesignerProperties.DesignStyle>
     <UserControl.Resources>
         <gbx:ContainsToVisiblityConverter x:Key="ContainsToVisiblityConverter1" />
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter1" />
         <local:PartDisplayNameConverter x:Key="PartDisplayNameConverter" />
         <local:PartDisplayNameWithDlcConverter x:Key="PartDisplayNameWithDlcConverter" />
         <v:WeaponTypeValidationRule x:Key="WeaponTypeValidator" />
@@ -185,6 +186,12 @@
         <DockPanel Grid.Row="3"
                    Grid.Column="1"
                    LastChildFill="True">
+            <Image DockPanel.Dock="Right"
+                   Width="16"
+                   Margin="2,0,0,0"
+                   Source="..\Resources\fugue\exclamation.png"
+                   ToolTip="This manufacturer doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
+                   Visibility="{Binding Path=ManufacturerNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="ManufacturerComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Manufacturer, Mode=TwoWay}"
@@ -239,6 +246,12 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
+            <Image DockPanel.Dock="Right"
+                   Width="16"
+                   Margin="2,0,0,0"
+                   Source="..\Resources\fugue\exclamation.png"
+                   ToolTip="This body doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
+                   Visibility="{Binding Path=BodyPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
             <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="BodyPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=BodyPart, Mode=TwoWay}"

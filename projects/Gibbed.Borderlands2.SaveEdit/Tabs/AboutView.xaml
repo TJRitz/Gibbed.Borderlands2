@@ -164,7 +164,9 @@
             <LineBreak />
             <Run Text="— The three sync-parts dropdowns are the same height as the Sync Parts button now." />
             <LineBreak />
-            <Run Text="— Manufacturer and Body are free to change now: pick any manufacturer or body for the weapon type, not just the ones from its balance." />            <LineBreak />
+            <Run Text="— Manufacturer and Body are free to change now: pick any manufacturer or body for the weapon type, not just the ones from its balance." />
+            <LineBreak />
+            <Run Text="— Manufacturer and Body now warn when they don't match the gun's balance: a warning icon next to the part says it isn't legal and the game may remove it when you load in. The disable sanity checker box turns the warnings off." />
             <Run Text="— Missions tab sections start closed." />
             <LineBreak />
             <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />

@@ -3,6 +3,7 @@
  * exactly as they are instead of being cleared back to None.
  */
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -17,7 +18,28 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Backpack and Bank tabs) to turn the warnings off, so modded parts
         // are never flagged. Applies to saves and codes opened or pasted
         // after changing it.
-        public static bool IsEnabled { get; set; } = true;
+        // Raised whenever IsEnabled changes (for example the "disable sanity
+        // checker" check box on the Backpack and Bank tabs), so item views
+        // can hide or show their warning icons live. Item view models listen
+        // through a weak self-unsubscribing handler, so the static event
+        // never keeps a discarded slot view model alive.
+        public static event EventHandler IsEnabledChanged;
+
+        private static bool _IsEnabled = true;
+        public static bool IsEnabled
+        {
+            get { return _IsEnabled; }
+            set
+            {
+                if (_IsEnabled == value)
+                {
+                    return;
+                }
+
+                _IsEnabled = value;
+                IsEnabledChanged?.Invoke(null, EventArgs.Empty);
+            }
+        }
 
         // Always make sure an item's current value is in its drop-down
         // list, so the combo box never clears it back to None when the

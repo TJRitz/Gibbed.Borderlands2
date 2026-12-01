@@ -58,6 +58,27 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.WeaponType);
             this.BuildBalanceAssets();
             this.UpdateDisplayName();
+
+            // Added 2026-11-30 (TJRitz fork): the balance warnings below
+            // must follow the "disable sanity checker" switch live. The
+            // switch lives on the tab view models and only flips the static
+            // flag, so this view model listens for the flag change through
+            // a weak self-unsubscribing handler - the static event must
+            // never keep a discarded slot view model alive.
+            var weakSelf = new WeakReference<BaseWeaponViewModel>(this);
+            EventHandler sanityHandler = null;
+            sanityHandler = (sender, e) =>
+            {
+                if (weakSelf.TryGetTarget(out var viewModel) == true)
+                {
+                    viewModel.UpdateBalanceWarnings();
+                }
+                else
+                {
+                    SanityCheckerSettings.IsEnabledChanged -= sanityHandler;
+                }
+            };
+            SanityCheckerSettings.IsEnabledChanged += sanityHandler;
         }
 
         private static string GenerateDisplayName(string weaponTypePath, string prefixPartPath, string titlePartPath)
@@ -117,6 +138,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this._Weapon.Manufacturer = value;
                 this.NotifyOfPropertyChange(nameof(Manufacturer));
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -137,6 +159,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this._Weapon.BodyPart = value;
                 this.NotifyOfPropertyChange(nameof(BodyPart));
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -349,6 +372,16 @@ namespace Gibbed.Borderlands2.SaveEdit
         private IEnumerable<string> _Accessory1PartAssets;
         private IEnumerable<string> _Accessory2PartAssets;
         private IEnumerable<string> _MaterialPartAssets;
+
+        // Added 2026-11-30 (TJRitz fork): the current balance's own lists,
+        // for the "doesn't match the balance" warnings. The drop-down lists
+        // above are pooled across the weapon type, so they cannot tell a
+        // cross-balance pick from a legal one.
+        private List<string> _BalanceManufacturers;
+        private List<string> _BalanceBodyParts;
+        private List<string> _PooledBodyParts;
+        private bool _ManufacturerNotInBalance;
+        private bool _BodyPartNotInBalance;
         #endregion
 
         #region Properties
@@ -463,12 +496,70 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(MaterialPartAssets));
             }
         }
+
+        // Added 2026-11-30 (TJRitz fork): true when the picked value is
+        // legal for the weapon type but not for this weapon's balance.
+        // Bound to the warning icon next to the Manufacturer/Body rows.
+        // False when the sanity checker is disabled.
+        public bool ManufacturerNotInBalance
+        {
+            get { return this._ManufacturerNotInBalance; }
+            private set
+            {
+                if (this._ManufacturerNotInBalance == value)
+                {
+                    return;
+                }
+
+                this._ManufacturerNotInBalance = value;
+                this.NotifyOfPropertyChange(nameof(ManufacturerNotInBalance));
+            }
+        }
+
+        public bool BodyPartNotInBalance
+        {
+            get { return this._BodyPartNotInBalance; }
+            private set
+            {
+                if (this._BodyPartNotInBalance == value)
+                {
+                    return;
+                }
+
+                this._BodyPartNotInBalance = value;
+                this.NotifyOfPropertyChange(nameof(BodyPartNotInBalance));
+            }
+        }
         #endregion
 
         private readonly string[] _NoneAssets = new[]
         {
             "None"
         };
+
+        // Added 2026-11-30 (TJRitz fork): recompute the balance warnings.
+        // A pick warns when it is not in the current balance's own list;
+        // "None" never warns, and there is no warning at all when there is
+        // no valid balance to compare against. The Body warning is exclusive
+        // with the existing icon: it only fires for a body that IS valid for
+        // the weapon type, so the old icon, bound to the pooled list, stays
+        // the one that flags bodies from another type or made-up values.
+        private void UpdateBalanceWarnings()
+        {
+            var enabled = SanityCheckerSettings.IsEnabled;
+            this.ManufacturerNotInBalance = enabled &&
+                this._BalanceManufacturers != null &&
+                this.Manufacturer != null &&
+                this.Manufacturer != "None" &&
+                this._BalanceManufacturers.Contains(this.Manufacturer) == false;
+            this.BodyPartNotInBalance = enabled &&
+                this._BalanceBodyParts != null &&
+                this._PooledBodyParts != null &&
+                this.BodyPart != null &&
+                this.BodyPart != "None" &&
+                this._BalanceBodyParts.Contains(this.BodyPart) == false &&
+                this._PooledBodyParts.Contains(this.BodyPart) == true;
+        }
 
         private void BuildBalanceAssets()
         {
@@ -508,6 +599,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.Accessory1PartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Accessory1Part);
                 this.Accessory2PartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.Accessory2Part);
                 this.MaterialPartAssets = SanityCheckerSettings.IncludeCurrentValue(_NoneAssets, this.MaterialPart);
+                this._BalanceManufacturers = null;
+                this._BalanceBodyParts = null;
+                this._PooledBodyParts = null;
+                this.UpdateBalanceWarnings();
             }
             else
             {
@@ -537,6 +632,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                     bodyParts.AddRange(pooledBalance.Parts.BodyParts);
                 }
 
+                // The balance's own lists, for the warnings above: the
+                // pooled lists cannot tell a cross-balance pick from a
+                // legal one. A null Manufacturers list means the balance
+                // declares none, so it is treated as empty.
+                this._BalanceManufacturers = balance.Manufacturers != null
+                    ? new List<string>(balance.Manufacturers)
+                    : new List<string>();
+                this._BalanceBodyParts = balance.Parts.BodyParts != null
+                    ? new List<string>(balance.Parts.BodyParts)
+                    : new List<string>();
+                this._PooledBodyParts = bodyParts;
                 this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(manufacturers), this.Manufacturer);
                 this.BodyPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(bodyParts), this.BodyPart);
                 this.GripPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.GripParts), this.GripPart);
@@ -547,6 +653,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.Accessory1PartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.Accessory1Parts), this.Accessory1Part);
                 this.Accessory2PartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.Accessory2Parts), this.Accessory2Part);
                 this.MaterialPartAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(balance.Parts.MaterialParts), this.MaterialPart);
+                this.UpdateBalanceWarnings();
             }
         }
         #endregion

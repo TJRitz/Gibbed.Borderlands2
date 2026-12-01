@@ -59,6 +59,7 @@ those lines into that version's section.
 - New Weapon and New Item pickers are grouped and collapsible now: weapons by type then rarity, items by category (class mods per Vault Hunter, relics, shields, grenade mods, usable items, customizations).
 - The three sync-parts dropdowns are the same height as the Sync Parts button now.
 - Manufacturer and Body are free to change now: pick any manufacturer or body for the weapon type, not just the ones from its balance.
+- Manufacturer and Body now warn when they don't match the gun's balance: a warning icon next to the part says it isn't legal and the game may remove it when you load in. The disable sanity checker box turns the warnings off.
 - Missions tab sections start closed.
 - Expander headers open with a click anywhere on the row, not just the arrow.
 - Error log file lives in a logs folder next to the exe.
