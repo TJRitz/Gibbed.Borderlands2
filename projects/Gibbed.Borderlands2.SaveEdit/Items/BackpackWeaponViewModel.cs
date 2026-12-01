@@ -58,6 +58,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._BackpackWeapon.QuickSlot = value;
                 this.NotifyOfPropertyChange(nameof(QuickSlot));
                 this.NotifyOfPropertyChange(nameof(DisplayGroup));
+                this.NotifyOfPropertyChange(nameof(DisplayGroupOrder));
             }
         }
 
@@ -103,6 +104,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 return base.DisplayGroup;
+            }
+        }
+
+        // Equipped guns sort above the Weapons group.
+        public override int DisplayGroupOrder
+        {
+            get
+            {
+                if (this.QuickSlot != QuickWeaponSlot.None)
+                {
+                    return 0;
+                }
+
+                return base.DisplayGroupOrder;
             }
         }
         #endregion

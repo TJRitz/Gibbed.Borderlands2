@@ -231,6 +231,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // the backpack list) comes from this, so tell the list when
                 // it changes (e.g. after an "All Parts" item sync).
                 this.NotifyOfPropertyChange(nameof(DisplayGroup));
+                this.NotifyOfPropertyChange(nameof(DisplayCategory));
+                this.NotifyOfPropertyChange(nameof(DisplayCategoryOrder));
                 this.BuildBalanceAssets();
                 this.UpdateDisplayName();
             }
@@ -536,7 +538,21 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Modified 2026-11-30 (TJRitz fork): the list groups in two levels —
+        // Weapons / Items / Equipped on top, then the kind inside it. The
+        // kind used to be DisplayGroup itself; it is DisplayCategory now,
+        // so the top level stays "Items (n)" with the overall total.
         public virtual string DisplayGroup
+        {
+            get { return "Items"; }
+        }
+
+        public virtual int DisplayGroupOrder
+        {
+            get { return 2; }
+        }
+
+        public virtual string DisplayCategory
         {
             get
             {
@@ -545,6 +561,18 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Unknown";
                 }
                 return GetDisplayNameForItemType(item.Type);
+            }
+        }
+
+        public virtual int DisplayCategoryOrder
+        {
+            get
+            {
+                if (InfoManager.Items.TryGetValue(this.Item, out var item) == false)
+                {
+                    return 7;
+                }
+                return GetItemTypeOrder(item.Type);
             }
         }
         #endregion
@@ -591,6 +619,47 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             return "Unknown";
+        }
+
+        // Added 2026-11-30 (TJRitz fork): the order the item kinds sort
+        // in inside the Items group — shields, grenade mods, class mods,
+        // relics, customizations, mission items, personal, unknown.
+        private static int GetItemTypeOrder(ItemType itemType)
+        {
+            switch (itemType)
+            {
+                case ItemType.Shield:
+                {
+                    return 0;
+                }
+                case ItemType.GrenadeMod:
+                {
+                    return 1;
+                }
+                case ItemType.ClassMod:
+                case ItemType.CrossDLCClassMod:
+                {
+                    return 2;
+                }
+                case ItemType.Artifact:
+                {
+                    return 3;
+                }
+                case ItemType.UsableCustomizationItem:
+                {
+                    return 4;
+                }
+                case ItemType.MissionItem:
+                {
+                    return 5;
+                }
+                case ItemType.UsableItem:
+                {
+                    return 6;
+                }
+            }
+
+            return 7;
         }
 
         #region Assets

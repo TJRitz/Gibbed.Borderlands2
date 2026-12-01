@@ -148,6 +148,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Weapon.Balance = value;
                 this.NotifyOfPropertyChange(nameof(Balance));
+                // The weapon's kind in the list comes from the balance, so
+                // tell the list when it changes (e.g. after a sync).
+                this.NotifyOfPropertyChange(nameof(DisplayCategory));
+                this.NotifyOfPropertyChange(nameof(DisplayCategoryOrder));
                 this.BuildPartAssets();
             }
         }
@@ -442,6 +446,137 @@ namespace Gibbed.Borderlands2.SaveEdit
         public virtual string DisplayGroup
         {
             get { return "Weapons"; }
+        }
+
+        // Added 2026-11-30 (TJRitz fork): the list groups in two levels —
+        // Weapons / Items / Equipped on top, then the kind inside it.
+        // DisplayGroupOrder puts Equipped first (0), Weapons (1), Items (2).
+        public virtual int DisplayGroupOrder
+        {
+            get { return 1; }
+        }
+
+        // The weapon's kind, from its balance — the balance is the data
+        // truth (a gun is an assault rifle because its balance says so,
+        // not because the game has seen it). The balance definition
+        // carries the type, inherited through its base chain, so this
+        // works for every balance the data files know; a balance they
+        // don't know (a modded gun) falls back to reading the type
+        // straight off the balance path, and anything else is Unknown.
+        public virtual string DisplayCategory
+        {
+            get { return GetDisplayNameForWeaponType(GetWeaponType(this.Balance)); }
+        }
+
+        public virtual int DisplayCategoryOrder
+        {
+            get { return GetWeaponTypeOrder(GetWeaponType(this.Balance)); }
+        }
+
+        private static WeaponType GetWeaponType(string balance)
+        {
+            if (string.IsNullOrEmpty(balance) == false &&
+                InfoManager.WeaponBalance.TryGetValue(balance, out var definition) == true &&
+                definition.WeaponType != null)
+            {
+                return definition.WeaponType.Type;
+            }
+
+            if (string.IsNullOrEmpty(balance) == false)
+            {
+                if (balance.IndexOf("Weap_Pistol", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return WeaponType.Pistol;
+                }
+                if (balance.IndexOf("Weap_SMG", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return WeaponType.SMG;
+                }
+                if (balance.IndexOf("Weap_AssaultRifle", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return WeaponType.AssaultRifle;
+                }
+                if (balance.IndexOf("Weap_Shotgun", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return WeaponType.Shotgun;
+                }
+                if (balance.IndexOf("Weap_SniperRifle", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return WeaponType.SniperRifle;
+                }
+                if (balance.IndexOf("Weap_Launcher", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return WeaponType.RocketLauncher;
+                }
+            }
+
+            return WeaponType.Unknown;
+        }
+
+        private static string GetDisplayNameForWeaponType(WeaponType weaponType)
+        {
+            switch (weaponType)
+            {
+                case WeaponType.Pistol:
+                {
+                    return "Pistols";
+                }
+                case WeaponType.SMG:
+                {
+                    return "SMGs";
+                }
+                case WeaponType.AssaultRifle:
+                {
+                    return "Assault Rifles";
+                }
+                case WeaponType.Shotgun:
+                {
+                    return "Shotguns";
+                }
+                case WeaponType.SniperRifle:
+                {
+                    return "Sniper Rifles";
+                }
+                case WeaponType.RocketLauncher:
+                {
+                    return "Rocket Launchers";
+                }
+            }
+
+            return "Unknown";
+        }
+
+        private static int GetWeaponTypeOrder(WeaponType weaponType)
+        {
+            switch (weaponType)
+            {
+                case WeaponType.Pistol:
+                {
+                    return 0;
+                }
+                case WeaponType.SMG:
+                {
+                    return 1;
+                }
+                case WeaponType.AssaultRifle:
+                {
+                    return 2;
+                }
+                case WeaponType.Shotgun:
+                {
+                    return 3;
+                }
+                case WeaponType.SniperRifle:
+                {
+                    return 4;
+                }
+                case WeaponType.RocketLauncher:
+                {
+                    return 5;
+                }
+            }
+
+            return 6;
         }
         #endregion
 

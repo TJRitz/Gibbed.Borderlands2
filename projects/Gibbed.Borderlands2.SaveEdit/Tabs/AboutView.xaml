@@ -116,6 +116,8 @@
                        Foreground="{DynamicResource TjText}">
                 <Run Text="— New Weapon and New Item pickers are grouped and collapsible now: weapons by type then rarity, items by category (class mods per Vault Hunter, relics, shields, grenade mods, usable items, customizations)." />
                 <LineBreak />
+                <Run Text="— Backpack and Bank lists are grouped now: weapons sit in collapsible sections by type (pistols, SMGs, assault rifles, shotguns, sniper rifles, rocket launchers) and items by kind (shields, grenade mods, class mods, relics, customizations, mission items) — the editor knows what each thing is from its balance, so anything you add lands in the right section straight away, no trip in-game needed." />
+                <LineBreak />
                 <Run Text="— New Weapon and New Item: pick a DLC set, then pick the weapon or item by its real name — the editor loads all its parts for you, prefix and title included." />
                 <LineBreak />
                 <Run Text="— Backpack and Bank dropdowns show real part names too, and the Type box shows the weapon's name and its DLC (Peak Opener Assault Rifle — Commander Lilith and the Fight for Sanctuary)." />
@@ -289,6 +291,10 @@
             <Run Text="— Pre-Sequel port." />
             <LineBreak />
             <Run Text="— Installable version with auto updater." />
+            <LineBreak />
+            <Run Text="— Custom presets in Settings: define your own part presets for weapons and items and apply them with a preset button." />
+            <LineBreak />
+            <Run Text="— Settings that survive updates: stored in your AppData folder instead of next to the exe, so deleting the old folder to update no longer wipes them — your existing settings move over automatically the first time." />
         </TextBlock>
         <TextBlock Grid.Row="5"
                    TextWrapping="Wrap"

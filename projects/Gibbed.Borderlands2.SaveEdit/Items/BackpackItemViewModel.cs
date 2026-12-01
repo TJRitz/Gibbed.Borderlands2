@@ -69,6 +69,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._BackpackItem.Equipped = value.HasValue == false ? false : value.Value;
                 this.NotifyOfPropertyChange(nameof(Equipped));
                 this.NotifyOfPropertyChange(nameof(DisplayGroup));
+                this.NotifyOfPropertyChange(nameof(DisplayGroupOrder));
             }
         }
 
@@ -114,6 +115,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 return base.DisplayGroup;
+            }
+        }
+
+        // Equipped items sort above the Items group.
+        public override int DisplayGroupOrder
+        {
+            get
+            {
+                if (this.Equipped == true)
+                {
+                    return 0;
+                }
+
+                return base.DisplayGroupOrder;
             }
         }
         #endregion

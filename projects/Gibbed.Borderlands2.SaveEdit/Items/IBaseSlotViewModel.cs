@@ -29,5 +29,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         IPackableSlot BaseSlot { get; }
         string DisplayName { get; }
         string DisplayGroup { get; }
+        string DisplayCategory { get; }
+        int DisplayGroupOrder { get; }
+        int DisplayCategoryOrder { get; }
     }
 }

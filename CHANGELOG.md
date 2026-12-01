@@ -8,7 +8,7 @@ those lines into that version's section.
 
 ## [Unreleased]
 
-- (nothing yet — new changes go here until the next release)
+- Backpack and Bank lists are grouped now: weapons sit in collapsible sections by type (pistols, SMGs, assault rifles, shotguns, sniper rifles, rocket launchers) and items by kind (shields, grenade mods, class mods, relics, customizations, mission items) — the editor knows what each thing is from its balance, so anything you add lands in the right section straight away, no trip in-game needed. The Weapons and Items totals stay at the top.
 
 ## [1.0] — unreleased
 
