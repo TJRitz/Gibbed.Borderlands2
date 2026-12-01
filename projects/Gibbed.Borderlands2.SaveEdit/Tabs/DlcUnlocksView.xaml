@@ -100,6 +100,8 @@
                     <TextBlock Style="{StaticResource DlcBodyTextStyle}"
                                Text="These edits unlock things in your save/profile. The game still checks that you own the DLC — areas, items and characters from DLC you don't own won't load." />
                     <TextBlock Style="{StaticResource DlcMutedTextStyle}"
+                               Text="Completing a DLC unlocks its raid — the raid mission is left ready for you to accept in-game." />
+                    <TextBlock Style="{StaticResource DlcMutedTextStyle}"
                                Text="Everything here edits through the Fast Travel, Missions, Character and Profile tabs — the same state you see there — and nothing is written until you save. Mission completion changes status only; objective counters are left alone, exactly like the Missions tab. Warnings here never block an edit." />
                     <TextBlock Style="{StaticResource DlcMutedTextStyle}"
                                Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}"
@@ -164,7 +166,7 @@
                                     <Button Content="complete missions"
                                             Margin="0,0,6,6"
                                             Padding="10,4"
-                                            ToolTip="set every mission in this DLC to complete (Borderlands 2 also adds missing chain missions)"
+                                            ToolTip="set every mission in this DLC to complete (Borderlands 2 also adds missing chain missions); the raid mission is left ready to accept"
                                             Visibility="{Binding Path=HasMissions, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                             IsEnabled="{Binding Path=CanEditMissions, Mode=OneWay}">
                                         <cal:Message.Attach>[Event Click] = [Action DoCompleteMissions]</cal:Message.Attach>

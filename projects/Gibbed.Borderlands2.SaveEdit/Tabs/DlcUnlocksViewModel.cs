@@ -42,7 +42,10 @@
 // only (no mission table exists for it); Pre-Sequel profile unlocks
 // are not covered (format unverified); mission completion is
 // status-only, objective counters untouched, matching the Missions
-// tab's existing behaviour.
+// tab's existing behaviour. Completing a DLC's chain is what makes
+// its raid available in-game, so Complete missions leaves raid
+// missions not started — ready to accept — instead of completing
+// them (the raid boss spawns from accepting the raid mission).
 
 using System;
 using System.Collections.Generic;
@@ -414,6 +417,32 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.RefreshCounts();
         }
 
+        // Raid missions are derived from the mission data itself,
+        // never from invented IDs: a mission is a raid mission when
+        // its display name or asset code says so. In the Borderlands
+        // 2 table that matches Hyperius / Master Gee / Pete /
+        // Voracidous the Invincible, Raiders of the Last Boss (the
+        // Ancient Dragons raid — the data carries no mission named
+        // "The Ancient Dragons of Destruction"), A Most Cacophonous
+        // Lure, and Grandma Flexington's Story: Raid Difficulty.
+        // The Pre-Sequel has no mission table, so its rows match on
+        // the same name/code patterns when present in the save
+        // (e.g. a code carrying "Raid" or "Eclipse").
+        internal static bool IsRaidMission(string code, string name)
+        {
+            if (string.IsNullOrEmpty(name) == false &&
+                (name.IndexOf("Invincible", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 name.IndexOf("Raid", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 name.IndexOf("Eclipse", StringComparison.OrdinalIgnoreCase) >= 0))
+            {
+                return true;
+            }
+
+            return string.IsNullOrEmpty(code) == false &&
+                   (code.IndexOf("Raid", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    code.IndexOf("Eclipse", StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
         internal void CompleteMissions(DlcCardViewModel card)
         {
             var playthrough = this.SelectedPlaythrough;
@@ -427,13 +456,39 @@ namespace Gibbed.Borderlands2.SaveEdit
             var completed = 0;
             var added = 0;
             var alreadyComplete = 0;
+            // Raid missions are never completed by this action:
+            // completing the chain is what makes the raid available,
+            // and the raid boss spawns from accepting the raid
+            // mission, so each one is left (or put back to) not
+            // started, ready to accept in-game.
+            var raidReady = new List<string>();
 
             if (MissionViewModel.UsesMissionTable == true)
             {
                 foreach (var entry in MissionViewModel.GetDlcMissions(card.PackageId))
                 {
                     var row = FindRow(playthrough, entry.Key);
-                    if (row == null)
+                    if (IsRaidMission(entry.Key, entry.Value.Name) == true)
+                    {
+                        if (row == null)
+                        {
+                            if (playthrough.AddMission(
+                                    entry.Key, entry.Value,
+                                    MissionStatus.NotStarted) == true)
+                            {
+                                raidReady.Add(entry.Value.Name);
+                            }
+                        }
+                        else
+                        {
+                            if (row.Data.Status != MissionStatus.NotStarted)
+                            {
+                                row.StatusName = "not started";
+                            }
+                            raidReady.Add(entry.Value.Name);
+                        }
+                    }
+                    else if (row == null)
                     {
                         if (playthrough.AddMission(
                                 entry.Key, entry.Value, MissionStatus.Complete) == true)
@@ -452,7 +507,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                 }
 
-                if (added > 0)
+                if (added > 0 || raidReady.Count > 0)
                 {
                     this._Mission.NotifyDlcMissionsChanged();
                 }
@@ -461,7 +516,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 foreach (var row in DlcRows(playthrough, card.PackageId))
                 {
-                    if (row.Data.Status == MissionStatus.Complete)
+                    if (IsRaidMission(row.Code, row.DisplayName) == true)
+                    {
+                        if (row.Data.Status != MissionStatus.NotStarted)
+                        {
+                            row.StatusName = "not started";
+                        }
+                        raidReady.Add(row.DisplayName);
+                    }
+                    else if (row.Data.Status == MissionStatus.Complete)
                     {
                         alreadyComplete++;
                     }
@@ -489,6 +552,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 parts.Add(string.Format(
                     "{0} already complete", alreadyComplete));
+            }
+            if (raidReady.Count > 0)
+            {
+                parts.Add(string.Format(
+                    "raid mission{0} left ready to accept ({1})",
+                    raidReady.Count == 1 ? string.Empty : "s",
+                    string.Join(", ", raidReady.ToArray())));
             }
 
             this.StatusText = parts.Count == 0
@@ -803,9 +873,26 @@ namespace Gibbed.Borderlands2.SaveEdit
                                    row.Data.Status == MissionStatus.Complete;
                         });
                         var present = table.Count(e => FindRow(playthrough, e.Key) != null);
+                        // A raid mission sitting at not started is
+                        // ready to accept in-game (Complete missions
+                        // leaves it that way on purpose) — say so,
+                        // or "27 of 28 complete" reads like a miss.
+                        var raidReady = table.Any(e =>
+                        {
+                            if (IsRaidMission(e.Key, e.Value.Name) == false)
+                            {
+                                return false;
+                            }
+                            var row = FindRow(playthrough, e.Key);
+                            return row != null &&
+                                   row.Data.Status == MissionStatus.NotStarted;
+                        });
                         return string.Format(
-                            "Missions: {0} of {1} complete in {2} ({3} in the save)",
-                            complete, table.Count, playthrough.Name, present);
+                            "Missions: {0} of {1} complete in {2} ({3} in the save){4}",
+                            complete, table.Count, playthrough.Name, present,
+                            raidReady == true
+                                ? " — raid ready to accept"
+                                : string.Empty);
                     }
 
                     if (playthrough == null)
@@ -822,9 +909,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
 
                     return string.Format(
-                        "Missions: {0} of {1} complete in {2}",
+                        "Missions: {0} of {1} complete in {2}{3}",
                         rows.Count(r => r.Data.Status == MissionStatus.Complete),
-                        rows.Count, playthrough.Name);
+                        rows.Count, playthrough.Name,
+                        rows.Any(r =>
+                            IsRaidMission(r.Code, r.DisplayName) == true &&
+                            r.Data.Status == MissionStatus.NotStarted) == true
+                            ? " — raid ready to accept"
+                            : string.Empty);
                 }
             }
 
