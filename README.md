@@ -2,13 +2,17 @@
 
 [![Build](https://github.com/TJRitz/Gibbed.Borderlands2/actions/workflows/build.yml/badge.svg)](https://github.com/TJRitz/Gibbed.Borderlands2/actions)
 
-A fork of Rick Gibbed's Borderlands 2 save editor, rebuilt from the ground up with the quality-of-life features players have been asking for since 2017 — and now growing into one editor for the whole series, starting with Borderlands: The Pre-Sequel.
+A fork of Rick Gibbed's Borderlands 2 save editor — but not just a copy of it. This editor takes Rick's design and improves on it and expands on it: a modern UI, the quality-of-life features players have been asking for since 2017, and a plan bigger than Borderlands 2. The goal is one maintained editor for every game in the series.
 
-I got tired of setting every gun part one at a time. This fork fixes that, and a lot more. Designed and tested by TJ Ritz, built with Aurora.
+Rick's editor hasn't been maintained in years. Back on November 9, 2021, I asked Rick for a sync-all-parts button — the one thing I always wished the editor had. I never got a response, so I built it myself, and then I kept going: doing exactly what should have been done this entire time. Rick's name and credit stay right where they belong, and this fork is under the same zlib license he released his work under. This is his foundation, carried forward.
+
+Borderlands 2 and Borderlands: The Pre-Sequel are supported today. Borderlands 1, Borderlands 3, Tiny Tina's Wonderlands, Borderlands 4, and Borderlands 5 are on the roadmap.
+
+I got tired of setting every gun part one at a time. This editor fixes that, and a lot more. Designed and tested by TJ Ritz, built with Aurora.
 
 > **v1.0 is out now.** The first release is a zip here on the Releases page — download it, extract it anywhere, and run the exe inside.
 >
-> **The Pre-Sequel is coming.** The editor is becoming one editor for the whole series — it is now TJ Ritz's Borderlands Save Editor, and Borderlands: The Pre-Sequel support is in progress (open/edit/save, Backpack/Bank with Lasers and Oz Kits, Sync All, TJ's Perfect, BLOZ codes, Game Patches). Borderlands 2 is fully supported today; Pre-Sequel stat cards, its Custom Items catalog and the full theme pack follow.
+> **The Pre-Sequel is here.** This is now TJ Ritz's Borderlands Save Editor — one editor for the whole series. Borderlands: The Pre-Sequel is supported (open/edit/save, Backpack/Bank with Lasers and Oz Kits, Sync All, TJ's Perfect, BLOZ codes, Game Patches), alongside full Borderlands 2 support. Pre-Sequel stat cards, its Custom Items catalog and the full theme pack follow.
 
 ## Download
 
@@ -83,7 +87,7 @@ Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderl
 ## Coming next
 - Infinite ammo, unlock buttons for character and vehicle skins, and an add-a-skill picker.
 - Custom presets in Settings, and reorderable toolbar buttons.
-- Pre-Sequel port, then a better Borderlands 1 editor.
+- The rest of the series: Borderlands 1, Borderlands 3, Tiny Tina's Wonderlands, Borderlands 4, and Borderlands 5.
 
 ## Testers and feedback
 Join the Discord: https://discord.gg/nk88RvaUnB — report bugs, request features, and get the newest builds.
