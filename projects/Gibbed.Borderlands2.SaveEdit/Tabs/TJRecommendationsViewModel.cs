@@ -285,10 +285,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.ApplyPerfectToType("rocket launcher", 2, "rocket launcher", "rocket launchers");
         }
 
-        // TJ's theme pick (Nov 30, 2026): Kiss Land. The Theme setter
-        // saves and re-skins the editor live, so this is one line.
+        // TJ's theme pick (Nov 30, 2026): Kiss Land. Set the category
+        // first: the Settings theme box lists only the current
+        // category's themes, so changing Theme first would leave the
+        // box pointing at a list that no longer contains the theme,
+        // and it comes back blank.
         public void ApplyTheme()
         {
+            SettingsViewModel.Current.ThemeCategory = "Weeknd Albums";
             SettingsViewModel.Current.Theme = "Kiss Land";
             this.Status = "Theme set to Kiss Land — TJ's pick.";
         }

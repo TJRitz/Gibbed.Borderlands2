@@ -69,6 +69,7 @@ those lines into that version's section.
 - Fixed a crash when Sync Parts copied a whole gun onto one whose balance rejects its type (a Jakobs shotgun onto the Flakker): the editor now falls back instead of throwing, and Sync Parts copies the balance before the type.
 - Sync Parts "main parts" no longer copies the name: answering No keeps the target's own prefix and title, so a Flakker stays a Flakker instead of becoming a Filled Coach Gun.
 - New Weapon only lists packs that actually have a weapon in them: the Mechromancer pack, Poker Night, Loot Chest 2, Community Day 2013, the extra Headhunter pack and Peony are gone from that menu (they still show in New Item, where they do have things). Krieg's Buzzaxe is out of the weapon picker entirely — it's a skill weapon, not a usable gun.
+- Fixed clicking a weapon twice (or going back to one) wiping its balance and every part to None: the editor's dropdowns no longer follow the list cursor, and a blank pushback from a rebinding dropdown is ignored instead of overwriting the gun. TJ's Picks "Apply theme" also sets the theme category first, so the Settings theme box no longer comes back blank.
 - Missions tab sections start closed.
 - Expander headers open with a click anywhere on the row, not just the arrow.
 - Error log file lives in a logs folder next to the exe.

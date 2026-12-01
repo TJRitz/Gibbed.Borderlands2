@@ -185,6 +185,8 @@
             <LineBreak />
             <Run Text="— New Weapon only lists packs that actually have a weapon in them: the Mechromancer pack, Poker Night, Loot Chest 2, Community Day 2013, the extra Headhunter pack and Peony are gone from that menu (they still show in New Item, where they do have things). Krieg's Buzzaxe is out of the weapon picker entirely — it's a skill weapon, not a usable gun." />
             <LineBreak />
+            <Run Text="— Fixed clicking a weapon twice (or going back to one) wiping its balance and every part to None: the editor's dropdowns no longer follow the list cursor, and a blank pushback from a rebinding dropdown is ignored instead of overwriting the gun. TJ's Picks &quot;Apply theme&quot; also sets the theme category first, so the Settings theme box no longer comes back blank." />
+            <LineBreak />
             <Run Text="— Missions tab sections start closed." />
             <LineBreak />
             <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />

@@ -218,6 +218,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.Item; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.Item = value;
                 this.NotifyOfPropertyChange(nameof(Item));
                 // Modified 2026-11-29: the item's type (and so its group in
@@ -234,6 +241,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.Balance; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.Balance = value;
                 this.NotifyOfPropertyChange(nameof(Balance));
                 this.BuildPartAssets();
@@ -245,6 +259,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.Manufacturer; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.Manufacturer = value;
                 this.NotifyOfPropertyChange(nameof(Manufacturer));
                 this.UpdateBalanceWarnings();
@@ -266,6 +287,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.AlphaPart; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.AlphaPart = value;
                 this.NotifyOfPropertyChange(nameof(AlphaPart));
                 this.UpdateBalanceWarnings();
@@ -277,6 +305,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.BetaPart; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.BetaPart = value;
                 this.NotifyOfPropertyChange(nameof(BetaPart));
             }
@@ -287,6 +322,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.GammaPart; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.GammaPart = value;
                 this.NotifyOfPropertyChange(nameof(GammaPart));
             }
@@ -297,6 +339,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.DeltaPart; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.DeltaPart = value;
                 this.NotifyOfPropertyChange(nameof(DeltaPart));
             }
@@ -307,6 +356,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.EpsilonPart; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.EpsilonPart = value;
                 this.NotifyOfPropertyChange(nameof(EpsilonPart));
             }
@@ -317,6 +373,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.ZetaPart; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.ZetaPart = value;
                 this.NotifyOfPropertyChange(nameof(ZetaPart));
             }
@@ -327,6 +390,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.EtaPart; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.EtaPart = value;
                 this.NotifyOfPropertyChange(nameof(EtaPart));
             }
@@ -337,6 +407,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.ThetaPart; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.ThetaPart = value;
                 this.NotifyOfPropertyChange(nameof(ThetaPart));
             }
@@ -347,6 +424,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.MaterialPart; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.MaterialPart = value;
                 this.NotifyOfPropertyChange(nameof(MaterialPart));
             }
@@ -357,6 +441,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.PrefixPart; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.PrefixPart = value;
                 this.NotifyOfPropertyChange(nameof(PrefixPart));
                 this.UpdateDisplayName();
@@ -368,6 +459,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item.TitlePart; }
             set
             {
+                // A null/empty pushback from a rebinding ComboBox is
+                // never a real choice (the user clears with "None"),
+                // so ignore it instead of wiping the part.
+                if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
                 this._Item.TitlePart = value;
                 this.NotifyOfPropertyChange(nameof(TitlePart));
                 this.UpdateDisplayName();

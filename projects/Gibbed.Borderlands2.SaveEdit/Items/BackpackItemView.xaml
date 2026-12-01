@@ -97,7 +97,7 @@
                HorizontalContentAlignment="Right"
                Content="Type Filter:"
                Grid.Row="1" />
-        <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" Grid.Column="1"
+        <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" Grid.Column="1"
                         Grid.Row="1"
                         x:Name="ItemTypeFilterComboBox"
                         IsEditable="false"
@@ -127,7 +127,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="ItemComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ItemComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Item, Mode=TwoWay}"
                             ItemsSource="{Binding Path=FilteredItemAssets}"
@@ -198,7 +198,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="BalanceComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="BalanceComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Balance, Mode=TwoWay}"
                             ItemsSource="{Binding Path=BalanceAssets}"
@@ -260,7 +260,7 @@
                    Source="..\Resources\fugue\exclamation.png"
                    ToolTip="This manufacturer doesn't match this item's balance. It isn't legal for this item, and the game may remove it when you load in."
                    Visibility="{Binding Path=ManufacturerNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="ManufacturerComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ManufacturerComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Manufacturer, Mode=TwoWay}"
                             ItemsSource="{Binding Path=ManufacturerAssets}"
@@ -319,7 +319,7 @@
                    Source="..\Resources\fugue\exclamation.png"
                    ToolTip="This part doesn't match this item's balance. It isn't legal for this item, and the game may remove it when you load in."
                    Visibility="{Binding Path=AlphaPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="AlphaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="AlphaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=AlphaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=AlphaPartAssets}"
@@ -390,7 +390,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="BetaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="BetaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=BetaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=BetaPartAssets}"
@@ -461,7 +461,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="GammaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="GammaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=GammaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=GammaPartAssets}"
@@ -532,7 +532,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="DeltaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="DeltaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=DeltaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=DeltaPartAssets}"
@@ -603,7 +603,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="EpsilonPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="EpsilonPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=EpsilonPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=EpsilonPartAssets}"
@@ -674,7 +674,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="ZetaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ZetaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=ZetaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=ZetaPartAssets}"
@@ -745,7 +745,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="EtaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="EtaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=EtaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=EtaPartAssets}"
@@ -816,7 +816,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="ThetaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ThetaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=ThetaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=ThetaPartAssets}"
@@ -887,7 +887,7 @@
                     </MultiBinding>
                 </Image.Visibility>
             </Image>
-            <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" x:Name="MaterialPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="MaterialPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=MaterialPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=MaterialPartAssets}"
