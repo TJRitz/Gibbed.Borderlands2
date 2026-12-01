@@ -687,7 +687,19 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="3">
-                            <ScrollViewer>
+                            <!-- Scroll fix 2026-11-30: a bare ScrollViewer
+                                 here never shows a bar and the wheel does
+                                 nothing — the stock ListView style's
+                                 ScrollViewer settings (Vertical Auto,
+                                 CanContentScroll) don't reach it, since
+                                 the theme's ListView style doesn't set
+                                 them. Set them here so the list scrolls
+                                 with the themed bar, wheel and keyboard,
+                                 and virtualization stays on. -->
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          CanContentScroll="True"
+                                          Focusable="False">
                                 <ItemsPresenter />
                             </ScrollViewer>
                         </Border>
