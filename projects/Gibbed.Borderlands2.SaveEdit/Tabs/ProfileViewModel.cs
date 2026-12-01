@@ -47,6 +47,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         private uint _GoldenKeys;
         private uint _GoldenKeysLoaded;
         private bool _HasGoldenKeys;
+        // Added 2026-12-01 (DLC Unlocks tab): heads & skins unlock
+        // state for record 0x062c. The unlock itself is requested here
+        // and applied in ExportData, so the profile file is only ever
+        // written by the normal profile-save path.
+        private bool _HasCustomizationRecord;
+        private bool _CustomizationsAllUnlocked;
+        private bool _UnlockCustomizationsRequested;
         private int _RecordCount;
         private bool _IsLoaded;
         #endregion
@@ -158,6 +165,39 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
         }
+
+        /// <summary>
+        /// True when the open profile carries the heads & skins unlock
+        /// record (0x062c). False before a profile opens and when the
+        /// record is absent — an absent record is never invented.
+        /// </summary>
+        public bool HasCustomizationRecord
+        {
+            get { return this._HasCustomizationRecord; }
+        }
+
+        /// <summary>
+        /// True when the 0x062c bitfield is already all-0xFF (every
+        /// head and skin unlocked), including after an unlock-all
+        /// request has been made for the next profile save.
+        /// </summary>
+        public bool CustomizationsAllUnlocked
+        {
+            get
+            {
+                return this._CustomizationsAllUnlocked == true ||
+                       this._UnlockCustomizationsRequested == true;
+            }
+        }
+
+        /// <summary>
+        /// True after the DLC Unlocks tab asked for unlock-all; the
+        /// fill is applied in ExportData when the profile is saved.
+        /// </summary>
+        public bool UnlockCustomizationsRequested
+        {
+            get { return this._UnlockCustomizationsRequested; }
+        }
         #endregion
 
         /// <summary>
@@ -197,8 +237,41 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._HasGoldenKeys = profile.TryGetGoldenKeys(out value);
             this.GoldenKeys = value;
             this._GoldenKeysLoaded = value;
+            this._HasCustomizationRecord = profile.HasCustomizationRecord;
+            this._CustomizationsAllUnlocked = profile.AreAllCustomizationsUnlocked;
+            this._UnlockCustomizationsRequested = false;
+            this.NotifyOfPropertyChange(nameof(HasCustomizationRecord));
+            this.NotifyOfPropertyChange(nameof(CustomizationsAllUnlocked));
+            this.NotifyOfPropertyChange(nameof(UnlockCustomizationsRequested));
             this.RecordCount = profile.Records.Count;
             this.IsLoaded = true;
+        }
+
+        /// <summary>
+        /// Asks for every head and skin to be unlocked (record 0x062c
+        /// filled with 0xFF) on the next profile save. Returns false
+        /// when no profile is open or the profile has no 0x062c record
+        /// — the record is never created. Unlock-all is the only
+        /// granularity the data supports: which bit is which
+        /// customization is unknown, so per-DLC unlocking is not
+        /// offered. See ProfileData.TryUnlockAllCustomizations.
+        /// </summary>
+        public bool RequestUnlockAllCustomizations()
+        {
+            if (this._IsLoaded == false ||
+                this._HasCustomizationRecord == false)
+            {
+                return false;
+            }
+
+            if (this._UnlockCustomizationsRequested == false)
+            {
+                this._UnlockCustomizationsRequested = true;
+                this.NotifyOfPropertyChange(nameof(UnlockCustomizationsRequested));
+                this.NotifyOfPropertyChange(nameof(CustomizationsAllUnlocked));
+            }
+
+            return true;
         }
 
         public void ExportData(ProfileData profile)
@@ -232,6 +305,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._GoldenKeys != this._GoldenKeysLoaded)
             {
                 profile.SetGoldenKeys(this._GoldenKeys);
+            }
+            // Heads & skins: apply the DLC Unlocks tab's unlock-all
+            // request. TryUnlockAllCustomizations fills 0x062c with
+            // 0xFF and is a no-op when the bytes are already all-0xFF,
+            // so an untouched profile keeps its original record.
+            if (this._UnlockCustomizationsRequested == true &&
+                this._HasCustomizationRecord == true)
+            {
+                profile.TryUnlockAllCustomizations();
             }
         }
     }

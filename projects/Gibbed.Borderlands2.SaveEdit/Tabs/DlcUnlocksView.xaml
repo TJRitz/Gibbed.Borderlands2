@@ -1,0 +1,220 @@
+<!--
+/* Borderlands 2 Save Editor - TJRitz fork addition (2026-12-01).
+ *
+ * DLC Unlocks tab: per-DLC station/mission unlocks, OP10, and the
+ * profile heads & skins unlock-all.
+ *
+ * This is a new file written for the fork, not part of the original
+ * software. Based on Gibbed's Borderlands 2 Save Editor
+ * (Copyright (c) 2019 Rick), released under the zlib license:
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+-->
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.DlcUnlocksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
+             mc:Ignorable="d">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="White" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <!-- Card styles mirror SettingsView's cards. They are defined here
+         (not borrowed from SettingsView) because section views are
+         built standalone — another view's local resources are
+         invisible to this one. Converters come from App.xaml only
+         (BooleanToVisibilityConverter1), for the same reason. -->
+    <UserControl.Resources>
+        <Style x:Key="DlcCardStyle"
+               TargetType="{x:Type Border}">
+            <Setter Property="Background"
+                    Value="{DynamicResource TjSurface}" />
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource TjBorder}" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+            <Setter Property="CornerRadius"
+                    Value="8" />
+            <Setter Property="Padding"
+                    Value="12" />
+            <Setter Property="Margin"
+                    Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="DlcCardHeadingStyle"
+               TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize"
+                    Value="15" />
+            <Setter Property="FontWeight"
+                    Value="Bold" />
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TjAccent}" />
+            <Setter Property="Margin"
+                    Value="0,0,0,6" />
+        </Style>
+        <Style x:Key="DlcBodyTextStyle"
+               TargetType="{x:Type TextBlock}">
+            <Setter Property="TextWrapping"
+                    Value="Wrap" />
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TjText}" />
+            <Setter Property="Margin"
+                    Value="0,0,0,4" />
+        </Style>
+        <Style x:Key="DlcMutedTextStyle"
+               TargetType="{x:Type TextBlock}"
+               BasedOn="{StaticResource DlcBodyTextStyle}">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TjTextMuted}" />
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer Background="{DynamicResource TjBackground}"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="10">
+            <Border Style="{StaticResource DlcCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="dlc unlocks"
+                               Style="{StaticResource DlcCardHeadingStyle}" />
+                    <TextBlock Style="{StaticResource DlcBodyTextStyle}"
+                               Text="These edits unlock things in your save/profile. The game still checks that you own the DLC — areas, items and characters from DLC you don't own won't load." />
+                    <TextBlock Style="{StaticResource DlcMutedTextStyle}"
+                               Text="Everything here edits through the Fast Travel, Missions, Character and Profile tabs — the same state you see there — and nothing is written until you save. Mission completion changes status only; objective counters are left alone, exactly like the Missions tab. Warnings here never block an edit." />
+                    <TextBlock Style="{StaticResource DlcMutedTextStyle}"
+                               Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                               Text="Pre-Sequel: missions edit only when they're already in your save (there's no mission table to add missing ones from), and profile unlocks aren't covered yet — the Pre-Sequel profile format for heads &amp; skins hasn't been verified." />
+                    <TextBlock Style="{StaticResource DlcMutedTextStyle}"
+                               Visibility="{Binding Path=ShowNoSaveNote, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                               Text="No save open: station and mission buttons stay off, but the profile unlock at the bottom works with just profile.bin open." />
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,6,0,0"
+                                Visibility="{Binding Path=ShowPlaythroughPicker, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                        <TextBlock Text="mission edits apply to:"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjText}" />
+                        <ComboBox Margin="8,0,0,0"
+                                  MinWidth="140"
+                                  ItemsSource="{Binding Path=Playthroughs}"
+                                  SelectedItem="{Binding Path=SelectedPlaythrough, Mode=TwoWay}"
+                                  DisplayMemberPath="Name" />
+                    </StackPanel>
+                    <TextBlock Margin="0,8,0,0"
+                               TextWrapping="Wrap"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TjAccent}"
+                               Text="{Binding Path=StatusText, Mode=OneWay}" />
+                </StackPanel>
+            </Border>
+            <ItemsControl ItemsSource="{Binding Path=Cards}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource DlcCardStyle}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource DlcCardHeadingStyle}"
+                                           Text="{Binding Path=DisplayName, Mode=OneWay}" />
+                                <TextBlock Style="{StaticResource DlcBodyTextStyle}"
+                                           Visibility="{Binding Path=HasStations, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                           Text="{Binding Path=StationText, Mode=OneWay}" />
+                                <TextBlock Style="{StaticResource DlcBodyTextStyle}"
+                                           Text="{Binding Path=MissionText, Mode=OneWay}" />
+                                <TextBlock Style="{StaticResource DlcBodyTextStyle}"
+                                           Visibility="{Binding Path=HasClasses, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                           Text="{Binding Path=ClassText, Mode=OneWay}" />
+                                <TextBlock Style="{StaticResource DlcBodyTextStyle}"
+                                           Visibility="{Binding Path=HasCustomizations, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                           Text="{Binding Path=CustomizationText, Mode=OneWay}" />
+                                <TextBlock Style="{StaticResource DlcBodyTextStyle}"
+                                           Visibility="{Binding Path=ShowOp, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                           Text="{Binding Path=OpText, Mode=OneWay}" />
+                                <TextBlock TextWrapping="Wrap"
+                                           Margin="0,2,0,4"
+                                           Foreground="{DynamicResource TjWarning}"
+                                           Visibility="{Binding Path=ShowWarning, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                           Text="{Binding Path=WarningText, Mode=OneWay}" />
+                                <WrapPanel Margin="0,4,0,0">
+                                    <Button Content="unlock stations"
+                                            Margin="0,0,6,6"
+                                            Padding="10,4"
+                                            ToolTip="mark every fast travel station in this DLC as visited"
+                                            Visibility="{Binding Path=HasStations, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                            IsEnabled="{Binding Path=CanEditSave, Mode=OneWay}">
+                                        <cal:Message.Attach>[Event Click] = [Action DoUnlockStations]</cal:Message.Attach>
+                                    </Button>
+                                    <Button Content="complete missions"
+                                            Margin="0,0,6,6"
+                                            Padding="10,4"
+                                            ToolTip="set every mission in this DLC to complete (Borderlands 2 also adds missing chain missions)"
+                                            Visibility="{Binding Path=HasMissions, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                            IsEnabled="{Binding Path=CanEditMissions, Mode=OneWay}">
+                                        <cal:Message.Attach>[Event Click] = [Action DoCompleteMissions]</cal:Message.Attach>
+                                    </Button>
+                                    <Button Content="reset missions"
+                                            Margin="0,0,6,6"
+                                            Padding="10,4"
+                                            ToolTip="set every mission in this DLC back to not started"
+                                            Visibility="{Binding Path=HasMissions, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                            IsEnabled="{Binding Path=CanEditMissions, Mode=OneWay}">
+                                        <cal:Message.Attach>[Event Click] = [Action DoResetMissions]</cal:Message.Attach>
+                                    </Button>
+                                    <Button Content="unlock OP10"
+                                            Margin="0,0,6,6"
+                                            Padding="10,4"
+                                            ToolTip="raise unlocked overpower levels to OP10"
+                                            Visibility="{Binding Path=ShowOp, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                            IsEnabled="{Binding Path=CanEditSave, Mode=OneWay}">
+                                        <cal:Message.Attach>[Event Click] = [Action DoUnlockOp10]</cal:Message.Attach>
+                                    </Button>
+                                    <Button Content="unlock heads &amp; skins (profile)"
+                                            Margin="0,0,6,6"
+                                            Padding="10,4"
+                                            ToolTip="unlock every head and skin in profile.bin — all-or-nothing, see the profile card below"
+                                            Visibility="{Binding Path=ShowProfileAction, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                            IsEnabled="{Binding Path=CanUnlockProfile, Mode=OneWay}">
+                                        <cal:Message.Attach>[Event Click] = [Action DoUnlockProfileCustomizations]</cal:Message.Attach>
+                                    </Button>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Style="{StaticResource DlcCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="heads &amp; skins (profile)"
+                               Style="{StaticResource DlcCardHeadingStyle}" />
+                    <TextBlock Style="{StaticResource DlcBodyTextStyle}"
+                               Text="{Binding Path=ProfileStatusText, Mode=OneWay}" />
+                    <Button Content="unlock all heads &amp; skins"
+                            HorizontalAlignment="Left"
+                            Margin="0,4,0,0"
+                            Padding="10,4"
+                            ToolTip="fill the profile's heads &amp; skins record (0x062c) so every head and skin is unlocked — applies when you save the profile"
+                            IsEnabled="{Binding Path=CanUnlockProfile, Mode=OneWay}">
+                        <cal:Message.Attach>[Event Click] = [Action DoUnlockProfileCustomizations]</cal:Message.Attach>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

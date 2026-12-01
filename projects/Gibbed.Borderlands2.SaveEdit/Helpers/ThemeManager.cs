@@ -119,6 +119,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Manufacturers/Hyperion.xaml";
                 case "Torgue":
                     return "Manufacturers/Torgue.xaml";
+                // Added 2026-12-01: Community fan-tribute themes, in
+                // Themes/Community/. Ki11er Six is included with the
+                // creator's OK (Dec 1, 2026) — a tribute theme, not
+                // an endorsement. Other creators' themes ship only
+                // after they say yes.
+                case "Ki11er Six":
+                    return "Community/Ki11erSix.xaml";
                 // Added 2026-12-01: Location themes — 34 places, in
                 // game-progression order, in Themes/Locations/. Each
                 // is coloured from the place and the enemies and

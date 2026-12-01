@@ -494,6 +494,78 @@ namespace Gibbed.Borderlands2.SaveEdit
             return 1;
         }
 
+        // Added 2026-12-01 for the DLC Unlocks tab. The built-in
+        // mission table is Borderlands 2's Missions.json — there is
+        // no Pre-Sequel mission table, so in the Pre-Sequel the DLC
+        // tab works only with missions already present in the save
+        // (their IsFromDLC / DLCPackageId flags), and never adds
+        // missions from this table.
+        internal static bool UsesMissionTable
+        {
+            get
+            {
+                return GameInfo.InfoManager.CurrentGame ==
+                       GameInfo.GameKind.Borderlands2;
+            }
+        }
+
+        // Every table mission belonging to one DLC package, in chain
+        // order (mission number, then name). Borderlands 2 only —
+        // callers check UsesMissionTable first.
+        internal static List<KeyValuePair<string, MissionInfo>> GetDlcMissions(
+            int dlcPackageId)
+        {
+            return _Missions
+                .Where(kv => kv.Value.IsFromDLC == true &&
+                             kv.Value.DLCPackageId == dlcPackageId)
+                .OrderBy(kv => kv.Value.Number)
+                .ThenBy(kv => kv.Value.Name)
+                .ToList();
+        }
+
+        // True when a mission belongs to the given DLC package. With
+        // the mission table (Borderlands 2) the table decides; without
+        // it (Pre-Sequel) the save row's own flags decide, so this
+        // takes the row's stored values alongside the code.
+        internal static bool IsDlcMission(
+            string code, bool isFromDLC, int dlcPackageId, int packageId)
+        {
+            if (UsesMissionTable == true)
+            {
+                MissionInfo info;
+                return TryGetInfo(code, out info) == true &&
+                       info.IsFromDLC == true &&
+                       info.DLCPackageId == packageId;
+            }
+
+            return isFromDLC == true && dlcPackageId == packageId;
+        }
+
+        // How far the base-game main story has progressed in one
+        // playthrough: completed main-story missions. Borderlands 2
+        // counts the table's GD_Episode missions; the Pre-Sequel has
+        // no table, so it counts completed non-DLC missions. The DLC
+        // Unlocks tab uses this only for its entry-point warning.
+        internal static int CountStoryProgress(MissionPlaythroughViewModel playthrough)
+        {
+            if (playthrough == null)
+            {
+                return 0;
+            }
+
+            if (UsesMissionTable == true)
+            {
+                return playthrough.Missions.Count(m =>
+                    m.Data.Status == MissionStatus.Complete &&
+                    m.Code.StartsWith("GD_Episode",
+                                      StringComparison.OrdinalIgnoreCase) == true);
+            }
+
+            return playthrough.Missions.Count(m =>
+                m.Data.Status == MissionStatus.Complete &&
+                m.Data.IsFromDLC == false);
+        }
+
         #region Fields
         private readonly ObservableCollection<MissionPlaythroughViewModel> _Playthroughs =
             new ObservableCollection<MissionPlaythroughViewModel>();
@@ -569,6 +641,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
         #endregion
+
+        // Added 2026-12-01: the DLC Unlocks tab adds/completes
+        // missions through this tab's playthroughs; afterwards the
+        // missing-missions list has to be rebuilt so the Missions
+        // tab never offers a mission the DLC tab just added.
+        internal void NotifyDlcMissionsChanged()
+        {
+            this.RebuildMissingMissions();
+        }
 
         private void RebuildMissingMissions()
         {

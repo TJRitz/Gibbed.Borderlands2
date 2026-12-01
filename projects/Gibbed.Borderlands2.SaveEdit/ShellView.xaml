@@ -206,6 +206,8 @@
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProfile, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Black Market"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBlackMarket, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="DLC Unlocks"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideDlcUnlocks, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Raw"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideRaw, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="TJ's Picks"
@@ -317,6 +319,13 @@
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Dawn FM (Collector's)">
                                     <Setter Property="FontSize" Value="34" />
+                                </DataTrigger>
+                                <!-- Community theme title size (2026-12-01):
+                                     Ki11er Six in Impact Bold at the fixed
+                                     52px title block, sized per the
+                                     community themes spec. -->
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Ki11er Six">
+                                    <Setter Property="FontSize" Value="36" />
                                 </DataTrigger>
                                 <!-- Location title sizes (2026-12-01): long place
                                      names shrink so they fit the fixed 52px title
@@ -462,6 +471,8 @@
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProfile, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Black Market"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBlackMarket, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="DLC Unlocks"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideDlcUnlocks, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Raw"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideRaw, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="TJ's Picks"
@@ -472,7 +483,7 @@
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideErrorLog, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Settings" />
         </ListBox>
-        <!-- Section hosting (reworked 2026-12-01, build #242): one
+        <!-- Section hosting (reworked 2026-12-01, build #243): one
              ContentControl bound to ShellViewModel.ActiveSectionView.
              The old TabControl host presented save-dependent
              sections as a black pane with no save open (Terry,

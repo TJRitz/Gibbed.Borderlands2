@@ -73,6 +73,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Skills",
             "Profile",
             "Black Market",
+            "DLC Unlocks",
             "Raw",
             "TJ's Picks",
             "Updates",
@@ -198,6 +199,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Sir Hammerlock",
             "Captain Scarlett",
             "Professor Nakayama",
+            // Added 2026-12-01: Community fan-tribute themes, one
+            // per creator, in Themes/Community/ via
+            // ThemeManager.FileNameForTheme. Ki11er Six ships with
+            // the creator's OK (Dec 1, 2026) — a tribute theme, not
+            // an endorsement. Other creators' themes stay out until
+            // they say yes.
+            "Ki11er Six",
             "Custom",
         };
 
@@ -1017,6 +1025,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Locations",
             "Rarities",
             "Characters",
+            // Added 2026-12-01: the Community fan-tribute themes
+            // get their own category.
+            "Community",
             "Custom",
         };
 
@@ -1121,6 +1132,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case "Captain Scarlett":
                 case "Professor Nakayama":
                     return "Characters";
+                case "Ki11er Six":
+                    return "Community";
                 case "Custom":
                     return "Custom";
                 default:
@@ -1858,6 +1871,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this.SetHidden("Black Market", value);
                     this.NotifyOfPropertyChange(nameof(HideBlackMarket));
+                }
+            }
+        }
+
+        public bool HideDlcUnlocks
+        {
+            get { return this.GetHidden("DLC Unlocks"); }
+            set
+            {
+                if (this.GetHidden("DLC Unlocks") != value)
+                {
+                    this.SetHidden("DLC Unlocks", value);
+                    this.NotifyOfPropertyChange(nameof(HideDlcUnlocks));
                 }
             }
         }

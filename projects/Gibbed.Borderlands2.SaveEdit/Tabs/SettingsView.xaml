@@ -421,6 +421,10 @@
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"
                       IsChecked="{Binding Path=HideBlackMarket, Mode=TwoWay}" />
+            <CheckBox Content="DLC Unlocks"
+                      Margin="0,2,0,2"
+                      Foreground="{DynamicResource TjText}"
+                      IsChecked="{Binding Path=HideDlcUnlocks, Mode=TwoWay}" />
             <CheckBox Content="Raw"
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"

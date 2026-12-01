@@ -126,6 +126,15 @@ namespace Gibbed.Borderlands2.FileFormats
         /// </summary>
         public const ushort GoldenKeysPropertyId = 0x06a2;
 
+        /// Customizations (heads & skins) unlock bitfield (property
+        /// 0x062c). A ~1001-byte array, one bit per customization. Both
+        /// reference profiles hold all-0xFF here, so which bit belongs
+        /// to which head/skin cannot be derived — unlock-all (fill with
+        /// 0xFF) is the only operation the data supports. Per-DLC
+        /// unlocking would need a fresh, mostly-locked profile to map
+        /// the bits. Added 2026-12-01 for the DLC Unlocks tab.
+        public const ushort CustomizationsPropertyId = 0x062c;
+
         private ProfileData(
             uint headerRecordCount,
             uint headerVersion,
@@ -306,6 +315,88 @@ namespace Gibbed.Borderlands2.FileFormats
             // record, and leaves the record untouched when the bytes are
             // already identical.
             record.SetPayload(payload);
+        }
+
+        /// <summary>
+        /// True when the profile carries the customizations (heads &
+        /// skins) unlock record 0x062c as a non-empty array. When it is
+        /// absent the editor never invents it — same rule as every
+        /// other profile record.
+        /// </summary>
+        public bool HasCustomizationRecord
+        {
+            get
+            {
+                var record = this.GetRecord(CustomizationsPropertyId);
+                if (record == null || record.Kind != ProfileRecordKind.Array)
+                {
+                    return false;
+                }
+                byte[] payload = record.Payload;
+                return payload != null && payload.Length > 0;
+            }
+        }
+
+        /// <summary>
+        /// True when every byte of the 0x062c unlock bitfield is 0xFF,
+        /// i.e. every head and skin the bitfield covers is unlocked.
+        /// False when the record is missing.
+        /// </summary>
+        public bool AreAllCustomizationsUnlocked
+        {
+            get
+            {
+                var record = this.GetRecord(CustomizationsPropertyId);
+                if (record == null || record.Kind != ProfileRecordKind.Array)
+                {
+                    return false;
+                }
+                byte[] payload = record.Payload;
+                if (payload == null || payload.Length == 0)
+                {
+                    return false;
+                }
+                for (int i = 0; i < payload.Length; i++)
+                {
+                    if (payload[i] != 0xFF)
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// Unlocks every head and skin by filling the 0x062c bitfield
+        /// with 0xFF, keeping the record's exact length. Returns false
+        /// (and changes nothing) when the record is missing, is not an
+        /// array record, or is empty — the record is never created.
+        /// Which bit is which customization is unknown (both reference
+        /// profiles are all-0xFF), so this is unlock-all only; there is
+        /// deliberately no per-DLC variant.
+        /// </summary>
+        public bool TryUnlockAllCustomizations()
+        {
+            var record = this.GetRecord(CustomizationsPropertyId);
+            if (record == null || record.Kind != ProfileRecordKind.Array)
+            {
+                return false;
+            }
+            byte[] payload = record.Payload;
+            if (payload == null || payload.Length == 0)
+            {
+                return false;
+            }
+            for (int i = 0; i < payload.Length; i++)
+            {
+                payload[i] = 0xFF;
+            }
+            // SetPayload leaves the record untouched when the bytes are
+            // already identical, so unlocking an already-unlocked
+            // profile writes nothing.
+            record.SetPayload(payload);
+            return true;
         }
     }
 }

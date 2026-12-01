@@ -62,6 +62,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private SkillsViewModel _Skills;
         private ProfileViewModel _Profile;
         private BlackMarketViewModel _BlackMarket;
+        private DlcUnlocksViewModel _DlcUnlocks;
         private SettingsViewModel _Settings;
 
         [Import(typeof(GeneralViewModel))]
@@ -246,6 +247,20 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Added 2026-12-01: DLC Unlocks tab (per-DLC stations,
+        // missions, OP10, profile heads & skins).
+        [Import(typeof(DlcUnlocksViewModel))]
+        public DlcUnlocksViewModel DlcUnlocks
+        {
+            get { return this._DlcUnlocks; }
+
+            set
+            {
+                this._DlcUnlocks = value;
+                this.NotifyOfPropertyChange(nameof(DlcUnlocks));
+            }
+        }
+
         // Added 2026-11-29: Settings tab (theme picker, hide sections,
         // auto-maximize).
         [Import(typeof(SettingsViewModel))]
@@ -278,10 +293,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         // TwoWay to each other in a chain, so any one of them
         // coercing its index to -1 — a collapsed selector, a hidden
         // item — emptied the whole content area: every tab rendered
-        // black). 14 is Updates, matching the _IsAboutSelected start
+        // black). 15 is Updates, matching the _IsAboutSelected start
         // below.
         //
-        // Reworked 2026-12-01 (build #242): the TabControl that used
+        // Reworked 2026-12-01 (build #243): the TabControl that used
         // to host the sections is gone. Even with the guarded index,
         // save-dependent sections still presented as a black pane
         // with no save open (Terry, builds #222 and #241) while
@@ -295,10 +310,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         // section renders immediately — save or no save. Save-gated
         // sections stay disabled until a save opens and show an
         // empty-state card instead of a black pane.
-        private int _SelectedSectionIndex = 14;
+        private int _SelectedSectionIndex = 15;
 
-        // Section indices, in picker order. Raw (12) has no viewmodel
+        // Section indices, in picker order. Raw (13) has no viewmodel
         // — its PropertyGrid is hosted directly in ShellView.
+        // DLC Unlocks (12) added 2026-12-01, after Black Market.
         private const int SectionGeneral = 0;
         private const int SectionCharacter = 1;
         private const int SectionVehicle = 2;
@@ -311,11 +327,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         private const int SectionSkills = 9;
         private const int SectionProfile = 10;
         private const int SectionBlackMarket = 11;
-        private const int SectionRaw = 12;
-        private const int SectionTJRecommendations = 13;
-        private const int SectionUpdates = 14;
-        private const int SectionErrorLog = 15;
-        private const int SectionSettings = 16;
+        private const int SectionDlcUnlocks = 12;
+        private const int SectionRaw = 13;
+        private const int SectionTJRecommendations = 14;
+        private const int SectionUpdates = 15;
+        private const int SectionErrorLog = 16;
+        private const int SectionSettings = 17;
         private bool _steamCloudWarningShown;
         private bool _IsHybridSelected;
         private bool _IsTJRecommendationsSelected;
@@ -380,6 +397,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.NotifyOfPropertyChange(nameof(GameIndex));
                     this.NotifyOfPropertyChange(nameof(CurrentGameName));
                     this.NotifyOfPropertyChange(nameof(PlayerClasses));
+                    // DLC Unlocks cards are per-game; rebuild them for
+                    // the newly picked game.
+                    if (this._DlcUnlocks != null)
+                    {
+                        this._DlcUnlocks.Refresh();
+                    }
                 }
             }
         }
@@ -414,6 +437,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.NotifyOfPropertyChange(nameof(ProfilePath));
                     this.NotifyOfPropertyChange(nameof(IsSectionPickerVisible));
                     this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
+                    this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
                     this.NotifyOfPropertyChange(nameof(ShowProfileEmptyState));
                 }
             }
@@ -457,7 +481,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // The four Is*Selected bools below used to drive TabItem
-        // selection. Since build #242 they are views onto
+        // selection. Since build #243 they are views onto
         // SelectedSectionIndex: setting one true jumps to that
         // section, and OnSectionChanged keeps them in sync when the
         // index moves any other way (dropdown, tab strip).
@@ -498,7 +522,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // Added 2026-12-01 (build #242): the section viewmodel the
+        // Added 2026-12-01 (build #243): the section viewmodel the
         // content host is showing. Raw has no viewmodel (its
         // PropertyGrid is hosted directly in ShellView), so it maps
         // to null and the host shows nothing behind the grid.
@@ -645,7 +669,10 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Save-dependent sections stay disabled until a save opens
         // (their chrome still renders — the empty-state card sits
-        // over it). Profile waits for profile.bin. App-level
+        // over it). Profile waits for profile.bin. DLC Unlocks works
+        // with either open: its save-side buttons need a save, its
+        // profile unlock needs profile.bin, and each side disables
+        // itself honestly when its file is missing. App-level
         // sections (TJ's Picks, Updates, Error Log, Settings) are
         // always enabled.
         public bool IsActiveSectionEnabled
@@ -656,6 +683,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     case SectionProfile:
                         return string.IsNullOrEmpty(this._ProfilePath) == false;
+                    case SectionDlcUnlocks:
+                        return this._SaveFile != null ||
+                               string.IsNullOrEmpty(this._ProfilePath) == false;
                     case SectionTJRecommendations:
                     case SectionUpdates:
                     case SectionErrorLog:
@@ -671,8 +701,21 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                return this._SaveFile == null &&
-                       this._SelectedSectionIndex != SectionProfile &&
+                if (this._SaveFile != null)
+                {
+                    return false;
+                }
+
+                // DLC Unlocks with only profile.bin open is usable
+                // (the profile unlock works), so the save empty-state
+                // card must not cover it.
+                if (this._SelectedSectionIndex == SectionDlcUnlocks &&
+                    string.IsNullOrEmpty(this._ProfilePath) == false)
+                {
+                    return false;
+                }
+
+                return this._SelectedSectionIndex != SectionProfile &&
                        this._SelectedSectionIndex != SectionTJRecommendations &&
                        this._SelectedSectionIndex != SectionUpdates &&
                        this._SelectedSectionIndex != SectionErrorLog &&
@@ -715,6 +758,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case SectionSkills: return this._Skills;
                 case SectionProfile: return this._Profile;
                 case SectionBlackMarket: return this._BlackMarket;
+                case SectionDlcUnlocks: return this._DlcUnlocks;
                 case SectionTJRecommendations: return this._TJRecommendations;
                 case SectionUpdates: return this._About;
                 case SectionErrorLog: return this._ErrorLog;
@@ -746,6 +790,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var context = new ActionExecutionContext { Target = this };
                 Coroutine.BeginExecute(this.OpenProfileIfNeeded().GetEnumerator(), context, null);
+            }
+
+            // DLC Unlocks counts are read live from the sibling tabs,
+            // so rebuild them every time the section is shown (edits
+            // made in Fast Travel / Missions / Profile since the last
+            // visit must show up).
+            if (this._SelectedSectionIndex == SectionDlcUnlocks &&
+                this._DlcUnlocks != null)
+            {
+                this._DlcUnlocks.Refresh();
             }
         }
 
@@ -860,6 +914,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.Mission.ImportData(saveFile.SaveGame);
             this.Skills.ImportData(saveFile.SaveGame);
             this.BlackMarket.ImportData(saveFile.SaveGame);
+            this.DlcUnlocks.ImportData(saveFile.SaveGame);
             this.SavePath = null;
             this.SaveFile = saveFile;
             this.MaybeSwitchToGeneral();
@@ -1154,6 +1209,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         this.Mission.ImportData(saveFile.SaveGame);
                         this.Skills.ImportData(saveFile.SaveGame);
                         this.BlackMarket.ImportData(saveFile.SaveGame);
+                        this.DlcUnlocks.ImportData(saveFile.SaveGame);
                         this.SavePath = fileName;
                         this.SaveFile = saveFile;
                         this.MaybeSwitchToGeneral();
@@ -1161,6 +1217,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                     catch (Exception)
                     {
                         this.SaveFile = null;
+                        if (this._DlcUnlocks != null)
+                        {
+                            this._DlcUnlocks.ClearSave();
+                        }
                         throw;
                     }
                 })
@@ -1374,6 +1434,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.Mission.ImportData(saveFile.SaveGame);
                     this.Skills.ImportData(saveFile.SaveGame);
                     this.BlackMarket.ImportData(saveFile.SaveGame);
+                    this.DlcUnlocks.ImportData(saveFile.SaveGame);
                     this.SavePath = savePath;
                     this.SaveFile = saveFile;
                     this.MaybeSwitchToGeneral();
