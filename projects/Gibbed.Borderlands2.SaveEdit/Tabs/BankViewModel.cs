@@ -2181,6 +2181,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                     // strip whitespace
                     codes = Regex.Replace(codes, @"\s+", "");
+                    pastedCodes = codes;
 
                     foreach (var match in _CodeSignature.Matches(codes).Cast<Match>()
                                                         .Where(m => m.Success == true))
@@ -2230,9 +2231,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             else if (viewModels.Count == 0)
             {
+                var foreignGame = GameCodes.ForeignGameNameIn(pastedCodes);
                 yield return
                     new MyMessageBox(
-                        "Did not find any codes in clipboard.",
+                        foreignGame != null
+                            ? $"Those are {foreignGame} codes. Open a {foreignGame} save (or switch the game in the top bar) to use them."
+                            : "Did not find any codes in clipboard.",
                         "Warning")
                         .WithIcon(MessageBoxImage.Warning);
             }

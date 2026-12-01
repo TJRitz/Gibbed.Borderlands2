@@ -778,9 +778,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                            PickerBuilder.RarityForBalance(this._Weapon.Balance)
                          : this._SelectedEntry.Group) +
                     " — " + (PickerBuilder.DlcDisplayName(this._SelectedEntry.SetId) ?? "Base Game");
-                this.StatLines.Add(
-                    "Stat cards for " + GameModules.Current.DisplayName +
-                    " are coming in a later update. Parts, levels and adding gear work now.");
+                this.StatLines.Add(new GearStatLine()
+                {
+                    Label = "Stat cards",
+                    Value = "coming soon",
+                    Detail = "Stat cards for " + GameModules.Current.DisplayName +
+                        " are coming in a later update. Parts, levels and adding gear work now.",
+                });
                 this.GodRollText = string.Empty;
                 this.ShowGodRoll = false;
                 return;

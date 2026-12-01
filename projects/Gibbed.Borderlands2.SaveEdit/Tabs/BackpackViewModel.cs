@@ -2196,6 +2196,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var errors = 0;
+            string pastedCodes = null;
             var viewModels = new List<IBackpackSlotViewModel>();
             yield return new DelegateResult(
                 () =>
@@ -2208,6 +2209,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                     // strip whitespace
                     codes = Regex.Replace(codes, @"\s+", "");
+                    pastedCodes = codes;
 
                     // #154: one Random for the whole batch, and track the IDs
                     // used so far. A fresh Random per item seeds from the
@@ -2275,7 +2277,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             else if (viewModels.Count == 0)
             {
-                var foreignGame = GameCodes.ForeignGameNameIn(codes);
+                var foreignGame = GameCodes.ForeignGameNameIn(pastedCodes);
                 yield return new MyMessageBox(
                         foreignGame != null
                             ? $"Those are {foreignGame} codes. Open a {foreignGame} save (or switch the game in the top bar) to use them."
