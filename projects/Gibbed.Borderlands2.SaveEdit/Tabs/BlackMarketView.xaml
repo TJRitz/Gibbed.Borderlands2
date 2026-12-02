@@ -48,28 +48,59 @@
                    Text="black market upgrades — the number of upgrades bought from crazy earl's black market. each one raises the max for that ammo pool, your backpack, or your bank." />
         <TextBlock Margin="3"
                    TextWrapping="Wrap"
+                   Text="ammo rows also show how much ammo you hold right now — type any amount, even past the max. the safe max is the most a pool can hold without the game zeroing it out; past that the row warns you but never stops you. amounts above your current max get trimmed back on load unless the upgrades support them — the safe max button raises both together." />
+        <TextBlock Margin="3"
+                   TextWrapping="Wrap"
                    Text="the bank's slot cap (maxbankslots) lives in the raw tab." />
         <StackPanel Orientation="Horizontal">
             <Button Margin="3"
                     Content="max all"
-                    ToolTip="buy every black market upgrade to the max">
+                    ToolTip="buy every black market upgrade to the most the game sells">
                 <cal:Message.Attach>[Event Click] = [Action DoMaxAll]</cal:Message.Attach>
             </Button>
             <Button Margin="3"
                     Content="fill all ammo"
-                    ToolTip="set every ammo pool (grenades included) to the max its upgrades allow — amounts already above the max are left alone">
+                    ToolTip="set every ammo pool (grenades included) to the max its current upgrades allow — amounts already above the max are left alone">
                 <cal:Message.Attach>[Event Click] = [Action DoFillAmmo]</cal:Message.Attach>
+            </Button>
+            <Button Margin="3"
+                    Content="safe max all"
+                    ToolTip="put every ammo pool at its safe max: the most upgrades and ammo it can hold without the game zeroing it out">
+                <cal:Message.Attach>[Event Click] = [Action DoSafeMaxAll]</cal:Message.Attach>
             </Button>
         </StackPanel>
         <TextBlock Margin="3"
                    TextWrapping="Wrap"
                    Text="{Binding Path=FillAmmoStatusText}" />
+        <Grid Margin="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.35*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="1"
+                       Margin="6,0"
+                       Width="80"
+                       TextAlignment="Center"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Text="upgrades" />
+            <TextBlock Grid.Column="2"
+                       Margin="6,0"
+                       Width="140"
+                       TextAlignment="Center"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Text="ammo held" />
+        </Grid>
         <ItemsControl ItemsSource="{Binding Path=Upgrades}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <Grid Margin="2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="0.35*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
@@ -82,14 +113,36 @@
                                             Minimum="0"
                                             Maximum="{Binding Path=MaxCount, Mode=OneWay}"
                                             IsEnabled="{Binding Path=IsEditable, Mode=OneWay}"
+                                            Visibility="{Binding Path=ShowSduField, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                             Value="{Binding Path=Count, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
-                        <TextBlock Grid.Column="2"
-                                   Margin="6,0,0,0"
-                                   VerticalAlignment="Center"
-                                   Foreground="{DynamicResource TjTextMuted}"
-                                   Text="{Binding Path=CapacityText, Mode=OneWay}" />
+                        <xctk:DoubleUpDown Grid.Column="2"
+                                           Margin="6,0"
+                                           Width="140"
+                                           Minimum="0"
+                                           Increment="1"
+                                           FormatString="0"
+                                           Visibility="{Binding Path=HasAmountField, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                           Value="{Binding Path=Amount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
+                        <Button Grid.Column="3"
+                                Margin="3,0"
+                                Content="safe max"
+                                ToolTip="raise this pool's upgrades and ammo to its safe max — the most it can hold without the game zeroing it out"
+                                Visibility="{Binding Path=ShowSafeMaxButton, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                            <cal:Message.Attach>[Event Click] = [Action DoSafeMax]</cal:Message.Attach>
+                        </Button>
+                        <StackPanel Grid.Column="4"
+                                    Margin="6,0,0,0"
+                                    VerticalAlignment="Center">
+                            <TextBlock Foreground="{DynamicResource TjTextMuted}"
+                                       Text="{Binding Path=CapacityText, Mode=OneWay}" />
+                            <TextBlock Foreground="{DynamicResource TjAccentText}"
+                                       TextWrapping="Wrap"
+                                       Text="{Binding Path=AmountNoteText, Mode=OneWay}" />
+                        </StackPanel>
                     </Grid>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>

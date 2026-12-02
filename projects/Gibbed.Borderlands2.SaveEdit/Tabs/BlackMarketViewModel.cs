@@ -26,6 +26,14 @@
 // and the max counts come from the MentalMars SDU guide / Se7ensins and
 // must not be reordered: assault rifle, pistol, rocket launcher,
 // shotgun, smg, sniper, grenades, backpack, bank.
+//
+// Ammo amounts (added 2026-12-02): each ammo row also edits how much
+// ammo the save holds in that pool (the ResourceData amount -- what
+// Gibbed's resources list showed, folded into this tab since the
+// pools and their upgrades belong together). Amounts may exceed the
+// pool's normal max; each pool shows a safe max (the most it can
+// hold without the game zeroing it -- see SduDefinition.SafeSduCount)
+// and warns in plain words past it, but never blocks.
 
 using System;
 using System.Collections.Generic;
@@ -68,6 +76,46 @@ namespace Gibbed.Borderlands2.SaveEdit
             public int BaseCapacity { get; private set; }
             public int IncreasePerUpgrade { get; private set; }
             public string CapacityLabel { get; private set; }
+
+            // The most upgrades this pool can carry without
+            // breaking the game, and the ammo amount that
+            // goes with it. The game works a pool's max out
+            // as base + upgrades x increase, and that max
+            // has to fit in a signed 32-bit integer: past
+            // 2,147,483,647 the max wraps negative and the
+            // pool drops to 0 (you lose the ammo and can't
+            // pick more up). So the safe upgrade count is
+            // the largest one whose max still fits, and
+            // the safe amount is that max. This matches
+            // the community math (Se7enSins "How to
+            // Increase Ammo Capacity"): their PC-safe
+            // values (999999 upgrades, 99,999,999 ammo)
+            // sit far under this ceiling and work, their
+            // console "unlimited" values (999999999
+            // upgrades, max ~1.4e11) zero the pools on
+            // PC, and reported working PS4 amounts around
+            // 1.4e9 sit under the ceiling too.
+            public int SafeSduCount
+            {
+                get
+                {
+                    if (this.AmmoResource == null)
+                    {
+                        return this.MaxCount;
+                    }
+
+                    return (int)((2147483647L - this.BaseCapacity) / this.IncreasePerUpgrade);
+                }
+            }
+
+            public long SafeMaxAmount
+            {
+                get
+                {
+                    return (long)this.BaseCapacity +
+                           (long)this.IncreasePerUpgrade * this.SafeSduCount;
+                }
+            }
 
             // The save's ResourceData paths for this ammo
             // pool (null for backpack/bank, which hold no
@@ -177,11 +225,40 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             foreach (var row in this._Upgrades)
             {
-                if (row.IsEditable == true)
+                if (row.IsEditable == true && row.Count < row.LegitMaxCount)
                 {
-                    row.Count = row.MaxCount;
+                    row.Count = row.LegitMaxCount;
                 }
             }
+        }
+
+        // Puts every ammo pool at its safe max: the most
+        // upgrades the game can hold without zeroing the
+        // pool, filled to that max. Backpack and bank are
+        // left alone (the game sanity-checks those).
+        public void DoSafeMaxAll()
+        {
+            if (this._ResourceData == null)
+            {
+                this._FillAmmoStatusText = "open a save first.";
+                this.NotifyOfPropertyChange(nameof(FillAmmoStatusText));
+                return;
+            }
+
+            int done = 0;
+            foreach (var row in this._Upgrades)
+            {
+                if (row.HasAmountField == true && row.IsUnknownResource == false)
+                {
+                    row.DoSafeMax();
+                    done++;
+                }
+            }
+
+            this._FillAmmoStatusText = string.Format(
+                "{0} ammo pool(s) set to their safe max — the most they can hold without the game zeroing them. save to keep it.",
+                done);
+            this.NotifyOfPropertyChange(nameof(FillAmmoStatusText));
         }
 
         // Sets every ammo pool in the save to the max its
@@ -229,21 +306,24 @@ namespace Gibbed.Borderlands2.SaveEdit
                     {
                         Resource = row.AmmoResource,
                         Pool = row.AmmoPool,
-                        Amount = row.MaxCapacity,
-                        UpgradeLevel = row.Count,
+                        Amount = (float)row.MaxCapacity,
+                        UpgradeLevel = Math.Min(row.Count, 6),
                     };
                     this._ResourceData.Add(entry);
+                    row.AttachEntry(entry);
                     added++;
                 }
                 else if (entry.Amount < row.MaxCapacity)
                 {
-                    entry.Amount = row.MaxCapacity;
+                    entry.Amount = (float)row.MaxCapacity;
                     filled++;
                 }
                 else
                 {
                     alreadyFull++;
                 }
+
+                row.RefreshAmount();
             }
 
             this._FillAmmoStatusText = string.Format(
@@ -256,6 +336,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             this._Upgrades.Clear();
             this._ResourceData = saveGame == null ? null : saveGame.ResourceData;
+            if (saveGame != null && this._ResourceData == null)
+            {
+                this._ResourceData = new List<ResourceData>();
+                saveGame.ResourceData = this._ResourceData;
+            }
+
             this._FillAmmoStatusText = "";
             this.NotifyOfPropertyChange(nameof(FillAmmoStatusText));
 
@@ -269,7 +355,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                     count = upgrades[i];
                 }
 
-                this._Upgrades.Add(new BlackMarketRowViewModel(Definitions[i], count));
+                var row = new BlackMarketRowViewModel(Definitions[i], count, this._ResourceData);
+                row.AttachEntry(FindEntry(Definitions[i].AmmoResource));
+                this._Upgrades.Add(row);
             }
 
             // A save with more than nine entries: keep the extras as
@@ -282,6 +370,61 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this._Upgrades.Add(new BlackMarketRowViewModel(i + 1, upgrades[i]));
                 }
             }
+
+            // Resource entries the definitions don't know (modded
+            // saves can carry extra pools): show them with an
+            // editable amount so nothing in the save is hidden
+            // or lost, the way Gibbed's resources list indexed
+            // whatever the save carried.
+            if (this._ResourceData != null)
+            {
+                foreach (var entry in this._ResourceData)
+                {
+                    if (entry == null || IsKnownResource(entry.Resource) == true)
+                    {
+                        continue;
+                    }
+
+                    this._Upgrades.Add(new BlackMarketRowViewModel(entry, this._ResourceData));
+                }
+            }
+        }
+
+        private ResourceData FindEntry(string resource)
+        {
+            if (resource == null || this._ResourceData == null)
+            {
+                return null;
+            }
+
+            foreach (var candidate in this._ResourceData)
+            {
+                if (candidate != null &&
+                    string.Equals(candidate.Resource, resource, StringComparison.Ordinal) == true)
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
+        }
+
+        private static bool IsKnownResource(string resource)
+        {
+            if (resource == null)
+            {
+                return false;
+            }
+
+            foreach (var definition in Definitions)
+            {
+                if (string.Equals(definition.AmmoResource, resource, StringComparison.Ordinal) == true)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public void ExportData(WillowTwoPlayerSaveGame saveGame)
@@ -309,6 +452,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             for (var i = 0; i < this._Upgrades.Count; i++)
             {
                 var row = this._Upgrades[i];
+                if (row.IsUnknownResource == true)
+                {
+                    // Resource-only rows hold no upgrade slot;
+                    // their amounts already live on the save's
+                    // ResourceData entries.
+                    continue;
+                }
+
                 if (row.IsUnknown == true)
                 {
                     // Unknown extras live past the nine known slots; grow
@@ -322,25 +473,34 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 else
                 {
-                    upgrades[i] = row.Count;
+                    upgrades[row.ListPosition - 1] = row.Count;
                 }
             }
         }
     }
 
     // One black market upgrade row. Known rows edit the number of times
-    // the upgrade was bought (clamped to its max); unknown rows (a save
-    // with extra entries past the nine known ones) are read-only and only
-    // exist so the value survives a save.
+    // the upgrade was bought and, for ammo pools, how much ammo the
+    // save currently holds in that pool (the ResourceData amount --
+    // Gibbed's resources list, folded into this tab). Amounts may go
+    // past the pool's normal max; the row warns but never blocks.
+    // Unknown rows come in two kinds: extra BlackMarketUpgrades
+    // entries past the known ones (read-only, kept so the value
+    // survives a save), and ResourceData entries no definition
+    // knows (amount editable, everything else kept as-is).
     internal class BlackMarketRowViewModel : PropertyChangedBase
     {
         private readonly BlackMarketViewModel.SduDefinition _Definition;
         private readonly bool _IsUnknown;
+        private readonly bool _IsUnknownResource;
         private readonly int _ListPosition;
         private readonly int _MaxCount;
+        private readonly List<ResourceData> _ResourceData;
+        private ResourceData _Entry;
         private int _Count;
 
-        public BlackMarketRowViewModel(BlackMarketViewModel.SduDefinition definition, int count)
+        public BlackMarketRowViewModel(
+            BlackMarketViewModel.SduDefinition definition, int count, List<ResourceData> resourceData)
         {
             if (definition == null)
             {
@@ -349,12 +509,18 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             this._Definition = definition;
             this._IsUnknown = false;
+            this._IsUnknownResource = false;
+            this._ResourceData = resourceData;
             this._ListPosition = Array.IndexOf(BlackMarketViewModel.Definitions, definition) + 1;
             // A modded save can carry counts past the purchasable
             // max (the infinite-ammo trick does exactly that).
             // Keep the loaded value: the cap only stops raising a
-            // normal count past the max, never lowers a modded one.
-            this._MaxCount = Math.Max(definition.MaxCount, count);
+            // normal count past the safe max, never lowers a
+            // modded one. Ammo pools may be raised as far as
+            // their safe upgrade count; backpack and bank stop
+            // at the purchasable max (the game sanity-checks
+            // those two).
+            this._MaxCount = Math.Max(definition.SafeSduCount, count);
             this._Count = Math.Max(0, count);
         }
 
@@ -362,8 +528,35 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             this._Definition = null;
             this._IsUnknown = true;
+            this._IsUnknownResource = false;
             this._ListPosition = listPosition;
             this._Count = value;
+        }
+
+        public BlackMarketRowViewModel(ResourceData entry, List<ResourceData> resourceData)
+        {
+            this._Definition = null;
+            this._IsUnknown = false;
+            this._IsUnknownResource = true;
+            this._ResourceData = resourceData;
+            this._Entry = entry;
+        }
+
+        // Links the row to its ResourceData entry (null when
+        // the save has no entry for this pool yet).
+        internal void AttachEntry(ResourceData entry)
+        {
+            this._Entry = entry;
+            this.RefreshAmount();
+        }
+
+        // Re-reads the amount after something else (fill all
+        // ammo) changed the entry behind the row's back.
+        internal void RefreshAmount()
+        {
+            this.NotifyOfPropertyChange(nameof(Amount));
+            this.NotifyOfPropertyChange(nameof(AmountNoteText));
+            this.NotifyOfPropertyChange(nameof(HasEntry));
         }
 
         public string Name
@@ -373,6 +566,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (this._IsUnknown == true)
                 {
                     return string.Format("unknown upgrade {0}", this._ListPosition);
+                }
+
+                if (this._IsUnknownResource == true)
+                {
+                    var resource = this._Entry == null ? null : this._Entry.Resource;
+                    if (string.IsNullOrEmpty(resource) == true)
+                    {
+                        return "unknown resource";
+                    }
+
+                    var dot = resource.LastIndexOf('.');
+                    return dot >= 0 && dot + 1 < resource.Length
+                        ? resource.Substring(dot + 1)
+                        : resource;
                 }
 
                 return this._Definition.Name;
@@ -400,16 +607,66 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._IsUnknown; }
         }
 
+        public bool IsUnknownResource
+        {
+            get { return this._IsUnknownResource; }
+        }
+
         public bool IsEditable
         {
-            get { return this._IsUnknown == false; }
+            get { return this._IsUnknown == false && this._IsUnknownResource == false; }
+        }
+
+        // The SDU count field shows on known rows only.
+        public bool ShowSduField
+        {
+            get { return this._IsUnknownResource == false; }
+        }
+
+        // The amount field shows on ammo pools and on
+        // unknown resource rows.
+        public bool HasAmountField
+        {
+            get
+            {
+                return this._IsUnknownResource == true ||
+                       (this._Definition != null && this._Definition.AmmoResource != null);
+            }
+        }
+
+        public bool HasEntry
+        {
+            get { return this._Entry != null; }
+        }
+
+        // The per-pool safe-max button shows on known
+        // ammo pools only.
+        public bool ShowSafeMaxButton
+        {
+            get { return this.HasAmountField == true && this._IsUnknownResource == false; }
+        }
+
+        // The most times this upgrade can be bought in
+        // game. "max all" uses this; the count field
+        // itself may go higher (see MaxCount).
+        public int LegitMaxCount
+        {
+            get
+            {
+                if (this._Definition == null)
+                {
+                    return this._Count;
+                }
+
+                return this._Definition.MaxCount;
+            }
         }
 
         public int MaxCount
         {
             get
             {
-                if (this._IsUnknown == true)
+                if (this._IsUnknown == true || this._IsUnknownResource == true)
                 {
                     return this._Count;
                 }
@@ -423,7 +680,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Count; }
             set
             {
-                if (this._IsUnknown == true)
+                if (this._IsUnknown == true || this._IsUnknownResource == true)
                 {
                     return;
                 }
@@ -435,22 +692,40 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.NotifyOfPropertyChange(nameof(Count));
                     this.NotifyOfPropertyChange(nameof(MaxCapacity));
                     this.NotifyOfPropertyChange(nameof(CapacityText));
+                    this.NotifyOfPropertyChange(nameof(AmountNoteText));
                 }
             }
         }
 
         // Current max for this pool: base + increase per upgrade bought.
-        public int MaxCapacity
+        // Long math: a modded count in the hundreds of millions
+        // would overflow a 32-bit product.
+        public long MaxCapacity
         {
             get
             {
-                if (this._IsUnknown == true)
+                if (this._IsUnknown == true || this._IsUnknownResource == true)
                 {
                     return 0;
                 }
 
-                return this._Definition.BaseCapacity +
-                       this._Definition.IncreasePerUpgrade * this._Count;
+                return (long)this._Definition.BaseCapacity +
+                       (long)this._Definition.IncreasePerUpgrade * this._Count;
+            }
+        }
+
+        // The most ammo this pool can hold without the
+        // game zeroing it (see SduDefinition.SafeSduCount).
+        public long SafeMaxAmount
+        {
+            get
+            {
+                if (this._Definition == null)
+                {
+                    return 0;
+                }
+
+                return this._Definition.SafeMaxAmount;
             }
         }
 
@@ -463,10 +738,149 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "unknown upgrade -- value kept as-is";
                 }
 
-                return string.Format(
+                if (this._IsUnknownResource == true)
+                {
+                    return "unknown resource -- amount editable, everything else kept as-is";
+                }
+
+                var text = string.Format(
                     "{0}: {1}",
                     this._Definition.CapacityLabel,
                     this.MaxCapacity);
+                if (this.HasAmountField == true)
+                {
+                    text += string.Format("  ·  safe max: {0}", this.SafeMaxAmount);
+                }
+
+                return text;
+            }
+        }
+
+        // How much ammo the save holds in this pool right
+        // now. Editing writes straight to the save's
+        // ResourceData entry (created on first edit when
+        // the save has none yet), so the value lands on
+        // save like any other. Amounts past the pool's
+        // max are allowed -- the note under the row says
+        // what the game will do with them.
+        public double Amount
+        {
+            get
+            {
+                return this._Entry == null ? 0 : this._Entry.Amount;
+            }
+            set
+            {
+                if (this.HasAmountField == false)
+                {
+                    return;
+                }
+
+                if (double.IsNaN(value) == true)
+                {
+                    return;
+                }
+
+                var amount = Math.Round(Math.Max(0, Math.Min(value, float.MaxValue)));
+                if (this._Entry == null)
+                {
+                    if (this._ResourceData == null || amount <= 0)
+                    {
+                        return;
+                    }
+
+                    this._Entry = new ResourceData()
+                    {
+                        Resource = this.AmmoResource,
+                        Pool = this.AmmoPool,
+                        Amount = (float)amount,
+                        UpgradeLevel = Math.Min(this._Count, 6),
+                    };
+                    this._ResourceData.Add(this._Entry);
+                }
+                else
+                {
+                    this._Entry.Amount = (float)amount;
+                }
+
+                this.RefreshAmount();
+            }
+        }
+
+        // Sets this pool to its safe max: upgrades raised
+        // to the safe count and the amount filled to
+        // match, so the ammo actually holds in game.
+        public void DoSafeMax()
+        {
+            if (this._Definition == null || this._Definition.AmmoResource == null)
+            {
+                return;
+            }
+
+            this._Count = this._Definition.SafeSduCount;
+            this.NotifyOfPropertyChange(nameof(Count));
+            this.NotifyOfPropertyChange(nameof(MaxCapacity));
+            this.NotifyOfPropertyChange(nameof(CapacityText));
+
+            if (this._Entry == null)
+            {
+                if (this._ResourceData == null)
+                {
+                    return;
+                }
+
+                this._Entry = new ResourceData()
+                {
+                    Resource = this.AmmoResource,
+                    Pool = this.AmmoPool,
+                    Amount = (float)this.SafeMaxAmount,
+                    UpgradeLevel = 6,
+                };
+                this._ResourceData.Add(this._Entry);
+            }
+            else
+            {
+                this._Entry.Amount = (float)this.SafeMaxAmount;
+                this._Entry.UpgradeLevel = 6;
+            }
+
+            this.RefreshAmount();
+        }
+
+        // Plain-words warning under the row. Warn-only:
+        // nothing here ever blocks an edit or a save.
+        public string AmountNoteText
+        {
+            get
+            {
+                if (this.HasAmountField == false || this._IsUnknownResource == true)
+                {
+                    return "";
+                }
+
+                if (this._Count > this._Definition.SafeSduCount)
+                {
+                    return "upgrades above the safe max -- the game can zero this ammo out";
+                }
+
+                if (this._Entry == null)
+                {
+                    return "not in this save yet -- set an amount to add it";
+                }
+
+                if (this._Entry.Amount > this.SafeMaxAmount)
+                {
+                    return "above the safe max -- the game can zero this ammo out";
+                }
+
+                if (this._Entry.Amount > this.MaxCapacity)
+                {
+                    return string.Format(
+                        "above your current max ({0}) -- the game will trim it back on load; raise the upgrades or use safe max to keep it",
+                        this.MaxCapacity);
+                }
+
+                return "";
             }
         }
     }
