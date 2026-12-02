@@ -1,4 +1,4 @@
-name: TJ Ritz's Borderlands 2 Save Editor
+name: TJ Ritz's Borderlands Save Editor
 
 on:
   push:
@@ -24,15 +24,19 @@ jobs:
       - name: Stage exe
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path upload -Filter "TJ Ritzs Borderlands 2 Save Editor.exe" -Recurse | Select-Object -First 1
+          $exe = Get-ChildItem -Path upload -Filter "TJ Ritzs Borderlands Save Editor.exe" -Recurse | Select-Object -First 1
           if (-not $exe) { throw "Built exe not found under upload\" }
           New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item $exe.FullName "out\TJ Ritzs Borderlands Save Editor.exe"
+          # Rename bridge: shipped updaters only know the old asset
+          # names, so every release also carries the exe under the
+          # legacy name until the bridge is retired.
           Copy-Item $exe.FullName "out\TJ Ritzs Borderlands 2 Save Editor.exe"
-          Get-Item "out\TJ Ritzs Borderlands 2 Save Editor.exe" | Format-List Length,FullName
+          Get-Item "out\TJ Ritzs Borderlands Save Editor.exe" | Format-List Length,FullName
       - uses: actions/upload-artifact@v4
         with:
-          name: TJ Ritzs Borderlands 2 Save Editor
-          path: out/TJ Ritzs Borderlands 2 Save Editor.exe
+          name: TJ Ritzs Borderlands Save Editor
+          path: out/TJ Ritzs Borderlands Save Editor.exe
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
@@ -42,30 +46,30 @@ jobs:
           # Release assets use hyphenated names so GitHub never
           # mangles spaces into dots. The exe inside the zip (and
           # after an updater swap) keeps its spaced file name.
+          Copy-Item "out\TJ Ritzs Borderlands Save Editor.exe" "out\TJ-Ritzs-Borderlands-Save-Editor.exe"
           Copy-Item "out\TJ Ritzs Borderlands 2 Save Editor.exe" "out\TJ-Ritzs-Borderlands-2-Save-Editor.exe"
-          $zip = "out\TJ-Ritzs-Borderlands-2-Save-Editor-${{ github.ref_name }}.zip"
-          Compress-Archive -Path "out\TJ Ritzs Borderlands 2 Save Editor.exe" -DestinationPath $zip
+          $zip = "out\TJ-Ritzs-Borderlands-Save-Editor-${{ github.ref_name }}.zip"
+          Compress-Archive -Path "out\TJ Ritzs Borderlands Save Editor.exe" -DestinationPath $zip
           $notes = @"
-          TJ Ritz's Borderlands 2 Save Editor
+          TJ Ritz's Borderlands Save Editor
 
-          What's new in v1.0:
-          - 31 themes: 5 presets, 12 Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus Custom — each album theme uses its own album font for the title
-          - Theme name in the toolbar; modern 2026 look with rounded corners, hover feedback and dark mode
-          - Updates tab replacing About, with auto updater, support info and donations
-          - New Weapon and New Item pickers: pick a DLC set, then the weapon or item by its real name — the editor loads all its parts for you, prefix and title included
-          - Backpack and Bank lists grouped by type and kind, and they scroll — the editor knows what each thing is from its balance, so anything you add lands in the right section straight away
-          - Part dropdowns show real names and are grouped by maker, family or element; Manufacturer, Body, sights, grips, stocks, elemental parts and both accessories are free to change, with a warning when a part isn't legal for the gun's balance
-          - Sync Parts on Backpack and Bank, with a new level aspect; TJ's Presets and TJ's Picks apply TJ's Perfect parts in bulk, or to just the weapon you have selected
-          - Add All Weapons and Add All Items: build every matching gun or item whole, straight into your Backpack or Bank — no cap
-          - Hybrid builder: any weapon or item from any parts, no checker, with the entire part pool in every slot; Open in Hybrid Editor on Backpack and Bank
-          - Multi-select in Backpack and Bank (Ctrl or Shift); Save As, Save to New Slot, and a backup of every save you open; Bank toolbar matches Backpack
-          - Black Market SDU tab, Profile tab with Golden Keys editor, Mission and Skills tabs, JSON import/export
-          - Error Log tab, error log in a logs folder next to the exe
-          - Character tab cleaned up, level capped at 80 and Overpower at 10; section dropdown navigation; sanity checker toggle
-          - Releases ship as a zip — extract it anywhere and run the exe
+          IMPORTANT if you are on v1.0: download v1.0.1 by hand, once. The v1.0 updater looks for the update file under its spaced name, but GitHub stores release files with dots instead of spaces, so v1.0 cannot find it. From 1.0.1 on, the updater accepts the spaced, dotted and hyphenated names and updates work normally again.
 
-          Download the .zip, extract it anywhere, and run the exe.
+          What's new in v1.0.1:
+          - The Pre-Sequel is here: open, edit and save Pre-Sequel saves — Backpack and Bank with Lasers and Oz Kits, Sync All (cap 70), TJ's Perfect, BLOZ codes, Fast Travel, Black Market, and Game Patches for BorderlandsPreSequel.exe
+          - DLC Unlocks: one card per DLC — unlock fast-travel stations, complete or reset a DLC's missions in bulk, unlock OP10, and unlock all heads & skins in your profile. Completing a DLC unlocks its raid: the raid mission is left ready for you to accept in-game (skip-a-DLC idea suggested by Ki11er Six)
+          - Search Saves: find any gun or item across all your saves at once, read-only, with filters and copy-code
+          - Black-rarity highlighting: gear that fails the sanity check stands out in Backpack and Bank
+          - Hybrid Presets on TJ's Picks: one-click part swaps for famous hybrid combos, every preset labelled Unverified until tested in-game
+          - Ki11er Six tribute theme (Community themes), included with his OK — a tribute, not an endorsement
+          - Pre-Sequel profile support: Golden Keys, Badass Rank/Tokens and heads & skins unlock-all on Pre-Sequel profiles
+          - Browse Gear with live stat cards and the god-roll detector; Custom Items catalog (41 verified entries + community items)
+          - Game Patches: disable the sanity checks, enable the console, remove the array cap, raise currency caps and backpack/bank space, raise the level cap — for both games, pattern-verified against real exes
+          - Fixes: sections rendering blank, Backpack/Bank page swapping, a Pre-Sequel loading crash, Black Market SDU clamping
+          - Brick-proof saving (SHA1/CRC checks, verified writes, backups), smooth lists with hundreds of items, finished keyboard shortcuts
+
+          Download the .zip, extract it anywhere, and run the exe. Back up your saves before editing. Windows may warn about the unsigned exe — that is a false positive; click Allow / Run anyway if you trust the download from this repo.
 
           Based on Gibbed's Borderlands 2 Save Editor.
           "@
-          gh release create "${{ github.ref_name }}" "out\TJ-Ritzs-Borderlands-2-Save-Editor.exe" $zip --title "${{ github.ref_name }}" --notes $notes
+          gh release create "${{ github.ref_name }}" "out\TJ-Ritzs-Borderlands-Save-Editor.exe" "out\TJ-Ritzs-Borderlands-2-Save-Editor.exe" $zip --title "${{ github.ref_name }}" --notes $notes
