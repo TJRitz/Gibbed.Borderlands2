@@ -1,5 +1,6 @@
 <UserControl x:Class="Gibbed.Borderlands2.SaveEdit.TJRecommendationsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:cal="http://www.caliburnproject.org"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -12,9 +13,60 @@
                     Value="White" />
         </Style>
     </d:DesignerProperties.DesignStyle>
+    <!-- Card styles mirror DlcUnlocksView's cards, defined here
+         because section views are built standalone — another
+         view's local resources are invisible to this one. No
+         converters are needed on this page; anything shared
+         would come from App.xaml only. -->
+    <UserControl.Resources>
+        <Style x:Key="HybridCardStyle"
+               TargetType="{x:Type Border}">
+            <Setter Property="Background"
+                    Value="{DynamicResource TjSurface}" />
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource TjBorder}" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+            <Setter Property="CornerRadius"
+                    Value="8" />
+            <Setter Property="Padding"
+                    Value="12" />
+            <Setter Property="Margin"
+                    Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="HybridCardHeadingStyle"
+               TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize"
+                    Value="15" />
+            <Setter Property="FontWeight"
+                    Value="Bold" />
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TjAccent}" />
+            <Setter Property="TextWrapping"
+                    Value="Wrap" />
+            <Setter Property="Margin"
+                    Value="0,0,0,4" />
+        </Style>
+        <Style x:Key="HybridBodyTextStyle"
+               TargetType="{x:Type TextBlock}">
+            <Setter Property="TextWrapping"
+                    Value="Wrap" />
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TjText}" />
+            <Setter Property="Margin"
+                    Value="0,0,0,4" />
+        </Style>
+        <Style x:Key="HybridMutedTextStyle"
+               TargetType="{x:Type TextBlock}"
+               BasedOn="{StaticResource HybridBodyTextStyle}">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TjTextMuted}" />
+        </Style>
+    </UserControl.Resources>
     <ScrollViewer Background="{DynamicResource TjBackground}" VerticalScrollBarVisibility="Auto">
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -29,7 +81,7 @@
                    Margin="4">
             <Run Text="TJ's Picks" FontWeight="Bold" FontSize="17" />
             <LineBreak />
-            <Run Text="TJ's recommendations — his Perfect parts, his theme, his settings" FontSize="13" />
+            <Run Text="TJ's recommendations — his Perfect parts, hybrid presets, his theme, his settings" FontSize="13" />
         </TextBlock>
         <StackPanel Grid.Row="1"
                     Margin="4">
@@ -244,7 +296,55 @@
                         IsEnabled="{Binding Path=HasSave}" />
             </StackPanel>
         </StackPanel>
+        <!-- Added 2026-12-02: Hybrid Presets — candidate hybrid
+             combos believed to survive the game's load check,
+             unverified until tested in-game. Each card applies
+             to the gun selected in the Backpack tab. -->
         <StackPanel Grid.Row="2"
+                    Margin="4">
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="Hybrid presets" FontWeight="Bold" FontSize="15" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}"
+                       Margin="0,2,0,0">
+                <Run Text="Candidate hybrid combos believed to survive the game's load check — unverified until tested in-game. Each preset swaps one or two parts on the gun you have selected in the Backpack tab and leaves everything else untouched. The swapped parts are in the gun's balance pool, which is why they're believed to survive — so the editor's own sanity check passes these guns and they will not flag black-rarity here. Whether the game keeps them is the open question: apply a preset to a spare copy of the base gun, save, load in-game, and check the gun is still there. None of these presets is verified yet." />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Margin="0,4,0,8"
+                       Text="{Binding Path=SelectedWeaponText, Mode=OneWay}" />
+            <ItemsControl ItemsSource="{Binding Path=HybridPresetCards}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource HybridCardStyle}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource HybridCardHeadingStyle}"
+                                           Text="{Binding Path=Name, Mode=OneWay}" />
+                                <TextBlock Style="{StaticResource HybridBodyTextStyle}"
+                                           Text="{Binding Path=BaseWeaponText, Mode=OneWay}" />
+                                <TextBlock Style="{StaticResource HybridBodyTextStyle}"
+                                           Text="{Binding Path=SwapText, Mode=OneWay}" />
+                                <TextBlock TextWrapping="Wrap"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource TjWarning}"
+                                           Margin="0,0,0,6"
+                                           Text="{Binding Path=StatusLabel, Mode=OneWay}" />
+                                <Button Content="Apply to selected weapon"
+                                        HorizontalAlignment="Left"
+                                        Padding="10,4"
+                                        ToolTip="Swap this preset's part(s) onto the gun selected in the Backpack tab. The gun must be this preset's base weapon — anything else is refused with an explanation, and nothing changes."
+                                        IsEnabled="{Binding Path=CanApply, Mode=OneWay}">
+                                    <cal:Message.Attach>[Event Click] = [Action ApplyHybrid]</cal:Message.Attach>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+        <StackPanel Grid.Row="3"
                     Margin="4">
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">
@@ -262,7 +362,7 @@
                     Padding="10,4"
                     ToolTip="Set the theme to Kiss Land" />
         </StackPanel>
-        <StackPanel Grid.Row="3"
+        <StackPanel Grid.Row="4"
                     Margin="4">
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">
@@ -294,7 +394,7 @@
                     Padding="10,4"
                     ToolTip="Set all seven settings to TJ's picks" />
         </StackPanel>
-        <TextBlock Grid.Row="4"
+        <TextBlock Grid.Row="5"
                    x:Name="Status"
                    TextWrapping="Wrap"
                    Foreground="{DynamicResource TjText}"
