@@ -177,7 +177,13 @@
                         ToolTip="Sets every regular skill to 5 and the action skill and 1-point skills to 1. Internal skills are left alone.">
                     <cal:Message.Attach>[Event Click] = [Action DoAddAllSkills]</cal:Message.Attach>
                 </Button>
-                <TextBlock Text="Click a skill to add a point. Right-click a skill (or use its − button) to remove one. Points spent here do not change unspent points; unspent points are edited on the Character tab."
+                <Button Content="respec skills"
+                        Margin="0,0,8,0"
+                        Padding="8,2,8,2"
+                        ToolTip="Zeroes every spendable skill and refunds its points to the unspent pool, like the game's Quick Change respec but free. Internal skills are left alone.">
+                    <cal:Message.Attach>[Event Click] = [Action DoRespecSkills]</cal:Message.Attach>
+                </Button>
+                <TextBlock Text="Click a skill to add a point. Right-click a skill (or use its − button) to remove one. Adding and removing points here does not change unspent points; respec refunds every spent point into the unspent pool."
                            TextWrapping="Wrap"
                            VerticalAlignment="Center"
                            FontSize="11"

@@ -94,11 +94,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // Unspent points (GeneralSkillPoints). Displayed only; this tab never
-        // changes it, and spending points here does not spend it either, so
-        // modded saves whose grade sums already exceed the level budget keep
-        // working. The pool is not edited anywhere in this editor; the value
-        // in the save is left untouched.
+        // Unspent points (GeneralSkillPoints). Loaded from the save
+        // and written back on export; spending points here does not
+        // spend it either, so modded saves whose grade sums already
+        // exceed the level budget keep working. The one action that
+        // moves it is respec, which refunds every spent point into
+        // the pool (see DoRespecSkills). _Imported guards the
+        // export write: until ImportData has loaded a save, the
+        // pool value here is a default and must never be written.
+        private bool _Imported;
+
         public int UnspentPoints
         {
             get { return this._UnspentPoints; }
@@ -213,12 +218,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.PlayerClass = null;
                 this.ClassDisplayName = "No save open";
                 this.UnspentPoints = 0;
+                this._Imported = false;
                 return;
             }
 
             this.PlayerClass = saveGame.PlayerClass;
             this.ClassDisplayName = GetClassDisplayName(saveGame.PlayerClass);
             this.UnspentPoints = saveGame.GeneralSkillPoints;
+            this._Imported = true;
 
             var skillData = saveGame.SkillData;
             if (skillData == null || skillData.Count == 0)
@@ -388,6 +395,47 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 entry.Data.Grade = entry.Grade;
             }
+
+            // Unspent points ride along so a respec refund actually
+            // lands in the save. The value is loaded from the save on
+            // import and only moves when a respec refunds points, so
+            // an untouched save writes back the number it already had.
+            // The guard keeps a view model that never imported (no
+            // save opened through it) from zeroing the pool.
+            if (this._Imported == true)
+            {
+                saveGame.GeneralSkillPoints = this.UnspentPoints;
+            }
+        }
+
+        public void DoRespecSkills()
+        {
+            // Zero every spendable skill and refund its points to the
+            // unspent pool, like the game's Quick Change respec but
+            // free. Internal entries (Krieg's _Bloodlust, the
+            // fire/status detectors and listeners, Maya's
+            // Skill_Sphere) are not real skills: they keep their
+            // grades and contribute nothing to the refund. Modded
+            // point totals survive — the refund adds to whatever
+            // unspent pool the save already had.
+            int refund = 0;
+            foreach (var entry in this._AllEntries)
+            {
+                if (entry.IsInternal == true)
+                {
+                    continue;
+                }
+
+                refund += entry.Grade;
+                entry.Grade = 0;
+            }
+
+            if (refund != 0)
+            {
+                this.UnspentPoints = this.UnspentPoints + refund;
+            }
+
+            this.RefreshTotals();
         }
 
         public void DoAddAllSkills()

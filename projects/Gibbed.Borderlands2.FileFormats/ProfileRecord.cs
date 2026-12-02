@@ -79,7 +79,7 @@ namespace Gibbed.Borderlands2.FileFormats
         private readonly bool _HasTrailer;
         private readonly uint _Trailer;
         private readonly byte[] _RawData;
-        private readonly string _StringValue;
+        private string _StringValue;
         private byte[] _Payload;
         private uint _IntValue;
         private bool _IsDirty;
@@ -147,11 +147,40 @@ namespace Gibbed.Borderlands2.FileFormats
 
         /// <summary>
         /// The decoded text of a string record, or null for other kinds.
-        /// String records are read-only: the editor never rewrites them.
         /// </summary>
         public string StringValue
         {
             get { return this._StringValue; }
+        }
+
+        /// <summary>
+        /// Replaces the text of a string record. Only string records can
+        /// be modified this way; calling it on any other kind throws
+        /// InvalidOperationException. Setting the same text the record
+        /// already holds leaves it unchanged. Used for the Badass
+        /// bonus-stat string (0x048f): the caller re-encodes the token
+        /// counts (see ProfileData.SetBadassBonusTokens) and only calls
+        /// this when the encoded text actually changed, so an untouched
+        /// profile keeps its original string byte-for-byte.
+        /// </summary>
+        public void SetStringValue(string value)
+        {
+            if (this._Kind != ProfileRecordKind.String)
+            {
+                throw new InvalidOperationException(
+                    "only string profile records can have their text set");
+            }
+            if (value == null)
+            {
+                throw new ArgumentNullException(nameof(value));
+            }
+            if (string.Equals(this._StringValue, value,
+                              StringComparison.Ordinal) == true)
+            {
+                return;
+            }
+            this._StringValue = value;
+            this._IsDirty = true;
         }
 
         /// <summary>
@@ -243,8 +272,9 @@ namespace Gibbed.Borderlands2.FileFormats
         }
 
         // Property ids known to hold strings. 0x0473 is the keybinding
-        // preset name, 0x0495 the keybinding list, 0x048f and 0x04a4
-        // redeemed SHiFT codes.
+        // preset name, 0x0495 the keybinding list, 0x048f the Badass
+        // bonus-stat token counts and 0x04a4 the five bonus stats the
+        // game offers next (both packed strings, see ProfileData).
         private static bool IsStringId(ushort id)
         {
             return id == 0x0473 || id == 0x048f ||
@@ -533,9 +563,9 @@ namespace Gibbed.Borderlands2.FileFormats
 
         /// <summary>
         /// Encodes this record. An unchanged record returns the exact bytes
-        /// it was parsed from; a changed int or array record is rebuilt
-        /// from its fields, preserving its original trailer value and its
-        /// has-trailer state.
+        /// it was parsed from; a changed int, array, or string record is
+        /// rebuilt from its fields, preserving its original trailer value
+        /// and its has-trailer state.
         /// </summary>
         public byte[] Encode()
         {
@@ -545,10 +575,11 @@ namespace Gibbed.Borderlands2.FileFormats
             }
 
             if (this._Kind != ProfileRecordKind.Int &&
-                this._Kind != ProfileRecordKind.Array)
+                this._Kind != ProfileRecordKind.Array &&
+                this._Kind != ProfileRecordKind.String)
             {
                 throw new InvalidOperationException(
-                    "only int and array profile records can be modified");
+                    "only int, array, and string profile records can be modified");
             }
 
             using (var data = new MemoryStream())
@@ -557,6 +588,12 @@ namespace Gibbed.Borderlands2.FileFormats
                 if (this._Kind == ProfileRecordKind.Int)
                 {
                     data.WriteValueU32(this._IntValue, Endian.Big);
+                }
+                else if (this._Kind == ProfileRecordKind.String)
+                {
+                    var bytes = Encoding.UTF8.GetBytes(this._StringValue);
+                    data.WriteValueU32((uint)bytes.Length, Endian.Big);
+                    data.WriteBytes(bytes);
                 }
                 else
                 {

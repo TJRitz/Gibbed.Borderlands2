@@ -33,6 +33,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:cal="http://www.caliburnproject.org"
              mc:Ignorable="d">
     <d:DesignerProperties.DesignStyle>
         <Style TargetType="UserControl">
@@ -139,16 +140,90 @@
                            Text="The game caps the displayed key count at 999. Changing this rebuilds the key array from the new count; leaving it alone preserves the original array byte-for-byte." />
             </StackPanel>
         </Expander>
+        <Expander Header="Badass Bonus Stats"
+                  IsExpanded="True">
+            <StackPanel>
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           Text="Each bonus stat stores how many Badass Tokens are spent on it; the game shows the percentage that count produces (tokens ^ 0.75, so 1 token is +1.0% and the curve flattens as you spend more). Edit either box — a typed percentage lands on the nearest token count." />
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           Visibility="{Binding Path=HasBonusStats, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
+                           Text="This profile has no usable bonus-stat record (0x048f), so bonus stats can't be edited here — the editor never invents profile records." />
+                <ItemsControl ItemsSource="{Binding Path=BonusStats}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="3,1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0.45*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding Path=Name, Mode=OneWay}" />
+                                <xctk:DoubleUpDown Grid.Column="1"
+                                                   Margin="6,0"
+                                                   Width="130"
+                                                   Minimum="0"
+                                                   Maximum="9975792.3"
+                                                   Increment="0.1"
+                                                   FormatString="0.0"
+                                                   Value="{Binding Path=Percent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
+                                <TextBlock Grid.Column="2"
+                                           VerticalAlignment="Center"
+                                           Text="%" />
+                                <xctk:DoubleUpDown Grid.Column="3"
+                                                   Margin="6,0"
+                                                   Width="140"
+                                                   Minimum="0"
+                                                   Maximum="4294967295"
+                                                   Increment="1"
+                                                   FormatString="0"
+                                                   Value="{Binding Path=TokensValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
+                                <TextBlock Grid.Column="4"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TjTextMuted}"
+                                           Text="tokens" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Orientation="Horizontal"
+                            Margin="3,6,3,3">
+                    <Button Content="Reset Badass bonuses"
+                            Padding="8,2,8,2"
+                            IsEnabled="{Binding Path=HasBonusStats}"
+                            ToolTip="Zeroes every bonus stat and refunds the spent tokens to Badass Tokens, like the game's Quick Change respec but free.">
+                        <cal:Message.Attach>[Event Click] = [Action DoResetBadassBonuses]</cal:Message.Attach>
+                    </Button>
+                    <TextBlock Margin="8,0,0,0"
+                               VerticalAlignment="Center"
+                               Text="{Binding Path=BonusTokensSpent, StringFormat='tokens spent on bonuses: {0}'}" />
+                </StackPanel>
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           FontWeight="Bold"
+                           Visibility="{Binding Path=BonusRefundOverflowVisibility}"
+                           Text="Warning: refunding every spent token would pass the largest Badass Tokens count the profile can hold, so Reset caps the refund there instead of wrapping." />
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           Text="Leaving the stats alone preserves the stored string byte-for-byte. Reset refunds into the Badass Tokens box above; save the profile to apply either change." />
+            </StackPanel>
+        </Expander>
         <Expander Header="Not edited here"
                   FontStyle="Italic"
                   IsExpanded="False">
             <StackPanel>
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
-                           Text="Bonus-stat percentages (0x048f, confirmed) are not editable here yet: the editor for them is not built yet." />
-                <TextBlock Margin="3"
-                           TextWrapping="Wrap"
-                           Text="Saving this profile preserves everything else byte-for-byte: keybindings, redeemed SHiFT codes, and Claptrap's stash are never rewritten — only the Badass Rank, Badass Tokens, and Golden Keys values above, plus the heads &amp; skins unlock-all from DLC Unlocks when you ask for it. This tab edits Borderlands 2 and Pre-Sequel profiles alike; the game shown at the top is the one this profile belongs to." />
+                           Text="Saving this profile preserves everything else byte-for-byte: keybindings, redeemed SHiFT codes, and Claptrap's stash are never rewritten — only the Badass Rank, Badass Tokens, Golden Keys, and bonus-stat values above, plus the heads &amp; skins unlock-all from DLC Unlocks when you ask for it. This tab edits Borderlands 2 and Pre-Sequel profiles alike; the game shown at the top is the one this profile belongs to." />
             </StackPanel>
         </Expander>
     </StackPanel>

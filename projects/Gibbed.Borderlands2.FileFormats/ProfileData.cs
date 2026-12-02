@@ -71,10 +71,12 @@ namespace Gibbed.Borderlands2.FileFormats
     /// recognize: the keys array must be whole 3-byte entries, and
     /// the customization bitfield must be plausibly sized (below).
     ///
-    /// Bonus-stat percentages: property 0x048f, a 90-character string of
-    /// 14 unsigned values. Confirmed by decompiling the Nexus editor.
-    /// No bonus-stat accessors are offered yet -- the editor for them is
-    /// built in the Profile fix-and-branch work.
+    /// Bonus-stat token counts: property 0x048f, a 90-character
+    /// packed string of 14 unsigned values (one per bonus stat; the
+    /// game shows round(tokens ^ 0.75, 1) percent). The packing was
+    /// derived from real profiles and re-encodes byte-for-byte; see
+    /// TryGetBadassBonusTokens. Property 0x04a4 is the same packing
+    /// holding the five stats offered on the next token redemption.
     /// </summary>
     public class ProfileData
     {
@@ -143,6 +145,61 @@ namespace Gibbed.Borderlands2.FileFormats
         /// unlocking would need a fresh, mostly-locked profile to map
         /// the bits. Added 2026-12-01 for the DLC Unlocks tab.
         public const ushort CustomizationsPropertyId = 0x062c;
+
+        /// <summary>
+        /// Badass bonus-stat token counts (property 0x048f): a
+        /// 90-character packed string holding one unsigned value per
+        /// bonus stat — the number of Badass Tokens spent on that
+        /// stat. The percentage the game shows is
+        /// round(tokens ^ 0.75, 1). The packing (32-symbol alphabet,
+        /// LSB-first 5-bit groups, each value XORed with 0x9A3652D9)
+        /// was derived from real profiles: it decodes two independent
+        /// profiles to exactly the round percentages they were set to
+        /// (2000%, 200000%, 90000%, ...) and re-encodes byte-for-byte.
+        /// Stat order is BadassBonusStatNames. Confirmed against the
+        /// Nexus editor's stat order and percentage formula.
+        /// </summary>
+        public const ushort BadassBonusStatsPropertyId = 0x048f;
+
+        /// <summary>
+        /// The five bonus stats the game offers on the next token
+        /// redemption (property 0x04a4): a 32-character packed string
+        /// in the same encoding as 0x048f, holding five stat indices.
+        /// The editor never rewrites it — the game regenerates the
+        /// choices — but it is named here so the record is recognized.
+        /// </summary>
+        public const ushort BadassBonusChoicesPropertyId = 0x04a4;
+
+        /// <summary>
+        /// The 14 Badass bonus stats in the order their token counts
+        /// appear in the 0x048f string.
+        /// </summary>
+        public static readonly string[] BadassBonusStatNames =
+        {
+            "Maximum Health",
+            "Shield Capacity",
+            "Shield Recharge Delay",
+            "Shield Recharge Rate",
+            "Melee Damage",
+            "Grenade Damage",
+            "Gun Accuracy",
+            "Gun Damage",
+            "Fire Rate",
+            "Recoil Reduction",
+            "Reload Speed",
+            "Elemental Effect Chance",
+            "Elemental Effect Damage",
+            "Critical Hit Damage",
+        };
+
+        // The bonus-stat string packing: values are XORed with this
+        // mask, written little-endian, and the byte stream is packed
+        // LSB-first into 5-bit symbols of BonusStringAlphabet. 14
+        // values = 56 bytes = 448 bits = 90 symbols (2 pad bits); the
+        // 5-choice string is 20 bytes = 32 symbols exactly.
+        private const uint BadassBonusMask = 0x9A3652D9;
+        private const string BadassBonusAlphabet =
+            "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
         private ProfileData(
             uint headerRecordCount,
@@ -473,6 +530,183 @@ namespace Gibbed.Borderlands2.FileFormats
             // profile writes nothing.
             record.SetPayload(payload);
             return true;
+        }
+
+        /// <summary>
+        /// The bonus percentage the game shows for a token count:
+        /// round(tokens ^ 0.75, 1). One token is +1.0%; the curve
+        /// flattens as more tokens are spent.
+        /// </summary>
+        public static double BadassBonusPercent(uint tokens)
+        {
+            return Math.Round(Math.Pow(tokens, 0.75), 1);
+        }
+
+        /// <summary>
+        /// The token count behind a bonus percentage, the inverse of
+        /// BadassBonusPercent. Percentages are display values; the
+        /// token count is what the profile stores, so a percentage
+        /// typed in the editor is converted back to the nearest token
+        /// count and the box shows the percentage that count produces.
+        /// </summary>
+        public static uint BadassBonusTokensForPercent(double percent)
+        {
+            if (percent <= 0)
+            {
+                return 0;
+            }
+            double tokens = Math.Round(Math.Pow(percent, 4.0 / 3.0));
+            if (tokens >= uint.MaxValue)
+            {
+                return uint.MaxValue;
+            }
+            return (uint)tokens;
+        }
+
+        /// <summary>
+        /// Reads the 14 Badass bonus-stat token counts from the 0x048f
+        /// string, in BadassBonusStatNames order. Returns false when
+        /// the record is missing, is not a string record, or its text
+        /// does not decode and re-encode byte-for-byte — a string this
+        /// editor cannot reproduce exactly is not edited, so an
+        /// unknown variant stays untouched instead of being guessed
+        /// at.
+        /// </summary>
+        public bool TryGetBadassBonusTokens(out uint[] tokens)
+        {
+            tokens = null;
+            var record = this.GetRecord(BadassBonusStatsPropertyId);
+            if (record == null || record.Kind != ProfileRecordKind.String)
+            {
+                return false;
+            }
+            string text = record.StringValue;
+            if (text == null ||
+                TryDecodeBadassBonusString(text, BadassBonusStatNames.Length,
+                                           out tokens) == false)
+            {
+                tokens = null;
+                return false;
+            }
+            // Only trust the decode when re-encoding reproduces the
+            // stored string exactly (alphabet, mask, and pad bits all
+            // confirmed at once).
+            if (string.Equals(EncodeBadassBonusString(tokens), text,
+                              StringComparison.Ordinal) == false)
+            {
+                tokens = null;
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Writes the 14 Badass bonus-stat token counts back to the
+        /// 0x048f string. Throws when the record is missing or is not
+        /// a string record — the record is never created. Writing the
+        /// counts the profile already holds leaves the record
+        /// byte-identical (SetStringValue no-ops on equal text).
+        /// </summary>
+        public void SetBadassBonusTokens(uint[] tokens)
+        {
+            if (tokens == null ||
+                tokens.Length != BadassBonusStatNames.Length)
+            {
+                throw new ArgumentException(
+                    "expected " + BadassBonusStatNames.Length +
+                    " bonus-stat token counts", nameof(tokens));
+            }
+            var record = this.GetRecord(BadassBonusStatsPropertyId);
+            if (record == null)
+            {
+                throw new InvalidOperationException(
+                    $"profile record 0x{BadassBonusStatsPropertyId:X4} not found");
+            }
+            // SetStringValue throws InvalidOperationException for
+            // non-string records.
+            record.SetStringValue(EncodeBadassBonusString(tokens));
+        }
+
+        private static bool TryDecodeBadassBonusString(
+            string text, int valueCount, out uint[] values)
+        {
+            values = null;
+            int byteCount = valueCount * 4;
+            int symbolCount = (byteCount * 8 + 4) / 5;
+            if (text.Length != symbolCount)
+            {
+                return false;
+            }
+            var bytes = new byte[byteCount];
+            uint accumulator = 0;
+            int bits = 0;
+            int byteIndex = 0;
+            foreach (char c in text)
+            {
+                int symbol = BadassBonusAlphabet.IndexOf(c);
+                if (symbol < 0)
+                {
+                    return false;
+                }
+                accumulator |= (uint)symbol << bits;
+                bits += 5;
+                while (bits >= 8)
+                {
+                    if (byteIndex < byteCount)
+                    {
+                        bytes[byteIndex] = (byte)(accumulator & 0xFF);
+                        byteIndex++;
+                    }
+                    accumulator >>= 8;
+                    bits -= 8;
+                }
+            }
+            if (byteIndex != byteCount)
+            {
+                return false;
+            }
+            values = new uint[valueCount];
+            for (int i = 0; i < valueCount; i++)
+            {
+                uint packed = (uint)(bytes[i * 4] |
+                                     (bytes[i * 4 + 1] << 8) |
+                                     (bytes[i * 4 + 2] << 16) |
+                                     (bytes[i * 4 + 3] << 24));
+                values[i] = packed ^ BadassBonusMask;
+            }
+            return true;
+        }
+
+        private static string EncodeBadassBonusString(uint[] values)
+        {
+            var bytes = new byte[values.Length * 4];
+            for (int i = 0; i < values.Length; i++)
+            {
+                uint packed = values[i] ^ BadassBonusMask;
+                bytes[i * 4] = (byte)(packed & 0xFF);
+                bytes[i * 4 + 1] = (byte)((packed >> 8) & 0xFF);
+                bytes[i * 4 + 2] = (byte)((packed >> 16) & 0xFF);
+                bytes[i * 4 + 3] = (byte)((packed >> 24) & 0xFF);
+            }
+            var text = new System.Text.StringBuilder();
+            uint accumulator = 0;
+            int bits = 0;
+            foreach (byte b in bytes)
+            {
+                accumulator |= (uint)b << bits;
+                bits += 8;
+                while (bits >= 5)
+                {
+                    text.Append(BadassBonusAlphabet[(int)(accumulator & 31)]);
+                    accumulator >>= 5;
+                    bits -= 5;
+                }
+            }
+            if (bits > 0)
+            {
+                text.Append(BadassBonusAlphabet[(int)(accumulator & 31)]);
+            }
+            return text.ToString();
         }
     }
 }

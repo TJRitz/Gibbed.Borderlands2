@@ -27,6 +27,7 @@
  */
 
 using System;
+using System.Collections.ObjectModel;
 using System.ComponentModel.Composition;
 using System.Windows;
 using Caliburn.Micro;
@@ -64,6 +65,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         // tab edits both; the kind only labels the profile and gates
         // the DLC Unlocks profile actions to the matching game.
         private GameKind _GameKind = GameKind.Borderlands2;
+        // Badass bonus stats (record 0x048f): one row per stat, the
+        // token counts as loaded (so ExportData only writes when
+        // they changed), and whether the record decoded cleanly.
+        private readonly ObservableCollection<BadassBonusStatViewModel> _BonusStats =
+            new ObservableCollection<BadassBonusStatViewModel>();
+        private uint[] _BonusTokensLoaded;
+        private bool _HasBonusStats;
         #endregion
 
         #region Properties
@@ -102,6 +110,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this._BadassTokens = value;
                     this.NotifyOfPropertyChange(nameof(BadassTokens));
+                    this.NotifyOfPropertyChange(nameof(BonusRefundWouldOverflow));
+                    this.NotifyOfPropertyChange(nameof(BonusRefundOverflowVisibility));
                 }
             }
         }
@@ -236,6 +246,70 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get { return this._HasGoldenKeys; }
         }
+
+        /// <summary>
+        /// The 14 Badass bonus stats (record 0x048f), one row per
+        /// stat. Empty when the profile has no usable bonus-stat
+        /// record.
+        /// </summary>
+        public ObservableCollection<BadassBonusStatViewModel> BonusStats
+        {
+            get { return this._BonusStats; }
+        }
+
+        /// <summary>
+        /// True when the open profile carries a bonus-stat record
+        /// (0x048f) that decodes and re-encodes byte-for-byte. False
+        /// before a profile opens and when the record is absent or
+        /// in a shape this editor cannot reproduce — the stats then
+        /// stay uneditable instead of being guessed at.
+        /// </summary>
+        public bool HasBonusStats
+        {
+            get { return this._HasBonusStats; }
+        }
+
+        /// <summary>
+        /// Total Badass Tokens currently spent across all bonus
+        /// stats — what "Reset Badass bonuses" refunds.
+        /// </summary>
+        public ulong BonusTokensSpent
+        {
+            get
+            {
+                ulong total = 0;
+                foreach (var row in this._BonusStats)
+                {
+                    total += row.Tokens;
+                }
+                return total;
+            }
+        }
+
+        /// <summary>
+        /// True when refunding the spent bonus tokens would push
+        /// Badass Tokens past the largest value the profile can
+        /// hold; the reset then caps the refund instead of wrapping.
+        /// </summary>
+        public bool BonusRefundWouldOverflow
+        {
+            get
+            {
+                return this._HasBadassTokens == true &&
+                       (ulong)this._BadassTokens + this.BonusTokensSpent >
+                       uint.MaxValue;
+            }
+        }
+
+        public Visibility BonusRefundOverflowVisibility
+        {
+            get
+            {
+                return this.BonusRefundWouldOverflow == true
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
         #endregion
 
         /// <summary>
@@ -280,6 +354,24 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.GoldenKeys = value;
             this._GoldenKeysLoaded = value;
             this.NotifyOfPropertyChange(nameof(HasGoldenKeys));
+            this._BonusStats.Clear();
+            uint[] bonusTokens;
+            this._HasBonusStats = profile.TryGetBadassBonusTokens(out bonusTokens);
+            this._BonusTokensLoaded = bonusTokens;
+            if (this._HasBonusStats == true)
+            {
+                for (int i = 0; i < bonusTokens.Length; i++)
+                {
+                    var row = new BadassBonusStatViewModel(
+                        ProfileData.BadassBonusStatNames[i], bonusTokens[i]);
+                    row.TokensChanged += this.OnBonusStatTokensChanged;
+                    this._BonusStats.Add(row);
+                }
+            }
+            this.NotifyOfPropertyChange(nameof(HasBonusStats));
+            this.NotifyOfPropertyChange(nameof(BonusTokensSpent));
+            this.NotifyOfPropertyChange(nameof(BonusRefundWouldOverflow));
+            this.NotifyOfPropertyChange(nameof(BonusRefundOverflowVisibility));
             this._HasCustomizationRecord = profile.HasCustomizationRecord;
             this._CustomizationsAllUnlocked = profile.AreAllCustomizationsUnlocked;
             this._UnlockCustomizationsRequested = false;
@@ -317,6 +409,44 @@ namespace Gibbed.Borderlands2.SaveEdit
             return true;
         }
 
+        private void OnBonusStatTokensChanged(object sender, EventArgs e)
+        {
+            this.NotifyOfPropertyChange(nameof(BonusTokensSpent));
+            this.NotifyOfPropertyChange(nameof(BonusRefundWouldOverflow));
+            this.NotifyOfPropertyChange(nameof(BonusRefundOverflowVisibility));
+        }
+
+        /// <summary>
+        /// Resets every Badass bonus stat to zero and refunds the
+        /// spent tokens to Badass Tokens, like the game's own respec
+        /// at a Quick Change station — except the game charges cash
+        /// and this is free. The refund caps at the largest token
+        /// count the profile can hold instead of wrapping. The
+        /// five-choice record (0x04a4) is left alone; the game
+        /// regenerates the choices.
+        /// </summary>
+        public void DoResetBadassBonuses()
+        {
+            if (this._HasBonusStats == false)
+            {
+                return;
+            }
+
+            ulong refund = this.BonusTokensSpent;
+            foreach (var row in this._BonusStats)
+            {
+                row.Tokens = 0;
+            }
+
+            if (this._HasBadassTokens == true && refund > 0)
+            {
+                ulong total = (ulong)this._BadassTokens + refund;
+                this.BadassTokens = total > uint.MaxValue
+                    ? uint.MaxValue
+                    : (uint)total;
+            }
+        }
+
         public void ExportData(ProfileData profile)
         {
             if (profile == null)
@@ -349,6 +479,20 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 profile.SetGoldenKeys(this._GoldenKeys);
             }
+            // Bonus stats: only rewrite the 0x048f string when a token
+            // count actually changed. Untouched counts preserve the
+            // original string byte-for-byte.
+            if (this._HasBonusStats == true &&
+                this._BonusTokensLoaded != null &&
+                this.BonusTokensChanged() == true)
+            {
+                var tokens = new uint[this._BonusStats.Count];
+                for (int i = 0; i < tokens.Length; i++)
+                {
+                    tokens[i] = this._BonusStats[i].Tokens;
+                }
+                profile.SetBadassBonusTokens(tokens);
+            }
             // Heads & skins: apply the DLC Unlocks tab's unlock-all
             // request. TryUnlockAllCustomizations fills 0x062c with
             // 0xFF and is a no-op when the bytes are already all-0xFF,
@@ -357,6 +501,103 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._HasCustomizationRecord == true)
             {
                 profile.TryUnlockAllCustomizations();
+            }
+        }
+
+        private bool BonusTokensChanged()
+        {
+            if (this._BonusStats.Count != this._BonusTokensLoaded.Length)
+            {
+                return true;
+            }
+            for (int i = 0; i < this._BonusStats.Count; i++)
+            {
+                if (this._BonusStats[i].Tokens != this._BonusTokensLoaded[i])
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// One Badass bonus stat row: the token count the profile
+    /// stores and the percentage the game shows for it
+    /// (round(tokens ^ 0.75, 1)). Editing either side converts to
+    /// the other; the token count is the stored truth, so a typed
+    /// percentage lands on the nearest token count and the box
+    /// then shows the percentage that count produces.
+    /// </summary>
+    internal class BadassBonusStatViewModel : PropertyChangedBase
+    {
+        private readonly string _Name;
+        private uint _Tokens;
+        private bool _Syncing;
+
+        public BadassBonusStatViewModel(string name, uint tokens)
+        {
+            this._Name = name;
+            this._Tokens = tokens;
+        }
+
+        public event EventHandler TokensChanged;
+
+        public string Name
+        {
+            get { return this._Name; }
+        }
+
+        public uint Tokens
+        {
+            get { return this._Tokens; }
+            set
+            {
+                if (this._Tokens != value)
+                {
+                    this._Tokens = value;
+                    this.NotifyOfPropertyChange(nameof(Tokens));
+                    this.NotifyOfPropertyChange(nameof(TokensValue));
+                    if (this._Syncing == false)
+                    {
+                        this.NotifyOfPropertyChange(nameof(Percent));
+                    }
+                    var handler = this.TokensChanged;
+                    if (handler != null)
+                    {
+                        handler(this, EventArgs.Empty);
+                    }
+                }
+            }
+        }
+
+        // DoubleUpDown binds doubles; the token count itself never
+        // exceeds uint range, and whole numbers survive the double
+        // round-trip exactly at these magnitudes.
+        public double TokensValue
+        {
+            get { return this._Tokens; }
+            set
+            {
+                double clamped = Math.Max(0, Math.Min(uint.MaxValue, value));
+                this.Tokens = (uint)Math.Round(clamped);
+            }
+        }
+
+        public double Percent
+        {
+            get { return ProfileData.BadassBonusPercent(this._Tokens); }
+            set
+            {
+                uint tokens = ProfileData.BadassBonusTokensForPercent(value);
+                if (tokens != this._Tokens)
+                {
+                    this._Syncing = true;
+                    this.Tokens = tokens;
+                    this._Syncing = false;
+                    this.NotifyOfPropertyChange(nameof(TokensValue));
+                }
+                this.NotifyOfPropertyChange(nameof(Percent));
             }
         }
     }
