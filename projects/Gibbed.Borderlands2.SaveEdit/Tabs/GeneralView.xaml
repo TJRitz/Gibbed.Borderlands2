@@ -145,26 +145,35 @@
                 </WrapPanel>
             </Grid>
         </Expander>
-        <Expander Header="Backpack Backup"
+        <Expander Header="Inventory Export / Import"
                   IsExpanded="True">
             <Grid>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="0.50*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
+                <TextBlock Grid.Row="0"
+                           Grid.Column="1"
+                           TextWrapping="Wrap"
+                           Margin="3,3,3,0"
+                           Foreground="{DynamicResource TjTextMuted}"
+                           Text="Export the backpack and bank to a .txt, .xml or .json file. The .txt and .xml files are made for mass editing: change a Level line, delete an item, or paste a code in, then import it back. Import asks whether to replace the current contents or add to them." />
                 <WrapPanel Orientation="Horizontal"
-                           Grid.Row="0"
+                           Grid.Row="1"
                            Grid.Column="1">
                     <Button Margin="3"
-                            Content="export json">
-                        <c:Message.Attach>[Event Click] = [Action DoExportJson]</c:Message.Attach>
+                            Content="Export Inventory"
+                            ToolTip="Write the backpack and bank to a .txt, .xml or .json file (pick the format in the save dialog)">
+                        <c:Message.Attach>[Event Click] = [Action DoExportInventory]</c:Message.Attach>
                     </Button>
                     <Button Margin="3"
-                            Content="import json">
-                        <c:Message.Attach>[Event Click] = [Action DoImportJson]</c:Message.Attach>
+                            Content="Import Inventory"
+                            ToolTip="Read a .txt, .xml or .json inventory file back in -- replace the current contents or add to them">
+                        <c:Message.Attach>[Event Click] = [Action DoImportInventory]</c:Message.Attach>
                     </Button>
                 </WrapPanel>
             </Grid>

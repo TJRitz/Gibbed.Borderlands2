@@ -207,6 +207,18 @@
                     <Label Content="Copy Code" />
                 </StackPanel>
             </Button>
+            <Button x:Name="ExportInventory"
+                    ToolTip="Export the backpack and bank to a .txt, .xml or .json file for mass editing or backup">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Export" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="ImportInventory"
+                    ToolTip="Import a .txt, .xml or .json inventory file — replace the current contents or add to them">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Import" />
+                </StackPanel>
+            </Button>
             <Button x:Name="DuplicateTickedSlots"
                     ToolTip="Duplicate the selected slots (or all ticked slots when only one is selected) — D with the list focused">
                 <StackPanel Orientation="Horizontal">

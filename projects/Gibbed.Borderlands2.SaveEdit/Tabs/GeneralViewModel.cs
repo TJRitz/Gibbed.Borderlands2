@@ -34,6 +34,7 @@ using Caliburn.Micro.Contrib.Results;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using Gibbed.Borderlands2.SaveEdit.Games;
 using Gibbed.Gearbox.WPF;
 using DeserializeSettings = Gibbed.Borderlands2.FileFormats.SaveFile.DeserializeSettings;
 using GameGuid = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.Guid;
@@ -332,18 +333,27 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Added 2026-11-29: JSON import/export of the backpack and bank
-        // (#178). Export writes one versioned .json backup file; import
-        // rebuilds the backpack and bank from it, replacing the current
-        // contents. The dialogs are the project's standard save/open file
-        // results, with a .json filter.
-        public IEnumerable<IResult> DoExportJson()
+        // (#178). Extended 2026-12-02: the same one Export / one
+        // Import pair now speaks .txt and .xml as well (the txt/xml
+        // mass-editing idea comes from Squiggs' Squigged tool; the
+        // formats are this editor's own -- see InventoryFileIO). The
+        // save dialog's filter picks the format; import detects it
+        // from the extension, falling back to the file's first
+        // characters, and asks Replace vs Append before touching
+        // anything. All three formats rebuild slots through the
+        // shared codec in InventoryFileIO.
+        public IEnumerable<IResult> DoExportInventory()
         {
             string fileName = null;
 
             yield return new MySaveFileResult()
                 .PromptForOverwrite()
                 .FilterFiles(
-                    ffc => ffc.AddFilter("json", true)
+                    ffc => ffc.AddFilter("txt", true)
+                              .WithDescription("Text Files (mass-editable)")
+                              .AddFilter("xml")
+                              .WithDescription("XML Files")
+                              .AddFilter("json")
                               .WithDescription("JSON Files")
                               .AddAllFilesFilter())
                 .WithFileDo(s => fileName = s);
@@ -361,10 +371,27 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 backpackCount = this.Shell.Backpack.Slots.Count;
                 bankCount = this.Shell.Bank.Slots.Count;
-                var json = JsonImportExport.ExportToJson(
-                    this.Shell.Backpack.Slots,
-                    this.Shell.Bank.Slots);
-                File.WriteAllText(fileName, json, new UTF8Encoding(false));
+
+                string content;
+                var extension = Path.GetExtension(fileName);
+                if (string.Equals(extension, ".xml", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    content = InventoryFileIO.WriteXml(
+                        this.BuildInventoryEntries(), GameModules.Current.DisplayName);
+                }
+                else if (string.Equals(extension, ".json", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    content = JsonImportExport.ExportToJson(
+                        this.Shell.Backpack.Slots,
+                        this.Shell.Bank.Slots);
+                }
+                else
+                {
+                    content = InventoryFileIO.WriteText(
+                        this.BuildInventoryEntries(), GameModules.Current.DisplayName);
+                }
+
+                File.WriteAllText(fileName, content, new UTF8Encoding(false));
                 succeeded = true;
             })
                 .Rescue().Execute(
@@ -381,13 +408,49 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<IResult> DoImportJson()
+        private List<InventoryFileIO.Entry> BuildInventoryEntries()
+        {
+            var sources = new List<InventoryFileIO.SlotSource>();
+            foreach (var viewModel in this.Shell.Backpack.Slots)
+            {
+                sources.Add(new InventoryFileIO.SlotSource
+                {
+                    Slot = viewModel.BackpackSlot,
+                    DisplayName = viewModel.DisplayName,
+                    IsBank = false,
+                });
+            }
+            foreach (var viewModel in this.Shell.Bank.Slots)
+            {
+                sources.Add(new InventoryFileIO.SlotSource
+                {
+                    Slot = viewModel.BaseSlot,
+                    DisplayName = viewModel.DisplayName,
+                    IsBank = true,
+                });
+            }
+
+            var game = GameModules.Current.Kind;
+            return InventoryFileIO.BuildEntries(
+                sources,
+                PickerBuilder.RarityForBalance,
+                HybridViewModel.FriendlyPartName,
+                grade => SlotDisplay.LevelText(grade, game));
+        }
+
+        public IEnumerable<IResult> DoImportInventory()
         {
             string fileName = null;
 
             yield return new MyOpenFileResult()
                 .FilterFiles(
-                    ffc => ffc.AddFilter("json", true)
+                    ffc => ffc.AddFilter("txt", "xml", "json")
+                              .WithDescription("Inventory Files")
+                              .AddFilter("txt")
+                              .WithDescription("Text Files")
+                              .AddFilter("xml")
+                              .WithDescription("XML Files")
+                              .AddFilter("json")
                               .WithDescription("JSON Files")
                               .AddAllFilesFilter())
                 .WithFileDo(s => fileName = s);
@@ -397,13 +460,69 @@ namespace Gibbed.Borderlands2.SaveEdit
                 yield break;
             }
 
-            JsonImportExport.ImportResult importResult = null;
+            InventoryFileIO.ImportResult importResult = null;
+            JsonImportExport.ImportResult jsonResult = null;
+            var format = DetectInventoryFormat(fileName);
             var succeeded = false;
+
+            // Replace vs Append is asked before anything is touched:
+            // Yes replaces (the file is the backup), No appends to
+            // what is already there, Cancel stops. Append keeps the
+            // current slots' unique IDs in the collision set, so an
+            // imported slot can never duplicate one in use (#154).
+            var append = false;
+            var cancelled = false;
+            yield return new MyMessageBox(
+                    "Replace the current backpack and bank with this file's contents?\n\n" +
+                    "Yes = replace everything\n" +
+                    "No = add the file's items to what is already there\n" +
+                    "Cancel = don't import",
+                    "Import inventory")
+                .WithButton(MessageBoxButton.YesNoCancel)
+                .WithIcon(MessageBoxImage.Question)
+                .WithDefaultResult(MessageBoxResult.Yes)
+                .WithResultDo(result =>
+                {
+                    append = result == MessageBoxResult.No;
+                    cancelled = result != MessageBoxResult.Yes && result != MessageBoxResult.No;
+                });
+
+            if (cancelled == true)
+            {
+                yield break;
+            }
 
             yield return new DelegateResult(() =>
             {
-                var json = File.ReadAllText(fileName, new UTF8Encoding(false));
-                importResult = JsonImportExport.ImportFromJson(json, null);
+                var content = File.ReadAllText(fileName, new UTF8Encoding(false));
+                if (format == "unknown")
+                {
+                    format = SniffInventoryFormat(content);
+                }
+
+                IEnumerable<int> existingIds = null;
+                if (append == true)
+                {
+                    existingIds = this.Shell.Backpack.Slots
+                        .Select(vm => vm.BackpackSlot.UniqueId)
+                        .Concat(this.Shell.Bank.Slots.Select(vm => vm.BaseSlot.UniqueId))
+                        .ToList();
+                }
+
+                if (format == "json")
+                {
+                    jsonResult = JsonImportExport.ImportFromJson(content, existingIds);
+                }
+                else if (format == "xml")
+                {
+                    importResult = InventoryFileIO.DecodeEntries(
+                        InventoryFileIO.ParseXml(content), existingIds);
+                }
+                else
+                {
+                    importResult = InventoryFileIO.DecodeEntries(
+                        InventoryFileIO.ParseText(content), existingIds);
+                }
                 succeeded = true;
             })
                 .Rescue<JsonImportException>().Execute(
@@ -416,46 +535,136 @@ namespace Gibbed.Borderlands2.SaveEdit
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
 
-            if (succeeded == false || importResult == null)
+            if (succeeded == false || (importResult == null && jsonResult == null))
             {
                 yield break;
             }
 
-            // Import replaces the current contents: the file is the backup.
-            this.Shell.Backpack.Slots.Clear();
-            foreach (var slot in importResult.BackpackSlots)
+            var backpackSlots = jsonResult != null ? jsonResult.BackpackSlots : importResult.BackpackSlots;
+            var bankSlots = jsonResult != null ? jsonResult.BankSlots : importResult.BankSlots;
+            var skippedCount = jsonResult != null ? jsonResult.SkippedCount : importResult.SkippedCount;
+            var levelAdjustedCount = importResult != null ? importResult.LevelAdjustedCount : 0;
+
+            var hybridCount = 0;
+
+            if (append == false)
+            {
+                this.Shell.Backpack.Slots.Clear();
+            }
+            foreach (var slot in backpackSlots)
             {
                 if (slot is BackpackWeapon weapon)
                 {
-                    this.Shell.Backpack.Slots.Add(new BackpackWeaponViewModel(weapon));
+                    var viewModel = new BackpackWeaponViewModel(weapon);
+                    this.Shell.Backpack.Slots.Add(viewModel);
+                    if (viewModel.FailsSanityCheck == true)
+                    {
+                        hybridCount++;
+                    }
                 }
                 else if (slot is BackpackItem item)
                 {
-                    this.Shell.Backpack.Slots.Add(new BackpackItemViewModel(item));
+                    var viewModel = new BackpackItemViewModel(item);
+                    this.Shell.Backpack.Slots.Add(viewModel);
+                    if (viewModel.FailsSanityCheck == true)
+                    {
+                        hybridCount++;
+                    }
                 }
             }
-            this.Shell.Backpack.SelectedSlot = this.Shell.Backpack.Slots.FirstOrDefault();
+            if (append == false)
+            {
+                this.Shell.Backpack.SelectedSlot = this.Shell.Backpack.Slots.FirstOrDefault();
+            }
 
-            this.Shell.Bank.Slots.Clear();
-            foreach (var slot in importResult.BankSlots)
+            if (append == false)
+            {
+                this.Shell.Bank.Slots.Clear();
+            }
+            foreach (var slot in bankSlots)
             {
                 if (slot is BaseWeapon weapon)
                 {
-                    this.Shell.Bank.Slots.Add(new BaseWeaponViewModel(weapon));
+                    var viewModel = new BaseWeaponViewModel(weapon);
+                    this.Shell.Bank.Slots.Add(viewModel);
+                    if (viewModel.FailsSanityCheck == true)
+                    {
+                        hybridCount++;
+                    }
                 }
                 else if (slot is BaseItem item)
                 {
-                    this.Shell.Bank.Slots.Add(new BaseItemViewModel(item));
+                    var viewModel = new BaseItemViewModel(item);
+                    this.Shell.Bank.Slots.Add(viewModel);
+                    if (viewModel.FailsSanityCheck == true)
+                    {
+                        hybridCount++;
+                    }
                 }
             }
-            this.Shell.Bank.SelectedSlot = this.Shell.Bank.Slots.FirstOrDefault();
+            if (append == false)
+            {
+                this.Shell.Bank.SelectedSlot = this.Shell.Bank.Slots.FirstOrDefault();
+            }
+
+            var summary = new StringBuilder();
+            summary.Append(
+                $"Imported {backpackSlots.Count} backpack and {bankSlots.Count} bank slots");
+            if (skippedCount > 0)
+            {
+                summary.Append(
+                    $" ({skippedCount} {(skippedCount == 1 ? "line" : "lines")} couldn't be read and {(skippedCount == 1 ? "was" : "were")} skipped)");
+            }
+            summary.Append(append == true
+                               ? ". They were added to the current contents."
+                               : ". The previous backpack and bank contents were replaced.");
+            if (levelAdjustedCount > 0)
+            {
+                summary.Append(
+                    $" {levelAdjustedCount} {(levelAdjustedCount == 1 ? "level was" : "levels were")} clamped to the editor's level ceiling.");
+            }
+            if (hybridCount > 0)
+            {
+                summary.Append(
+                    $" {hybridCount} imported {(hybridCount == 1 ? "item fails" : "items fail")} the sanity check (hybrids) -- imported and flagged as usual.");
+            }
 
             yield return
-                new MyMessageBox(
-                    $"Imported {importResult.BackpackCount} backpack and {importResult.BankCount} bank slots " +
-                    $"({importResult.SkippedCount} skipped). The previous backpack and bank contents were replaced.")
+                new MyMessageBox(summary.ToString())
                     .WithButton(MessageBoxButton.OK)
                     .WithIcon(MessageBoxImage.Information);
+        }
+
+        private static string DetectInventoryFormat(string fileName)
+        {
+            var extension = Path.GetExtension(fileName);
+            if (string.Equals(extension, ".xml", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return "xml";
+            }
+            if (string.Equals(extension, ".json", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return "json";
+            }
+            if (string.Equals(extension, ".txt", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return "txt";
+            }
+            return "unknown";
+        }
+
+        private static string SniffInventoryFormat(string content)
+        {
+            var trimmed = (content ?? string.Empty).TrimStart();
+            if (trimmed.StartsWith("<", StringComparison.Ordinal) == true)
+            {
+                return "xml";
+            }
+            if (trimmed.StartsWith("{", StringComparison.Ordinal) == true)
+            {
+                return "json";
+            }
+            return "txt";
         }
 
         public void ImportData(WillowTwoPlayerSaveGame saveGame, Platform platform)

@@ -2135,6 +2135,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return GameCodes.SignatureForCurrent(); }
         }
 
+        // Added 2026-12-02 (TJRitz fork): toolbar shortcuts to the
+        // General tab's inventory export/import (one implementation,
+        // reachable from where the items are).
+        public IEnumerable<IResult> ExportInventory()
+        {
+            return this.Shell.General.DoExportInventory();
+        }
+
+        public IEnumerable<IResult> ImportInventory()
+        {
+            return this.Shell.General.DoImportInventory();
+        }
+
         public IEnumerable<IResult> PasteCode()
         {
             // Ctrl+V is window-scoped (see BankView.xaml), so it also
