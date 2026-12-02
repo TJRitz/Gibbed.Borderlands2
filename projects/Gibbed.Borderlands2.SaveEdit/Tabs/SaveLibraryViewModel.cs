@@ -86,7 +86,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Raised when a row is clicked; the shell opens the save
         // through the same path as the Open button.
-        public event Action<string> OpenSaveRequested;
+        public event System.Action<string> OpenSaveRequested;
 
         public SaveLibraryViewModel()
         {
@@ -104,7 +104,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 Application.Current.Dispatcher.BeginInvoke(
                     DispatcherPriority.Background,
-                    new Action(this.Refresh));
+                    new System.Action(this.Refresh));
             }
         }
 
@@ -323,7 +323,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._StepScheduled = true;
             Application.Current.Dispatcher.BeginInvoke(
                 DispatcherPriority.Background,
-                new Action(() =>
+                new System.Action(() =>
                 {
                     this._StepScheduled = false;
                     this.Step();
