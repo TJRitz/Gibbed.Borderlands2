@@ -333,6 +333,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Item.BetaPart = value;
                 this.NotifyOfPropertyChange(nameof(BetaPart));
+                // Added 2026-12-01: this part feeds the black-rarity
+                // verdict, so it recomputes like Alpha does.
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -350,6 +353,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Item.GammaPart = value;
                 this.NotifyOfPropertyChange(nameof(GammaPart));
+                // Added 2026-12-01: this part feeds the black-rarity
+                // verdict, so it recomputes like Alpha does.
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -367,6 +373,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Item.DeltaPart = value;
                 this.NotifyOfPropertyChange(nameof(DeltaPart));
+                // Added 2026-12-01: this part feeds the black-rarity
+                // verdict, so it recomputes like Alpha does.
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -384,6 +393,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Item.EpsilonPart = value;
                 this.NotifyOfPropertyChange(nameof(EpsilonPart));
+                // Added 2026-12-01: this part feeds the black-rarity
+                // verdict, so it recomputes like Alpha does.
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -401,6 +413,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Item.ZetaPart = value;
                 this.NotifyOfPropertyChange(nameof(ZetaPart));
+                // Added 2026-12-01: this part feeds the black-rarity
+                // verdict, so it recomputes like Alpha does.
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -418,6 +433,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Item.EtaPart = value;
                 this.NotifyOfPropertyChange(nameof(EtaPart));
+                // Added 2026-12-01: this part feeds the black-rarity
+                // verdict, so it recomputes like Alpha does.
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -435,6 +453,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Item.ThetaPart = value;
                 this.NotifyOfPropertyChange(nameof(ThetaPart));
+                // Added 2026-12-01: this part feeds the black-rarity
+                // verdict, so it recomputes like Alpha does.
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -452,6 +473,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Item.MaterialPart = value;
                 this.NotifyOfPropertyChange(nameof(MaterialPart));
+                // Added 2026-12-01: this part feeds the black-rarity
+                // verdict, so it recomputes like Alpha does.
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -795,6 +819,24 @@ namespace Gibbed.Borderlands2.SaveEdit
         private List<string> _BalanceManufacturers;
         private List<string> _BalanceAlphaParts;
         private List<string> _PooledAlphaParts;
+
+        // Added 2026-12-01 (TJRitz fork): the balance's lists for the
+        // remaining slots, plus the item/balance pair verdict, for
+        // the whole-slot black-rarity check below. Beta..Theta and
+        // Material have no pooled list and no per-part warning of
+        // their own (their drop-downs are balance-only), but an
+        // illegal part in any of them is what makes an item
+        // black-rarity, so the verdict needs their lists too.
+        private List<string> _BalanceBetaParts;
+        private List<string> _BalanceGammaParts;
+        private List<string> _BalanceDeltaParts;
+        private List<string> _BalanceEpsilonParts;
+        private List<string> _BalanceZetaParts;
+        private List<string> _BalanceEtaParts;
+        private List<string> _BalanceThetaParts;
+        private List<string> _BalanceMaterialParts;
+        private bool _ItemBalancePairIllegal;
+        private bool _FailsSanityCheck;
         private bool _ManufacturerNotInBalance;
         private bool _AlphaPartNotInBalance;
         #endregion
@@ -974,6 +1016,33 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(AlphaPartNotInBalance));
             }
         }
+
+        // Added 2026-12-01 (TJRitz fork): the sanity checker's verdict
+        // for the whole item — true when the checker is on and the
+        // item is black-rarity: an illegal manufacturer or part for
+        // its balance (every slot, Alpha through Theta plus Material),
+        // or an item/balance pair the game data rejects. Computed in
+        // UpdateBalanceWarnings from the same balance lists as the
+        // per-part warnings above, so the list highlight is the same
+        // verdict the detail view warns from. A custom
+        // (modded) item or balance is not black-rarity — it groups
+        // under Custom Items instead — and "None" parts never fail,
+        // exactly like the warnings. False when the sanity checker is
+        // disabled.
+        public bool FailsSanityCheck
+        {
+            get { return this._FailsSanityCheck; }
+            private set
+            {
+                if (this._FailsSanityCheck == value)
+                {
+                    return;
+                }
+
+                this._FailsSanityCheck = value;
+                this.NotifyOfPropertyChange(nameof(FailsSanityCheck));
+            }
+        }
         #endregion
 
         private readonly string[] _NoneAssets = new[]
@@ -988,21 +1057,65 @@ namespace Gibbed.Borderlands2.SaveEdit
         // with the existing icon: it only fires for a part that IS valid for
         // the item, so the old icon, bound to the pooled list, stays the one
         // that flags parts from another item or made-up values.
+        //
+        // Modified 2026-12-01: the per-slot test is the shared
+        // SanityCheckerSettings.IsIllegalForBalance, which also treats
+        // a stored "_None" part as "no part" (the drop-downs and the
+        // old icon's converter already do). The whole-slot
+        // FailsSanityCheck verdict is computed here too, from the same
+        // lists: it drops the pooled-list condition (a part from
+        // another item or a made-up value is illegal for the balance
+        // whether or not the pool knows it), adds Beta..Theta and
+        // Material, and adds the item/balance pair verdict from
+        // BuildPartAssets.
         private void UpdateBalanceWarnings()
         {
             var enabled = SanityCheckerSettings.IsEnabled;
             this.ManufacturerNotInBalance = enabled &&
-                this._BalanceManufacturers != null &&
-                this.Manufacturer != null &&
-                this.Manufacturer != "None" &&
-                this._BalanceManufacturers.Contains(this.Manufacturer) == false;
+                SanityCheckerSettings.IsIllegalForBalance(this.Manufacturer, this._BalanceManufacturers);
             this.AlphaPartNotInBalance = enabled &&
-                this._BalanceAlphaParts != null &&
+                SanityCheckerSettings.IsIllegalForBalance(this.AlphaPart, this._BalanceAlphaParts) &&
                 this._PooledAlphaParts != null &&
-                this.AlphaPart != null &&
-                this.AlphaPart != "None" &&
-                this._BalanceAlphaParts.Contains(this.AlphaPart) == false &&
                 this._PooledAlphaParts.Contains(this.AlphaPart) == true;
+            this.FailsSanityCheck = enabled && (
+                this._ItemBalancePairIllegal == true ||
+                SanityCheckerSettings.IsIllegalForBalance(this.Manufacturer, this._BalanceManufacturers) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.AlphaPart, this._BalanceAlphaParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.BetaPart, this._BalanceBetaParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.GammaPart, this._BalanceGammaParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.DeltaPart, this._BalanceDeltaParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.EpsilonPart, this._BalanceEpsilonParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.ZetaPart, this._BalanceZetaParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.EtaPart, this._BalanceEtaParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.ThetaPart, this._BalanceThetaParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.MaterialPart, this._BalanceMaterialParts));
+        }
+
+        // Added 2026-12-01 (TJRitz fork): is the stored item/balance
+        // pair one the game data rejects? A known item paired with a
+        // balance that is not suitable for it is black-rarity even
+        // when every part happens to fit. An item or balance the game
+        // data does not know is custom (modded) content, not
+        // black-rarity: it groups under Custom Items and its parts
+        // cannot be checked. A blank item or balance is an item still
+        // being built, so it never fails here.
+        private bool ComputeItemBalancePairIllegal()
+        {
+            if (string.IsNullOrEmpty(this.Item) == true ||
+                this.Item == "None" ||
+                string.IsNullOrEmpty(this.Balance) == true ||
+                this.Balance == "None")
+            {
+                return false;
+            }
+
+            if (InfoManager.Items.TryGetValue(this.Item, out var item) == false ||
+                InfoManager.ItemBalance.TryGetValue(this.Balance, out var balanceDefinition) == false)
+            {
+                return false;
+            }
+
+            return balanceDefinition.IsSuitableFor(item) == false;
         }
 
         private void BuildBalanceAssets()
@@ -1086,6 +1199,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._BalanceManufacturers = null;
                 this._BalanceAlphaParts = null;
                 this._PooledAlphaParts = null;
+                this._BalanceBetaParts = null;
+                this._BalanceGammaParts = null;
+                this._BalanceDeltaParts = null;
+                this._BalanceEpsilonParts = null;
+                this._BalanceZetaParts = null;
+                this._BalanceEtaParts = null;
+                this._BalanceThetaParts = null;
+                this._BalanceMaterialParts = null;
+                // Added 2026-12-01: this fallback is also where an
+                // illegal item/balance pair lands — record it for the
+                // black-rarity verdict (custom items/balances and
+                // blanks compute to false inside the helper).
+                this._ItemBalancePairIllegal = this.ComputeItemBalancePairIllegal();
                 this.UpdateBalanceWarnings();
             }
             else
@@ -1137,6 +1263,35 @@ namespace Gibbed.Borderlands2.SaveEdit
                     ? new List<string>(balance.Parts.AlphaParts)
                     : new List<string>();
                 this._PooledAlphaParts = alphaParts;
+                // Added 2026-12-01: the remaining slots' lists and the
+                // pair verdict for FailsSanityCheck. Reaching this
+                // branch means the pair is suitable, so the pair
+                // verdict is false by construction.
+                this._BalanceBetaParts = balance.Parts.BetaParts != null
+                    ? new List<string>(balance.Parts.BetaParts)
+                    : new List<string>();
+                this._BalanceGammaParts = balance.Parts.GammaParts != null
+                    ? new List<string>(balance.Parts.GammaParts)
+                    : new List<string>();
+                this._BalanceDeltaParts = balance.Parts.DeltaParts != null
+                    ? new List<string>(balance.Parts.DeltaParts)
+                    : new List<string>();
+                this._BalanceEpsilonParts = balance.Parts.EpsilonParts != null
+                    ? new List<string>(balance.Parts.EpsilonParts)
+                    : new List<string>();
+                this._BalanceZetaParts = balance.Parts.ZetaParts != null
+                    ? new List<string>(balance.Parts.ZetaParts)
+                    : new List<string>();
+                this._BalanceEtaParts = balance.Parts.EtaParts != null
+                    ? new List<string>(balance.Parts.EtaParts)
+                    : new List<string>();
+                this._BalanceThetaParts = balance.Parts.ThetaParts != null
+                    ? new List<string>(balance.Parts.ThetaParts)
+                    : new List<string>();
+                this._BalanceMaterialParts = balance.Parts.MaterialParts != null
+                    ? new List<string>(balance.Parts.MaterialParts)
+                    : new List<string>();
+                this._ItemBalancePairIllegal = false;
                 this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(manufacturers), this.Manufacturer);
                 this.AlphaPartAssets = GroupedAssets(
                     SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(alphaParts), this.AlphaPart),

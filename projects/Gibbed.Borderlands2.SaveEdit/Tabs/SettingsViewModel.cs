@@ -282,6 +282,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static bool _AutoBackupOnOpen = true;
         private static bool _RememberLastFolder = true;
         private static bool _ConfirmBeforeOverwrite = false;
+
+        // Added 2026-12-01 (TJRitz fork): highlight black-rarity gear
+        // (fails the sanity check) in the Backpack and Bank lists.
+        // On by default — the whole point is spotting hybrids at a
+        // glance; turning it off restores the plain list.
+        private static bool _HighlightBlackRarityItems = true;
         private static string _UiSize = "Medium";
         private static string _CustomTitleFont = "Segoe UI";
         private static string _LastFolder = "";
@@ -347,6 +353,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             _AutoBackupOnOpen = true;
             _RememberLastFolder = true;
             _ConfirmBeforeOverwrite = false;
+            _HighlightBlackRarityItems = true;
             _UiSize = "Medium";
             _CustomTitleFont = "Segoe UI";
             _LastFolder = "";
@@ -458,6 +465,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                     _ConfirmBeforeOverwrite = ((JsonBool)value).Value;
                 }
 
+                if (root.TryGetValue("highlightBlackRarityItems", out value) == true &&
+                    value is JsonBool)
+                {
+                    _HighlightBlackRarityItems = ((JsonBool)value).Value;
+                }
+
                 if (root.TryGetValue("uiSize", out value) == true &&
                     value is JsonString)
                 {
@@ -567,6 +580,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 root.Add("autoBackupOnOpen", new JsonBool(_AutoBackupOnOpen));
                 root.Add("rememberLastFolder", new JsonBool(_RememberLastFolder));
                 root.Add("confirmBeforeOverwrite", new JsonBool(_ConfirmBeforeOverwrite));
+                root.Add("highlightBlackRarityItems", new JsonBool(_HighlightBlackRarityItems));
                 root.Add("uiSize", new JsonString(_UiSize));
                 root.Add("customTitleFont", new JsonString(_CustomTitleFont));
                 root.Add("lastFolder", new JsonString(_LastFolder));
@@ -755,6 +769,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 EnsureLoaded();
                 return _ConfirmBeforeOverwrite;
+            }
+        }
+
+        public static bool CurrentHighlightBlackRarityItems
+        {
+            get
+            {
+                EnsureLoaded();
+                return _HighlightBlackRarityItems;
             }
         }
 
@@ -1558,6 +1581,32 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 _ConfirmBeforeOverwrite = value;
                 this.NotifyOfPropertyChange(nameof(ConfirmBeforeOverwrite));
+                Save();
+            }
+        }
+
+        // Added 2026-12-01 (TJRitz fork): the Backpack/Bank list rows
+        // bind to this through SettingsViewModel.Current (the same
+        // x:Static pattern ShellView uses for the hide-section
+        // toggles), so flipping it restyles the lists live.
+        public bool HighlightBlackRarityItems
+        {
+            get
+            {
+                EnsureLoaded();
+                return _HighlightBlackRarityItems;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (_HighlightBlackRarityItems == value)
+                {
+                    return;
+                }
+
+                _HighlightBlackRarityItems = value;
+                this.NotifyOfPropertyChange(nameof(HighlightBlackRarityItems));
                 Save();
             }
         }

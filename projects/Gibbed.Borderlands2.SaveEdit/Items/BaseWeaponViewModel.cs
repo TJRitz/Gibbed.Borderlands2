@@ -281,6 +281,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Weapon.BarrelPart = value;
                 this.NotifyOfPropertyChange(nameof(BarrelPart));
+                // Added 2026-12-01: the barrel feeds the black-rarity
+                // verdict, so it recomputes like the other parts.
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -388,6 +391,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._Weapon.MaterialPart = value;
                 this.NotifyOfPropertyChange(nameof(MaterialPart));
+                // Added 2026-12-01: the material feeds the black-rarity
+                // verdict, so it recomputes like the other parts.
+                this.UpdateBalanceWarnings();
             }
         }
 
@@ -800,6 +806,18 @@ namespace Gibbed.Borderlands2.SaveEdit
         private List<string> _PooledAccessory1Parts;
         private List<string> _BalanceAccessory2Parts;
         private List<string> _PooledAccessory2Parts;
+
+        // Added 2026-12-01 (TJRitz fork): the balance's barrel and
+        // material lists, plus the type/balance pair verdict, for the
+        // whole-slot black-rarity check below. Barrel and material
+        // have no pooled list and no per-part warning of their own
+        // (their drop-downs are balance-only), but an illegal barrel
+        // or material is exactly what makes a hybrid black-rarity, so
+        // the verdict needs their lists too.
+        private List<string> _BalanceBarrelParts;
+        private List<string> _BalanceMaterialParts;
+        private bool _TypeBalancePairIllegal;
+        private bool _FailsSanityCheck;
         private bool _ManufacturerNotInBalance;
         private bool _BodyPartNotInBalance;
         private bool _GripPartNotInBalance;
@@ -1045,6 +1063,32 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(Accessory2PartNotInBalance));
             }
         }
+
+        // Added 2026-12-01 (TJRitz fork): the sanity checker's verdict
+        // for the whole weapon — true when the checker is on and the
+        // weapon is black-rarity: an illegal manufacturer or part for
+        // its balance (barrel and material included), or a weapon
+        // type/balance pair the game data rejects. Computed in
+        // UpdateBalanceWarnings from the same balance lists as the
+        // per-part warnings above, so the list highlight is the same
+        // verdict the detail view warns from. A custom
+        // (modded) balance is not black-rarity — it groups under
+        // Custom Items instead — and "None" parts never fail, exactly
+        // like the warnings. False when the sanity checker is disabled.
+        public bool FailsSanityCheck
+        {
+            get { return this._FailsSanityCheck; }
+            private set
+            {
+                if (this._FailsSanityCheck == value)
+                {
+                    return;
+                }
+
+                this._FailsSanityCheck = value;
+                this.NotifyOfPropertyChange(nameof(FailsSanityCheck));
+            }
+        }
         #endregion
 
         private readonly string[] _NoneAssets = new[]
@@ -1059,63 +1103,94 @@ namespace Gibbed.Borderlands2.SaveEdit
         // with the existing icon: it only fires for a body that IS valid for
         // the weapon type, so the old icon, bound to the pooled list, stays
         // the one that flags bodies from another type or made-up values.
+        //
+        // Modified 2026-12-01: the per-slot test is the shared
+        // SanityCheckerSettings.IsIllegalForBalance, which also treats
+        // a stored "_None" part as "no part" (the drop-downs and the
+        // old icon's converter already do; without it a no-sight gun
+        // whose balance sight list has no Sight_None entry warned as
+        // illegal). The whole-slot FailsSanityCheck verdict is computed
+        // here too, from the same lists: it drops the pooled-list
+        // condition (a part from another weapon type or a made-up
+        // value is illegal for the balance whether or not the family
+        // pool knows it), adds barrel and material, and adds the
+        // type/balance pair verdict from BuildPartAssets.
         private void UpdateBalanceWarnings()
         {
             var enabled = SanityCheckerSettings.IsEnabled;
             this.ManufacturerNotInBalance = enabled &&
-                this._BalanceManufacturers != null &&
-                this.Manufacturer != null &&
-                this.Manufacturer != "None" &&
-                this._BalanceManufacturers.Contains(this.Manufacturer) == false;
+                SanityCheckerSettings.IsIllegalForBalance(this.Manufacturer, this._BalanceManufacturers);
             this.BodyPartNotInBalance = enabled &&
-                this._BalanceBodyParts != null &&
+                SanityCheckerSettings.IsIllegalForBalance(this.BodyPart, this._BalanceBodyParts) &&
                 this._PooledBodyParts != null &&
-                this.BodyPart != null &&
-                this.BodyPart != "None" &&
-                this._BalanceBodyParts.Contains(this.BodyPart) == false &&
                 this._PooledBodyParts.Contains(this.BodyPart) == true;
             this.GripPartNotInBalance = enabled &&
-                this._BalanceGripParts != null &&
+                SanityCheckerSettings.IsIllegalForBalance(this.GripPart, this._BalanceGripParts) &&
                 this._PooledGripParts != null &&
-                this.GripPart != null &&
-                this.GripPart != "None" &&
-                this._BalanceGripParts.Contains(this.GripPart) == false &&
                 this._PooledGripParts.Contains(this.GripPart) == true;
             this.SightPartNotInBalance = enabled &&
-                this._BalanceSightParts != null &&
+                SanityCheckerSettings.IsIllegalForBalance(this.SightPart, this._BalanceSightParts) &&
                 this._PooledSightParts != null &&
-                this.SightPart != null &&
-                this.SightPart != "None" &&
-                this._BalanceSightParts.Contains(this.SightPart) == false &&
                 this._PooledSightParts.Contains(this.SightPart) == true;
             this.StockPartNotInBalance = enabled &&
-                this._BalanceStockParts != null &&
+                SanityCheckerSettings.IsIllegalForBalance(this.StockPart, this._BalanceStockParts) &&
                 this._PooledStockParts != null &&
-                this.StockPart != null &&
-                this.StockPart != "None" &&
-                this._BalanceStockParts.Contains(this.StockPart) == false &&
                 this._PooledStockParts.Contains(this.StockPart) == true;
             this.ElementalPartNotInBalance = enabled &&
-                this._BalanceElementalParts != null &&
+                SanityCheckerSettings.IsIllegalForBalance(this.ElementalPart, this._BalanceElementalParts) &&
                 this._PooledElementalParts != null &&
-                this.ElementalPart != null &&
-                this.ElementalPart != "None" &&
-                this._BalanceElementalParts.Contains(this.ElementalPart) == false &&
                 this._PooledElementalParts.Contains(this.ElementalPart) == true;
             this.Accessory1PartNotInBalance = enabled &&
-                this._BalanceAccessory1Parts != null &&
+                SanityCheckerSettings.IsIllegalForBalance(this.Accessory1Part, this._BalanceAccessory1Parts) &&
                 this._PooledAccessory1Parts != null &&
-                this.Accessory1Part != null &&
-                this.Accessory1Part != "None" &&
-                this._BalanceAccessory1Parts.Contains(this.Accessory1Part) == false &&
                 this._PooledAccessory1Parts.Contains(this.Accessory1Part) == true;
             this.Accessory2PartNotInBalance = enabled &&
-                this._BalanceAccessory2Parts != null &&
+                SanityCheckerSettings.IsIllegalForBalance(this.Accessory2Part, this._BalanceAccessory2Parts) &&
                 this._PooledAccessory2Parts != null &&
-                this.Accessory2Part != null &&
-                this.Accessory2Part != "None" &&
-                this._BalanceAccessory2Parts.Contains(this.Accessory2Part) == false &&
                 this._PooledAccessory2Parts.Contains(this.Accessory2Part) == true;
+            this.FailsSanityCheck = enabled && (
+                this._TypeBalancePairIllegal == true ||
+                SanityCheckerSettings.IsIllegalForBalance(this.Manufacturer, this._BalanceManufacturers) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.BodyPart, this._BalanceBodyParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.GripPart, this._BalanceGripParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.BarrelPart, this._BalanceBarrelParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.SightPart, this._BalanceSightParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.StockPart, this._BalanceStockParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.ElementalPart, this._BalanceElementalParts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.Accessory1Part, this._BalanceAccessory1Parts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.Accessory2Part, this._BalanceAccessory2Parts) ||
+                SanityCheckerSettings.IsIllegalForBalance(this.MaterialPart, this._BalanceMaterialParts));
+        }
+
+        // Added 2026-12-01 (TJRitz fork): is the stored type/balance
+        // pair one the game data rejects? A known balance paired with
+        // a type it is not suitable for — or with a made-up type path —
+        // is black-rarity even when every part happens to fit. A
+        // balance the game data does not know is a custom (modded)
+        // balance, not black-rarity: it groups under Custom Items and
+        // its parts cannot be checked. A blank type or balance is a
+        // weapon still being built, so it never fails here.
+        private bool ComputeTypeBalancePairIllegal()
+        {
+            if (string.IsNullOrEmpty(this.Balance) == true ||
+                this.Balance == "None" ||
+                string.IsNullOrEmpty(this.WeaponType) == true ||
+                this.WeaponType == "None")
+            {
+                return false;
+            }
+
+            if (InfoManager.WeaponBalance.TryGetValue(this.Balance, out var balanceDefinition) == false)
+            {
+                return false;
+            }
+
+            if (InfoManager.WeaponTypes.TryGetValue(this.WeaponType, out var weaponType) == false)
+            {
+                return true;
+            }
+
+            return balanceDefinition.IsSuitableFor(weaponType) == false;
         }
 
         private void BuildBalanceAssets()
@@ -1217,6 +1292,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._PooledAccessory1Parts = null;
                 this._BalanceAccessory2Parts = null;
                 this._PooledAccessory2Parts = null;
+                this._BalanceBarrelParts = null;
+                this._BalanceMaterialParts = null;
+                // Added 2026-12-01: this fallback is also where an
+                // illegal type/balance pair lands — record it for the
+                // black-rarity verdict (custom balances and blanks
+                // compute to false inside the helper).
+                this._TypeBalancePairIllegal = this.ComputeTypeBalancePairIllegal();
                 this.UpdateBalanceWarnings();
             }
             else
@@ -1326,6 +1408,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                     ? new List<string>(balance.Parts.Accessory2Parts)
                     : new List<string>();
                 this._PooledAccessory2Parts = accessory2Parts;
+                // Added 2026-12-01: barrel/material lists and the pair
+                // verdict for FailsSanityCheck. Reaching this branch
+                // means the pair is suitable, so the pair verdict is
+                // false by construction.
+                this._BalanceBarrelParts = balance.Parts.BarrelParts != null
+                    ? new List<string>(balance.Parts.BarrelParts)
+                    : new List<string>();
+                this._BalanceMaterialParts = balance.Parts.MaterialParts != null
+                    ? new List<string>(balance.Parts.MaterialParts)
+                    : new List<string>();
+                this._TypeBalancePairIllegal = false;
                 this.ManufacturerAssets = SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(manufacturers), this.Manufacturer);
                 this.BodyPartAssets = GroupedAssets(
                     SanityCheckerSettings.IncludeCurrentValue(CreateAssetList(bodyParts), this.BodyPart),

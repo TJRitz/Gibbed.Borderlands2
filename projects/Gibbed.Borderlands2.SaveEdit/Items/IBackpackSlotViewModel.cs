@@ -38,5 +38,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         // the item's number in the backpack (1-based, across all types).
         bool IsTicked { get; set; }
         int Index { get; set; }
+
+        // Added 2026-12-01 (TJRitz fork): the sanity checker's verdict
+        // for the whole slot (see IBaseSlotViewModel). Backpack slots
+        // inherit it from BaseWeaponViewModel / BaseItemViewModel; the
+        // backpack list highlights these rows as black-rarity.
+        bool FailsSanityCheck { get; }
     }
 }

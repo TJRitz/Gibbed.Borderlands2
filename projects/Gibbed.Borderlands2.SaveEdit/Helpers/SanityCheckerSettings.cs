@@ -78,6 +78,24 @@ namespace Gibbed.Borderlands2.SaveEdit
             return name.EndsWith("_None", StringComparison.OrdinalIgnoreCase);
         }
 
+        // Added 2026-12-01 (TJRitz fork): the one "is this pick illegal
+        // for the balance" test, shared by the per-part warning icons
+        // and the whole-slot black-rarity verdict in the weapon and
+        // item view models. A pick is illegal when it is a real part
+        // (not empty, not "None", and not a stored "_None" part — those
+        // mean "no part", exactly like the "None" entry) and the
+        // balance's own list for that slot exists but does not contain
+        // it. No list (no valid balance to compare against) means no
+        // verdict, never a warning.
+        public static bool IsIllegalForBalance(string value, List<string> balanceParts)
+        {
+            return value != null &&
+                value != "None" &&
+                IsNonePart(value) == false &&
+                balanceParts != null &&
+                balanceParts.Contains(value) == false;
+        }
+
         public static IEnumerable<string> IncludeCurrentValue(IEnumerable<string> assets, string currentValue)
         {
             if (string.IsNullOrEmpty(currentValue) == true ||

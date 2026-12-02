@@ -468,6 +468,14 @@
                               Margin="0,2,0,2"
                               Foreground="{DynamicResource TjText}"
                               IsChecked="{Binding Path=ConfirmBeforeOverwrite, Mode=TwoWay}" />
+                    <CheckBox Content="highlight black-rarity items"
+                              Margin="0,2,0,2"
+                              Foreground="{DynamicResource TjText}"
+                              IsChecked="{Binding Path=HighlightBlackRarityItems, Mode=TwoWay}" />
+                    <TextBlock Text="gear that fails the sanity check — illegal parts for its balance, the hybrids the game deletes on load — stands out in the Backpack and Bank lists with a warning icon and bold italic warning-coloured text. turn this off for a plain list. the sanity checker box on the Backpack and Bank toolbars still turns the check itself off."
+                               Margin="0,0,0,2"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
                 </StackPanel>
             </Border>
 

@@ -397,6 +397,132 @@
             <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter1" />
             <gbx:NullToBooleanConverter x:Key="NullToBooleanConverter1" />
             <local:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter1" />
+            <!-- Black-rarity highlight (TJRitz fork, 2026-12-01): the
+                 Backpack/Bank list name and its warning icon for gear
+                 that fails the sanity check. These styles live here,
+                 at application level, for the same reason as the
+                 converters above — the section views are built
+                 standalone and can only reach their own resources
+                 and these. Every brush is a DynamicResource theme
+                 brush, so the highlight retints on a theme switch.
+
+                 The name style has NO base setters: a row that is not
+                 highlighted (sane gear, the Settings toggle off, or
+                 the sanity checker disabled) renders exactly as it
+                 did before — foreground inherited from the row. The
+                 triggers fire only when the slot fails the sanity
+                 check AND the highlight toggle is on.
+
+                 Colour choice, checked against every theme in the
+                 repo: at rest the name is TjWarning on TjBackground,
+                 which holds at least 4.5:1 contrast on all 95 themes
+                 (Light is the tightest at 4.56:1; Ki11er Six 5.15:1;
+                 Kiss Land 9.62:1; Dark Orange 10.44:1). TjAccent was
+                 rejected — it drops to 2.5:1 on some themes. On
+                 hover and selection the row background becomes
+                 TjButtonHover / TjSelection, where TjWarning would
+                 wash out, so the later triggers hand the foreground
+                 back to the theme's own row-state text colour
+                 (TjText on hover, TjSelectionText on selection) —
+                 exactly as readable as a normal row in that state —
+                 while bold italic and the icon keep the row distinct.
+                 Trigger order matters: selection is last so it wins
+                 over hover when both apply. -->
+            <Style x:Key="TjBlackRarityNameStyle"
+                   TargetType="{x:Type TextBlock}">
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Path=FailsSanityCheck}"
+                                       Value="True" />
+                            <Condition Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HighlightBlackRarityItems}"
+                                       Value="True" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Foreground"
+                                Value="{DynamicResource TjWarning}" />
+                        <Setter Property="FontWeight"
+                                Value="Bold" />
+                        <Setter Property="FontStyle"
+                                Value="Italic" />
+                        <Setter Property="ToolTip"
+                                Value="Black rarity: this gear fails the sanity check — it has parts that aren't legal for its balance, so the game may delete it when you load in unless the sanity check is disabled (Settings → Game Patches). Open it to check its parts against its balance — the warning icons mark the parts that don't match." />
+                    </MultiDataTrigger>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Path=FailsSanityCheck}"
+                                       Value="True" />
+                            <Condition Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HighlightBlackRarityItems}"
+                                       Value="True" />
+                            <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListViewItem}}, Path=IsMouseOver}"
+                                       Value="True" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Foreground"
+                                Value="{DynamicResource TjText}" />
+                    </MultiDataTrigger>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Path=FailsSanityCheck}"
+                                       Value="True" />
+                            <Condition Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HighlightBlackRarityItems}"
+                                       Value="True" />
+                            <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListViewItem}}, Path=IsSelected}"
+                                       Value="True" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Foreground"
+                                Value="{DynamicResource TjSelectionText}" />
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+            <!-- The warning triangle next to a black-rarity name: the
+                 same TjIconWarning the detail views use, so the list
+                 and the part warnings speak the same language. It is
+                 Collapsed unless the row is highlighted, so sane rows
+                 keep their exact layout. Fill follows the name's
+                 state colours for the same contrast reasons. -->
+            <Style x:Key="TjBlackRarityIconStyle"
+                   TargetType="{x:Type Path}"
+                   BasedOn="{StaticResource TjIconPath}">
+                <Setter Property="Visibility"
+                        Value="Collapsed" />
+                <Setter Property="Fill"
+                        Value="{DynamicResource TjWarning}" />
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Path=FailsSanityCheck}"
+                                       Value="True" />
+                            <Condition Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HighlightBlackRarityItems}"
+                                       Value="True" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Visibility"
+                                Value="Visible" />
+                    </MultiDataTrigger>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Path=FailsSanityCheck}"
+                                       Value="True" />
+                            <Condition Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HighlightBlackRarityItems}"
+                                       Value="True" />
+                            <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListViewItem}}, Path=IsMouseOver}"
+                                       Value="True" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Fill"
+                                Value="{DynamicResource TjText}" />
+                    </MultiDataTrigger>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Path=FailsSanityCheck}"
+                                       Value="True" />
+                            <Condition Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HighlightBlackRarityItems}"
+                                       Value="True" />
+                            <Condition Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListViewItem}}, Path=IsSelected}"
+                                       Value="True" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Fill"
+                                Value="{DynamicResource TjSelectionText}" />
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
             <!-- Theme-coloured checkerboard shown behind each colour
                  swatch (and behind the colour on the closed face),
                  so the Transparent swatch still reads as transparent

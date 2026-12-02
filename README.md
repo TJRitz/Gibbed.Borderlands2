@@ -81,6 +81,7 @@ Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderl
 - **Ctrl+C** (Hybrid) — copy the BL2 code for the weapon or item you are building. In a number box Ctrl+C still copies text normally.
 - Shift plus a letter still jumps to items starting with that letter, and none of the plain keys fire while you are typing in a text box. The full list also lives in Settings.
 - **Balance warnings** — a warning icon next to a manufacturer or body that doesn't match the gun's balance, saying it isn't legal and the game may remove it when you load in. The disable sanity checker box turns the warnings off.
+- **Black-rarity highlighting** — gear that fails the sanity check (illegal parts for its balance, the hybrids the game deletes on load) stands out in the Backpack and Bank lists with a warning icon and bold italic warning-coloured text, so hybrids are visible at a glance without opening every slot. The verdict is the same balance check behind the warning icons, barrel and material included, and it clears live when you fix the part. Modded Custom Items gear isn't flagged. Settings → editor → "highlight black-rarity items" turns it off.
 - **Profile tab** — edit Golden Keys, Badass Rank (one box now), and Badass Tokens from profile.bin.
 - **Black Market SDU tab, Mission tab, Skills tab, DLC Unlocks tab** — fresh characters load all their skills automatically.
 - **Settings** — update checks, auto-backups, remember last folder, overwrite confirmation, UI size, custom title font, navigation style.

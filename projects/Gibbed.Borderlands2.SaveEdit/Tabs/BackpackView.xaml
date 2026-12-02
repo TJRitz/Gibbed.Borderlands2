@@ -960,7 +960,18 @@
                                 <Run Text="{Binding Path=Index, Mode=OneWay}" />
                                 <Run Text="." />
                             </TextBlock>
+                            <!-- Black-rarity highlight (2026-12-01): the
+                                 warning triangle and the name style live
+                                 in App.xaml (TjBlackRarityIconStyle /
+                                 TjBlackRarityNameStyle). Both stay inert
+                                 unless the slot fails the sanity check
+                                 and the Settings highlight toggle is on,
+                                 so sane rows render exactly as before. -->
+                            <Path Style="{StaticResource TjBlackRarityIconStyle}"
+                                  Data="{StaticResource TjIconWarning}"
+                                  Margin="0,0,4,0" />
                             <TextBlock Text="{Binding Path=DisplayName}"
+                                       Style="{StaticResource TjBlackRarityNameStyle}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
                     </DataTemplate>

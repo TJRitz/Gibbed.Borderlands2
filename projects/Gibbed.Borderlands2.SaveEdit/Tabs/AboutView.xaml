@@ -75,6 +75,11 @@
                        Foreground="{DynamicResource TjText}">
                 <Run Text="What's new in the next update" FontWeight="Bold" FontSize="15" />
             </TextBlock>
+            <TextBlock Text="Black-rarity highlighting" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="— Black-rarity highlighting in Backpack and Bank: gear that fails the sanity check — illegal parts for its balance, the hybrids the game deletes on load — now stands out in the lists with a warning icon and bold italic warning-coloured text, so you can spot it at a glance instead of opening every slot. The verdict comes from the same balance check behind the warning icons in the detail view, extended to the barrel and material slots and to type/balance pairs the game data rejects, and it follows the sanity checker live: fix the part and the highlight clears, disable the checker and it goes away. Modded (Custom Items) gear is not flagged — it already groups separately. The colours come from your theme and stay readable on hover and selection on every theme. Settings → editor → &quot;highlight black-rarity items&quot; turns it off for a plain list. One consistency fix rides along: a stored &quot;no part&quot; part (like a Sight_None) no longer counts as illegal, matching how the part drop-downs already treated it." />
+            </TextBlock>
             <TextBlock Text="DLC Unlocks &amp; the Ki11er Six theme" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">

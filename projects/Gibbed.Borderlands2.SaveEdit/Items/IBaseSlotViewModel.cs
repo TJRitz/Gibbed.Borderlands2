@@ -40,5 +40,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         // row attached property — that is what lets the bank list
         // virtualize and recycle rows safely.
         bool IsTicked { get; set; }
+
+        // Added 2026-12-01 (TJRitz fork): the sanity checker's verdict
+        // for the whole slot — true when the checker is on and finds an
+        // illegal manufacturer/part for the balance or an illegal
+        // type/balance pair (the black-rarity / hybrid condition). The
+        // Backpack and Bank lists highlight these rows; the verdict
+        // itself is computed by the same balance-warning logic that
+        // drives the warning icons in the detail views.
+        bool FailsSanityCheck { get; }
     }
 }
