@@ -2,9 +2,12 @@
 // gear as its own category in New Weapon / New Item and the gear
 // browser. Two sources, one list:
 //
-//   * The built-in catalog below: 41 verified entries (cut content
-//     like the Wisp Jar, max-roll class mods, and the classic
-//     hybrid/black-rarity set). Every entry is defined by balance +
+//   * The built-in catalog below: 41 verified Borderlands 2
+//     entries (cut content like the Wisp Jar, max-roll class
+//     mods, and the classic hybrid/black-rarity set) and 50
+//     verified Pre-Sequel entries (quest items like Moxxi's
+//     Probe, max-roll class mods, sanity-safe filter-hole
+//     builds, and hybrids). Every entry is defined by balance +
 //     part paths decoded from published codes and re-encoded
 //     byte-identical against the editor's own codec rules, so each
 //     one builds through the ordinary slot paths. Hybrids carry a
@@ -118,9 +121,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 case "Cut Content":
                     return 0;
+                case "Quest Items":
+                    return 0;
                 case "Max+ Class Mods":
                     return 1;
                 case "Community":
+                    return 2;
+                case "Sanity-Safe Swaps":
                     return 2;
                 default:
                     return 3; // Hybrids — Bank / sanity check off
@@ -258,13 +265,18 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Built-in entries come out at the saved Sync All cap when
-        // one is chosen, level 80 otherwise. Community entries keep
-        // their author's level (same as Paste Code).
+        // one is chosen, the current game's level cap otherwise
+        // (80 for Borderlands 2, 70 for The Pre-Sequel). The cap
+        // is clamped to the game's own cap so a Borderlands 2
+        // sync setting can never push a Pre-Sequel item past 70.
+        // Community entries keep their author's level (same as
+        // Paste Code).
         private static int BuildLevel()
         {
+            var cap = GameModules.Current.LevelCap;
             return SettingsViewModel.CurrentSyncAllCapChosen == true
-                ? SettingsViewModel.CurrentSyncAllCapLevel
-                : 80;
+                ? Math.Min(SettingsViewModel.CurrentSyncAllCapLevel, cap)
+                : cap;
         }
 
         private static IPackableSlot DecodeCode(string code)
@@ -1162,6 +1174,764 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Balance = "GD_Orchid_BossWeapons.RPG.Ahab.Orchid_Boss_Ahab_Balance_NODROP",
                 Manufacturer = "GD_Manufacturers.Manufacturers.Torgue",
                 Parts = new[] { "GD_Orchid_BossWeapons.RPG.Ahab.Orchid_Boss_Ahab_Body", "None", "GD_Orchid_BossWeapons.RPG.Ahab.Orchid_Boss_Ahab_Barrel", "None", "None", "None", "None", "None", "GD_Weap_Launchers.ManufacturerMaterials.Mat_Tediore_4", "None", "GD_Orchid_BossWeapons.Name.Title.Title__Unique_ERRORMESSAGE" },
-            },        };
+            },
+            // -------------------------------------------------------
+            // Borderlands: The Pre-Sequel seed (added 2026-12-02).
+            // Verified the same way as the BL2 catalog: published
+            // codes decoded and re-encoded byte-identical, every
+            // part checked against the editor's TPS part pools,
+            // authored entries built from pool-legal parts only.
+            // -------------------------------------------------------
+            new CustomItemEntry()
+            {
+                Name = "Probe (Shock)",
+                Group = "Quest Items",
+                Type = "Pistol",
+                Description = "Moxxi's lifesteal pistol from the 'Torgue-o! Torgue-o!' quest — heals for a share of the damage you deal. Normally lost the moment the quest completes.",
+                Note = "Pool-legal — every part is in this balance's own part lists, so it passes the game's sanity check.",
+                IsWeapon = true,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_Pistol.A_Weapons.WeaponType_Maliwan_Pistol",
+                Balance = "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Maliwan_3_Moxxis_Probe",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Maliwan",
+                Parts = new[] { "GD_Weap_Pistol.Body.Pistol_Body_Maliwan_3", "GD_Weap_Pistol.Grip.Pistol_Grip_Maliwan", "GD_Cork_Weap_Pistol.Barrel.Pistol_Barrel_Scav_Moxxis_Probe", "GD_Weap_Pistol.Sight.Pistol_Sight_Maliwan", "None", "GD_Weap_Pistol.elemental.Pistol_Elemental_Shock", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double", "None", "GD_Cork_Weap_Pistol.ManufacturerMaterials.Mat_Maliwan_3_Moxxis_Probe", "GD_Weap_Pistol.Name.Prefix_Maliwan.Prefix_Laser_Double", "GD_Cork_Weap_Pistol.Name.Title.Title__Unique_Moxxis_Probe" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Eviscerating Probe (Cryo)",
+                Group = "Quest Items",
+                Type = "Pistol",
+                Description = "Probe with a blade, cryo element and Piercing Rounds luneshine (30% chance to ignore shields).",
+                Note = "Pool-legal — every part is in this balance's own part lists, so it passes the game's sanity check.",
+                IsWeapon = true,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_Pistol.A_Weapons.WeaponType_Maliwan_Pistol",
+                Balance = "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Maliwan_3_Moxxis_Probe",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Maliwan",
+                Parts = new[] { "GD_Weap_Pistol.Body.Pistol_Body_Maliwan_3", "GD_Weap_Pistol.Grip.Pistol_Grip_Maliwan", "GD_Cork_Weap_Pistol.Barrel.Pistol_Barrel_Scav_Moxxis_Probe", "GD_Weap_Pistol.Sight.Pistol_Sight_Maliwan", "None", "GD_Weap_Pistol.elemental.Pistol_Elemental_Ice", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Bayonet_1", "GD_Weap_Accessories.Moonstone.Moonstone_Attachment_PiercingRounds", "GD_Cork_Weap_Pistol.ManufacturerMaterials.Mat_Maliwan_3_Moxxis_Probe", "GD_Weap_Pistol.Name.Prefix_Maliwan.Prefix_Bayonet_1", "GD_Cork_Weap_Pistol.Name.Title.Title__Unique_Moxxis_Probe" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Probe (Fire)",
+                Group = "Quest Items",
+                Type = "Pistol",
+                Description = "Probe rebuilt in fire — the quest only ever hands you shock and cryo.",
+                Note = "Pool-legal — every part is in this balance's own part lists, so it passes the game's sanity check.",
+                IsWeapon = true,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_Pistol.A_Weapons.WeaponType_Maliwan_Pistol",
+                Balance = "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Maliwan_3_Moxxis_Probe",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Maliwan",
+                Parts = new[] { "GD_Weap_Pistol.Body.Pistol_Body_Maliwan_3", "GD_Weap_Pistol.Grip.Pistol_Grip_Maliwan", "GD_Cork_Weap_Pistol.Barrel.Pistol_Barrel_Scav_Moxxis_Probe", "GD_Weap_Pistol.Sight.Pistol_Sight_Maliwan", "None", "GD_Weap_Pistol.elemental.Pistol_Elemental_Fire", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double", "None", "GD_Cork_Weap_Pistol.ManufacturerMaterials.Mat_Maliwan_3_Moxxis_Probe", "GD_Weap_Pistol.Name.Prefix_Maliwan.Prefix_Laser_Double", "GD_Cork_Weap_Pistol.Name.Title.Title__Unique_Moxxis_Probe" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Probe (Corrosive)",
+                Group = "Quest Items",
+                Type = "Pistol",
+                Description = "Probe rebuilt in corrosive — the quest only ever hands you shock and cryo.",
+                Note = "Pool-legal — every part is in this balance's own part lists, so it passes the game's sanity check.",
+                IsWeapon = true,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_Pistol.A_Weapons.WeaponType_Maliwan_Pistol",
+                Balance = "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Maliwan_3_Moxxis_Probe",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Maliwan",
+                Parts = new[] { "GD_Weap_Pistol.Body.Pistol_Body_Maliwan_3", "GD_Weap_Pistol.Grip.Pistol_Grip_Maliwan", "GD_Cork_Weap_Pistol.Barrel.Pistol_Barrel_Scav_Moxxis_Probe", "GD_Weap_Pistol.Sight.Pistol_Sight_Maliwan", "None", "GD_Weap_Pistol.elemental.Pistol_Elemental_Corrosive", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double", "None", "GD_Cork_Weap_Pistol.ManufacturerMaterials.Mat_Maliwan_3_Moxxis_Probe", "GD_Weap_Pistol.Name.Prefix_Maliwan.Prefix_Laser_Double", "GD_Cork_Weap_Pistol.Name.Title.Title__Unique_Moxxis_Probe" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Probe — Piercing Rounds",
+                Group = "Quest Items",
+                Type = "Pistol",
+                Description = "Shock Probe with Piercing Rounds luneshine (30% chance to ignore shields).",
+                Note = "Pool-legal — every part is in this balance's own part lists, so it passes the game's sanity check.",
+                IsWeapon = true,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_Pistol.A_Weapons.WeaponType_Maliwan_Pistol",
+                Balance = "GD_Cork_Weap_Pistol.A_Weapons_Unique.Pistol_Maliwan_3_Moxxis_Probe",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Maliwan",
+                Parts = new[] { "GD_Weap_Pistol.Body.Pistol_Body_Maliwan_3", "GD_Weap_Pistol.Grip.Pistol_Grip_Maliwan", "GD_Cork_Weap_Pistol.Barrel.Pistol_Barrel_Scav_Moxxis_Probe", "GD_Weap_Pistol.Sight.Pistol_Sight_Maliwan", "None", "GD_Weap_Pistol.elemental.Pistol_Elemental_Shock", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double", "GD_Weap_Accessories.Moonstone.Moonstone_Attachment_PiercingRounds", "GD_Cork_Weap_Pistol.ManufacturerMaterials.Mat_Maliwan_3_Moxxis_Probe", "GD_Weap_Pistol.Name.Prefix_Maliwan.Prefix_Laser_Double", "GD_Cork_Weap_Pistol.Name.Title.Title__Unique_Moxxis_Probe" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "High-rollin' Crapshooter +6 Tombstone/+5 Trick Shot",
+                Group = "Max+ Class Mods",
+                Type = "Class Mod (Nisha)",
+                Description = "Nisha class mod at the blue-rarity maximum: +6 Tombstone, +5 Trick Shot.",
+                Note = "A legal roll — passes the game's sanity check. Blue rarity is what allows the +6/+5 split.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Cork_ClassMods.A_Item_Lawbringer.ClassMod_Lawbringer_Crapshooter",
+                Balance = "GD_Cork_ItemGrades.ClassMods.BalDef_ClassMod_Lawbringer_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS3", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "GD_Cork_ClassMods.Prefix_Lawbringer.Prefix_Crapshooter_01_HighRollin", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Loaded Six-Shooter +6 Magnificent Six/+5 Crack Shot",
+                Group = "Max+ Class Mods",
+                Type = "Class Mod (Nisha)",
+                Description = "Nisha class mod at the blue-rarity maximum: +6 Magnificent Six, +5 Crack Shot.",
+                Note = "A legal roll — passes the game's sanity check. Blue rarity is what allows the +6/+5 split.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Cork_ClassMods.A_Item_Lawbringer.ClassMod_Lawbringer_SixShooter",
+                Balance = "GD_Cork_ItemGrades.ClassMods.BalDef_ClassMod_Lawbringer_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Jakobs",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS3_BS1", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "GD_Cork_ClassMods.Prefix_Lawbringer.Prefix_SixShooter_03_Loaded", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Raging Storm +6 Storm Weaving/+5 Unrelenting",
+                Group = "Max+ Class Mods",
+                Type = "Class Mod (Athena)",
+                Description = "Athena class mod at the blue-rarity maximum: +6 Storm Weaving, +5 Unrelenting.",
+                Note = "A legal roll — passes the game's sanity check. Blue rarity is what allows the +6/+5 split.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Cork_ClassMods_SMJ.A_Item_Gladiator.ClassMod_Gladiator_Storm",
+                Balance = "GD_Cork_ItemGrades.ClassMods.BalDef_ClassMod_Gladiator_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Maliwan",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS2", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "GD_Cork_ClassMods_SMJ.Prefix_Gladiator.Prefix_Storm_01_Raging", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Vicious Blademaster +6 Gun Kata/+5 Mercurial",
+                Group = "Max+ Class Mods",
+                Type = "Class Mod (Athena)",
+                Description = "Athena class mod at the blue-rarity maximum: +6 Gun Kata, +5 Mercurial.",
+                Note = "A legal roll — passes the game's sanity check. Blue rarity is what allows the +6/+5 split.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Cork_ClassMods_SMJ.A_Item_Gladiator.ClassMod_Gladiator_Blademaster",
+                Balance = "GD_Cork_ItemGrades.ClassMods.BalDef_ClassMod_Gladiator_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Dahl",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS3", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "GD_Cork_ClassMods_SMJ.Prefix_Gladiator.Prefix_Blademaster_01_Vicious", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Iron Fisted Loose Cannon +6 Drop the Hammer/+5 Load 'n' Splode",
+                Group = "Max+ Class Mods",
+                Type = "Class Mod (Claptrap)",
+                Description = "Claptrap class mod at the blue-rarity maximum: +6 Drop the Hammer, +5 Load 'n' Splode.",
+                Note = "A legal roll — passes the game's sanity check. Blue rarity is what allows the +6/+5 split.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Cork_ClassMods_TW.A_Item_Prototype.ClassMod_Prototype_LooseCannon",
+                Balance = "GD_Cork_ItemGrades.ClassMods.BalDef_ClassMod_Prototype_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS2", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "GD_Cork_ClassMods_TW.Prefix_Prototype.Prefix_LooseCannon_01_IronFisted", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "High Tech Blaster +6 Laser Focus/+5 Welcome to the Gun Show",
+                Group = "Max+ Class Mods",
+                Type = "Class Mod (Wilhelm)",
+                Description = "Wilhelm class mod at the blue-rarity maximum: +6 Laser Focus, +5 Welcome to the Gun Show.",
+                Note = "A legal roll — passes the game's sanity check. Blue rarity is what allows the +6/+5 split.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Cork_ClassMods_SMJ.A_Item_Enforcer.ClassMod_Enforcer_Blaster",
+                Balance = "GD_Cork_ItemGrades.ClassMods.BalDef_ClassMod_Enforcer_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS2", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "GD_Cork_ClassMods_SMJ.Prefix_Enforcer.Prefix_Blaster_01_HighTech", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Hero for Hire +6 Incentives/+5 Believe",
+                Group = "Max+ Class Mods",
+                Type = "Class Mod (Jack)",
+                Description = "Jack class mod at the blue-rarity maximum: +6 Incentives, +5 Believe.",
+                Note = "A legal roll — passes the game's sanity check. Blue rarity is what allows the +6/+5 split.",
+                IsWeapon = false,
+                SetId = 3,
+                Game = GameKind.PreSequel,
+                Item = "GD_Quince_ClassMods.A_Item_Doppelganger.ClassMod_Doppelganger_Hero",
+                Balance = "GD_Quince_ItemGrades.ClassMods.BalDef_ClassMod_Doppelganger_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS3", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "GD_Quince_ClassMods.Prefix_Doppelganger.Prefix_Hero_01_ForHire", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Ice Queen +6 Avalanche/+5 Whiteout",
+                Group = "Max+ Class Mods",
+                Type = "Class Mod (Aurelia)",
+                Description = "Aurelia class mod at the blue-rarity maximum: +6 Avalanche, +5 Whiteout.",
+                Note = "A legal roll — passes the game's sanity check. Blue rarity is what allows the +6/+5 split.",
+                IsWeapon = false,
+                SetId = 6,
+                Game = GameKind.PreSequel,
+                Item = "Crocus_ClassMods.A_Item_Baroness.ClassMod_Baroness_Queen",
+                Balance = "GD_Crocus_ItemGrades.ClassMods.BalDef_ClassMod_Baroness_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS3", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "Crocus_ClassMods.Prefix_Baroness.Prefix_Queen_01_Ice", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Cunning Big Game Hunter +6 Markswoman/+5 I Never Miss",
+                Group = "Max+ Class Mods",
+                Type = "Class Mod (Aurelia)",
+                Description = "Aurelia class mod at the blue-rarity maximum: +6 Markswoman, +5 I Never Miss.",
+                Note = "A legal roll — passes the game's sanity check. Blue rarity is what allows the +6/+5 split.",
+                IsWeapon = false,
+                SetId = 6,
+                Game = GameKind.PreSequel,
+                Item = "Crocus_ClassMods.A_Item_Baroness.ClassMod_Baroness_BigGameHunter",
+                Balance = "GD_Crocus_ItemGrades.ClassMods.BalDef_ClassMod_Baroness_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Jakobs",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS3", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "Crocus_ClassMods.Prefix_Baroness.Prefix_BigGameHunter_01_Cunning", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Celestial Lawbringer (Blue)",
+                Group = "Sanity-Safe Swaps",
+                Type = "Class Mod (Nisha)",
+                Description = "Celestial Lawbringer skill set at blue rarity — the legendary bonuses without the legendary rarity.",
+                Note = "Filter-hole build: the legendary skill set at blue rarity. Every part is pool-legal and the community reports it passes the game's sanity check — confirm on your first load.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Cork_ClassMods.A_Item_Lawbringer.ClassMod_Lawbringer_Z_LegendaryLawbringer",
+                Balance = "GD_Cork_ItemGrades.ClassMods.BalDef_ClassMod_Lawbringer_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Vladof",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS2_BS1", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "GD_Cork_ClassMods.Prefix_Lawbringer.Prefix_LegendaryLawbringer", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Celestial Enforcer (Blue)",
+                Group = "Sanity-Safe Swaps",
+                Type = "Class Mod (Wilhelm)",
+                Description = "Celestial Enforcer skill set at blue rarity — the legendary bonuses without the legendary rarity.",
+                Note = "Filter-hole build: the legendary skill set at blue rarity. Every part is pool-legal and the community reports it passes the game's sanity check — confirm on your first load.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Cork_ClassMods_SMJ.A_Item_Enforcer.ClassMod_Enforcer_Z_CelestialEnforcer",
+                Balance = "GD_Cork_ItemGrades.ClassMods.BalDef_ClassMod_Enforcer_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Vladof",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS2_BS1", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "GD_Cork_ClassMods_SMJ.Prefix_Enforcer.Prefix_CelestialEnforcer", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Celestial Fragtrap (Blue)",
+                Group = "Sanity-Safe Swaps",
+                Type = "Class Mod (Claptrap)",
+                Description = "Celestial Fragtrap skill set at blue rarity — the legendary bonuses without the legendary rarity.",
+                Note = "Filter-hole build: the legendary skill set at blue rarity. Every part is pool-legal and the community reports it passes the game's sanity check — confirm on your first load.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Cork_ClassMods_TW.A_Item_Prototype.ClassMod_Prototype_Z_CelestialPrototype",
+                Balance = "GD_Cork_ItemGrades.ClassMods.BalDef_ClassMod_Prototype_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Vladof",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS2_BS1", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "GD_Cork_ClassMods_TW.Prefix_Prototype.Prefix_CelestialPrototype", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Celestial Gladiator (Blue)",
+                Group = "Sanity-Safe Swaps",
+                Type = "Class Mod (Athena)",
+                Description = "Celestial Gladiator skill set at blue rarity — the legendary bonuses without the legendary rarity.",
+                Note = "Filter-hole build: the legendary skill set at blue rarity. Every part is pool-legal and the community reports it passes the game's sanity check — confirm on your first load.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Cork_ClassMods_SMJ.A_Item_Gladiator.ClassMod_Gladiator_Z_CelestialGladiator",
+                Balance = "GD_Cork_ItemGrades.ClassMods.BalDef_ClassMod_Gladiator_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Vladof",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS2_BS1", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "GD_Cork_ClassMods_SMJ.Prefix_Gladiator.Prefix_CelestialGladiator", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Celestial Doppelganger (Blue)",
+                Group = "Sanity-Safe Swaps",
+                Type = "Class Mod (Jack)",
+                Description = "Celestial Doppelganger skill set at blue rarity — the legendary bonuses without the legendary rarity.",
+                Note = "Filter-hole build: the legendary skill set at blue rarity. Every part is pool-legal and the community reports it passes the game's sanity check — confirm on your first load.",
+                IsWeapon = false,
+                SetId = 3,
+                Game = GameKind.PreSequel,
+                Item = "GD_Quince_ClassMods.A_Item_Doppelganger.ClassMod_Doppelganger_Z_CelestialDoppelganger",
+                Balance = "GD_Quince_ItemGrades.ClassMods.BalDef_ClassMod_Doppelganger_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS2", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C0", "GD_Quince_ClassMods.Prefix_Doppelganger.Prefix_CelestialDoppelganger", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Eridian Vanquisher — Doppelganger (Blue)",
+                Group = "Sanity-Safe Swaps",
+                Type = "Class Mod (Jack)",
+                Description = "Eridian Vanquisher skill set at blue rarity for Jack.",
+                Note = "Filter-hole build: the legendary skill set at blue rarity. Every part is pool-legal and the community reports it passes the game's sanity check — confirm on your first load.",
+                IsWeapon = false,
+                SetId = 3,
+                Game = GameKind.PreSequel,
+                Item = "GD_Quince_ClassMods.A_Item_Doppelganger.ClassMod_Doppelganger_Z_EridianVanquisher",
+                Balance = "GD_Quince_ItemGrades.ClassMods.BalDef_ClassMod_Doppelganger_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS2", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C0", "GD_Cork_ClassMods.Prefix_Z_Legendary.Prefix_Eridian_Vanquisher", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Chronicler of Elpis — Doppelganger (Blue)",
+                Group = "Sanity-Safe Swaps",
+                Type = "Class Mod (Jack)",
+                Description = "Chronicler of Elpis skill set at blue rarity for Jack.",
+                Note = "Filter-hole build: the legendary skill set at blue rarity. Every part is pool-legal and the community reports it passes the game's sanity check — confirm on your first load.",
+                IsWeapon = false,
+                SetId = 2,
+                Game = GameKind.PreSequel,
+                Item = "GD_Petunia_ClassMods.A_Item_Doppel.CrossDLCClassMod_Z_Doppel_ChroniclerOfElpis",
+                Balance = "GD_Petunia_ItemGrades.ClassMods.BalDef_Pet_ClassMod_Doppel_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS2", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C0", "None", "None" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Chronicler of Elpis — Enforcer (Blue)",
+                Group = "Sanity-Safe Swaps",
+                Type = "Class Mod (Wilhelm)",
+                Description = "Chronicler of Elpis skill set at blue rarity for Wilhelm.",
+                Note = "Filter-hole build: the legendary skill set at blue rarity. Every part is pool-legal and the community reports it passes the game's sanity check — confirm on your first load.",
+                IsWeapon = false,
+                SetId = 2,
+                Game = GameKind.PreSequel,
+                Item = "GD_Petunia_ClassMods.A_Item_Enforcer.ClassMod_Enforcer_Z_ChroniclerOfElpis",
+                Balance = "GD_Petunia_ItemGrades.ClassMods.BalDef_Pet_ClassMod_Enforcer_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Dahl",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS2", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C0", "None", "None" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Chronicler of Elpis — Gladiator (Blue)",
+                Group = "Sanity-Safe Swaps",
+                Type = "Class Mod (Athena)",
+                Description = "Chronicler of Elpis skill set at blue rarity for Athena.",
+                Note = "Filter-hole build: the legendary skill set at blue rarity. Every part is pool-legal and the community reports it passes the game's sanity check — confirm on your first load.",
+                IsWeapon = false,
+                SetId = 2,
+                Game = GameKind.PreSequel,
+                Item = "GD_Petunia_ClassMods.A_Item_Gladiator.ClassMod_Gladiator_Z_ChroniclerOfElpis",
+                Balance = "GD_Petunia_ItemGrades.ClassMods.BalDef_Pet_ClassMod_Gladiator_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Dahl",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS2", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C0", "None", "None" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Chronicler of Elpis — Lawbringer (Blue)",
+                Group = "Sanity-Safe Swaps",
+                Type = "Class Mod (Nisha)",
+                Description = "Chronicler of Elpis skill set at blue rarity for Nisha. Jakobs manufacture trades some shield capacity for the blue-rarity split.",
+                Note = "Filter-hole build: the legendary skill set at blue rarity. Every part is pool-legal and the community reports it passes the game's sanity check — confirm on your first load.",
+                IsWeapon = false,
+                SetId = 2,
+                Game = GameKind.PreSequel,
+                Item = "GD_Petunia_ClassMods.A_Item_Lawbringer.ClassMod_Lawbringer_Z_ChroniclerOfElpis",
+                Balance = "GD_Petunia_ItemGrades.ClassMods.BalDef_Pet_ClassMod_Lawbringer_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Jakobs",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS2", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C0", "None", "None" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Chronicler of Elpis — Fragtrap (Blue)",
+                Group = "Sanity-Safe Swaps",
+                Type = "Class Mod (Claptrap)",
+                Description = "Chronicler of Elpis skill set at blue rarity for Claptrap.",
+                Note = "Filter-hole build: the legendary skill set at blue rarity. Every part is pool-legal and the community reports it passes the game's sanity check — confirm on your first load.",
+                IsWeapon = false,
+                SetId = 2,
+                Game = GameKind.PreSequel,
+                Item = "GD_Petunia_ClassMods.A_Item_Prototype.ClassMod_Prototype_Z_ChroniclerOfElpis",
+                Balance = "GD_Petunia_ItemGrades.ClassMods.BalDef_Pet_ClassMod_Prototype_03_Rare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_AS1_BS2", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C0", "None", "None" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Legendary Short Circuit (Claptrap)",
+                Group = "Sanity-Safe Swaps",
+                Type = "Class Mod (Claptrap)",
+                Description = "Short Circuit with the legendary specialization — every skill bonus at legendary strength.",
+                Note = "Pool-legal — every part is in this balance's own part lists, so it passes the game's sanity check.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Cork_ClassMods_TW.A_Item_Prototype.ClassMod_Prototype_ShortCircuit",
+                Balance = "GD_Cork_ItemGrades.ClassMods.BalDef_ClassMod_Prototype_05_Legendary",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Maliwan",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_Legendary", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "GD_Cork_ClassMods_TW.Prefix_Prototype.Prefix_ShortCircuit_00_ShortCircuit", "GD_Cork_ClassMods.Title.Title_ClassMod" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Legendary Golem (Wilhelm)",
+                Group = "Sanity-Safe Swaps",
+                Type = "Class Mod (Wilhelm)",
+                Description = "Golem class mod with the legendary specialization — every skill bonus at legendary strength.",
+                Note = "Filter-hole build: the legendary skill set at blue rarity. Every part is pool-legal and the community reports it passes the game's sanity check — confirm on your first load.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Cork_ClassMods_SMJ.A_Item_Enforcer.ClassMod_Enforcer_Golem",
+                Balance = "GD_Cork_ItemGrades.ClassMods.BalDef_ClassMod_Enforcer_06_EridianVanquisher",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Cork_ClassMods.Specialization.Spec_Legendary", "GD_Cork_ClassMods.StatPrimary.PrimaryStat_A5_B0_C0", "GD_Cork_ClassMods.StatPrimary02.PrimaryStat02_A0_B5_C0", "None", "None", "None", "None", "None", "GD_Cork_ClassMods.StatPenalty.StatPenalty_A0_B0_C5", "None", "None" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Deadly Bloom (Tediore)",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Shield",
+                Description = "Deadly Bloom rebuilt with Tediore battery and capacitor for faster recharge.",
+                Note = "Community-reported to pass the sanity check, but this editor's pool check flags the Tediore parts — treat it as a hybrid until you have tested it: the game may delete it on load unless the sanity check is disabled (Settings → Game Patches in this editor). Keep it in the Bank.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Shields.A_Item.Shield_Nova_Explosive_05_DeadlyBloom",
+                Balance = "GD_ItemGrades.Shields.ItemGrade_Gear_Shield_Standard_04_VeryRare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Tediore",
+                Parts = new[] { "None", "GD_Shields.Battery.Battery1_Tediore", "GD_Shields.Capacitor.Capacitor1_Tediore", "GD_Shields.Accessory.Accessory6_Nova_Explosive_DeadlyBloom", "None", "None", "None", "None", "GD_Shields.Material.Material4_VeryRare_NoSpecial", "None", "None" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Chimera Shield (Tediore)",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Shield",
+                Description = "Chimera shield rebuilt with Tediore battery and capacitor.",
+                Note = "Community-reported to pass the sanity check, but this editor's pool check flags the Tediore parts — treat it as a hybrid until you have tested it: the game may delete it on load unless the sanity check is disabled (Settings → Game Patches in this editor). Keep it in the Bank.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Shields.A_Item.Shield_Chimera_05_Legendary",
+                Balance = "GD_ItemGrades.Shields.ItemGrade_Gear_Shield_Standard_04_VeryRare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Tediore",
+                Parts = new[] { "None", "GD_Shields.Battery.Battery1_Tediore", "GD_Shields.Capacitor.Capacitor1_Tediore", "GD_Shields.Accessory.Accessory5_ChimeraLegendary", "None", "None", "None", "None", "GD_Shields.Material.Material4_VeryRare_NoSpecial", "None", "GD_Shields.Titles.Title_Chimera04_ChimeraShieldLegendary" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Juggernaut Shield (Tediore)",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Shield",
+                Description = "Juggernaut shield rebuilt with Tediore battery and capacitor.",
+                Note = "Community-reported to pass the sanity check, but this editor's pool check flags the Tediore parts — treat it as a hybrid until you have tested it: the game may delete it on load unless the sanity check is disabled (Settings → Game Patches in this editor). Keep it in the Bank.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Shields.A_Item.Shield_Juggernaut_05_Legendary",
+                Balance = "GD_ItemGrades.Shields.ItemGrade_Gear_Shield_Standard_04_VeryRare",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Tediore",
+                Parts = new[] { "None", "GD_Shields.Battery.Battery1_Tediore", "GD_Shields.Capacitor.Capacitor1_Tediore", "GD_Shields.Accessory.Accessory8_Juggernaut_Legendary", "None", "None", "None", "None", "GD_Shields.Material.Material4_VeryRare_NoSpecial", "None", "GD_Shields.Titles.Title_Juggernaut04_JuggernautLegendary" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "HellFire (Cryo)",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "SMG",
+                Description = "HellFire with a cryo element swap — freezes instead of igniting.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = true,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_SMG.A_Weapons.WT_SMG_Maliwan",
+                Balance = "GD_Cork_Weap_SMG.A_Weapons_Legendary.SMG_Maliwan_5_HellFire",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Maliwan",
+                Parts = new[] { "GD_Weap_SMG.Body.SMG_Body_Maliwan_VarC", "GD_Weap_SMG.Grip.SMG_Grip_Maliwan", "GD_Cork_Weap_SMG.Barrel.SMG_Barrel_Maliwan_HellFire", "GD_Weap_SMG.Sight.SMG_Sight_Maliwan", "GD_Weap_SMG.Stock.SMG_Stock_Maliwan", "GD_Weap_SMG.elemental.SMG_Elemental_Ice", "GD_Weap_SMG.Accessory.SMG_Accessory_Body2_Damage", "None", "GD_Weap_SMG.ManufacturerMaterials.Mat_Maliwan_5_Legendary", "GD_Weap_SMG.Name.Prefix_Maliwan.Prefix_Body2_Damage", "GD_Cork_Weap_SMG.Name.Title_Maliwan.Title_Legendary_HellFire" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Nukem Maggie",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Pistol",
+                Description = "Maggie firing Nukem rockets — the rocket-jumping Maggie.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = true,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_Pistol.A_Weapons.WeaponType_Jakobs_Pistol",
+                Balance = "GD_Cork_Weap_Pistol.A_Weapons_Legendary.Pistol_Jakobs_5_Maggie",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Jakobs",
+                Parts = new[] { "GD_Cork_Weap_Launchers.Barrel.L_Barrel_Torgue_Nukem", "GD_Cork_Weap_Launchers.Barrel.L_Barrel_Torgue_Nukem", "GD_Cork_Weap_Pistol.Barrel.Pistol_Barrel_Jakobs_Maggie", "GD_Cork_Weap_Launchers.Barrel.L_Barrel_Torgue_Nukem", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double", "GD_Cork_Weap_Launchers.Barrel.L_Barrel_Torgue_Nukem", "GD_Cork_Weap_Launchers.Name.Title_Torgue.Title_Legendary_Nukem", "GD_Cork_Weap_Pistol.Name.Title_Jakobs.Title_Legendary_Maggie" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Rainbows (Boomacorn)",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Shotgun",
+                Description = "Boomacorn with triple-stacked barrels and Wild clamps — its author built it as a showpiece.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = true,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_Shotgun.A_Weapons.WT_Jakobs_Shotgun",
+                Balance = "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Jakobs_Boomacorn",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Jakobs",
+                Parts = new[] { "GD_Cork_Weap_Shotgun.Body.SG_Body_Jakobs_Boomacorn", "GD_Cork_Weap_Shotgun.Barrel.SG_Barrel_Jakobs_Boomacorn", "GD_Cork_Weap_Shotgun.Barrel.SG_Barrel_Jakobs_Boomacorn", "GD_Cork_Weap_Shotgun.Barrel.SG_Barrel_Jakobs_Boomacorn", "GD_Cork_Weap_Shotgun.Stock.SG_Stock_Jakobs_Boomacorn", "GD_Weap_AssaultRifle.Accessory.AR_Accessory_BanditClamp_Wild", "GD_Weap_AssaultRifle.Accessory.AR_Accessory_BanditClamp_Wild", "GD_Weap_AssaultRifle.Accessory.AR_Accessory_BanditClamp_Wild", "GD_Cork_Weap_Shotgun.ManufacturerMaterials.Mat_Jakobs_3_Boomacorn", "GD_Cork_Weap_Shotgun.Name.Prefix.Prefix_Jakobs_Boomacorn", "GD_Cork_Weap_Shotgun.Name.Titles.Title__Unique_Boomacorn" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Improved Jack-o-Cannon",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Shotgun",
+                Description = "Jack-o-Cannon with quadruple-stacked barrels and Wild clamps.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = true,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_Shotgun.A_Weapons.WT_Torgue_Shotgun",
+                Balance = "GD_Cork_Weap_Shotgun.A_Weapons_Unique.SG_Torgue_3_JackOCannon",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Torgue",
+                Parts = new[] { "GD_Weap_Shotgun.Body.SG_Body_Torgue_3", "GD_Cork_Weap_Shotgun.Barrel.SG_Barrel_Torgue_JackOCannon", "GD_Cork_Weap_Shotgun.Barrel.SG_Barrel_Torgue_JackOCannon", "GD_Cork_Weap_Shotgun.Barrel.SG_Barrel_Torgue_JackOCannon", "GD_Cork_Weap_Shotgun.Barrel.SG_Barrel_Torgue_JackOCannon", "GD_Weap_AssaultRifle.Accessory.AR_Accessory_BanditClamp_Wild", "GD_Weap_AssaultRifle.Accessory.AR_Accessory_BanditClamp_Wild", "GD_Weap_AssaultRifle.Accessory.AR_Accessory_BanditClamp_Wild", "GD_Cork_Weap_Shotgun.ManufacturerMaterials.Mat_Torgue_3_JackOCannon", "GD_Weap_Pistol.Name.Prefix_Hyperion.Prefix_Tech2_Damage", "GD_Cork_Weap_Shotgun.Name.Titles.Title__Unique_JackOCannon" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Stacked Piercing Maggie",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Pistol",
+                Description = "Maggie with Piercing Rounds stacked three times — community-tested at a 90% chance to ignore shields.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = true,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_Pistol.A_Weapons.WeaponType_Jakobs_Pistol",
+                Balance = "GD_Cork_Weap_Pistol.A_Weapons_Legendary.Pistol_Jakobs_5_Maggie",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Jakobs",
+                Parts = new[] { "GD_Weap_Pistol.Body.Pistol_Body_Jakobs_4", "GD_Weap_Pistol.Grip.Pistol_Grip_Jakobs", "GD_Cork_Weap_Pistol.Barrel.Pistol_Barrel_Jakobs_Maggie", "GD_Cork_Weap_Shotgun.Barrel.SG_Barrel_Bandit_Boganella", "GD_Weap_Accessories.Moonstone.Moonstone_Attachment_PiercingRounds", "GD_Weap_Accessories.Moonstone.Moonstone_Attachment_PiercingRounds", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Tech_2_Damage", "GD_Weap_Accessories.Moonstone.Moonstone_Attachment_PiercingRounds", "GD_Cork_Weap_Pistol.ManufacturerMaterials.Mat_Dahl_3_GwensOtherHead", "GD_Weap_Pistol.Name.Prefix_Jakobs.Prefix_Tech2_Damage", "GD_Cork_Weap_Shotgun.Name.Title__Unique_Boganella" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Cryo Boganella IVF",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "SMG",
+                Description = "Tediore IVF with a Boganella barrel, cryo element and Piercing Rounds luneshine.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = true,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_SMG.A_Weapons.WT_SMG_Tediore",
+                Balance = "GD_Cork_Weap_SMG.A_Weapons_Legendary.SMG_Tediore_5_IVF",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Maliwan",
+                Parts = new[] { "GD_Weap_SMG.Body.SMG_Body_Tediore_VarC", "GD_Weap_SMG.Grip.SMG_Grip_Tediore", "GD_Cork_Weap_Shotgun.Barrel.SG_Barrel_Bandit_Boganella", "GD_Weap_Pistol.Sight.Pistol_Sight_Torgue", "GD_Weap_SMG.Stock.SMG_Stock_Tediore", "GD_Weap_SMG.elemental.SMG_Elemental_Ice", "GD_Weap_SMG.Accessory.SMG_Accessory_Body2_Damage", "GD_Weap_Accessories.Moonstone.Moonstone_Attachment_PiercingRounds", "GD_Weap_Launchers.ManufacturerMaterials.Mat_Torgue_5_Legendary", "GD_Weap_SMG.Name.Prefix_Maliwan.Prefix_Body2_Damage", "GD_Cork_Weap_Shotgun.Name.Title__Unique_Boganella" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Sham + Flyin Maiden Shield",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Shield",
+                Description = "Sham absorption with Flyin' Maiden corrosive spikes — community-reported around 75% absorb.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Shields.A_Item.Shield_Absorption_05_LegendaryNormal",
+                Balance = "GD_ItemGrades.Shields.ItemGrade_Gear_Shield_Absorption_05_LegendaryNormal",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Shields.Body.Body4_Dahl", "GD_Shields.Battery.Battery5_Anshin", "GD_Shields.Capacitor.Capacitor2_Bandit", "GD_Shields.Accessory.Accessory1_Spike_Corrosive_Legendary", "None", "None", "None", "None", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "None", "GD_Shields.Titles.Title_Absorption04_AbsorptionShieldLegendaryNormal" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "3DD1.E + Ack Ack Oz Kit",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Oz Kit",
+                Description = "3DD1.E Oz kit with the Ack Ack body stacked in.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_MoonItems.A_Item_Unique.MoonItem_Astrotech",
+                Balance = "GD_MoonItems.A_Item_Unique.A_Astrotech",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_MoonItems.Body.Body_AckAck", "None", "None", "None", "None", "None", "GD_MoonItems.Body.Body_Astrotech", "GD_MoonItems.Upgrade.Upgrade_Grade15", "None", "None", "GD_MoonItems.Titles.Title_Unique_Astrotech" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Ack Ack + 3DD1.E Oz Kit",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Oz Kit",
+                Description = "Ack Ack Oz kit with the 3DD1.E body stacked in.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_MoonItems.A_Item_Unique.MoonItem_AckAck",
+                Balance = "GD_MoonItems.A_Item_Unique.A_AckAck",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Vladof",
+                Parts = new[] { "GD_MoonItems.Body.Body_Astrotech", "None", "None", "None", "None", "None", "GD_MoonItems.Body.Body_AckAck", "GD_MoonItems.Upgrade.Upgrade_Grade15", "None", "None", "GD_MoonItems.Titles.Title_Unique_AckAck" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Moonlight Saga + Oxidizer Oz Kit",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Oz Kit",
+                Description = "Moonlight Saga Oz kit with the Oxidizer body stacked in.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_MoonItems.A_Item_Unique.MoonItem_MoonlightSaga",
+                Balance = "GD_MoonItems.A_Item_Unique.A_MoonlightSaga",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Dahl",
+                Parts = new[] { "GD_MoonItems.Body.Body_Oxidizer", "None", "None", "None", "None", "None", "GD_MoonItems.Body.Body_MoonlightSaga", "GD_MoonItems.Upgrade.Upgrade_Grade15", "None", "None", "GD_MoonItems.Titles.Title_Unique_MoonlightSaga" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Shooting Star + Absorption Shield",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Shield",
+                Description = "Shooting Star roid shield with absorption materials stacked in.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Shields.A_Item.Shield_Roid_ShootingStar",
+                Balance = "GD_ItemGrades.Shields.ItemGrade_Gear_Shield_Roid_ShootingStar",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Bandit",
+                Parts = new[] { "GD_Shields.Material.Material5_Legendary_Roid_ShootingStar", "GD_Shields.Material.Material5_Legendary_Roid_ShootingStar", "GD_Shields.Material.Material5_Legendary_Roid_ShootingStar", "GD_Shields.Accessory.Accessory2_Roid_ShootingStar", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Material.Material5_Legendary_Roid_ShootingStar", "None", "GD_Shields.Titles.Title_Roid06_ShootingStar" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Stacked Juggernaut Shield",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Shield",
+                Description = "Juggernaut shield with its material stacked into every slot.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Shields.A_Item.Shield_Juggernaut_05_Legendary",
+                Balance = "GD_ItemGrades.Shields.ItemGrade_Gear_Shield_Juggernaut_05_Legendary",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Pangolin",
+                Parts = new[] { "GD_Shields.Material.Material5_Legendary_Juggernaut", "GD_Shields.Material.Material5_Legendary_Juggernaut", "GD_Shields.Material.Material5_Legendary_Juggernaut", "GD_Shields.Accessory.Accessory8_Juggernaut_Legendary", "GD_Shields.Material.Material5_Legendary_Juggernaut", "GD_Shields.Material.Material5_Legendary_Juggernaut", "GD_Shields.Material.Material5_Legendary_Juggernaut", "GD_Shields.Material.Material5_Legendary_Juggernaut", "GD_Shields.Material.Material5_Legendary_Juggernaut", "None", "GD_Shields.Titles.Title_Juggernaut04_JuggernautLegendary" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Singularity + Absorption Shield",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Shield",
+                Description = "Singularity nova shield with absorption materials stacked in.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Shields.A_Item.Shield_Nova_Shock_Singularity",
+                Balance = "GD_ItemGrades.Shields.ItemGrade_Gear_Shield_Nova_Singularity",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Maliwan",
+                Parts = new[] { "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Accessory.Accessory6_Nova_Singularity", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Material.Material5_Legendary_Nova_Singularity", "None", "GD_Shields.Titles.Title_ShockNova02_Singularity" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Boomacorn Glitch Rifle",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Assault Rifle",
+                Description = "Glitch assault rifle with a Boomacorn barrel and stacked damage tips.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = true,
+                SetId = 5,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_AssaultRifle.A_Weapons.WT_Vladof_AssaultRifle",
+                Balance = "GD_Ma_Weapons.A_Weapons.AR_Vladof_6_Glitch",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Vladof",
+                Parts = new[] { "GD_Weap_AssaultRifle.Body.AR_Body_Vladof_4", "GD_Weap_Launchers.Accessory.RL_Accessory_TipCover_Damage", "GD_Cork_Weap_Shotgun.Barrel.SG_Barrel_Jakobs_Boomacorn", "GD_Weap_Launchers.Accessory.RL_Accessory_TipCover_Damage", "GD_Weap_AssaultRifle.Stock.AR_Stock_Vladof", "GD_Weap_Launchers.Accessory.RL_Accessory_TipCover_Damage", "GD_Weap_Launchers.Accessory.RL_Accessory_TipCover_Damage", "GD_Weap_Launchers.Accessory.RL_Accessory_TipCover_Damage", "GD_Ma_Weapons.Materials.Mat_AR_Vladof_6_Glitch", "GD_Cork_Weap_Shotgun.Name.Prefix.Prefix_Jakobs_Boomacorn", "GD_Cork_Weap_Shotgun.Name.Titles.Title__Unique_Boomacorn" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Excalibastard Flayer",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Shotgun",
+                Description = "Flayer with an Excalibastard barrel, cryo element and Piercing Rounds luneshine.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = true,
+                SetId = 5,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_Shotgun.A_Weapons.WT_Jakobs_Shotgun",
+                Balance = "GD_Ma_Weapons.A_Weapons_Legendary.SG_Jakobs_5_Flayer",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Weap_Shotgun.Body.SG_Body_Jakobs_4", "GD_Ma_Weapons.Barrel.SG_Barrel_Jakobs_5_Flayer", "GD_Cork_Weap_Lasers.Barrel.Laser_Barrel_Hyperion_Excalibastard", "GD_Ma_Weapons.Barrel.SG_Barrel_Jakobs_5_Flayer", "GD_Weap_Shotgun.Stock.SG_Stock_Jakobs", "GD_Weap_Shotgun.elemental.Shotgun_Elemental_Ice", "GD_Weap_Accessories.Moonstone.Moonstone_Attachment_PiercingRounds", "GD_Ma_Weapons.Barrel.SG_Barrel_Jakobs_5_Flayer", "GD_Cork_Weap_Lasers.ManufacturerMaterials.Mat_Old_Hyperion_5_Legendary", "GD_Cork_Weap_Lasers.Name.Prefix.Prefix__Excalibastard", "GD_Ma_Weapons.Name.Title.Title__Legendary_SG_Jakobs_5_Flayer" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Cryophobia Blowfly",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Pistol",
+                Description = "Blowfly with Cryophobia and Nukem barrels stacked in.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = true,
+                SetId = 2,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_Pistol.A_Weapons.WeaponType_Dahl_Pistol",
+                Balance = "GD_Cork_Weap_Pistol.A_Weapons_Legendary.Pistol_Dahl_5_Blowfly",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Weap_Pistol.Body.Pistol_Body_Dahl_4", "GD_Weap_Pistol.Grip.Pistol_Grip_Hyperion", "GD_Cork_Weap_Launchers.Barrel.L_Barrel_Maliwan_Cryophobia", "GD_Cork_Weap_Launchers.Barrel.L_Barrel_Torgue_Nukem", "GD_Cork_Weap_Launchers.Barrel.L_Barrel_Torgue_Nukem", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double", "GD_Weap_Accessories.Moonstone.Moonstone_Attachment_PiercingRounds", "GD_Cork_Weap_Pistol.ManufacturerMaterials.Mat_Jakobs_4_CyberColt", "GD_Cork_Weap_Launchers.Name.Title_Legendary_Cryophobia", "GD_Cork_Weap_Launchers.Name.Title_Legendary_Cryophobia" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Nukem Conference Call",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Shotgun",
+                Description = "Conference Call with Thingy and Nukem barrels stacked in.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = true,
+                SetId = 5,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_Shotgun.A_Weapons.WT_Hyperion_Shotgun",
+                Balance = "GD_Cork_Weap_Shotgun.A_Weapons_Legendary.SG_Hyperion_5_ConferenceCall",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Weap_Shotgun.Body.SG_Body_Hyperion_4", "GD_Cork_Weap_Launchers.Barrel.L_Barrel_Torgue_Nukem", "GD_Cork_Weap_Launchers.Barrel.L_Barrel_Bandit_Thingy", "GD_Cork_Weap_Launchers.Barrel.L_Barrel_Torgue_Nukem", "GD_Weap_Shotgun.Stock.SG_Stock_Hyperion", "GD_Cork_Weap_Shotgun.Barrel.SG_Barrel_Hyperion_ConferenceCall", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double", "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double", "GD_Cork_Weap_Launchers.ManufacturerMaterials.Mat_BanditMade_5_Thingy", "GD_Cork_Weap_Shotgun.Name.Title_Hyperion.Title_Legendary_ConferenceCall", "GD_Cork_Weap_Shotgun.Name.Title_Hyperion.Title_Legendary_ConferenceCall" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Excalibastard Invader",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Sniper Rifle",
+                Description = "Invader sniper with Excalibastard barrels and a Nukem barrel stacked in.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = true,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Weap_SniperRifles.A_Weapons.WeaponType_Hyperion_Sniper",
+                Balance = "GD_Cork_Weap_SniperRifles.A_Weapons_Legendary.Sniper_Hyperion_5_Invader",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Vladof",
+                Parts = new[] { "GD_Weap_SniperRifles.Body.SR_Body_Hyperion_4", "GD_Cork_Weap_Lasers.Barrel.Laser_Barrel_Hyperion_Excalibastard", "GD_Cork_Weap_Lasers.Barrel.Laser_Barrel_Hyperion_Excalibastard", "GD_Weap_SniperRifles.Sight.Sniper_Sight_Vladof", "GD_Weap_SniperRifles.Stock.SR_Stock_Hyperion", "GD_Weap_SniperRifles.elemental.SR_Elemental_Corrosive", "GD_Cork_Weap_Launchers.Barrel.L_Barrel_Torgue_Nukem", "GD_Cork_Weap_Lasers.Barrel.Laser_Barrel_Hyperion_Excalibastard", "GD_Cork_Weap_Lasers.ManufacturerMaterials.Mat_Maliwan_3_Unique_Egun", "GD_Cork_Weap_Lasers.Name.Title.Title__Unique_EGun", "GD_Cork_Weap_Lasers.Name.Title.Title__Unique_EGun" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "All-Element Sham",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Shield",
+                Description = "Absorption shield carrying all four elemental-resist capacitors at once.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = false,
+                SetId = 0,
+                Game = GameKind.PreSequel,
+                Item = "GD_Shields.A_Item.Shield_Absorption_05_LegendaryNormal",
+                Balance = "GD_ItemGrades.Shields.ItemGrade_Gear_Shield_Absorption_05_LegendaryNormal",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Anshin",
+                Parts = new[] { "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Capacitor.Capacitor5_Maliwan_ShockRes_Legendary", "GD_Shields.Capacitor.Capacitor5_Maliwan_FireRes_Sunshine", "GD_Shields.Capacitor.Capacitor5_Maliwan_IceRes", "GD_Shields.Capacitor.Capacitor5_Maliwan_CorrosiveRes", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Material.Material5_Legendary_AbsorptionNormal", "GD_Shields.Prefixes.Prefix_CorrosiveResistant", "None" },
+            },
+            new CustomItemEntry()
+            {
+                Name = "Heartfull Splodger Nukem Laser",
+                Group = "Hybrids — Bank / sanity check off",
+                Type = "Laser",
+                Description = "Heartfull Splodger glitch laser with Nukem, Fusion Beam and Thunderfire barrels stacked in.",
+                Note = "Hybrid — the game deletes it on load unless the sanity check is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod). Keep it in the Bank.",
+                IsWeapon = true,
+                SetId = 5,
+                Game = GameKind.PreSequel,
+                WeaponType = "GD_Cork_Weap_Lasers.A_Weapons.WT_Dahl_Laser",
+                Balance = "GD_Ma_Weapons.A_Weapons_Unique.Laser_Dahl_6_Glitch_HeartfullSplodger",
+                Manufacturer = "GD_Manufacturers.Manufacturers.Hyperion",
+                Parts = new[] { "GD_Cork_Weap_Lasers.Body.Laser_Body_Dahl_4", "GD_Ma_Weapons.Barrel.Laser_Barrel_Dahl_3_Minac", "GD_Ma_Weapons.Barrel.Laser_Barrel_Hyperion_5_LongestYard", "GD_Cork_Weap_Lasers.Barrel.Laser_Barrel_Dahl", "GD_Cork_Weap_Launchers.Barrel.L_Barrel_Torgue_Nukem", "GD_Cork_Weap_Lasers.elemental.Laser_Elemental_Fire", "GD_Ma_Weapons.Barrel.Laser_Barrel_Maliwan_5_FusionBeam", "GD_Ma_Weapons.Barrel.Laser_Barrel_Dahl_5_Thunderfire", "GD_Ma_Weapons.Materials.Mat_Laser_Hyperion_6_Glitch", "GD_Ma_Weapons.Name.Prefix.Prefix_HeartfullSplodger", "GD_Ma_Weapons.Name.Title.Title__Unique_Maliwan_Laser_6_Glitch_HeartfullSplodger" },
+            },
+        };
     }
 }
