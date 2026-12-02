@@ -59,8 +59,17 @@ namespace Gibbed.Borderlands2.FileFormats
     /// entries; the count is the sum of (byte[1] - byte[2]) over all 256
     /// entries. In the reference profile that sum is 65,272; the game
     /// caps the displayed count at 999. Confirmed by decompiling the
-    /// Nexus editor. No golden-keys accessor is offered yet -- the editor
-    /// for it is built in the Profile fix-and-branch work.
+    /// Nexus editor.
+    ///
+    /// The Pre-Sequel profile.bin uses the same format and the same
+    /// property ids (the Nexus editor edits both games with one
+    /// binary and states the format is unchanged), so every accessor
+    /// here applies to both games. A Pre-Sequel profile may carry
+    /// extra records Borderlands 2 does not; those parse by byte
+    /// shape (see ProfileRecord.ParseCandidates) and are preserved
+    /// untouched. The accessors still refuse shapes they do not
+    /// recognize: the keys array must be whole 3-byte entries, and
+    /// the customization bitfield must be plausibly sized (below).
     ///
     /// Bonus-stat percentages: property 0x048f, a 90-character string of
     /// 14 unsigned values. Confirmed by decompiling the Nexus editor.
@@ -168,20 +177,69 @@ namespace Gibbed.Borderlands2.FileFormats
             }
 
             var records = new List<ProfileRecord>();
-            int offset = 8;
-            for (uint i = 0; i < count; i++)
-            {
-                bool isLast = i == count - 1;
-                records.Add(ProfileRecord.Parse(payload, ref offset, isLast));
-            }
-
-            if (offset != payload.Length)
+            var failed = new HashSet<long>();
+            int deepestIndex = 0;
+            int deepestOffset = 8;
+            if (TryParseRecords(payload, 0, 8, count, records, failed,
+                                ref deepestIndex, ref deepestOffset) == false)
             {
                 throw new SaveCorruptionException(
-                    "profile payload has trailing data after last record");
+                    $"profile payload could not be parsed at record " +
+                    $"{deepestIndex} (offset {deepestOffset})");
             }
 
             return new ProfileData(count, version, records);
+        }
+
+        // Reads records[index..] starting at offset, backtracking over
+        // the candidate readings of unknown-id records until the
+        // payload is consumed exactly. Known ids have a single strict
+        // candidate, so a Borderlands 2 profile parses exactly as it
+        // always did; a profile carrying records this build does not
+        // know (Pre-Sequel-only properties) still parses, with those
+        // records preserved byte-for-byte on save. A payload that no
+        // combination of readings consumes exactly is corrupt and
+        // fails here instead of being silently misparsed.
+        private static bool TryParseRecords(
+            byte[] payload, int index, int offset, uint count,
+            List<ProfileRecord> records, HashSet<long> failed,
+            ref int deepestIndex, ref int deepestOffset)
+        {
+            if ((uint)index == count)
+            {
+                return offset == payload.Length;
+            }
+            if (index > deepestIndex)
+            {
+                deepestIndex = index;
+                deepestOffset = offset;
+            }
+
+            long stateKey = ((long)index << 32) | (uint)offset;
+            if (failed.Contains(stateKey) == true)
+            {
+                return false;
+            }
+
+            bool isLast = (uint)index == count - 1;
+            var candidates = ProfileRecord.ParseCandidates(
+                payload, offset, isLast);
+            foreach (var candidate in candidates)
+            {
+                records.Add(candidate.Record);
+                if (TryParseRecords(payload, index + 1,
+                                    candidate.NextOffset, count,
+                                    records, failed,
+                                    ref deepestIndex,
+                                    ref deepestOffset) == true)
+                {
+                    return true;
+                }
+                records.RemoveAt(records.Count - 1);
+            }
+
+            failed.Add(stateKey);
+            return false;
         }
 
         public byte[] Serialize()
@@ -246,7 +304,11 @@ namespace Gibbed.Borderlands2.FileFormats
         /// <summary>
         /// Reads the Golden Keys count from the 0x06a2 array: the sum of
         /// (byte[1] - byte[2]) over every 3-byte entry. Returns false
-        /// when the 0x06a2 record is missing or is not an array record.
+        /// when the 0x06a2 record is missing, is not an array record,
+        /// or is not a whole number of 3-byte entries — a misshaped
+        /// array is not the keys record this editor knows, so keys
+        /// stay uneditable rather than being guessed at. (Both
+        /// reference profiles satisfy the shape: 768 and 6 bytes.)
         /// </summary>
         public bool TryGetGoldenKeys(out uint count)
         {
@@ -257,7 +319,7 @@ namespace Gibbed.Borderlands2.FileFormats
                 return false;
             }
             byte[] payload = record.Payload;
-            if (payload == null)
+            if (payload == null || payload.Length % 3 != 0)
             {
                 count = 0;
                 return false;
@@ -317,11 +379,21 @@ namespace Gibbed.Borderlands2.FileFormats
             record.SetPayload(payload);
         }
 
+        /// Smallest plausible size for the 0x062c customization
+        /// bitfield. Borderlands 2 defines 1,120 customizations and
+        /// the Pre-Sequel 905 (GameInfo data), so a real bitfield
+        /// needs at least ~114 bytes even sized exactly to the
+        /// count; the Borderlands 2 record in the wild is 1,001
+        /// bytes. A much smaller array at 0x062c is not the bitfield
+        /// this editor knows and is left alone.
+        public const int MinCustomizationBitfieldBytes = 100;
+
         /// <summary>
         /// True when the profile carries the customizations (heads &
-        /// skins) unlock record 0x062c as a non-empty array. When it is
-        /// absent the editor never invents it — same rule as every
-        /// other profile record.
+        /// skins) unlock record 0x062c as an array of plausible
+        /// bitfield size. When it is absent (or implausibly small)
+        /// the editor never invents it — same rule as every other
+        /// profile record.
         /// </summary>
         public bool HasCustomizationRecord
         {
@@ -333,7 +405,8 @@ namespace Gibbed.Borderlands2.FileFormats
                     return false;
                 }
                 byte[] payload = record.Payload;
-                return payload != null && payload.Length > 0;
+                return payload != null &&
+                       payload.Length >= MinCustomizationBitfieldBytes;
             }
         }
 
@@ -371,7 +444,9 @@ namespace Gibbed.Borderlands2.FileFormats
         /// Unlocks every head and skin by filling the 0x062c bitfield
         /// with 0xFF, keeping the record's exact length. Returns false
         /// (and changes nothing) when the record is missing, is not an
-        /// array record, or is empty — the record is never created.
+        /// array record, or is implausibly small for a customization
+        /// bitfield (see MinCustomizationBitfieldBytes) — the record
+        /// is never created.
         /// Which bit is which customization is unknown (both reference
         /// profiles are all-0xFF), so this is unlock-all only; there is
         /// deliberately no per-DLC variant.
@@ -384,7 +459,8 @@ namespace Gibbed.Borderlands2.FileFormats
                 return false;
             }
             byte[] payload = record.Payload;
-            if (payload == null || payload.Length == 0)
+            if (payload == null ||
+                payload.Length < MinCustomizationBitfieldBytes)
             {
                 return false;
             }

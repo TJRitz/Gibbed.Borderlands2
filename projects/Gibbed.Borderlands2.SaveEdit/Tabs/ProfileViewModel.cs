@@ -31,6 +31,8 @@ using System.ComponentModel.Composition;
 using System.Windows;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.FileFormats;
+using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -56,6 +58,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _UnlockCustomizationsRequested;
         private int _RecordCount;
         private bool _IsLoaded;
+        // Added 2026-12-02 (TPS profile support): which game the open
+        // profile.bin belongs to. The profile format and record ids
+        // are the same for Borderlands 2 and The Pre-Sequel, so one
+        // tab edits both; the kind only labels the profile and gates
+        // the DLC Unlocks profile actions to the matching game.
+        private GameKind _GameKind = GameKind.Borderlands2;
         #endregion
 
         #region Properties
@@ -198,6 +206,36 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get { return this._UnlockCustomizationsRequested; }
         }
+
+        /// <summary>
+        /// Which game the open profile.bin belongs to, decided when
+        /// the profile was opened (its folder, or the active game).
+        /// Borderlands 2 before any profile opens.
+        /// </summary>
+        public GameKind GameKind
+        {
+            get { return this._GameKind; }
+        }
+
+        /// <summary>
+        /// Display name of the open profile's game ("Borderlands 2"
+        /// / "The Pre-Sequel"), for the Profile tab header.
+        /// </summary>
+        public string ProfileGameName
+        {
+            get { return GameModules.For(this._GameKind).DisplayName; }
+        }
+
+        /// <summary>
+        /// True when the open profile carries a usable Golden Keys
+        /// record (0x06a2 as whole 3-byte entries). False before a
+        /// profile opens and when the record is absent or misshaped —
+        /// keys then stay uneditable instead of being guessed at.
+        /// </summary>
+        public bool HasGoldenKeys
+        {
+            get { return this._HasGoldenKeys; }
+        }
         #endregion
 
         /// <summary>
@@ -213,12 +251,16 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
         }
 
-        public void ImportData(ProfileData profile)
+        public void ImportData(ProfileData profile, GameKind gameKind)
         {
             if (profile == null)
             {
                 throw new ArgumentNullException(nameof(profile));
             }
+
+            this._GameKind = gameKind;
+            this.NotifyOfPropertyChange(nameof(GameKind));
+            this.NotifyOfPropertyChange(nameof(ProfileGameName));
 
             uint value;
             this._HasBadassFirstValue = profile.TryGetIntValue(
@@ -237,6 +279,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._HasGoldenKeys = profile.TryGetGoldenKeys(out value);
             this.GoldenKeys = value;
             this._GoldenKeysLoaded = value;
+            this.NotifyOfPropertyChange(nameof(HasGoldenKeys));
             this._HasCustomizationRecord = profile.HasCustomizationRecord;
             this._CustomizationsAllUnlocked = profile.AreAllCustomizationsUnlocked;
             this._UnlockCustomizationsRequested = false;

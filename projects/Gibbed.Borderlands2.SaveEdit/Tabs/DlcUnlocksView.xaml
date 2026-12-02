@@ -105,7 +105,7 @@
                                Text="Everything here edits through the Fast Travel, Missions, Character and Profile tabs — the same state you see there — and nothing is written until you save. Mission completion changes status only; objective counters are left alone, exactly like the Missions tab. Warnings here never block an edit." />
                     <TextBlock Style="{StaticResource DlcMutedTextStyle}"
                                Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}"
-                               Text="Pre-Sequel: missions edit only when they're already in your save (there's no mission table to add missing ones from), and profile unlocks aren't covered yet — the Pre-Sequel profile format for heads &amp; skins hasn't been verified." />
+                               Text="Pre-Sequel: missions edit only when they're already in your save (there's no mission table to add missing ones from). Profile unlocks work the same as Borderlands 2 — open the Pre-Sequel profile.bin in the Profile section." />
                     <TextBlock Style="{StaticResource DlcMutedTextStyle}"
                                Visibility="{Binding Path=ShowNoSaveNote, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                Text="No save open: station and mission buttons stay off, but the profile unlock at the bottom works with just profile.bin open." />

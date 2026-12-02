@@ -1518,14 +1518,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             // Added 2026-11-30 (TJRitz fork): the running-game trap
-            // (see GameRunningCheck) — if Borderlands 2 is running it
+            // (see GameRunningCheck) — if the game is running it
             // will write its in-memory character back over this file
             // when it saves or quits, wiping the edit. Warn first.
-            if (GameRunningCheck.IsBorderlands2Running() == true)
+            // The check follows the active game (Borderlands 2 or
+            // The Pre-Sequel — both rewrite their saves the same way).
+            if (GameRunningCheck.IsGameExeRunning(
+                    Path.GetFileNameWithoutExtension(
+                        GameModules.Current.ExeFileName)) == true)
             {
                 if (MessageBox.Show(
-                        GameRunningCheck.SaveWarning(this.SavePath),
-                        "Borderlands 2 is running",
+                        GameRunningCheck.SaveWarning(
+                            GameModules.Current.DisplayName, this.SavePath),
+                        GameModules.Current.DisplayName + " is running",
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Warning,
                         MessageBoxResult.No) != MessageBoxResult.Yes)
@@ -1579,14 +1584,18 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             // Added 2026-11-30 (TJRitz fork): the running-game trap
-            // (see GameRunningCheck) — same warning as SaveNow.
-            if (GameRunningCheck.IsBorderlands2Running() == true)
+            // (see GameRunningCheck) — same warning as SaveNow, for
+            // whichever game is active.
+            if (GameRunningCheck.IsGameExeRunning(
+                    Path.GetFileNameWithoutExtension(
+                        GameModules.Current.ExeFileName)) == true)
             {
                 var saveAnyway = MessageBoxResult.No;
                 yield return
                     new MyMessageBox(
-                        GameRunningCheck.SaveWarning(savePath),
-                        "Borderlands 2 is running")
+                        GameRunningCheck.SaveWarning(
+                            GameModules.Current.DisplayName, savePath),
+                        GameModules.Current.DisplayName + " is running")
                         .WithButton(MessageBoxButton.YesNo)
                         .WithDefaultResult(MessageBoxResult.No)
                         .WithResultDo(r => saveAnyway = r)
@@ -1655,14 +1664,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             // but only when the target file already exists — saving to
             // a new file name is safe (the game never writes to a slot
             // it is not playing), so a new name gets no warning.
-            if (GameRunningCheck.IsBorderlands2Running() == true &&
+            if (GameRunningCheck.IsGameExeRunning(
+                    Path.GetFileNameWithoutExtension(
+                        GameModules.Current.ExeFileName)) == true &&
                 File.Exists(savePath) == true)
             {
                 var saveAnyway = MessageBoxResult.No;
                 yield return
                     new MyMessageBox(
-                        GameRunningCheck.SaveWarning(savePath),
-                        "Borderlands 2 is running")
+                        GameRunningCheck.SaveWarning(
+                            GameModules.Current.DisplayName, savePath),
+                        GameModules.Current.DisplayName + " is running")
                         .WithButton(MessageBoxButton.YesNo)
                         .WithDefaultResult(MessageBoxResult.No)
                         .WithResultDo(r => saveAnyway = r)
@@ -1912,7 +1924,24 @@ namespace Gibbed.Borderlands2.SaveEdit
                         profileFile = ProfileFile.Deserialize(input, DeserializeSettings.None);
                     }
 
-                    this.Profile.ImportData(profileFile.Profile);
+                    // Added 2026-12-02 (TPS profile support): the
+                    // profile format and record ids are the same for
+                    // both games, so the tab only needs to know which
+                    // game this profile belongs to — from its folder
+                    // when the path names one, else the active game.
+                    var profileKind = GameModules.Current.Kind;
+                    if (fileName.IndexOf("BorderlandsPreSequel",
+                                         StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        profileKind = GameInfo.GameKind.PreSequel;
+                    }
+                    else if (fileName.IndexOf("Borderlands 2",
+                                              StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        profileKind = GameInfo.GameKind.Borderlands2;
+                    }
+
+                    this.Profile.ImportData(profileFile.Profile, profileKind);
                     this.ProfilePath = fileName;
                     this.ProfileFile = profileFile;
                 })
@@ -1947,13 +1976,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Added 2026-11-30 (TJRitz fork): the running-game trap
             // applies to profile.bin too — the game rewrites it on quit
             // (Badass Rank, Golden Keys), so warn before overwriting it.
-            if (GameRunningCheck.IsBorderlands2Running() == true)
+            // The check follows the open profile's game: a Pre-Sequel
+            // profile is only at risk from the Pre-Sequel exe.
+            var profileModule = GameModules.For(this.Profile.GameKind);
+            if (GameRunningCheck.IsGameExeRunning(
+                    Path.GetFileNameWithoutExtension(
+                        profileModule.ExeFileName)) == true)
             {
                 var saveAnyway = MessageBoxResult.No;
                 yield return
                     new MyMessageBox(
-                        GameRunningCheck.ProfileWarning(profilePath),
-                        "Borderlands 2 is running")
+                        GameRunningCheck.ProfileWarning(
+                            profileModule.DisplayName, profilePath),
+                        profileModule.DisplayName + " is running")
                         .WithButton(MessageBoxButton.YesNo)
                         .WithDefaultResult(MessageBoxResult.No)
                         .WithResultDo(r => saveAnyway = r)

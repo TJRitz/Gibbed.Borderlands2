@@ -28,6 +28,7 @@
  */
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Gibbed.IO;
@@ -253,12 +254,41 @@ namespace Gibbed.Borderlands2.FileFormats
         // Property ids known to hold byte arrays. 0x062c is the ~1,001
         // byte 0xFF array; 0x06a2 is the 768-byte Golden Keys array
         // (256 entries x 3 bytes, count = sum of byte[1]-byte[2]).
+        // These sets are the Borderlands 2 ids, verified against real
+        // profiles. The Pre-Sequel profile uses the same format and
+        // the same ids for these properties (the community profile
+        // editor that confirmed them edits both games with one
+        // binary), but it may carry extra properties BL2 does not —
+        // unknown ids are therefore read by byte shape in
+        // ParseCandidates instead of being forced to int.
         private static bool IsArrayId(ushort id)
         {
             return id == 0x062c || id == 0x06a2;
         }
 
-        internal static ProfileRecord Parse(byte[] data, ref int offset, bool isLast)
+        // One structurally valid way to read the record at an offset.
+        // ProfileData tries candidates in order and backtracks until
+        // the whole payload is consumed exactly, so an unknown record
+        // kind (e.g. a Pre-Sequel-only property) is identified by the
+        // shape of its bytes instead of being misparsed.
+        internal struct ParsedCandidate
+        {
+            public ProfileRecord Record;
+            public int NextOffset;
+        }
+
+        // Every structurally valid reading of the record at offset.
+        // Known ids (the BL2 flag/string/array sets above) produce
+        // exactly one candidate, parsed strictly — a known id whose
+        // bytes do not fit its kind throws, exactly as before, so a
+        // corrupt BL2 profile still fails loudly. Unknown ids produce
+        // each reading whose bytes validate (int separator, array
+        // length + separator, flag zero-word); ProfileData picks the
+        // combination that consumes the payload exactly. Unknown
+        // records are never edited, so an unknown array-shaped record
+        // is carried as Array with its payload preserved raw.
+        internal static List<ParsedCandidate> ParseCandidates(
+            byte[] data, int offset, bool isLast)
         {
             if (data == null)
             {
@@ -272,143 +302,233 @@ namespace Gibbed.Borderlands2.FileFormats
 
             ushort id = (ushort)(data[offset] | (data[offset + 1] << 8));
 
-            ProfileRecordKind kind;
+            var candidates = new List<ParsedCandidate>();
+
             if (IsFlagId(id) == true)
             {
-                kind = ProfileRecordKind.Flag;
+                candidates.Add(ParseFlagStrict(data, offset, isLast, id));
+                return candidates;
             }
-            else if (IsStringId(id) == true)
+            if (IsStringId(id) == true)
             {
-                kind = ProfileRecordKind.String;
+                candidates.Add(ParseArrayOrStringStrict(
+                    data, offset, isLast, id, ProfileRecordKind.String));
+                return candidates;
             }
-            else if (IsArrayId(id) == true)
+            if (IsArrayId(id) == true)
             {
-                kind = ProfileRecordKind.Array;
+                candidates.Add(ParseArrayOrStringStrict(
+                    data, offset, isLast, id, ProfileRecordKind.Array));
+                return candidates;
             }
-            else
+
+            // Unknown id: offer every reading the bytes support, most
+            // common first. Int records dominate real profiles; the
+            // exact-consumption check in ProfileData resolves the
+            // rare shapes that fit more than one reading (a flag's
+            // bytes can look like a short int, and vice versa — the
+            // wrong choice desyncs every following record and fails).
+            // Unknown candidates must also carry a plausible trailer:
+            // every record in both reference profiles (136 trailers)
+            // ends in 2 or 0x01000002, and a wrong reading almost
+            // never lands on one — without this, a coincidental
+            // alignment could consume the payload exactly with the
+            // wrong kinds. A genuinely new trailer value fails the
+            // parse loudly instead of being misread.
+            ParsedCandidate candidate;
+            if (TryParseInt(data, offset, isLast, id, true,
+                            out candidate) == true)
             {
-                // Any other id is treated as an int record and validated
-                // strictly (0x00 separator + trailer), so a record whose
-                // kind was misjudged fails loudly instead of being
-                // silently misparsed.
-                kind = ProfileRecordKind.Int;
+                candidates.Add(candidate);
             }
-
-            if (kind == ProfileRecordKind.Flag)
+            if (TryParseArrayOrString(data, offset, isLast, id,
+                                      ProfileRecordKind.Array, true,
+                                      out candidate) == true)
             {
-                int flagLength = isLast == true ? 4 : 8;
-                if (offset + flagLength > data.Length)
-                {
-                    throw new SaveCorruptionException(
-                        "profile flag record truncated");
-                }
-                if (data[offset + 2] != 0 || data[offset + 3] != 0)
-                {
-                    throw new SaveCorruptionException(
-                        "profile flag record has unexpected bytes");
-                }
-
-                uint trailer = 0;
-                if (isLast == false)
-                {
-                    trailer = (uint)(data[offset + 4] |
-                                     (data[offset + 5] << 8) |
-                                     (data[offset + 6] << 16) |
-                                     (data[offset + 7] << 24));
-                }
-
-                var rawData = new byte[flagLength];
-                Array.Copy(data, offset, rawData, 0, flagLength);
-                offset += flagLength;
-                return new ProfileRecord(id, kind, isLast == false, trailer,
-                                         rawData, 0, null, null);
+                candidates.Add(candidate);
             }
-
-            if (kind == ProfileRecordKind.Int)
+            if (TryParseFlag(data, offset, isLast, id, true,
+                             out candidate) == true)
             {
-                int intLength = isLast == true ? 7 : 11;
-                if (offset + intLength > data.Length)
-                {
-                    throw new SaveCorruptionException(
-                        "profile int record truncated");
-                }
-                if (data[offset + 6] != 0)
-                {
-                    throw new SaveCorruptionException(
-                        "profile int record has no separator byte");
-                }
-
-                uint value = (uint)((data[offset + 2] << 24) |
-                                    (data[offset + 3] << 16) |
-                                    (data[offset + 4] << 8) |
-                                    data[offset + 5]);
-                uint trailer = 0;
-                if (isLast == false)
-                {
-                    trailer = (uint)(data[offset + 7] |
-                                     (data[offset + 8] << 8) |
-                                     (data[offset + 9] << 16) |
-                                     (data[offset + 10] << 24));
-                }
-
-                var rawData = new byte[intLength];
-                Array.Copy(data, offset, rawData, 0, intLength);
-                offset += intLength;
-                return new ProfileRecord(id, kind, isLast == false, trailer,
-                                         rawData, value, null, null);
+                candidates.Add(candidate);
             }
 
-            // String and array records: [u16 id][u32 BE length][payload]
-            // [0x00][u32 LE trailer, omitted on the last record].
-            if (offset + 6 > data.Length)
+            return candidates;
+        }
+
+        // Trailer values seen in real profiles: 2 on every record of
+        // both reference profiles except 0x0196, which carries
+        // 0x01000002. The last record has no trailer to check.
+        private static bool IsPlausibleTrailer(uint trailer)
+        {
+            return trailer == 2 || trailer == 0x01000002;
+        }
+
+        private static ParsedCandidate ParseFlagStrict(
+            byte[] data, int offset, bool isLast, ushort id)
+        {
+            ParsedCandidate candidate;
+            if (TryParseFlag(data, offset, isLast, id, false,
+                             out candidate) == false)
             {
                 throw new SaveCorruptionException(
-                    "profile string/array record truncated (header)");
+                    "profile flag record truncated or malformed");
+            }
+            return candidate;
+        }
+
+        private static bool TryParseFlag(
+            byte[] data, int offset, bool isLast, ushort id,
+            bool requirePlausibleTrailer, out ParsedCandidate candidate)
+        {
+            candidate = default(ParsedCandidate);
+            int flagLength = isLast == true ? 4 : 8;
+            if (offset + flagLength > data.Length)
+            {
+                return false;
+            }
+            if (data[offset + 2] != 0 || data[offset + 3] != 0)
+            {
+                return false;
+            }
+
+            uint trailer = 0;
+            if (isLast == false)
+            {
+                trailer = (uint)(data[offset + 4] |
+                                 (data[offset + 5] << 8) |
+                                 (data[offset + 6] << 16) |
+                                 (data[offset + 7] << 24));
+                if (requirePlausibleTrailer == true &&
+                    IsPlausibleTrailer(trailer) == false)
+                {
+                    return false;
+                }
+            }
+
+            var rawData = new byte[flagLength];
+            Array.Copy(data, offset, rawData, 0, flagLength);
+            candidate.Record = new ProfileRecord(
+                id, ProfileRecordKind.Flag, isLast == false, trailer,
+                rawData, 0, null, null);
+            candidate.NextOffset = offset + flagLength;
+            return true;
+        }
+
+        private static bool TryParseInt(
+            byte[] data, int offset, bool isLast, ushort id,
+            bool requirePlausibleTrailer, out ParsedCandidate candidate)
+        {
+            candidate = default(ParsedCandidate);
+            int intLength = isLast == true ? 7 : 11;
+            if (offset + intLength > data.Length)
+            {
+                return false;
+            }
+            if (data[offset + 6] != 0)
+            {
+                return false;
+            }
+
+            uint value = (uint)((data[offset + 2] << 24) |
+                                (data[offset + 3] << 16) |
+                                (data[offset + 4] << 8) |
+                                data[offset + 5]);
+            uint trailer = 0;
+            if (isLast == false)
+            {
+                trailer = (uint)(data[offset + 7] |
+                                 (data[offset + 8] << 8) |
+                                 (data[offset + 9] << 16) |
+                                 (data[offset + 10] << 24));
+                if (requirePlausibleTrailer == true &&
+                    IsPlausibleTrailer(trailer) == false)
+                {
+                    return false;
+                }
+            }
+
+            var rawData = new byte[intLength];
+            Array.Copy(data, offset, rawData, 0, intLength);
+            candidate.Record = new ProfileRecord(
+                id, ProfileRecordKind.Int, isLast == false, trailer,
+                rawData, value, null, null);
+            candidate.NextOffset = offset + intLength;
+            return true;
+        }
+
+        private static ParsedCandidate ParseArrayOrStringStrict(
+            byte[] data, int offset, bool isLast, ushort id,
+            ProfileRecordKind kind)
+        {
+            ParsedCandidate candidate;
+            if (TryParseArrayOrString(data, offset, isLast, id, kind,
+                                      false, out candidate) == false)
+            {
+                throw new SaveCorruptionException(
+                    "profile string/array record truncated or malformed");
+            }
+            return candidate;
+        }
+
+        // String and array records: [u16 id][u32 BE length][payload]
+        // [0x00][u32 LE trailer, omitted on the last record].
+        private static bool TryParseArrayOrString(
+            byte[] data, int offset, bool isLast, ushort id,
+            ProfileRecordKind kind, bool requirePlausibleTrailer,
+            out ParsedCandidate candidate)
+        {
+            candidate = default(ParsedCandidate);
+            if (offset + 6 > data.Length)
+            {
+                return false;
             }
 
             uint payloadLength = (uint)((data[offset + 2] << 24) |
                                         (data[offset + 3] << 16) |
                                         (data[offset + 4] << 8) |
                                         data[offset + 5]);
-            int length = 6 + (int)payloadLength + 1 + (isLast == true ? 0 : 4);
+            // The length must leave room for the separator (and the
+            // trailer); anything larger cannot be this record kind.
+            long length = 6L + payloadLength + 1 + (isLast == true ? 0 : 4);
             if (offset + length > data.Length)
             {
-                throw new SaveCorruptionException(
-                    "profile string/array record truncated (payload)");
+                return false;
             }
             if (data[offset + 6 + (int)payloadLength] != 0)
             {
-                throw new SaveCorruptionException(
-                    "profile string/array record has no separator byte");
+                return false;
             }
 
-            uint stringTrailer = 0;
+            uint trailer = 0;
             if (isLast == false)
             {
                 int trailerOffset = offset + 6 + (int)payloadLength + 1;
-                stringTrailer = (uint)(data[trailerOffset] |
-                                       (data[trailerOffset + 1] << 8) |
-                                       (data[trailerOffset + 2] << 16) |
-                                       (data[trailerOffset + 3] << 24));
+                trailer = (uint)(data[trailerOffset] |
+                                 (data[trailerOffset + 1] << 8) |
+                                 (data[trailerOffset + 2] << 16) |
+                                 (data[trailerOffset + 3] << 24));
+                if (requirePlausibleTrailer == true &&
+                    IsPlausibleTrailer(trailer) == false)
+                {
+                    return false;
+                }
             }
 
-            var stringRawData = new byte[length];
-            Array.Copy(data, offset, stringRawData, 0, length);
+            var rawData = new byte[(int)length];
+            Array.Copy(data, offset, rawData, 0, (int)length);
             var payload = new byte[payloadLength];
             Array.Copy(data, offset + 6, payload, 0, (int)payloadLength);
-            offset += length;
 
-            if (kind == ProfileRecordKind.String)
-            {
-                string stringValue = Encoding.UTF8.GetString(payload);
-                return new ProfileRecord(id, kind, isLast == false,
-                                         stringTrailer, stringRawData, 0,
-                                         stringValue, null);
-            }
-
-            return new ProfileRecord(id, kind, isLast == false,
-                                     stringTrailer, stringRawData, 0, null,
-                                     payload);
+            string stringValue = kind == ProfileRecordKind.String
+                ? Encoding.UTF8.GetString(payload)
+                : null;
+            candidate.Record = new ProfileRecord(
+                id, kind, isLast == false, trailer,
+                rawData, 0, stringValue,
+                kind == ProfileRecordKind.Array ? payload : null);
+            candidate.NextOffset = offset + (int)length;
+            return true;
         }
 
         /// <summary>

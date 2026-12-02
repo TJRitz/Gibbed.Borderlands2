@@ -52,6 +52,8 @@
                            TextWrapping="Wrap"
                            Text="Back up profile.bin before saving. Deleting profile.bin wipes Badass Rank, Badass Tokens, golden keys, unlocked heads/skins, and Claptrap's stash." />
                 <TextBlock Margin="3"
+                           Text="{Binding Path=ProfileGameName, StringFormat='Game: {0}'}" />
+                <TextBlock Margin="3"
                            Text="{Binding Path=RecordCount, StringFormat='Property records in this profile: {0}'}" />
             </StackPanel>
         </Expander>
@@ -123,10 +125,15 @@
                                          Grid.Column="1"
                                          Margin="3"
                                          Minimum="0"
+                                         IsEnabled="{Binding Path=HasGoldenKeys}"
                                          Value="{Binding Path=GoldenKeys, UpdateSourceTrigger=PropertyChanged}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
                 </Grid>
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           Visibility="{Binding Path=HasGoldenKeys, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
+                           Text="This profile has no usable Golden Keys record (0x06a2), so keys can't be edited here — the editor never invents profile records." />
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
                            Text="The game caps the displayed key count at 999. Changing this rebuilds the key array from the new count; leaving it alone preserves the original array byte-for-byte." />
@@ -141,7 +148,7 @@
                            Text="Bonus-stat percentages (0x048f, confirmed) are not editable here yet: the editor for them is not built yet." />
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
-                           Text="Saving this profile preserves everything else byte-for-byte: keybindings, redeemed SHiFT codes, unlocked heads/skins, and Claptrap's stash are never rewritten, only the Badass Rank, Badass Tokens, and Golden Keys values above." />
+                           Text="Saving this profile preserves everything else byte-for-byte: keybindings, redeemed SHiFT codes, and Claptrap's stash are never rewritten — only the Badass Rank, Badass Tokens, and Golden Keys values above, plus the heads &amp; skins unlock-all from DLC Unlocks when you ask for it. This tab edits Borderlands 2 and Pre-Sequel profiles alike; the game shown at the top is the one this profile belongs to." />
             </StackPanel>
         </Expander>
     </StackPanel>

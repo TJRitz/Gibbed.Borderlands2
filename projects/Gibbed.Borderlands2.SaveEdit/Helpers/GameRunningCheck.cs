@@ -52,12 +52,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public static bool IsBorderlands2Running()
+        // The running-game check for one game's exe (process name
+        // without ".exe": "Borderlands2", "BorderlandsPreSequel").
+        // Both games hold the character/profile in memory and write
+        // it back on save/quit, so the trap — and this warning —
+        // applies to whichever game is being saved.
+        public static bool IsGameExeRunning(string processName)
         {
             try
             {
-                // The game's exe is Borderlands2.exe on Steam and Epic.
-                return Process.GetProcessesByName("Borderlands2").Length > 0;
+                return Process.GetProcessesByName(processName).Length > 0;
             }
             catch
             {
@@ -67,9 +71,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public static string SaveWarning(string savePath)
+        public static string SaveWarning(string gameName, string savePath)
         {
-            return "Borderlands 2 is still running.\n\n" +
+            return gameName + " is still running.\n\n" +
                    "The game keeps your character in its memory and writes it back over this file " +
                    "when it saves or quits, so the changes you just made will be wiped out.\n\n" +
                    "Quit the game first, then save.\n\n" +
@@ -77,9 +81,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                    savePath;
         }
 
-        public static string ProfileWarning(string profilePath)
+        public static string ProfileWarning(string gameName, string profilePath)
         {
-            return "Borderlands 2 is still running.\n\n" +
+            return gameName + " is still running.\n\n" +
                    "The game keeps your profile in its memory and writes it back over this file " +
                    "when it quits, so the changes you just made will be wiped out.\n\n" +
                    "Quit the game first, then save.\n\n" +

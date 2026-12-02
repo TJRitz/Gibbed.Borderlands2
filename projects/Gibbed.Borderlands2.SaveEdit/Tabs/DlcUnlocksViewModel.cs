@@ -39,10 +39,14 @@
 // (builds #251/#252). Honest limits, stated in the UI copy too:
 // heads & skins unlock-all only (which profile bit is which
 // customization is unknown); Pre-Sequel missions are present-in-save
-// only (no mission table exists for it); Pre-Sequel profile unlocks
-// are not covered (format unverified); mission completion is
+// only (no mission table exists for it); mission completion is
 // status-only, objective counters untouched, matching the Missions
-// tab's existing behaviour. Completing a DLC's chain is what makes
+// tab's existing behaviour. Profile unlocks cover both games: the
+// Pre-Sequel profile.bin uses the same format and record ids as
+// Borderlands 2 (verified 2026-12-02 — the community profile editor
+// that confirmed the ids edits both games with one binary), so the
+// profile actions here gate on the open profile belonging to the
+// active game instead of on the game itself. Completing a DLC's chain is what makes
 // its raid available in-game, so Complete missions leaves raid
 // missions not started — ready to accept — instead of completing
 // them (the raid boss spawns from accepting the raid mission).
@@ -217,13 +221,27 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // The profile actions belong to the active game's cards, so
+        // they only run when the open profile is that game's
+        // profile — a Borderlands 2 profile left open while the
+        // editor shows Pre-Sequel cards must not receive a
+        // Pre-Sequel unlock (and vice versa).
+        private bool ProfileMatchesCurrentGame
+        {
+            get
+            {
+                return this._Profile != null &&
+                       this._Profile.IsLoaded == true &&
+                       this._Profile.GameKind ==
+                           GameInfo.InfoManager.CurrentGame;
+            }
+        }
+
         public bool CanUnlockProfile
         {
             get
             {
-                return this.IsPreSequel == false &&
-                       this._Profile != null &&
-                       this._Profile.IsLoaded == true &&
+                return this.ProfileMatchesCurrentGame == true &&
                        this._Profile.HasCustomizationRecord == true &&
                        this._Profile.CustomizationsAllUnlocked == false;
             }
@@ -233,12 +251,18 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                if (this.IsPreSequel == true)
+                if (this._Profile != null &&
+                    this._Profile.IsLoaded == true &&
+                    this.ProfileMatchesCurrentGame == false)
                 {
-                    return "Pre-Sequel profile unlocks aren't covered yet — " +
-                           "the Pre-Sequel profile format for heads & skins " +
-                           "hasn't been verified, so this stays off for " +
-                           "Pre-Sequel profiles.";
+                    return "The open profile belongs to " +
+                           this._Profile.ProfileGameName + ", but the " +
+                           "editor is showing " +
+                           (this.IsPreSequel == true
+                               ? "The Pre-Sequel"
+                               : "Borderlands 2") +
+                           " — open the matching profile.bin (Profile " +
+                           "section) to unlock its heads & skins.";
                 }
 
                 if (this._Profile == null || this._Profile.IsLoaded == false)
@@ -376,6 +400,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private void OnProfilePropertyChanged(object sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(ProfileViewModel.IsLoaded) ||
+                e.PropertyName == nameof(ProfileViewModel.GameKind) ||
                 e.PropertyName == nameof(ProfileViewModel.HasCustomizationRecord) ||
                 e.PropertyName == nameof(ProfileViewModel.CustomizationsAllUnlocked) ||
                 e.PropertyName == nameof(ProfileViewModel.UnlockCustomizationsRequested))
@@ -628,18 +653,22 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void DoUnlockProfileCustomizations()
         {
-            if (this.IsPreSequel == true)
-            {
-                this.StatusText =
-                    "Pre-Sequel profile unlocks aren't covered yet — the " +
-                    "format hasn't been verified.";
-                return;
-            }
-
             if (this._Profile == null || this._Profile.IsLoaded == false)
             {
                 this.StatusText =
                     "Open profile.bin first (Profile section), then unlock heads & skins.";
+                return;
+            }
+
+            if (this.ProfileMatchesCurrentGame == false)
+            {
+                this.StatusText =
+                    "The open profile belongs to " +
+                    this._Profile.ProfileGameName + " — open the " +
+                    (this.IsPreSequel == true
+                        ? "Pre-Sequel"
+                        : "Borderlands 2") +
+                    " profile.bin first, then unlock heads & skins.";
                 return;
             }
 
