@@ -240,14 +240,97 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             catch (Exception ex)
             {
-                var root = ex;
-                while (root.InnerException != null)
-                {
-                    root = root.InnerException;
-                }
-                error = root.Message;
+                error = RootMessage(ex);
                 return null;
             }
+        }
+
+        // Added 2026-12-02 (TJRitz fork, Save Library): the
+        // platform-detecting sibling of TryLoadSave. The Save
+        // Library describes console saves too (they open fine
+        // through SaveOpenHelper), so its read-only load detects
+        // the platform from the file instead of assuming PC —
+        // but without SaveOpenHelper's dialogs: a scan must never
+        // pop a message box. The PS Vita / SHIELD pair parses
+        // identically either way, so the first candidate is fine
+        // for describing; opening still goes through
+        // SaveOpenHelper, which asks. Returns null and sets error
+        // when no platform matches or the parse fails.
+        internal static SaveFile TryLoadSaveDetected(string path, out string error)
+        {
+            error = null;
+            try
+            {
+                var data = File.ReadAllBytes(path);
+                if (SaveFile.IsConContainer(data) == true)
+                {
+                    error = SaveFile.ConContainerMessage;
+                    return null;
+                }
+
+                var candidates = SaveFile.DetectPlatforms(
+                    data,
+                    SaveFile.DeserializeSettings.IgnoreReencodeMismatch);
+                if (candidates.Count == 0)
+                {
+                    error = SaveFile.DescribeUndetectedSave(data);
+                    return null;
+                }
+
+                using (var input = new MemoryStream(data, false))
+                {
+                    return SaveFile.Deserialize(
+                        input,
+                        candidates[0],
+                        SaveFile.DeserializeSettings.IgnoreReencodeMismatch);
+                }
+            }
+            catch (Exception ex)
+            {
+                error = RootMessage(ex);
+                return null;
+            }
+        }
+
+        private static string RootMessage(Exception ex)
+        {
+            var root = ex;
+            while (root.InnerException != null)
+            {
+                root = root.InnerException;
+            }
+            return root.Message;
+        }
+
+        // The character header every read-only reader needs: name,
+        // class display name and level. Shared by FileIndexer
+        // (Search Saves) and the Save Library describer so both
+        // name a character identically. Class lookup reads the
+        // active game's data — call inside WithGame(saveFile.Game).
+        internal static void ReadSaveHeader(
+            SaveFile saveFile,
+            out string characterName,
+            out string characterClass,
+            out int characterLevel)
+        {
+            var saveGame = saveFile == null ? null : saveFile.SaveGame;
+            characterName = "(unnamed)";
+            if (saveGame != null &&
+                saveGame.UIPreferences != null &&
+                saveGame.UIPreferences.CharacterName != null &&
+                saveGame.UIPreferences.CharacterName.Length > 0)
+            {
+                var name = Encoding.UTF8.GetString(saveGame.UIPreferences.CharacterName);
+                if (string.IsNullOrEmpty(name) == false)
+                {
+                    characterName = name;
+                }
+            }
+
+            characterClass = saveGame == null
+                ? "Unknown class"
+                : SlotDisplay.CharacterClassName(saveGame.PlayerClass);
+            characterLevel = saveGame == null ? 0 : saveGame.ExpLevel;
         }
 
         // The filter behind the search box. Pure over the index, so
@@ -562,24 +645,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             private void ReadHeader()
             {
-                var saveGame = this._SaveFile.SaveGame;
-                this._CharacterName = "(unnamed)";
-                if (saveGame != null &&
-                    saveGame.UIPreferences != null &&
-                    saveGame.UIPreferences.CharacterName != null &&
-                    saveGame.UIPreferences.CharacterName.Length > 0)
-                {
-                    var name = Encoding.UTF8.GetString(saveGame.UIPreferences.CharacterName);
-                    if (string.IsNullOrEmpty(name) == false)
-                    {
-                        this._CharacterName = name;
-                    }
-                }
-
-                this._CharacterClass = saveGame == null
-                    ? "Unknown class"
-                    : SlotDisplay.CharacterClassName(saveGame.PlayerClass);
-                this._CharacterLevel = saveGame == null ? 0 : saveGame.ExpLevel;
+                ReadSaveHeader(
+                    this._SaveFile,
+                    out this._CharacterName,
+                    out this._CharacterClass,
+                    out this._CharacterLevel);
             }
 
             private IndexedGear DecodeOne(WorkItem work)

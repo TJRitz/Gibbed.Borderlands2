@@ -309,6 +309,16 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static string _Borderlands2ExePath = "";
         private static string _PreSequelExePath = "";
 
+        // Added 2026-12-02 (Save Library): whether the save
+        // library sidebar starts open, and the extra folders the
+        // user pointed it at (saves that live outside the usual
+        // places). The open/closed choice is the one the user
+        // makes with the sidebar's arrow; picking a save closes
+        // the panel for that session only and does not overwrite
+        // this.
+        private static bool _SaveLibraryOpen = true;
+        private static List<string> _SaveLibraryFolders = new List<string>();
+
         private static readonly string[] _SyncAllPlaythroughOptions = new[]
         {
             "Normal",
@@ -541,6 +551,27 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     _PreSequelExePath = ((JsonString)value).Value;
                 }
+
+                if (root.TryGetValue("saveLibraryOpen", out value) == true &&
+                    value is JsonBool)
+                {
+                    _SaveLibraryOpen = ((JsonBool)value).Value;
+                }
+
+                if (root.TryGetValue("saveLibraryFolders", out value) == true &&
+                    value is JsonArray)
+                {
+                    foreach (var item in ((JsonArray)value).Items)
+                    {
+                        var str = item as JsonString;
+                        if (str != null &&
+                            string.IsNullOrEmpty(str.Value) == false &&
+                            _SaveLibraryFolders.Contains(str.Value) == false)
+                        {
+                            _SaveLibraryFolders.Add(str.Value);
+                        }
+                    }
+                }
             }
             catch
             {
@@ -590,6 +621,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 root.Add("syncAllOpLevel", new JsonNumber(_SyncAllOpLevel));
                 root.Add("borderlands2ExePath", new JsonString(_Borderlands2ExePath));
                 root.Add("preSequelExePath", new JsonString(_PreSequelExePath));
+                root.Add("saveLibraryOpen", new JsonBool(_SaveLibraryOpen));
+
+                var libraryFolders = new JsonArray();
+                foreach (var folder in _SaveLibraryFolders)
+                {
+                    libraryFolders.Add(new JsonString(folder));
+                }
+                root.Add("saveLibraryFolders", libraryFolders);
 
                 File.WriteAllText(
                     SettingsPath,
@@ -846,6 +885,88 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             _LastFolder = folder;
+            Save();
+        }
+
+        // Save Library accessors (2026-12-02). The sidebar reads
+        // these at startup; its arrow toggle and folder picker
+        // write through them.
+
+        public static bool CurrentSaveLibraryOpen
+        {
+            get
+            {
+                EnsureLoaded();
+                return _SaveLibraryOpen;
+            }
+        }
+
+        public static void SetSaveLibraryOpen(bool open)
+        {
+            EnsureLoaded();
+            if (_SaveLibraryOpen == open)
+            {
+                return;
+            }
+
+            _SaveLibraryOpen = open;
+            Save();
+        }
+
+        // A copy, so callers can edit freely and write back
+        // through SetSaveLibraryFolders.
+        public static List<string> CurrentSaveLibraryFolders
+        {
+            get
+            {
+                EnsureLoaded();
+                return new List<string>(_SaveLibraryFolders);
+            }
+        }
+
+        public static void SetSaveLibraryFolders(IEnumerable<string> folders)
+        {
+            EnsureLoaded();
+
+            var cleaned = new List<string>();
+            if (folders != null)
+            {
+                foreach (var folder in folders)
+                {
+                    if (string.IsNullOrEmpty(folder) == true)
+                    {
+                        continue;
+                    }
+
+                    var trimmed = folder.Trim();
+                    if (trimmed.Length == 0 ||
+                        cleaned.Contains(trimmed) == true)
+                    {
+                        continue;
+                    }
+
+                    cleaned.Add(trimmed);
+                }
+            }
+
+            var same = cleaned.Count == _SaveLibraryFolders.Count;
+            if (same == true)
+            {
+                for (int i = 0; i < cleaned.Count; i++)
+                {
+                    if (cleaned[i] != _SaveLibraryFolders[i])
+                    {
+                        same = false;
+                        break;
+                    }
+                }
+            }
+            if (same == true)
+            {
+                return;
+            }
+
+            _SaveLibraryFolders = cleaned;
             Save();
         }
 

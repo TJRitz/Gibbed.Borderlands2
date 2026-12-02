@@ -123,7 +123,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                    "Or turn Steam Cloud off for Borderlands 2 while you edit: in Steam, right-click Borderlands 2, Properties, General, turn off \"Keep game saves in the Steam Cloud\". You can turn it back on after.";
         }
 
-        private static string FindSteamPath()
+        // Internal since 2026-12-02: the Save Library's discovery
+        // reuses this to find Steam's userdata save folders.
+        internal static string FindSteamPath()
         {
             try
             {

@@ -64,6 +64,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private BlackMarketViewModel _BlackMarket;
         private DlcUnlocksViewModel _DlcUnlocks;
         private SearchSavesViewModel _SearchSaves;
+        private SaveLibraryViewModel _SaveLibrary;
         private SettingsViewModel _Settings;
 
         [Import(typeof(GeneralViewModel))]
@@ -276,6 +277,98 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Added 2026-12-02: Save Library sidebar. Clicking a
+        // save there opens it through OpenSaveFromPath — the
+        // exact loader the Open button uses — so platform
+        // detection, backups and every import guard apply
+        // identically.
+        [Import(typeof(SaveLibraryViewModel))]
+        public SaveLibraryViewModel SaveLibrary
+        {
+            get { return this._SaveLibrary; }
+
+            set
+            {
+                if (this._SaveLibrary != null)
+                {
+                    this._SaveLibrary.OpenSaveRequested -= this.OnLibraryOpenRequested;
+                }
+                this._SaveLibrary = value;
+                if (this._SaveLibrary != null)
+                {
+                    this._SaveLibrary.OpenSaveRequested += this.OnLibraryOpenRequested;
+                    this._SaveLibrary.SetCurrentlyOpen(this._SavePath);
+                }
+                this.NotifyOfPropertyChange(nameof(SaveLibrary));
+                this.NotifyOfPropertyChange(nameof(SaveLibraryView));
+            }
+        }
+
+        private object _SaveLibraryView;
+        private bool _SaveLibraryViewComputed;
+
+        // The sidebar's view, located and bound the same way
+        // section views are (RefreshActiveSectionView), cached
+        // once built. A failure shows the section error card in
+        // the sidebar slot instead of taking the shell down.
+        public object SaveLibraryView
+        {
+            get
+            {
+                if (this._SaveLibraryViewComputed == false)
+                {
+                    if (this._SaveLibrary == null)
+                    {
+                        return null;
+                    }
+
+                    this._SaveLibraryViewComputed = true;
+                    try
+                    {
+                        var view = ViewLocator.LocateForModel(
+                            this._SaveLibrary, null, null) as DependencyObject;
+                        if (view == null)
+                        {
+                            throw new InvalidOperationException(
+                                "No view could be located for SaveLibraryViewModel.");
+                        }
+
+                        ViewModelBinder.Bind(this._SaveLibrary, view, null);
+                        this._SaveLibraryView = view;
+                    }
+                    catch (Exception ex)
+                    {
+                        global::Gibbed.Borderlands2.SaveEdit.ErrorLog.Log(
+                            "Section 'Save Library' failed to load; showing the error card instead.",
+                            ex);
+                        this._SaveLibraryView = BuildSectionErrorView("Save Library", ex);
+                    }
+                }
+
+                return this._SaveLibraryView;
+            }
+        }
+
+        private void OnLibraryOpenRequested(string path)
+        {
+            var context = new ActionExecutionContext { Target = this };
+            Coroutine.BeginExecute(
+                this.OpenSaveFromPath(path, Platform.Invalid).GetEnumerator(),
+                context,
+                null);
+        }
+
+        // The sidebar strip's arrow (ShellView binds here; the
+        // remembered open/closed choice lives in the library
+        // view model).
+        public void ToggleSaveLibrary()
+        {
+            if (this._SaveLibrary != null)
+            {
+                this._SaveLibrary.ToggleLibrary();
+            }
+        }
+
         // Added 2026-11-29: Settings tab (theme picker, hide sections,
         // auto-maximize).
         [Import(typeof(SettingsViewModel))]
@@ -378,6 +471,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this._SavePath = value;
                     this.NotifyOfPropertyChange(nameof(SavePath));
+                    // Keep the Save Library's "open now" marker
+                    // on the save being edited (opens, Save As
+                    // and New all land here).
+                    if (this._SaveLibrary != null)
+                    {
+                        this._SaveLibrary.SetCurrentlyOpen(value);
+                    }
                 }
             }
         }
@@ -1205,6 +1305,23 @@ namespace Gibbed.Borderlands2.SaveEdit
                 yield break;
             }
 
+            foreach (var result in this.OpenSaveFromPath(fileName, platform))
+            {
+                yield return result;
+            }
+        }
+
+        // The one way a save gets opened (extracted 2026-12-02
+        // for the Save Library): platform detection, the
+        // on-open backup, game detection and every tab's import
+        // — plus the Badass Mode notice and the broken-gear
+        // dialogs below. The Open button reaches it through
+        // ReadSave's dialog; a Save Library click reaches it
+        // directly with Platform.Invalid (auto-detect, the
+        // dialog's own default), so both routes behave
+        // identically.
+        public IEnumerable<IResult> OpenSaveFromPath(string fileName, Platform platform)
+        {
             SaveFile saveFile = null;
 
             yield return new DelegateResult(
@@ -2246,6 +2363,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 writtenBytes,
                 bytes => SaveFile.VerifySerialized(bytes, platform),
                 "Save");
+
+            // The save on disk just changed: its Save Library
+            // row re-reads (level/gear may have moved).
+            if (this._SaveLibrary != null)
+            {
+                this._SaveLibrary.RefreshEntry(savePath);
+            }
 
             if (warnSteamCloud == true)
             {

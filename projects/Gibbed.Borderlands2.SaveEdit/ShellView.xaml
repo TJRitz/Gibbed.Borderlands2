@@ -518,7 +518,92 @@
                     <Label Content="browse" />
                 </Button>
             </StackPanel>
+            <!-- Save Library sidebar (2026-12-02): the sliding
+                 panel, a slim strip with the arrow toggle at
+                 its top (the sidebar's top-right edge; when the
+                 panel is closed the strip hugs the editor's
+                 left edge), then the section content. The panel
+                 starts at width 0; when SaveLibrary.IsOpen is
+                 true the storyboard slides it to 320 (on launch
+                 too — the panel slides out ready to pick).
+                 Picking a save closes it; the arrow reopens it. -->
             <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="1"
+                        Width="30"
+                        Background="{DynamicResource TjBackground}"
+                        BorderBrush="{DynamicResource TjBorder}"
+                        BorderThickness="0,0,1,0">
+                    <Button VerticalAlignment="Top"
+                            Margin="3,6,3,0"
+                            Padding="2,6"
+                            ToolTip="Save Library — show or hide your saves">
+                        <c:Message.Attach>[Event Click] = [Action ToggleSaveLibrary]</c:Message.Attach>
+                        <TextBlock FontSize="12">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text"
+                                            Value="▶" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Path=SaveLibrary.IsOpen}"
+                                                     Value="True">
+                                            <Setter Property="Text"
+                                                    Value="◀" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Button>
+                </Border>
+                <Border Grid.Column="0"
+                        ClipToBounds="True">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Width"
+                                    Value="0" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=SaveLibrary.IsOpen}"
+                                             Value="True">
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Width"
+                                                                 To="320"
+                                                                 Duration="0:0:0.22">
+                                                    <DoubleAnimation.EasingFunction>
+                                                        <CubicEase EasingMode="EaseOut" />
+                                                    </DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Width"
+                                                                 To="0"
+                                                                 Duration="0:0:0.18">
+                                                    <DoubleAnimation.EasingFunction>
+                                                        <CubicEase EasingMode="EaseIn" />
+                                                    </DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <ContentControl Content="{Binding Path=SaveLibraryView}"
+                                    Width="320"
+                                    HorizontalAlignment="Left" />
+                </Border>
+            <Grid Grid.Column="2">
                 <!-- Fixed 2026-12-01: Content binds to
                      ShellViewModel.ActiveSectionView, which locates
                      and binds the section view under a guard. The
@@ -706,7 +791,7 @@
                                        FontSize="18"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjAccent}" />
-                            <TextBlock Text="This section edits your save. Open one to get started, or start a new character with New up top."
+                            <TextBlock Text="This section edits your save. Pick one from the Save Library on the left, open one with the button below, or start a new character with New up top."
                                        Foreground="{DynamicResource TjTextMuted}"
                                        TextWrapping="Wrap"
                                        MaxWidth="440"
@@ -744,6 +829,7 @@
                         </StackPanel>
                     </Border>
                 </Grid>
+            </Grid>
             </Grid>
         </Grid>
     </DockPanel>
