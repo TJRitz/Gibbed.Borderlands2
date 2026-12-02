@@ -335,15 +335,18 @@ namespace Gibbed.Borderlands2.FileFormats
                 if (saveGame != null)
                 {
                     // BL2 parsed but the class says Pre-Sequel and the
-                    // TPS strict-parse failed: keep the BL2 result
-                    // rather than failing the open.
-                    return new SaveFile()
-                    {
-                        Platform = platform,
-                        Game = GameKind.Borderlands2,
-                        SaveGame = saveGame,
-                        PlayerStats = playerStats,
-                    };
+                    // TPS strict-parse failed. Never silently
+                    // downgrade: opening as BL2 would drop the TPS
+                    // fields 58-62 on the next save. Fail loud with
+                    // the TPS failure instead (2026-12-02 TPS
+                    // correctness fix).
+                    throw new SaveCorruptionException(
+                        "this looks like a Pre-Sequel save (its class is " +
+                        "Pre-Sequel) but it does not parse under the " +
+                        "Pre-Sequel save format, so it was not opened " +
+                        "as a Borderlands 2 save (that would lose " +
+                        "Pre-Sequel data on save): " +
+                        (tpsFailure == null ? "unknown error" : tpsFailure.Message));
                 }
 
                 throw bl2Failure;

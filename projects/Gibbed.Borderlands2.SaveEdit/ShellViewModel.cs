@@ -932,7 +932,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 },
             };
 
-            FileFormats.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(saveFile.SaveGame);
+            FileFormats.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
+                saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
 
             this.General.ImportData(saveFile.SaveGame, saveFile.Platform);
             this.Character.ImportData(saveFile.SaveGame);
@@ -1227,7 +1228,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         this.ApplyDetectedGame(saveFile);
 
                         FileFormats.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
-                            saveFile.SaveGame);
+                            saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
 
                         this.General.ImportData(saveFile.SaveGame, saveFile.Platform);
                         this.Character.ImportData(saveFile.SaveGame);
@@ -1452,7 +1453,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.ApplyDetectedGame(saveFile);
 
                     FileFormats.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
-                        saveFile.SaveGame);
+                        saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
 
                     this.General.ImportData(saveFile.SaveGame, saveFile.Platform);
                     this.Character.ImportData(saveFile.SaveGame);
@@ -1930,7 +1931,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                     // game this profile belongs to — from its folder
                     // when the path names one, else the active game.
                     var profileKind = GameModules.Current.Kind;
-                    if (fileName.IndexOf("BorderlandsPreSequel",
+                    if (fileName.IndexOf("Borderlands The Pre-Sequel",
+                                         StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        fileName.IndexOf("BorderlandsPreSequel",
                                          StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         profileKind = GameInfo.GameKind.PreSequel;
@@ -2106,12 +2109,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             using (var buffer = new MemoryStream())
             {
                 FileFormats.SaveExpansion.AddExpansionSavedataToUnloadableItemData(
-                    saveFile.SaveGame);
+                    saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
                 saveFile.Platform = platform;
                 saveFile.Serialize(buffer);
                 FileFormats.SaveExpansion
                            .ExtractExpansionSavedataFromUnloadableItemData(
-                               saveFile.SaveGame);
+                               saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
                 writtenBytes = buffer.ToArray();
             }
 

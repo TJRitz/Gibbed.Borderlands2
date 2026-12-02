@@ -74,7 +74,7 @@ namespace Gibbed.Borderlands2.SaveEdit.Games
         public string CodePrefix { get { return "BLOZ("; } }
         public int LevelCap { get { return 70; } }
         public bool SupportsOverpower { get { return false; } }
-        public string SaveFolderName { get { return "BorderlandsPreSequel"; } }
+        public string SaveFolderName { get { return "Borderlands The Pre-Sequel"; } }
         public string ExeFileName { get { return "BorderlandsPreSequel.exe"; } }
         public string SteamAppId { get { return "261640"; } }
         public string ThemePackCategory { get { return "Pre-Sequel"; } }

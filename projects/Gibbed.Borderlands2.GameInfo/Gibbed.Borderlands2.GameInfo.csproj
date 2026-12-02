@@ -56,6 +56,10 @@
     <EmbeddedResource Include="Resources\Tps\Dumps\Item Part Lists.json" />
     <EmbeddedResource Include="Resources\Tps\Dumps\Item Parts.json" />
     <EmbeddedResource Include="Resources\Tps\Dumps\Items.json" />
+    <!-- Added 2026-12-02: TPS mission dump (Gibbed's
+         BorderlandsOzDumps Missions.json, zlib lineage); the
+         editor's TPS mission table is generated from it. -->
+    <EmbeddedResource Include="Resources\Tps\Dumps\Missions.json" />
     <EmbeddedResource Include="Resources\Tps\Dumps\Player Classes.json" />
     <EmbeddedResource Include="Resources\Tps\Dumps\Travel Stations.json" />
     <EmbeddedResource Include="Resources\Tps\Dumps\Weapon Balance.json" />

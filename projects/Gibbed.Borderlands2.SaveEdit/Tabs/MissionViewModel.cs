@@ -419,6 +419,159 @@ namespace Gibbed.Borderlands2.SaveEdit
             { "GD_Anemone_Side_VaughnPart3.M_Anemone_VaughnPart3", new MissionInfo("Chief Executive Overlord", 1019, true, 22) },
         };
 
+        // The Pre-Sequel mission table (added 2026-12-02):
+        // Gibbed's BorderlandsOzDumps Missions.json (zlib),
+        // verified against the wiki mission flow and a real
+        // level-70 Aurelia save (all 93 mission paths in that
+        // save are in this table; DLC package ids parsed from
+        // the save's own MissionData agree 100%). The 5
+        // internal/unused dump entries are deliberately not
+        // listed, so they can never be offered as playable.
+        private static readonly Dictionary<string, MissionInfo> _TpsMissions =
+            new Dictionary<string, MissionInfo>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "GD_Co_Chapter01.M_CH01a_MoonShot", new MissionInfo("Welcome to Helios", 0, false, 0) },
+            { "GD_Co_Chapter01.M_CH01b_MoonShot", new MissionInfo("Lost Legion Invasion", 1, false, 0) },
+            { "GD_Co_Chapter02.M_CH02_Airstrip", new MissionInfo("Marooned", 2, false, 0) },
+            { "GD_Co_Chapter03.M_Co_Ch03_Concordia", new MissionInfo("Systems Jammed", 3, false, 0) },
+            { "GD_Co_Chapter04.M_Co_Chapter04", new MissionInfo("A New Direction", 4, false, 0) },
+            { "GD_Co_Chapter05.M_Cork_WreckMain", new MissionInfo("Intelligences of the Artificial Persuasion", 5, false, 0) },
+            { "GD_Cork_DahlFactory_Plot.M_Cork_DahlFactory_Plot", new MissionInfo("Let's Build a Robot Army", 6, false, 0) },
+            { "GD_Cork_HeliosFoothold_Plot.M_Cork_HeliosFoothold", new MissionInfo("Home Sweet Home", 7, false, 0) },
+            { "GD_Cork_RandDFacility_Plot.M_Cork_RandDFacility", new MissionInfo("Science and Violence", 8, false, 0) },
+            { "GD_Cork_InnerHull_Plot.M_Cork_InnerHull", new MissionInfo("Watch Your Step", 9, false, 0) },
+            { "GD_Co_LaserRebootMission.M_LaserRebootMission", new MissionInfo("Eye to Eye", 10, false, 0) },
+            { "GD_Co_Chapter11.M_DahlDigsite", new MissionInfo("The Beginning of the End", 11, false, 0) },
+            { "GD_Co_Motivation.M_Motivation", new MissionInfo("Land Among the Stars", 16, false, 0) },
+            { "GD_Co_FollowYourHeart.M_FollowYourHeart", new MissionInfo("Follow Your Heart", 17, false, 0) },
+            { "GD_Co_LastRequests.M_LastRequests", new MissionInfo("Last Requests", 18, false, 0) },
+            { "GD_Co_TalesFromElpis.M_TalesFromElpis", new MissionInfo("Tales from Elpis", 19, false, 0) },
+            { "GD_Co_NovaNoProblem.M_NovaNoProblem", new MissionInfo("Nova? No Problem!", 20, false, 0) },
+            { "GD_Co_ToroToro.M_ToroToro", new MissionInfo("Torgue-o! Torgue-o!", 21, false, 0) },
+            { "gd_cork_allthelittlecreatures.M_AllTheLittleCreatures", new MissionInfo("All the Little Creatures", 22, false, 0) },
+            { "GD_Cork_Resistors.M_Resistors", new MissionInfo("Recruitment Drive", 23, false, 0) },
+            { "GD_Co_WhereforeArtThou.M_Co_WhereforeArtThou", new MissionInfo("Wherefore Art Thou?", 24, false, 0) },
+            { "GD_Co_EmptyBillabong.M_EmptyBillaBong", new MissionInfo("The Empty Billabong", 25, false, 0) },
+            { "GD_Co_Boomshakalaka.M_Boomshakalaka", new MissionInfo("Boomshakalaka", 26, false, 0) },
+            { "GD_Co_SpaceSlam.M_SpaceSlam", new MissionInfo("Space Slam", 27, false, 0) },
+            { "GD_Co_IceHoles.M_Co_IceHoles", new MissionInfo("Bunch of Ice Holes", 28, false, 0) },
+            { "GD_Co_PopRacing.M_Co_PopRacing", new MissionInfo("Pop Racing", 29, false, 0) },
+            { "GD_Co_ToArms.M_Co_ToArms", new MissionInfo("To Arms!", 30, false, 0) },
+            { "GD_Co_Zapped.M_Co_Zapped1", new MissionInfo("Zapped 1.0", 31, false, 0) },
+            { "GD_Co_Zapped.M_Co_Zapped2", new MissionInfo("Zapped 2.0", 32, false, 0) },
+            { "GD_Co_Zapped.M_Co_Zapped3", new MissionInfo("Zapped 3.0", 33, false, 0) },
+            { "GD_Cork_Grinding.M_Cork_Grinding", new MissionInfo("Grinders", 34, false, 0) },
+            { "GD_Co_TreasuresofECHO.M_Co_TreasuresofECHO", new MissionInfo("Treasures of ECHO Madre", 35, false, 0) },
+            { "GD_Co_HomeDelivery.M_HomeDelivery", new MissionInfo("Home Delivery", 36, false, 0) },
+            { "GD_Cork_AnotherPickle.M_Cork_AnotherPickle", new MissionInfo("Another Pickle", 37, false, 0) },
+            { "GD_Co_RoughLove.M_Co_RoughLove", new MissionInfo("Rough Love", 38, false, 0) },
+            { "GD_Co_YouAskHowHigh.M_Co_YouAskHowHigh", new MissionInfo("Nothing is Never an Option", 39, false, 0) },
+            { "GD_Cork_Rocketeering.M_Rocketeering", new MissionInfo("No Such Thing as a Free Launch", 40, false, 0) },
+            { "GD_Co_SecretChamber.M_SecretChamber", new MissionInfo("The Secret Chamber", 41, false, 0) },
+            { "GD_Co_WipingSlate.M_WipingSlate", new MissionInfo("Wiping the Slate", 42, false, 0) },
+            { "GD_Co_SubLevel13.M_Co_SubLevel13Part1", new MissionInfo("Sub-Level 13", 43, false, 0) },
+            { "GD_Co_SubLevel13.M_Co_SubLevel13Part2", new MissionInfo("Sub-Level 13: Part 2", 44, false, 0) },
+            { "GD_Co_VoyageOfCaptainChef.M_VoyageOfCaptainChef", new MissionInfo("The Voyage of Captain Chef", 45, false, 0) },
+            { "GD_Co_ReturnOfCapnChef.M_ReturnOfCaptainChef", new MissionInfo("Return of Captain Chef", 46, false, 0) },
+            { "GD_Co_Boarding_Party.M_BoardingParty", new MissionInfo("Boarding Party", 47, false, 0) },
+            { "GD_Co_Detention.M_Detention", new MissionInfo("An Urgent Message", 48, false, 0) },
+            { "GD_Co_PushButtonMission.M_PushButtonMission", new MissionInfo("Handsome AI", 49, false, 0) },
+            { "GD_Co_Paint_Job.M_Paint_Job", new MissionInfo("Paint Job", 50, false, 0) },
+            { "GD_Co_Kill_Meg.M_Kill_Meg", new MissionInfo("Kill Meg", 51, false, 0) },
+            { "GD_Co_Hot_Head.M_Hot_Head", new MissionInfo("Hot Head", 52, false, 0) },
+            { "GD_Co_VoiceOver.M_VoiceOver", new MissionInfo("Voice Over", 53, false, 0) },
+            { "GD_Co_Cleanliness_Uprising.M_Cleanliness_Uprising", new MissionInfo("Cleanliness Uprising", 54, false, 0) },
+            { "GD_Co_Side_EngineerMoonShot.M_EngineerMoonShot", new MissionInfo("To the Moon", 55, false, 0) },
+            { "GD_Co_Side_LockAndLoad.M_LockAndLoad", new MissionInfo("Lock and Load", 56, false, 0) },
+            { "GD_Co_Side_FreshAir.M_FreshAir", new MissionInfo("Fresh Air", 57, false, 0) },
+            { "GD_Co_Side_Loop.M_InfiniteLoop", new MissionInfo("Infinite Loop", 58, false, 0) },
+            { "GD_Co_Side_Lab19.M_Lab19", new MissionInfo("Lab 19", 59, false, 0) },
+            { "GD_Co_Side_RocketSurgery.M_RocketSurgery", new MissionInfo("It Ain't Rocket Surgery", 60, false, 0) },
+            { "GD_Cork_BackOnSchedule.M_BackOnSchedule", new MissionInfo("Quarantine: Back On Schedule", 61, false, 0) },
+            { "GD_Cork_Quarantine.M_Quarantine", new MissionInfo("Quarantine: Infestation", 62, false, 0) },
+            { "GD_Cork_PerfectHibernation.M_PerfectHibernation", new MissionInfo("In Perfect Hibernation", 63, false, 0) },
+            { "GD_Cork_TroubleWithSpaceHurps.M_TroubleWithSpaceHurps", new MissionInfo("Trouble with Space Hurps", 64, false, 0) },
+            { "GD_Cork_Eradicate.M_Eradicate", new MissionInfo("Eradicate!", 65, false, 0) },
+            { "GD_Cork_DontGetCocky.M_DontGetCocky", new MissionInfo("Don't Get Cocky", 66, false, 0) },
+            { "GD_Co_Side_Exploders.M_Exploders", new MissionInfo("Things That Go Boom", 67, false, 0) },
+            { "GD_Co_Side_Reshirt.M_RedShirt", new MissionInfo("Red, Then Dead", 68, false, 0) },
+            { "GD_Co_DontShootMessenger.MissionDef.M_DontShootMsgr", new MissionInfo("Don't Shoot the Messenger", 69, false, 0) },
+            { "GD_Co_Side_PickingUp.M_PickingUpThePieces", new MissionInfo("Picking Up the Pieces", 70, false, 0) },
+            { "GD_Co_Side_TheDon.M_TheDon", new MissionInfo("The Don", 71, false, 0) },
+            { "GD_Co_Side_TheseAreTheBots.M_TheseAreTheBots", new MissionInfo("These are the Bots", 72, false, 0) },
+            { "GD_Co_Side_Z8MTRP.M_Z8nTRP", new MissionInfo("Z8N-TP", 73, false, 0) },
+            { "GD_Co_CorkRaid.M_CorkRaid", new MissionInfo("The Bestest Story Ever Told", 74, false, 0) },
+            { "GD_Co_GuardianHunter.MissionDef.M_GuardianHunter", new MissionInfo("Guardian Hunter", 75, false, 0) },
+            { "GD_Co_GuardianHunter.MissionDef.M_SterwinForever", new MissionInfo("Sterwin Forever", 76, false, 0) },
+            { "GD_EridianSlaughter.MissionDef.M_EridianSlaughter01", new MissionInfo("Digistructed Madness: Round 1", 100, true, 2) },
+            { "GD_EridianSlaughter.MissionDef.M_EridianSlaughter02", new MissionInfo("Digistructed Madness: Round 2", 101, true, 2) },
+            { "GD_EridianSlaughter.MissionDef.M_EridianSlaughter03", new MissionInfo("Digistructed Madness: Round 3", 102, true, 2) },
+            { "GD_EridianSlaughter.MissionDef.M_EridianSlaughter04", new MissionInfo("Digistructed Madness: Round 4", 103, true, 2) },
+            { "GD_EridianSlaughter.MissionDef.M_EridianSlaughter05", new MissionInfo("Digistructed Madness: Round 5", 104, true, 2) },
+            { "GD_EridianSlaughter.MissionDef.M_EridianSlaughter_Badass", new MissionInfo("Digistructed Madness: The Badass Round", 105, true, 2) },
+            { "GD_Co_MoonSlaughter.M_Co_MoonSlaughter01", new MissionInfo("DAHL Combat Training: Round 1", 200, true, 1) },
+            { "GD_Co_MoonSlaughter.M_Co_MoonSlaughter02", new MissionInfo("DAHL Combat Training: Round 2", 201, true, 1) },
+            { "GD_Co_MoonSlaughter.M_Co_MoonSlaughter03", new MissionInfo("DAHL Combat Training: Round 3", 202, true, 1) },
+            { "GD_Co_MoonSlaughter.M_Co_MoonSlaughter04", new MissionInfo("DAHL Combat Training: Round 4", 203, true, 1) },
+            { "GD_Co_MoonSlaughter.M_Co_MoonSlaughter05", new MissionInfo("DAHL Combat Training: Round 5", 204, true, 1) },
+            { "GD_Ma_Chapter02.M_Ma_Chapter02", new MissionInfo("Enter the Claptrap", 300, true, 5) },
+            { "GD_Ma_Chapter03.M_Ma_Chapter03", new MissionInfo("File Search", 301, true, 5) },
+            { "GD_Ma_RightBrainCluster.M_Ma_RightCluster", new MissionInfo("The Psychology of a Claptrap", 302, true, 5) },
+            { "GD_Ma_Chapter05.M_Ma_Chapter05", new MissionInfo("END OF LINE", 303, true, 5) },
+            { "GD_Ma_Chapter06.M_Ma_Chapter06", new MissionInfo("System Shutdown", 304, true, 5) },
+            { "GD_Ma_Side_ShredOfDignity.M_Ma_Side_ShredOfDignity", new MissionInfo("Corrosion of Dignity", 305, true, 5) },
+            { "GD_Ma_Side_SpywareInFromCold.M_Ma_Side_SpywareInFromCold", new MissionInfo("Spyware Who Came in from the Cold", 306, true, 5) },
+            { "GD_Ma_Side_CookieDataMining.M_Ma_Side_CookieDataMining", new MissionInfo("Chip's Data Mining Adventure", 307, true, 5) },
+            { "GD_Ma_Side_EgoTrap.M_Ma_Side_EgoTrap", new MissionInfo("3G0-TP", 308, true, 5) },
+            { "GD_Ma_Side_IdTrap.M_Ma_Side_IdTrap", new MissionInfo("1D-TP", 309, true, 5) },
+            { "GD_Ma_Side_MINAC.M_Ma_Side_MINAC", new MissionInfo("Rose Tinting", 310, true, 5) },
+            { "GD_Ma_Side_BadTrap.M_Ma_Side_BadTrap", new MissionInfo("A Deadlier Game", 311, true, 5) },
+            { "GD_Ma_Side_ByteClub.M_Ma_Side_ByteClub", new MissionInfo("Byte Club", 312, true, 5) },
+            { "GD_Ma_Side_StopTheMusic.M_Ma_Side_StopTheMusic", new MissionInfo("You Can Stop the Music", 313, true, 5) },
+            { "GD_Ma_Side_SumOfSomeFears.M_Ma_Side_SumOfSomeFears", new MissionInfo("The Sum of Some Fears", 314, true, 5) },
+            { "GD_Ma_Side_SuperEgoTrap.M_Ma_Side_SuperEgoTrap", new MissionInfo("5UP4-3G0-TP", 315, true, 5) },
+            { "GD_Ma_Side_TempleOfBoom.M_Ma_Side_TempleofBoom", new MissionInfo("The Temple of Boom", 316, true, 5) },
+            { "GD_Ma_Side_H4X0rz.M_Ma_Side_H4X0rz", new MissionInfo("h4X0rz", 317, true, 5) },
+            { "GD_Ma_Side_H4X0rz.M_Ma_Side_H4X0rz_Repeat", new MissionInfo("l33t h4X0rz", 318, true, 5) },
+        };
+
+        // The mission table for the active game. Both games
+        // have one now; the table decides names and DLC
+        // attribution per game.
+        private static Dictionary<string, MissionInfo> ActiveMissions
+        {
+            get
+            {
+                return GameInfo.InfoManager.CurrentGame ==
+                       GameInfo.GameKind.PreSequel
+                    ? _TpsMissions
+                    : _Missions;
+            }
+        }
+
+        // Main-story test per game: BL2 story missions are the
+        // GD_Episode* codes; TPS story missions are table
+        // numbers 0-11 (the GD_Co_Chapter* chain).
+        private static bool IsStoryMission(string code)
+        {
+            if (string.IsNullOrEmpty(code) == true)
+            {
+                return false;
+            }
+
+            if (GameInfo.InfoManager.CurrentGame ==
+                GameInfo.GameKind.PreSequel)
+            {
+                MissionInfo info;
+                return TryGetInfo(code, out info) == true &&
+                       info.IsFromDLC == false &&
+                       info.Number >= 0 && info.Number <= 11;
+            }
+
+            return code.StartsWith("GD_Episode",
+                                   StringComparison.OrdinalIgnoreCase) == true;
+        }
+
         internal static bool TryGetInfo(string code, out MissionInfo info)
         {
             if (string.IsNullOrEmpty(code) == true)
@@ -427,7 +580,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return false;
             }
 
-            return _Missions.TryGetValue(code, out info);
+            return ActiveMissions.TryGetValue(code, out info);
         }
 
         // The proper display name for a mission code. Unknown codes (a
@@ -467,8 +620,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     : string.Format("dlc pack {0}", dlcPackageId);
             }
 
-            if (string.IsNullOrEmpty(code) == false &&
-                code.StartsWith("GD_Episode", StringComparison.OrdinalIgnoreCase) == true)
+            if (IsStoryMission(code) == true)
             {
                 return "main story";
             }
@@ -485,8 +637,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return 2;
             }
 
-            if (string.IsNullOrEmpty(code) == false &&
-                code.StartsWith("GD_Episode", StringComparison.OrdinalIgnoreCase) == true)
+            if (IsStoryMission(code) == true)
             {
                 return 0;
             }
@@ -494,28 +645,23 @@ namespace Gibbed.Borderlands2.SaveEdit
             return 1;
         }
 
-        // Added 2026-12-01 for the DLC Unlocks tab. The built-in
-        // mission table is Borderlands 2's Missions.json — there is
-        // no Pre-Sequel mission table, so in the Pre-Sequel the DLC
-        // tab works only with missions already present in the save
-        // (their IsFromDLC / DLCPackageId flags), and never adds
-        // missions from this table.
+        // Added 2026-12-01 for the DLC Unlocks tab. Both games
+        // have a built-in mission table since 2026-12-02 (the
+        // Pre-Sequel table above came from Gibbed's
+        // BorderlandsOzDumps), so the table decides mission
+        // names and DLC attribution in either game.
         internal static bool UsesMissionTable
         {
-            get
-            {
-                return GameInfo.InfoManager.CurrentGame ==
-                       GameInfo.GameKind.Borderlands2;
-            }
+            get { return true; }
         }
 
         // Every table mission belonging to one DLC package, in chain
-        // order (mission number, then name). Borderlands 2 only —
-        // callers check UsesMissionTable first.
+        // order (mission number, then name), from the active
+        // game's table.
         internal static List<KeyValuePair<string, MissionInfo>> GetDlcMissions(
             int dlcPackageId)
         {
-            return _Missions
+            return ActiveMissions
                 .Where(kv => kv.Value.IsFromDLC == true &&
                              kv.Value.DLCPackageId == dlcPackageId)
                 .OrderBy(kv => kv.Value.Number)
@@ -542,10 +688,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // How far the base-game main story has progressed in one
-        // playthrough: completed main-story missions. Borderlands 2
-        // counts the table's GD_Episode missions; the Pre-Sequel has
-        // no table, so it counts completed non-DLC missions. The DLC
-        // Unlocks tab uses this only for its entry-point warning.
+        // playthrough: completed main-story missions (per-game
+        // story test). The DLC Unlocks tab uses this only for its
+        // entry-point warning.
         internal static int CountStoryProgress(MissionPlaythroughViewModel playthrough)
         {
             if (playthrough == null)
@@ -553,17 +698,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return 0;
             }
 
-            if (UsesMissionTable == true)
-            {
-                return playthrough.Missions.Count(m =>
-                    m.Data.Status == MissionStatus.Complete &&
-                    m.Code.StartsWith("GD_Episode",
-                                      StringComparison.OrdinalIgnoreCase) == true);
-            }
-
             return playthrough.Missions.Count(m =>
                 m.Data.Status == MissionStatus.Complete &&
-                m.Data.IsFromDLC == false);
+                IsStoryMission(m.Code) == true);
         }
 
         #region Fields
@@ -662,7 +799,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            var missing = _Missions
+            var missing = ActiveMissions
                 .Where(kv => present.Contains(kv.Key) == false)
                 .Select(kv => new
                 {

@@ -748,6 +748,311 @@ namespace Gibbed.Borderlands2.SaveEdit
             AddSkill(hellborn + "FlameFlare", "Flame Flare", "Hellborn", 4, 5);
             AddSkill(hellborn + "ElementalEmpathy", "Elemental Empathy", "Hellborn", 5, 5);
             AddSkill(hellborn + "RavingRetribution", "Raving Retribution", "Hellborn", 6, 1);
+
+            // ---- The Pre-Sequel (added 2026-12-02) ----
+            // Skill table verified three ways: Borderlands wiki
+            // (names/tiers/max grades), Koby's BL2-Style Skill
+            // Trees mod data (internal SkillDefinition paths,
+            // all 18 trees), and a real level-70 Aurelia save
+            // (her 38 codes match SkillData exactly). Gibbed's
+            // Oz dumps carry no player skill trees, so this
+            // table is ours. Path families: GD_<Class>_Skills
+            // .<Tree>.<Skill> for the base four + Claptrap;
+            // Quince_Doppel_<Tree>.Skills.<Skill> (Timothy) and
+            // Crocus_Baroness_<Tree>.Skills.<Skill> (Aurelia)
+            // are package-per-tree like Krieg — DeriveTreeCode
+            // already handles the "Skills" middle segment.
+
+            TreeDisplayNames.Add("Phalanx", "Phalanx");
+            TreeDisplayNames.Add("Xiphos", "Xiphos");
+            TreeDisplayNames.Add("CeraunicStorm", "Ceraunic Storm");
+            TreeDisplayNames.Add("CyberCommando", "Cyber Commando");
+            TreeDisplayNames.Add("Dreadnought", "Dreadnought");
+            TreeDisplayNames.Add("HunterKiller", "Hunter-Killer");
+            TreeDisplayNames.Add("Order", "Law & Order");
+            TreeDisplayNames.Add("FanTheHammer", "Fan the Hammer");
+            TreeDisplayNames.Add("Riflewoman", "The Riflewoman");
+            TreeDisplayNames.Add("Boomtrap", "Boomtrap");
+            TreeDisplayNames.Add("ILoveYouGuys", "I Love You Guys!");
+            TreeDisplayNames.Add("Fragmented", "Fragmented Fragtrap");
+            TreeDisplayNames.Add("Hero", "The Hero of This Story");
+            TreeDisplayNames.Add("GreaterGood", "Greater Good");
+            TreeDisplayNames.Add("FreeEnterprise", "Free Enterprise");
+            TreeDisplayNames.Add("Huntress", "The Huntress");
+            TreeDisplayNames.Add("ColdMoney", "Cold Money");
+            TreeDisplayNames.Add("Servant", "Contractual Aristocracy");
+
+            ClassTable.Add("GD_Gladiator.Character.CharClass_Gladiator", new ClassInfo()
+            {
+                Name = "Athena",
+                Class = "Gladiator",
+                ActionSkillCode = "GD_Gladiator_Skills.ActionSkill.Skill_Gladiator",
+                TreeOrder = new[] { "Phalanx", "Xiphos", "CeraunicStorm" },
+            });
+            ClassTable.Add("GD_Enforcer.Character.CharClass_Enforcer", new ClassInfo()
+            {
+                Name = "Wilhelm",
+                Class = "Enforcer",
+                ActionSkillCode = "GD_Enforcer_Skills.ActionSkill.Skill_AirPower",
+                TreeOrder = new[] { "CyberCommando", "Dreadnought", "HunterKiller" },
+            });
+            ClassTable.Add("GD_Lawbringer.Character.CharClass_Lawbringer", new ClassInfo()
+            {
+                Name = "Nisha",
+                Class = "Lawbringer",
+                ActionSkillCode = "GD_Lawbringer_Skills.ActionSkill.Skill_Showdown",
+                TreeOrder = new[] { "Order", "FanTheHammer", "Riflewoman" },
+            });
+            ClassTable.Add("GD_Prototype.Character.CharClass_Prototype", new ClassInfo()
+            {
+                Name = "Claptrap",
+                Class = "Fragtrap",
+                ActionSkillCode = "GD_Prototype_Skills_GBX.ActionSkill.Skill_VaultHunterEXE",
+                TreeOrder = new[] { "Boomtrap", "ILoveYouGuys", "Fragmented" },
+            });
+            ClassTable.Add("Quince_Doppel.Character.charclass_doppelganger", new ClassInfo()
+            {
+                Name = "Timothy",
+                Class = "Doppelganger",
+                ActionSkillCode = "Quince_Doppel_Skills.ActionSkill.Skill_SummonDigiJack",
+                TreeOrder = new[] { "Hero", "GreaterGood", "FreeEnterprise" },
+            });
+            ClassTable.Add("Crocus_Baroness.Character.CharClass_Baroness", new ClassInfo()
+            {
+                Name = "Aurelia",
+                Class = "Baroness",
+                ActionSkillCode = "Crocus_Baroness_ActionSkill.ActionSkill.Skill_ColdAsIce",
+                TreeOrder = new[] { "Huntress", "ColdMoney", "Servant" },
+            });
+
+            AddActionSkill("GD_Gladiator_Skills.ActionSkill.Skill_Gladiator", "Kinetic Aspis");
+            AddActionSkill("GD_Enforcer_Skills.ActionSkill.Skill_AirPower", "Wolf and Saint");
+            AddActionSkill("GD_Lawbringer_Skills.ActionSkill.Skill_Showdown", "Showdown");
+            AddActionSkill("GD_Prototype_Skills_GBX.ActionSkill.Skill_VaultHunterEXE", "VaultHunter.EXE");
+            AddActionSkill("Crocus_Baroness_ActionSkill.ActionSkill.Skill_ColdAsIce", "Cold as Ice");
+            AddActionSkill("Quince_Doppel_Skills.ActionSkill.Skill_SummonDigiJack", "Expendable Assets");
+            // Timothy alternate action-skill definition; accepted
+            // until a Timothy save confirms which code SkillData stores.
+            AddActionSkill("Quince_Doppel_Streaming.ActionSkill.Skill_Doppelganging", "Expendable Assets");
+
+            // Athena, Gladiator.
+            AddSkill("GD_Gladiator_Skills.Phalanx.Ephodos", "Ephodos", "Phalanx", 1, 5);
+            AddSkill("GD_Gladiator_Skills.Phalanx.Invictus", "Invictus", "Phalanx", 1, 5);
+            AddSkill("GD_Gladiator_Skills.Phalanx.HoldTheLine", "Hold the Line", "Phalanx", 2, 5);
+            AddSkill("GD_Gladiator_Skills.Phalanx.Vanguard", "Vanguard", "Phalanx", 2, 5);
+            AddSkill("GD_Gladiator_Skills.Phalanx.PrismaticAegis", "Prismatic Aegis", "Phalanx", 3, 1);
+            AddSkill("GD_Gladiator_Skills.Phalanx.Clear", "Clear!", "Phalanx", 4, 1);
+            AddSkill("GD_Gladiator_Skills.Phalanx.Stalwart", "Stalwart", "Phalanx", 4, 5);
+            AddSkill("GD_Gladiator_Skills.Phalanx.UnitedFront", "United Front", "Phalanx", 4, 5);
+            AddSkill("GD_Gladiator_Skills.Phalanx.PrepareForGlory", "Prepare for Glory", "Phalanx", 5, 5);
+            AddSkill("GD_Gladiator_Skills.Phalanx.ReturningFire", "Return Fire", "Phalanx", 5, 5);
+            AddSkill("GD_Gladiator_Skills.Phalanx.User", "Wrath of the Goddess", "Phalanx", 6, 1);
+            AddSkill("GD_Gladiator_Skills.Xiphos.ClarityOfPurpose", "Clarity of Purpose", "Xiphos", 1, 5);
+            AddSkill("GD_Gladiator_Skills.Xiphos.Gun-kata", "Gun Kata", "Xiphos", 1, 5);
+            AddSkill("GD_Gladiator_Skills.Xiphos.FinalVictory", "Omega-Senshu", "Xiphos", 2, 5);
+            AddSkill("GD_Gladiator_Skills.Xiphos.Mercurial", "Mercurial", "Xiphos", 2, 5);
+            AddSkill("GD_Gladiator_Skills.Xiphos.Rend", "Rend", "Xiphos", 3, 1);
+            AddSkill("GD_Gladiator_Skills.Xiphos.Bloodlust", "Bloodlust", "Xiphos", 4, 5);
+            AddSkill("GD_Gladiator_Skills.Xiphos.Epicenter", "Epicenter", "Xiphos", 4, 1);
+            AddSkill("GD_Gladiator_Skills.Xiphos.Tear", "Tear", "Xiphos", 4, 5);
+            AddSkill("GD_Gladiator_Skills.Xiphos.FuryOfTheArena", "Fury of the Arena", "Xiphos", 5, 5);
+            AddSkill("GD_Gladiator_Skills.Xiphos.YouveGotRedonYou", "You've Got Red on You", "Xiphos", 5, 5);
+            AddSkill("GD_Gladiator_Skills.Xiphos.BladeSurge", "Blood Rush", "Xiphos", 6, 1);
+            AddSkill("GD_Gladiator_Skills.CeraunicStorm.Maelstrom", "Maelstrom", "CeraunicStorm", 1, 1);
+            AddSkill("GD_Gladiator_Skills.CeraunicStorm.StormWeaving", "Storm Weaving", "CeraunicStorm", 1, 4);
+            AddSkill("GD_Gladiator_Skills.CeraunicStorm.Conduit_V2", "Conduit", "CeraunicStorm", 2, 5);
+            AddSkill("GD_Gladiator_Skills.CeraunicStorm.GatheringTempest", "Gathering Tempest", "CeraunicStorm", 2, 5);
+            AddSkill("GD_Gladiator_Skills.CeraunicStorm.Smite_V2", "Smite", "CeraunicStorm", 3, 1);
+            AddSkill("GD_Gladiator_Skills.CeraunicStorm.Unrelenting", "Unrelenting", "CeraunicStorm", 3, 5);
+            AddSkill("GD_Gladiator_Skills.CeraunicStorm.ElementalBarrage", "Elemental Barrage", "CeraunicStorm", 4, 5);
+            AddSkill("GD_Gladiator_Skills.CeraunicStorm.Superconductor", "Superconductor", "CeraunicStorm", 4, 5);
+            AddSkill("GD_Gladiator_Skills.CeraunicStorm.ZeusRage", "Zeus' Rage", "CeraunicStorm", 4, 1);
+            AddSkill("GD_Gladiator_Skills.CeraunicStorm.FlashFreeze", "Flash Freeze", "CeraunicStorm", 5, 5);
+            AddSkill("GD_Gladiator_Skills.CeraunicStorm.Overload", "Overload", "CeraunicStorm", 5, 5);
+            AddSkill("GD_Gladiator_Skills.CeraunicStorm.HadesShackles", "Hades' Shackles", "CeraunicStorm", 6, 1);
+            // Aurelia, Baroness.
+            AddSkill("Crocus_Baroness_Huntress.Skills.Markswoman", "Markswoman", "Huntress", 1, 5);
+            AddSkill("Crocus_Baroness_Huntress.Skills.OnlyTheBest", "Only the Best", "Huntress", 1, 5);
+            AddSkill("Crocus_Baroness_Huntress.Skills.CullingTheHerd", "Culling the Herd", "Huntress", 2, 5);
+            AddSkill("Crocus_Baroness_Huntress.Skills.LongRangeKiller", "Long-Range Killer", "Huntress", 2, 1);
+            AddSkill("Crocus_Baroness_Huntress.Skills.WarningShot", "Warning Shot", "Huntress", 2, 5);
+            AddSkill("Crocus_Baroness_Huntress.Skills.SilverLining", "Silver Lining", "Huntress", 3, 1);
+            AddSkill("Crocus_Baroness_Huntress.Skills.INeverMiss", "I Never Miss", "Huntress", 4, 5);
+            AddSkill("Crocus_Baroness_Huntress.Skills.MagicBullet", "Magic Bullet", "Huntress", 4, 1);
+            AddSkill("Crocus_Baroness_Huntress.Skills.WaitForIt", "Wait for It...", "Huntress", 4, 5);
+            AddSkill("Crocus_Baroness_Huntress.Skills.LargeCalibur", "Large Caliber", "Huntress", 5, 5);
+            AddSkill("Crocus_Baroness_Huntress.Skills.PrudentPrudence", "Prudent Prudence", "Huntress", 5, 5);
+            AddSkill("Crocus_Baroness_Huntress.Skills.CustomLoads", "Custom Loads", "Huntress", 6, 1);
+            AddSkill("Crocus_Baroness_ColdMoney.Skills.Avalanche", "Avalanche", "ColdMoney", 1, 5);
+            AddSkill("Crocus_Baroness_ColdMoney.Skills.BitterRiposte", "Bitter Riposte", "ColdMoney", 1, 5);
+            AddSkill("Crocus_Baroness_ColdMoney.Skills.FrigidTouch", "Frigid Touch", "ColdMoney", 2, 5);
+            AddSkill("Crocus_Baroness_ColdMoney.Skills.ShortSummer", "Short Summer", "ColdMoney", 2, 5);
+            AddSkill("Crocus_Baroness_ColdMoney.Skills.WintersFury", "Winter's Fury", "ColdMoney", 2, 1);
+            AddSkill("Crocus_Baroness_ColdMoney.Skills.FragmentRain", "Fragment Rain", "ColdMoney", 3, 1);
+            AddSkill("Crocus_Baroness_ColdMoney.Skills.ColdAdvance", "Cold Advance", "ColdMoney", 4, 5);
+            AddSkill("Crocus_Baroness_ColdMoney.Skills.Frostbite", "Frostbite", "ColdMoney", 4, 5);
+            AddSkill("Crocus_Baroness_ColdMoney.Skills.PolarVortex", "Polar Vortex", "ColdMoney", 4, 1);
+            AddSkill("Crocus_Baroness_ColdMoney.Skills.Whiteout", "Whiteout", "ColdMoney", 5, 5);
+            AddSkill("Crocus_Baroness_ColdMoney.Skills.WintersVeil", "Winter's Veil", "ColdMoney", 5, 5);
+            AddSkill("Crocus_Baroness_ColdMoney.Skills.Wintertide", "Wintertide", "ColdMoney", 6, 1);
+            AddSkill("Crocus_Baroness_Servant.Skills.ContractualObligations", "Contractual Obligations", "Servant", 1, 1);
+            AddSkill("Crocus_Baroness_Servant.Skills.Duchess", "Duchess", "Servant", 1, 2);
+            AddSkill("Crocus_Baroness_Servant.Skills.Valet", "Valet", "Servant", 1, 2);
+            AddSkill("Crocus_Baroness_Servant.Skills.ProtectYourAssets", "Protect Your Assets", "Servant", 2, 5);
+            AddSkill("Crocus_Baroness_Servant.Skills.QualityNotQuantity", "Quality Not Quantity", "Servant", 2, 5);
+            AddSkill("Crocus_Baroness_Servant.Skills.YouFirst", "You First", "Servant", 2, 1);
+            AddSkill("Crocus_Baroness_Servant.Skills.ExcellentShotMadam", "Excellent Shot, Madam", "Servant", 3, 1);
+            AddSkill("Crocus_Baroness_Servant.Skills.AllGloryToTheMaster", "All Glory to the Master", "Servant", 4, 1);
+            AddSkill("Crocus_Baroness_Servant.Skills.KeepYourChinUp", "Keep Your Chin Up", "Servant", 4, 5);
+            AddSkill("Crocus_Baroness_Servant.Skills.NextToCleanliness", "Next to Cleanliness", "Servant", 4, 5);
+            AddSkill("Crocus_Baroness_Servant.Skills.Podsnappery", "Podsnappery", "Servant", 5, 5);
+            AddSkill("Crocus_Baroness_Servant.Skills.SaveTheQueen", "Save the Queen", "Servant", 5, 5);
+            AddSkill("Crocus_Baroness_Servant.Skills.ABackhandToRemember", "A Backhand to Remember", "Servant", 6, 1);
+            // Claptrap, Fragtrap.
+            AddSkill("GD_Prototype_Skills.Boomtrap.DropTheHammer", "Drop the Hammer", "Boomtrap", 1, 5);
+            AddSkill("GD_Prototype_Skills.Boomtrap.KillBot", "Killbot", "Boomtrap", 1, 5);
+            AddSkill("GD_Prototype_Skills.Boomtrap.CoincidentalCombustion", "Coincidental Combustion", "Boomtrap", 2, 5);
+            AddSkill("GD_Prototype_Skills.Boomtrap.Repulsive", "Repulsive", "Boomtrap", 2, 5);
+            AddSkill("GD_Prototype_Skills.Boomtrap.SecondWindByTediore", "Second Wind (by Tediore)", "Boomtrap", 3, 1);
+            AddSkill("GD_Prototype_Skills.Boomtrap.IAmRubberYouAreGlue", "I Am Rubber, You Are Glue", "Boomtrap", 4, 1);
+            AddSkill("GD_Prototype_Skills.Boomtrap.LoadNSplode", "Load 'n' Splode", "Boomtrap", 4, 5);
+            AddSkill("GD_Prototype_Skills.Boomtrap.StartWithABang", "Start With a Bang", "Boomtrap", 4, 5);
+            AddSkill("GD_Prototype_Skills.Boomtrap.HyperionPunch", "Hyperion Punch", "Boomtrap", 5, 5);
+            AddSkill("GD_Prototype_Skills.Boomtrap.OneLastThing", "One Last Thing", "Boomtrap", 5, 5);
+            AddSkill("GD_Prototype_Skills.Boomtrap.LivinNearTheEdge", "Livin' Near the Edge", "Boomtrap", 6, 1);
+            AddSkill("GD_Prototype_Skills.ILoveYouGuys.BestBuds4Life", "Best Buds 4 Life", "ILoveYouGuys", 1, 5);
+            AddSkill("GD_Prototype_Skills.ILoveYouGuys.ManiacalLaughter", "Maniacal Laughter", "ILoveYouGuys", 1, 5);
+            AddSkill("GD_Prototype_Skills.ILoveYouGuys.AllTheThingsAreAwesome", "All the Things are Awesome!", "ILoveYouGuys", 2, 5);
+            AddSkill("GD_Prototype_Skills.ILoveYouGuys.KickHimWhileHesDown", "Kick Him While He's Down", "ILoveYouGuys", 2, 1);
+            AddSkill("GD_Prototype_Skills.ILoveYouGuys.ThroughThickAndThin", "Through Thick and Thin", "ILoveYouGuys", 2, 5);
+            AddSkill("GD_Prototype_Skills.ILoveYouGuys.YoureGOINGTOLOVEME", "You're... GOING TO LOVE ME!!", "ILoveYouGuys", 3, 1);
+            AddSkill("GD_Prototype_Skills.ILoveYouGuys.ItsATrapCard", "It's a Trap... Card", "ILoveYouGuys", 4, 1);
+            AddSkill("GD_Prototype_Skills.ILoveYouGuys.PainSimulatorIsPainful", "Pain Simulator is Painful", "ILoveYouGuys", 4, 5);
+            AddSkill("GD_Prototype_Skills.ILoveYouGuys.WaxOffWaxOn", "Wax Off, Wax On", "ILoveYouGuys", 4, 5);
+            AddSkill("GD_Prototype_Skills.ILoveYouGuys.KickHimWhileHesUp", "Kick Him While He's Up", "ILoveYouGuys", 5, 5);
+            AddSkill("GD_Prototype_Skills.ILoveYouGuys.OrganizedGunsAreHappyGuns", "Organized Guns are Happy Guns", "ILoveYouGuys", 5, 5);
+            AddSkill("GD_Prototype_Skills.ILoveYouGuys.HighFivesGuys", "HIGH FIVES GUYS", "ILoveYouGuys", 6, 1);
+            AddSkill("GD_Prototype_Skills.Fragmented.AllTheGuns", "All the Guns", "Fragmented", 1, 1);
+            AddSkill("GD_Prototype_Skills.Fragmented.FuzzyLogic", "Fuzzy Logic", "Fragmented", 1, 3);
+            AddSkill("GD_Prototype_Skills.Fragmented.SafetyFirst", "Safety First", "Fragmented", 1, 1);
+            AddSkill("GD_Prototype_Skills.Fragmented.BlueShell", "Blue Shell", "Fragmented", 2, 5);
+            AddSkill("GD_Prototype_Skills.Fragmented.RopeADerp", "Rope-a-Derp", "Fragmented", 2, 1);
+            AddSkill("GD_Prototype_Skills.Fragmented.SurprisedStabalize", "Surprised? Stabilize!", "Fragmented", 2, 5);
+            AddSkill("GD_Prototype_Skills.Fragmented.Tripleclocked", "Tripleclocked", "Fragmented", 3, 1);
+            AddSkill("GD_Prototype_Skills.Fragmented.DeathMachine", "Death Machine", "Fragmented", 4, 5);
+            AddSkill("GD_Prototype_Skills.Fragmented.ElementOfSurprise", "Element of Surprise", "Fragmented", 4, 1);
+            AddSkill("GD_Prototype_Skills.Fragmented.GrenadeVent", "Grenade Vent", "Fragmented", 4, 5);
+            AddSkill("GD_Prototype_Skills.Fragmented.CryogenicExhaustManifold", "Cryogenic Exhaust Manifold", "Fragmented", 5, 5);
+            AddSkill("GD_Prototype_Skills.Fragmented.FloatLikeABee", "Float like a Bee", "Fragmented", 5, 5);
+            AddSkill("GD_Prototype_Skills.Fragmented.RainbowCoolant", "Rainbow Coolant", "Fragmented", 6, 1);
+            // Nisha, Lawbringer.
+            AddSkill("GD_Lawbringer_Skills.Order.LAW", "Law", "Order", 1, 4);
+            AddSkill("GD_Lawbringer_Skills.Order.Order", "Order", "Order", 1, 1);
+            AddSkill("GD_Lawbringer_Skills.Order.RoughRider", "Rough Rider", "Order", 2, 1);
+            AddSkill("GD_Lawbringer_Skills.Order.TheThirdDegree", "The Third Degree", "Order", 2, 5);
+            AddSkill("GD_Lawbringer_Skills.Order.Wanted", "Wanted", "Order", 2, 5);
+            AddSkill("GD_Lawbringer_Skills.Order.Discipline", "Discipline", "Order", 3, 1);
+            AddSkill("GD_Lawbringer_Skills.Order.BloodOfTheGuilty", "Blood of the Guilty", "Order", 4, 1);
+            AddSkill("GD_Lawbringer_Skills.Order.DueProcess", "Due Process", "Order", 4, 5);
+            AddSkill("GD_Lawbringer_Skills.Order.Jurisdiction", "Jurisdiction", "Order", 4, 5);
+            AddSkill("GD_Lawbringer_Skills.Order.NoPainNoGain", "No Pain, No Gain", "Order", 5, 5);
+            AddSkill("GD_Lawbringer_Skills.Order.RarinToGo", "Rarin' to Go", "Order", 5, 5);
+            AddSkill("GD_Lawbringer_Skills.Order.ThunderCrackdown", "Thunder Crackdown", "Order", 6, 1);
+            AddSkill("GD_Lawbringer_Skills.FanTheHammer.Ruthless", "Ruthless", "FanTheHammer", 1, 5);
+            AddSkill("GD_Lawbringer_Skills.FanTheHammer.SaddleUp", "Saddle Up", "FanTheHammer", 1, 5);
+            AddSkill("GD_Lawbringer_Skills.FanTheHammer.BottledCourage", "Bottled Courage", "FanTheHammer", 2, 5);
+            AddSkill("GD_Lawbringer_Skills.FanTheHammer.MagnificentSix", "Magnificent Six", "FanTheHammer", 2, 5);
+            AddSkill("GD_Lawbringer_Skills.FanTheHammer.ShortFused", "Short Fused", "FanTheHammer", 3, 1);
+            AddSkill("GD_Lawbringer_Skills.FanTheHammer.FasterNYou", "Faster 'n You", "FanTheHammer", 4, 5);
+            AddSkill("GD_Lawbringer_Skills.FanTheHammer.Gunslinger", "Gunslinger", "FanTheHammer", 4, 5);
+            AddSkill("GD_Lawbringer_Skills.FanTheHammer.Pickpocket", "Pickpocket", "FanTheHammer", 4, 1);
+            AddSkill("GD_Lawbringer_Skills.FanTheHammer.HellsCominWithMe", "Hell's Comin' With Me!", "FanTheHammer", 5, 5);
+            AddSkill("GD_Lawbringer_Skills.FanTheHammer.HighNoon", "High Noon", "FanTheHammer", 5, 5);
+            AddSkill("GD_Lawbringer_Skills.FanTheHammer.OneForEachOfYa", "One for Each of Ya", "FanTheHammer", 6, 1);
+            AddSkill("GD_Lawbringer_Skills.Riflewoman.BonaFideGrit", "Bona Fide Grit", "Riflewoman", 1, 5);
+            AddSkill("GD_Lawbringer_Skills.Riflewoman.SnapShot", "Snap Shot", "Riflewoman", 1, 5);
+            AddSkill("GD_Lawbringer_Skills.Riflewoman.QuickShot", "Quick Shot", "Riflewoman", 2, 5);
+            AddSkill("GD_Lawbringer_Skills.Riflewoman.Unchained", "Unchained", "Riflewoman", 2, 5);
+            AddSkill("GD_Lawbringer_Skills.Riflewoman.FistfulOfBullets", "Fistful of Bullets", "Riflewoman", 3, 1);
+            AddSkill("GD_Lawbringer_Skills.Riflewoman.CrackShot", "Crack Shot", "Riflewoman", 4, 5);
+            AddSkill("GD_Lawbringer_Skills.Riflewoman.HotLead", "Hot Lead", "Riflewoman", 4, 5);
+            AddSkill("GD_Lawbringer_Skills.Riflewoman.Impatience", "Impatience", "Riflewoman", 4, 1);
+            AddSkill("GD_Lawbringer_Skills.Riflewoman.Tombstone", "Tombstone", "Riflewoman", 5, 5);
+            AddSkill("GD_Lawbringer_Skills.Riflewoman.TrickShot", "Trick Shot", "Riflewoman", 5, 5);
+            AddSkill("GD_Lawbringer_Skills.Riflewoman.TheUnforgiven", "The Unforgiven", "Riflewoman", 6, 1);
+            // Timothy, Doppelganger.
+            AddSkill("Quince_Doppel_Hero.Skills.BestFootForward", "Best Foot Forward", "Hero", 1, 5);
+            AddSkill("Quince_Doppel_Hero.Skills.Bolster", "Bolster", "Hero", 1, 5);
+            AddSkill("Quince_Doppel_Hero.Skills.JustCompensation", "Just Compensation", "Hero", 2, 5);
+            AddSkill("Quince_Doppel_Hero.Skills.TakeTheirFreedom", "Take Their Freedom", "Hero", 2, 5);
+            AddSkill("Quince_Doppel_Hero.Skills.YouHaveMyShield", "You Have My Shield", "Hero", 2, 1);
+            AddSkill("Quince_Doppel_Hero.Skills.Inspire", "Inspire", "Hero", 3, 1);
+            AddSkill("Quince_Doppel_Hero.Skills.JacksCache", "Jack's Cache", "Hero", 3, 1);
+            AddSkill("Quince_Doppel_Hero.Skills.HeroPose", "Hero Pose", "Hero", 4, 5);
+            AddSkill("Quince_Doppel_Hero.Skills.LeanOnMe", "Lean on Me", "Hero", 4, 5);
+            AddSkill("Quince_Doppel_Hero.Skills.OnMyMark", "On My Mark", "Hero", 4, 1);
+            AddSkill("Quince_Doppel_Hero.Skills.Persistence", "Persistence", "Hero", 5, 5);
+            AddSkill("Quince_Doppel_Hero.Skills.Resolute", "Resolute", "Hero", 5, 5);
+            AddSkill("Quince_Doppel_Hero.Skills.PromotetheRanks", "Promote the Ranks", "Hero", 6, 1);
+            AddSkill("Quince_Doppel_GreaterGood.Skills.Collaborate", "Collaborate", "GreaterGood", 1, 5);
+            AddSkill("Quince_Doppel_GreaterGood.Skills.Integrity", "Integrity", "GreaterGood", 1, 5);
+            AddSkill("Quince_Doppel_GreaterGood.Skills.Diversify", "Diversify", "GreaterGood", 2, 1);
+            AddSkill("Quince_Doppel_GreaterGood.Skills.Synergy", "Synergy", "GreaterGood", 2, 5);
+            AddSkill("Quince_Doppel_GreaterGood.Skills.Teamwork", "Teamwork", "GreaterGood", 2, 5);
+            AddSkill("Quince_Doppel_GreaterGood.Skills.Commitment", "Commitment", "GreaterGood", 3, 1);
+            AddSkill("Quince_Doppel_GreaterGood.Skills.Accountability", "Accountability", "GreaterGood", 4, 1);
+            AddSkill("Quince_Doppel_GreaterGood.Skills.Optimism", "Optimism", "GreaterGood", 4, 5);
+            AddSkill("Quince_Doppel_GreaterGood.Skills.Winning", "Winning", "GreaterGood", 4, 5);
+            AddSkill("Quince_Doppel_GreaterGood.Skills.Believe", "Believe", "GreaterGood", 5, 5);
+            AddSkill("Quince_Doppel_GreaterGood.Skills.Delegation", "Delegation", "GreaterGood", 5, 5);
+            AddSkill("Quince_Doppel_GreaterGood.Skills.Potential", "Potential", "GreaterGood", 5, 1);
+            AddSkill("Quince_Doppel_GreaterGood.Skills.Leadership", "Leadership", "GreaterGood", 6, 1);
+            AddSkill("Quince_Doppel_FreeEnterprise.Skills.HighFrequencyTrading", "High Frequency Trading", "FreeEnterprise", 1, 5);
+            AddSkill("Quince_Doppel_FreeEnterprise.Skills.Incentives", "Incentives", "FreeEnterprise", 1, 5);
+            AddSkill("Quince_Doppel_FreeEnterprise.Skills.CompoundInterest", "Compound Interest", "FreeEnterprise", 2, 5);
+            AddSkill("Quince_Doppel_FreeEnterprise.Skills.MarginalBenefit", "Marginal Benefits", "FreeEnterprise", 2, 5);
+            AddSkill("Quince_Doppel_FreeEnterprise.Skills.MoneyIsPower", "Money Is Power", "FreeEnterprise", 3, 1);
+            AddSkill("Quince_Doppel_FreeEnterprise.Skills.CompanyMan", "Company Man", "FreeEnterprise", 4, 5);
+            AddSkill("Quince_Doppel_FreeEnterprise.Skills.Merger", "Merger", "FreeEnterprise", 4, 1);
+            AddSkill("Quince_Doppel_FreeEnterprise.Skills.TaxationofTradeRoutes", "Taxation of Trade Routes", "FreeEnterprise", 4, 5);
+            AddSkill("Quince_Doppel_FreeEnterprise.Skills.AbsoluteAdvantage", "Absolute Advantage", "FreeEnterprise", 5, 5);
+            AddSkill("Quince_Doppel_FreeEnterprise.Skills.LaserSurplus", "Laser Surplus", "FreeEnterprise", 5, 1);
+            AddSkill("Quince_Doppel_FreeEnterprise.Skills.SupplyAndDemand", "Supply and Demand", "FreeEnterprise", 5, 5);
+            AddSkill("Quince_Doppel_FreeEnterprise.Skills.SponsoredBy", "Sponsored By...", "FreeEnterprise", 6, 1);
+            // Wilhelm, Enforcer.
+            AddSkill("GD_Enforcer_Skills.CyberCommando.LezerFighter", "Laser Focus", "CyberCommando", 1, 5);
+            AddSkill("GD_Enforcer_Skills.CyberCommando.ManandMachine", "Man and Machine", "CyberCommando", 1, 5);
+            AddSkill("GD_Enforcer_Skills.CyberCommando.FirsttoFight", "First to Fight", "CyberCommando", 2, 5);
+            AddSkill("GD_Enforcer_Skills.CyberCommando.HyZ33TargetingScope", "Targeting Scope", "CyberCommando", 2, 5);
+            AddSkill("GD_Enforcer_Skills.CyberCommando.PowerFist", "Power Fist", "CyberCommando", 3, 1);
+            AddSkill("GD_Enforcer_Skills.CyberCommando.DivertPower", "Divert Power", "CyberCommando", 4, 5);
+            AddSkill("GD_Enforcer_Skills.CyberCommando.EmergencyResponse", "Emergency Response", "CyberCommando", 4, 5);
+            AddSkill("GD_Enforcer_Skills.CyberCommando.ShockAbsorbers", "Shock Absorbers", "CyberCommando", 4, 1);
+            AddSkill("GD_Enforcer_Skills.CyberCommando.DeathFromAbove", "Meteor Slam", "CyberCommando", 5, 5);
+            AddSkill("GD_Enforcer_Skills.CyberCommando.WelcomeToTheGunShow", "Welcome to the Gun Show", "CyberCommando", 5, 5);
+            AddSkill("GD_Enforcer_Skills.CyberCommando.VengeanceCannon", "Vengeance Cannon", "CyberCommando", 6, 1);
+            AddSkill("GD_Enforcer_Skills.Dreadnought.AuxillaryTanks", "Auxiliary Tanks", "Dreadnought", 1, 5);
+            AddSkill("GD_Enforcer_Skills.Dreadnought.Fortify", "Fortify", "Dreadnought", 1, 5);
+            AddSkill("GD_Enforcer_Skills.Dreadnought.Energize", "Energize", "Dreadnought", 2, 5);
+            AddSkill("GD_Enforcer_Skills.Dreadnought.Heatsinks", "Heatsinks", "Dreadnought", 2, 5);
+            AddSkill("GD_Enforcer_Skills.Dreadnought.TerminationProtocols", "Termination Protocols", "Dreadnought", 3, 1);
+            AddSkill("GD_Enforcer_Skills.Dreadnought.HazmatContainmentSystems", "Hazmat Containment System", "Dreadnought", 4, 5);
+            AddSkill("GD_Enforcer_Skills.Dreadnought.RapidReinforcement", "Rapid Reinforcement", "Dreadnought", 4, 5);
+            AddSkill("GD_Enforcer_Skills.Dreadnought.ZeroHour", "Zero Hour", "Dreadnought", 4, 1);
+            AddSkill("GD_Enforcer_Skills.Dreadnought.HardToKill", "Hard to Kill", "Dreadnought", 5, 5);
+            AddSkill("GD_Enforcer_Skills.Dreadnought.KineticArmor", "Kinetic Armor", "Dreadnought", 5, 5);
+            AddSkill("GD_Enforcer_Skills.Dreadnought.Overcharge", "Overcharge", "Dreadnought", 6, 1);
+            AddSkill("GD_Enforcer_Skills.HunterKiller.Afterburner", "Afterburner", "HunterKiller", 1, 5);
+            AddSkill("GD_Enforcer_Skills.HunterKiller.FireSupport", "Fire Support", "HunterKiller", 1, 5);
+            AddSkill("GD_Enforcer_Skills.HunterKiller.Suppression", "Suppression", "HunterKiller", 2, 5);
+            AddSkill("GD_Enforcer_Skills.HunterKiller.VenomBolts", "Venom Bolts", "HunterKiller", 2, 5);
+            AddSkill("GD_Enforcer_Skills.HunterKiller.LaserGuided", "Laser Guided", "HunterKiller", 3, 1);
+            AddSkill("GD_Enforcer_Skills.HunterKiller.KillSwitch", "Kill Switch", "HunterKiller", 4, 1);
+            AddSkill("GD_Enforcer_Skills.HunterKiller.RollingThunder", "Rolling Thunder", "HunterKiller", 4, 5);
+            AddSkill("GD_Enforcer_Skills.HunterKiller.Scramble", "Scramble", "HunterKiller", 4, 5);
+            AddSkill("GD_Enforcer_Skills.HunterKiller.ColdWar", "Cold War", "HunterKiller", 5, 5);
+            AddSkill("GD_Enforcer_Skills.HunterKiller.Escalation", "Escalation", "HunterKiller", 5, 5);
+            AddSkill("GD_Enforcer_Skills.HunterKiller.OmegaStrike", "Omega Strike", "HunterKiller", 6, 1);
         }
 
         internal static SkillDefinition GetSkillDefinition(string code)
@@ -761,6 +1066,18 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (SkillTable.TryGetValue(code, out definition) == true)
             {
                 return definition;
+            }
+
+            // UE object paths are case-insensitive and saves do
+            // not always spell them the way the table does
+            // (e.g. TPS "Bladesurge" vs "BladeSurge"), so fall
+            // back to a case-insensitive match before giving up.
+            foreach (var candidate in SkillTable.Values)
+            {
+                if (string.Equals(candidate.Code, code, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return candidate;
+                }
             }
 
             return null;
@@ -778,15 +1095,39 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return null;
             }
 
+            // Two bare names exist in both games (DeathFromAbove:
+            // Gaige's skill vs Wilhelm's Meteor Slam; Overload:
+            // Axton's vs Athena's), so when several definitions
+            // share the bare name, prefer the active game's.
+            SkillDefinition firstMatch = null;
+            var wantPreSequel = InfoManager.CurrentGame == GameKind.PreSequel;
             foreach (var definition in SkillTable.Values)
             {
                 if (GetSkillName(definition.Code) == skillName)
                 {
-                    return definition;
+                    if (IsPreSequelSkillCode(definition.Code) == wantPreSequel)
+                    {
+                        return definition;
+                    }
+
+                    if (firstMatch == null)
+                    {
+                        firstMatch = definition;
+                    }
                 }
             }
 
-            return null;
+            return firstMatch;
+        }
+
+        private static bool IsPreSequelSkillCode(string code)
+        {
+            return code.StartsWith("GD_Gladiator_", StringComparison.Ordinal) == true ||
+                   code.StartsWith("GD_Enforcer_", StringComparison.Ordinal) == true ||
+                   code.StartsWith("GD_Lawbringer_", StringComparison.Ordinal) == true ||
+                   code.StartsWith("GD_Prototype_", StringComparison.Ordinal) == true ||
+                   code.StartsWith("Quince_Doppel", StringComparison.Ordinal) == true ||
+                   code.StartsWith("Crocus_Baroness", StringComparison.Ordinal) == true;
         }
 
         internal static ClassInfo GetClassInfo(string playerClass)
@@ -800,6 +1141,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (ClassTable.TryGetValue(playerClass, out info) == true)
             {
                 return info;
+            }
+
+            foreach (var kv in ClassTable)
+            {
+                if (string.Equals(kv.Key, playerClass, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return kv.Value;
+                }
             }
 
             return null;

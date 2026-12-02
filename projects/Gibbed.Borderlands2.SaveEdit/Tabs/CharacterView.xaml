@@ -161,9 +161,11 @@
                 <Label Grid.Row="4"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
+                       Visibility="{Binding Path=OverpowerVisibility}"
                        Content="Overpower Level:" />
                 <xctk:IntegerUpDown Grid.Row="4"
                                     Grid.Column="1"
+                                    Visibility="{Binding Path=OverpowerVisibility}"
                                     HorizontalAlignment="Stretch"
                                     Margin="3"
                                     Minimum="0"

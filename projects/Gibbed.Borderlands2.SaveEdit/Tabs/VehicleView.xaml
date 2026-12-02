@@ -84,12 +84,49 @@
                 <PropertyGroupDescription PropertyName="Group" />
             </CollectionViewSource.GroupDescriptions>
         </CollectionViewSource>
+        <CollectionViewSource x:Key="GroupedMoonBuggyAssets1"
+                              Source="{Binding Path=MoonBuggyAssets}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+        <CollectionViewSource x:Key="GroupedMoonBuggyAssets2"
+                              Source="{Binding Path=MoonBuggyAssets}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+        <CollectionViewSource x:Key="GroupedStingRayAssets1"
+                              Source="{Binding Path=StingRayAssets}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+        <CollectionViewSource x:Key="GroupedStingRayAssets2"
+                              Source="{Binding Path=StingRayAssets}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+        <CollectionViewSource x:Key="GroupedStingRayAssets3"
+                              Source="{Binding Path=StingRayAssets}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+        <CollectionViewSource x:Key="GroupedStingRayAssets4"
+                              Source="{Binding Path=StingRayAssets}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
     </UserControl.Resources>
     <ScrollViewer ScrollViewer.VerticalScrollBarVisibility="Auto"
                   ScrollViewer.HorizontalScrollBarVisibility="Auto"
                   Background="{DynamicResource TjBackground}">
     <StackPanel Background="{DynamicResource TjBackground}" Orientation="Vertical">
         <Expander Header="Runner"
+                  Visibility="{Binding Path=Bl2VehicleVisibility}"
                   IsExpanded="True">
             <Grid>
                 <Grid.RowDefinitions>
@@ -176,6 +213,7 @@
             </Grid>
         </Expander>
         <Expander Header="Bandit Technical"
+                  Visibility="{Binding Path=Bl2VehicleVisibility}"
                   IsExpanded="True">
             <Grid>
                 <Grid.RowDefinitions>
@@ -262,6 +300,7 @@
             </Grid>
         </Expander>
         <Expander Header="Hovercraft"
+                  Visibility="{Binding Path=Bl2VehicleVisibility}"
                   IsExpanded="True">
             <Grid>
                 <Grid.RowDefinitions>
@@ -348,6 +387,7 @@
             </Grid>
         </Expander>
         <Expander Header="Fan Boat"
+                  Visibility="{Binding Path=Bl2VehicleVisibility}"
                   IsExpanded="True">
             <Grid>
                 <Grid.RowDefinitions>
@@ -406,6 +446,254 @@
                           DisplayMemberPath="Name"
                           SelectedValuePath="Path"
                           SelectedValue="{Binding Path=SelectedFanBoat2}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.ContainerStyle>
+                                <Style TargetType="{x:Type GroupItem}">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate>
+                                                <Expander IsExpanded="True">
+                                                    <Expander.Header>
+                                                        <TextBlock FontSize="15"
+                                                                   FontWeight="Bold"
+                                                                   Text="{Binding Path=Name}" />
+                                                    </Expander.Header>
+                                                    <ItemsPresenter />
+                                                </Expander>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </GroupStyle.ContainerStyle>
+                        </GroupStyle>
+                    </ComboBox.GroupStyle>
+                </ComboBox>
+            </Grid>
+        </Expander>
+        <Expander Header="Moon Buggy"
+                  Visibility="{Binding Path=TpsVehicleVisibility}"
+                  IsExpanded="True">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0.50*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Label Grid.Row="0"
+                       Grid.Column="0"
+                       HorizontalContentAlignment="Right"
+                       Content="Skin #1:" />
+                <ComboBox Grid.Row="0"
+                          Grid.Column="1"
+                          Margin="3"
+                          ItemsSource="{Binding Source={StaticResource GroupedMoonBuggyAssets1}}"
+                          DisplayMemberPath="Name"
+                          SelectedValuePath="Path"
+                          SelectedValue="{Binding Path=SelectedMoonBuggy1}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.ContainerStyle>
+                                <Style TargetType="{x:Type GroupItem}">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate>
+                                                <Expander IsExpanded="True">
+                                                    <Expander.Header>
+                                                        <TextBlock FontSize="15"
+                                                                   FontWeight="Bold"
+                                                                   Text="{Binding Path=Name}" />
+                                                    </Expander.Header>
+                                                    <ItemsPresenter />
+                                                </Expander>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </GroupStyle.ContainerStyle>
+                        </GroupStyle>
+                    </ComboBox.GroupStyle>
+                </ComboBox>
+                <Label Grid.Row="1"
+                       Grid.Column="0"
+                       HorizontalContentAlignment="Right"
+                       Content="Skin #2:" />
+                <ComboBox Grid.Row="1"
+                          Grid.Column="1"
+                          Margin="3"
+                          ItemsSource="{Binding Source={StaticResource GroupedMoonBuggyAssets2}}"
+                          DisplayMemberPath="Name"
+                          SelectedValuePath="Path"
+                          SelectedValue="{Binding Path=SelectedMoonBuggy2}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.ContainerStyle>
+                                <Style TargetType="{x:Type GroupItem}">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate>
+                                                <Expander IsExpanded="True">
+                                                    <Expander.Header>
+                                                        <TextBlock FontSize="15"
+                                                                   FontWeight="Bold"
+                                                                   Text="{Binding Path=Name}" />
+                                                    </Expander.Header>
+                                                    <ItemsPresenter />
+                                                </Expander>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </GroupStyle.ContainerStyle>
+                        </GroupStyle>
+                    </ComboBox.GroupStyle>
+                </ComboBox>
+            </Grid>
+        </Expander>
+        <Expander Header="StingRay"
+                  Visibility="{Binding Path=TpsVehicleVisibility}"
+                  IsExpanded="True">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0.50*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Label Grid.Row="0"
+                       Grid.Column="0"
+                       HorizontalContentAlignment="Right"
+                       Content="Skin #1:" />
+                <ComboBox Grid.Row="0"
+                          Grid.Column="1"
+                          Margin="3"
+                          ItemsSource="{Binding Source={StaticResource GroupedStingRayAssets1}}"
+                          DisplayMemberPath="Name"
+                          SelectedValuePath="Path"
+                          SelectedValue="{Binding Path=SelectedStingRay1}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.ContainerStyle>
+                                <Style TargetType="{x:Type GroupItem}">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate>
+                                                <Expander IsExpanded="True">
+                                                    <Expander.Header>
+                                                        <TextBlock FontSize="15"
+                                                                   FontWeight="Bold"
+                                                                   Text="{Binding Path=Name}" />
+                                                    </Expander.Header>
+                                                    <ItemsPresenter />
+                                                </Expander>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </GroupStyle.ContainerStyle>
+                        </GroupStyle>
+                    </ComboBox.GroupStyle>
+                </ComboBox>
+                <Label Grid.Row="1"
+                       Grid.Column="0"
+                       HorizontalContentAlignment="Right"
+                       Content="Skin #2:" />
+                <ComboBox Grid.Row="1"
+                          Grid.Column="1"
+                          Margin="3"
+                          ItemsSource="{Binding Source={StaticResource GroupedStingRayAssets2}}"
+                          DisplayMemberPath="Name"
+                          SelectedValuePath="Path"
+                          SelectedValue="{Binding Path=SelectedStingRay2}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.ContainerStyle>
+                                <Style TargetType="{x:Type GroupItem}">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate>
+                                                <Expander IsExpanded="True">
+                                                    <Expander.Header>
+                                                        <TextBlock FontSize="15"
+                                                                   FontWeight="Bold"
+                                                                   Text="{Binding Path=Name}" />
+                                                    </Expander.Header>
+                                                    <ItemsPresenter />
+                                                </Expander>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </GroupStyle.ContainerStyle>
+                        </GroupStyle>
+                    </ComboBox.GroupStyle>
+                </ComboBox>
+                <Label Grid.Row="2"
+                       Grid.Column="0"
+                       HorizontalContentAlignment="Right"
+                       Content="Skin #3:" />
+                <ComboBox Grid.Row="2"
+                          Grid.Column="1"
+                          Margin="3"
+                          ItemsSource="{Binding Source={StaticResource GroupedStingRayAssets3}}"
+                          DisplayMemberPath="Name"
+                          SelectedValuePath="Path"
+                          SelectedValue="{Binding Path=SelectedStingRay3}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}">
+                    <ComboBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.ContainerStyle>
+                                <Style TargetType="{x:Type GroupItem}">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate>
+                                                <Expander IsExpanded="True">
+                                                    <Expander.Header>
+                                                        <TextBlock FontSize="15"
+                                                                   FontWeight="Bold"
+                                                                   Text="{Binding Path=Name}" />
+                                                    </Expander.Header>
+                                                    <ItemsPresenter />
+                                                </Expander>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </GroupStyle.ContainerStyle>
+                        </GroupStyle>
+                    </ComboBox.GroupStyle>
+                </ComboBox>
+                <Label Grid.Row="3"
+                       Grid.Column="0"
+                       HorizontalContentAlignment="Right"
+                       Content="Skin #4:" />
+                <ComboBox Grid.Row="3"
+                          Grid.Column="1"
+                          Margin="3"
+                          ItemsSource="{Binding Source={StaticResource GroupedStingRayAssets4}}"
+                          DisplayMemberPath="Name"
+                          SelectedValuePath="Path"
+                          SelectedValue="{Binding Path=SelectedStingRay4}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                     <ComboBox.GroupStyle>

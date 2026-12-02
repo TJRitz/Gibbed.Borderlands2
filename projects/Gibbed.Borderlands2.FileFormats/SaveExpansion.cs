@@ -50,9 +50,25 @@ namespace Gibbed.Borderlands2.FileFormats
      */
     public static class SaveExpansion
     {
-        private static readonly byte[] _HackInventorySerialNumber =
+        // Altered 2026-12-02 (TJRitz fork, TPS correctness): the
+        // hack serial encodes the game's AssetLibraryManager
+        // version, so it differs per game — BL2 writes the v7
+        // serial, The Pre-Sequel needs the v10 serial (per
+        // Gibbed.BorderlandsOz SaveExpansion.cs, zlib). Writing
+        // BL2's serial into a TPS save risks the game discarding
+        // the overflow data (moonstone > 99, playthrough > 1).
+        private static readonly byte[] _HackInventorySerialNumberBl2 =
         {
             0x07, 0x00, 0x00, 0x00, 0x00, 0x39, 0x2A, 0xFF,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        };
+
+        private static readonly byte[] _HackInventorySerialNumberTps =
+        {
+            0x0A, 0x00, 0x00, 0x00, 0x00, 0x6C, 0xFB, 0xFF,
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -63,11 +79,14 @@ namespace Gibbed.Borderlands2.FileFormats
             this WillowTwoPlayerSaveGame saveGame,
             byte id,
             int value1,
-            int value2)
+            int value2,
+            bool isPreSequel)
         {
             saveGame.PackedItemData.Add(new PackedItemData()
             {
-                InventorySerialNumber = (byte[])_HackInventorySerialNumber.Clone(),
+                InventorySerialNumber = (byte[])(isPreSequel == true
+                    ? _HackInventorySerialNumberTps
+                    : _HackInventorySerialNumberBl2).Clone(),
                 Quantity = -(id | (Math.Max(0, Math.Min(value1, 0x7FFFFF)) << 8)),
                 Mark = value2,
             });
@@ -76,14 +95,28 @@ namespace Gibbed.Borderlands2.FileFormats
         private static void AddExpansionSavedataToUnloadableItemData(
             this WillowTwoPlayerSaveGame saveGame,
             byte id,
-            int value1)
+            int value1,
+            bool isPreSequel)
         {
             // ReSharper disable IntroduceOptionalParameters.Local
-            AddExpansionSavedataToUnloadableItemData(saveGame, id, value1, 0);
+            AddExpansionSavedataToUnloadableItemData(saveGame, id, value1, 0, isPreSequel);
             // ReSharper restore IntroduceOptionalParameters.Local
         }
 
         public static void AddExpansionSavedataToUnloadableItemData(WillowTwoPlayerSaveGame saveGame)
+        {
+            AddExpansionSavedataToUnloadableItemData(saveGame, false);
+        }
+
+        // Game-aware form. For The Pre-Sequel: writes the v10 hack
+        // serial, and never packs or strips hack id 5
+        // (LastOverpowerChoice — Gibbed's Oz editor leaves it
+        // alone the same way, so a stray id 5 hack in a TPS save
+        // rides through untouched). Hack id 4 IS handled for TPS:
+        // real TPS saves carry it (verified 2026-12-02 on a
+        // level-70 save: id 4, value 0, v10 serial).
+        public static void AddExpansionSavedataToUnloadableItemData(
+            WillowTwoPlayerSaveGame saveGame, bool isPreSequel)
         {
             if (saveGame == null)
             {
@@ -100,7 +133,7 @@ namespace Gibbed.Borderlands2.FileFormats
                 foreach (var hack in oldHacks)
                 {
                     var type = (-hack.Quantity) & 0xFF;
-                    if (type >= 1 && type <= 5)
+                    if (type >= 1 && type <= (isPreSequel == true ? 4 : 5))
                     {
                         saveGame.PackedItemData.Remove(hack);
                     }
@@ -111,7 +144,7 @@ namespace Gibbed.Borderlands2.FileFormats
                 saveGame.CurrencyOnHand[1] > 99)
             {
                 var extraEridium = saveGame.CurrencyOnHand[1] - 99;
-                saveGame.AddExpansionSavedataToUnloadableItemData(1, extraEridium);
+                saveGame.AddExpansionSavedataToUnloadableItemData(1, extraEridium, isPreSequel);
                 saveGame.CurrencyOnHand[1] = 99;
             }
 
@@ -123,7 +156,8 @@ namespace Gibbed.Borderlands2.FileFormats
                 saveGame.AddExpansionSavedataToUnloadableItemData(
                     2,
                     extraLastPlaythroughNumber,
-                    extraPlaythroughsCompleted);
+                    extraPlaythroughsCompleted,
+                    isPreSequel);
                 saveGame.LastPlaythroughNumber = saveGame.LastPlaythroughNumber >= 1 ? 1 : 0;
                 saveGame.PlaythroughsCompleted = 1;
             }
@@ -131,19 +165,20 @@ namespace Gibbed.Borderlands2.FileFormats
             if (saveGame.PlayerHasPlayedInPlaythroughThree.HasValue == true)
             {
                 var value = saveGame.PlayerHasPlayedInPlaythroughThree.Value;
-                saveGame.AddExpansionSavedataToUnloadableItemData(3, value);
+                saveGame.AddExpansionSavedataToUnloadableItemData(3, value, isPreSequel);
             }
 
             if (saveGame.NumOverpowerLevelsUnlocked.HasValue == true)
             {
                 var value = saveGame.NumOverpowerLevelsUnlocked.Value;
-                saveGame.AddExpansionSavedataToUnloadableItemData(4, value);
+                saveGame.AddExpansionSavedataToUnloadableItemData(4, value, isPreSequel);
             }
 
-            if (saveGame.LastOverpowerChoice.HasValue == true)
+            if (isPreSequel == false &&
+                saveGame.LastOverpowerChoice.HasValue == true)
             {
                 var value = saveGame.LastOverpowerChoice.Value;
-                saveGame.AddExpansionSavedataToUnloadableItemData(5, value);
+                saveGame.AddExpansionSavedataToUnloadableItemData(5, value, isPreSequel);
             }
         }
 
@@ -160,6 +195,17 @@ namespace Gibbed.Borderlands2.FileFormats
         }
 
         public static void ExtractExpansionSavedataFromUnloadableItemData(WillowTwoPlayerSaveGame saveGame)
+        {
+            ExtractExpansionSavedataFromUnloadableItemData(saveGame, false);
+        }
+
+        // Game-aware form. For The Pre-Sequel hack id 5 is left
+        // in place untouched, matching the Add side: preserving
+        // a stray hack beats silently dropping its data. Hack
+        // id 4 is extracted for TPS too (real TPS saves carry
+        // it).
+        public static void ExtractExpansionSavedataFromUnloadableItemData(
+            WillowTwoPlayerSaveGame saveGame, bool isPreSequel)
         {
             if (saveGame == null)
             {
@@ -197,7 +243,7 @@ namespace Gibbed.Borderlands2.FileFormats
                         saveGame.NumOverpowerLevelsUnlocked = value1;
                         saveGame.PackedItemData.Remove(hack);
                     }
-                    else if (id == 5)
+                    else if (id == 5 && isPreSequel == false)
                     {
                         saveGame.LastOverpowerChoice = value1;
                         saveGame.PackedItemData.Remove(hack);
@@ -205,5 +251,64 @@ namespace Gibbed.Borderlands2.FileFormats
                 }
             }
         }
+        // Pre-Sequel-schema forms (added 2026-12-02, TJRitz fork):
+        // run the same cycle directly on a TPS save object via a
+        // facade sharing the item/currency lists, so VerifySaves
+        // can prove the TPS expansion round-trip byte-identical
+        // without the editor's SaveFile in between.
+        public static void AddExpansionSavedataToUnloadableItemData(
+            WillowTwoPlayerSaveGameTps saveGame)
+        {
+            if (saveGame == null)
+            {
+                throw new ArgumentNullException(nameof(saveGame));
+            }
+
+            var facade = BuildTpsFacade(saveGame);
+            AddExpansionSavedataToUnloadableItemData(facade, true);
+            ApplyTpsFacade(saveGame, facade);
+        }
+
+        public static void ExtractExpansionSavedataFromUnloadableItemData(
+            WillowTwoPlayerSaveGameTps saveGame)
+        {
+            if (saveGame == null)
+            {
+                throw new ArgumentNullException(nameof(saveGame));
+            }
+
+            var facade = BuildTpsFacade(saveGame);
+            ExtractExpansionSavedataFromUnloadableItemData(facade, true);
+            ApplyTpsFacade(saveGame, facade);
+        }
+
+        private static WillowTwoPlayerSaveGame BuildTpsFacade(
+            WillowTwoPlayerSaveGameTps saveGame)
+        {
+            return new WillowTwoPlayerSaveGame()
+            {
+                PackedItemData = saveGame.PackedItemData,
+                CurrencyOnHand = saveGame.CurrencyOnHand,
+                PlaythroughsCompleted = saveGame.PlaythroughsCompleted,
+                LastPlaythroughNumber = saveGame.LastPlaythroughNumber,
+                PlayerHasPlayedInPlaythroughThree = saveGame.PlayerHasPlayedInPlaythroughThree,
+                NumOverpowerLevelsUnlocked = saveGame.NumOverpowerLevelsUnlocked,
+                LastOverpowerChoice = saveGame.LastOverpowerChoice,
+            };
+        }
+
+        private static void ApplyTpsFacade(
+            WillowTwoPlayerSaveGameTps saveGame,
+            WillowTwoPlayerSaveGame facade)
+        {
+            saveGame.PackedItemData = facade.PackedItemData;
+            saveGame.CurrencyOnHand = facade.CurrencyOnHand;
+            saveGame.PlaythroughsCompleted = facade.PlaythroughsCompleted;
+            saveGame.LastPlaythroughNumber = facade.LastPlaythroughNumber;
+            saveGame.PlayerHasPlayedInPlaythroughThree = facade.PlayerHasPlayedInPlaythroughThree;
+            saveGame.NumOverpowerLevelsUnlocked = facade.NumOverpowerLevelsUnlocked;
+            saveGame.LastOverpowerChoice = facade.LastOverpowerChoice;
+        }
+
     }
 }

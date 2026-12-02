@@ -28,6 +28,7 @@ using System.Linq;
 using System.Text;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
 using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -70,6 +71,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this._PlayerClassDefinition = value;
                     this.NotifyOfPropertyChange(nameof(PlayerClass));
+                    this.NotifyOfPropertyChange(nameof(OverpowerVisibility));
                     this.BuildCustomizationAssets();
                 }
             }
@@ -80,9 +82,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._ExpLevel; }
             set
             {
-                // Level cap is 80 (Overpower levels are separate, and the
-                // game's own Experience table already tops out at 80).
-                value = Math.Min(Math.Max(1, value), 80);
+                // Per-game level cap (BL2 80, TPS 70; Overpower
+                // levels are separate and BL2-only).
+                value = Math.Min(Math.Max(1, value), GameModules.Current.LevelCap);
                 this._ExpLevel = value;
                 this.NotifyOfPropertyChange(nameof(ExpLevel));
             }
@@ -103,10 +105,26 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._OverpowerLevel; }
             set
             {
-                // Overpower max is OP10.
-                value = Math.Min(Math.Max(0, value), 10);
+                // Overpower max is OP10, and Overpower exists only
+                // in Borderlands 2: for The Pre-Sequel the value is
+                // pinned to 0 so it can never be written into a TPS
+                // save.
+                value = GameModules.Current.SupportsOverpower == true
+                    ? Math.Min(Math.Max(0, value), 10)
+                    : 0;
                 this._OverpowerLevel = value;
                 this.NotifyOfPropertyChange(nameof(OverpowerLevel));
+            }
+        }
+
+        // Overpower row visibility (hidden for The Pre-Sequel).
+        public System.Windows.Visibility OverpowerVisibility
+        {
+            get
+            {
+                return GameModules.Current.SupportsOverpower == true
+                    ? System.Windows.Visibility.Visible
+                    : System.Windows.Visibility.Collapsed;
             }
         }
 
@@ -235,6 +253,41 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return CustomizationUsage.Psycho;
                 }
+
+                // The Pre-Sequel classes (mapping per
+                // Gibbed.BorderlandsOz, zlib; added 2026-12-02 —
+                // without these the TPS head/skin pickers showed
+                // only "None" and a TPS save's head/skin could be
+                // blanked on save).
+                case "GD_Gladiator.Character.CharClass_Gladiator":
+                {
+                    return CustomizationUsage.Gladiator;
+                }
+
+                case "GD_Enforcer.Character.CharClass_Enforcer":
+                {
+                    return CustomizationUsage.Enforcer;
+                }
+
+                case "GD_Lawbringer.Character.CharClass_Lawbringer":
+                {
+                    return CustomizationUsage.Lawbringer;
+                }
+
+                case "GD_Prototype.Character.CharClass_Prototype":
+                {
+                    return CustomizationUsage.Prototype;
+                }
+
+                case "Quince_Doppel.Character.charclass_doppelganger":
+                {
+                    return CustomizationUsage.Doppel;
+                }
+
+                case "Crocus_Baroness.Character.CharClass_Baroness":
+                {
+                    return CustomizationUsage.Baroness;
+                }
             }
 
             return CustomizationUsage.Unknown;
@@ -313,6 +366,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             // rebuild them for the game this save belongs to.
             this.BuildPlayerClasses();
             this.BuildCustomizationAssets();
+            this.NotifyOfPropertyChange(nameof(OverpowerVisibility));
 
             this.PlayerClass = saveGame.PlayerClass;
 
@@ -358,7 +412,10 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             saveGame.ExpLevel = this.ExpLevel;
             saveGame.ExpPoints = this.ExpPoints;
-            saveGame.NumOverpowerLevelsUnlocked = this.OverpowerLevel <= 0 ? (int?)null : this.OverpowerLevel;
+            saveGame.NumOverpowerLevelsUnlocked =
+                GameModules.Current.SupportsOverpower == true && this.OverpowerLevel > 0
+                    ? (int?)this.OverpowerLevel
+                    : (int?)null;
             saveGame.UIPreferences.CharacterName = Encoding.UTF8.GetBytes(this.CharacterName);
 
             while (saveGame.AppliedCustomizations.Count < 5)

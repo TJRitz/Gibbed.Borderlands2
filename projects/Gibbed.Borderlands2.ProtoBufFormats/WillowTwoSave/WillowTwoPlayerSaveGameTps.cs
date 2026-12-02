@@ -143,6 +143,33 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             this._PackedWeaponData = this._PackedWeaponData ?? new List<PackedWeaponData>();
             this._ChosenVehicleCustomizations =
                 this._ChosenVehicleCustomizations ?? new List<ChosenVehicleCustomization>();
+            this._BodySwitches = this._BodySwitches ?? new List<BodySwitchesData>();
+            this._PlayerFlags = this._PlayerFlags ?? new List<int>();
+            this._DiscoveredInteractiveObjectCompassIcons =
+                this._DiscoveredInteractiveObjectCompassIcons ?? new List<NameBasedObjectPath>();
+        }
+
+        // Guards adopted 2026-12-02 from Gibbed.BorderlandsOz
+        // (zlib): without them an empty PlayerFlags list writes
+        // a zero-length field the game never writes, so a fresh
+        // TPS save fails the strict re-encode compare and cannot
+        // open (proven on a real beginning-of-game save).
+        private bool ShouldSerializeBodySwitches()
+        {
+            return this._BodySwitches != null &&
+                   this._BodySwitches.Count > 0;
+        }
+
+        private bool ShouldSerializePlayerFlags()
+        {
+            return this._PlayerFlags != null &&
+                   this._PlayerFlags.Count > 0;
+        }
+
+        private bool ShouldSerializeDiscoveredInteractiveObjectCompassIcons()
+        {
+            return this._DiscoveredInteractiveObjectCompassIcons != null &&
+                   this._DiscoveredInteractiveObjectCompassIcons.Count > 0;
         }
 
         private bool ShouldSerializeCurrencyOnHand()

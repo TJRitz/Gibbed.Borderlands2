@@ -50,6 +50,19 @@ namespace Gibbed.Borderlands2.SaveEdit
         private string _SelectedFanBoat1 = "None";
         private string _SelectedFanBoat2 = "None";
         private readonly List<string> _ExtraFanBoat = new List<string>();
+
+        // The Pre-Sequel vehicles (added 2026-12-02; families and
+        // slot counts per Gibbed.BorderlandsOz VehicleViewModel,
+        // zlib): Moon Buggy has 2 skin slots, StingRay has 4.
+        private string _SelectedMoonBuggy1 = "None";
+        private string _SelectedMoonBuggy2 = "None";
+        private readonly List<string> _ExtraMoonBuggy = new List<string>();
+
+        private string _SelectedStingRay1 = "None";
+        private string _SelectedStingRay2 = "None";
+        private string _SelectedStingRay3 = "None";
+        private string _SelectedStingRay4 = "None";
+        private readonly List<string> _ExtraStingRay = new List<string>();
         #endregion
 
         #region Properties
@@ -153,10 +166,103 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._ExtraFanBoat; }
         }
 
+        public string SelectedMoonBuggy1
+        {
+            get { return this._SelectedMoonBuggy1; }
+            set
+            {
+                this._SelectedMoonBuggy1 = value;
+                this.NotifyOfPropertyChange(nameof(SelectedMoonBuggy1));
+            }
+        }
+
+        public string SelectedMoonBuggy2
+        {
+            get { return this._SelectedMoonBuggy2; }
+            set
+            {
+                this._SelectedMoonBuggy2 = value;
+                this.NotifyOfPropertyChange(nameof(SelectedMoonBuggy2));
+            }
+        }
+
+        public List<string> ExtraMoonBuggy
+        {
+            get { return this._ExtraMoonBuggy; }
+        }
+
+        public string SelectedStingRay1
+        {
+            get { return this._SelectedStingRay1; }
+            set
+            {
+                this._SelectedStingRay1 = value;
+                this.NotifyOfPropertyChange(nameof(SelectedStingRay1));
+            }
+        }
+
+        public string SelectedStingRay2
+        {
+            get { return this._SelectedStingRay2; }
+            set
+            {
+                this._SelectedStingRay2 = value;
+                this.NotifyOfPropertyChange(nameof(SelectedStingRay2));
+            }
+        }
+
+        public string SelectedStingRay3
+        {
+            get { return this._SelectedStingRay3; }
+            set
+            {
+                this._SelectedStingRay3 = value;
+                this.NotifyOfPropertyChange(nameof(SelectedStingRay3));
+            }
+        }
+
+        public string SelectedStingRay4
+        {
+            get { return this._SelectedStingRay4; }
+            set
+            {
+                this._SelectedStingRay4 = value;
+                this.NotifyOfPropertyChange(nameof(SelectedStingRay4));
+            }
+        }
+
+        public List<string> ExtraStingRay
+        {
+            get { return this._ExtraStingRay; }
+        }
+
+        // Each game shows only its own vehicles.
+        public System.Windows.Visibility Bl2VehicleVisibility
+        {
+            get
+            {
+                return InfoManager.CurrentGame == GameKind.Borderlands2
+                    ? System.Windows.Visibility.Visible
+                    : System.Windows.Visibility.Collapsed;
+            }
+        }
+
+        public System.Windows.Visibility TpsVehicleVisibility
+        {
+            get
+            {
+                return InfoManager.CurrentGame == GameKind.PreSequel
+                    ? System.Windows.Visibility.Visible
+                    : System.Windows.Visibility.Collapsed;
+            }
+        }
+
         public ObservableCollection<AssetDisplay> RunnerAssets { get; private set; }
         public ObservableCollection<AssetDisplay> BanditTechAssets { get; private set; }
         public ObservableCollection<AssetDisplay> HovercraftAssets { get; private set; }
         public ObservableCollection<AssetDisplay> FanBoatAssets { get; private set; }
+        public ObservableCollection<AssetDisplay> MoonBuggyAssets { get; private set; }
+        public ObservableCollection<AssetDisplay> StingRayAssets { get; private set; }
         #endregion
 
         [ImportingConstructor]
@@ -166,11 +272,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.BanditTechAssets = new ObservableCollection<AssetDisplay>();
             this.HovercraftAssets = new ObservableCollection<AssetDisplay>();
             this.FanBoatAssets = new ObservableCollection<AssetDisplay>();
+            this.MoonBuggyAssets = new ObservableCollection<AssetDisplay>();
+            this.StingRayAssets = new ObservableCollection<AssetDisplay>();
 
-            BuildCustomizationAssets(CustomizationUsage.Runner, this.RunnerAssets);
-            BuildCustomizationAssets(CustomizationUsage.BanditTech, this.BanditTechAssets);
-            BuildCustomizationAssets(CustomizationUsage.Hovercraft, this.HovercraftAssets);
-            BuildCustomizationAssets(CustomizationUsage.FanBoat, this.FanBoatAssets);
+            this.RebuildAllAssets();
         }
 
         private static void BuildCustomizationAssets(CustomizationUsage usage, ObservableCollection<AssetDisplay> target)
@@ -211,93 +316,125 @@ namespace Gibbed.Borderlands2.SaveEdit
             assets.OrderBy(kv => kv.Value).Apply(kv => target.Add(kv.Key));
         }
 
+        // Asset lists are per-game data; rebuild on import so a
+        // game switch never leaves the other game's skins behind
+        // (they were constructor-only before 2026-12-02).
+        private void RebuildAllAssets()
+        {
+            BuildCustomizationAssets(CustomizationUsage.Runner, this.RunnerAssets);
+            BuildCustomizationAssets(CustomizationUsage.BanditTech, this.BanditTechAssets);
+            BuildCustomizationAssets(CustomizationUsage.Hovercraft, this.HovercraftAssets);
+            BuildCustomizationAssets(CustomizationUsage.FanBoat, this.FanBoatAssets);
+            BuildCustomizationAssets(CustomizationUsage.MoonBuggy, this.MoonBuggyAssets);
+            BuildCustomizationAssets(CustomizationUsage.StingRay, this.StingRayAssets);
+        }
+
+        // Generalized 2026-12-02 from the 2-slot form: StingRay
+        // has 4 skin slots. Slots beyond the named ones are
+        // preserved as extras, exactly as before.
         private static void ImportTarget(
             string name,
             IEnumerable<ChosenVehicleCustomization> customizations,
-            Action<string> skin1,
-            Action<string> skin2,
+            Action<string>[] skins,
             Action<string> extra)
         {
-            skin1("None");
-            skin2("None");
+            foreach (var skin in skins)
+            {
+                skin("None");
+            }
 
             var customization = customizations.FirstOrDefault(c => c.Family == name);
             if (customization != null &&
                 customization.Customizations != null)
             {
-                if (customization.Customizations.Count > 0)
+                for (var i = 0; i < skins.Length; i++)
                 {
-                    skin1(customization.Customizations[0]);
+                    if (customization.Customizations.Count > i)
+                    {
+                        skins[i](customization.Customizations[i]);
+                    }
                 }
 
-                if (customization.Customizations.Count > 1)
+                if (customization.Customizations.Count > skins.Length)
                 {
-                    skin2(customization.Customizations[1]);
-                }
-
-                if (customization.Customizations.Count > 2)
-                {
-                    customization.Customizations.Skip(2).Apply(extra);
+                    customization.Customizations.Skip(skins.Length).Apply(extra);
                 }
             }
         }
 
         public void ImportData(WillowTwoPlayerSaveGame saveGame)
         {
+            this.RebuildAllAssets();
+            this.NotifyOfPropertyChange(nameof(Bl2VehicleVisibility));
+            this.NotifyOfPropertyChange(nameof(TpsVehicleVisibility));
+
             this.ExtraRunner.Clear();
             ImportTarget(
                 "GD_Globals.VehicleSpawnStation.VehicleFamily_Runner",
                 saveGame.ChosenVehicleCustomizations,
-                s => this.SelectedRunner1 = s,
-                s => this.SelectedRunner2 = s,
+                new Action<string>[] { s => this.SelectedRunner1 = s, s => this.SelectedRunner2 = s },
                 s => this.ExtraRunner.Add(s));
 
             this.ExtraBanditTech.Clear();
             ImportTarget(
                 "GD_Globals.VehicleSpawnStation.VehicleFamily_BanditTechnical",
                 saveGame.ChosenVehicleCustomizations,
-                s => this.SelectedBanditTech1 = s,
-                s => this.SelectedBanditTech2 = s,
+                new Action<string>[] { s => this.SelectedBanditTech1 = s, s => this.SelectedBanditTech2 = s },
                 s => this.ExtraBanditTech.Add(s));
 
             this.ExtraHovercraft.Clear();
             ImportTarget(
                 "GD_OrchidPackageDef.Vehicles.VehicleFamily_Hovercraft",
                 saveGame.ChosenVehicleCustomizations,
-                s => this.SelectedHovercraft1 = s,
-                s => this.SelectedHovercraft2 = s,
+                new Action<string>[] { s => this.SelectedHovercraft1 = s, s => this.SelectedHovercraft2 = s },
                 s => this.ExtraHovercraft.Add(s));
 
             this.ExtraFanBoat.Clear();
             ImportTarget(
                 "GD_SagePackageDef.Vehicles.VehicleFamily_FanBoat",
                 saveGame.ChosenVehicleCustomizations,
-                s => this.SelectedFanBoat1 = s,
-                s => this.SelectedFanBoat2 = s,
+                new Action<string>[] { s => this.SelectedFanBoat1 = s, s => this.SelectedFanBoat2 = s },
                 s => this.ExtraFanBoat.Add(s));
+
+            this.ExtraMoonBuggy.Clear();
+            ImportTarget(
+                "GD_Globals.VehicleSpawnStation.VehicleFamily_MoonBuggy",
+                saveGame.ChosenVehicleCustomizations,
+                new Action<string>[] { s => this.SelectedMoonBuggy1 = s, s => this.SelectedMoonBuggy2 = s },
+                s => this.ExtraMoonBuggy.Add(s));
+
+            this.ExtraStingRay.Clear();
+            ImportTarget(
+                "GD_Globals.VehicleSpawnStation.VehicleFamily_StingRay",
+                saveGame.ChosenVehicleCustomizations,
+                new Action<string>[]
+                {
+                    s => this.SelectedStingRay1 = s,
+                    s => this.SelectedStingRay2 = s,
+                    s => this.SelectedStingRay3 = s,
+                    s => this.SelectedStingRay4 = s,
+                },
+                s => this.ExtraStingRay.Add(s));
         }
 
         private static void ExportTarget(
             string name,
-                List<ChosenVehicleCustomization> customizations,
-                string skin1,
-                string skin2,
-                IEnumerable<string> extras)
+            List<ChosenVehicleCustomization> customizations,
+            string[] skins,
+            IEnumerable<string> extras)
         {
             customizations.RemoveAll(c => c.Family == name);
 
-            var skins = extras.ToArray();
-            if (skin1 != "None" ||
-                skin2 != "None" ||
-                skins.Length > 0)
+            var extraSkins = extras.ToArray();
+            if (skins.Any(s => s != "None") == true ||
+                extraSkins.Length > 0)
             {
                 var customization = new ChosenVehicleCustomization()
                 {
                     Family = name,
                 };
-                customization.Customizations.Add(skin1);
-                customization.Customizations.Add(skin2);
                 customization.Customizations.AddRange(skins);
+                customization.Customizations.AddRange(extraSkins);
                 customizations.Add(customization);
             }
         }
@@ -307,29 +444,43 @@ namespace Gibbed.Borderlands2.SaveEdit
             ExportTarget(
                 "GD_Globals.VehicleSpawnStation.VehicleFamily_Runner",
                 saveGame.ChosenVehicleCustomizations,
-                this.SelectedRunner1,
-                this.SelectedRunner2,
+                new[] { this.SelectedRunner1, this.SelectedRunner2 },
                 this.ExtraRunner);
             ExportTarget(
                 "GD_Globals.VehicleSpawnStation.VehicleFamily_BanditTechnical",
                 saveGame.ChosenVehicleCustomizations,
-                this.SelectedBanditTech1,
-                this.SelectedBanditTech2,
+                new[] { this.SelectedBanditTech1, this.SelectedBanditTech2 },
                 this.ExtraBanditTech);
 
             ExportTarget(
                 "GD_OrchidPackageDef.Vehicles.VehicleFamily_Hovercraft",
                 saveGame.ChosenVehicleCustomizations,
-                this.SelectedHovercraft1,
-                this.SelectedHovercraft2,
+                new[] { this.SelectedHovercraft1, this.SelectedHovercraft2 },
                 this.ExtraHovercraft);
 
             ExportTarget(
                 "GD_SagePackageDef.Vehicles.VehicleFamily_FanBoat",
                 saveGame.ChosenVehicleCustomizations,
-                this.SelectedFanBoat1,
-                this.SelectedFanBoat2,
+                new[] { this.SelectedFanBoat1, this.SelectedFanBoat2 },
                 this.ExtraFanBoat);
+
+            ExportTarget(
+                "GD_Globals.VehicleSpawnStation.VehicleFamily_MoonBuggy",
+                saveGame.ChosenVehicleCustomizations,
+                new[] { this.SelectedMoonBuggy1, this.SelectedMoonBuggy2 },
+                this.ExtraMoonBuggy);
+
+            ExportTarget(
+                "GD_Globals.VehicleSpawnStation.VehicleFamily_StingRay",
+                saveGame.ChosenVehicleCustomizations,
+                new[]
+                {
+                    this.SelectedStingRay1,
+                    this.SelectedStingRay2,
+                    this.SelectedStingRay3,
+                    this.SelectedStingRay4,
+                },
+                this.ExtraStingRay);
         }
     }
 }

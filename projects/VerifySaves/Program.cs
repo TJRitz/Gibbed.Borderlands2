@@ -218,8 +218,11 @@ namespace VerifySaves
             }
         }
 
-        // Strict Pre-Sequel round-trip: the TPS schema must
-        // reproduce the bytes exactly.
+        // Strict Pre-Sequel round-trip: deserialize, run the
+        // expansion extract/add cycle (TPS v10 hack serial),
+        // re-serialize, require byte-identity — the same proof
+        // the BL2 path runs (added 2026-12-02 with the TPS
+        // SaveExpansion serial fix).
         private static bool TryRoundTripTps(byte[] innerBytes)
         {
             try
@@ -235,8 +238,10 @@ namespace VerifySaves
                     return false;
                 }
 
+                SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(saveGame);
                 using (var testData = new MemoryStream())
                 {
+                    SaveExpansion.AddExpansionSavedataToUnloadableItemData(saveGame);
                     Serializer.Serialize(testData, saveGame);
                     testData.Position = 0;
                     var testBytes = testData.ReadBytes((int)testData.Length);
