@@ -1040,6 +1040,226 @@ namespace Gibbed.Borderlands2.SaveEdit
         };
 
         // ----------------------------------------------------------------
+        // Infinite ammo: ammo pools never decrease
+        // ----------------------------------------------------------------
+
+        // How ammo works in both games (settled against the
+        // real exes by disassembly): every ammo type is a
+        // resource pool whose current value is the total
+        // ammo carried (clip + reserve). Firing lowers the
+        // pool through the pool's SetCurrentValue — the one
+        // choke point every pool change funnels through —
+        // and lowers the weapon's clip count from script.
+        // The clip count is script-side, so no exe byte can
+        // stop it counting down; what the exe CAN stop is
+        // the pool going down. With the pool pinned, the
+        // clip still cycles, but every reload refills it
+        // from a reserve that never empties.
+        //
+        // The patch: SetCurrentValue's clamp block (the
+        // min/max clamp every new pool value passes) is
+        // diverted through a short routine parked in int3
+        // padding between two functions. The routine
+        // checks the pool's vtable: ammo pools
+        // (UAmmoResourcePool — grenades included, they are
+        // an ammo pool) get new = max(new, current) before
+        // the stock clamp runs, so their value can rise
+        // but never fall. Health, shield, oxygen and
+        // experience pools keep the stock clamp untouched.
+        //
+        // Two sites per game: the clamp block (its first
+        // instruction becomes a jump to the routine) and
+        // the padding cave (context bytes around the int3
+        // run anchor it; the routine is written into the
+        // run). The jump displacements are baked into the
+        // patched bytes, so the sites are only valid at
+        // the verified distance apart — the state check
+        // measures that distance and refuses any exe where
+        // it differs, exactly like a pattern mismatch.
+        // Patterns verified exactly-once against real
+        // Borderlands2.exe / BorderlandsPreSequel.exe
+        // builds; the analysis is the editor's own (no
+        // multitool pattern exists for this).
+
+        // Borderlands 2 clamp site: the SetCurrentValue
+        // clamp block with its surroundings. The patch
+        // replaces the block's first instruction
+        // (movss xmm1, [esi+0x44], at index 26) with a
+        // jump to the cave routine; the routine replays
+        // that instruction and jumps back to index 31.
+        private static PatchSite Bl2InfiniteAmmoClampSite()
+        {
+            var original = new byte?[]
+            {
+                0xF3, 0x0F, 0x11, 0x8E, 0xE4, 0x00, 0x00, 0x00,
+                0x0F, 0x57, 0xC9, 0xF3, 0x0F, 0x10, 0xCA, 0xF3,
+                0x0F, 0x2C, 0xC9, 0x0F, 0x57, 0xD2, 0xF3, 0x0F,
+                0x2A, 0xD1, 0xF3, 0x0F, 0x10, 0x4E, 0x44, 0x0F,
+                0x2F, 0xCB, 0x76, 0x07, 0xF3, 0x0F, 0x11, 0x4E,
+                0x6C, 0xEB, 0x17, 0x0F, 0x2F, 0xC8, 0x76, 0x05,
+                0x0F, 0x28, 0xC1, 0xEB, 0x08, 0x0F, 0x2F, 0xD0,
+                0x77, 0x03, 0x0F, 0x28, 0xC2, 0xF3, 0x0F, 0x11,
+                0x46, 0x6C,
+            };
+
+            var patched = new byte?[original.Length];
+            var jump = new byte[] { 0xE9, 0x21, 0x36, 0xFD, 0xFF };
+            Array.Copy(jump, 0, patched, 26, jump.Length);
+
+            return new PatchSite()
+            {
+                Name = "Infinite Ammo Clamp",
+                OriginalVariants = new[] { original },
+                Patched = patched,
+            };
+        }
+
+        // The Pre-Sequel clamp site: the same clamp block
+        // (the Pre-Sequel's SetCurrentValue carries one
+        // extra instruction before it, so the block's
+        // first instruction sits at index 30).
+        private static PatchSite TpsInfiniteAmmoClampSite()
+        {
+            var original = new byte?[]
+            {
+                0xF3, 0x0F, 0x5C, 0xC8, 0xF3, 0x0F, 0x11, 0x8E,
+                0xE4, 0x00, 0x00, 0x00, 0x0F, 0x57, 0xC9, 0xF3,
+                0x0F, 0x10, 0xCA, 0xF3, 0x0F, 0x2C, 0xC9, 0x0F,
+                0x57, 0xD2, 0xF3, 0x0F, 0x2A, 0xD1, 0xF3, 0x0F,
+                0x10, 0x4E, 0x44, 0x0F, 0x2F, 0xCB, 0x76, 0x07,
+                0xF3, 0x0F, 0x11, 0x4E, 0x6C, 0xEB, 0x17, 0x0F,
+                0x2F, 0xC8, 0x76, 0x05, 0x0F, 0x28, 0xC1, 0xEB,
+                0x08, 0x0F, 0x2F, 0xD0, 0x77, 0x03, 0x0F, 0x28,
+                0xC2, 0xF3, 0x0F, 0x11, 0x46, 0x6C,
+            };
+
+            var patched = new byte?[original.Length];
+            var jump = new byte[] { 0xE9, 0xC7, 0x56, 0x06, 0x00 };
+            Array.Copy(jump, 0, patched, 30, jump.Length);
+
+            return new PatchSite()
+            {
+                Name = "Infinite Ammo Clamp",
+                OriginalVariants = new[] { original },
+                Patched = patched,
+            };
+        }
+
+        // A cave site: an int3 padding run between two
+        // functions, anchored by the bytes on both sides
+        // so the pattern matches exactly once. The patch
+        // writes the routine into the start of the run;
+        // restore writes the int3 bytes back.
+        private static PatchSite InfiniteAmmoCaveSite(
+            byte[] before, int caveLength, byte[] after, byte[] code)
+        {
+            var original = new byte?[before.Length + caveLength + after.Length];
+            for (int i = 0; i < before.Length; i++)
+            {
+                original[i] = before[i];
+            }
+
+            for (int i = 0; i < caveLength; i++)
+            {
+                original[before.Length + i] = 0xCC;
+            }
+
+            for (int i = 0; i < after.Length; i++)
+            {
+                original[before.Length + caveLength + i] = after[i];
+            }
+
+            var patched = new byte?[original.Length];
+            for (int i = 0; i < code.Length; i++)
+            {
+                patched[before.Length + i] = code[i];
+            }
+
+            return new PatchSite()
+            {
+                Name = "Infinite Ammo Routine",
+                OriginalVariants = new[] { original },
+                Patched = patched,
+            };
+        }
+
+        // The cave routine, same shape in both games:
+        //   cmp dword ptr [esi], <ammo pool vtable>
+        //   jne replay
+        //   movss xmm1, [esi+0x6c]   ; current pool value
+        //   maxss xmm0, xmm1         ; new = max(new, current)
+        // replay:
+        //   movss xmm1, [esi+0x44]   ; the displaced instruction
+        //   jmp back into the clamp block
+        // Only the vtable address and the jump-back
+        // displacement differ per game.
+        private static PatchSite Bl2InfiniteAmmoCaveSite()
+        {
+            return InfiniteAmmoCaveSite(
+                new byte[]
+                {
+                    0x01, 0x8B, 0x01, 0x8B, 0x50, 0x0C, 0x56, 0xFF,
+                    0xD2, 0x8B, 0xC6, 0x5E, 0x5D, 0xC2, 0x04, 0x00,
+                },
+                75,
+                new byte[]
+                {
+                    0x53, 0x8B, 0xDC, 0x83, 0xEC, 0x08, 0x83, 0xE4,
+                    0xF0, 0x83, 0xC4, 0x04, 0x55, 0x8B, 0x6B, 0x04,
+                },
+                new byte[]
+                {
+                    0x81, 0x3E, 0x08, 0x65, 0x8C, 0x01, 0x75, 0x09,
+                    0xF3, 0x0F, 0x10, 0x4E, 0x6C, 0xF3, 0x0F, 0x5F,
+                    0xC1, 0xF3, 0x0F, 0x10, 0x4E, 0x44, 0xE9, 0xC4,
+                    0xC9, 0x02, 0x00,
+                });
+        }
+
+        private static PatchSite TpsInfiniteAmmoCaveSite()
+        {
+            return InfiniteAmmoCaveSite(
+                new byte[]
+                {
+                    0x8B, 0xCE, 0xE8, 0x0E, 0x5C, 0x85, 0xFF, 0xC7,
+                    0x06, 0x50, 0xE7, 0x64, 0x01, 0x5E, 0x5D, 0xC3,
+                },
+                53,
+                new byte[]
+                {
+                    0x55, 0x8B, 0xEC, 0x53, 0x8B, 0xD9, 0x83, 0x7B,
+                    0x08, 0x00, 0xF3, 0x0F, 0x10, 0x43, 0x04, 0xF3,
+                },
+                new byte[]
+                {
+                    0x81, 0x3E, 0x68, 0x3F, 0x7A, 0x01, 0x75, 0x09,
+                    0xF3, 0x0F, 0x10, 0x4E, 0x6C, 0xF3, 0x0F, 0x5F,
+                    0xC1, 0xF3, 0x0F, 0x10, 0x4E, 0x44, 0xE9, 0x1E,
+                    0xA9, 0xF9, 0xFF,
+                });
+        }
+
+        private static readonly PatchGroup _Bl2InfiniteAmmoGroup = new PatchGroup()
+        {
+            Name = "Infinite Ammo",
+            Sites = new[]
+            {
+                Bl2InfiniteAmmoClampSite(),
+                Bl2InfiniteAmmoCaveSite(),
+            },
+        };
+
+        private static readonly PatchGroup _TpsInfiniteAmmoGroup = new PatchGroup()
+        {
+            Name = "Infinite Ammo",
+            Sites = new[]
+            {
+                TpsInfiniteAmmoClampSite(),
+                TpsInfiniteAmmoCaveSite(),
+            },
+        };
+
+        // ----------------------------------------------------------------
         // Value patches: currency caps + backpack/vault space
         // ----------------------------------------------------------------
 
@@ -1532,6 +1752,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             public PatchGroup ItemGroup;
             public PatchGroup ConsoleGroup;
             public PatchGroup ArrayLimitGroup;
+            public PatchGroup InfiniteAmmoGroup;
+
+            // The infinite-ammo sites carry baked jump
+            // displacements, so they are only valid at one
+            // distance apart: cave pattern match offset
+            // minus clamp pattern match offset in the
+            // verified build. Any other distance reads as
+            // an unknown build and nothing is written.
+            public int InfiniteAmmoCaveDistance;
 
             // Value tables: the currency layouts are
             // version-gated (the first whose range contains
@@ -1602,6 +1831,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             ItemGroup = _ItemGroup,
             ConsoleGroup = _Bl2ConsoleGroup,
             ArrayLimitGroup = _Bl2ArrayLimitGroup,
+            InfiniteAmmoGroup = _Bl2InfiniteAmmoGroup,
+            InfiniteAmmoCaveDistance = -182736,
             CurrencyLayouts = new[]
             {
                 Bl2CurrencyUhdLayout(),
@@ -1639,6 +1870,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             ItemGroup = _ItemGroup,
             ConsoleGroup = _TpsConsoleGroup,
             ArrayLimitGroup = _TpsArrayLimitGroup,
+            InfiniteAmmoGroup = _TpsInfiniteAmmoGroup,
+            InfiniteAmmoCaveDistance = 415450,
             CurrencyLayouts = new[]
             {
                 TpsCurrencyUhdLayout(),
@@ -3823,6 +4056,329 @@ namespace Gibbed.Borderlands2.SaveEdit
             result.Message = "Array limit restored in " + profile.ExeFileName + ": " +
                 string.Join(", ", notes.ToArray()) +
                 ".\n\nThe patched exe was backed up first:\n" + backupPath;
+            return result;
+        }
+
+        // ----------------------------------------------------------------
+        // Infinite-ammo card: state, enable, restore
+        // ----------------------------------------------------------------
+
+        // Per-site infinite-ammo state for the Settings
+        // card. ClampState/CaveState reuse PatchState:
+        // Enabled = stock bytes (ammo runs out), Disabled
+        // = patched (pools pinned). Both sites must agree
+        // at the verified distance apart; anything else
+        // reads as an unknown build.
+        internal sealed class InfiniteAmmoState
+        {
+            public PatchState ClampState = PatchState.ExeMissing;
+            public PatchState CaveState = PatchState.ExeMissing;
+            public bool DragonKeepStandalone;
+        }
+
+        public static InfiniteAmmoState GetInfiniteAmmoState(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var state = new InfiniteAmmoState();
+            state.DragonKeepStandalone = IsDragonKeepStandalone(exePath);
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                return state;
+            }
+
+            byte[] bytes;
+            try
+            {
+                bytes = ReadExeBytes(exePath);
+            }
+            catch
+            {
+                state.ClampState = PatchState.Unreadable;
+                state.CaveState = PatchState.Unreadable;
+                return state;
+            }
+
+            FillInfiniteAmmoSiteStates(
+                bytes, profile, GetExeVersion(exePath, profile), state);
+            return state;
+        }
+
+        private static void FillInfiniteAmmoSiteStates(
+            byte[] bytes, PatchProfile profile, int version,
+            InfiniteAmmoState state)
+        {
+            var clampSite = profile.InfiniteAmmoGroup.Sites[0];
+            var caveSite = profile.InfiniteAmmoGroup.Sites[1];
+
+            int clampOffset;
+            var clampForm = ClassifySite(bytes, clampSite, version, out clampOffset);
+            int caveOffset;
+            var caveForm = ClassifySite(bytes, caveSite, version, out caveOffset);
+
+            state.ClampState = FormToPatchState(clampForm);
+            state.CaveState = FormToPatchState(caveForm);
+
+            // The baked jumps only land right at the
+            // verified distance. Both sites resolving
+            // anywhere else means a build this patch was
+            // never verified on — report it as unknown
+            // rather than patching a jump into the dark.
+            if (clampOffset >= 0 && caveOffset >= 0 &&
+                caveOffset - clampOffset != profile.InfiniteAmmoCaveDistance)
+            {
+                state.ClampState = PatchState.UnknownBuild;
+                state.CaveState = PatchState.UnknownBuild;
+            }
+        }
+
+        public static PatchResult EnableInfiniteAmmo(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var result = new PatchResult();
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (IsDragonKeepStandalone(exePath) == true)
+            {
+                result.Message = "This looks like the standalone Assault on Dragon Keep game, so the infinite-ammo patch was not applied — this card only patches Borderlands 2 and The Pre-Sequel. Nothing was changed.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
+            {
+                result.Message = profile.DisplayName + " is still running. Quit the game first — patching a running game exe is not safe.";
+                return result;
+            }
+
+            byte[] original;
+            try
+            {
+                original = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
+                return result;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            var clampSite = profile.InfiniteAmmoGroup.Sites[0];
+            var caveSite = profile.InfiniteAmmoGroup.Sites[1];
+
+            var state = new InfiniteAmmoState();
+            FillInfiniteAmmoSiteStates(original, profile, version, state);
+
+            if (state.ClampState != PatchState.Enabled &&
+                state.ClampState != PatchState.Disabled)
+            {
+                result.Message = "Infinite ammo: " + StateRefusalMessage(state.ClampState);
+                return result;
+            }
+
+            if (state.CaveState != PatchState.Enabled &&
+                state.CaveState != PatchState.Disabled)
+            {
+                result.Message = "Infinite ammo: " + StateRefusalMessage(state.CaveState);
+                return result;
+            }
+
+            bool patchClamp = state.ClampState == PatchState.Enabled;
+            bool patchCave = state.CaveState == PatchState.Enabled;
+
+            if (patchClamp == false && patchCave == false)
+            {
+                result.Success = true;
+                result.Message = "Infinite ammo is already on in this exe. Nothing to do.";
+                return result;
+            }
+
+            var patched = (byte[])original.Clone();
+            var ranges = new List<int[]>();
+            if ((patchClamp == true &&
+                    ApplySitePatch(original, patched, clampSite, version, ranges) == false) ||
+                (patchCave == true &&
+                    ApplySitePatch(original, patched, caveSite, version, ranges) == false))
+            {
+                result.Message = "An infinite-ammo patch site stopped resolving while the patch was being prepared, so nothing was written.";
+                return result;
+            }
+
+            string backupPath;
+            string backupError;
+            if (TryCreateBackup(exePath, original, out backupPath, out backupError) == false)
+            {
+                result.Message = "A backup of " + profile.ExeFileName + " could not be written, so nothing was patched. " + backupError;
+                return result;
+            }
+
+            result.BackupPath = backupPath;
+
+            string writeError;
+            if (WriteAndVerifyImage(
+                    exePath, patched, ranges, backupPath, out writeError) == false)
+            {
+                result.Message = "The infinite-ammo patch did not go in (" + writeError + "). The original exe was restored from the backup.";
+                return result;
+            }
+
+            // Belt and braces: both sites must now read as
+            // patched, not just byte-equal to the image.
+            var check = new InfiniteAmmoState();
+            try
+            {
+                FillInfiniteAmmoSiteStates(
+                    ReadExeBytes(exePath), profile, version, check);
+            }
+            catch
+            {
+                check.ClampState = PatchState.Unreadable;
+                check.CaveState = PatchState.Unreadable;
+            }
+
+            if (check.ClampState != PatchState.Disabled ||
+                check.CaveState != PatchState.Disabled)
+            {
+                RestoreFromBackupFile(exePath, backupPath);
+                result.Message = "The infinite-ammo patch wrote but the sites did not read back as patched, so the original exe was restored from the backup.";
+                return result;
+            }
+
+            result.Success = true;
+            result.Message = "Infinite ammo is on in " + profile.ExeFileName +
+                ": ammo pools (grenades included) no longer go down, so firing never empties your reserve. The clip still counts down and reloads like normal — the reload just always refills from a reserve that never runs out. Health, shields" +
+                (profile.Game == GameKind.PreSequel ? ", oxygen" : "") +
+                " and experience are untouched.\n\nIf a pool is empty when you turn this on, pick up that ammo once — from there it never runs out. Steam's \"verify integrity of game files\" undoes this — just turn it on again here." +
+                "\n\nBackup of the original exe:\n" + backupPath +
+                "\n\nUse \"Restore infinite ammo\" in Settings → Game Patches to undo this at any time.";
+            return result;
+        }
+
+        public static PatchResult RestoreInfiniteAmmo(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            var result = new PatchResult();
+
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                result.Message = profile.ExeFileName + " was not found. Use Browse to point at it first.";
+                return result;
+            }
+
+            if (IsDragonKeepStandalone(exePath) == true)
+            {
+                result.Message = "This looks like the standalone Assault on Dragon Keep game, so nothing was changed — this card only patches Borderlands 2 and The Pre-Sequel.";
+                return result;
+            }
+
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
+            {
+                result.Message = profile.DisplayName + " is still running. Quit the game first, then restore.";
+                return result;
+            }
+
+            byte[] current;
+            try
+            {
+                current = ReadExeBytes(exePath);
+            }
+            catch (Exception ex)
+            {
+                result.Message = profile.ExeFileName + " could not be read: " + ex.Message;
+                return result;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            var clampSite = profile.InfiniteAmmoGroup.Sites[0];
+            var caveSite = profile.InfiniteAmmoGroup.Sites[1];
+
+            var state = new InfiniteAmmoState();
+            FillInfiniteAmmoSiteStates(current, profile, version, state);
+
+            if (state.ClampState != PatchState.Enabled &&
+                state.ClampState != PatchState.Disabled)
+            {
+                result.Message = "Infinite ammo: " + StateRefusalMessage(state.ClampState);
+                return result;
+            }
+
+            if (state.CaveState != PatchState.Enabled &&
+                state.CaveState != PatchState.Disabled)
+            {
+                result.Message = "Infinite ammo: " + StateRefusalMessage(state.CaveState);
+                return result;
+            }
+
+            bool reverseClamp = state.ClampState == PatchState.Disabled;
+            bool reverseCave = state.CaveState == PatchState.Disabled;
+
+            if (reverseClamp == false && reverseCave == false)
+            {
+                result.Success = true;
+                result.Message = "This exe already has stock ammo behaviour. Nothing to restore.";
+                return result;
+            }
+
+            var restored = (byte[])current.Clone();
+            var ranges = new List<int[]>();
+            if ((reverseClamp == true &&
+                    ReverseSitePatch(current, restored, clampSite, version, ranges) == false) ||
+                (reverseCave == true &&
+                    ReverseSitePatch(current, restored, caveSite, version, ranges) == false))
+            {
+                result.Message = "An infinite-ammo patch site stopped resolving while the restore was being prepared, so nothing was written.";
+                return result;
+            }
+
+            string backupPath;
+            string backupError;
+            if (TryCreateBackup(exePath, current, out backupPath, out backupError) == false)
+            {
+                result.Message = "A backup of the current exe could not be written, so nothing was changed. " + backupError;
+                return result;
+            }
+
+            result.BackupPath = backupPath;
+
+            string writeError;
+            if (WriteAndVerifyImage(
+                    exePath, restored, ranges, backupPath, out writeError) == false)
+            {
+                result.Message = "The infinite-ammo restore did not go in (" + writeError + "). The exe was put back as it was.";
+                return result;
+            }
+
+            var check = new InfiniteAmmoState();
+            try
+            {
+                FillInfiniteAmmoSiteStates(
+                    ReadExeBytes(exePath), profile, version, check);
+            }
+            catch
+            {
+                check.ClampState = PatchState.Unreadable;
+                check.CaveState = PatchState.Unreadable;
+            }
+
+            if (check.ClampState != PatchState.Enabled ||
+                check.CaveState != PatchState.Enabled)
+            {
+                RestoreFromBackupFile(exePath, backupPath);
+                result.Message = "The infinite-ammo restore wrote but the sites did not read back as stock, so the exe was put back as it was.";
+                return result;
+            }
+
+            result.Success = true;
+            result.Message = "Infinite ammo restored in " + profile.ExeFileName +
+                ": ammo pools go down when you fire again, exactly like stock." +
+                "\n\nThe patched exe was backed up first:\n" + backupPath;
             return result;
         }
 

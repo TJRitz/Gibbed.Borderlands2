@@ -76,6 +76,10 @@
                        Foreground="{DynamicResource TjText}">
                 <Run Text="Coming in the next update" FontWeight="Bold" FontSize="15" />
             </TextBlock>
+            <TextBlock Text="Infinite ammo &amp; fill all ammo" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="— Settings → Game Patches gains an infinite ammo card for both games: ammo pools (grenades included) stop going down when you fire, so your reserve never empties. The clip still counts down and reloads like normal — the reload just always refills. Health, shields, oxygen and experience are untouched, Restore puts stock behaviour back, and the usual Game Patches safety rules apply (byte-pattern patching, backups, verification, nothing written on an exe it can't verify). The Black Market tab also gains a &quot;fill all ammo&quot; button that sets every ammo pool in the open save to the max its upgrades allow — amounts already above the max are left alone, and it's a normal save value the game spends down like any other ammo." />
+            </TextBlock>
             <TextBlock Text="Console saves just open now" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                 <Run Text="— Opening a save no longer needs the right platform picked first: the editor works out PC, Xbox 360, PlayStation 3, PlayStation Vita, NVIDIA SHIELD or Nintendo Switch from the file itself (the old wrong-pick &quot;invalid SHA1 hash&quot; error is gone). The per-platform filters are still there as a manual override. A file that is still locked in its console container now says so in plain words and points at the new Console guides below — step-by-step for every console, including the honest PS4 and Xbox One answers." />

@@ -49,12 +49,21 @@
         <TextBlock Margin="3"
                    TextWrapping="Wrap"
                    Text="the bank's slot cap (maxbankslots) lives in the raw tab." />
-        <Button Margin="3"
-                HorizontalAlignment="Left"
-                Content="max all"
-                ToolTip="buy every black market upgrade to the max">
-            <cal:Message.Attach>[Event Click] = [Action DoMaxAll]</cal:Message.Attach>
-        </Button>
+        <StackPanel Orientation="Horizontal">
+            <Button Margin="3"
+                    Content="max all"
+                    ToolTip="buy every black market upgrade to the max">
+                <cal:Message.Attach>[Event Click] = [Action DoMaxAll]</cal:Message.Attach>
+            </Button>
+            <Button Margin="3"
+                    Content="fill all ammo"
+                    ToolTip="set every ammo pool (grenades included) to the max its upgrades allow — amounts already above the max are left alone">
+                <cal:Message.Attach>[Event Click] = [Action DoFillAmmo]</cal:Message.Attach>
+            </Button>
+        </StackPanel>
+        <TextBlock Margin="3"
+                   TextWrapping="Wrap"
+                   Text="{Binding Path=FillAmmoStatusText}" />
         <ItemsControl ItemsSource="{Binding Path=Upgrades}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>

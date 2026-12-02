@@ -48,12 +48,19 @@ namespace Gibbed.Borderlands2.SaveEdit
         internal sealed class SduDefinition
         {
             public SduDefinition(string name, int maxCount, int baseCapacity, int increasePerUpgrade, string capacityLabel)
+                : this(name, maxCount, baseCapacity, increasePerUpgrade, capacityLabel, null, null)
+            {
+            }
+
+            public SduDefinition(string name, int maxCount, int baseCapacity, int increasePerUpgrade, string capacityLabel, string ammoResource, string ammoPool)
             {
                 this.Name = name;
                 this.MaxCount = maxCount;
                 this.BaseCapacity = baseCapacity;
                 this.IncreasePerUpgrade = increasePerUpgrade;
                 this.CapacityLabel = capacityLabel;
+                this.AmmoResource = ammoResource;
+                this.AmmoPool = ammoPool;
             }
 
             public string Name { get; private set; }
@@ -61,6 +68,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             public int BaseCapacity { get; private set; }
             public int IncreasePerUpgrade { get; private set; }
             public string CapacityLabel { get; private set; }
+
+            // The save's ResourceData paths for this ammo
+            // pool (null for backpack/bank, which hold no
+            // ammo). Fill-all-ammo matches entries by
+            // AmmoResource and writes AmmoPool when it has
+            // to add a missing entry. Paths verified
+            // against real Borderlands 2 and Pre-Sequel
+            // saves.
+            public string AmmoResource { get; private set; }
+            public string AmmoPool { get; private set; }
         }
 
         // The SDUs, in the exact order the save stores them.
@@ -81,37 +98,79 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private static readonly SduDefinition[] Bl2Definitions = new[]
         {
-            new SduDefinition("assault rifle ammo", 7, 280, 140, "max capacity"),
-            new SduDefinition("pistol ammo", 7, 200, 100, "max capacity"),
-            new SduDefinition("rocket launcher ammo", 7, 12, 3, "max capacity"),
-            new SduDefinition("shotgun ammo", 7, 80, 20, "max capacity"),
-            new SduDefinition("smg ammo", 7, 360, 180, "max capacity"),
-            new SduDefinition("sniper ammo", 7, 48, 12, "max capacity"),
-            new SduDefinition("grenades", 7, 3, 1, "max capacity"),
+            new SduDefinition("assault rifle ammo", 7, 280, 140, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Combat_Rifle",
+                "D_Resourcepools.AmmoPools.Ammo_Combat_Rifle_Pool"),
+            new SduDefinition("pistol ammo", 7, 200, 100, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Repeater_Pistol",
+                "D_Resourcepools.AmmoPools.Ammo_Repeater_Pistol_Pool"),
+            new SduDefinition("rocket launcher ammo", 7, 12, 3, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Rocket_Launcher",
+                "D_Resourcepools.AmmoPools.Ammo_Rocket_Launcher_Pool"),
+            new SduDefinition("shotgun ammo", 7, 80, 20, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Combat_Shotgun",
+                "D_Resourcepools.AmmoPools.Ammo_Combat_Shotgun_Pool"),
+            new SduDefinition("smg ammo", 7, 360, 180, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Patrol_SMG",
+                "D_Resourcepools.AmmoPools.Ammo_Patrol_SMG_Pool"),
+            new SduDefinition("sniper ammo", 7, 48, 12, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Sniper_Rifle",
+                "D_Resourcepools.AmmoPools.Ammo_Sniper_Rifle_Pool"),
+            new SduDefinition("grenades", 7, 3, 1, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Grenade_Protean",
+                "D_Resourcepools.AmmoPools.Ammo_Grenade_Protean_Pool"),
             new SduDefinition("backpack", 9, 12, 3, "max slots"),
             new SduDefinition("bank", 9, 6, 2, "max slots"),
         };
 
         private static readonly SduDefinition[] TpsDefinitions = new[]
         {
-            new SduDefinition("assault rifle ammo", 7, 280, 140, "max capacity"),
-            new SduDefinition("pistol ammo", 7, 200, 100, "max capacity"),
-            new SduDefinition("rocket launcher ammo", 7, 12, 3, "max capacity"),
-            new SduDefinition("shotgun ammo", 7, 80, 20, "max capacity"),
-            new SduDefinition("smg ammo", 7, 360, 180, "max capacity"),
-            new SduDefinition("sniper ammo", 7, 48, 12, "max capacity"),
-            new SduDefinition("grenades", 7, 3, 1, "max capacity"),
+            new SduDefinition("assault rifle ammo", 7, 280, 140, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Combat_Rifle",
+                "D_Resourcepools.AmmoPools.Ammo_Combat_Rifle_Pool"),
+            new SduDefinition("pistol ammo", 7, 200, 100, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Repeater_Pistol",
+                "D_Resourcepools.AmmoPools.Ammo_Repeater_Pistol_Pool"),
+            new SduDefinition("rocket launcher ammo", 7, 12, 3, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Rocket_Launcher",
+                "D_Resourcepools.AmmoPools.Ammo_Rocket_Launcher_Pool"),
+            new SduDefinition("shotgun ammo", 7, 80, 20, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Combat_Shotgun",
+                "D_Resourcepools.AmmoPools.Ammo_Combat_Shotgun_Pool"),
+            new SduDefinition("smg ammo", 7, 360, 180, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Patrol_SMG",
+                "D_Resourcepools.AmmoPools.Ammo_Patrol_SMG_Pool"),
+            new SduDefinition("sniper ammo", 7, 48, 12, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Sniper_Rifle",
+                "D_Resourcepools.AmmoPools.Ammo_Sniper_Rifle_Pool"),
+            new SduDefinition("grenades", 7, 3, 1, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Grenade_Protean",
+                "D_Resourcepools.AmmoPools.Ammo_Grenade_Protean_Pool"),
             new SduDefinition("backpack", 9, 12, 3, "max slots"),
             new SduDefinition("bank", 9, 6, 2, "max slots"),
-            new SduDefinition("laser ammo", 7, 500, 250, "max capacity"),
+            new SduDefinition("laser ammo", 7, 500, 250, "max capacity",
+                "D_Resources.AmmoResources.Ammo_Combat_Laser",
+                "D_Resourcepools.AmmoPools.Ammo_Combat_Laser_Pool"),
         };
 
         private readonly ObservableCollection<BlackMarketRowViewModel> _Upgrades =
             new ObservableCollection<BlackMarketRowViewModel>();
 
+        // The loaded save's ammo pool entries. Kept by
+        // reference: fill-all-ammo edits them in place,
+        // and the save writer serializes the same list,
+        // so no export step is needed for ammo.
+        private List<ResourceData> _ResourceData;
+        private string _FillAmmoStatusText = "";
+
         public ObservableCollection<BlackMarketRowViewModel> Upgrades
         {
             get { return this._Upgrades; }
+        }
+
+        public string FillAmmoStatusText
+        {
+            get { return this._FillAmmoStatusText; }
         }
 
         public void DoMaxAll()
@@ -125,9 +184,80 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Sets every ammo pool in the save to the max its
+        // SDU upgrades allow (the capacity shown on each
+        // row). Amounts already above that max — modded
+        // saves carry those — are left alone, never
+        // lowered. A pool the save has no entry for yet
+        // (a fresh character can lack one) gets a full
+        // entry added. The result is a normal save value:
+        // the game spends it down like any other ammo.
+        public void DoFillAmmo()
+        {
+            if (this._ResourceData == null)
+            {
+                this._FillAmmoStatusText = "open a save first.";
+                this.NotifyOfPropertyChange(nameof(FillAmmoStatusText));
+                return;
+            }
+
+            int filled = 0;
+            int added = 0;
+            int alreadyFull = 0;
+
+            foreach (var row in this._Upgrades)
+            {
+                if (row.AmmoResource == null)
+                {
+                    continue;
+                }
+
+                ResourceData entry = null;
+                foreach (var candidate in this._ResourceData)
+                {
+                    if (candidate != null &&
+                        string.Equals(candidate.Resource, row.AmmoResource, StringComparison.Ordinal) == true)
+                    {
+                        entry = candidate;
+                        break;
+                    }
+                }
+
+                if (entry == null)
+                {
+                    entry = new ResourceData()
+                    {
+                        Resource = row.AmmoResource,
+                        Pool = row.AmmoPool,
+                        Amount = row.MaxCapacity,
+                        UpgradeLevel = row.Count,
+                    };
+                    this._ResourceData.Add(entry);
+                    added++;
+                }
+                else if (entry.Amount < row.MaxCapacity)
+                {
+                    entry.Amount = row.MaxCapacity;
+                    filled++;
+                }
+                else
+                {
+                    alreadyFull++;
+                }
+            }
+
+            this._FillAmmoStatusText = string.Format(
+                "ammo filled: {0} pool(s) topped up, {1} added, {2} already full. save to keep it.",
+                filled, added, alreadyFull);
+            this.NotifyOfPropertyChange(nameof(FillAmmoStatusText));
+        }
+
         public void ImportData(WillowTwoPlayerSaveGame saveGame)
         {
             this._Upgrades.Clear();
+            this._ResourceData = saveGame == null ? null : saveGame.ResourceData;
+            this._FillAmmoStatusText = "";
+            this.NotifyOfPropertyChange(nameof(FillAmmoStatusText));
 
             var upgrades = saveGame == null ? null : saveGame.BlackMarketUpgrades;
 
@@ -247,6 +377,16 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 return this._Definition.Name;
             }
+        }
+
+        internal string AmmoResource
+        {
+            get { return this._Definition == null ? null : this._Definition.AmmoResource; }
+        }
+
+        internal string AmmoPool
+        {
+            get { return this._Definition == null ? null : this._Definition.AmmoPool; }
         }
 
         // 1-based position in the save's BlackMarketUpgrades list.

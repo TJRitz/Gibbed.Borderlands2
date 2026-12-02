@@ -2099,6 +2099,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _ArrayMessageLegacy;
         private string _ArrayLimitStatusText = "";
 
+        // Infinite-ammo card state (the pool clamp site
+        // and its routine site), refreshed together with
+        // the sanity state.
+        private GamePatcher.PatchState _InfiniteAmmoClampState = GamePatcher.PatchState.ExeMissing;
+        private GamePatcher.PatchState _InfiniteAmmoCaveState = GamePatcher.PatchState.ExeMissing;
+        private string _InfiniteAmmoStatusText = "";
+
         // Currency-cap card state (the per-currency caps in
         // the exe's constant table), refreshed together with
         // the sanity state. Values align with
@@ -2351,6 +2358,41 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 return this._ArrayLimitState == GamePatcher.PatchState.Disabled ||
                     this._ArrayMessageState == GamePatcher.PatchState.Disabled;
+            }
+        }
+
+        public string InfiniteAmmoStatusText
+        {
+            get { return this._InfiniteAmmoStatusText; }
+        }
+
+        public bool CanEnableInfiniteAmmo
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true ||
+                    PatchStateBlocked(this._InfiniteAmmoClampState) == true ||
+                    PatchStateBlocked(this._InfiniteAmmoCaveState) == true)
+                {
+                    return false;
+                }
+
+                return this._InfiniteAmmoClampState == GamePatcher.PatchState.Enabled ||
+                    this._InfiniteAmmoCaveState == GamePatcher.PatchState.Enabled;
+            }
+        }
+
+        public bool CanRestoreInfiniteAmmo
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true)
+                {
+                    return false;
+                }
+
+                return this._InfiniteAmmoClampState == GamePatcher.PatchState.Disabled ||
+                    this._InfiniteAmmoCaveState == GamePatcher.PatchState.Disabled;
             }
         }
 
@@ -2873,6 +2915,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.RunItemDiagnosticIfNeeded();
             this.RefreshConsoleStateInternal();
             this.RefreshArrayLimitStateInternal();
+            this.RefreshInfiniteAmmoStateInternal();
             this.RefreshCurrencyStateInternal();
             this.RefreshBackpackStateInternal();
             this.RefreshMaxLevelStateInternal();
@@ -2889,6 +2932,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(ArrayLimitStatusText));
             this.NotifyOfPropertyChange(nameof(CanRemoveArrayLimit));
             this.NotifyOfPropertyChange(nameof(CanRestoreArrayLimit));
+            this.NotifyOfPropertyChange(nameof(InfiniteAmmoStatusText));
+            this.NotifyOfPropertyChange(nameof(CanEnableInfiniteAmmo));
+            this.NotifyOfPropertyChange(nameof(CanRestoreInfiniteAmmo));
             this.NotifyOfPropertyChange(nameof(CurrencyStatusText));
             this.NotifyOfPropertyChange(nameof(CashCapInput));
             this.NotifyOfPropertyChange(nameof(EridiumCapInput));
@@ -3114,6 +3160,74 @@ namespace Gibbed.Borderlands2.SaveEdit
                 default:
                     return "unknown.";
             }
+        }
+
+        // Reads the infinite-ammo state (clamp site +
+        // routine site) and rebuilds the status row.
+        private void RefreshInfiniteAmmoStateInternal()
+        {
+            try
+            {
+                var state = GamePatcher.GetInfiniteAmmoState(
+                    this.GameExePath, this.GamePatchGame);
+                this._InfiniteAmmoClampState = state.ClampState;
+                this._InfiniteAmmoCaveState = state.CaveState;
+            }
+            catch
+            {
+                this._InfiniteAmmoClampState = GamePatcher.PatchState.Unreadable;
+                this._InfiniteAmmoCaveState = GamePatcher.PatchState.Unreadable;
+            }
+
+            if (this._DragonKeepStandalone == true)
+            {
+                this._InfiniteAmmoStatusText =
+                    "infinite ammo: not available — this exe looks like the standalone Assault on Dragon Keep game. Point the card at Borderlands 2 or The Pre-Sequel.";
+            }
+            else if (this._InfiniteAmmoClampState == GamePatcher.PatchState.ExeMissing)
+            {
+                this._InfiniteAmmoStatusText =
+                    "infinite ammo: game exe not found yet.";
+            }
+            else if (this._InfiniteAmmoClampState == GamePatcher.PatchState.Unreadable)
+            {
+                this._InfiniteAmmoStatusText =
+                    "infinite ammo: the game exe could not be read. Check the path above.";
+            }
+            else
+            {
+                this._InfiniteAmmoStatusText =
+                    "infinite ammo: " + DescribeInfiniteAmmoState();
+            }
+        }
+
+        private string DescribeInfiniteAmmoState()
+        {
+            if (this._InfiniteAmmoClampState == GamePatcher.PatchState.Disabled &&
+                this._InfiniteAmmoCaveState == GamePatcher.PatchState.Disabled)
+            {
+                return "on — ammo pools (grenades included) never go down, so your reserve never empties. The clip still counts down and reloads like normal.";
+            }
+
+            if (this._InfiniteAmmoClampState == GamePatcher.PatchState.Enabled &&
+                this._InfiniteAmmoCaveState == GamePatcher.PatchState.Enabled)
+            {
+                return "off — ammo runs out like stock.";
+            }
+
+            if (this._InfiniteAmmoClampState == GamePatcher.PatchState.UnknownBuild ||
+                this._InfiniteAmmoCaveState == GamePatcher.PatchState.UnknownBuild)
+            {
+                return "unknown — this game exe does not match a build the editor knows how to patch, so infinite-ammo patching is off for safety; nothing will be written.";
+            }
+
+            if (this._InfiniteAmmoClampState == GamePatcher.PatchState.Ambiguous ||
+                this._InfiniteAmmoCaveState == GamePatcher.PatchState.Ambiguous)
+            {
+                return "unknown — a patch pattern matched more than once in this exe, so infinite-ammo patching is off for safety.";
+            }
+
+            return "partly patched — one site is patched and the other is stock. Enable finishes the patch; Restore puts both back.";
         }
 
         // Reads the currency-cap state and rebuilds the cap
@@ -3538,6 +3652,63 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.RestoreArrayLimit(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void EnableInfiniteAmmo()
+        {
+            var confirm = MessageBox.Show(
+                "Turn on infinite ammo in " + this.GamePatchExeName + "?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
+                "• ammo pools (grenades included) stop going down when you fire, so your reserve never empties — the clip still counts down and reloads like normal, the reload just always refills\n" +
+                "• health, shields" + (this.GamePatchGame == GameKind.PreSequel ? ", oxygen" : "") + " and experience are untouched\n" +
+                "• if a pool is empty, pick up that ammo once and it never runs out from there\n" +
+                "• \"Restore infinite ammo\" puts stock ammo behaviour back at any time\n\n" +
+                "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just turn it on again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.EnableInfiniteAmmo(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreInfiniteAmmo()
+        {
+            var confirm = MessageBox.Show(
+                "Restore stock ammo behaviour in " + this.GamePatchExeName + "?\n\n" +
+                "Ammo pools go down when you fire again, exactly like stock. The sanity check, console and array-limit patches are not touched.\n\n" +
+                "Quit the game first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreInfiniteAmmo(this.GameExePath, this.GamePatchGame);
             MessageBox.Show(
                 result.Message,
                 "game patches",
