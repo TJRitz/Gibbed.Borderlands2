@@ -9,9 +9,9 @@
     <Product>TJ Ritz's Borderlands Save Editor</Product>
     <Description>TJ Ritz's Borderlands Save Editor — a save editor for Borderlands 2 and Borderlands: The Pre-Sequel, based on Gibbed's Borderlands 2 Save Editor (http://gib.me/).</Description>
     <Copyright>Copyright © Gibbed 2019</Copyright>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
     <RepositoryUrl>https://github.com/gibbed/Gibbed.Borderlands2/</RepositoryUrl>
     <RepositoryType>Git</RepositoryType>
     <StartupObject>Gibbed.Borderlands2.SaveEdit.Startup</StartupObject>

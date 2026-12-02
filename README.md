@@ -10,7 +10,7 @@ Borderlands 2 and Borderlands: The Pre-Sequel are supported today. Borderlands 1
 
 I got tired of setting every gun part one at a time. This editor fixes that, and a lot more. Designed and tested by TJ Ritz, built with Aurora.
 
-> **v1.0 is out now.** The first release is a zip here on the Releases page — download it, extract it anywhere, and run the exe inside.
+> **v1.0.1 is out now.** Download it from the Releases page — extract the zip anywhere and run the exe inside. **On v1.0? Download 1.0.1 by hand, once:** the v1.0 updater looks for the update file under its spaced name, but GitHub stores release files with dots, so v1.0 can't find it. From 1.0.1 on, the updater accepts every name form and updates work normally again. What's new: Pre-Sequel support, DLC Unlocks (skip a DLC, raids left ready to accept), Search Saves across all your characters, black-rarity highlighting, hybrid presets, the Ki11er Six tribute theme, and Pre-Sequel profile editing.
 >
 > **The Pre-Sequel is here.** This is now TJ Ritz's Borderlands Save Editor — one editor for the whole series. Borderlands: The Pre-Sequel is supported (open/edit/save, Backpack/Bank with Lasers and Oz Kits, Sync All, TJ's Perfect, BLOZ codes, Game Patches), alongside full Borderlands 2 support. Pre-Sequel stat cards, its Custom Items catalog and the full theme pack follow.
 

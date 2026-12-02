@@ -73,7 +73,10 @@
                     Margin="4">
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">
-                <Run Text="What's new in the next update" FontWeight="Bold" FontSize="15" />
+                <Run Text="What's new in v1.0.1" FontWeight="Bold" FontSize="15" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap" Margin="0,4,0,4">
+                <Run Text="— If you are on v1.0, download this one by hand, once. The v1.0 updater looks for the update file under its spaced name, but GitHub stores release files with dots instead of spaces, so v1.0 cannot find it. Grab the 1.0.1 zip (or exe) from the Releases page, extract it, and run the new exe. From 1.0.1 on, the updater accepts the spaced, dotted and hyphenated names — old and new editor names alike — and updates work normally again." FontWeight="Bold" />
             </TextBlock>
             <TextBlock Text="Pre-Sequel profile support" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
