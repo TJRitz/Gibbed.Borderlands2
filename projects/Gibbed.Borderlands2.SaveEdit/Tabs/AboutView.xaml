@@ -28,6 +28,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <!-- Modified 2026-11-29: this tab is now OUR Updates page (TJRitz fork).
              Gibbed's original About text was replaced — the fork's credit to him
@@ -74,6 +75,14 @@
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">
                 <Run Text="Coming in the next update" FontWeight="Bold" FontSize="15" />
+            </TextBlock>
+            <TextBlock Text="Console saves just open now" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="— Opening a save no longer needs the right platform picked first: the editor works out PC, Xbox 360, PlayStation 3, PlayStation Vita, NVIDIA SHIELD or Nintendo Switch from the file itself (the old wrong-pick &quot;invalid SHA1 hash&quot; error is gone). The per-platform filters are still there as a manual override. A file that is still locked in its console container now says so in plain words and points at the new Console guides below — step-by-step for every console, including the honest PS4 and Xbox One answers." />
+            </TextBlock>
+            <TextBlock Text="DLC conversion guard" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="— Converting a save to a console that never got some of its DLC now warns you first, naming the DLC and what is in the save (Commander Lilith &amp; the Fight for Sanctuary to PS3/Xbox 360/Vita/SHIELD is the case that used to break saves silently). It only warns — converting anyway is always your call. Clean conversions stay silent." />
             </TextBlock>
             <TextBlock Text="Pre-Sequel skill trees &amp; missions" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
@@ -391,11 +400,57 @@
                 <Run Text="— Settings: auto-maximise toggle, hide sections." />
             </TextBlock>
         </StackPanel>
+        <!-- Console guides (2026-12-02, console P0 pack): how to get
+             saves off each console and back. The editor edits the
+             raw save for every platform; unlocking the console's
+             container is a free external tool's job. -->
+        <StackPanel Grid.Row="3"
+                    Margin="4">
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}">
+                <Run Text="Console guides" FontWeight="Bold" FontSize="15" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap" Margin="0,4,0,4">
+                <Run Text="This editor opens raw Borderlands 2 and Pre-Sequel saves for PC, Xbox 360, PlayStation 3, PlayStation Vita, NVIDIA SHIELD and Nintendo Switch — and it works out the platform from the file itself, so just open the save. Consoles lock saves inside containers the editor cannot open; a free tool unlocks the save, this editor edits it, and the same tool locks it back up. Keep a backup copy of your original save before you start, every time." />
+            </TextBlock>
+            <TextBlock Text="Xbox 360" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="1. Copy your save to a USB stick on the 360. 2. Open it in Horizon (free) and extract the SaveGame.sav inside. 3. Open that file here and edit. 4. Save, then put the edited file back in Horizon and choose Save, Rehash and Resign. 5. Copy it back to the 360. Skipping the rehash/resign step is the classic reason a 360 refuses an edited save." />
+            </TextBlock>
+            <TextBlock Text="PlayStation 3" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="1. Copy your save to a USB stick on the PS3. 2. In Bruteforce Save Data (free), decrypt the save (Decrypt PFD). 3. Open the decrypted save file here and edit. 4. Save, then in Bruteforce choose Update PFD (Full), Encrypt PFD, then Encrypt All Files. 5. Copy it back to the PS3. Forgetting to re-encrypt is the classic PS3 failure — the game will not load a decrypted save." />
+            </TextBlock>
+            <TextBlock Text="PlayStation Vita (Borderlands 2 only)" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="The Pre-Sequel never came out on Vita. Two routes: with HENkaku, extract the save with VitaShell or Vita Save Manager, edit it here, and restore it the same way; or use the game's own cross-save — send the character to PS3, edit it with the PS3 steps above, then cross-save back. Vita editing is verified at the format level; keep your original save backed up until you have confirmed your edited save loads in-game." />
+            </TextBlock>
+            <TextBlock Text="Nintendo Switch" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="Switch saves can only be reached on a Switch running custom firmware: extract with Checkpoint or JKSV, edit here, restore with the same tool. A stock Switch offers no save access at all — there is no paid shortcut. Converting a PC character to Switch works the other way: open the PC save, set Platform to Nintendo Switch on the General tab, save, and restore that file with Checkpoint/JKSV." />
+            </TextBlock>
+            <TextBlock Text="PlayStation 4 / PlayStation 5" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="Honest answer: PS4 saves are locked by Sony, and no editor can unlock them on a stock console. The working route is Save Wizard (paid) in Advanced Mode, or a jailbroken PS4 with Save Mounter/Apollo, to export the raw save — then the community savefile.py converter turns it into the Xbox 360 format this editor opens (open it as Xbox 360, edit, convert back, re-import). Native PS4 support is on our list; the decryption step itself will always stay outside the editor." />
+            </TextBlock>
+            <TextBlock Text="Xbox One / Xbox Series" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="Xbox One saves cannot be taken off the console at all. The working route is generational: edit the character on a real Xbox 360 (steps above), then use the game's Cloud Save upload on the 360 and download it in the Handsome Collection on Xbox One. That transfer is one-way, Xbox to Xbox only." />
+            </TextBlock>
+            <TextBlock Text="Converting between platforms" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="Open the save, set the Platform dropdown on the General tab to the console you want, and save — items re-pack themselves for that console. Two things to know: profile data (Golden Keys, Badass Rank, Claptrap's Stash) lives outside the character save and never travels with it; and if the save carries DLC that console never got — Commander Lilith &amp; the Fight for Sanctuary on PS3/Xbox 360/Vita/SHIELD is the big one — the editor warns you before converting, because the game there would refuse or strip that content. Give a converted save a fresh GUID and an unused slot (General tab) so it does not clash with a character already on that console." />
+            </TextBlock>
+            <TextBlock Text="The honest warning" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="Putting modified saves back on a console breaks Xbox Live and PSN rules, and accounts and consoles have been banned for it. Offline use is the safest use. This editor never touches console signing keys — unlocking and re-locking always stays with the tools above, on your own console and your own saves. Keep backups; a bad save with no backup is gone for good." />
+            </TextBlock>
+        </StackPanel>
         <!-- Font credit — the Kiss Land title font is Alexander's (QMM) own
              work. He sells it through Telegram (Tribute bot):
              https://t.me/tribute/app?startapp=pspt — added Nov 30, 2026.
              His old Boosty page is BANNED, so that link stays out. -->
-        <TextBlock Grid.Row="3"
+        <TextBlock Grid.Row="4"
                    TextWrapping="Wrap"
                    Margin="4"
                    Foreground="{DynamicResource TjText}">
@@ -406,7 +461,7 @@
              Kiss Land font above. Ki11er Six said OK to his theme
              being included — it is a tribute theme, not an
              endorsement. -->
-        <TextBlock Grid.Row="4"
+        <TextBlock Grid.Row="5"
                    TextWrapping="Wrap"
                    Margin="4"
                    Foreground="{DynamicResource TjText}">
@@ -414,7 +469,7 @@
             <LineBreak />
             <Run Text="The Ki11er Six theme is a fan tribute to Ki11er Six, included with his OK — a tribute theme, not an endorsement. Check out his work " /><Hyperlink NavigateUri="https://www.youtube.com/@Ki11erSix" RequestNavigate="OnExternalLinkClick">here</Hyperlink><Run Text="." />
         </TextBlock>
-        <TextBlock Grid.Row="5"
+        <TextBlock Grid.Row="6"
                    TextWrapping="Wrap"
                    Margin="4"
                    Foreground="{DynamicResource TjText}">
@@ -444,7 +499,7 @@
             <LineBreak />
             <Run Text="— Custom presets in Settings: define your own part presets for weapons and items and apply them with a preset button." />
         </TextBlock>
-        <TextBlock Grid.Row="6"
+        <TextBlock Grid.Row="7"
                    TextWrapping="Wrap"
                    TextAlignment="Center"
                    Margin="4">
@@ -452,7 +507,7 @@
                                                    RequestNavigate="OnExternalLinkClick">gibbed</Hyperlink><Run Text=". This is a modified fork, not affiliated with or endorsed by gibbed." />
         </TextBlock>
         <!-- Support TJ, reworded 2026-11-30: money is welcome, and so is the Muse invite code — both, no pressure. -->
-        <TextBlock Grid.Row="7"
+        <TextBlock Grid.Row="8"
                    TextWrapping="Wrap"
                    Margin="4">
             <Run Text="Support" FontWeight="Bold" FontSize="15" />
@@ -460,7 +515,7 @@
             <Run Text="consider supporting me — money is welcome, if you want to pay me go right ahead, my PayPal is " /><Hyperlink NavigateUri="https://www.paypal.me/TerryRitzXO" RequestNavigate="OnExternalLinkClick">paypal.me/TerryRitzXO</Hyperlink><Run Text=". but honestly the best way to support me is both — donating, and signing up for Muse with my invite code " /><Run Text="RUKGL1" FontWeight="Bold" /><Run Text=". that's what keeps Aurora working, and keeping her working is what keeps this editor (and my music) going. no pressure either way, anything helps. sign up at " /><Hyperlink NavigateUri="https://muse.ai/"
                                                    RequestNavigate="OnExternalLinkClick">muse.ai</Hyperlink><Run Text=", then redeem the code in Settings within 48 hours of joining — on the website it's Settings, General, Usage, Redeem invite code; in the app it's Settings, Redeem." />
         </TextBlock>
-        <TextBlock Grid.Row="8"
+        <TextBlock Grid.Row="9"
                    TextWrapping="Wrap"
                    TextAlignment="Center"
                    FontSize="15"

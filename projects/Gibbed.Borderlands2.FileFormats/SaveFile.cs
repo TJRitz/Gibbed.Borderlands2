@@ -240,7 +240,7 @@ namespace Gibbed.Borderlands2.FileFormats
             var check = input.ReadValueU32(Endian.Big);
             if (check == 0x434F4E20)
             {
-                throw new SaveFormatException("cannot load XBOX 360 CON files, extract save using Modio or equivalent");
+                throw new SaveFormatException(ConContainerMessage);
             }
             input.Seek(-4, SeekOrigin.Current);
 
@@ -303,8 +303,10 @@ namespace Gibbed.Borderlands2.FileFormats
                 WillowTwoSave.WillowTwoPlayerSaveGame saveGame;
                 PlayerStats playerStats;
                 Exception bl2Failure;
-                if (TryParseBl2(innerUncompressedBytes, endian, settings,
-                                out saveGame, out playerStats, out bl2Failure) == true &&
+                bool bl2Parsed = TryParseBl2(
+                    innerUncompressedBytes, endian, settings,
+                    out saveGame, out playerStats, out bl2Failure);
+                if (bl2Parsed == true &&
                     IsPreSequelPlayerClass(saveGame.PlayerClass) == false)
                 {
                     return new SaveFile()
@@ -332,14 +334,19 @@ namespace Gibbed.Borderlands2.FileFormats
                     };
                 }
 
-                if (saveGame != null)
+                if (bl2Parsed == true &&
+                    IsPreSequelPlayerClass(saveGame.PlayerClass) == true)
                 {
-                    // BL2 parsed but the class says Pre-Sequel and the
-                    // TPS strict-parse failed. Never silently
-                    // downgrade: opening as BL2 would drop the TPS
-                    // fields 58-62 on the next save. Fail loud with
-                    // the TPS failure instead (2026-12-02 TPS
-                    // correctness fix).
+                    // BL2 parsed cleanly but the class says
+                    // Pre-Sequel and the TPS strict-parse failed.
+                    // Never silently downgrade: opening as BL2
+                    // would drop the TPS fields 58-62 on the next
+                    // save. Fail loud with the TPS failure instead
+                    // (2026-12-02 TPS correctness fix). A BL2 save
+                    // that merely fails the re-encode compare
+                    // (bl2Parsed == false, saveGame still assigned)
+                    // falls through to the real BL2 failure below
+                    // instead of this message.
                     throw new SaveCorruptionException(
                         "this looks like a Pre-Sequel save (its class is " +
                         "Pre-Sequel) but it does not parse under the " +
@@ -351,6 +358,150 @@ namespace Gibbed.Borderlands2.FileFormats
 
                 throw bl2Failure;
             }
+        }
+
+        // ----------------------------------------------------------------
+        // Platform auto-detection (2026-12-02, TJRitz fork console
+        // P0 pack). The platform used to come only from the Open
+        // dialog filter; picking wrong produced a cryptic "invalid
+        // SHA1 hash". The file itself carries enough signal to
+        // identify its platform: a platform only counts as detected
+        // when the FULL strict Deserialize succeeds under it (SHA1,
+        // decompression, WSG version/CRC32, Huffman, protobuf and
+        // the re-encode compare), so "detected" always means "opens
+        // exactly like it would have with the right filter picked".
+        // Wrong-platform files still fail closed — detection never
+        // guesses past a failed parse.
+        // ----------------------------------------------------------------
+
+        public const string ConContainerMessage =
+            "This is an Xbox 360 container file (a CON file), not the " +
+            "save itself. Open it in Horizon (free), extract the " +
+            "SaveGame.sav inside, then open that file here. " +
+            "Step-by-step instructions are in the Updates tab under " +
+            "Console guides.";
+
+        // Every platform this editor can open, in detection order.
+        private static readonly Platform[] _DetectablePlatforms =
+        {
+            Platform.PC,
+            Platform.X360,
+            Platform.PS3,
+            Platform.PSVita,
+            Platform.Shield,
+            Platform.Switch,
+        };
+
+        public static bool IsConContainer(byte[] data)
+        {
+            return data != null &&
+                   data.Length >= 4 &&
+                   data[0] == 0x43 && data[1] == 0x4F &&
+                   data[2] == 0x4E && data[3] == 0x20;
+        }
+
+        // Returns every platform under which the bytes strictly
+        // deserialize. Normally exactly one. PS Vita and NVIDIA
+        // SHIELD share endian, compression and asset packing, so a
+        // save in that shared format legitimately matches both —
+        // the caller decides (the UI asks, unless the save is
+        // Pre-Sequel, which never shipped on Vita).
+        public static List<Platform> DetectPlatforms(
+            byte[] data, DeserializeSettings settings)
+        {
+            var candidates = new List<Platform>();
+            if (data == null || data.Length < 20 ||
+                IsConContainer(data) == true)
+            {
+                return candidates;
+            }
+
+            foreach (var platform in _DetectablePlatforms)
+            {
+                try
+                {
+                    using (var input = new MemoryStream(data, false))
+                    {
+                        Deserialize(input, platform, settings);
+                    }
+
+                    candidates.Add(platform);
+                }
+                catch (Exception)
+                {
+                    // Not this platform (or not a save at all).
+                    // Detection only ever reports platforms that
+                    // parse cleanly end to end.
+                }
+            }
+
+            return candidates;
+        }
+
+        // Plain-language explanation for a file no platform
+        // matched, so the open dialog never has to show a bare
+        // "invalid SHA1 hash" again.
+        public static string DescribeUndetectedSave(byte[] data)
+        {
+            if (IsConContainer(data) == true)
+            {
+                return ConContainerMessage;
+            }
+
+            if (data == null || data.Length < 20)
+            {
+                return "This file is too small to be a Borderlands 2 " +
+                       "or Pre-Sequel save. If you copied it from a " +
+                       "console, the copy may be incomplete — copy " +
+                       "it again and retry.";
+            }
+
+            // Switch saves store the inner WSG layer directly, so
+            // they start with the WSG magic.
+            if (data[0] == (byte)'W' && data[1] == (byte)'S' &&
+                data[2] == (byte)'G')
+            {
+                return "This looks like a Nintendo Switch save, but " +
+                       "it failed its integrity checks — the file " +
+                       "may be damaged or only partly copied. " +
+                       "Re-extract it from the Switch and try again.";
+            }
+
+            bool sha1Valid;
+            using (var sha1 = new System.Security.Cryptography.SHA1Managed())
+            {
+                var computed = sha1.ComputeHash(data, 20, data.Length - 20);
+                sha1Valid = true;
+                for (int i = 0; i < 20; i++)
+                {
+                    if (data[i] != computed[i])
+                    {
+                        sha1Valid = false;
+                        break;
+                    }
+                }
+            }
+
+            if (sha1Valid == true)
+            {
+                return "This file has a valid Borderlands save " +
+                       "wrapper, but its contents did not parse as " +
+                       "Borderlands 2 or The Pre-Sequel on any " +
+                       "platform (PC, Xbox 360, PlayStation 3, " +
+                       "PlayStation Vita, NVIDIA SHIELD or Nintendo " +
+                       "Switch). It may be damaged, or a save from " +
+                       "a different Borderlands game.";
+            }
+
+            return "This does not look like a Borderlands 2 or " +
+                   "Pre-Sequel save the editor can open. The usual " +
+                   "causes: it is still inside its console " +
+                   "container (an Xbox 360 CON file, or a PS3/PS4 " +
+                   "save that has not been decrypted yet), it is a " +
+                   "save from a different game, or the file is " +
+                   "damaged. The Updates tab has step-by-step " +
+                   "Console guides for getting saves out of each " +
+                   "console.";
         }
 
         // ----------------------------------------------------------------

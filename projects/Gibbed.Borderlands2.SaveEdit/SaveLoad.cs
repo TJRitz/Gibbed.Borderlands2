@@ -91,19 +91,25 @@ namespace Gibbed.Borderlands2.SaveEdit
             string fileName = null;
             int filterIndex = -1;
 
+            // Console P0 pack (2026-12-02): the first filter is
+            // Auto-detect — the editor works out the platform from
+            // the file itself (see SaveOpenHelper). The per-platform
+            // filters stay as the manual override.
             var ofr = new MyOpenFileResult()
                 .FilterFiles(
                     ffc => ffc.AddFilter("sav", this._FilterIndex == 1)
-                              .WithDescription("PC Save Files")
+                              .WithDescription("Auto-detect platform (recommended)")
                               .AddFilter("sav", this._FilterIndex == 2)
-                              .WithDescription("Xbox 360 Save Files")
+                              .WithDescription("PC Save Files")
                               .AddFilter("sav", this._FilterIndex == 3)
-                              .WithDescription("PlayStation 3 Save Files")
+                              .WithDescription("Xbox 360 Save Files")
                               .AddFilter("sav", this._FilterIndex == 4)
-                              .WithDescription("PlayStation Vita Save Files")
+                              .WithDescription("PlayStation 3 Save Files")
                               .AddFilter("sav", this._FilterIndex == 5)
-                              .WithDescription("NVIDIA SHIELD Save Files")
+                              .WithDescription("PlayStation Vita Save Files")
                               .AddFilter("sav", this._FilterIndex == 6)
+                              .WithDescription("NVIDIA SHIELD Save Files")
+                              .AddFilter("sav", this._FilterIndex == 7)
                               .WithDescription("Nintendo Switch Save Files"))
                 .WithFileDo(s => fileName = s)
                 .WithFilterIndexDo(i => filterIndex = i);
@@ -125,8 +131,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._FilterIndex = filterIndex;
             SettingsViewModel.SetLastFolder(Path.GetDirectoryName(fileName));
 
+            // Index 1 is Auto-detect, reported as Platform.Invalid;
+            // SaveOpenHelper treats Invalid as "detect it". A
+            // specific filter is the manual override and wins
+            // whenever the file actually matches it.
             var platforms = new[]
             {
+                Platform.Invalid,
                 Platform.Invalid,
                 Platform.PC,
                 Platform.X360,
@@ -137,8 +148,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             };
 
             fileNameAction(fileName);
-            platformAction(filterIndex < 1 || filterIndex > 6
-                               ? Platform.PC
+            platformAction(filterIndex < 1 || filterIndex > 7
+                               ? Platform.Invalid
                                : platforms[filterIndex]);
         }
 

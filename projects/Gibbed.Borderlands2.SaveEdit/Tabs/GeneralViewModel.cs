@@ -118,14 +118,17 @@ namespace Gibbed.Borderlands2.SaveEdit
         [ImportingConstructor]
         public GeneralViewModel()
         {
+            // Names come from PlatformNames (GameInfo) so the
+            // dropdown, detection messages and the conversion
+            // guard all agree.
             this.Platforms = new ObservableCollection<PlatformDisplay>
             {
-                new PlatformDisplay("PC", Platform.PC),
-                new PlatformDisplay("Xbox 360", Platform.X360),
-                new PlatformDisplay("PlayStation 3", Platform.PS3),
-                new PlatformDisplay("PlayStation Vita", Platform.PSVita),
-                new PlatformDisplay("NVIDIA SHIELD", Platform.Shield),
-                new PlatformDisplay("Nintendo Switch", Platform.Switch),
+                new PlatformDisplay(PlatformNames.DisplayName(Platform.PC), Platform.PC),
+                new PlatformDisplay(PlatformNames.DisplayName(Platform.X360), Platform.X360),
+                new PlatformDisplay(PlatformNames.DisplayName(Platform.PS3), Platform.PS3),
+                new PlatformDisplay(PlatformNames.DisplayName(Platform.PSVita), Platform.PSVita),
+                new PlatformDisplay(PlatformNames.DisplayName(Platform.Shield), Platform.Shield),
+                new PlatformDisplay(PlatformNames.DisplayName(Platform.Switch), Platform.Switch),
             };
         }
 
@@ -153,10 +156,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             yield return new DelegateResult(() =>
             {
-                using (var input = File.OpenRead(fileName))
-                {
-                    saveFile = SaveFile.Deserialize(input, platform, DeserializeSettings.None);
-                }
+                saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
                 .Rescue<DllNotFoundException>().Execute(
                     x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
@@ -204,10 +204,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             yield return new DelegateResult(() =>
             {
-                using (var input = File.OpenRead(fileName))
-                {
-                    saveFile = SaveFile.Deserialize(input, platform, DeserializeSettings.None);
-                }
+                saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
                 .Rescue<DllNotFoundException>().Execute(
                     x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
@@ -255,10 +252,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             yield return new DelegateResult(() =>
             {
-                using (var input = File.OpenRead(fileName))
-                {
-                    saveFile = SaveFile.Deserialize(input, platform, DeserializeSettings.None);
-                }
+                saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
                 .Rescue<DllNotFoundException>().Execute(
                     x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
@@ -308,10 +302,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             yield return new DelegateResult(() =>
             {
-                using (var input = File.OpenRead(fileName))
-                {
-                    saveFile = SaveFile.Deserialize(input, platform, DeserializeSettings.None);
-                }
+                saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
                 .Rescue<DllNotFoundException>().Execute(
                     x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")

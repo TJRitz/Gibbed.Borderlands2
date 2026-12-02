@@ -93,6 +93,15 @@
                                 Margin="3"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
+                <!-- Console P0 pack (2026-12-02): point converters at
+                     the guides; the DLC guard itself lives in the
+                     save flow. -->
+                <TextBlock Grid.Row="3"
+                           Grid.Column="1"
+                           Margin="3,0,3,3"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjTextMuted}"
+                           Text="Changing Platform converts the save when you save. The editor warns first if the save has DLC that console never got. Step-by-step console guides are in the Updates tab." />
             </Grid>
         </Expander>
         <Expander Header="Importing"

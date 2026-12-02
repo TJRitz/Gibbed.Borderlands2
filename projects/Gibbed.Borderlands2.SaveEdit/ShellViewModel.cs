@@ -1210,10 +1210,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             yield return new DelegateResult(
                 () =>
                 {
-                    using (var input = File.OpenRead(fileName))
-                    {
-                        saveFile = SaveFile.Deserialize(input, platform, DeserializeSettings.None);
-                    }
+                    // Console P0 pack (2026-12-02): platform
+                    // auto-detection — the file identifies itself;
+                    // the dialog filter is now only an override.
+                    saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
 
                     // Added 2026-11-30 (TJRitz fork): opening a save drops a
                     // backup copy into a "backups" folder next to the exe -
@@ -1445,10 +1445,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             yield return new DelegateResult(
                 () =>
                 {
-                    using (var input = File.OpenRead(savePath))
-                    {
-                        saveFile = SaveFile.Deserialize(input, platform, DeserializeSettings.None);
-                    }
+                    saveFile = SaveOpenHelper.OpenSaveFile(savePath, platform);
 
                     this.ApplyDetectedGame(saveFile);
 
@@ -1540,6 +1537,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
+            if (this.ConfirmPlatformConversion(this.SaveFile) == false)
+            {
+                return;
+            }
+
             try
             {
                 this.WriteSave(this.SavePath, this.SaveFile);
@@ -1605,6 +1607,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     yield break;
                 }
+            }
+
+            if (this.ConfirmPlatformConversion(saveFile) == false)
+            {
+                yield break;
             }
 
             yield return new DelegateResult(
@@ -1686,6 +1693,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
+            if (this.ConfirmPlatformConversion(saveFile) == false)
+            {
+                yield break;
+            }
+
             yield return new DelegateResult(
                 () =>
                 {
@@ -1749,6 +1761,13 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             // No confirm-before-overwrite prompt either: the target
             // file is brand new, so there is nothing to overwrite.
+            // The DLC conversion guard still applies — a converted
+            // save to a new slot is still a conversion.
+            if (this.ConfirmPlatformConversion(saveFile) == false)
+            {
+                yield break;
+            }
+
             yield return new DelegateResult(
                 () =>
                 {
@@ -2068,9 +2087,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 MessageBoxImage.Warning);
         }
 
-        private void WriteSave(string savePath, SaveFile saveFile, bool warnSteamCloud = true)
+        // Every tab's viewmodel state written into the save
+        // object. Shared by WriteSave and the conversion guard so
+        // the guard judges exactly what would be written.
+        private void ExportAll(SaveFile saveFile, out Platform platform)
         {
-            this.General.ExportData(saveFile.SaveGame, out var platform);
+            this.General.ExportData(saveFile.SaveGame, out platform);
             this.Character.ExportData(saveFile.SaveGame);
             this.Vehicle.ExportData(saveFile.SaveGame);
             this.CurrencyOnHand.ExportData(saveFile.SaveGame);
@@ -2080,6 +2102,99 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.Mission.ExportData(saveFile.SaveGame);
             this.Skills.ExportData(saveFile.SaveGame);
             this.BlackMarket.ExportData(saveFile.SaveGame);
+        }
+
+        // DLC package ids of every item in the backpack and bank
+        // viewmodels. Bank items live in the save as packed
+        // serials, so the guard needs these from the decoded
+        // viewmodels to see bank content.
+        private List<int> CollectItemPackageIds()
+        {
+            var packageIds = new List<int>();
+            foreach (var slot in this.Backpack.Slots)
+            {
+                if (slot is BaseWeaponViewModel weapon)
+                {
+                    packageIds.Add(weapon.AssetLibrarySetId);
+                }
+                else if (slot is BaseItemViewModel item)
+                {
+                    packageIds.Add(item.AssetLibrarySetId);
+                }
+            }
+
+            foreach (var slot in this.Bank.Slots)
+            {
+                if (slot is BaseWeaponViewModel weapon)
+                {
+                    packageIds.Add(weapon.AssetLibrarySetId);
+                }
+                else if (slot is BaseItemViewModel item)
+                {
+                    packageIds.Add(item.AssetLibrarySetId);
+                }
+            }
+
+            return packageIds;
+        }
+
+        // Console P0 pack (2026-12-02): the DLC conversion guard.
+        // When a save is being written for a different platform
+        // than it was opened as, warn — never block — if it
+        // carries DLC the target console never got (Commander
+        // Lilith to PS3/X360/Vita/SHIELD; a Pre-Sequel save to
+        // Vita). Returns false only when the user declines.
+        private bool ConfirmPlatformConversion(SaveFile saveFile)
+        {
+            this.ExportAll(saveFile, out var targetPlatform);
+            if (targetPlatform == saveFile.Platform)
+            {
+                return true;
+            }
+
+            var findings = FileFormats.PlatformDlcGuard.FindConversionProblems(
+                saveFile.SaveGame,
+                saveFile.Game,
+                targetPlatform,
+                this.CollectItemPackageIds());
+            if (findings.Count == 0)
+            {
+                return true;
+            }
+
+            var sb = new StringBuilder();
+            sb.AppendLine(
+                "Converting this save to " +
+                PlatformNames.DisplayName(targetPlatform) +
+                " — heads up first.");
+            sb.AppendLine();
+            foreach (var finding in findings)
+            {
+                sb.AppendLine(
+                    "This save has " + finding.PackageDisplayName +
+                    " content (" + finding.Evidence + "). " +
+                    finding.Reason);
+                sb.AppendLine();
+            }
+
+            sb.AppendLine("Convert anyway? Nothing is blocked — your call.");
+            sb.AppendLine();
+            sb.AppendLine(
+                "Tip: give the converted save a fresh GUID and an " +
+                "unused slot on the General tab so it does not " +
+                "clash with a character already on that console.");
+
+            return MessageBox.Show(
+                       sb.ToString(),
+                       "DLC this console never got",
+                       MessageBoxButton.YesNo,
+                       MessageBoxImage.Warning,
+                       MessageBoxResult.No) == MessageBoxResult.Yes;
+        }
+
+        private void WriteSave(string savePath, SaveFile saveFile, bool warnSteamCloud = true)
+        {
+            this.ExportAll(saveFile, out var platform);
 
             if (saveFile.SaveGame != null &&
                 saveFile.SaveGame.WeaponData != null)

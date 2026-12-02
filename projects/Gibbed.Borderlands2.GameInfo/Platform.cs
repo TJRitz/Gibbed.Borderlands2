@@ -34,4 +34,49 @@ namespace Gibbed.Borderlands2.GameInfo
         Switch,
         // ReSharper restore InconsistentNaming
     }
+
+    // Added 2026-12-02 (TJRitz fork, console P0 pack): the one
+    // place platform display names live, so the General tab
+    // dropdown, auto-detection messages and the DLC conversion
+    // guard all call every platform by the same name.
+    public static class PlatformNames
+    {
+        public static string DisplayName(Platform platform)
+        {
+            switch (platform)
+            {
+                case Platform.PC:
+                {
+                    return "PC";
+                }
+
+                case Platform.X360:
+                {
+                    return "Xbox 360";
+                }
+
+                case Platform.PS3:
+                {
+                    return "PlayStation 3";
+                }
+
+                case Platform.PSVita:
+                {
+                    return "PlayStation Vita";
+                }
+
+                case Platform.Shield:
+                {
+                    return "NVIDIA SHIELD";
+                }
+
+                case Platform.Switch:
+                {
+                    return "Nintendo Switch";
+                }
+            }
+
+            return "unknown platform";
+        }
+    }
 }
