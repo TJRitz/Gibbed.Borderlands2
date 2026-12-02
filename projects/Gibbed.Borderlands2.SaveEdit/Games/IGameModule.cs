@@ -123,8 +123,11 @@ namespace Gibbed.Borderlands2.SaveEdit.Games
         // from the shell's game switcher.
         public static void SetCurrent(GameKind kind)
         {
-            _Current = For(kind);
+            // Load the data set first: if the load ever fails, the
+            // module and InfoManager both stay on the old game
+            // instead of disagreeing about which game is active.
             InfoManager.SetGame(kind);
+            _Current = For(kind);
         }
     }
 }

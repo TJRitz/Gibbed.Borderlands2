@@ -96,62 +96,26 @@ namespace Gibbed.Borderlands2.SaveEdit
             SanityCheckerSettings.IsEnabledChanged += sanityHandler;
         }
 
-        private static string GenerateDisplayName(string weaponTypePath, string prefixPartPath, string titlePartPath)
-        {
-            if (titlePartPath != "None" &&
-                InfoManager.WeaponNameParts.TryGetValue(titlePartPath, out var titlePart) == true &&
-                string.IsNullOrEmpty(titlePart.Name) == false)
-            {
-                var text = titlePart.Name;
-
-                if (prefixPartPath != "None" &&
-                    InfoManager.WeaponNameParts.TryGetValue(prefixPartPath, out var prefixPart) == true &&
-                    string.IsNullOrEmpty(prefixPart.Name) == false)
-                {
-                    text = prefixPart.Name + " " + text;
-                }
-
-                return text;
-            }
-
-            return "Unknown Weapon";
-        }
-
-        // Added 2026-12-01: a balance outside the 358-balance game
-        // mapping is a modded (custom) weapon. It groups under
-        // "Custom Items" and, when its name parts don't resolve,
-        // the row shows the raw balance name instead of "Unknown
-        // Weapon" so the user can see what they have.
+        // Added 2026-12-01: a balance outside the game's explicit
+        // balance -> category mapping is a modded (custom) weapon. It
+        // groups under "Custom Items" and, when its name parts don't
+        // resolve, the row shows the raw balance name instead of
+        // "Unknown Weapon" so the user can see what they have. The
+        // naming/category logic itself lives in SlotDisplay now, so
+        // Search Saves shows exactly the names this list shows.
         private bool IsCustomBalance
         {
             get
             {
-                return string.IsNullOrEmpty(this.Balance) == false &&
-                    CategoryMap.ContainsKey(this.Balance) == false;
-            }
-        }
-
-        // Phase 1 (unified editor): the active game's explicit
-        // balance -> category mapping.
-        private static System.Collections.Generic.Dictionary<string, WeaponTypeKind> CategoryMap
-        {
-            get
-            {
-                return GameModules.Current.Kind == GameKind.PreSequel
-                           ? WeaponCategoryDataTps.ByBalance
-                           : WeaponCategoryData.ByBalance;
+                return SlotDisplay.IsCustomWeaponBalance(
+                    this.Balance, GameModules.Current.Kind);
             }
         }
 
         private void UpdateDisplayName()
         {
-            var name = GenerateDisplayName(this.WeaponType, this.PrefixPart, this.TitlePart);
-            if (name == "Unknown Weapon" && this.IsCustomBalance == true)
-            {
-                name = HybridViewModel.FriendlyPartName(this.Balance);
-            }
-
-            this.DisplayName = name;
+            this.DisplayName = SlotDisplay.WeaponDisplayName(
+                this._Weapon, GameModules.Current.Kind);
         }
 
         #region Properties
@@ -533,20 +497,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                // Guarded 2026-12-01: the slot list groups and sorts
-                // by these properties during its first refresh, so a
-                // throw here (odd balance, game-data gap) must never
-                // take the whole Backpack/Bank page down with it.
-                try
-                {
-                    return this.IsCustomBalance == true
-                        ? "Custom Items"
-                        : GetDisplayNameForWeaponType(GetWeaponType(this.Balance, this.WeaponType));
-                }
-                catch
-                {
-                    return "Custom Items";
-                }
+                return SlotDisplay.WeaponCategory(
+                    this._Weapon, GameModules.Current.Kind);
             }
         }
 
@@ -554,155 +506,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                try
-                {
-                    return this.IsCustomBalance == true
-                        ? 7
-                        : GetWeaponTypeOrder(GetWeaponType(this.Balance, this.WeaponType));
-                }
-                catch
-                {
-                    return 7;
-                }
+                return SlotDisplay.WeaponCategoryOrder(
+                    this._Weapon, GameModules.Current.Kind);
             }
         }
 
-        private static WeaponTypeKind GetWeaponType(string balance, string weaponTypeAsset)
-        {
-            // 1. Explicit category data: every game balance is listed.
-            if (string.IsNullOrEmpty(balance) == false &&
-                CategoryMap.TryGetValue(balance, out var category) == true)
-            {
-                return category;
-            }
-
-            // 2. Modded balances only from here: the slot's own weapon
-            // type asset, when the game data knows it.
-            if (string.IsNullOrEmpty(weaponTypeAsset) == false &&
-                InfoManager.WeaponTypes.TryGetValue(weaponTypeAsset, out var typeDefinition) == true)
-            {
-                return typeDefinition.Type;
-            }
-
-            // 3. The balance definition's type, inherited through its
-            // base chain (covers a balance added to the data before the
-            // category map is regenerated).
-            if (string.IsNullOrEmpty(balance) == false &&
-                InfoManager.WeaponBalance.TryGetValue(balance, out var definition) == true)
-            {
-                for (var current = definition; current != null; current = current.Base)
-                {
-                    if (current.WeaponType != null)
-                    {
-                        return current.WeaponType.Type;
-                    }
-                }
-            }
-
-            if (string.IsNullOrEmpty(balance) == false)
-            {
-                if (balance.IndexOf("Weap_Pistol", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    return WeaponTypeKind.Pistol;
-                }
-                if (balance.IndexOf("Weap_SMG", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    return WeaponTypeKind.SMG;
-                }
-                if (balance.IndexOf("Weap_AssaultRifle", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    return WeaponTypeKind.AssaultRifle;
-                }
-                if (balance.IndexOf("Weap_Shotgun", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    return WeaponTypeKind.Shotgun;
-                }
-                if (balance.IndexOf("Weap_SniperRifle", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    return WeaponTypeKind.SniperRifle;
-                }
-                if (balance.IndexOf("Weap_Launcher", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    return WeaponTypeKind.RocketLauncher;
-                }
-            }
-
-            return WeaponTypeKind.Unknown;
-        }
-
-        private static string GetDisplayNameForWeaponType(WeaponTypeKind weaponType)
-        {
-            switch (weaponType)
-            {
-                case WeaponTypeKind.Pistol:
-                {
-                    return "Pistols";
-                }
-                case WeaponTypeKind.SMG:
-                {
-                    return "SMGs";
-                }
-                case WeaponTypeKind.AssaultRifle:
-                {
-                    return "Assault Rifles";
-                }
-                case WeaponTypeKind.Shotgun:
-                {
-                    return "Shotguns";
-                }
-                case WeaponTypeKind.SniperRifle:
-                {
-                    return "Sniper Rifles";
-                }
-                case WeaponTypeKind.RocketLauncher:
-                {
-                    return "Rocket Launchers";
-                }
-                case WeaponTypeKind.Laser:
-                {
-                    return "Lasers";
-                }
-            }
-
-            return "Unknown";
-        }
-
-        private static int GetWeaponTypeOrder(WeaponTypeKind weaponType)
-        {
-            switch (weaponType)
-            {
-                case WeaponTypeKind.Pistol:
-                {
-                    return 0;
-                }
-                case WeaponTypeKind.SMG:
-                {
-                    return 1;
-                }
-                case WeaponTypeKind.AssaultRifle:
-                {
-                    return 2;
-                }
-                case WeaponTypeKind.Shotgun:
-                {
-                    return 3;
-                }
-                case WeaponTypeKind.SniperRifle:
-                {
-                    return 4;
-                }
-                case WeaponTypeKind.RocketLauncher:
-                {
-                    return 5;
-                }
-                case WeaponTypeKind.Laser:
-                {
-                    return 6;
-                }
-            }
-
-            return 7;
-        }
         #endregion
 
         #region Assets

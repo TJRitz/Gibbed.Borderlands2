@@ -75,6 +75,14 @@
                        Foreground="{DynamicResource TjText}">
                 <Run Text="What's new in the next update" FontWeight="Bold" FontSize="15" />
             </TextBlock>
+            <TextBlock Text="Search Saves" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="— New Search Saves section: find any gun or item across all your saves at once. Pick a folder (your Borderlands 2 or Pre-Sequel save folder has a one-click button) or pick save files, and the editor reads every save in it — Borderlands 2 and Pre-Sequel saves can sit in the same folder — and lists every backpack, bank and equipped item with its name, type, level (OP levels included), rarity and parts, plus which character and save file it lives in. Type to filter by name, type, character, file or even a part name; narrow further by game, location, rarity or level range. Clicking a result shows its parts and its stat card read-only, at the item's own level, and Copy Code puts its BL2( / BLOZ( code on the clipboard so you can paste it into another save's Backpack or Bank. Searching never touches your saves: files are opened read-only, results come from the files on disk (unsaved edits in the open save aren't included), and the save you have open is left exactly as it was. A file that isn't a readable save is skipped and listed with the reason instead of stopping the scan, big folders load in chunks with a progress bar and a Cancel button, and Settings can hide the section. Honest limits: PC saves only, item rarity isn't in the game data so the rarity filter covers weapons (items show &quot;—&quot;), and Pre-Sequel stat cards say &quot;coming soon&quot; like they do in Browse Gear." />
+            </TextBlock>
+            <TextBlock Text="Pre-Sequel loading fix" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="— Fixed: switching the editor to The Pre-Sequel — or opening a Pre-Sequel save — crashed, because the Pre-Sequel customization data named character usages (Gladiator, Enforcer, Baroness and friends) the editor's data definitions didn't know, and the whole Pre-Sequel data set failed to load. The missing usages are defined now, and a failed game switch can no longer leave the editor half-switched." />
+            </TextBlock>
             <TextBlock Text="Black-rarity highlighting" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">

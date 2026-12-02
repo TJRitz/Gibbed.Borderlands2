@@ -35,5 +35,20 @@ namespace Gibbed.Borderlands2.GameInfo
         BanditTech,
         Hovercraft,
         FanBoat,
+
+        // The Pre-Sequel usages (added 2026-12-02): the TPS
+        // customizations dump names these, and without them the
+        // whole TPS data set failed to load (StringEnumConverter
+        // throws on an unknown name), so switching the editor to
+        // The Pre-Sequel -- or opening a TPS save -- crashed.
+        // Appended so existing numeric values never shift.
+        Gladiator,
+        Enforcer,
+        Lawbringer,
+        Doppel,
+        Baroness,
+        Prototype,
+        MoonBuggy,
+        StingRay,
     }
 }

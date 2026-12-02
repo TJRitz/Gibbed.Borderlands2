@@ -196,6 +196,8 @@
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBackpack, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Bank"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBank, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Search Saves"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideSearchSaves, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Hybrid"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideHybrid, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Missions"
@@ -461,6 +463,8 @@
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBackpack, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Bank"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBank, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Search Saves"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideSearchSaves, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Hybrid"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideHybrid, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Missions"

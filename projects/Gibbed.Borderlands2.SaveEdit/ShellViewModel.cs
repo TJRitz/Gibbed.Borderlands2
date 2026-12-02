@@ -63,6 +63,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private ProfileViewModel _Profile;
         private BlackMarketViewModel _BlackMarket;
         private DlcUnlocksViewModel _DlcUnlocks;
+        private SearchSavesViewModel _SearchSaves;
         private SettingsViewModel _Settings;
 
         [Import(typeof(GeneralViewModel))]
@@ -261,6 +262,20 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Added 2026-12-01: Search Saves tab (read-only multi-save
+        // gear search; owns no save state).
+        [Import(typeof(SearchSavesViewModel))]
+        public SearchSavesViewModel SearchSaves
+        {
+            get { return this._SearchSaves; }
+
+            set
+            {
+                this._SearchSaves = value;
+                this.NotifyOfPropertyChange(nameof(SearchSaves));
+            }
+        }
+
         // Added 2026-11-29: Settings tab (theme picker, hide sections,
         // auto-maximize).
         [Import(typeof(SettingsViewModel))]
@@ -293,7 +308,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // TwoWay to each other in a chain, so any one of them
         // coercing its index to -1 — a collapsed selector, a hidden
         // item — emptied the whole content area: every tab rendered
-        // black). 15 is Updates, matching the _IsAboutSelected start
+        // black). 16 is Updates, matching the _IsAboutSelected start
         // below.
         //
         // Reworked 2026-12-01 (build #243): the TabControl that used
@@ -310,11 +325,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         // section renders immediately — save or no save. Save-gated
         // sections stay disabled until a save opens and show an
         // empty-state card instead of a black pane.
-        private int _SelectedSectionIndex = 15;
+        private int _SelectedSectionIndex = 16;
 
-        // Section indices, in picker order. Raw (13) has no viewmodel
+        // Section indices, in picker order. Raw (14) has no viewmodel
         // — its PropertyGrid is hosted directly in ShellView.
-        // DLC Unlocks (12) added 2026-12-01, after Black Market.
+        // DLC Unlocks (13) added 2026-12-01, after Black Market.
+        // Search Saves (7) added 2026-12-01, after Bank (it sits
+        // with the gear sections); everything below it shifted by
+        // one, and the XAML pickers carry the same order.
         private const int SectionGeneral = 0;
         private const int SectionCharacter = 1;
         private const int SectionVehicle = 2;
@@ -322,17 +340,18 @@ namespace Gibbed.Borderlands2.SaveEdit
         private const int SectionFastTravel = 4;
         private const int SectionBackpack = 5;
         private const int SectionBank = 6;
-        private const int SectionHybrid = 7;
-        private const int SectionMissions = 8;
-        private const int SectionSkills = 9;
-        private const int SectionProfile = 10;
-        private const int SectionBlackMarket = 11;
-        private const int SectionDlcUnlocks = 12;
-        private const int SectionRaw = 13;
-        private const int SectionTJRecommendations = 14;
-        private const int SectionUpdates = 15;
-        private const int SectionErrorLog = 16;
-        private const int SectionSettings = 17;
+        private const int SectionSearchSaves = 7;
+        private const int SectionHybrid = 8;
+        private const int SectionMissions = 9;
+        private const int SectionSkills = 10;
+        private const int SectionProfile = 11;
+        private const int SectionBlackMarket = 12;
+        private const int SectionDlcUnlocks = 13;
+        private const int SectionRaw = 14;
+        private const int SectionTJRecommendations = 15;
+        private const int SectionUpdates = 16;
+        private const int SectionErrorLog = 17;
+        private const int SectionSettings = 18;
         private bool _steamCloudWarningShown;
         private bool _IsHybridSelected;
         private bool _IsTJRecommendationsSelected;
@@ -673,8 +692,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         // with either open: its save-side buttons need a save, its
         // profile unlock needs profile.bin, and each side disables
         // itself honestly when its file is missing. App-level
-        // sections (TJ's Picks, Updates, Error Log, Settings) are
-        // always enabled.
+        // sections (Search Saves, TJ's Picks, Updates, Error Log,
+        // Settings) are always enabled.
         public bool IsActiveSectionEnabled
         {
             get
@@ -686,6 +705,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     case SectionDlcUnlocks:
                         return this._SaveFile != null ||
                                string.IsNullOrEmpty(this._ProfilePath) == false;
+                    case SectionSearchSaves:
                     case SectionTJRecommendations:
                     case SectionUpdates:
                     case SectionErrorLog:
@@ -716,6 +736,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 return this._SelectedSectionIndex != SectionProfile &&
+                       this._SelectedSectionIndex != SectionSearchSaves &&
                        this._SelectedSectionIndex != SectionTJRecommendations &&
                        this._SelectedSectionIndex != SectionUpdates &&
                        this._SelectedSectionIndex != SectionErrorLog &&
@@ -753,6 +774,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case SectionFastTravel: return this._FastTravel;
                 case SectionBackpack: return this._Backpack;
                 case SectionBank: return this._Bank;
+                case SectionSearchSaves: return this._SearchSaves;
                 case SectionHybrid: return this._Hybrid;
                 case SectionMissions: return this._Mission;
                 case SectionSkills: return this._Skills;
@@ -800,6 +822,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._DlcUnlocks != null)
             {
                 this._DlcUnlocks.Refresh();
+            }
+
+            // Search Saves' quick-scan buttons follow the save
+            // folders that exist right now.
+            if (this._SelectedSectionIndex == SectionSearchSaves &&
+                this._SearchSaves != null)
+            {
+                this._SearchSaves.Refresh();
             }
         }
 

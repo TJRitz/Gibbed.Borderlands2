@@ -1859,6 +1859,20 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Added 2026-12-01 (TJRitz fork): Search Saves section.
+        public bool HideSearchSaves
+        {
+            get { return this.GetHidden("Search Saves"); }
+            set
+            {
+                if (this.GetHidden("Search Saves") != value)
+                {
+                    this.SetHidden("Search Saves", value);
+                    this.NotifyOfPropertyChange(nameof(HideSearchSaves));
+                }
+            }
+        }
+
         public bool HideHybrid
         {
             get { return this.GetHidden("Hybrid"); }

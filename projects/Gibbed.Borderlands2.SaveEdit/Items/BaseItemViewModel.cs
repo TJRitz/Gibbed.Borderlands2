@@ -73,16 +73,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             var itemTypeFilters = new List<ItemTypeFilter>()
             {
                 new ItemTypeFilter("All", ItemType.Unknown),
-                new ItemTypeFilter(GetDisplayNameForItemType(ItemType.Artifact), ItemType.Artifact),
-                new ItemTypeFilter(GetDisplayNameForItemType(ItemType.ClassMod),
+                new ItemTypeFilter(SlotDisplay.GetDisplayNameForItemType(ItemType.Artifact, GameModules.Current.Kind), ItemType.Artifact),
+                new ItemTypeFilter(SlotDisplay.GetDisplayNameForItemType(ItemType.ClassMod, GameModules.Current.Kind),
                                    ItemType.ClassMod,
                                    ItemType.CrossDLCClassMod),
-                new ItemTypeFilter(GetDisplayNameForItemType(ItemType.GrenadeMod), ItemType.GrenadeMod),
-                new ItemTypeFilter(GetDisplayNameForItemType(ItemType.MissionItem), ItemType.MissionItem),
-                new ItemTypeFilter(GetDisplayNameForItemType(ItemType.Shield), ItemType.Shield),
-                new ItemTypeFilter(GetDisplayNameForItemType(ItemType.UsableCustomizationItem),
+                new ItemTypeFilter(SlotDisplay.GetDisplayNameForItemType(ItemType.GrenadeMod, GameModules.Current.Kind), ItemType.GrenadeMod),
+                new ItemTypeFilter(SlotDisplay.GetDisplayNameForItemType(ItemType.MissionItem, GameModules.Current.Kind), ItemType.MissionItem),
+                new ItemTypeFilter(SlotDisplay.GetDisplayNameForItemType(ItemType.Shield, GameModules.Current.Kind), ItemType.Shield),
+                new ItemTypeFilter(SlotDisplay.GetDisplayNameForItemType(ItemType.UsableCustomizationItem, GameModules.Current.Kind),
                                    ItemType.UsableCustomizationItem),
-                new ItemTypeFilter(GetDisplayNameForItemType(ItemType.UsableItem), ItemType.UsableItem),
+                new ItemTypeFilter(SlotDisplay.GetDisplayNameForItemType(ItemType.UsableItem, GameModules.Current.Kind), ItemType.UsableItem),
             };
             this._ItemTypeFilters = itemTypeFilters;
 
@@ -180,53 +180,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             return false;
         }
 
-        private static string GenerateDisplayName(string itemPath, string prefixPartPath, string titlePartPath)
-        {
-            string name = null;
-            bool hasFullName = false;
-
-            if (itemPath != "None" && InfoManager.Items.TryGetValue(itemPath, out var item) == true)
-            {
-                name = item.Name;
-                hasFullName = item.HasFullName;
-            }
-
-            if (hasFullName == false &&
-                titlePartPath != "None" &&
-                InfoManager.ItemNameParts.TryGetValue(titlePartPath, out var titlePart) == true)
-            {
-                name = titlePart.Name;
-            }
-
-            if (name != null &&
-                prefixPartPath != "None" &&
-                InfoManager.ItemNameParts.TryGetValue(prefixPartPath, out var prefixPart) == true &&
-                string.IsNullOrEmpty(prefixPart.Name) == false)
-            {
-                name = prefixPart.Name + " " + name;
-            }
-
-            if (string.IsNullOrEmpty(name) == false)
-            {
-                return name;
-            }
-
-            return "Unknown Item";
-        }
-
+        // The naming/category logic lives in SlotDisplay now, so
+        // Search Saves shows exactly the names this list shows
+        // (2026-12-01).
         private void UpdateDisplayName()
         {
-            var name = GenerateDisplayName(this.Item, this.PrefixPart, this.TitlePart);
-            // Added 2026-12-01: a custom (unknown) item shows its
-            // raw item name so the user can see what they have.
-            if (name == "Unknown Item" &&
-                string.IsNullOrEmpty(this.Item) == false &&
-                InfoManager.Items.TryGetValue(this.Item, out var _) == false)
-            {
-                name = HybridViewModel.FriendlyPartName(this.Item);
-            }
-
-            this.DisplayName = name;
+            this.DisplayName = SlotDisplay.ItemDisplayName(this._Item);
         }
 
         #region Properties
@@ -607,26 +566,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                // Guarded 2026-12-01: the slot list groups and sorts
-                // by these properties during its first refresh, so a
-                // throw here (odd item, game-data gap) must never
-                // take the whole Backpack/Bank page down with it.
-                try
-                {
-                    // Added 2026-12-01: an item the game data doesn't
-                    // know is a modded (custom) item — it groups under
-                    // "Custom Items" instead of "Unknown", and its row
-                    // shows the raw item name (see UpdateDisplayName).
-                    if (InfoManager.Items.TryGetValue(this.Item, out var item) == false)
-                    {
-                        return "Custom Items";
-                    }
-                    return GetDisplayNameForItemType(item.Type);
-                }
-                catch
-                {
-                    return "Custom Items";
-                }
+                return SlotDisplay.ItemCategory(
+                    this._Item, GameModules.Current.Kind);
             }
         }
 
@@ -634,107 +575,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                try
-                {
-                    if (InfoManager.Items.TryGetValue(this.Item, out var item) == false)
-                    {
-                        return 7;
-                    }
-                    return GetItemTypeOrder(item.Type);
-                }
-                catch
-                {
-                    return 7;
-                }
+                return SlotDisplay.ItemCategoryOrder(this._Item);
             }
         }
         #endregion
-
-        private static string GetDisplayNameForItemType(ItemType itemType)
-        {
-            switch (itemType)
-            {
-                case ItemType.Artifact:
-                {
-                    // Phase 1: artifacts are Oz Kits in The Pre-Sequel.
-                    return GameModules.Current.ArtifactLabel;
-                }
-
-                case ItemType.ClassMod:
-                case ItemType.CrossDLCClassMod:
-                {
-                    return "Class Mods";
-                }
-
-                case ItemType.GrenadeMod:
-                {
-                    return "Grenade Mods";
-                }
-
-                case ItemType.MissionItem:
-                {
-                    return "Mission Items";
-                }
-
-                case ItemType.Shield:
-                {
-                    return "Shields";
-                }
-
-                case ItemType.UsableCustomizationItem:
-                {
-                    return "Customizations";
-                }
-
-                case ItemType.UsableItem:
-                {
-                    return "Personal";
-                }
-            }
-
-            return "Unknown";
-        }
-
-        // Added 2026-11-30 (TJRitz fork): the order the item kinds sort
-        // in inside the Items group — shields, grenade mods, class mods,
-        // relics, customizations, mission items, personal, unknown.
-        private static int GetItemTypeOrder(ItemType itemType)
-        {
-            switch (itemType)
-            {
-                case ItemType.Shield:
-                {
-                    return 0;
-                }
-                case ItemType.GrenadeMod:
-                {
-                    return 1;
-                }
-                case ItemType.ClassMod:
-                case ItemType.CrossDLCClassMod:
-                {
-                    return 2;
-                }
-                case ItemType.Artifact:
-                {
-                    return 3;
-                }
-                case ItemType.UsableCustomizationItem:
-                {
-                    return 4;
-                }
-                case ItemType.MissionItem:
-                {
-                    return 5;
-                }
-                case ItemType.UsableItem:
-                {
-                    return 6;
-                }
-            }
-
-            return 7;
-        }
 
         #region Assets
         // Internal so the Hybrid tab can build its unfiltered item
