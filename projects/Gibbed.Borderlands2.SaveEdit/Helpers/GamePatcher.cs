@@ -1104,7 +1104,10 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var patched = new byte?[original.Length];
             var jump = new byte[] { 0xE9, 0x21, 0x36, 0xFD, 0xFF };
-            Array.Copy(jump, 0, patched, 26, jump.Length);
+            for (int i = 0; i < jump.Length; i++)
+            {
+                patched[26 + i] = jump[i];
+            }
 
             return new PatchSite()
             {
@@ -1135,7 +1138,10 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var patched = new byte?[original.Length];
             var jump = new byte[] { 0xE9, 0xC7, 0x56, 0x06, 0x00 };
-            Array.Copy(jump, 0, patched, 30, jump.Length);
+            for (int i = 0; i < jump.Length; i++)
+            {
+                patched[30 + i] = jump[i];
+            }
 
             return new PatchSite()
             {
