@@ -83,6 +83,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             try
             {
+                EnableTls12();
+
                 var request = (HttpWebRequest)WebRequest.Create(LatestReleaseUrl);
                 request.UserAgent = "TJRitz-Borderlands2-SaveEdit";
                 request.Accept = "application/vnd.github.v3+json";
@@ -212,6 +214,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             try
             {
+                EnableTls12();
+
                 if (string.IsNullOrEmpty(downloadUrl) == true ||
                     downloadUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase) == false)
                 {
@@ -281,6 +285,26 @@ namespace Gibbed.Borderlands2.SaveEdit
             catch
             {
                 return false;
+            }
+        }
+
+        // GitHub requires TLS 1.2 or newer, but this app targets
+        // .NET Framework 4.0, whose default protocols stop at TLS 1.1 —
+        // every update check died in the handshake ("Could not check
+        // for updates", caught by TJ's own 1.0.2 test, 2026-12-03).
+        // Tls12 has no enum member on net40, so it goes in by its
+        // numeric value (3072). The runtime on modern Windows is
+        // 4.8, which honors it.
+        private static void EnableTls12()
+        {
+            try
+            {
+                ServicePointManager.SecurityProtocol =
+                    ServicePointManager.SecurityProtocol | (SecurityProtocolType)3072;
+            }
+            catch
+            {
+                // Never let protocol setup break the update check.
             }
         }
 
