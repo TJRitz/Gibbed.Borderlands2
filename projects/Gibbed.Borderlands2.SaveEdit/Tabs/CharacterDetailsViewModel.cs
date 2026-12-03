@@ -281,7 +281,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void DoRegenerateGuid()
         {
-            this.SaveGuid = Guid.NewGuid().ToString();
+            this.SaveGuid = System.Guid.NewGuid().ToString();
         }
 
         public void DoClearInternals()
@@ -330,8 +330,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             saveGame.ReceivedDefaultWeapon = this.ReceivedDefaultWeapon;
             saveGame.SaveGameId = this.SaveGameId;
 
-            Guid guid;
-            if (Guid.TryParse(this.SaveGuid, out guid) == true)
+            System.Guid guid;
+            if (System.Guid.TryParse(this.SaveGuid, out guid) == true)
             {
                 saveGame.SaveGuid = guid;
             }
@@ -369,7 +369,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             try
             {
                 var stats = new FileFormats.PlayerStats();
-                var endian = platform.GetEndian();
+                var endian = platform == Platform.X360 || platform == Platform.PS3 ? Gibbed.IO.Endian.Big : Gibbed.IO.Endian.Little;
                 if (saveGame.StatsData != null &&
                     saveGame.StatsData.Length > 0 &&
                     FileFormats.PlayerStats.IsSupportedVersion(saveGame.StatsData, endian) == true)

@@ -1924,7 +1924,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public bool HideCharacter
         {
-            get { return this.IsSectionHidden("Character"); }
+            get { return this.GetHidden("Character"); }
             set
             {
                 if (this.SetSectionHidden("Character", value) == true)
@@ -1936,7 +1936,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public bool HideInventory
         {
-            get { return this.IsSectionHidden("Inventory"); }
+            get { return this.GetHidden("Inventory"); }
             set
             {
                 if (this.SetSectionHidden("Inventory", value) == true)
@@ -1948,7 +1948,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public bool HideProgress
         {
-            get { return this.IsSectionHidden("Progress"); }
+            get { return this.GetHidden("Progress"); }
             set
             {
                 if (this.SetSectionHidden("Progress", value) == true)
@@ -1960,7 +1960,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public bool HideProfile
         {
-            get { return this.IsSectionHidden("Profile"); }
+            get { return this.GetHidden("Profile"); }
             set
             {
                 if (this.SetSectionHidden("Profile", value) == true)
@@ -1972,7 +1972,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public bool HideUpdates
         {
-            get { return this.IsSectionHidden("Updates"); }
+            get { return this.GetHidden("Updates"); }
             set
             {
                 if (this.SetSectionHidden("Updates", value) == true)

@@ -342,8 +342,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.RefreshMementos();
             this.MaxBankSlots = saveGame.MaxBankSlots;
             this.SlotDataText = string.Format(
-                "inventory slot records on file: {0} (the game's per-slot bookkeeping; preserved exactly as stored).",
-                saveGame.InventorySlotData.Count);
+                "inventory slot bookkeeping: slot max {0}, weapon-ready max {1}, quick slots flourished {2} (preserved exactly as stored).",
+                saveGame.InventorySlotData.InventorySlotMax,
+                saveGame.InventorySlotData.WeaponReadyMax,
+                saveGame.InventorySlotData.NumQuickSlotsFlourished);
         }
 
         public void ExportData(WillowTwoPlayerSaveGame saveGame)
@@ -405,7 +407,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (this.Mission == null ||
                 this.Mission.MarkMissionRewardOwed(this.SelectedPlaythroughIndex, missionPath) == false)
             {
-                missionData.Status = MissionStatus.Complete;
+                missionData.Status = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.MissionStatus.Complete;
                 missionData.NeedsRewards = true;
             }
 
