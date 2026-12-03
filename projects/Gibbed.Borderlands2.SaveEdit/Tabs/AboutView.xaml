@@ -84,7 +84,15 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-                        <Expander Header="What's new in v1.0.8" IsExpanded="True" Margin="0,4,0,4">
+                        <Expander Header="What's new in v1.0.9" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="Game picker phantom entry gone" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— 1.0.8's game picker showed a stray &quot;&gt;&quot; as its first entry. A stray character from the 1.0.8 tooltip edit landed inside the picker's markup, and loose text in a dropdown becomes an entry — so the two games sat one position too low and picking by position would have switched to the wrong game's data. The stray character is gone, the picker holds exactly Borderlands 2 and The Pre-Sequel again, and a test guard now fails the build if a stray character ever sneaks back in." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
+                        <Expander Header="What's new in v1.0.8" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Scroll from anywhere" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">

@@ -8,6 +8,11 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.0.9] - 2026-12-03
+
+### Fixed
+- **Game picker phantom entry**: 1.0.8's picker showed a stray ">" as its first entry and selected it. A stray character from the 1.0.8 tooltip edit landed inside the picker's XAML, and loose text inside a ComboBox becomes an item — so Borderlands 2 sat at position two and The Pre-Sequel at position three, and picking by position would have switched to the wrong game's data. The stray character is gone; the picker holds exactly the two games again, and a harness guard now fails the build if a stray tag-close ever sneaks back into the shell markup.
+
 ## [1.0.8] - 2026-12-03
 
 ### Fixed
