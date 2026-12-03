@@ -549,29 +549,32 @@
                             Padding="2,6"
                             ToolTip="Save Library — show or hide your saves">
                         <c:Message.Attach>[Event Click] = [Action ToggleSaveLibrary]</c:Message.Attach>
-                        <TextBlock FontSize="12">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Text"
-                                            Value="▶" />
-                                    <!-- Optical centering (2026-12-03): the
-                                         triangle glyphs carry side-bearing
-                                         space, so the ink sits off-center;
-                                         nudge each state toward center. -->
-                                    <Setter Property="Margin"
-                                            Value="-2,0,0,0" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Path=SaveLibrary.IsOpen}"
-                                                     Value="True">
-                                            <Setter Property="Text"
-                                                    Value="◀" />
-                                            <Setter Property="Margin"
-                                                    Value="2,0,0,0" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                        <!-- Drawn triangle, not a font glyph (2026-12-03):
+                             the ▶/◀ characters carry side bearings and
+                             a text baseline, so the ink never sat
+                             dead center. A Path's geometry is exact —
+                             9x11, centered both ways. -->
+                        <Grid Width="9"
+                              Height="11"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center">
+                            <Path Fill="{DynamicResource TjText}"
+                                  Stretch="Fill">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Data"
+                                                Value="M 0,0 L 9,5.5 L 0,11 Z" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Path=SaveLibrary.IsOpen}"
+                                                         Value="True">
+                                                <Setter Property="Data"
+                                                        Value="M 9,0 L 0,5.5 L 9,11 Z" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                        </Grid>
                     </Button>
                 </Border>
                 <Border Grid.Column="0"
