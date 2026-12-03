@@ -221,85 +221,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // The profile actions belong to the active game's cards, so
-        // they only run when the open profile is that game's
-        // profile — a Borderlands 2 profile left open while the
-        // editor shows Pre-Sequel cards must not receive a
-        // Pre-Sequel unlock (and vice versa).
-        private bool ProfileMatchesCurrentGame
-        {
-            get
-            {
-                return this._Profile != null &&
-                       this._Profile.IsLoaded == true &&
-                       this._Profile.GameKind ==
-                           GameInfo.InfoManager.CurrentGame;
-            }
-        }
-
-        public bool CanUnlockProfile
-        {
-            get
-            {
-                return this.ProfileMatchesCurrentGame == true &&
-                       this._Profile.HasCustomizationRecord == true &&
-                       this._Profile.CustomizationsAllUnlocked == false;
-            }
-        }
-
-        public string ProfileStatusText
-        {
-            get
-            {
-                if (this._Profile != null &&
-                    this._Profile.IsLoaded == true &&
-                    this.ProfileMatchesCurrentGame == false)
-                {
-                    return "The open profile belongs to " +
-                           this._Profile.ProfileGameName + ", but the " +
-                           "editor is showing " +
-                           (this.IsPreSequel == true
-                               ? "The Pre-Sequel"
-                               : "Borderlands 2") +
-                           " — open the matching profile.bin (Profile " +
-                           "section) to unlock its heads & skins.";
-                }
-
-                if (this._Profile == null || this._Profile.IsLoaded == false)
-                {
-                    return "Open profile.bin (Profile section) to unlock " +
-                           "heads & skins. The unlock fills the profile's " +
-                           "heads & skins record — per-DLC unlocking isn't " +
-                           "possible yet because which bit belongs to which " +
-                           "head/skin isn't known, so it's all or nothing.";
-                }
-
-                if (this._Profile.HasCustomizationRecord == false)
-                {
-                    return "This profile has no heads & skins record " +
-                           "(0x062c), so there's nothing to unlock. The " +
-                           "editor never invents profile records.";
-                }
-
-                if (this._Profile.UnlockCustomizationsRequested == true)
-                {
-                    return "Unlock-all is queued: every head and skin " +
-                           "unlocks when you save the profile.";
-                }
-
-                if (this._Profile.CustomizationsAllUnlocked == true)
-                {
-                    return "All heads & skins are already unlocked in " +
-                           "this profile.";
-                }
-
-                return "Heads & skins record found. Unlock-all fills it — " +
-                       "every head and skin, base game and DLC alike " +
-                       "(per-DLC unlocking isn't possible yet: which bit " +
-                       "is which head/skin isn't known). DLC heads/skins " +
-                       "still need the DLC owned to show in-game.";
-            }
-        }
+        // Heads & skins unlock-all moved to the Profile tab on
+        // 2026-12-03 (Terry: one place only, where the profile's
+        // other values live). The per-card customization counts
+        // below stay as information; the unlock itself is
+        // ProfileViewModel.DoUnlockAllCustomizations.
         #endregion
 
         [ImportingConstructor]
@@ -343,8 +269,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(Playthroughs));
             this.NotifyOfPropertyChange(nameof(SelectedPlaythrough));
             this.NotifyOfPropertyChange(nameof(ShowPlaythroughPicker));
-            this.NotifyOfPropertyChange(nameof(CanUnlockProfile));
-            this.NotifyOfPropertyChange(nameof(ProfileStatusText));
         }
 
         private void BuildCards()
@@ -384,8 +308,6 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             this.NotifyOfPropertyChange(nameof(SelectedPlaythrough));
             this.NotifyOfPropertyChange(nameof(ShowPlaythroughPicker));
-            this.NotifyOfPropertyChange(nameof(CanUnlockProfile));
-            this.NotifyOfPropertyChange(nameof(ProfileStatusText));
         }
 
         private void OnMissionPropertyChanged(object sender, PropertyChangedEventArgs e)
@@ -400,10 +322,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private void OnProfilePropertyChanged(object sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(ProfileViewModel.IsLoaded) ||
-                e.PropertyName == nameof(ProfileViewModel.GameKind) ||
-                e.PropertyName == nameof(ProfileViewModel.HasCustomizationRecord) ||
-                e.PropertyName == nameof(ProfileViewModel.CustomizationsAllUnlocked) ||
-                e.PropertyName == nameof(ProfileViewModel.UnlockCustomizationsRequested))
+                e.PropertyName == nameof(ProfileViewModel.GameKind))
             {
                 this.RefreshCounts();
             }
@@ -651,50 +570,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.RefreshCounts();
         }
 
-        public void DoUnlockProfileCustomizations()
-        {
-            if (this._Profile == null || this._Profile.IsLoaded == false)
-            {
-                this.StatusText =
-                    "Open profile.bin first (Profile section), then unlock heads & skins.";
-                return;
-            }
-
-            if (this.ProfileMatchesCurrentGame == false)
-            {
-                this.StatusText =
-                    "The open profile belongs to " +
-                    this._Profile.ProfileGameName + " — open the " +
-                    (this.IsPreSequel == true
-                        ? "Pre-Sequel"
-                        : "Borderlands 2") +
-                    " profile.bin first, then unlock heads & skins.";
-                return;
-            }
-
-            if (this._Profile.HasCustomizationRecord == false)
-            {
-                this.StatusText =
-                    "This profile has no heads & skins record (0x062c), so " +
-                    "there's nothing to unlock — the editor never invents records.";
-                return;
-            }
-
-            if (this._Profile.CustomizationsAllUnlocked == true &&
-                this._Profile.UnlockCustomizationsRequested == false)
-            {
-                this.StatusText =
-                    "All heads & skins are already unlocked in this profile.";
-                return;
-            }
-
-            this._Profile.RequestUnlockAllCustomizations();
-            this.StatusText =
-                "All heads & skins will be unlocked when you save the " +
-                "profile. Per-DLC unlocking isn't possible yet — which bit " +
-                "is which head/skin isn't known, so it's all or nothing.";
-            this.RefreshCounts();
-        }
         #endregion
 
         #region Helpers shared with the cards
@@ -808,15 +683,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            public bool ShowProfileAction
-            {
-                get
-                {
-                    return this.HasClasses == true ||
-                           this.HasCustomizations == true;
-                }
-            }
-
             // Mission totals: Borderlands 2 knows the full chain from
             // the mission table; the Pre-Sequel only knows missions
             // already in the save.
@@ -854,11 +720,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                            this._Parent.SelectedPlaythrough != null &&
                            this.HasMissions == true;
                 }
-            }
-
-            public bool CanUnlockProfile
-            {
-                get { return this._Parent.CanUnlockProfile; }
             }
 
             public string StationText
@@ -1056,7 +917,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(HasMissions));
                 this.NotifyOfPropertyChange(nameof(CanEditSave));
                 this.NotifyOfPropertyChange(nameof(CanEditMissions));
-                this.NotifyOfPropertyChange(nameof(CanUnlockProfile));
                 this.NotifyOfPropertyChange(nameof(StationText));
                 this.NotifyOfPropertyChange(nameof(MissionText));
                 this.NotifyOfPropertyChange(nameof(OpText));
@@ -1081,11 +941,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             public void DoUnlockOp10()
             {
                 this._Parent.UnlockOp10(this);
-            }
-
-            public void DoUnlockProfileCustomizations()
-            {
-                this._Parent.DoUnlockProfileCustomizations();
             }
         }
     }

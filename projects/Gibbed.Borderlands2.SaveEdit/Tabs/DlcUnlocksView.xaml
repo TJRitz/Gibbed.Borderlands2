@@ -1,8 +1,8 @@
 <!--
 /* Borderlands 2 Save Editor - TJRitz fork addition (2026-12-01).
  *
- * DLC Unlocks tab: per-DLC station/mission unlocks, OP10, and the
- * profile heads & skins unlock-all.
+ * DLC Unlocks tab: per-DLC station/mission unlocks and OP10.
+ * (Heads & skins unlock-all moved to the Profile tab 2026-12-03.)
  *
  * This is a new file written for the fork, not part of the original
  * software. Based on Gibbed's Borderlands 2 Save Editor
@@ -187,34 +187,21 @@
                                             IsEnabled="{Binding Path=CanEditSave, Mode=OneWay}">
                                         <cal:Message.Attach>[Event Click] = [Action DoUnlockOp10]</cal:Message.Attach>
                                     </Button>
-                                    <Button Content="unlock heads &amp; skins (profile)"
-                                            Margin="0,0,6,6"
-                                            Padding="10,4"
-                                            ToolTip="unlock every head and skin in profile.bin — all-or-nothing, see the profile card below"
-                                            Visibility="{Binding Path=ShowProfileAction, Converter={StaticResource BooleanToVisibilityConverter1}}"
-                                            IsEnabled="{Binding Path=CanUnlockProfile, Mode=OneWay}">
-                                        <cal:Message.Attach>[Event Click] = [Action DoUnlockProfileCustomizations]</cal:Message.Attach>
-                                    </Button>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <!-- Heads & skins unlock-all lives in the Profile tab
+                 (2026-12-03: one place only). This card just points
+                 there so nobody hunts for it here. -->
             <Border Style="{StaticResource DlcCardStyle}">
                 <StackPanel>
                     <TextBlock Text="heads &amp; skins (profile)"
                                Style="{StaticResource DlcCardHeadingStyle}" />
                     <TextBlock Style="{StaticResource DlcBodyTextStyle}"
-                               Text="{Binding Path=ProfileStatusText, Mode=OneWay}" />
-                    <Button Content="unlock all heads &amp; skins"
-                            HorizontalAlignment="Left"
-                            Margin="0,4,0,0"
-                            Padding="10,4"
-                            ToolTip="fill the profile's heads &amp; skins record (0x062c) so every head and skin is unlocked — applies when you save the profile"
-                            IsEnabled="{Binding Path=CanUnlockProfile, Mode=OneWay}">
-                        <cal:Message.Attach>[Event Click] = [Action DoUnlockProfileCustomizations]</cal:Message.Attach>
-                    </Button>
+                               Text="Heads &amp; skins unlock-all lives in the Profile tab's Heads &amp; Skins section — it fills the open profile's heads &amp; skins record on the next profile save, covering base game and DLC alike (DLC heads/skins still need the DLC owned to show in-game)." />
                 </StackPanel>
             </Border>
         </StackPanel>
