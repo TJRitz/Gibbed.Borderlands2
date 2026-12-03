@@ -825,6 +825,50 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.SelectedMissingMissionCode = first == null ? null : first.Path;
         }
 
+        // The four per-playthrough buttons (delete ticked, tick all,
+        // untick all, clear pending rewards) live inside the playthrough
+        // TabControl's reused content template. Caliburn.Micro resolves
+        // an action's target once and keeps it, so after a tab switch
+        // the buttons still fired on the first playthrough — ticking
+        // UVHM missions and hitting delete ticked read Normal's empty
+        // tick list and said "nothing is ticked" (NesManiac's report;
+        // pinning Action.Target to the template's DataContext did not
+        // help, the cached target stuck). The buttons now target this
+        // view model and pass their own DataContext — the playthrough
+        // actually on screen at click time — so the action always lands
+        // on the visible tab. These forwarders are that landing spot.
+        public void DoDeleteTicked(MissionPlaythroughViewModel playthrough)
+        {
+            if (playthrough != null)
+            {
+                playthrough.DoDeleteTicked();
+            }
+        }
+
+        public void DoTickAll(MissionPlaythroughViewModel playthrough)
+        {
+            if (playthrough != null)
+            {
+                playthrough.DoTickAll();
+            }
+        }
+
+        public void DoUntickAll(MissionPlaythroughViewModel playthrough)
+        {
+            if (playthrough != null)
+            {
+                playthrough.DoUntickAll();
+            }
+        }
+
+        public void DoClearPendingRewards(MissionPlaythroughViewModel playthrough)
+        {
+            if (playthrough != null)
+            {
+                playthrough.DoClearPendingRewards();
+            }
+        }
+
         public void DoAddMissingMission()
         {
             if (this.SelectedPlaythrough == null)
