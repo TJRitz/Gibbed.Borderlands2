@@ -554,11 +554,19 @@
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Text"
                                             Value="▶" />
+                                    <!-- Optical centering (2026-12-03): the
+                                         triangle glyphs carry side-bearing
+                                         space, so the ink sits off-center;
+                                         nudge each state toward center. -->
+                                    <Setter Property="Margin"
+                                            Value="-2,0,0,0" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Path=SaveLibrary.IsOpen}"
                                                      Value="True">
                                             <Setter Property="Text"
                                                     Value="◀" />
+                                            <Setter Property="Margin"
+                                                    Value="2,0,0,0" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
