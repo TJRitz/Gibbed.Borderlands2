@@ -8,6 +8,8 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-03
+
 ### Improved
 - **Patch notes on the Updates page are collapsible** (Terry's idea): the latest version's notes open by default and every older version sits closed underneath — still there to read, without the page turning into a wall of text. Support stays at the top.
 
