@@ -124,9 +124,12 @@
                         CornerRadius="8"
                         Padding="14,10">
                     <StackPanel>
+                        <!-- Heading in the regular UI font, NOT the title font
+                             (Terry, 2026-12-03): the album title font is for
+                             the top-right title only; headings elsewhere use
+                             the normal fonts. -->
                         <TextBlock Text="{Binding Path=DisplayName}"
-                                   FontFamily="{DynamicResource TjTitleFont}"
-                                   FontWeight="{DynamicResource TjTitleFontWeight}"
+                                   FontWeight="Bold"
                                    FontSize="24"
                                    Foreground="{DynamicResource TjAccent}"
                                    TextWrapping="Wrap" />
