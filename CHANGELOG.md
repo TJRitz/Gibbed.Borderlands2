@@ -8,6 +8,9 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+### Improved
+- **Patch notes on the Updates page are collapsible** (Terry's idea): the latest version's notes open by default and every older version sits closed underneath — still there to read, without the page turning into a wall of text. Support stays at the top.
+
 ## [1.0.4] - 2026-12-03
 
 - **Weeknd title fonts fixed for real** (Terry caught it in the Gear Browser): the album fonts were subsets holding only their own album-title letters, so any other text in a title font fell back letter by letter to a default font and came out as a ransom-note mix on every Weeknd theme. The full fonts are embedded now (same family names, ~600 KB more). And per Terry's design rule, the title font is for the top-right title only — the Gear Browser heading now uses the regular UI font like every other heading.

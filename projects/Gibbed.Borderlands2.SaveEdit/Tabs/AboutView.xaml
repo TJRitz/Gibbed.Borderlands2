@@ -81,392 +81,392 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="What's new in v1.0.4" FontWeight="Bold" FontSize="15" />
-            </TextBlock>
-            <TextBlock Text="Resources tab" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— every resource your save carries in one list: ammo pools with how much you hold, each pool's max and safe max, fill-all-ammo and safe-max buttons, and every currency with stock-cap quick-max buttons. It combines what was split across Black Market and Currency — Gibbed only showed ammo pools buried in Raw. The tabs edit the same save values, so they always agree; Black Market keeps the upgrade buying, and Golden Keys stay in the Profile tab where profile.bin lives. The Starboy theme's title also renders at its proper size now — it was stuck at the small default. The Weeknd album fonts are the full fonts now, not title-only subsets, and the Gear Browser heading uses the regular font like every other heading — the album font is for the title in the corner only. The After Hours recreation font was completed in its own style too — its missing letters used to be fat slabs from another font. Every dropdown arrow sits dead center next to its text. And the Support section now sits at the top of this page instead of buried at the bottom, with Coming Next rewritten to the real roadmap." />
-            </TextBlock>
-            <TextBlock Margin="0,10,0,0">
-                <Run Text="What's new in v1.0.3" FontWeight="Bold" FontSize="15" />
-            </TextBlock>
-            <TextBlock Text="Mission buttons fixed for real" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— NesManiac re-tested v1.0.2 and the Missions buttons still said &quot;nothing is ticked&quot; on UVHM — the first fix pinned each button to the tab on screen, but the UI framework caches that aim once and never re-aims after a tab switch. A second attempt handed the on-screen playthrough to the action at click time, and TJ's own test killed that too: all four buttons dead on every playthrough. So the buttons are wired directly now — plain click handlers that read the tab on screen and act on it, with no framework routing left to go stale. Delete ticked, tick all, untick all and clear pending rewards always land on the missions you're looking at. Verified on NesManiac's own save: ticking Positive Self Image and Uncle Teddy on UVHM asks &quot;delete 2 ticked missions from uvhm?&quot; and deletes exactly those two — and TJ's own test of this build deleted the missions. Thanks again to NesManiac for testing twice and sending the save." />
-            </TextBlock>
-            <TextBlock Text="Smooth section transitions" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— switching sections used to be a hard instant cut. The incoming section now fades in with a short, gentle rise (about a fifth of a second, no bounce), the Save Library fades as it slides, and the Raw grid and empty-state cards ease in the same way. Only fade and motion animate, so nothing stutters or shifts layout — and if Windows' animate-controls setting is off, the editor respects it and switches instantly like before." />
-            </TextBlock>
-            <TextBlock Text="Profile tab scrolls, heads &amp; skins unlock-all, buttons report to the error log" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— three quality-of-life fixes from TJ's own testing. The Profile tab (and Black Market) now scrolls instead of running off the bottom of the window. A new Heads &amp; Skins section in the Profile tab unlocks every head and skin for the open profile's game on the next profile save — the same unlock as DLC Unlocks, now also where the profile's other values live. And every button click now writes a line to the Error Log, with the UI framework's own failure reasons forwarded beside it — so if a button ever silently does nothing again, the log says what was clicked and why nothing happened." />
-            </TextBlock>
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="What's new in v1.0.2" FontWeight="Bold" FontSize="15" />
-            </TextBlock>
-            <TextBlock Text="Mission buttons fixed" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— The Missions tab's delete ticked, tick all, untick all and clear pending rewards buttons could act on the wrong playthrough: tick missions on the UVHM tab, hit delete ticked, and the editor answered &quot;nothing is ticked&quot; because the click landed on the Normal playthrough instead. The four buttons now aim at the playthrough tab you're actually looking at, every time. Reported by NesManiac in the Discord — thanks for the catch." />
-            </TextBlock>
-            <TextBlock Text="Safe Load for modded content — classes, skills and gear" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— Playing a modded character, like the Doppelganger mod that brings Timothy into Borderlands 2? Your save now opens with a plain-words heads-up and Safe Load switched on: the editor keeps everything it doesn't understand exactly as stored — your class, its DLC flags, custom heads and skins, and mod skill grades — so opening and saving can't quietly strip your mod data. Before this, saving a modded-class save could reset its DLC-class flags, the class and head/skin pickers showed blank for custom values, and respec or add-all-skills would zero or raise mod skills they knew nothing about. Now the pickers list your custom class, head and skin so they display and survive, respec and add-all leave unknown skills untouched (known skills in a mixed save still work normally), and backpack, bank, currency and level editing work as always. The Character and Skills tabs explain what's being preserved, and the backups the editor already makes on open and before saving are unchanged. It covers your modded skills and gear too: custom skills (like the Purple skill tree) show labeled (custom) with their grades and are left untouched by respec and add-all, and custom weapons (like Arcania's) are kept exactly as stored — marked (custom), never deleted or 'fixed' by the sanity checker, skipped by Sync All, presets and part-sync with the skip counted, and gear too custom to even read shows as a Custom / Unknown row that writes back byte-identical. Requested by PapaSquirtz on Reddit — thanks for the ask." />
-            </TextBlock>
-            <TextBlock Text="Save Library sidebar" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— The editor now finds your saves itself. A panel slides out on the left when the editor opens, listing every Borderlands 2 and Pre-Sequel save it found — your games' save folders (SteamID subfolders included), Steam's userdata copies, and any folder you point it at — grouped by game. Each row describes its character so you know exactly which save you're picking: name, class, level and playthrough, the equipped weapons by name, and the equipped shield, grenade mod, class mod and relic / Oz kit, with the file name and last-saved time underneath. Click a row and that save opens through the same loader as the Open Save button (platform detection, on-open backup and all), then the panel closes so the editor gets the full window; the save you're editing stays marked &quot;Open now&quot;. The little arrow at the top of the sidebar strip slides the panel back out for the next pick, and the arrow's open/closed choice is remembered for the next launch. If no saves turn up in the usual places, the panel says so and offers &quot;Choose saves folder&quot; — pointed-at folders are remembered, searched through their subfolders, and removable from the panel footer; the Open Save button works exactly as before. Console saves in those folders are described and open too, and a file that can't be read gets a plainly marked row with the reason instead of breaking the scan. Descriptions are cached per file, so rescans are instant and only new or edited saves are re-read. The library is built game-agnostic — each game gets a small &quot;save describer&quot; feeding the same rows — so Borderlands 1, 3 and Wonderlands saves will appear here as their editor phases land." />
-            </TextBlock>
-            <TextBlock Text="Startup crash fixed" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— Recent builds could fail to open at all: the editor died before its window appeared. The Infinite Ammo patch data was being built with an array copy between two incompatible array types, which blew up the first time the Game Patches code loaded and took startup down with it. Both games' Infinite Ammo sites now write their bytes the safe way (the patch itself is unchanged), and a startup smoke test now loads the Game Patches code before any build ships, so a crash like this fails tests instead of reaching your download." />
-            </TextBlock>
-            <TextBlock Text="Badass bonus stats &amp; free respecs" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— The Profile tab now edits all 14 Badass bonus stats. Each row shows the percentage the game displays and the Badass Token count behind it (the percentage is the count to the 0.75 power, so 1 token is +1.0% and the curve flattens as you spend more); edit either box and the other follows. &quot;Reset Badass bonuses&quot; zeroes every stat and refunds the spent tokens to Badass Tokens — the Quick Change respec, but free. Leaving the stats alone keeps the stored record byte-for-byte, and a profile without a usable bonus-stat record says so instead of the editor inventing one. The Skills tab gains the matching respec: &quot;respec skills&quot; zeroes every spendable skill and refunds its points to the unspent pool, internal entries (Bloodlust counters, detectors) left alone, modded point totals preserved. Both were verified on real Borderlands 2 and Pre-Sequel profiles and saves: bonus percentages decode to round numbers on real profiles, re-encoding reproduces the stored strings exactly, untouched profiles round-trip byte-identical, and a respec's refunded pool is still there when the save is reopened." />
-            </TextBlock>
-            <TextBlock Text="Inventory export / import (txt, xml, json)" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— Your backpack and bank can now be exported to a file and imported back, from the General tab or the new Export / Import buttons on the Backpack and Bank toolbars. Pick .txt or .xml in the save dialog and every item lands in the file with its name, level, rarity and parts laid out above its code — built for mass editing: change a Level line (&quot;80 OP5&quot; works), delete an item, or paste a code in with Notepad, then import it back. The .json backup format stays for exact copies. Import asks whether to replace your current contents or add to them, skips lines it can't read and tells you how many, and flags imported hybrids instead of blocking them. Round-trips keep every item's code and unique ID exactly. The txt/xml mass-editing idea comes from Squiggs' Squigged tool in the Scooters Garage Discord — thanks for the inspiration; the formats here are this editor's own." />
-            </TextBlock>
-            <TextBlock Text="Infinite ammo &amp; fill all ammo" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— Settings → Game Patches gains an infinite ammo card for both games: ammo pools (grenades included) stop going down when you fire, so your reserve never empties. The clip still counts down and reloads like normal — the reload just always refills. Health, shields, oxygen and experience are untouched, Restore puts stock behaviour back, and the usual Game Patches safety rules apply (byte-pattern patching, backups, verification, nothing written on an exe it can't verify). The Black Market tab also gains a &quot;fill all ammo&quot; button that sets every ammo pool in the open save to the max its upgrades allow — amounts already above the max are left alone, and it's a normal save value the game spends down like any other ammo." />
-            </TextBlock>
-            <TextBlock Text="Ammo amounts &amp; safe max" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— Every Black Market ammo row now shows how much ammo you hold in that pool, and you can type any amount — past the normal max included. Each pool shows its safe max: the most it can hold without the game zeroing it out (push a pool's max past about 2.147 billion and the game wraps it to 0 — the ceiling behind the old Se7enSins ammo math). The safe max button on a row (or &quot;safe max all&quot;) raises the upgrades and the amount together so the ammo actually holds in game. Go past your current max and the row warns the game will trim it back on load; go past the safe max and it warns the game can zero the pool — warnings only, never blocks. Fill all ammo still just tops pools up to the max your current upgrades allow." />
-            </TextBlock>
-            <TextBlock Text="Console saves just open now" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— Opening a save no longer needs the right platform picked first: the editor works out PC, Xbox 360, PlayStation 3, PlayStation Vita, NVIDIA SHIELD or Nintendo Switch from the file itself (the old wrong-pick &quot;invalid SHA1 hash&quot; error is gone). The per-platform filters are still there as a manual override. A file that is still locked in its console container now says so in plain words and points at the new Console guides below — step-by-step for every console, including the honest PS4 and Xbox One answers." />
-            </TextBlock>
-            <TextBlock Text="DLC conversion guard" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— Converting a save to a console that never got some of its DLC now warns you first, naming the DLC and what is in the save (Commander Lilith &amp; the Fight for Sanctuary to PS3/Xbox 360/Vita/SHIELD is the case that used to break saves silently). It only warns — converting anyway is always your call. Clean conversions stay silent." />
-            </TextBlock>
-            <TextBlock Text="Pre-Sequel skill trees &amp; missions" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— The Skills tab now shows real Pre-Sequel skill names, trees, tiers and maximum grades for all six Vault Hunters (212 tree skills plus the 6 action skills), and &quot;add all skills&quot; respects each skill's real maximum. The Missions tab carries the full Pre-Sequel mission table — all 103 playable missions with real names and DLC grouping, from Rick Gibbed's own Pre-Sequel datamining dump, verified against the wiki and a real level-70 save — so missing missions can be added and DLC Unlocks completes whole Pre-Sequel DLC chains (Claptastic Voyage, Holodome, Shock Drop), leaving the raid mission ready to accept." />
-            </TextBlock>
-            <TextBlock Text="Pre-Sequel correctness fixes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— Moonstone-over-99 saves now write the Pre-Sequel's own overflow marker instead of Borderlands 2's (the wrong one risked the game discarding the overflow data); Pre-Sequel head/skin pickers populate again; the Vehicle tab covers the Moon Buggy and StingRay; the open dialog starts in the real Pre-Sequel save folder; a Pre-Sequel save that fails its format check refuses to open with an explanation instead of silently opening as Borderlands 2; level clamps to 70 and Overpower is Borderlands 2 only; and brand-new Pre-Sequel saves open again (an empty-field mismatch with the game's own writing is fixed)." />
-            </TextBlock>
-            <TextBlock Text="Pre-Sequel Custom Items" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— Custom Items now covers The Pre-Sequel: 50 verified entries under New Weapon / New Item when a Pre-Sequel save is open. Quest Items: Moxxi's Probe — the lifesteal pistol the &quot;Torgue-o! Torgue-o!&quot; quest takes back — in shock, cryo, fire and corrosive, plus a Piercing Rounds build. Max+ Class Mods: nine blue-rarity class mods at the +6/+5 maximum. Sanity-Safe Swaps: blue-rarity Celestial and Chronicler of Elpis class mods (the legendary skill sets at rare rarity) and legendary-specialization class mods — every part pool-legal, so they pass the game's sanity check. Hybrids: the rocket-jumping Nukem Maggie, a 90% shield-ignore stacked Maggie, stacked Oz kits and shields, Excalibastard and Nukem barrel stacks — labelled Bank-only like the Borderlands 2 hybrids. Every entry was verified against the game's own part data: published codes re-encode byte-identical, and the pool-legal entries were checked part by part. Built-in entries now come out at the current game's level cap — 70 on the Pre-Sequel." />
-            </TextBlock>
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="What's new in v1.0.1" FontWeight="Bold" FontSize="15" />
-            </TextBlock>
-            <TextBlock TextWrapping="Wrap" Margin="0,4,0,4">
-                <Run Text="— If you are on v1.0, download this one by hand, once. The v1.0 updater looks for the update file under its spaced name, but GitHub stores release files with dots instead of spaces, so v1.0 cannot find it. Grab the 1.0.1 zip (or exe) from the Releases page, extract it, and run the new exe. From 1.0.1 on, the updater accepts the spaced, dotted and hyphenated names — old and new editor names alike — and updates work normally again." FontWeight="Bold" />
-            </TextBlock>
-            <TextBlock Text="Pre-Sequel profile support" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— Pre-Sequel profile support: the Profile tab and the DLC Unlocks profile actions now cover The Pre-Sequel. The Pre-Sequel profile.bin uses the same format and the same record ids as Borderlands 2 (Badass Rank, Badass Tokens, Golden Keys 0x06a2, heads &amp; skins 0x062c) — verified against the community profile editor that confirmed those ids, which edits both games with one binary — so Golden Keys editing and heads &amp; skins unlock-all work on a Pre-Sequel profile exactly like Borderlands 2. The Profile tab now names the game the open profile belongs to, the DLC Unlocks profile buttons only run when the open profile matches the game on screen, and the running-game save warning now checks the right game's exe for saves and profiles alike. Under the hood the profile parser reads records it does not know by byte shape and preserves them byte-for-byte, so Pre-Sequel-only profile records survive a save untouched; a profile whose bytes fit no valid reading still fails loudly and is never rewritten." />
-            </TextBlock>
-            <TextBlock Text="Hybrid Presets" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— New Hybrid Presets on TJ's Picks (asked for by NAureliosV): one-click part swaps for famous hybrid combos on specific guns — Bullets Go Fasterfied Sand Hawk, Jakobs-Grip Twister, Maliwan-Grip Torgue-Exhaust Norfleet, Jakobs-Grip Pimpernel, Rapid Infinity, Double Lady Fist, Vertical-Grip Interfacer and Vertical-Grip Conference Call, plus Dahl Torrent, Jakobs-Grip Vertical-Grip Flakker and Double 88 Fragnum on the Pre-Sequel. Select the gun in the Backpack tab, then Apply: only the preset's part(s) change and everything else stays untouched, and a gun that isn't the preset's base weapon is refused with an explanation instead of being edited. Every preset is labelled honestly — Unverified — needs in-game test: these are candidate hybrid combos believed to survive the game's load check because every swapped part is in the gun's balance pool (each one verified against the game data), but none has been confirmed in-game yet, so test on a spare copy first. Because the parts are pool-legal, the editor's sanity check passes these guns — they won't flag black-rarity here; the in-game load is the real test. The out-of-pool hybrids the game deletes on load still live in Custom Items, labelled Bank-only." />
-            </TextBlock>
-            <TextBlock Text="Search Saves" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— New Search Saves section: find any gun or item across all your saves at once. Pick a folder (your Borderlands 2 or Pre-Sequel save folder has a one-click button) or pick save files, and the editor reads every save in it — Borderlands 2 and Pre-Sequel saves can sit in the same folder — and lists every backpack, bank and equipped item with its name, type, level (OP levels included), rarity and parts, plus which character and save file it lives in. Type to filter by name, type, character, file or even a part name; narrow further by game, location, rarity or level range. Clicking a result shows its parts and its stat card read-only, at the item's own level, and Copy Code puts its BL2( / BLOZ( code on the clipboard so you can paste it into another save's Backpack or Bank. Searching never touches your saves: files are opened read-only, results come from the files on disk (unsaved edits in the open save aren't included), and the save you have open is left exactly as it was. A file that isn't a readable save is skipped and listed with the reason instead of stopping the scan, big folders load in chunks with a progress bar and a Cancel button, and Settings can hide the section. Honest limits: PC saves only, item rarity isn't in the game data so the rarity filter covers weapons (items show &quot;—&quot;), and Pre-Sequel stat cards say &quot;coming soon&quot; like they do in Browse Gear." />
-            </TextBlock>
-            <TextBlock Text="Pre-Sequel loading fix" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— Fixed: switching the editor to The Pre-Sequel — or opening a Pre-Sequel save — crashed, because the Pre-Sequel customization data named character usages (Gladiator, Enforcer, Baroness and friends) the editor's data definitions didn't know, and the whole Pre-Sequel data set failed to load. The missing usages are defined now, and a failed game switch can no longer leave the editor half-switched." />
-            </TextBlock>
-            <TextBlock Text="Black-rarity highlighting" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— Black-rarity highlighting in Backpack and Bank: gear that fails the sanity check — illegal parts for its balance, the hybrids the game deletes on load — now stands out in the lists with a warning icon and bold italic warning-coloured text, so you can spot it at a glance instead of opening every slot. The verdict comes from the same balance check behind the warning icons in the detail view, extended to the barrel and material slots and to type/balance pairs the game data rejects, and it follows the sanity checker live: fix the part and the highlight clears, disable the checker and it goes away. Modded (Custom Items) gear is not flagged — it already groups separately. The colours come from your theme and stay readable on hover and selection on every theme. Settings → editor → &quot;highlight black-rarity items&quot; turns it off for a plain list. One consistency fix rides along: a stored &quot;no part&quot; part (like a Sight_None) no longer counts as illegal, matching how the part drop-downs already treated it." />
-            </TextBlock>
-            <TextBlock Text="DLC Unlocks &amp; the Ki11er Six theme" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— New DLC Unlocks section: one card per DLC with fast-travel station unlocks (x of y visited), bulk mission complete/reset per DLC in the playthrough you pick (Borderlands 2 also adds missing chain missions as complete), an OP10 unlock on the Digistruct Peak card, and a profile card that unlocks all heads &amp; skins in profile.bin. Everything edits through the existing Fast Travel, Missions, Character and Profile tabs and only lands when you save; the status line reports exactly what changed. Honest limits, stated in the tab itself: heads &amp; skins are unlock-all only (which profile bit belongs to which head/skin isn't known, so per-DLC unlocking isn't possible yet); Pre-Sequel missions edit only when they're already in the save (no Pre-Sequel mission table exists to add missing ones from); mission completion is status-only, objective counters untouched, matching the Missions tab. A card warns — but never blocks — when a DLC's first mission isn't started and the main story is barely underway, since the game may not offer the DLC entry point yet. Completing a DLC unlocks its raid: the raid mission itself (Hyperius, Master Gee, Pete, Voracidous, the Ancient Dragons, Haderax) is left ready to accept in-game instead of being marked complete, and the status line names it. And the tab says it plainly: the game still checks DLC ownership, so areas, items and characters from DLC you don't own won't load." />
-                <LineBreak />
-                <Run Text="— New Community theme category with the Ki11er Six theme — a solid-colour fan tribute (gold and cyan on near-black, Impact title) included with Ki11er Six's OK. It's a tribute theme, not an endorsement; he's credited below. Pick Community in Settings, then Ki11er Six." />
-            </TextBlock>
-            <TextBlock Text="The Pre-Sequel &amp; the new name" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— The editor is becoming one editor for the whole series: it is now TJ Ritz's Borderlands Save Editor (the &quot;2&quot; is gone — it edits more than one game now). The download and exe carry the new name, and the auto-updater understands both the new and the old names, so existing installs keep updating. Your settings, logs and backups move to the new AppData folder (%APPDATA%\TJ Ritzs Borderlands Save Editor) automatically the first time — nothing is deleted." />
-                <LineBreak />
-                <Run Text="— Borderlands: The Pre-Sequel support (in progress). The editor now opens, edits and saves Pre-Sequel saves. It detects the game from the save itself — open a save and the game switcher in the toolbar follows it, and the open dialog starts in that game's save folder. Working now: Character, General, Currency (Moonstone), Backpack and Bank with the new Lasers category and Oz Kits in place of relics, the New Weapon / New Item pickers with every Pre-Sequel balance, Sync Parts and Sync All (cap level 70, no OP), TJ's Perfect for the Pre-Sequel (same Perfect parts, and accessory #2 is always Piercing Rounds — 30% chance to ignore shields — lasers included), BLOZ( item codes (paste, copy and JSON import/export all speak the active game's code), Fast Travel, Black Market (with the laser ammo SDU and the 24-slot bank), and Game Patches for BorderlandsPreSequel.exe (weapon and item sanity checks; weapon patterns verified against OpenBLCMM's published TPS edits, the item check disabled at its call site with the same pattern Borderlands 2 uses — it only patches when the pattern matches your exe exactly once, and the read-only diagnostic reports the scan when it doesn't). Still to come for the Pre-Sequel: stat cards and the god-roll detector in Browse Gear (the card says so plainly for now), the Custom Items catalog, the full Pre-Sequel theme pack, and skill-tree and mission names (skills and missions still edit, they show their game codes for now)." />
-                <LineBreak />
-                <Run Text="— Pre-Sequel starter themes: Elpis, Helios, Concordia and Veins of Helios — the Pre-Sequel gets its own theme pack, built around its own places. Pick Pre-Sequel in Settings, then a theme. More are coming." />
-                <LineBreak />
-                <Run Text="— Fixed: Black Market SDU counts above the purchasable max (modded saves, like the infinite-ammo counts) were clamped back down when the tab loaded, which would have undone them on save. Above-max counts are kept now; the cap only stops raising a normal count past the max." />
-            </TextBlock>
-            <TextBlock Text="Fixes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— Fixed for real this time: sections that edit your save (General, Backpack, Bank and friends) could show as an empty black pane when no save was open, even though Settings and Updates rendered fine. The first fix stopped the section pickers from selecting nothing, but the old tab host still failed to put save sections on screen. Sections are now hosted directly: every section shows its page the moment you pick it, and with no save open a save section shows a clear 'no save open yet' card with an Open Save button over its (disabled) page instead of a black pane. The Profile section gets the same treatment for profile.bin. Open a save and the card goes away and the section fills in." />
-                <LineBreak />
-                <Run Text="— The theme name no longer repeats in the title bar: the caption shows the app name only, and the theme name stays as the big label at the top right of the toolbar." />
-                <LineBreak />
-                <Run Text="— Fixed: picking Backpack or Bank could move the section dropdown without swapping the page — the previous section stayed on screen. The real cause: those pages (and Currency) use a shared show/hide converter that only existed inside the main window's resources, and since sections are now built before they are hosted, the pages could not find it and failed to load at all. The shared converters now live at application level where every page can reach them, so Backpack, Bank and Currency load and swap every time. Pages are also built under a guard: if a page ever fails to build again, you get a clear error card naming the real error (and a full entry in the error log) instead of the old page silently staying put, and the Backpack/Bank list shortcuts and smooth-scrolling setup run after the page is on screen instead of while it is being built." />
-            </TextBlock>
-            <TextBlock Text="Custom Items &amp; community catalog" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— Custom Items: community modded gear gets its own category under New Weapon and New Item (and a Custom Items filter in the gear browser). The built-in catalog has 41 verified entries — cut content like the Wisp Jar and the Bloody Harvest Candies, max-roll class mods, and the classic hybrid set (unlimited-ammo Conference Call, 38.2 fire-rate Infinity, nuke pistols, 1M shield, +22 Fleet Banshee) — each with a note on what it does. Hybrids are labelled honestly: the game's sanity check deletes them on load unless it is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod), so keep them in the Bank. Built-in entries come out at your saved Sync All cap." />
-                <LineBreak />
-                <Run Text="— Corrected: Custom Items hybrid warnings now name the current ways to keep hybrids — disabling the game's sanity check (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod) — and the hybrid group is renamed to match." />
-                <LineBreak />
-                <Run Text="— Community catalog: the Custom Items list also loads items shared by the community from the public Borderlands2-Custom-Items repo (github.com/TJRitz/Borderlands2-Custom-Items), with author credit and screenshots, cached on your PC so it works offline too. Made a modded item of your own? &quot;Submit your item&quot; in the picker or browser opens the repo — post the code, a description, and a screenshot of it in game, and it can join the catalog for everyone." />
-                <LineBreak />
-                <Run Text="— Modded gear in your save groups under Custom Items in the Backpack and Bank lists instead of Unknown, showing the raw balance/item name so you can see what you have. Pasted modded codes land there too." />
-            </TextBlock>
-            <TextBlock Text="Game Patches" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— Game Patches (Settings): the editor can now disable Borderlands 2's sanity check itself — the same hex edit OpenBLCMM and the Hex Multitool make — so hybrid and modded gear from Custom Items survives loading without a separate tool. Weapons and items (shields, grenades, class mods, relics) are both covered: the item check is disabled at its call site, located by byte pattern, so item hybrids no longer need the Sanity Saver SDK mod once patched (an exe patched by the Hex Multitool's NOP form is recognized too). It finds Borderlands2.exe automatically (Steam or Epic) or by Browse, patches by byte pattern (never a guessed offset) and refuses builds it doesn't recognize, always writes a timestamped backup first (next to the game exe and in your AppData folder), verifies the patched exe byte-for-byte, and Restore puts the original back. It won't patch while the game is running. Hybrid notes say when your game already has the check off. Patch patterns researched from OpenBLCMM (github.com/BLCM/OpenBLCMM), the Borderlands Hex Multitool (github.com/c0dycode/Borderlands-Hex-Multitool — weapon patterns credited there to TechnoJackers; the item call-site pattern recovered from its shipped library) and the BLCM wiki hex-edit archive." />
-                <LineBreak />
-                <Run Text="— Game Patches also turns on the in-game console for both games: the `set` command enabled (that's how text mods run), the auto-`say` prefix removed so commands stay commands, and your choice of console key written to WillowInput.ini — same backups, same byte-pattern safety, and Restore console puts both files back. The standalone Assault on Dragon Keep game is left alone on purpose: the `set` edit breaks it, so the editor refuses that exe. Console patterns credited to Shadowevil1996 via the Hex Multitool (c0dycode); the patching here is the editor's own." />
-                <LineBreak />
-                <Run Text="— Game Patches also removes the 100-entry array limit for both games: the game cuts off console arrays past 100 entries (and prints a warning), which breaks big text mods — removing the cap lets large mods load whole. It writes the modern form of the edit; an exe patched the old way by another tool (whose warning still prints at exactly 100 entries) is recognized and upgraded. Same backups, same byte-pattern safety, and Restore array limit puts the cap back. Array-limit patterns from the Hex Multitool (c0dycode — its pattern set credited there to TechnoJackers) with the modern byte forms from OpenBLCMM; the patching here is the editor's own." />
-                <LineBreak />
-                <Run Text="— Game Patches also raises currency caps and backpack &amp; bank space for both games: set how much cash, eridium, Moonstone and tokens a character can hold (up to 999,999,999), and how many backpack and bank slots the game allows once the matching SDUs are bought. The card shows the numbers currently in your exe, the table has to match exactly once with every current value sane or nothing is written, and Restore writes back the exact numbers that were there before the editor first changed them. One honest exception: the pre-UHD Pre-Sequel build's currency table couldn't be verified (the Hex Multitool reads and writes it at different offsets), so currency caps say so for that build instead of guessing. Currency and space patterns from the Hex Multitool (c0dycode — its pattern set credited there to TechnoJackers); the patching here is the editor's own." />
-                <LineBreak />
-                <Run Text="— Game Patches also raises the max level for both games: type a cap up to 255 and characters keep leveling past the stock 80 (Borderlands 2) / 70 (The Pre-Sequel) with enemies scaling along. Borderlands 2 warns you when the number you type would push max level + OP past 100 (OP10 adds +10), where loot and ammo stop spawning correctly and saves can break. Restore max level writes back the exact stock bytes from before the editor first raised the cap. The cap sites are verified against real game exes — the base-cap call has to land on the game's own &quot;return 50&quot; function and the DLC-cap numbers have to sum to the stock cap, or nothing is written. Max-level patterns from the Hex Multitool (c0dycode — its pattern set credited there to TechnoJackers, the level-key location to Shadowevil1996); the patching here is the editor's own." />
-                <LineBreak />
-                <Run Text="— Every Game Patches pattern was also checked against real Borderlands2.exe and BorderlandsPreSequel.exe builds, and the exes corrected three things: the bank's stock space is 24 slots in both games (the card said 16 / 36 before, and the Pre-Sequel Black Market tab agrees now), the console `set` patch's strict anchor now wildcards the two build-specific values inside it, and the item sanity restore keeps using the exact recorded call bytes — the Multitool's restore table has the wrong call target for current Borderlands 2 builds." />
-            </TextBlock>
-            <TextBlock Text="Browse Gear" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— Browse Gear button in Backpack and Bank: a weapon/item browser window listing every gun and item by its real name, with DLC, type and search filters. Pick one and it builds whole; swap any legal part and the stat card updates live (damage, accuracy, fire rate, reload, magazine, crit, elemental, sustained DPS at your level and OP level). Shields and grenade mods get stat cards too." />
-                <LineBreak />
-                <Run Text="— God-roll detector in the browser: rates the build God Roll / Great / Good / Holding You Back against the best legal parts for that gun's balance, names the weak-link part, and can apply the best legal build in one click. It also shows how many of TJ's Perfect parts the build already matches." />
-            </TextBlock>
-            <TextBlock Text="Sync &amp; presets" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— Sync All button in Backpack and Bank: one click brings every weapon and item in that tab up to your saved cap — pick Normal (level 30), TVHM (level 50) or UVHM plus an OP level on a slider (max 80 OP10). Right-click the button to change the cap; the first click asks once, then it remembers. It never syncs gear down." />
-                <LineBreak />
-                <Run Text="— Fixed: the Sync All button did nothing when clicked before a cap was picked — the cap menu never opened, so nothing ever synced. The menu opens on the first click now, and picking a cap sticks for next time." />
-                <LineBreak />
-                <Run Text="— TJ's Presets is one menu now, grouped by weapon type, and it works on the guns you have selected or ticked (select-all applies each gun's own type). SMGs get Hyperion/Dahl grip and stock variants (HH, DH, HD) on top of Preset 1/2. This replaces the old &quot;TJ's Presets&quot; and &quot;Add preset to current weapon&quot; buttons." />
-                <LineBreak />
-                <Run Text="— TJ's Picks page now lists every preset, including the SMG grip/stock variants (HH, DH, HD), with buttons for them and for Preset 1/2 across all weapon types at once." />
-                <LineBreak />
-                <Run Text="— Weapons now always land in their real category in the Backpack and Bank lists: every weapon in the game is recognized by its balance (all 358 of them), so gemstone guns like the Dragon Keep Torpedo show under Assault Rifles instead of Unknown." />
-            </TextBlock>
-            <TextBlock Text="Saving &amp; speed" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— Saving is brick-proof now: the editor checks the new save data against the game's own SHA1/CRC32 checks before it touches your file, writes it to a temporary file and checks that too, backs up your current save, and only then swaps the new one in — so a failed save can never overwrite a good one. This also fixes very large saves (over 256 KB, like Add All Weapons builds) writing a block table the game could reject even though the editor's own check passed. Profile saves get the same protection." />
-                <LineBreak />
-                <Run Text="— Backpack and Bank lists stay smooth with hundreds of weapons and items: the lists now only build the rows on screen instead of every row, with grouping, collapse, tick boxes and multi-select working exactly as before." />
-                <LineBreak />
-                <Run Text="— Settings, logs and backups survive updates: they now live in your AppData folder (%APPDATA%\TJ Ritzs Borderlands 2 Save Editor) instead of next to the exe, so deleting the old folder to update no longer wipes them. Existing settings, logs and backups move over automatically the first time." />
-                <LineBreak />
-                <Run Text="— Release downloads use clean hyphenated names (TJ-Ritzs-Borderlands-Save-Editor.exe and .zip) instead of the dotted names GitHub made out of the spaces. The auto-updater understands every name the editor has ever shipped under." />
-            </TextBlock>
-            <TextBlock Text="Looks &amp; shortcuts" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— Old Gibbed icons replaced with modern theme-tinted icons everywhere: right-click menus, warning triangles, the Raw tab and dropdown arrows all follow your theme now, and checked menu items (like the Sync All cap) show their tick." />
-                <LineBreak />
-                <Run Text="— More of the editor now follows your theme: the Sync All OP slider, toolbar checkboxes and toggles, the Raw tab's number boxes and filter box, validation highlights, dropdown and submenu scrollbars, lists and tab panels all match your theme instead of showing stock Windows styling." />
-                <LineBreak />
-                <Run Text="— Fixed: Settings checkboxes (like the hide-sections list) could be toggled by clicking empty space far to the right of the box — the clickable area stretched across the whole card. Only the box and its label toggle now." />
-                <LineBreak />
-                <Run Text="— Keyboard shortcuts finished: C / D / B / Delete now work in the Bank too, Ctrl+Delete deletes the selected slot, Ctrl+C copies the code in the Hybrid tab, menus and tooltips show the real shortcuts, and Ctrl+V no longer hijacks pasting text into name boxes (Settings has the full list)." />
-            </TextBlock>
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}"
-                       Margin="0,16,0,0">
-                <Run Text="What's new in v1.0" FontWeight="Bold" FontSize="15" />
-            </TextBlock>
-            <TextBlock Text="Looks &amp; themes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— 31 looks: 5 preset themes, 12 Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus a Custom theme to pick your own colours. Pick a theme set first, then a theme." />
-                <LineBreak />
-                <Run Text="— Theme name shown in the toolbar." />
-                <LineBreak />
-                <Run Text="— Each Weeknd album theme uses its own album font for the title." />
-                <LineBreak />
-                <Run Text="— Album title text is bigger and easier to read." />
-                <LineBreak />
-                <Run Text="— Vault Hunter themes are in game order: Axton, Maya, Salvador, Zer0, then Gaige and Krieg." />
-                <LineBreak />
-                <Run Text="— Manufacturer themes are in alphabetical order." />
-                <LineBreak />
-                <Run Text="— The colour picker follows your theme now: dark popup, readable headings, modern buttons." />
-                <LineBreak />
-                <Run Text="— Section dropdown navigation (shows the current section on launch, readable on every theme)." />
-                <LineBreak />
-                <Run Text="— Section dropdown highlight is the hover colour on all 30 themes: the selected section stays readable instead of a solid accent bar." />
-                <LineBreak />
-                <Run Text="— Modern 2026 look: rounded corners, hover feedback, dark mode." />
-                <LineBreak />
-                <Run Text="— Toolbar buttons match the theme (New Weapon and New Item included)." />
-                <LineBreak />
-                <Run Text="— Every button in the editor matches the toolbar buttons, including the number-box spinners and the Raw tab." />
-                <LineBreak />
-                <Run Text="— Backpack and Bank panels match the theme, no white boxes." />
-                <LineBreak />
-                <Run Text="— Raw tab rework: readable rows, whole-block expand, collections shown as read-only labels." />
-                <LineBreak />
-                <Run Text="— Toolbar buttons are 40 tall now: bigger than the too-small 28, smaller than the stretched 52." />
-                <LineBreak />
-                <Run Text="— New TJ icon." />
-                <LineBreak />
-                <Run Text="— The toolbar divider lines on Backpack and Bank are gone — on dark themes they were nearly invisible and just read as wide empty gaps." />
-            </TextBlock>
-            <TextBlock Text="Pickers &amp; parts" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— New Weapon and New Item pickers are grouped and collapsible now: weapons by type then rarity, items by category (class mods per Vault Hunter, relics, shields, grenade mods, usable items, customizations)." />
-                <LineBreak />
-                <Run Text="— Backpack and Bank lists are grouped now: weapons sit in collapsible sections by type (pistols, SMGs, assault rifles, shotguns, sniper rifles, rocket launchers) and items by kind (shields, grenade mods, class mods, relics, customizations, mission items) — the editor knows what each thing is from its balance, so anything you add lands in the right section straight away, no trip in-game needed." />
-                <LineBreak />
-                <Run Text="— Backpack and Bank lists scroll now: the mouse wheel and the themed scrollbar work on the left lists, so everything below the fold is reachable." />
-                <LineBreak />
-                <Run Text="— New Weapon and New Item: pick a DLC set, then pick the weapon or item by its real name — the editor loads all its parts for you, prefix and title included." />
-                <LineBreak />
-                <Run Text="— Backpack and Bank dropdowns show real part names too, and the Type box shows the weapon's name and its DLC (Peak Opener Assault Rifle — Commander Lilith and the Fight for Sanctuary)." />
-                <LineBreak />
-                <Run Text="— Open in Hybrid Editor button on Backpack and Bank: open the selected weapon in the Hybrid editor to mix its parts freely (weapons and items)." />
-                <LineBreak />
-                <Run Text="— Part dropdowns are grouped now: open a grip, barrel or sight and the parts sit in collapsible groups by maker, family or element, just like the pickers." />
-                <LineBreak />
-                <Run Text="— The no-part choice always sits in its own None group at the top of a part dropdown." />
-                <LineBreak />
-                <Run Text="— Prefix and Title are plain text boxes now: they never had a dropdown list, so the empty arrow is gone." />
-                <LineBreak />
-                <Run Text="— Manufacturer and Body are free to change now: pick any manufacturer or body for the weapon type, not just the ones from its balance." />
-                <LineBreak />
-                <Run Text="— Manufacturer and Body now warn when they don't match the gun's balance: a warning icon next to the part says it isn't legal and the game may remove it when you load in. The disable sanity checker box turns the warnings off." />
-                <LineBreak />
-                <Run Text="— Sights, grips, stocks, elemental parts and both accessories are free to change now, like Manufacturer and Body already were: pick any part from the weapon family, and a warning icon says when the part isn't legal for this gun's balance. Barrel and Material stay tied to the balance." />
-                <LineBreak />
-                <Run Text="— Sanity checker toggle on Backpack and Bank, with readable text on every theme." />
-            </TextBlock>
-            <TextBlock Text="Sync &amp; presets" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— Bank Sync Parts and Backpack Sync Parts." />
-                <LineBreak />
-                <Run Text="— Sync Parts: new 'level' aspect for weapons and items." />
-                <LineBreak />
-                <Run Text="— The three sync-parts dropdowns are the same height as the Sync Parts button now." />
-                <LineBreak />
-                <Run Text="— Add TJ's Presets button next to Sync Parts: pick a weapon type and a part up there, then apply TJ's Perfect parts to every gun of that type — Preset 1 or Preset 2, they only differ by accessory." />
-                <LineBreak />
-                <Run Text="— TJ's Picks tab: TJ's recommendation page — his Perfect parts for every weapon type with Add to your guns buttons (Preset 1 or 2, both Backpack and Bank), his Kiss Land theme pick, and his settings pick." />
-                <LineBreak />
-                <Run Text="— Select more than one item at a time in the Backpack and Bank: hold Ctrl to pick items one by one, or Shift to pick a whole range — Delete, Duplicate, Add to Bank/Backpack and Copy Code all work on everything selected." />
-                <LineBreak />
-                <Run Text="— Add preset to current weapon button next to TJ's Presets: apply Preset 1 or 2 to the weapon you have selected, using that weapon's own type — no second gun of the same type needed." />
-                <LineBreak />
-                <Run Text="— Add All Weapons button on Backpack and Bank: pick a DLC set, then the weapon types and rarity — it builds every matching gun whole and drops it in, Normal or with TJ's Preset 1 or 2. It adds them all — no cap, the save holds more than the in-game hold limit — and always says what went in. The panel stays open while you pick, so opening the set or rarity dropdown no longer snaps it shut." />
-                <LineBreak />
-                <Run Text="— Gemstone is its own rarity in Add All Weapons: the gemstone guns — Dragon Keep's Butt Stallion guns and the Fight for Sanctuary effervescent guns (Hornet, Infinity, HellFire, Toothpick, Swordsplosion and the rest) carry a nameless prefix, so they grade Legendary and Pearlescent in the data — the gemstone choice finds them by that prefix." />
-                <LineBreak />
-                <Run Text="— Add All Items button on Backpack and Bank: pick a DLC set, then the item categories — it builds every matching item whole and drops it in. It adds them all — no cap, the save holds more than the in-game hold limit — and always says what went in. The panel stays open while you pick, so opening the set dropdown no longer snaps it shut. Items have no rarity filter: the data has no clean rarity signal for items, so Add All Items filters by category only." />
-                <LineBreak />
-                <Run Text="— The toolbar now pairs each picker with its own bulk-add: New Weapon then Add All Weapons, New Item then Add All Items." />
-                <LineBreak />
-                <Run Text="— Bulk-add: add all legendaries, all gemstones, and more at once." />
-                <LineBreak />
-                <Run Text="— TJ's Perfect part preset with bulk apply." />
-            </TextBlock>
-            <TextBlock Text="Hybrid" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— Hybrid item builder: build any weapon from any parts, no checker." />
-                <LineBreak />
-                <Run Text="— Hybrid part dropdowns grouped by weapon family: Pistols, SMGs, Shotguns, Sniper Rifles, Assault Rifles, Launchers — no more one endless list." />
-                <LineBreak />
-                <Run Text="— Hybrid dropdowns are select-only now: click anywhere to open one and pick — no typing." />
-                <LineBreak />
-                <Run Text="— Hybrid dropdowns show real part names (Dahl Assault Rifle, Jakobs Sniper Rifle) instead of asset paths." />
-                <LineBreak />
-                <Run Text="— Hybrid editor now builds items as well as weapons — any item, any parts, no checker; Open in Hybrid Editor works for items from Backpack and Bank." />
-                <LineBreak />
-                <Run Text="— Hybrid part slots all offer the entire part pool now: every weapon slot (body, grip, barrel, sight, stock, elemental, both accessories, material) lists every weapon part, and every item slot (Alpha through Theta, plus material) lists every item part — still grouped so it stays navigable. Hybrid is the no-checker builder, so any part can go in any slot." />
-            </TextBlock>
-            <TextBlock Text="Saving" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— Save As button next to Save, and every save you open gets a backup copy in a backups folder in your AppData folder, so updates can't wipe your backups." />
-                <LineBreak />
-                <Run Text="— Save to New Slot button: writes the save to the next free slot and removes the old one, so Steam Cloud can't clobber it with the old copy." />
-                <LineBreak />
-                <Run Text="— Normal Save still saves to the same slot, as before." />
-            </TextBlock>
-            <TextBlock Text="Fixes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— Picker blanking fix: part boxes no longer go blank." />
-                <LineBreak />
-                <Run Text="— Loaded weapons and items show their parts in the dropdowns again (Backpack, Bank and Hybrid)." />
-                <LineBreak />
-                <Run Text="— Fixed a crash when Sync Parts copied a whole gun onto one whose balance rejects its type (a Jakobs shotgun onto the Flakker): the editor now falls back instead of throwing, and Sync Parts copies the balance before the type." />
-                <LineBreak />
-                <Run Text="— Sync Parts &quot;main parts&quot; no longer copies the name: answering No keeps the target's own prefix and title, so a Flakker stays a Flakker instead of becoming a Filled Coach Gun." />
-                <LineBreak />
-                <Run Text="— New Weapon only lists packs that actually have a weapon in them: the Mechromancer pack, Poker Night, Loot Chest 2, Community Day 2013, the extra Headhunter pack and Peony are gone from that menu (they still show in New Item, where they do have things). Krieg's Buzzaxe is out of the weapon picker entirely — it's a skill weapon, not a usable gun." />
-                <LineBreak />
-                <Run Text="— Fixed clicking a weapon twice (or going back to one) wiping its balance and every part to None: the editor's dropdowns no longer follow the list cursor, and a blank pushback from a rebinding dropdown is ignored instead of overwriting the gun. TJ's Picks &quot;Apply theme&quot; also sets the theme category first, so the Settings theme box no longer comes back blank." />
-                <LineBreak />
-                <Run Text="— Part dropdowns no longer show the no-part choice twice: a balance whose own part list holds a real &quot;None&quot; part (like the Leather Longrider's sight) used to list it next to the None entry, so the dropdown read &quot;None (2)&quot;." />
-                <LineBreak />
-                <Run Text="— Add preset to current weapon actually fires now: its Preset 1 and Preset 2 buttons never ran at all, because the menu commands looked up the wrong control across the popup boundary." />
-                <LineBreak />
-                <Run Text="— Add preset to current weapon now says what it did: how many parts changed and how many the gun's balance couldn't take, instead of always claiming the preset landed." />
-                <LineBreak />
-                <Run Text="— Switching the sync-parts kind from weapon to item (or back) no longer leaves the type box blank: the first type shows at once — shield for item, shotgun for weapon." />
-            </TextBlock>
-            <TextBlock Text="And more" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjText}">
-                <Run Text="— Updates tab replacing About, with support info and donations." />
-                <LineBreak />
-                <Run Text="— Auto updater: check for new versions and install them from the Updates section above." />
-                <LineBreak />
-                <Run Text="— Black Market SDU tab." />
-                <LineBreak />
-                <Run Text="— Profile tab and profile.bin picker." />
-                <LineBreak />
-                <Run Text="— Golden Keys editor in the Profile tab." />
-                <LineBreak />
-                <Run Text="— Badass Rank is one box now, and Badass Tokens has its own box." />
-                <LineBreak />
-                <Run Text="— Mission tab and Skills tab." />
-                <LineBreak />
-                <Run Text="— Fresh characters load all their skills automatically." />
-                <LineBreak />
-                <Run Text="— JSON import/export." />
-                <LineBreak />
-                <Run Text="— Character tab cleaned up, level capped at 80 and Overpower at 10." />
-                <LineBreak />
-                <Run Text="— Bank toolbar buttons are in the same order as Backpack now — the only difference is Add to Backpack instead of Add to Bank." />
-                <LineBreak />
-                <Run Text="— Missions tab sections start closed." />
-                <LineBreak />
-                <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />
-                <LineBreak />
-                <Run Text="— Error log file lives in a logs folder in your AppData folder." />
-                <LineBreak />
-                <Run Text="— Error Log tab: read the error log right in the editor." />
-                <LineBreak />
-                <Run Text="— Releases ship as a zip — extract it anywhere and run the exe." />
-                <LineBreak />
-                <Run Text="— Settings: auto-maximise toggle, hide sections." />
-            </TextBlock>
+            <Expander Header="What's new in v1.0.4" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                <TextBlock Text="Resources tab" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— every resource your save carries in one list: ammo pools with how much you hold, each pool's max and safe max, fill-all-ammo and safe-max buttons, and every currency with stock-cap quick-max buttons. It combines what was split across Black Market and Currency — Gibbed only showed ammo pools buried in Raw. The tabs edit the same save values, so they always agree; Black Market keeps the upgrade buying, and Golden Keys stay in the Profile tab where profile.bin lives. The Starboy theme's title also renders at its proper size now — it was stuck at the small default. The Weeknd album fonts are the full fonts now, not title-only subsets, and the Gear Browser heading uses the regular font like every other heading — the album font is for the title in the corner only. The After Hours recreation font was completed in its own style too — its missing letters used to be fat slabs from another font. Every dropdown arrow sits dead center next to its text. And the Support section now sits at the top of this page instead of buried at the bottom, with Coming Next rewritten to the real roadmap." />
+                </TextBlock>
+                </StackPanel>
+            </Expander>
+            <Expander Header="What's new in v1.0.3" IsExpanded="False" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                <TextBlock Text="Mission buttons fixed for real" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— NesManiac re-tested v1.0.2 and the Missions buttons still said &quot;nothing is ticked&quot; on UVHM — the first fix pinned each button to the tab on screen, but the UI framework caches that aim once and never re-aims after a tab switch. A second attempt handed the on-screen playthrough to the action at click time, and TJ's own test killed that too: all four buttons dead on every playthrough. So the buttons are wired directly now — plain click handlers that read the tab on screen and act on it, with no framework routing left to go stale. Delete ticked, tick all, untick all and clear pending rewards always land on the missions you're looking at. Verified on NesManiac's own save: ticking Positive Self Image and Uncle Teddy on UVHM asks &quot;delete 2 ticked missions from uvhm?&quot; and deletes exactly those two — and TJ's own test of this build deleted the missions. Thanks again to NesManiac for testing twice and sending the save." />
+                </TextBlock>
+                <TextBlock Text="Smooth section transitions" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— switching sections used to be a hard instant cut. The incoming section now fades in with a short, gentle rise (about a fifth of a second, no bounce), the Save Library fades as it slides, and the Raw grid and empty-state cards ease in the same way. Only fade and motion animate, so nothing stutters or shifts layout — and if Windows' animate-controls setting is off, the editor respects it and switches instantly like before." />
+                </TextBlock>
+                <TextBlock Text="Profile tab scrolls, heads &amp; skins unlock-all, buttons report to the error log" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— three quality-of-life fixes from TJ's own testing. The Profile tab (and Black Market) now scrolls instead of running off the bottom of the window. A new Heads &amp; Skins section in the Profile tab unlocks every head and skin for the open profile's game on the next profile save — the same unlock as DLC Unlocks, now also where the profile's other values live. And every button click now writes a line to the Error Log, with the UI framework's own failure reasons forwarded beside it — so if a button ever silently does nothing again, the log says what was clicked and why nothing happened." />
+                </TextBlock>
+                </StackPanel>
+            </Expander>
+            <Expander Header="What's new in v1.0.2" IsExpanded="False" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                <TextBlock Text="Mission buttons fixed" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— The Missions tab's delete ticked, tick all, untick all and clear pending rewards buttons could act on the wrong playthrough: tick missions on the UVHM tab, hit delete ticked, and the editor answered &quot;nothing is ticked&quot; because the click landed on the Normal playthrough instead. The four buttons now aim at the playthrough tab you're actually looking at, every time. Reported by NesManiac in the Discord — thanks for the catch." />
+                </TextBlock>
+                <TextBlock Text="Safe Load for modded content — classes, skills and gear" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— Playing a modded character, like the Doppelganger mod that brings Timothy into Borderlands 2? Your save now opens with a plain-words heads-up and Safe Load switched on: the editor keeps everything it doesn't understand exactly as stored — your class, its DLC flags, custom heads and skins, and mod skill grades — so opening and saving can't quietly strip your mod data. Before this, saving a modded-class save could reset its DLC-class flags, the class and head/skin pickers showed blank for custom values, and respec or add-all-skills would zero or raise mod skills they knew nothing about. Now the pickers list your custom class, head and skin so they display and survive, respec and add-all leave unknown skills untouched (known skills in a mixed save still work normally), and backpack, bank, currency and level editing work as always. The Character and Skills tabs explain what's being preserved, and the backups the editor already makes on open and before saving are unchanged. It covers your modded skills and gear too: custom skills (like the Purple skill tree) show labeled (custom) with their grades and are left untouched by respec and add-all, and custom weapons (like Arcania's) are kept exactly as stored — marked (custom), never deleted or 'fixed' by the sanity checker, skipped by Sync All, presets and part-sync with the skip counted, and gear too custom to even read shows as a Custom / Unknown row that writes back byte-identical. Requested by PapaSquirtz on Reddit — thanks for the ask." />
+                </TextBlock>
+                <TextBlock Text="Save Library sidebar" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— The editor now finds your saves itself. A panel slides out on the left when the editor opens, listing every Borderlands 2 and Pre-Sequel save it found — your games' save folders (SteamID subfolders included), Steam's userdata copies, and any folder you point it at — grouped by game. Each row describes its character so you know exactly which save you're picking: name, class, level and playthrough, the equipped weapons by name, and the equipped shield, grenade mod, class mod and relic / Oz kit, with the file name and last-saved time underneath. Click a row and that save opens through the same loader as the Open Save button (platform detection, on-open backup and all), then the panel closes so the editor gets the full window; the save you're editing stays marked &quot;Open now&quot;. The little arrow at the top of the sidebar strip slides the panel back out for the next pick, and the arrow's open/closed choice is remembered for the next launch. If no saves turn up in the usual places, the panel says so and offers &quot;Choose saves folder&quot; — pointed-at folders are remembered, searched through their subfolders, and removable from the panel footer; the Open Save button works exactly as before. Console saves in those folders are described and open too, and a file that can't be read gets a plainly marked row with the reason instead of breaking the scan. Descriptions are cached per file, so rescans are instant and only new or edited saves are re-read. The library is built game-agnostic — each game gets a small &quot;save describer&quot; feeding the same rows — so Borderlands 1, 3 and Wonderlands saves will appear here as their editor phases land." />
+                </TextBlock>
+                <TextBlock Text="Startup crash fixed" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— Recent builds could fail to open at all: the editor died before its window appeared. The Infinite Ammo patch data was being built with an array copy between two incompatible array types, which blew up the first time the Game Patches code loaded and took startup down with it. Both games' Infinite Ammo sites now write their bytes the safe way (the patch itself is unchanged), and a startup smoke test now loads the Game Patches code before any build ships, so a crash like this fails tests instead of reaching your download." />
+                </TextBlock>
+                <TextBlock Text="Badass bonus stats &amp; free respecs" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— The Profile tab now edits all 14 Badass bonus stats. Each row shows the percentage the game displays and the Badass Token count behind it (the percentage is the count to the 0.75 power, so 1 token is +1.0% and the curve flattens as you spend more); edit either box and the other follows. &quot;Reset Badass bonuses&quot; zeroes every stat and refunds the spent tokens to Badass Tokens — the Quick Change respec, but free. Leaving the stats alone keeps the stored record byte-for-byte, and a profile without a usable bonus-stat record says so instead of the editor inventing one. The Skills tab gains the matching respec: &quot;respec skills&quot; zeroes every spendable skill and refunds its points to the unspent pool, internal entries (Bloodlust counters, detectors) left alone, modded point totals preserved. Both were verified on real Borderlands 2 and Pre-Sequel profiles and saves: bonus percentages decode to round numbers on real profiles, re-encoding reproduces the stored strings exactly, untouched profiles round-trip byte-identical, and a respec's refunded pool is still there when the save is reopened." />
+                </TextBlock>
+                <TextBlock Text="Inventory export / import (txt, xml, json)" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— Your backpack and bank can now be exported to a file and imported back, from the General tab or the new Export / Import buttons on the Backpack and Bank toolbars. Pick .txt or .xml in the save dialog and every item lands in the file with its name, level, rarity and parts laid out above its code — built for mass editing: change a Level line (&quot;80 OP5&quot; works), delete an item, or paste a code in with Notepad, then import it back. The .json backup format stays for exact copies. Import asks whether to replace your current contents or add to them, skips lines it can't read and tells you how many, and flags imported hybrids instead of blocking them. Round-trips keep every item's code and unique ID exactly. The txt/xml mass-editing idea comes from Squiggs' Squigged tool in the Scooters Garage Discord — thanks for the inspiration; the formats here are this editor's own." />
+                </TextBlock>
+                <TextBlock Text="Infinite ammo &amp; fill all ammo" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— Settings → Game Patches gains an infinite ammo card for both games: ammo pools (grenades included) stop going down when you fire, so your reserve never empties. The clip still counts down and reloads like normal — the reload just always refills. Health, shields, oxygen and experience are untouched, Restore puts stock behaviour back, and the usual Game Patches safety rules apply (byte-pattern patching, backups, verification, nothing written on an exe it can't verify). The Black Market tab also gains a &quot;fill all ammo&quot; button that sets every ammo pool in the open save to the max its upgrades allow — amounts already above the max are left alone, and it's a normal save value the game spends down like any other ammo." />
+                </TextBlock>
+                <TextBlock Text="Ammo amounts &amp; safe max" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— Every Black Market ammo row now shows how much ammo you hold in that pool, and you can type any amount — past the normal max included. Each pool shows its safe max: the most it can hold without the game zeroing it out (push a pool's max past about 2.147 billion and the game wraps it to 0 — the ceiling behind the old Se7enSins ammo math). The safe max button on a row (or &quot;safe max all&quot;) raises the upgrades and the amount together so the ammo actually holds in game. Go past your current max and the row warns the game will trim it back on load; go past the safe max and it warns the game can zero the pool — warnings only, never blocks. Fill all ammo still just tops pools up to the max your current upgrades allow." />
+                </TextBlock>
+                <TextBlock Text="Console saves just open now" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— Opening a save no longer needs the right platform picked first: the editor works out PC, Xbox 360, PlayStation 3, PlayStation Vita, NVIDIA SHIELD or Nintendo Switch from the file itself (the old wrong-pick &quot;invalid SHA1 hash&quot; error is gone). The per-platform filters are still there as a manual override. A file that is still locked in its console container now says so in plain words and points at the new Console guides below — step-by-step for every console, including the honest PS4 and Xbox One answers." />
+                </TextBlock>
+                <TextBlock Text="DLC conversion guard" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— Converting a save to a console that never got some of its DLC now warns you first, naming the DLC and what is in the save (Commander Lilith &amp; the Fight for Sanctuary to PS3/Xbox 360/Vita/SHIELD is the case that used to break saves silently). It only warns — converting anyway is always your call. Clean conversions stay silent." />
+                </TextBlock>
+                <TextBlock Text="Pre-Sequel skill trees &amp; missions" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— The Skills tab now shows real Pre-Sequel skill names, trees, tiers and maximum grades for all six Vault Hunters (212 tree skills plus the 6 action skills), and &quot;add all skills&quot; respects each skill's real maximum. The Missions tab carries the full Pre-Sequel mission table — all 103 playable missions with real names and DLC grouping, from Rick Gibbed's own Pre-Sequel datamining dump, verified against the wiki and a real level-70 save — so missing missions can be added and DLC Unlocks completes whole Pre-Sequel DLC chains (Claptastic Voyage, Holodome, Shock Drop), leaving the raid mission ready to accept." />
+                </TextBlock>
+                <TextBlock Text="Pre-Sequel correctness fixes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— Moonstone-over-99 saves now write the Pre-Sequel's own overflow marker instead of Borderlands 2's (the wrong one risked the game discarding the overflow data); Pre-Sequel head/skin pickers populate again; the Vehicle tab covers the Moon Buggy and StingRay; the open dialog starts in the real Pre-Sequel save folder; a Pre-Sequel save that fails its format check refuses to open with an explanation instead of silently opening as Borderlands 2; level clamps to 70 and Overpower is Borderlands 2 only; and brand-new Pre-Sequel saves open again (an empty-field mismatch with the game's own writing is fixed)." />
+                </TextBlock>
+                <TextBlock Text="Pre-Sequel Custom Items" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— Custom Items now covers The Pre-Sequel: 50 verified entries under New Weapon / New Item when a Pre-Sequel save is open. Quest Items: Moxxi's Probe — the lifesteal pistol the &quot;Torgue-o! Torgue-o!&quot; quest takes back — in shock, cryo, fire and corrosive, plus a Piercing Rounds build. Max+ Class Mods: nine blue-rarity class mods at the +6/+5 maximum. Sanity-Safe Swaps: blue-rarity Celestial and Chronicler of Elpis class mods (the legendary skill sets at rare rarity) and legendary-specialization class mods — every part pool-legal, so they pass the game's sanity check. Hybrids: the rocket-jumping Nukem Maggie, a 90% shield-ignore stacked Maggie, stacked Oz kits and shields, Excalibastard and Nukem barrel stacks — labelled Bank-only like the Borderlands 2 hybrids. Every entry was verified against the game's own part data: published codes re-encode byte-identical, and the pool-legal entries were checked part by part. Built-in entries now come out at the current game's level cap — 70 on the Pre-Sequel." />
+                </TextBlock>
+                </StackPanel>
+            </Expander>
+            <Expander Header="What's new in v1.0.1" IsExpanded="False" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                <TextBlock TextWrapping="Wrap" Margin="0,4,0,4">
+                    <Run Text="— If you are on v1.0, download this one by hand, once. The v1.0 updater looks for the update file under its spaced name, but GitHub stores release files with dots instead of spaces, so v1.0 cannot find it. Grab the 1.0.1 zip (or exe) from the Releases page, extract it, and run the new exe. From 1.0.1 on, the updater accepts the spaced, dotted and hyphenated names — old and new editor names alike — and updates work normally again." FontWeight="Bold" />
+                </TextBlock>
+                <TextBlock Text="Pre-Sequel profile support" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— Pre-Sequel profile support: the Profile tab and the DLC Unlocks profile actions now cover The Pre-Sequel. The Pre-Sequel profile.bin uses the same format and the same record ids as Borderlands 2 (Badass Rank, Badass Tokens, Golden Keys 0x06a2, heads &amp; skins 0x062c) — verified against the community profile editor that confirmed those ids, which edits both games with one binary — so Golden Keys editing and heads &amp; skins unlock-all work on a Pre-Sequel profile exactly like Borderlands 2. The Profile tab now names the game the open profile belongs to, the DLC Unlocks profile buttons only run when the open profile matches the game on screen, and the running-game save warning now checks the right game's exe for saves and profiles alike. Under the hood the profile parser reads records it does not know by byte shape and preserves them byte-for-byte, so Pre-Sequel-only profile records survive a save untouched; a profile whose bytes fit no valid reading still fails loudly and is never rewritten." />
+                </TextBlock>
+                <TextBlock Text="Hybrid Presets" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— New Hybrid Presets on TJ's Picks (asked for by NAureliosV): one-click part swaps for famous hybrid combos on specific guns — Bullets Go Fasterfied Sand Hawk, Jakobs-Grip Twister, Maliwan-Grip Torgue-Exhaust Norfleet, Jakobs-Grip Pimpernel, Rapid Infinity, Double Lady Fist, Vertical-Grip Interfacer and Vertical-Grip Conference Call, plus Dahl Torrent, Jakobs-Grip Vertical-Grip Flakker and Double 88 Fragnum on the Pre-Sequel. Select the gun in the Backpack tab, then Apply: only the preset's part(s) change and everything else stays untouched, and a gun that isn't the preset's base weapon is refused with an explanation instead of being edited. Every preset is labelled honestly — Unverified — needs in-game test: these are candidate hybrid combos believed to survive the game's load check because every swapped part is in the gun's balance pool (each one verified against the game data), but none has been confirmed in-game yet, so test on a spare copy first. Because the parts are pool-legal, the editor's sanity check passes these guns — they won't flag black-rarity here; the in-game load is the real test. The out-of-pool hybrids the game deletes on load still live in Custom Items, labelled Bank-only." />
+                </TextBlock>
+                <TextBlock Text="Search Saves" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— New Search Saves section: find any gun or item across all your saves at once. Pick a folder (your Borderlands 2 or Pre-Sequel save folder has a one-click button) or pick save files, and the editor reads every save in it — Borderlands 2 and Pre-Sequel saves can sit in the same folder — and lists every backpack, bank and equipped item with its name, type, level (OP levels included), rarity and parts, plus which character and save file it lives in. Type to filter by name, type, character, file or even a part name; narrow further by game, location, rarity or level range. Clicking a result shows its parts and its stat card read-only, at the item's own level, and Copy Code puts its BL2( / BLOZ( code on the clipboard so you can paste it into another save's Backpack or Bank. Searching never touches your saves: files are opened read-only, results come from the files on disk (unsaved edits in the open save aren't included), and the save you have open is left exactly as it was. A file that isn't a readable save is skipped and listed with the reason instead of stopping the scan, big folders load in chunks with a progress bar and a Cancel button, and Settings can hide the section. Honest limits: PC saves only, item rarity isn't in the game data so the rarity filter covers weapons (items show &quot;—&quot;), and Pre-Sequel stat cards say &quot;coming soon&quot; like they do in Browse Gear." />
+                </TextBlock>
+                <TextBlock Text="Pre-Sequel loading fix" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                    <Run Text="— Fixed: switching the editor to The Pre-Sequel — or opening a Pre-Sequel save — crashed, because the Pre-Sequel customization data named character usages (Gladiator, Enforcer, Baroness and friends) the editor's data definitions didn't know, and the whole Pre-Sequel data set failed to load. The missing usages are defined now, and a failed game switch can no longer leave the editor half-switched." />
+                </TextBlock>
+                <TextBlock Text="Black-rarity highlighting" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— Black-rarity highlighting in Backpack and Bank: gear that fails the sanity check — illegal parts for its balance, the hybrids the game deletes on load — now stands out in the lists with a warning icon and bold italic warning-coloured text, so you can spot it at a glance instead of opening every slot. The verdict comes from the same balance check behind the warning icons in the detail view, extended to the barrel and material slots and to type/balance pairs the game data rejects, and it follows the sanity checker live: fix the part and the highlight clears, disable the checker and it goes away. Modded (Custom Items) gear is not flagged — it already groups separately. The colours come from your theme and stay readable on hover and selection on every theme. Settings → editor → &quot;highlight black-rarity items&quot; turns it off for a plain list. One consistency fix rides along: a stored &quot;no part&quot; part (like a Sight_None) no longer counts as illegal, matching how the part drop-downs already treated it." />
+                </TextBlock>
+                <TextBlock Text="DLC Unlocks &amp; the Ki11er Six theme" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— New DLC Unlocks section: one card per DLC with fast-travel station unlocks (x of y visited), bulk mission complete/reset per DLC in the playthrough you pick (Borderlands 2 also adds missing chain missions as complete), an OP10 unlock on the Digistruct Peak card, and a profile card that unlocks all heads &amp; skins in profile.bin. Everything edits through the existing Fast Travel, Missions, Character and Profile tabs and only lands when you save; the status line reports exactly what changed. Honest limits, stated in the tab itself: heads &amp; skins are unlock-all only (which profile bit belongs to which head/skin isn't known, so per-DLC unlocking isn't possible yet); Pre-Sequel missions edit only when they're already in the save (no Pre-Sequel mission table exists to add missing ones from); mission completion is status-only, objective counters untouched, matching the Missions tab. A card warns — but never blocks — when a DLC's first mission isn't started and the main story is barely underway, since the game may not offer the DLC entry point yet. Completing a DLC unlocks its raid: the raid mission itself (Hyperius, Master Gee, Pete, Voracidous, the Ancient Dragons, Haderax) is left ready to accept in-game instead of being marked complete, and the status line names it. And the tab says it plainly: the game still checks DLC ownership, so areas, items and characters from DLC you don't own won't load." />
+                    <LineBreak />
+                    <Run Text="— New Community theme category with the Ki11er Six theme — a solid-colour fan tribute (gold and cyan on near-black, Impact title) included with Ki11er Six's OK. It's a tribute theme, not an endorsement; he's credited below. Pick Community in Settings, then Ki11er Six." />
+                </TextBlock>
+                <TextBlock Text="The Pre-Sequel &amp; the new name" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— The editor is becoming one editor for the whole series: it is now TJ Ritz's Borderlands Save Editor (the &quot;2&quot; is gone — it edits more than one game now). The download and exe carry the new name, and the auto-updater understands both the new and the old names, so existing installs keep updating. Your settings, logs and backups move to the new AppData folder (%APPDATA%\TJ Ritzs Borderlands Save Editor) automatically the first time — nothing is deleted." />
+                    <LineBreak />
+                    <Run Text="— Borderlands: The Pre-Sequel support (in progress). The editor now opens, edits and saves Pre-Sequel saves. It detects the game from the save itself — open a save and the game switcher in the toolbar follows it, and the open dialog starts in that game's save folder. Working now: Character, General, Currency (Moonstone), Backpack and Bank with the new Lasers category and Oz Kits in place of relics, the New Weapon / New Item pickers with every Pre-Sequel balance, Sync Parts and Sync All (cap level 70, no OP), TJ's Perfect for the Pre-Sequel (same Perfect parts, and accessory #2 is always Piercing Rounds — 30% chance to ignore shields — lasers included), BLOZ( item codes (paste, copy and JSON import/export all speak the active game's code), Fast Travel, Black Market (with the laser ammo SDU and the 24-slot bank), and Game Patches for BorderlandsPreSequel.exe (weapon and item sanity checks; weapon patterns verified against OpenBLCMM's published TPS edits, the item check disabled at its call site with the same pattern Borderlands 2 uses — it only patches when the pattern matches your exe exactly once, and the read-only diagnostic reports the scan when it doesn't). Still to come for the Pre-Sequel: stat cards and the god-roll detector in Browse Gear (the card says so plainly for now), the Custom Items catalog, the full Pre-Sequel theme pack, and skill-tree and mission names (skills and missions still edit, they show their game codes for now)." />
+                    <LineBreak />
+                    <Run Text="— Pre-Sequel starter themes: Elpis, Helios, Concordia and Veins of Helios — the Pre-Sequel gets its own theme pack, built around its own places. Pick Pre-Sequel in Settings, then a theme. More are coming." />
+                    <LineBreak />
+                    <Run Text="— Fixed: Black Market SDU counts above the purchasable max (modded saves, like the infinite-ammo counts) were clamped back down when the tab loaded, which would have undone them on save. Above-max counts are kept now; the cap only stops raising a normal count past the max." />
+                </TextBlock>
+                <TextBlock Text="Fixes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— Fixed for real this time: sections that edit your save (General, Backpack, Bank and friends) could show as an empty black pane when no save was open, even though Settings and Updates rendered fine. The first fix stopped the section pickers from selecting nothing, but the old tab host still failed to put save sections on screen. Sections are now hosted directly: every section shows its page the moment you pick it, and with no save open a save section shows a clear 'no save open yet' card with an Open Save button over its (disabled) page instead of a black pane. The Profile section gets the same treatment for profile.bin. Open a save and the card goes away and the section fills in." />
+                    <LineBreak />
+                    <Run Text="— The theme name no longer repeats in the title bar: the caption shows the app name only, and the theme name stays as the big label at the top right of the toolbar." />
+                    <LineBreak />
+                    <Run Text="— Fixed: picking Backpack or Bank could move the section dropdown without swapping the page — the previous section stayed on screen. The real cause: those pages (and Currency) use a shared show/hide converter that only existed inside the main window's resources, and since sections are now built before they are hosted, the pages could not find it and failed to load at all. The shared converters now live at application level where every page can reach them, so Backpack, Bank and Currency load and swap every time. Pages are also built under a guard: if a page ever fails to build again, you get a clear error card naming the real error (and a full entry in the error log) instead of the old page silently staying put, and the Backpack/Bank list shortcuts and smooth-scrolling setup run after the page is on screen instead of while it is being built." />
+                </TextBlock>
+                <TextBlock Text="Custom Items &amp; community catalog" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— Custom Items: community modded gear gets its own category under New Weapon and New Item (and a Custom Items filter in the gear browser). The built-in catalog has 41 verified entries — cut content like the Wisp Jar and the Bloody Harvest Candies, max-roll class mods, and the classic hybrid set (unlimited-ammo Conference Call, 38.2 fire-rate Infinity, nuke pistols, 1M shield, +22 Fleet Banshee) — each with a note on what it does. Hybrids are labelled honestly: the game's sanity check deletes them on load unless it is disabled (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod), so keep them in the Bank. Built-in entries come out at your saved Sync All cap." />
+                    <LineBreak />
+                    <Run Text="— Corrected: Custom Items hybrid warnings now name the current ways to keep hybrids — disabling the game's sanity check (Settings → Game Patches in this editor, OpenBLCMM hex edit, or the Sanity Saver SDK mod) — and the hybrid group is renamed to match." />
+                    <LineBreak />
+                    <Run Text="— Community catalog: the Custom Items list also loads items shared by the community from the public Borderlands2-Custom-Items repo (github.com/TJRitz/Borderlands2-Custom-Items), with author credit and screenshots, cached on your PC so it works offline too. Made a modded item of your own? &quot;Submit your item&quot; in the picker or browser opens the repo — post the code, a description, and a screenshot of it in game, and it can join the catalog for everyone." />
+                    <LineBreak />
+                    <Run Text="— Modded gear in your save groups under Custom Items in the Backpack and Bank lists instead of Unknown, showing the raw balance/item name so you can see what you have. Pasted modded codes land there too." />
+                </TextBlock>
+                <TextBlock Text="Game Patches" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— Game Patches (Settings): the editor can now disable Borderlands 2's sanity check itself — the same hex edit OpenBLCMM and the Hex Multitool make — so hybrid and modded gear from Custom Items survives loading without a separate tool. Weapons and items (shields, grenades, class mods, relics) are both covered: the item check is disabled at its call site, located by byte pattern, so item hybrids no longer need the Sanity Saver SDK mod once patched (an exe patched by the Hex Multitool's NOP form is recognized too). It finds Borderlands2.exe automatically (Steam or Epic) or by Browse, patches by byte pattern (never a guessed offset) and refuses builds it doesn't recognize, always writes a timestamped backup first (next to the game exe and in your AppData folder), verifies the patched exe byte-for-byte, and Restore puts the original back. It won't patch while the game is running. Hybrid notes say when your game already has the check off. Patch patterns researched from OpenBLCMM (github.com/BLCM/OpenBLCMM), the Borderlands Hex Multitool (github.com/c0dycode/Borderlands-Hex-Multitool — weapon patterns credited there to TechnoJackers; the item call-site pattern recovered from its shipped library) and the BLCM wiki hex-edit archive." />
+                    <LineBreak />
+                    <Run Text="— Game Patches also turns on the in-game console for both games: the `set` command enabled (that's how text mods run), the auto-`say` prefix removed so commands stay commands, and your choice of console key written to WillowInput.ini — same backups, same byte-pattern safety, and Restore console puts both files back. The standalone Assault on Dragon Keep game is left alone on purpose: the `set` edit breaks it, so the editor refuses that exe. Console patterns credited to Shadowevil1996 via the Hex Multitool (c0dycode); the patching here is the editor's own." />
+                    <LineBreak />
+                    <Run Text="— Game Patches also removes the 100-entry array limit for both games: the game cuts off console arrays past 100 entries (and prints a warning), which breaks big text mods — removing the cap lets large mods load whole. It writes the modern form of the edit; an exe patched the old way by another tool (whose warning still prints at exactly 100 entries) is recognized and upgraded. Same backups, same byte-pattern safety, and Restore array limit puts the cap back. Array-limit patterns from the Hex Multitool (c0dycode — its pattern set credited there to TechnoJackers) with the modern byte forms from OpenBLCMM; the patching here is the editor's own." />
+                    <LineBreak />
+                    <Run Text="— Game Patches also raises currency caps and backpack &amp; bank space for both games: set how much cash, eridium, Moonstone and tokens a character can hold (up to 999,999,999), and how many backpack and bank slots the game allows once the matching SDUs are bought. The card shows the numbers currently in your exe, the table has to match exactly once with every current value sane or nothing is written, and Restore writes back the exact numbers that were there before the editor first changed them. One honest exception: the pre-UHD Pre-Sequel build's currency table couldn't be verified (the Hex Multitool reads and writes it at different offsets), so currency caps say so for that build instead of guessing. Currency and space patterns from the Hex Multitool (c0dycode — its pattern set credited there to TechnoJackers); the patching here is the editor's own." />
+                    <LineBreak />
+                    <Run Text="— Game Patches also raises the max level for both games: type a cap up to 255 and characters keep leveling past the stock 80 (Borderlands 2) / 70 (The Pre-Sequel) with enemies scaling along. Borderlands 2 warns you when the number you type would push max level + OP past 100 (OP10 adds +10), where loot and ammo stop spawning correctly and saves can break. Restore max level writes back the exact stock bytes from before the editor first raised the cap. The cap sites are verified against real game exes — the base-cap call has to land on the game's own &quot;return 50&quot; function and the DLC-cap numbers have to sum to the stock cap, or nothing is written. Max-level patterns from the Hex Multitool (c0dycode — its pattern set credited there to TechnoJackers, the level-key location to Shadowevil1996); the patching here is the editor's own." />
+                    <LineBreak />
+                    <Run Text="— Every Game Patches pattern was also checked against real Borderlands2.exe and BorderlandsPreSequel.exe builds, and the exes corrected three things: the bank's stock space is 24 slots in both games (the card said 16 / 36 before, and the Pre-Sequel Black Market tab agrees now), the console `set` patch's strict anchor now wildcards the two build-specific values inside it, and the item sanity restore keeps using the exact recorded call bytes — the Multitool's restore table has the wrong call target for current Borderlands 2 builds." />
+                </TextBlock>
+                <TextBlock Text="Browse Gear" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— Browse Gear button in Backpack and Bank: a weapon/item browser window listing every gun and item by its real name, with DLC, type and search filters. Pick one and it builds whole; swap any legal part and the stat card updates live (damage, accuracy, fire rate, reload, magazine, crit, elemental, sustained DPS at your level and OP level). Shields and grenade mods get stat cards too." />
+                    <LineBreak />
+                    <Run Text="— God-roll detector in the browser: rates the build God Roll / Great / Good / Holding You Back against the best legal parts for that gun's balance, names the weak-link part, and can apply the best legal build in one click. It also shows how many of TJ's Perfect parts the build already matches." />
+                </TextBlock>
+                <TextBlock Text="Sync &amp; presets" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— Sync All button in Backpack and Bank: one click brings every weapon and item in that tab up to your saved cap — pick Normal (level 30), TVHM (level 50) or UVHM plus an OP level on a slider (max 80 OP10). Right-click the button to change the cap; the first click asks once, then it remembers. It never syncs gear down." />
+                    <LineBreak />
+                    <Run Text="— Fixed: the Sync All button did nothing when clicked before a cap was picked — the cap menu never opened, so nothing ever synced. The menu opens on the first click now, and picking a cap sticks for next time." />
+                    <LineBreak />
+                    <Run Text="— TJ's Presets is one menu now, grouped by weapon type, and it works on the guns you have selected or ticked (select-all applies each gun's own type). SMGs get Hyperion/Dahl grip and stock variants (HH, DH, HD) on top of Preset 1/2. This replaces the old &quot;TJ's Presets&quot; and &quot;Add preset to current weapon&quot; buttons." />
+                    <LineBreak />
+                    <Run Text="— TJ's Picks page now lists every preset, including the SMG grip/stock variants (HH, DH, HD), with buttons for them and for Preset 1/2 across all weapon types at once." />
+                    <LineBreak />
+                    <Run Text="— Weapons now always land in their real category in the Backpack and Bank lists: every weapon in the game is recognized by its balance (all 358 of them), so gemstone guns like the Dragon Keep Torpedo show under Assault Rifles instead of Unknown." />
+                </TextBlock>
+                <TextBlock Text="Saving &amp; speed" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— Saving is brick-proof now: the editor checks the new save data against the game's own SHA1/CRC32 checks before it touches your file, writes it to a temporary file and checks that too, backs up your current save, and only then swaps the new one in — so a failed save can never overwrite a good one. This also fixes very large saves (over 256 KB, like Add All Weapons builds) writing a block table the game could reject even though the editor's own check passed. Profile saves get the same protection." />
+                    <LineBreak />
+                    <Run Text="— Backpack and Bank lists stay smooth with hundreds of weapons and items: the lists now only build the rows on screen instead of every row, with grouping, collapse, tick boxes and multi-select working exactly as before." />
+                    <LineBreak />
+                    <Run Text="— Settings, logs and backups survive updates: they now live in your AppData folder (%APPDATA%\TJ Ritzs Borderlands 2 Save Editor) instead of next to the exe, so deleting the old folder to update no longer wipes them. Existing settings, logs and backups move over automatically the first time." />
+                    <LineBreak />
+                    <Run Text="— Release downloads use clean hyphenated names (TJ-Ritzs-Borderlands-Save-Editor.exe and .zip) instead of the dotted names GitHub made out of the spaces. The auto-updater understands every name the editor has ever shipped under." />
+                </TextBlock>
+                <TextBlock Text="Looks &amp; shortcuts" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— Old Gibbed icons replaced with modern theme-tinted icons everywhere: right-click menus, warning triangles, the Raw tab and dropdown arrows all follow your theme now, and checked menu items (like the Sync All cap) show their tick." />
+                    <LineBreak />
+                    <Run Text="— More of the editor now follows your theme: the Sync All OP slider, toolbar checkboxes and toggles, the Raw tab's number boxes and filter box, validation highlights, dropdown and submenu scrollbars, lists and tab panels all match your theme instead of showing stock Windows styling." />
+                    <LineBreak />
+                    <Run Text="— Fixed: Settings checkboxes (like the hide-sections list) could be toggled by clicking empty space far to the right of the box — the clickable area stretched across the whole card. Only the box and its label toggle now." />
+                    <LineBreak />
+                    <Run Text="— Keyboard shortcuts finished: C / D / B / Delete now work in the Bank too, Ctrl+Delete deletes the selected slot, Ctrl+C copies the code in the Hybrid tab, menus and tooltips show the real shortcuts, and Ctrl+V no longer hijacks pasting text into name boxes (Settings has the full list)." />
+                </TextBlock>
+                </StackPanel>
+            </Expander>
+            <Expander Header="What's new in v1.0" IsExpanded="False" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                <TextBlock Text="Looks &amp; themes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— 31 looks: 5 preset themes, 12 Weeknd album themes, 6 Vault Hunters, 7 manufacturers, plus a Custom theme to pick your own colours. Pick a theme set first, then a theme." />
+                    <LineBreak />
+                    <Run Text="— Theme name shown in the toolbar." />
+                    <LineBreak />
+                    <Run Text="— Each Weeknd album theme uses its own album font for the title." />
+                    <LineBreak />
+                    <Run Text="— Album title text is bigger and easier to read." />
+                    <LineBreak />
+                    <Run Text="— Vault Hunter themes are in game order: Axton, Maya, Salvador, Zer0, then Gaige and Krieg." />
+                    <LineBreak />
+                    <Run Text="— Manufacturer themes are in alphabetical order." />
+                    <LineBreak />
+                    <Run Text="— The colour picker follows your theme now: dark popup, readable headings, modern buttons." />
+                    <LineBreak />
+                    <Run Text="— Section dropdown navigation (shows the current section on launch, readable on every theme)." />
+                    <LineBreak />
+                    <Run Text="— Section dropdown highlight is the hover colour on all 30 themes: the selected section stays readable instead of a solid accent bar." />
+                    <LineBreak />
+                    <Run Text="— Modern 2026 look: rounded corners, hover feedback, dark mode." />
+                    <LineBreak />
+                    <Run Text="— Toolbar buttons match the theme (New Weapon and New Item included)." />
+                    <LineBreak />
+                    <Run Text="— Every button in the editor matches the toolbar buttons, including the number-box spinners and the Raw tab." />
+                    <LineBreak />
+                    <Run Text="— Backpack and Bank panels match the theme, no white boxes." />
+                    <LineBreak />
+                    <Run Text="— Raw tab rework: readable rows, whole-block expand, collections shown as read-only labels." />
+                    <LineBreak />
+                    <Run Text="— Toolbar buttons are 40 tall now: bigger than the too-small 28, smaller than the stretched 52." />
+                    <LineBreak />
+                    <Run Text="— New TJ icon." />
+                    <LineBreak />
+                    <Run Text="— The toolbar divider lines on Backpack and Bank are gone — on dark themes they were nearly invisible and just read as wide empty gaps." />
+                </TextBlock>
+                <TextBlock Text="Pickers &amp; parts" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— New Weapon and New Item pickers are grouped and collapsible now: weapons by type then rarity, items by category (class mods per Vault Hunter, relics, shields, grenade mods, usable items, customizations)." />
+                    <LineBreak />
+                    <Run Text="— Backpack and Bank lists are grouped now: weapons sit in collapsible sections by type (pistols, SMGs, assault rifles, shotguns, sniper rifles, rocket launchers) and items by kind (shields, grenade mods, class mods, relics, customizations, mission items) — the editor knows what each thing is from its balance, so anything you add lands in the right section straight away, no trip in-game needed." />
+                    <LineBreak />
+                    <Run Text="— Backpack and Bank lists scroll now: the mouse wheel and the themed scrollbar work on the left lists, so everything below the fold is reachable." />
+                    <LineBreak />
+                    <Run Text="— New Weapon and New Item: pick a DLC set, then pick the weapon or item by its real name — the editor loads all its parts for you, prefix and title included." />
+                    <LineBreak />
+                    <Run Text="— Backpack and Bank dropdowns show real part names too, and the Type box shows the weapon's name and its DLC (Peak Opener Assault Rifle — Commander Lilith and the Fight for Sanctuary)." />
+                    <LineBreak />
+                    <Run Text="— Open in Hybrid Editor button on Backpack and Bank: open the selected weapon in the Hybrid editor to mix its parts freely (weapons and items)." />
+                    <LineBreak />
+                    <Run Text="— Part dropdowns are grouped now: open a grip, barrel or sight and the parts sit in collapsible groups by maker, family or element, just like the pickers." />
+                    <LineBreak />
+                    <Run Text="— The no-part choice always sits in its own None group at the top of a part dropdown." />
+                    <LineBreak />
+                    <Run Text="— Prefix and Title are plain text boxes now: they never had a dropdown list, so the empty arrow is gone." />
+                    <LineBreak />
+                    <Run Text="— Manufacturer and Body are free to change now: pick any manufacturer or body for the weapon type, not just the ones from its balance." />
+                    <LineBreak />
+                    <Run Text="— Manufacturer and Body now warn when they don't match the gun's balance: a warning icon next to the part says it isn't legal and the game may remove it when you load in. The disable sanity checker box turns the warnings off." />
+                    <LineBreak />
+                    <Run Text="— Sights, grips, stocks, elemental parts and both accessories are free to change now, like Manufacturer and Body already were: pick any part from the weapon family, and a warning icon says when the part isn't legal for this gun's balance. Barrel and Material stay tied to the balance." />
+                    <LineBreak />
+                    <Run Text="— Sanity checker toggle on Backpack and Bank, with readable text on every theme." />
+                </TextBlock>
+                <TextBlock Text="Sync &amp; presets" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— Bank Sync Parts and Backpack Sync Parts." />
+                    <LineBreak />
+                    <Run Text="— Sync Parts: new 'level' aspect for weapons and items." />
+                    <LineBreak />
+                    <Run Text="— The three sync-parts dropdowns are the same height as the Sync Parts button now." />
+                    <LineBreak />
+                    <Run Text="— Add TJ's Presets button next to Sync Parts: pick a weapon type and a part up there, then apply TJ's Perfect parts to every gun of that type — Preset 1 or Preset 2, they only differ by accessory." />
+                    <LineBreak />
+                    <Run Text="— TJ's Picks tab: TJ's recommendation page — his Perfect parts for every weapon type with Add to your guns buttons (Preset 1 or 2, both Backpack and Bank), his Kiss Land theme pick, and his settings pick." />
+                    <LineBreak />
+                    <Run Text="— Select more than one item at a time in the Backpack and Bank: hold Ctrl to pick items one by one, or Shift to pick a whole range — Delete, Duplicate, Add to Bank/Backpack and Copy Code all work on everything selected." />
+                    <LineBreak />
+                    <Run Text="— Add preset to current weapon button next to TJ's Presets: apply Preset 1 or 2 to the weapon you have selected, using that weapon's own type — no second gun of the same type needed." />
+                    <LineBreak />
+                    <Run Text="— Add All Weapons button on Backpack and Bank: pick a DLC set, then the weapon types and rarity — it builds every matching gun whole and drops it in, Normal or with TJ's Preset 1 or 2. It adds them all — no cap, the save holds more than the in-game hold limit — and always says what went in. The panel stays open while you pick, so opening the set or rarity dropdown no longer snaps it shut." />
+                    <LineBreak />
+                    <Run Text="— Gemstone is its own rarity in Add All Weapons: the gemstone guns — Dragon Keep's Butt Stallion guns and the Fight for Sanctuary effervescent guns (Hornet, Infinity, HellFire, Toothpick, Swordsplosion and the rest) carry a nameless prefix, so they grade Legendary and Pearlescent in the data — the gemstone choice finds them by that prefix." />
+                    <LineBreak />
+                    <Run Text="— Add All Items button on Backpack and Bank: pick a DLC set, then the item categories — it builds every matching item whole and drops it in. It adds them all — no cap, the save holds more than the in-game hold limit — and always says what went in. The panel stays open while you pick, so opening the set dropdown no longer snaps it shut. Items have no rarity filter: the data has no clean rarity signal for items, so Add All Items filters by category only." />
+                    <LineBreak />
+                    <Run Text="— The toolbar now pairs each picker with its own bulk-add: New Weapon then Add All Weapons, New Item then Add All Items." />
+                    <LineBreak />
+                    <Run Text="— Bulk-add: add all legendaries, all gemstones, and more at once." />
+                    <LineBreak />
+                    <Run Text="— TJ's Perfect part preset with bulk apply." />
+                </TextBlock>
+                <TextBlock Text="Hybrid" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— Hybrid item builder: build any weapon from any parts, no checker." />
+                    <LineBreak />
+                    <Run Text="— Hybrid part dropdowns grouped by weapon family: Pistols, SMGs, Shotguns, Sniper Rifles, Assault Rifles, Launchers — no more one endless list." />
+                    <LineBreak />
+                    <Run Text="— Hybrid dropdowns are select-only now: click anywhere to open one and pick — no typing." />
+                    <LineBreak />
+                    <Run Text="— Hybrid dropdowns show real part names (Dahl Assault Rifle, Jakobs Sniper Rifle) instead of asset paths." />
+                    <LineBreak />
+                    <Run Text="— Hybrid editor now builds items as well as weapons — any item, any parts, no checker; Open in Hybrid Editor works for items from Backpack and Bank." />
+                    <LineBreak />
+                    <Run Text="— Hybrid part slots all offer the entire part pool now: every weapon slot (body, grip, barrel, sight, stock, elemental, both accessories, material) lists every weapon part, and every item slot (Alpha through Theta, plus material) lists every item part — still grouped so it stays navigable. Hybrid is the no-checker builder, so any part can go in any slot." />
+                </TextBlock>
+                <TextBlock Text="Saving" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— Save As button next to Save, and every save you open gets a backup copy in a backups folder in your AppData folder, so updates can't wipe your backups." />
+                    <LineBreak />
+                    <Run Text="— Save to New Slot button: writes the save to the next free slot and removes the old one, so Steam Cloud can't clobber it with the old copy." />
+                    <LineBreak />
+                    <Run Text="— Normal Save still saves to the same slot, as before." />
+                </TextBlock>
+                <TextBlock Text="Fixes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— Picker blanking fix: part boxes no longer go blank." />
+                    <LineBreak />
+                    <Run Text="— Loaded weapons and items show their parts in the dropdowns again (Backpack, Bank and Hybrid)." />
+                    <LineBreak />
+                    <Run Text="— Fixed a crash when Sync Parts copied a whole gun onto one whose balance rejects its type (a Jakobs shotgun onto the Flakker): the editor now falls back instead of throwing, and Sync Parts copies the balance before the type." />
+                    <LineBreak />
+                    <Run Text="— Sync Parts &quot;main parts&quot; no longer copies the name: answering No keeps the target's own prefix and title, so a Flakker stays a Flakker instead of becoming a Filled Coach Gun." />
+                    <LineBreak />
+                    <Run Text="— New Weapon only lists packs that actually have a weapon in them: the Mechromancer pack, Poker Night, Loot Chest 2, Community Day 2013, the extra Headhunter pack and Peony are gone from that menu (they still show in New Item, where they do have things). Krieg's Buzzaxe is out of the weapon picker entirely — it's a skill weapon, not a usable gun." />
+                    <LineBreak />
+                    <Run Text="— Fixed clicking a weapon twice (or going back to one) wiping its balance and every part to None: the editor's dropdowns no longer follow the list cursor, and a blank pushback from a rebinding dropdown is ignored instead of overwriting the gun. TJ's Picks &quot;Apply theme&quot; also sets the theme category first, so the Settings theme box no longer comes back blank." />
+                    <LineBreak />
+                    <Run Text="— Part dropdowns no longer show the no-part choice twice: a balance whose own part list holds a real &quot;None&quot; part (like the Leather Longrider's sight) used to list it next to the None entry, so the dropdown read &quot;None (2)&quot;." />
+                    <LineBreak />
+                    <Run Text="— Add preset to current weapon actually fires now: its Preset 1 and Preset 2 buttons never ran at all, because the menu commands looked up the wrong control across the popup boundary." />
+                    <LineBreak />
+                    <Run Text="— Add preset to current weapon now says what it did: how many parts changed and how many the gun's balance couldn't take, instead of always claiming the preset landed." />
+                    <LineBreak />
+                    <Run Text="— Switching the sync-parts kind from weapon to item (or back) no longer leaves the type box blank: the first type shows at once — shield for item, shotgun for weapon." />
+                </TextBlock>
+                <TextBlock Text="And more" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,12,0,2" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource TjText}">
+                    <Run Text="— Updates tab replacing About, with support info and donations." />
+                    <LineBreak />
+                    <Run Text="— Auto updater: check for new versions and install them from the Updates section above." />
+                    <LineBreak />
+                    <Run Text="— Black Market SDU tab." />
+                    <LineBreak />
+                    <Run Text="— Profile tab and profile.bin picker." />
+                    <LineBreak />
+                    <Run Text="— Golden Keys editor in the Profile tab." />
+                    <LineBreak />
+                    <Run Text="— Badass Rank is one box now, and Badass Tokens has its own box." />
+                    <LineBreak />
+                    <Run Text="— Mission tab and Skills tab." />
+                    <LineBreak />
+                    <Run Text="— Fresh characters load all their skills automatically." />
+                    <LineBreak />
+                    <Run Text="— JSON import/export." />
+                    <LineBreak />
+                    <Run Text="— Character tab cleaned up, level capped at 80 and Overpower at 10." />
+                    <LineBreak />
+                    <Run Text="— Bank toolbar buttons are in the same order as Backpack now — the only difference is Add to Backpack instead of Add to Bank." />
+                    <LineBreak />
+                    <Run Text="— Missions tab sections start closed." />
+                    <LineBreak />
+                    <Run Text="— Expander headers open with a click anywhere on the row, not just the arrow." />
+                    <LineBreak />
+                    <Run Text="— Error log file lives in a logs folder in your AppData folder." />
+                    <LineBreak />
+                    <Run Text="— Error Log tab: read the error log right in the editor." />
+                    <LineBreak />
+                    <Run Text="— Releases ship as a zip — extract it anywhere and run the exe." />
+                    <LineBreak />
+                    <Run Text="— Settings: auto-maximise toggle, hide sections." />
+                </TextBlock>
+                </StackPanel>
+            </Expander>
         </StackPanel>
         <!-- Console guides (2026-12-02, console P0 pack): how to get
              saves off each console and back. The editor edits the
