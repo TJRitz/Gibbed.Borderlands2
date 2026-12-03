@@ -74,11 +74,11 @@
                     Margin="4">
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">
-                <Run Text="Coming in the next update" FontWeight="Bold" FontSize="15" />
+                <Run Text="What's new in v1.0.3" FontWeight="Bold" FontSize="15" />
             </TextBlock>
             <TextBlock Text="Mission buttons fixed for real" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— NesManiac re-tested v1.0.2 and the Missions buttons still said &quot;nothing is ticked&quot; on UVHM — the first fix pinned each button to the tab on screen, but the UI framework caches that aim once and never re-aims after a tab switch. A second attempt handed the on-screen playthrough to the action at click time, and TJ's own test killed that too: all four buttons dead on every playthrough. So the buttons are wired directly now — plain click handlers that read the tab on screen and act on it, with no framework routing left to go stale. Delete ticked, tick all, untick all and clear pending rewards always land on the missions you're looking at. Verified on NesManiac's own save: ticking Positive Self Image and Uncle Teddy on UVHM asks &quot;delete 2 ticked missions from uvhm?&quot; and deletes exactly those two. Thanks again to NesManiac for testing twice and sending the save." />
+                <Run Text="— NesManiac re-tested v1.0.2 and the Missions buttons still said &quot;nothing is ticked&quot; on UVHM — the first fix pinned each button to the tab on screen, but the UI framework caches that aim once and never re-aims after a tab switch. A second attempt handed the on-screen playthrough to the action at click time, and TJ's own test killed that too: all four buttons dead on every playthrough. So the buttons are wired directly now — plain click handlers that read the tab on screen and act on it, with no framework routing left to go stale. Delete ticked, tick all, untick all and clear pending rewards always land on the missions you're looking at. Verified on NesManiac's own save: ticking Positive Self Image and Uncle Teddy on UVHM asks &quot;delete 2 ticked missions from uvhm?&quot; and deletes exactly those two — and TJ's own test of this build deleted the missions. Thanks again to NesManiac for testing twice and sending the save." />
             </TextBlock>
             <TextBlock Text="Smooth section transitions" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
