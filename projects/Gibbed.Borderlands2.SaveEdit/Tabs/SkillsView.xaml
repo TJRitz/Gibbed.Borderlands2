@@ -189,6 +189,12 @@
                            FontSize="11"
                            Foreground="{DynamicResource TjTextMuted}" />
             </StackPanel>
+            <TextBlock Text="{Binding Path=ModdedNote}"
+                       Visibility="{Binding Path=ModdedVisibility}"
+                       TextWrapping="Wrap"
+                       Margin="4,0,4,4"
+                       FontSize="12"
+                       Foreground="{DynamicResource TjText}" />
             <TextBlock Text="This save has no skills."
                        Visibility="{Binding Path=NoSkillsVisibility}"
                        Margin="4"

@@ -173,6 +173,13 @@
                                     Value="{Binding Path=OverpowerLevel, UpdateSourceTrigger=PropertyChanged}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
+                <TextBlock Grid.Row="5"
+                           Grid.Column="1"
+                           Margin="3"
+                           TextWrapping="Wrap"
+                           Text="{Binding Path=ModdedClassNote}"
+                           Visibility="{Binding Path=ModdedClassVisibility}"
+                           Foreground="{DynamicResource TjText}" />
             </Grid>
         </Expander>
         <Expander Header="Customization"

@@ -59,6 +59,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         private string _CharacterName = "Zer0";
         private string _SelectedHead;
         private string _SelectedSkin;
+        private bool _IsModdedClass;
+        private string _ModdedClassNote;
         #endregion
 
         #region Properties
@@ -161,6 +163,45 @@ namespace Gibbed.Borderlands2.SaveEdit
         public ObservableCollection<AssetDisplay> PlayerClasses { get; private set; }
         public ObservableCollection<AssetDisplay> HeadAssets { get; private set; }
         public ObservableCollection<AssetDisplay> SkinAssets { get; private set; }
+
+        // Safe Load (2026-12-02): true when the open save uses a
+        // modded/custom class or carries unknown mod skills.
+        public bool IsModdedClass
+        {
+            get { return this._IsModdedClass; }
+            private set
+            {
+                if (this._IsModdedClass != value)
+                {
+                    this._IsModdedClass = value;
+                    this.NotifyOfPropertyChange(nameof(IsModdedClass));
+                    this.NotifyOfPropertyChange(nameof(ModdedClassVisibility));
+                }
+            }
+        }
+
+        public string ModdedClassNote
+        {
+            get { return this._ModdedClassNote; }
+            private set
+            {
+                if (this._ModdedClassNote != value)
+                {
+                    this._ModdedClassNote = value;
+                    this.NotifyOfPropertyChange(nameof(ModdedClassNote));
+                }
+            }
+        }
+
+        public System.Windows.Visibility ModdedClassVisibility
+        {
+            get
+            {
+                return this._IsModdedClass == true
+                    ? System.Windows.Visibility.Visible
+                    : System.Windows.Visibility.Collapsed;
+            }
+        }
         #endregion
 
         private static string GetDLCName(DownloadableContentDefinition dlc, out int priority)
@@ -195,6 +236,24 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             this.PlayerClasses.Clear();
             playerClasses.OrderBy(kv => kv.Value).Apply(kv => this.PlayerClasses.Add(kv.Key));
+            this.EnsureCurrentClassListed();
+        }
+
+        // Safe Load: a modded/custom class is not in the game's
+        // class list, so add the save's own class as an entry.
+        // Without this the picker shows blank for the class and a
+        // two-way SelectedValue binding can push null back and
+        // wipe it.
+        private void EnsureCurrentClassListed()
+        {
+            if (string.IsNullOrEmpty(this._PlayerClassDefinition) == false &&
+                this.PlayerClasses.Any(c => c.Path == this._PlayerClassDefinition) == false)
+            {
+                this.PlayerClasses.Add(new AssetDisplay(
+                    "Custom class: " + ModdedClassCheck.FriendlyClassName(this._PlayerClassDefinition),
+                    this._PlayerClassDefinition,
+                    "Modded / custom"));
+            }
         }
 
         [ImportingConstructor]
@@ -330,13 +389,38 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.HeadAssets.Clear();
             this.HeadAssets.Add(new AssetDisplay("None", "None", "Base Game"));
             headAssets.OrderBy(kv => kv.Value).Apply(kv => this.HeadAssets.Add(kv.Key));
+            // Safe Load: keep a custom/modded head listed so the
+            // picker shows it instead of blanking it.
+            EnsureCurrentCustomizationListed(this.HeadAssets, selectedHead, "head");
             this.SelectedHead = selectedHead;
 
             var selectedSkin = this.SelectedSkin;
             this.SkinAssets.Clear();
             this.SkinAssets.Add(new AssetDisplay("None", "None", "Base Game"));
             skinAssets.OrderBy(kv => kv.Value).Apply(kv => this.SkinAssets.Add(kv.Key));
+            EnsureCurrentCustomizationListed(this.SkinAssets, selectedSkin, "skin");
             this.SelectedSkin = selectedSkin;
+        }
+
+        private static void EnsureCurrentCustomizationListed(
+            ObservableCollection<AssetDisplay> assets, string currentPath, string kind)
+        {
+            if (string.IsNullOrEmpty(currentPath) == true || currentPath == "None")
+            {
+                return;
+            }
+
+            if (assets.Any(c => c.Path == currentPath) == true)
+            {
+                return;
+            }
+
+            var lastDot = currentPath.LastIndexOf('.');
+            var tail = lastDot >= 0 ? currentPath.Substring(lastDot + 1) : currentPath;
+            assets.Add(new AssetDisplay(
+                "Current " + kind + " (custom): " + tail,
+                currentPath,
+                "Modded / custom"));
         }
 
 
@@ -369,6 +453,18 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(OverpowerVisibility));
 
             this.PlayerClass = saveGame.PlayerClass;
+            this.EnsureCurrentClassListed();
+
+            // Safe Load: flag modded/custom classes and unknown
+            // mod skills so the tab can say what is being
+            // preserved instead of silently showing blanks.
+            var modded = ModdedClassCheck.Check(saveGame);
+            this.IsModdedClass = modded.IsModded;
+            this.ModdedClassNote = modded.IsModded == true
+                ? "Modded/custom class detected (" + modded.ClassDisplayName + "). " +
+                  "Safe Load is on: the class, its DLC flags and any custom head/skin are kept exactly as stored, " +
+                  "and unknown skills are left untouched by respec and add-all-skills."
+                : null;
 
             var expLevel = saveGame.ExpLevel;
             var expPoints = saveGame.ExpPoints;
@@ -398,16 +494,25 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             saveGame.PlayerClass = this.PlayerClass;
 
+            // Safe Load: the DLC-class flag/package are only
+            // recomputed for classes the game data knows. For a
+            // modded/custom class the save's stored flag and
+            // package id are preserved exactly — recomputing
+            // them from a failed lookup used to stomp them to
+            // false/0 on an untouched open -> save.
             var playerClass = InfoManager.PlayerClasses.Items.FirstOrDefault(p => p.Key == this.PlayerClass).Value;
-            if (playerClass != null && playerClass.DLC != null)
+            if (playerClass != null)
             {
-                saveGame.IsDLCPlayerClass = true;
-                saveGame.DLCPlayerClassPackageId = playerClass.DLC.Package.Id;
-            }
-            else
-            {
-                saveGame.IsDLCPlayerClass = false;
-                saveGame.DLCPlayerClassPackageId = 0;
+                if (playerClass.DLC != null)
+                {
+                    saveGame.IsDLCPlayerClass = true;
+                    saveGame.DLCPlayerClassPackageId = playerClass.DLC.Package.Id;
+                }
+                else
+                {
+                    saveGame.IsDLCPlayerClass = false;
+                    saveGame.DLCPlayerClassPackageId = 0;
+                }
             }
 
             saveGame.ExpLevel = this.ExpLevel;

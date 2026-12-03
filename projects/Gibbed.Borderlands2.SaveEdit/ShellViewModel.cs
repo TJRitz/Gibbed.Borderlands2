@@ -1401,6 +1401,24 @@ namespace Gibbed.Borderlands2.SaveEdit
                         .WithIcon(MessageBoxImage.Information);
             }
 
+            // Safe Load (2026-12-02, requested by PapaSquirtz on
+            // Reddit): a modded/custom-class save opens with a
+            // plain-words heads-up. Warn-only — loading is never
+            // blocked, and the editor preserves the data it does
+            // not understand.
+            if (this.SaveFile != null)
+            {
+                var modded = ModdedClassCheck.Check(this.SaveFile.SaveGame);
+                if (modded.IsModded == true)
+                {
+                    yield return
+                        new MyMessageBox(
+                            ModdedClassCheck.Describe(modded),
+                            "Modded / custom class save")
+                            .WithIcon(MessageBoxImage.Information);
+                }
+            }
+
             if (this.SaveFile != null &&
                 this.Backpack.BrokenWeapons.Count > 0)
             {

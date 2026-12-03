@@ -150,6 +150,44 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this.ActionSkill != null ? Visibility.Visible : Visibility.Collapsed; }
         }
 
+        // Safe Load (2026-12-02): modded/custom class or unknown
+        // mod skills in the open save. Unknown skills are shown
+        // as stored; respec and add-all leave them untouched.
+        private bool _IsModdedClass;
+        private string _ModdedNote;
+
+        public bool IsModdedClass
+        {
+            get { return this._IsModdedClass; }
+            private set
+            {
+                if (this._IsModdedClass != value)
+                {
+                    this._IsModdedClass = value;
+                    this.NotifyOfPropertyChange(nameof(IsModdedClass));
+                    this.NotifyOfPropertyChange(nameof(ModdedVisibility));
+                }
+            }
+        }
+
+        public string ModdedNote
+        {
+            get { return this._ModdedNote; }
+            private set
+            {
+                if (this._ModdedNote != value)
+                {
+                    this._ModdedNote = value;
+                    this.NotifyOfPropertyChange(nameof(ModdedNote));
+                }
+            }
+        }
+
+        public Visibility ModdedVisibility
+        {
+            get { return this._IsModdedClass == true ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
         public SkillEntryViewModel ActionSkill
         {
             get { return this._ActionSkill; }
@@ -219,6 +257,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.ClassDisplayName = "No save open";
                 this.UnspentPoints = 0;
                 this._Imported = false;
+                this.IsModdedClass = false;
+                this.ModdedNote = null;
                 return;
             }
 
@@ -226,6 +266,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.ClassDisplayName = GetClassDisplayName(saveGame.PlayerClass);
             this.UnspentPoints = saveGame.GeneralSkillPoints;
             this._Imported = true;
+
+            var modded = ModdedClassCheck.Check(saveGame);
+            this.IsModdedClass = modded.IsModded;
+            this.ModdedNote = modded.IsModded == true
+                ? "Modded/custom class (" + modded.ClassDisplayName + ") — Safe Load is on. " +
+                  "Skills the editor does not know are shown exactly as stored; respec and add-all-skills leave them untouched. " +
+                  "You can still adjust individual skill grades by hand."
+                : null;
 
             var skillData = saveGame.SkillData;
             if (skillData == null || skillData.Count == 0)
@@ -426,6 +474,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                     continue;
                 }
 
+                // Safe Load: a skill the editor does not know
+                // (modded/custom class) is never zeroed or
+                // refunded — its grade may not be spendable
+                // points at all, and zeroing it would strip mod
+                // data the user did not ask to touch.
+                if (entry.IsKnown == false)
+                {
+                    continue;
+                }
+
                 refund += entry.Grade;
                 entry.Grade = 0;
             }
@@ -450,6 +508,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             foreach (var entry in this._AllEntries)
             {
                 if (entry.IsInternal == true)
+                {
+                    continue;
+                }
+
+                // Safe Load: unknown (modded) skills keep their
+                // stored grade — their real maximum is unknown,
+                // so raising them to a guessed cap could break
+                // the mod's own rules.
+                if (entry.IsKnown == false)
                 {
                     continue;
                 }
