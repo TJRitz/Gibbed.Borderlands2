@@ -218,6 +218,53 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         /// <summary>
+        /// True when the unlock-all button can do something: a
+        /// profile with a heads &amp; skins record is open and not
+        /// everything is unlocked (or already asked for) yet.
+        /// </summary>
+        public bool CanUnlockCustomizations
+        {
+            get
+            {
+                return this._IsLoaded == true &&
+                       this._HasCustomizationRecord == true &&
+                       this.CustomizationsAllUnlocked == false;
+            }
+        }
+
+        /// <summary>
+        /// One-line state of the heads &amp; skins record for the
+        /// Profile tab, mirroring the DLC Unlocks wording.
+        /// </summary>
+        public string CustomizationsStatusText
+        {
+            get
+            {
+                if (this._IsLoaded == false)
+                {
+                    return "Open profile.bin to unlock heads & skins.";
+                }
+
+                if (this._HasCustomizationRecord == false)
+                {
+                    return "This profile has no heads & skins record (0x062c), so there's nothing to unlock — the editor never invents records.";
+                }
+
+                if (this._UnlockCustomizationsRequested == true)
+                {
+                    return "All heads & skins will be unlocked when you save the profile.";
+                }
+
+                if (this._CustomizationsAllUnlocked == true)
+                {
+                    return "All heads & skins are already unlocked in this profile.";
+                }
+
+                return "Heads & skins record found. Unlock-all fills it — every head and skin for this game, all at once (which bit is which head/skin isn't known, so per-DLC unlocking isn't possible yet).";
+            }
+        }
+
+        /// <summary>
         /// Which game the open profile.bin belongs to, decided when
         /// the profile was opened (its folder, or the active game).
         /// Borderlands 2 before any profile opens.
@@ -378,6 +425,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(HasCustomizationRecord));
             this.NotifyOfPropertyChange(nameof(CustomizationsAllUnlocked));
             this.NotifyOfPropertyChange(nameof(UnlockCustomizationsRequested));
+            this.NotifyOfPropertyChange(nameof(CanUnlockCustomizations));
+            this.NotifyOfPropertyChange(nameof(CustomizationsStatusText));
             this.RecordCount = profile.Records.Count;
             this.IsLoaded = true;
         }
@@ -404,9 +453,22 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._UnlockCustomizationsRequested = true;
                 this.NotifyOfPropertyChange(nameof(UnlockCustomizationsRequested));
                 this.NotifyOfPropertyChange(nameof(CustomizationsAllUnlocked));
+                this.NotifyOfPropertyChange(nameof(CanUnlockCustomizations));
+                this.NotifyOfPropertyChange(nameof(CustomizationsStatusText));
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// The Profile tab's unlock-all button (2026-12-03): same
+        /// request the DLC Unlocks tab makes, offered where the
+        /// profile's other values live. The fill lands on the next
+        /// profile save.
+        /// </summary>
+        public void DoUnlockAllCustomizations()
+        {
+            this.RequestUnlockAllCustomizations();
         }
 
         private void OnBonusStatTokensChanged(object sender, EventArgs e)

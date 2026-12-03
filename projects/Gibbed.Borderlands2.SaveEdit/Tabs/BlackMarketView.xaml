@@ -41,6 +41,11 @@
                     Value="White" />
         </Style>
     </d:DesignerProperties.DesignStyle>
+    <!-- Scrollable since 2026-12-03: same overflow fix as the
+         Profile tab — the ammo rows ran past the window bottom
+         with no scrollbar. -->
+    <ScrollViewer Background="{DynamicResource TjBackground}"
+                  VerticalScrollBarVisibility="Auto">
     <StackPanel Background="{DynamicResource TjBackground}">
         <TextBlock Margin="3"
                    TextWrapping="Wrap"
@@ -148,4 +153,5 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
     </StackPanel>
+    </ScrollViewer>
 </UserControl>

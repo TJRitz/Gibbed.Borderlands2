@@ -41,6 +41,12 @@
                     Value="White" />
         </Style>
     </d:DesignerProperties.DesignStyle>
+    <!-- Scrollable since 2026-12-03 (Terry's ask): with every
+         expander open the bonus-stat rows ran past the bottom of
+         the window with no way to reach them but collapsing
+         sections. Same ScrollViewer pattern as CharacterView. -->
+    <ScrollViewer Background="{DynamicResource TjBackground}"
+                  VerticalScrollBarVisibility="Auto">
     <StackPanel Background="{DynamicResource TjBackground}">
         <Expander Header="Profile"
                   IsExpanded="True">
@@ -140,6 +146,29 @@
                            Text="The game caps the displayed key count at 999. Changing this rebuilds the key array from the new count; leaving it alone preserves the original array byte-for-byte." />
             </StackPanel>
         </Expander>
+        <!-- Heads & skins unlock-all (2026-12-03, Terry's ask): the
+             same unlock the DLC Unlocks tab offers, put where the
+             profile's other values live. One implementation
+             (ProfileViewModel.RequestUnlockAllCustomizations); both
+             tabs are just doors to it. -->
+        <Expander Header="Heads &amp; Skins"
+                  IsExpanded="True">
+            <StackPanel>
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           Text="{Binding Path=CustomizationsStatusText}" />
+                <Button Margin="3"
+                        HorizontalAlignment="Left"
+                        IsEnabled="{Binding Path=CanUnlockCustomizations}"
+                        ToolTip="Unlock every head and skin for this game in the open profile. Applies when you save the profile.">
+                    <Label Content="unlock all heads &amp; skins" />
+                    <cal:Message.Attach>[Event Click] = [Action DoUnlockAllCustomizations]</cal:Message.Attach>
+                </Button>
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           Text="Heads &amp; skins unlocks live in profile.bin and are shared by every character on the account. Unlock-all fills the profile's heads &amp; skins record (0x062c) — it covers both Borderlands 2 and the Pre-Sequel, whichever profile is open. The DLC Unlocks tab has the same button." />
+            </StackPanel>
+        </Expander>
         <Expander Header="Badass Bonus Stats"
                   IsExpanded="True">
             <StackPanel>
@@ -227,4 +256,5 @@
             </StackPanel>
         </Expander>
     </StackPanel>
+    </ScrollViewer>
 </UserControl>

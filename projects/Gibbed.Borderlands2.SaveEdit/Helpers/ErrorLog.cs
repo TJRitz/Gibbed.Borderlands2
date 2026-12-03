@@ -29,6 +29,9 @@ using System;
 using System.IO;
 using System.Text;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -37,6 +40,14 @@ namespace Gibbed.Borderlands2.SaveEdit
     /// Writes crash and error entries to error-log.txt next to the exe.
     /// Logging can never crash the app: every write is wrapped in
     /// try/catch and fails silently if the file cannot be written.
+    ///
+    /// Since 2026-12-03 (Terry's ask, after the Missions buttons
+    /// failed silently twice): every button click is written to the
+    /// log as a one-line ACTION entry, and Caliburn.Micro's own
+    /// warnings/errors are forwarded here with their reasons — so a
+    /// button that does nothing leaves a trail saying what was
+    /// clicked and why nothing happened, instead of failing in
+    /// silence.
     /// </summary>
     public static class ErrorLog
     {
@@ -74,10 +85,240 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     Application.Current.DispatcherUnhandledException += OnDispatcherUnhandledException;
                 }
+
+                // Every button click reports itself (2026-12-03): a
+                // class handler sees clicks before any button's own
+                // handler runs, so even a click whose action then
+                // fails silently still leaves its ACTION line.
+                EventManager.RegisterClassHandler(
+                    typeof(ButtonBase),
+                    ButtonBase.ClickEvent,
+                    new RoutedEventHandler(OnButtonClicked));
+
+                // Forward Caliburn.Micro's warnings and errors (the
+                // framework reports action/binding failures through
+                // its logger) so a swallowed failure lands in the log
+                // with its reason. Info stays unforwarded — CM's info
+                // stream is binding-convention chatter that would
+                // bury the signal.
+                Caliburn.Micro.LogManager.GetLog =
+                    type => new CaliburnLogBridge(type);
             }
             catch
             {
                 // Logging must never break startup.
+            }
+        }
+
+        /// <summary>
+        /// Writes a one-line ACTION entry: what was clicked, in
+        /// which view-model context. Called by the button class
+        /// handler; safe to call from anywhere.
+        /// </summary>
+        public static void LogAction(string message)
+        {
+            try
+            {
+                WriteActionLine(message);
+            }
+            catch
+            {
+                // Logging must never throw.
+            }
+        }
+
+        private static void OnButtonClicked(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var button = sender as ButtonBase;
+                if (button == null || IsReportableButton(button) == false)
+                {
+                    return;
+                }
+
+                var label = DescribeButton(button);
+                var context = button.DataContext == null
+                    ? "no view model"
+                    : button.DataContext.GetType().Name;
+                LogAction(string.Format(
+                    "Button '{0}' clicked ({1})", label, context));
+            }
+            catch
+            {
+                // Logging must never throw into a click.
+            }
+        }
+
+        // Buttons report; toggles (checkboxes, radio buttons, plain
+        // toggle buttons) do not — ticking fifty mission checkboxes
+        // would bury the log. Drop-down and split buttons are real
+        // buttons and do report.
+        private static bool IsReportableButton(ButtonBase button)
+        {
+            if (button is Button)
+            {
+                return true;
+            }
+
+            var typeName = button.GetType().Name;
+            return typeName == "DropDownButton" || typeName == "SplitButton";
+        }
+
+        private static string DescribeButton(ButtonBase button)
+        {
+            var text = FindButtonText(button.Content, 0);
+            if (string.IsNullOrEmpty(text) == false)
+            {
+                return text.Trim();
+            }
+
+            if (string.IsNullOrEmpty(button.Name) == false)
+            {
+                return button.Name;
+            }
+
+            var toolTip = button.ToolTip as string;
+            if (string.IsNullOrEmpty(toolTip) == false)
+            {
+                return toolTip;
+            }
+
+            return button.GetType().Name;
+        }
+
+        private static string FindButtonText(object content, int depth)
+        {
+            if (content == null || depth > 4)
+            {
+                return null;
+            }
+
+            var text = content as string;
+            if (text != null)
+            {
+                return text;
+            }
+
+            var textBlock = content as TextBlock;
+            if (textBlock != null)
+            {
+                return textBlock.Text;
+            }
+
+            var label = content as Label;
+            if (label != null)
+            {
+                return FindButtonText(label.Content, depth + 1);
+            }
+
+            var element = content as DependencyObject;
+            if (element != null)
+            {
+                int count = VisualTreeHelper.GetChildrenCount(element);
+                for (int i = 0; i < count; i++)
+                {
+                    var found = FindButtonText(
+                        VisualTreeHelper.GetChild(element, i), depth + 1);
+                    if (string.IsNullOrEmpty(found) == false)
+                    {
+                        return found;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private static void WriteActionLine(string message)
+        {
+            lock (_Lock)
+            {
+                try
+                {
+                    var logPath = LogPath;
+                    var logDir = Path.GetDirectoryName(logPath);
+                    if (string.IsNullOrEmpty(logDir) == false)
+                    {
+                        Directory.CreateDirectory(logDir);
+                    }
+
+                    File.AppendAllText(
+                        logPath,
+                        string.Format(
+                            "[{0}] ACTION - {1}{2}",
+                            DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                            message,
+                            Environment.NewLine));
+                }
+                catch
+                {
+                    // If the log cannot be written, fail silently.
+                }
+            }
+        }
+
+        /// <summary>
+        /// Caliburn.Micro logger bridge: forwards the framework's
+        /// warnings and errors into the editor's error log with the
+        /// reporting type named, so a silently-swallowed action
+        /// failure explains itself. Info is dropped (binding
+        /// convention chatter).
+        /// </summary>
+        private sealed class CaliburnLogBridge : Caliburn.Micro.ILog
+        {
+            private readonly string _Source;
+
+            public CaliburnLogBridge(Type type)
+            {
+                this._Source = type == null ? "Caliburn.Micro" : type.Name;
+            }
+
+            public void Info(string format, params object[] args)
+            {
+            }
+
+            public void Warn(string format, params object[] args)
+            {
+                try
+                {
+                    Log(
+                        "Caliburn.Micro warning (" + this._Source + "): " +
+                        SafeFormat(format, args),
+                        null);
+                }
+                catch
+                {
+                    // Logging must never throw.
+                }
+            }
+
+            public void Error(Exception exception)
+            {
+                try
+                {
+                    Log(
+                        "Caliburn.Micro error (" + this._Source + ")",
+                        exception);
+                }
+                catch
+                {
+                    // Logging must never throw.
+                }
+            }
+
+            private static string SafeFormat(string format, object[] args)
+            {
+                try
+                {
+                    return args == null || args.Length == 0
+                        ? format
+                        : string.Format(format, args);
+                }
+                catch
+                {
+                    return format;
+                }
             }
         }
 
