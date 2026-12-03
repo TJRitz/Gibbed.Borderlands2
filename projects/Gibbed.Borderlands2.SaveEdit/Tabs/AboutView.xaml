@@ -70,7 +70,16 @@
                     Padding="10,4"
                     Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BooleanToVisibilityConverter}}" />
         </StackPanel>
-        <StackPanel Grid.Row="2"
+        <!-- Support TJ, reworded 2026-11-30: money is welcome, and so is the Muse invite code — both, no pressure. -->
+        <TextBlock Grid.Row="2"
+                   TextWrapping="Wrap"
+                   Margin="4">
+            <Run Text="Support" FontWeight="Bold" FontSize="15" />
+            <LineBreak />
+            <Run Text="consider supporting me — money is welcome, if you want to pay me go right ahead, my PayPal is " /><Hyperlink NavigateUri="https://www.paypal.me/TerryRitzXO" RequestNavigate="OnExternalLinkClick">paypal.me/TerryRitzXO</Hyperlink><Run Text=". but honestly the best way to support me is both — donating, and signing up for Muse with my invite code " /><Run Text="RUKGL1" FontWeight="Bold" /><Run Text=". that's what keeps Aurora working, and keeping her working is what keeps this editor (and my music) going. no pressure either way, anything helps. sign up at " /><Hyperlink NavigateUri="https://muse.ai/"
+                                                   RequestNavigate="OnExternalLinkClick">muse.ai</Hyperlink><Run Text=", then redeem the code in Settings within 48 hours of joining — on the website it's Settings, General, Usage, Redeem invite code; in the app it's Settings, Redeem." />
+        </TextBlock>
+        <StackPanel Grid.Row="3"
                     Margin="4">
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">
@@ -78,7 +87,7 @@
             </TextBlock>
             <TextBlock Text="Resources tab" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— every resource your save carries in one list: ammo pools with how much you hold, each pool's max and safe max, fill-all-ammo and safe-max buttons, and every currency with stock-cap quick-max buttons. It combines what was split across Black Market and Currency — Gibbed only showed ammo pools buried in Raw. The tabs edit the same save values, so they always agree; Black Market keeps the upgrade buying, and Golden Keys stay in the Profile tab where profile.bin lives. The Starboy theme's title also renders at its proper size now — it was stuck at the small default. The Weeknd album fonts are the full fonts now, not title-only subsets, and the Gear Browser heading uses the regular font like every other heading — the album font is for the title in the corner only. And every dropdown arrow sits dead center next to its text." />
+                <Run Text="— every resource your save carries in one list: ammo pools with how much you hold, each pool's max and safe max, fill-all-ammo and safe-max buttons, and every currency with stock-cap quick-max buttons. It combines what was split across Black Market and Currency — Gibbed only showed ammo pools buried in Raw. The tabs edit the same save values, so they always agree; Black Market keeps the upgrade buying, and Golden Keys stay in the Profile tab where profile.bin lives. The Starboy theme's title also renders at its proper size now — it was stuck at the small default. The Weeknd album fonts are the full fonts now, not title-only subsets, and the Gear Browser heading uses the regular font like every other heading — the album font is for the title in the corner only. The After Hours recreation font was completed in its own style too — its missing letters used to be fat slabs from another font. Every dropdown arrow sits dead center next to its text. And the Support section now sits at the top of this page instead of buried at the bottom, with Coming Next rewritten to the real roadmap." />
             </TextBlock>
             <TextBlock Margin="0,10,0,0">
                 <Run Text="What's new in v1.0.3" FontWeight="Bold" FontSize="15" />
@@ -463,7 +472,7 @@
              saves off each console and back. The editor edits the
              raw save for every platform; unlocking the console's
              container is a free external tool's job. -->
-        <StackPanel Grid.Row="3"
+        <StackPanel Grid.Row="4"
                     Margin="4">
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">
@@ -509,7 +518,7 @@
              work. He sells it through Telegram (Tribute bot):
              https://t.me/tribute/app?startapp=pspt — added Nov 30, 2026.
              His old Boosty page is BANNED, so that link stays out. -->
-        <TextBlock Grid.Row="4"
+        <TextBlock Grid.Row="5"
                    TextWrapping="Wrap"
                    Margin="4"
                    Foreground="{DynamicResource TjText}">
@@ -520,7 +529,7 @@
              Kiss Land font above. Ki11er Six said OK to his theme
              being included — it is a tribute theme, not an
              endorsement. -->
-        <TextBlock Grid.Row="5"
+        <TextBlock Grid.Row="6"
                    TextWrapping="Wrap"
                    Margin="4"
                    Foreground="{DynamicResource TjText}">
@@ -528,51 +537,32 @@
             <LineBreak />
             <Run Text="The Ki11er Six theme is a fan tribute to Ki11er Six, included with his OK — a tribute theme, not an endorsement. Check out his work " /><Hyperlink NavigateUri="https://www.youtube.com/@Ki11erSix" RequestNavigate="OnExternalLinkClick">here</Hyperlink><Run Text="." />
         </TextBlock>
-        <TextBlock Grid.Row="6"
+        <TextBlock Grid.Row="7"
                    TextWrapping="Wrap"
                    Margin="4"
                    Foreground="{DynamicResource TjText}">
             <Run Text="Coming next" FontWeight="Bold" FontSize="15" />
             <LineBreak />
-            <Run Text="— Location theme pack: 34 new themes, one per place from Southern Shelf to Helios Fallen, each coloured from the place and the enemies and vehicles you fight there. Pick Locations in Settings, then a place. Southern Shelf is the ice-white one; Sanctuary wears Crimson Raider green and red." />
+            <Run Text="— Borderlands 1 editor, both editions: the full inventory manifest is built and verified (1,785 parts and items mapped), so weapons, shields, class mods and the bank are next. Golden Keys for Enhanced are already mapped." />
             <LineBreak />
-<Run Text="— Rarity theme pack: 10 new themes, one for every loot rarity from Common to Effervescent, each coloured from its rarity colour. Pick Rarities in Settings, then a rarity. Legendary is the orange beam colour; Effervescent mixes violet, teal and pink like its rainbow beam." />
+            <Run Text="— Borderlands 3 and Tiny Tina's Wonderlands: the implementation map is done and verified against real saves — keys, ranks, Mayhem and Chaos first, then backpacks, skills and missions." />
             <LineBreak />
-            <Run Text="— Class-mod and relic stat cards in the browser: skill boosts at your level, stat bonuses and penalties, relic grade and bonuses — plus god-roll ratings for class mods and relics, with Apply Best Legal Build." />
-            <LineBreak />
-            <Run Text="— Character theme pack: 16 new themes — Roland, Brick, Tiny Tina, Lilith, Mordecai, Handsome Jack, Angel, Mad Moxxi, Marcus, Scooter, Ellie, Claptrap, Mr. Torgue, Sir Hammerlock, Captain Scarlett and Professor Nakayama — each coloured from the character. Pick Characters in Settings, then a character." />
-            <LineBreak />
-            <Run Text="— The window title bar follows your theme now: the caption and its minimize, maximize and close buttons recolour with every theme." />
-            <LineBreak />
-            <Run Text="— Long location names shrink to fit the title box, so Wildlife Exploitation Preserve and friends stay readable." />
-            <LineBreak />
-            <Run Text="— Infinite ammo button in the Black Market tab." />
+            <Run Text="— Full Pre-Sequel theme pack, and Text Mods phase 2." />
             <LineBreak />
             <Run Text="— Unlock all vehicle skins button." />
             <LineBreak />
-            <Run Text="— Skill points past the cap." />
-            <LineBreak />
-            <Run Text="— Pre-Sequel port." />
-            <LineBreak />
-            <Run Text="— Installable version with auto updater." />
-            <LineBreak />
             <Run Text="— Custom presets in Settings: define your own part presets for weapons and items and apply them with a preset button." />
+            <LineBreak />
+            <Run Text="— A proper installer (the editor is a portable exe today; update checks already work)." />
+            <LineBreak />
+            <Run Text="— Borderlands 4 with testers, then Tales from the Borderlands and New Tales — no save editor exists for those two at all — and Mod Studio." />
         </TextBlock>
-        <TextBlock Grid.Row="7"
+        <TextBlock Grid.Row="8"
                    TextWrapping="Wrap"
                    TextAlignment="Center"
                    Margin="4">
             <Run Text="Based on Gibbed's Borderlands 2 Save Editor — original code by " /><Hyperlink NavigateUri="http://gib.me/"
                                                    RequestNavigate="OnExternalLinkClick">gibbed</Hyperlink><Run Text=". This is a modified fork, not affiliated with or endorsed by gibbed." />
-        </TextBlock>
-        <!-- Support TJ, reworded 2026-11-30: money is welcome, and so is the Muse invite code — both, no pressure. -->
-        <TextBlock Grid.Row="8"
-                   TextWrapping="Wrap"
-                   Margin="4">
-            <Run Text="Support" FontWeight="Bold" FontSize="15" />
-            <LineBreak />
-            <Run Text="consider supporting me — money is welcome, if you want to pay me go right ahead, my PayPal is " /><Hyperlink NavigateUri="https://www.paypal.me/TerryRitzXO" RequestNavigate="OnExternalLinkClick">paypal.me/TerryRitzXO</Hyperlink><Run Text=". but honestly the best way to support me is both — donating, and signing up for Muse with my invite code " /><Run Text="RUKGL1" FontWeight="Bold" /><Run Text=". that's what keeps Aurora working, and keeping her working is what keeps this editor (and my music) going. no pressure either way, anything helps. sign up at " /><Hyperlink NavigateUri="https://muse.ai/"
-                                                   RequestNavigate="OnExternalLinkClick">muse.ai</Hyperlink><Run Text=", then redeem the code in Settings within 48 hours of joining — on the website it's Settings, General, Usage, Redeem invite code; in the app it's Settings, Redeem." />
         </TextBlock>
         <TextBlock Grid.Row="9"
                    TextWrapping="Wrap"
