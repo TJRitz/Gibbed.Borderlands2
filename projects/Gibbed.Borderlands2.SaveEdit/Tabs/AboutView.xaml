@@ -86,7 +86,7 @@
             </TextBlock>
             <TextBlock Text="Profile tab scrolls, heads &amp; skins unlock-all, buttons report to the error log" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="— three quality-of-life fixes from TJ's own testing. The Profile tab (and Black Market) now scrolls instead of running off the bottom of the window. Heads &amp; skins unlock-all moved from DLC Unlocks into a new Heads &amp; Skins section in the Profile tab — one place, where the profile's other values live — unlocking every head and skin for the open profile's game on the next profile save. And every button click now writes a line to the Error Log, with the UI framework's own failure reasons forwarded beside it — so if a button ever silently does nothing again, the log says what was clicked and why nothing happened." />
+                <Run Text="— three quality-of-life fixes from TJ's own testing. The Profile tab (and Black Market) now scrolls instead of running off the bottom of the window. A new Heads &amp; Skins section in the Profile tab unlocks every head and skin for the open profile's game on the next profile save — the same unlock as DLC Unlocks, now also where the profile's other values live. And every button click now writes a line to the Error Log, with the UI framework's own failure reasons forwarded beside it — so if a button ever silently does nothing again, the log says what was clicked and why nothing happened." />
             </TextBlock>
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">

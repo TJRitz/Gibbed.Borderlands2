@@ -147,10 +147,11 @@
             </StackPanel>
         </Expander>
         <!-- Heads & skins unlock-all (2026-12-03, Terry's ask): the
-             unlock that used to live in DLC Unlocks, moved here —
-             one place only, where the profile's other values live.
-             Implementation: ProfileViewModel
-             .RequestUnlockAllCustomizations. -->
+             same unlock the DLC Unlocks tab offers, put where the
+             profile's other values live. One implementation
+             (ProfileViewModel.RequestUnlockAllCustomizations); both
+             tabs are doors to it — Terry's call: people look in
+             both places. -->
         <Expander Header="Heads &amp; Skins"
                   IsExpanded="True">
             <StackPanel>
@@ -166,7 +167,7 @@
                 </Button>
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
-                           Text="Heads &amp; skins unlocks live in profile.bin and are shared by every character on the account. Unlock-all fills the profile's heads &amp; skins record (0x062c) — it covers both Borderlands 2 and the Pre-Sequel, whichever profile is open. DLC heads/skins still need the DLC owned to show in-game." />
+                           Text="Heads &amp; skins unlocks live in profile.bin and are shared by every character on the account. Unlock-all fills the profile's heads &amp; skins record (0x062c) — it covers both Borderlands 2 and the Pre-Sequel, whichever profile is open. DLC heads/skins still need the DLC owned to show in-game. The DLC Unlocks tab has the same button." />
             </StackPanel>
         </Expander>
         <Expander Header="Badass Bonus Stats"
