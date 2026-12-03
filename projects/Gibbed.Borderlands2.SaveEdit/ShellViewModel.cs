@@ -1402,147 +1402,94 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             // Safe Load (2026-12-02, requested by PapaSquirtz on
-            // Reddit): a modded/custom-class save opens with a
-            // plain-words heads-up. Warn-only — loading is never
-            // blocked, and the editor preserves the data it does
-            // not understand.
+            // Reddit): a save carrying modded/custom content — a
+            // custom class, custom skills, or custom gear — opens
+            // with ONE plain-words heads-up covering everything
+            // detected. Warn-only: loading is never blocked, the
+            // editor preserves the data it does not understand,
+            // and removing preserved gear is the user's explicit
+            // choice (Keep is the default). This replaces the old
+            // "weapons failed to load, remove them?" dialogs,
+            // which framed modded gear as broken.
             if (this.SaveFile != null)
             {
                 var modded = ModdedClassCheck.Check(this.SaveFile.SaveGame);
-                if (modded.IsModded == true)
-                {
-                    yield return
-                        new MyMessageBox(
-                            ModdedClassCheck.Describe(modded),
-                            "Modded / custom class save")
-                            .WithIcon(MessageBoxImage.Information);
-                }
-            }
+                var preservedBackpack = this.Backpack.CustomPreservedSlots;
+                var preservedBank = this.Bank.CustomPreservedSlots;
+                var preservedCount = preservedBackpack.Count + preservedBank.Count;
+                var customItemCount =
+                    this.Backpack.CustomUnknownCount + this.Bank.CustomUnknownCount;
 
-            if (this.SaveFile != null &&
-                this.Backpack.BrokenWeapons.Count > 0)
-            {
-                var result = MessageBoxResult.No;
-                do
+                if (modded.IsModded == true ||
+                    preservedCount > 0 ||
+                    customItemCount > 0)
                 {
-                    yield return
-                        new MyMessageBox(
-                            "There were weapons in the backpack that failed to load. Do you want to remove them?\n\n" +
-                            "If you choose not to remove them, they will remain in your save but will not be editable." +
-                            (result != MessageBoxResult.Cancel
-                                 ? "\n\nChoose Cancel to copy error information to the clipboard."
-                                 : ""),
-                            "Warning")
-                            .WithButton(result != MessageBoxResult.Cancel
-                                            ? MessageBoxButton.YesNoCancel
-                                            : MessageBoxButton.YesNo)
-                            .WithDefaultResult(MessageBoxResult.No)
-                            .WithResultDo(r => result = r)
-                            .WithIcon(MessageBoxImage.Warning);
-                    if (result == MessageBoxResult.Yes)
-                    {
-                        this.Backpack.BrokenWeapons.Clear();
-                    }
-                    else if (result == MessageBoxResult.Cancel)
-                    {
-                        var sb = new StringBuilder();
-                        this.Backpack.BrokenWeapons.ForEach(
-                            kv =>
-                            {
-                                sb.AppendLine(kv.Value.ToString());
-                                sb.AppendLine();
-                            });
-                        if (MyClipboard.SetText(sb.ToString()) != MyClipboard.Result.Success)
-                        {
-                            MessageBox.Show("Clipboard failure.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                        }
-                    }
-                }
-                while (result == MessageBoxResult.Cancel);
-            }
+                    var message = ModdedClassCheck.Describe(
+                        modded, customItemCount, preservedCount);
 
-            if (this.SaveFile != null &&
-                this.Backpack.BrokenItems.Count > 0)
-            {
-                var result = MessageBoxResult.No;
-                do
-                {
-                    yield return
-                        new MyMessageBox(
-                            "There were items in the backpack that failed to load. Do you want to remove them?\n\n" +
-                            "If you choose not to remove them, they will remain in your save but will not be editable." +
-                            (result != MessageBoxResult.Cancel
-                                 ? "\n\nChoose Cancel to copy error information to the clipboard."
-                                 : ""),
-                            "Warning")
-                            .WithButton(result != MessageBoxResult.Cancel
-                                            ? MessageBoxButton.YesNoCancel
-                                            : MessageBoxButton.YesNo)
-                            .WithDefaultResult(MessageBoxResult.No)
-                            .WithResultDo(r => result = r)
-                            .WithIcon(MessageBoxImage.Warning);
-                    if (result == MessageBoxResult.Yes)
+                    if (preservedCount == 0)
                     {
-                        this.Backpack.BrokenItems.Clear();
+                        yield return
+                            new MyMessageBox(message, "Safe Load — modded content")
+                                .WithIcon(MessageBoxImage.Information);
                     }
-                    else if (result == MessageBoxResult.Cancel)
+                    else
                     {
-                        var sb = new StringBuilder();
-                        this.Backpack.BrokenItems.ForEach(
-                            kv =>
-                            {
-                                sb.AppendLine(kv.Value.ToString());
-                                sb.AppendLine();
-                            });
-                        if (MyClipboard.SetText(sb.ToString()) != MyClipboard.Result.Success)
+                        var result = MessageBoxResult.No;
+                        do
                         {
-                            MessageBox.Show("Clipboard failure.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                        }
-                    }
-                }
-                while (result == MessageBoxResult.Cancel);
-            }
+                            yield return
+                                new MyMessageBox(
+                                    message +
+                                    "\n\nRemove the custom gear from your save? No (the default) keeps it exactly as stored; Yes removes it." +
+                                    (result != MessageBoxResult.Cancel
+                                         ? "\n\nChoose Cancel to copy details to the clipboard."
+                                         : ""),
+                                    "Safe Load — modded content")
+                                    .WithButton(result != MessageBoxResult.Cancel
+                                                    ? MessageBoxButton.YesNoCancel
+                                                    : MessageBoxButton.YesNo)
+                                    .WithDefaultResult(MessageBoxResult.No)
+                                    .WithResultDo(r => result = r)
+                                    .WithIcon(MessageBoxImage.Information);
+                            if (result == MessageBoxResult.Yes)
+                            {
+                                foreach (var preserved in preservedBackpack)
+                                {
+                                    this.Backpack.Slots.Remove(preserved);
+                                }
 
-            if (this.SaveFile != null &&
-                this.Bank.BrokenSlots.Count > 0)
-            {
-                var result = MessageBoxResult.No;
-                do
-                {
-                    yield return
-                        new MyMessageBox(
-                            "There were weapons or items in the bank that failed to load. Do you want to remove them?\n\n" +
-                            "If you choose not to remove them, they will remain in your save but will not be editable." +
-                            (result != MessageBoxResult.Cancel
-                                 ? "\n\nChoose Cancel to copy error information to the clipboard."
-                                 : ""),
-                            "Warning")
-                            .WithButton(result != MessageBoxResult.Cancel
-                                            ? MessageBoxButton.YesNoCancel
-                                            : MessageBoxButton.YesNo)
-                            .WithDefaultResult(MessageBoxResult.No)
-                            .WithResultDo(r => result = r)
-                            .WithIcon(MessageBoxImage.Warning);
-                    if (result == MessageBoxResult.Yes)
-                    {
-                        this.Bank.BrokenSlots.Clear();
-                    }
-                    else if (result == MessageBoxResult.Cancel)
-                    {
-                        var sb = new StringBuilder();
-                        this.Bank.BrokenSlots.ForEach(
-                            kv =>
+                                foreach (var preserved in preservedBank)
+                                {
+                                    this.Bank.Slots.Remove(preserved);
+                                }
+                            }
+                            else if (result == MessageBoxResult.Cancel)
                             {
-                                sb.AppendLine(kv.Value.ToString());
-                                sb.AppendLine();
-                            });
-                        if (MyClipboard.SetText(sb.ToString()) != MyClipboard.Result.Success)
-                        {
-                            MessageBox.Show("Clipboard failure.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                                var sb = new StringBuilder();
+                                foreach (var preserved in preservedBackpack)
+                                {
+                                    sb.AppendLine("Backpack: " + preserved.DisplayName);
+                                    sb.AppendLine(preserved.ErrorMessage);
+                                    sb.AppendLine();
+                                }
+
+                                foreach (var preserved in preservedBank)
+                                {
+                                    sb.AppendLine("Bank: " + preserved.DisplayName);
+                                    sb.AppendLine(preserved.ErrorMessage);
+                                    sb.AppendLine();
+                                }
+
+                                if (MyClipboard.SetText(sb.ToString()) != MyClipboard.Result.Success)
+                                {
+                                    MessageBox.Show("Clipboard failure.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                                }
+                            }
                         }
+                        while (result == MessageBoxResult.Cancel);
                     }
                 }
-                while (result == MessageBoxResult.Cancel);
             }
         }
 

@@ -104,34 +104,56 @@ namespace Gibbed.Borderlands2.SaveEdit
             return string.IsNullOrEmpty(tail) == true ? playerClass : tail;
         }
 
-        // The plain-words explanation shown when a modded/custom
-        // save opens. Backups are mentioned because the editor
+        // The plain-words explanation shown when a save carrying
+        // modded/custom content opens. Covers all three kinds:
+        // a custom class, custom skills, and custom gear
+        // (decodable gear using unknown balances/parts, plus
+        // preserved gear whose serials cannot be decoded at
+        // all). Backups are mentioned because the editor
         // already makes them (auto-backup on open + pre-save
         // backup) — this feature adds no second backup layer.
-        public static string Describe(Result result)
+        public static string Describe(Result result, int customItemCount, int preservedItemCount)
         {
-            if (result == null || result.IsModded == false)
-            {
-                return null;
-            }
-
             var lines = new List<string>();
-            if (result.ClassKnown == false)
+
+            if (result != null && result.ClassKnown == false)
             {
                 lines.Add(
                     "This save uses a modded/custom character class (" +
                     result.ClassDisplayName + ") that is not one of the game's own classes.");
             }
-            else
+
+            if (result != null && result.UnknownSkillCount > 0)
             {
                 lines.Add(
-                    "This save carries " + result.UnknownSkillCount +
-                    " skill(s) from a mod that the editor does not know.");
+                    "It carries " + result.UnknownSkillCount +
+                    " custom skill(s) from a mod that the editor does not know (for example a modded skill tree).");
+            }
+
+            if (customItemCount > 0)
+            {
+                lines.Add(
+                    "It holds " + customItemCount +
+                    " custom/modded weapon(s) or item(s) built from balances or parts the editor does not know.");
+            }
+
+            if (preservedItemCount > 0)
+            {
+                lines.Add(
+                    "It also holds " + preservedItemCount +
+                    " custom/modded slot(s) whose data the editor cannot read at all (shown as Custom / Unknown). " +
+                    "Those are kept exactly as stored, byte for byte.");
+            }
+
+            if (lines.Count == 0)
+            {
+                return null;
             }
 
             lines.Add(
                 "Safe Load is on: the editor keeps every value it does not understand exactly as stored " +
-                "(class, DLC flags, custom head/skin, unknown skills), so opening and saving will not strip your mod data.");
+                "(class, DLC flags, custom head/skin, unknown skills, custom gear), so opening and saving will not strip your mod data. " +
+                "Custom gear is never deleted or \"fixed\" by the sanity checker, and bulk operations (Sync All, presets, part sync) skip it and say so.");
             lines.Add(
                 "Backpack, bank, currency, level and other general editing work as normal. " +
                 "Respec and add-all-skills leave unknown skills untouched instead of zeroing or raising them.");

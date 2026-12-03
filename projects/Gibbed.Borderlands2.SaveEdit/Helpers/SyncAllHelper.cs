@@ -53,19 +53,30 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Sync All over a tab's gear. raised counts weapons+items
         // brought up to the cap; alreadyThere counts gear that was
-        // already at or above it (left untouched).
+        // already at or above it (left untouched). Safe Load
+        // (2026-12-02): custom/modded gear is skipped and counted
+        // in skippedCustom — bulk operations never rewrite modded
+        // content (its level can still be edited by hand).
         public static void SyncAllGear(
             IEnumerable<BaseWeaponViewModel> weapons,
             IEnumerable<BaseItemViewModel> items,
             int capLevel,
             out int raised,
-            out int alreadyThere)
+            out int alreadyThere,
+            out int skippedCustom)
         {
             raised = 0;
             alreadyThere = 0;
+            skippedCustom = 0;
 
             foreach (var weapon in weapons)
             {
+                if (weapon != null && weapon.IsCustomUnknown == true)
+                {
+                    skippedCustom++;
+                    continue;
+                }
+
                 if (RaiseWeaponToCap(weapon, capLevel) == true)
                 {
                     raised++;
@@ -78,6 +89,12 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             foreach (var item in items)
             {
+                if (item != null && item.IsCustomUnknown == true)
+                {
+                    skippedCustom++;
+                    continue;
+                }
+
                 if (RaiseItemToCap(item, capLevel) == true)
                 {
                     raised++;
@@ -104,12 +121,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             out int matchedGuns,
             out int changedGuns,
             out int changedParts,
-            out int skippedParts)
+            out int skippedParts,
+            out int skippedCustom)
         {
             matchedGuns = 0;
             changedGuns = 0;
             changedParts = 0;
             skippedParts = 0;
+            skippedCustom = 0;
 
             var fields = (parameter ?? string.Empty).Split('|');
             if (fields.Length < 2)
@@ -127,6 +146,14 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             foreach (var weapon in scopedWeapons)
             {
+                // Safe Load (2026-12-02): presets never rewrite a
+                // custom/modded gun.
+                if (weapon != null && weapon.IsCustomUnknown == true)
+                {
+                    skippedCustom++;
+                    continue;
+                }
+
                 var type = typeOf(weapon);
                 if (type == null)
                 {

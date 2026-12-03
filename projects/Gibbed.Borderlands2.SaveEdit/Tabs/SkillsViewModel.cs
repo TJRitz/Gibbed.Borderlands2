@@ -270,8 +270,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             var modded = ModdedClassCheck.Check(saveGame);
             this.IsModdedClass = modded.IsModded;
             this.ModdedNote = modded.IsModded == true
-                ? "Modded/custom class (" + modded.ClassDisplayName + ") — Safe Load is on. " +
-                  "Skills the editor does not know are shown exactly as stored; respec and add-all-skills leave them untouched. " +
+                ? (modded.ClassKnown == false
+                    ? "Modded/custom class (" + modded.ClassDisplayName + ") — Safe Load is on. "
+                    : "Custom skills detected — Safe Load is on. ") +
+                  "Skills the editor does not know are labeled (custom) and shown exactly as stored; respec and add-all-skills leave them untouched. " +
                   "You can still adjust individual skill grades by hand."
                 : null;
 
@@ -1442,9 +1444,14 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var definition = SkillsViewModel.GetSkillDefinition(data.Skill);
             this.IsKnown = definition != null;
+
+            // Safe Load (2026-12-02): a skill the editor's table
+            // does not know (e.g. from a modded skill tree) is
+            // labeled custom in the tree, shown with its stored
+            // grade, and kept exactly as stored.
             this.DisplayName = definition != null
                 ? definition.DisplayName
-                : SkillsViewModel.SplitSkillName(SkillsViewModel.GetSkillName(data.Skill));
+                : SkillsViewModel.SplitSkillName(SkillsViewModel.GetSkillName(data.Skill)) + " (custom)";
             this.TreeCode = definition != null
                 ? definition.Tree
                 : SkillsViewModel.DeriveTreeCode(data.Skill);

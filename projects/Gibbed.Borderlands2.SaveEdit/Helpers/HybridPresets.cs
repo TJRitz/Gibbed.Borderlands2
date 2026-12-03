@@ -415,6 +415,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 };
             }
 
+            // Safe Load (2026-12-02): hybrid presets never rewrite
+            // a custom/modded gun.
+            if (weapon.IsCustomUnknown == true)
+            {
+                return new ApplyResult()
+                {
+                    Outcome = ApplyOutcome.Mismatch,
+                    Message = string.Format(
+                        "Your {0} is a custom/modded gun — hybrid presets don't touch modded gear, because this editor doesn't know its parts. Nothing was changed.",
+                        weapon.DisplayName),
+                };
+            }
+
             var matches = false;
             foreach (var balance in preset.Balances)
             {

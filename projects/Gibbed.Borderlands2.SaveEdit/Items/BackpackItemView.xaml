@@ -49,7 +49,9 @@
         <gbx:EnumToBooleanConverter x:Key="EnumToBooleanConverter" />
     </UserControl.Resources>
     <Grid>
+
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -77,6 +79,14 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
+        <!-- Safe Load (2026-12-02): custom/modded gear keeps its parts exactly as stored. -->
+        <TextBlock Grid.Row="0"
+                   Grid.ColumnSpan="2"
+                   Text="{Binding Path=CustomUnknownNote}"
+                   Visibility="{Binding Path=CustomUnknownVisibility}"
+                   TextWrapping="Wrap"
+                   Margin="4,4,4,8" />
+
         <gbx:PropertyProxy In="{Binding AssetLibrarySetId, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
                            Out="{Binding Source={StaticResource ItemValidator}, Path=AssetLibrarySetId}" />
         <gbx:PropertyProxy In="{Binding AssetLibrarySetId, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
@@ -85,20 +95,20 @@
                            Out="{Binding Source={StaticResource ManufacturerValidator}, Path=AssetLibrarySetId}" />
         <gbx:PropertyProxy In="{Binding AssetLibrarySetId, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
                            Out="{Binding Source={StaticResource PartValidator}, Path=AssetLibrarySetId}" />
-        <Label Grid.Row="0"
+        <Label Grid.Row="1"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Set:" />
-        <Label Grid.Row="0"
+        <Label Grid.Row="1"
                Grid.Column="1"
                HorizontalContentAlignment="Left"
                Content="{Binding Path=AssetLibrarySetName, UpdateSourceTrigger=PropertyChanged}" />
         <Label Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Type Filter:"
-               Grid.Row="1" />
+               Grid.Row="2" />
         <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" Grid.Column="1"
-                        Grid.Row="1"
+                        Grid.Row="2"
                         x:Name="ItemTypeFilterComboBox"
                         IsEditable="false"
                         ItemsSource="{Binding Path=ItemTypeFilters}"
@@ -109,10 +119,10 @@
         <Label Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Item:"
-               Grid.Row="2" />
+               Grid.Row="3" />
         <DockPanel Grid.Column="1"
                    LastChildFill="True"
-                   Grid.Row="2">
+                   Grid.Row="3">
             <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
                    ToolTip="Unsupported value, item will probably be deleted.">
@@ -125,7 +135,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ItemComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="ItemComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Item, Mode=TwoWay}"
                             ItemsSource="{Binding Path=FilteredItemAssets}"
@@ -174,11 +184,11 @@
                 </gbx:MyComboBox.GroupStyle>
             </gbx:MyComboBox>
         </DockPanel>
-        <Label Grid.Row="3"
+        <Label Grid.Row="4"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Balance:" />
-        <DockPanel Grid.Row="3"
+        <DockPanel Grid.Row="4"
                    Grid.Column="1"
                    LastChildFill="True">
             <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
@@ -194,7 +204,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="BalanceComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="BalanceComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Balance, Mode=TwoWay}"
                             ItemsSource="{Binding Path=BalanceAssets}"
@@ -243,18 +253,18 @@
                 </gbx:MyComboBox.GroupStyle>
             </gbx:MyComboBox>
         </DockPanel>
-        <Label Grid.Row="4"
+        <Label Grid.Row="5"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Manufacturer:" />
-        <DockPanel Grid.Row="4"
+        <DockPanel Grid.Row="5"
                    Grid.Column="1"
                    LastChildFill="True">
             <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
                    Margin="2,0,0,0"
                    ToolTip="This manufacturer doesn't match this item's balance. It isn't legal for this item, and the game may remove it when you load in."
                    Visibility="{Binding Path=ManufacturerNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
-            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ManufacturerComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="ManufacturerComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Manufacturer, Mode=TwoWay}"
                             ItemsSource="{Binding Path=ManufacturerAssets}"
@@ -276,20 +286,20 @@
                 </gbx:MyComboBox.ItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
-        <Label Grid.Row="5"
+        <Label Grid.Row="6"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Manufacturer Grade:" />
-        <xctk:IntegerUpDown Grid.Row="5"
+        <xctk:IntegerUpDown Grid.Row="6"
                             Grid.Column="1"
                             Value="{Binding Path=ManufacturerGradeIndex, UpdateSourceTrigger=PropertyChanged}"
                             Minimum="0"
                             Maximum="127" />
-        <Label Grid.Row="6"
+        <Label Grid.Row="7"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Alpha:" />
-        <DockPanel Grid.Row="6"
+        <DockPanel Grid.Row="7"
                    Grid.Column="1"
                    LastChildFill="True">
             <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
@@ -309,7 +319,7 @@
                    Margin="2,0,0,0"
                    ToolTip="This part doesn't match this item's balance. It isn't legal for this item, and the game may remove it when you load in."
                    Visibility="{Binding Path=AlphaPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
-            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="AlphaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="AlphaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=AlphaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=AlphaPartAssets}"
@@ -358,11 +368,11 @@
                 </gbx:MyComboBox.GroupStyle>
             </gbx:MyComboBox>
         </DockPanel>
-        <Label Grid.Row="7"
+        <Label Grid.Row="8"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Beta:" />
-        <DockPanel Grid.Row="7"
+        <DockPanel Grid.Row="8"
                    Grid.Column="1"
                    LastChildFill="True">
             <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
@@ -378,7 +388,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="BetaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="BetaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=BetaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=BetaPartAssets}"
@@ -427,11 +437,11 @@
                 </gbx:MyComboBox.GroupStyle>
             </gbx:MyComboBox>
         </DockPanel>
-        <Label Grid.Row="8"
+        <Label Grid.Row="9"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Gamma:" />
-        <DockPanel Grid.Row="8"
+        <DockPanel Grid.Row="9"
                    Grid.Column="1"
                    LastChildFill="True">
             <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
@@ -447,7 +457,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="GammaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="GammaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=GammaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=GammaPartAssets}"
@@ -496,11 +506,11 @@
                 </gbx:MyComboBox.GroupStyle>
             </gbx:MyComboBox>
         </DockPanel>
-        <Label Grid.Row="9"
+        <Label Grid.Row="10"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Delta:" />
-        <DockPanel Grid.Row="9"
+        <DockPanel Grid.Row="10"
                    Grid.Column="1"
                    LastChildFill="True">
             <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
@@ -516,7 +526,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="DeltaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="DeltaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=DeltaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=DeltaPartAssets}"
@@ -565,11 +575,11 @@
                 </gbx:MyComboBox.GroupStyle>
             </gbx:MyComboBox>
         </DockPanel>
-        <Label Grid.Row="10"
+        <Label Grid.Row="11"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Epsilon:" />
-        <DockPanel Grid.Row="10"
+        <DockPanel Grid.Row="11"
                    Grid.Column="1"
                    LastChildFill="True">
             <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
@@ -585,7 +595,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="EpsilonPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="EpsilonPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=EpsilonPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=EpsilonPartAssets}"
@@ -634,11 +644,11 @@
                 </gbx:MyComboBox.GroupStyle>
             </gbx:MyComboBox>
         </DockPanel>
-        <Label Grid.Row="11"
+        <Label Grid.Row="12"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Zeta:" />
-        <DockPanel Grid.Row="11"
+        <DockPanel Grid.Row="12"
                    Grid.Column="1"
                    LastChildFill="True">
             <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
@@ -654,7 +664,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ZetaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="ZetaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=ZetaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=ZetaPartAssets}"
@@ -703,11 +713,11 @@
                 </gbx:MyComboBox.GroupStyle>
             </gbx:MyComboBox>
         </DockPanel>
-        <Label Grid.Row="12"
+        <Label Grid.Row="13"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Eta:" />
-        <DockPanel Grid.Row="12"
+        <DockPanel Grid.Row="13"
                    Grid.Column="1"
                    LastChildFill="True">
             <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
@@ -723,7 +733,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="EtaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="EtaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=EtaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=EtaPartAssets}"
@@ -772,11 +782,11 @@
                 </gbx:MyComboBox.GroupStyle>
             </gbx:MyComboBox>
         </DockPanel>
-        <Label Grid.Row="13"
+        <Label Grid.Row="14"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Theta:" />
-        <DockPanel Grid.Row="13"
+        <DockPanel Grid.Row="14"
                    Grid.Column="1"
                    LastChildFill="True">
             <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
@@ -792,7 +802,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="ThetaPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="ThetaPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=ThetaPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=ThetaPartAssets}"
@@ -841,11 +851,11 @@
                 </gbx:MyComboBox.GroupStyle>
             </gbx:MyComboBox>
         </DockPanel>
-        <Label Grid.Row="14"
+        <Label Grid.Row="15"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Material:" />
-        <DockPanel Grid.Row="14"
+        <DockPanel Grid.Row="15"
                    Grid.Column="1"
                    LastChildFill="True">
             <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconWarning}" Fill="{DynamicResource TjWarning}" DockPanel.Dock="Right"
@@ -861,7 +871,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" x:Name="MaterialPartComboBox"
+            <gbx:MyComboBox IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="MaterialPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=MaterialPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=MaterialPartAssets}"
@@ -910,11 +920,11 @@
                 </gbx:MyComboBox.GroupStyle>
             </gbx:MyComboBox>
         </DockPanel>
-        <Label Grid.Row="15"
+        <Label Grid.Row="16"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Prefix:" />
-        <DockPanel Grid.Row="15"
+        <DockPanel Grid.Row="16"
                    Grid.Column="1"
                    LastChildFill="True">
             <TextBox x:Name="PrefixPartComboBox"
@@ -931,11 +941,11 @@
                 </TextBox.Text>
             </TextBox>
         </DockPanel>
-        <Label Grid.Row="16"
+        <Label Grid.Row="17"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Title:" />
-        <DockPanel Grid.Row="16"
+        <DockPanel Grid.Row="17"
                    Grid.Column="1"
                    LastChildFill="True">
             <TextBox x:Name="TitlePartComboBox"
@@ -952,38 +962,38 @@
                 </TextBox.Text>
             </TextBox>
         </DockPanel>
-        <Label Grid.Row="17"
+        <Label Grid.Row="18"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Game Stage:" />
-        <xctk:IntegerUpDown Grid.Row="17"
+        <xctk:IntegerUpDown Grid.Row="18"
                             Grid.Column="1"
                             Value="{Binding Path=GameStage, UpdateSourceTrigger=PropertyChanged}"
                             Minimum="0"
                             Maximum="127" />
-        <Label Grid.Row="18"
+        <Label Grid.Row="19"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Quantity:" />
-        <xctk:IntegerUpDown Grid.Row="18"
+        <xctk:IntegerUpDown Grid.Row="19"
                             Grid.Column="1"
                             Value="{Binding Path=Quantity, UpdateSourceTrigger=PropertyChanged}"
                             Minimum="0"
                             Maximum="2147483647" />
-        <Label Grid.Row="19"
+        <Label Grid.Row="20"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                Content="Equipped:" />
-        <CheckBox Grid.Row="19"
+        <CheckBox Grid.Row="20"
                   Grid.Column="1"
                   IsChecked="{Binding Path=Equipped, UpdateSourceTrigger=PropertyChanged}"
                   VerticalAlignment="Center" />
-        <Label Grid.Row="20"
+        <Label Grid.Row="21"
                Grid.Column="0"
                HorizontalContentAlignment="Right"
                VerticalContentAlignment="Top"
                Content="Mark:" />
-        <StackPanel Grid.Row="20"
+        <StackPanel Grid.Row="21"
                     Grid.Column="1"
                     StackPanel.Orientation="Vertical">
             <RadioButton Content="Standard"

@@ -34,7 +34,7 @@ using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    internal class BaseItemViewModel : PropertyChangedBase, IBaseSlotViewModel
+    internal class BaseItemViewModel : PropertyChangedBase, IBaseSlotViewModel, ICustomUnknownSlot
     {
         private static readonly EnumerableComparer<object> _AssetListComparer;
 
@@ -45,6 +45,43 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private readonly BaseItem _Item;
         private string _DisplayName = "Unknown Item";
+        private readonly bool _IsCustomUnknown;
+
+        // Safe Load (2026-12-02): this item uses a balance, item
+        // definition, manufacturer or part the editor's game data
+        // does not know — custom/modded content. It is preserved
+        // exactly as stored: part editing is disabled for it and
+        // bulk operations skip it, because rewriting its parts
+        // with stock ones would destroy the modded item in game.
+        // Level edits stay available (they only touch the grade
+        // bits).
+        public bool IsCustomUnknown
+        {
+            get { return this._IsCustomUnknown; }
+        }
+
+        public bool IsPartEditingEnabled
+        {
+            get { return this._IsCustomUnknown == false; }
+        }
+
+        public string CustomUnknownNote
+        {
+            get
+            {
+                return "Custom/modded item — it uses parts or a balance this editor doesn't know, so it's kept exactly as stored. Part editing is off for this item; its level can still be changed.";
+            }
+        }
+
+        public System.Windows.Visibility CustomUnknownVisibility
+        {
+            get
+            {
+                return this._IsCustomUnknown == true
+                    ? System.Windows.Visibility.Visible
+                    : System.Windows.Visibility.Collapsed;
+            }
+        }
 
         // Added 2026-12-01 (TJRitz fork): multi-select tick box (see
         // IBaseSlotViewModel). Backpack items inherit this; the old
@@ -60,6 +97,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         public BaseItemViewModel(BaseItem item)
         {
             this._Item = item ?? throw new ArgumentNullException(nameof(item));
+
+            // Safe Load (2026-12-02): detect custom/modded content
+            // before anything else reads the item, so the sanity
+            // warnings and the part-editing guards below can treat
+            // it as preserve-verbatim from the start.
+            this._IsCustomUnknown = CustomItemCheck.IsUnknownItem(item);
 
             IEnumerable<ItemDefinition> resources;
             resources = InfoManager.ItemBalance.Items
@@ -185,7 +228,18 @@ namespace Gibbed.Borderlands2.SaveEdit
         // (2026-12-01).
         private void UpdateDisplayName()
         {
-            this.DisplayName = SlotDisplay.ItemDisplayName(this._Item);
+            var name = SlotDisplay.ItemDisplayName(this._Item);
+
+            // Safe Load (2026-12-02): mark custom/modded items in
+            // the list so they are recognizable at a glance.
+            if (this._IsCustomUnknown == true &&
+                string.IsNullOrEmpty(name) == false &&
+                name.EndsWith(" (custom)", StringComparison.Ordinal) == false)
+            {
+                name += " (custom)";
+            }
+
+            this.DisplayName = name;
         }
 
         #region Properties
@@ -198,6 +252,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -226,6 +286,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Item.Balance = value;
                 this.NotifyOfPropertyChange(nameof(Balance));
                 this.BuildPartAssets();
@@ -241,6 +307,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -272,6 +344,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Item.AlphaPart = value;
                 this.NotifyOfPropertyChange(nameof(AlphaPart));
                 this.UpdateBalanceWarnings();
@@ -287,6 +365,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -310,6 +394,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Item.GammaPart = value;
                 this.NotifyOfPropertyChange(nameof(GammaPart));
                 // Added 2026-12-01: this part feeds the black-rarity
@@ -327,6 +417,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -350,6 +446,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Item.EpsilonPart = value;
                 this.NotifyOfPropertyChange(nameof(EpsilonPart));
                 // Added 2026-12-01: this part feeds the black-rarity
@@ -367,6 +469,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -390,6 +498,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Item.EtaPart = value;
                 this.NotifyOfPropertyChange(nameof(EtaPart));
                 // Added 2026-12-01: this part feeds the black-rarity
@@ -407,6 +521,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -430,6 +550,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Item.MaterialPart = value;
                 this.NotifyOfPropertyChange(nameof(MaterialPart));
                 // Added 2026-12-01: this part feeds the black-rarity
@@ -450,6 +576,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Item.PrefixPart = value;
                 this.NotifyOfPropertyChange(nameof(PrefixPart));
                 this.UpdateDisplayName();
@@ -465,6 +597,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded item's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -914,6 +1052,19 @@ namespace Gibbed.Borderlands2.SaveEdit
         // BuildPartAssets.
         private void UpdateBalanceWarnings()
         {
+            // Safe Load (2026-12-02): a custom/modded item is not a
+            // sanity failure. Its parts cannot be judged against
+            // stock pools, so it carries the custom marker instead
+            // of black-rarity warnings — warned about, never
+            // "fixed" or deleted.
+            if (this._IsCustomUnknown == true)
+            {
+                this.ManufacturerNotInBalance = false;
+                this.AlphaPartNotInBalance = false;
+                this.FailsSanityCheck = false;
+                return;
+            }
+
             var enabled = SanityCheckerSettings.IsEnabled;
             this.ManufacturerNotInBalance = enabled &&
                 SanityCheckerSettings.IsIllegalForBalance(this.Manufacturer, this._BalanceManufacturers);

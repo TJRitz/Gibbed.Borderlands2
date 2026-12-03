@@ -35,7 +35,7 @@ using WeaponTypeKind = Gibbed.Borderlands2.GameInfo.WeaponType;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    internal class BaseWeaponViewModel : PropertyChangedBase, IBaseSlotViewModel
+    internal class BaseWeaponViewModel : PropertyChangedBase, IBaseSlotViewModel, ICustomUnknownSlot
     {
         private static readonly EnumerableComparer<object> _AssetListComparer;
 
@@ -46,6 +46,43 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private readonly BaseWeapon _Weapon;
         private string _DisplayName;
+        private readonly bool _IsCustomUnknown;
+
+        // Safe Load (2026-12-02): this gun uses a balance, type,
+        // manufacturer or part the editor's game data does not
+        // know — custom/modded content (e.g. an Arcania weapon).
+        // It is preserved exactly as stored: part editing is
+        // disabled for it and bulk operations skip it, because
+        // rewriting its parts with stock ones would destroy the
+        // modded gun in game. Level edits stay available (they
+        // only touch the grade bits).
+        public bool IsCustomUnknown
+        {
+            get { return this._IsCustomUnknown; }
+        }
+
+        public bool IsPartEditingEnabled
+        {
+            get { return this._IsCustomUnknown == false; }
+        }
+
+        public string CustomUnknownNote
+        {
+            get
+            {
+                return "Custom/modded gun — it uses parts or a balance this editor doesn't know, so it's kept exactly as stored. Part editing is off for this gun; its level can still be changed.";
+            }
+        }
+
+        public System.Windows.Visibility CustomUnknownVisibility
+        {
+            get
+            {
+                return this._IsCustomUnknown == true
+                    ? System.Windows.Visibility.Visible
+                    : System.Windows.Visibility.Collapsed;
+            }
+        }
 
         // Added 2026-12-01 (TJRitz fork): multi-select tick box (see
         // IBaseSlotViewModel). Backpack weapons inherit this; the old
@@ -61,6 +98,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         public BaseWeaponViewModel(BaseWeapon weapon)
         {
             this._Weapon = weapon ?? throw new ArgumentNullException(nameof(weapon));
+
+            // Safe Load (2026-12-02): detect custom/modded content
+            // before anything else reads the weapon, so the sanity
+            // warnings and the part-editing guards below can treat
+            // it as preserve-verbatim from the start.
+            this._IsCustomUnknown = CustomItemCheck.IsUnknownWeapon(weapon);
 
             this.WeaponTypeAssets = GroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
@@ -114,8 +157,19 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void UpdateDisplayName()
         {
-            this.DisplayName = SlotDisplay.WeaponDisplayName(
+            var name = SlotDisplay.WeaponDisplayName(
                 this._Weapon, GameModules.Current.Kind);
+
+            // Safe Load (2026-12-02): mark custom/modded guns in
+            // the list so they are recognizable at a glance.
+            if (this._IsCustomUnknown == true &&
+                string.IsNullOrEmpty(name) == false &&
+                name.EndsWith(" (custom)", StringComparison.Ordinal) == false)
+            {
+                name += " (custom)";
+            }
+
+            this.DisplayName = name;
         }
 
         #region Properties
@@ -128,6 +182,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -154,6 +214,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Weapon.Balance = value;
                 this.NotifyOfPropertyChange(nameof(Balance));
                 // The weapon's kind in the list comes from the balance, so
@@ -176,6 +242,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -207,6 +279,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Weapon.BodyPart = value;
                 this.NotifyOfPropertyChange(nameof(BodyPart));
                 this.UpdateBalanceWarnings();
@@ -225,6 +303,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Weapon.GripPart = value;
                 this.NotifyOfPropertyChange(nameof(GripPart));
                 this.UpdateBalanceWarnings();
@@ -240,6 +324,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -263,6 +353,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Weapon.SightPart = value;
                 this.NotifyOfPropertyChange(nameof(SightPart));
                 this.UpdateBalanceWarnings();
@@ -278,6 +374,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -299,6 +401,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Weapon.ElementalPart = value;
                 this.NotifyOfPropertyChange(nameof(ElementalPart));
                 this.UpdateBalanceWarnings();
@@ -314,6 +422,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -335,6 +449,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Weapon.Accessory2Part = value;
                 this.NotifyOfPropertyChange(nameof(Accessory2Part));
                 this.UpdateBalanceWarnings();
@@ -350,6 +470,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -373,6 +499,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return;
                 }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
+                {
+                    return;
+                }
                 this._Weapon.PrefixPart = value;
                 this.NotifyOfPropertyChange(nameof(PrefixPart));
                 this.UpdateDisplayName();
@@ -388,6 +520,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // never a real choice (the user clears with "None"),
                 // so ignore it instead of wiping the part.
                 if (string.IsNullOrEmpty(value) == true)
+                {
+                    return;
+                }
+                // Safe Load: a custom/modded gun's parts are
+                // preserve-verbatim (see IsCustomUnknown).
+                if (this._IsCustomUnknown == true)
                 {
                     return;
                 }
@@ -925,6 +1063,25 @@ namespace Gibbed.Borderlands2.SaveEdit
         // type/balance pair verdict from BuildPartAssets.
         private void UpdateBalanceWarnings()
         {
+            // Safe Load (2026-12-02): a custom/modded gun is not a
+            // sanity failure. Its parts cannot be judged against
+            // stock pools, so it carries the custom marker instead
+            // of black-rarity warnings — warned about, never
+            // "fixed" or deleted.
+            if (this._IsCustomUnknown == true)
+            {
+                this.ManufacturerNotInBalance = false;
+                this.BodyPartNotInBalance = false;
+                this.GripPartNotInBalance = false;
+                this.SightPartNotInBalance = false;
+                this.StockPartNotInBalance = false;
+                this.ElementalPartNotInBalance = false;
+                this.Accessory1PartNotInBalance = false;
+                this.Accessory2PartNotInBalance = false;
+                this.FailsSanityCheck = false;
+                return;
+            }
+
             var enabled = SanityCheckerSettings.IsEnabled;
             this.ManufacturerNotInBalance = enabled &&
                 SanityCheckerSettings.IsIllegalForBalance(this.Manufacturer, this._BalanceManufacturers);

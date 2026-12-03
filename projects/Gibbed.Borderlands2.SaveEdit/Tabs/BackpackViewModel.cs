@@ -245,9 +245,6 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private readonly List<PackedItemData> _ExpansionItems;
 
-        private readonly List<KeyValuePair<PackedWeaponData, Exception>> _BrokenWeapons;
-        private readonly List<KeyValuePair<PackedItemData, Exception>> _BrokenItems;
-
         private IBackpackSlotViewModel _SelectedSlot;
 
         private readonly ICommand _NewWeapon;
@@ -399,14 +396,31 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Slots; }
         }
 
-        public List<KeyValuePair<PackedWeaponData, Exception>> BrokenWeapons
+        // Safe Load (2026-12-02): the preserved custom/modded
+        // slots currently in the backpack (undecodable serials
+        // kept verbatim), and the count of decodable slots using
+        // custom content. The shell's Safe Load notice reads
+        // these; removing the preserved slots is the user's
+        // explicit choice there.
+        public List<CustomPreservedSlotViewModel> CustomPreservedSlots
         {
-            get { return this._BrokenWeapons; }
+            get
+            {
+                return this.Slots
+                    .OfType<CustomPreservedSlotViewModel>()
+                    .ToList();
+            }
         }
 
-        public List<KeyValuePair<PackedItemData, Exception>> BrokenItems
+        public int CustomUnknownCount
         {
-            get { return this._BrokenItems; }
+            get
+            {
+                return this.Slots
+                    .OfType<ICustomUnknownSlot>()
+                    .Count(slot => slot.IsCustomUnknown == true &&
+                                   (slot is CustomPreservedSlotViewModel) == false);
+            }
         }
 
         public IBackpackSlotViewModel SelectedSlot
@@ -1401,8 +1415,6 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             this._Slots = new ObservableCollection<IBackpackSlotViewModel>();
             this._ExpansionItems = new List<PackedItemData>();
-            this._BrokenWeapons = new List<KeyValuePair<PackedWeaponData, Exception>>();
-            this._BrokenItems = new List<KeyValuePair<PackedItemData, Exception>>();
             this._NewWeapon = new DelegateCommand<int>(this.DoNewWeapon);
             this._NewItem = new DelegateCommand<int>(this.DoNewItem);
             this._PickNewWeapon = new DelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewWeapon);
@@ -2244,8 +2256,60 @@ namespace Gibbed.Borderlands2.SaveEdit
                             var data = Convert.FromBase64String(code);
                             packable = BackpackDataHelper.Decode(data, Platform.PC);
                         }
-                        catch (Exception)
+                        catch (Exception decodeException)
                         {
+                            // Safe Load (2026-12-02): a code this
+                            // editor cannot decode but whose serial
+                            // header is valid is custom/modded gear
+                            // (e.g. an Arcania weapon). Keep it as a
+                            // preserved slot instead of failing it,
+                            // unless its unique id collides with a
+                            // slot already here (a preserved serial
+                            // cannot be re-stamped with a fresh id).
+                            byte[] serial = null;
+                            try
+                            {
+                                serial = Convert.FromBase64String(code);
+                            }
+                            catch
+                            {
+                            }
+
+                            if (serial != null &&
+                                BackpackDataHelper.TryReadHeader(
+                                    serial,
+                                    Platform.PC,
+                                    out var headerIsWeapon,
+                                    out var headerUniqueId,
+                                    out var headerSetId,
+                                    out var headerGradeIndex,
+                                    out var headerGameStage) == true &&
+                                usedUniqueIds.Contains(headerUniqueId) == false)
+                            {
+                                usedUniqueIds.Add(headerUniqueId);
+                                viewModels.Add(headerIsWeapon == true
+                                    ? (IBackpackSlotViewModel)CustomPreservedSlotViewModel.FromBackpackWeapon(
+                                        new PackedWeaponData()
+                                        {
+                                            InventorySerialNumber = serial,
+                                            QuickSlot = QuickWeaponSlot.None,
+                                            Mark = PlayerMark.Standard,
+                                        },
+                                        Platform.PC,
+                                        decodeException)
+                                    : CustomPreservedSlotViewModel.FromBackpackItem(
+                                        new PackedItemData()
+                                        {
+                                            InventorySerialNumber = serial,
+                                            Quantity = 1,
+                                            Equipped = false,
+                                            Mark = (int)PlayerMark.Standard,
+                                        },
+                                        Platform.PC,
+                                        decodeException));
+                                continue;
+                            }
+
                             errors++;
                             continue;
                         }
@@ -2302,6 +2366,36 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Modified 2026-11-29: encode one slot to a BL2(...) code string.
         // The unique ID is zeroed first, so the code does not carry it.
+        // Safe Load (2026-12-02): a preserved custom/modded slot
+        // has no decodable model to encode, but its original
+        // serial IS a valid code payload, so its code copies
+        // like any other slot's.
+        internal static string EncodePreservedToCode(CustomPreservedSlotViewModel preserved)
+        {
+            if (preserved == null || preserved.SerialBytes == null)
+            {
+                return null;
+            }
+
+            var sb = new StringBuilder();
+            sb.Append(GameCodes.PrefixForCurrent());
+            sb.Append(Convert.ToBase64String(preserved.SerialBytes, Base64FormattingOptions.None));
+            sb.Append(")");
+            return sb.ToString();
+        }
+
+        private static string SlotToCode(IBackpackSlotViewModel viewModel)
+        {
+            if (viewModel is CustomPreservedSlotViewModel preserved)
+            {
+                return EncodePreservedToCode(preserved);
+            }
+
+            return viewModel.BackpackSlot != null
+                ? EncodeSlotToCode(viewModel.BackpackSlot)
+                : null;
+        }
+
         internal static string EncodeSlotToCode(IBackpackSlot slot)
         {
             // just a hack until I add a way to override the unique ID in Encode()
@@ -2350,8 +2444,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
 
                     var codes = this.SelectionTargets()
-                        .Where(vm => vm.BackpackSlot != null)
-                        .Select(vm => EncodeSlotToCode(vm.BackpackSlot));
+                        .Select(vm => SlotToCode(vm))
+                        .Where(code => code != null);
                     if (codes.Any() == false)
                     {
                         if (MyClipboard.SetText("") != MyClipboard.Result.Success)
@@ -2387,8 +2481,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     var targets = this.BulkTargets();
 
                     var codes = targets
-                        .Where(vm => vm.BackpackSlot != null)
-                        .Select(vm => EncodeSlotToCode(vm.BackpackSlot));
+                        .Select(vm => SlotToCode(vm))
+                        .Where(code => code != null);
                     CopyTextToClipboard(string.Join(Environment.NewLine, codes));
                 });
         }
@@ -2396,6 +2490,15 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Modified 2026-11-29: duplicate one slot and return its new view model.
         private IBackpackSlotViewModel DuplicateSlot(IBackpackSlotViewModel slot)
         {
+            // Safe Load (2026-12-02): a preserved custom/modded
+            // slot cannot be duplicated — the copy would need a
+            // fresh unique id written into a serial the editor
+            // cannot re-encode. Callers count the skip.
+            if (slot is CustomPreservedSlotViewModel)
+            {
+                return null;
+            }
+
             var copy = (IBackpackSlot)slot.BackpackSlot.Clone();
             copy.UniqueId = this.GetFreshUniqueId();
 
@@ -2441,14 +2544,35 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             IBackpackSlotViewModel lastCopy = null;
+            var skippedPreserved = 0;
             foreach (var target in targets)
             {
-                lastCopy = this.DuplicateSlot(target);
+                var copy = this.DuplicateSlot(target);
+                if (copy == null)
+                {
+                    skippedPreserved++;
+                }
+                else
+                {
+                    lastCopy = copy;
+                }
             }
 
             if (lastCopy != null)
             {
                 this.SelectedSlot = lastCopy;
+            }
+
+            if (skippedPreserved > 0)
+            {
+                MessageBox.Show(
+                    string.Format(
+                        "{0} custom/modded slot{1} not duplicated — Safe Load keeps modded gear exactly as stored, and a copy would need its serial rewritten.",
+                        skippedPreserved,
+                        skippedPreserved == 1 ? " was" : "s were"),
+                    "Duplicate",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
             }
         }
 
@@ -2470,20 +2594,50 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             IBackpackSlotViewModel lastCopy = null;
+            var skippedPreserved = 0;
             foreach (var target in targets)
             {
-                lastCopy = this.DuplicateSlot(target);
+                var copy = this.DuplicateSlot(target);
+                if (copy == null)
+                {
+                    skippedPreserved++;
+                }
+                else
+                {
+                    lastCopy = copy;
+                }
             }
 
             if (lastCopy != null)
             {
                 this.SelectedSlot = lastCopy;
             }
+
+            if (skippedPreserved > 0)
+            {
+                MessageBox.Show(
+                    string.Format(
+                        "{0} custom/modded slot{1} not duplicated — Safe Load keeps modded gear exactly as stored, and a copy would need its serial rewritten.",
+                        skippedPreserved,
+                        skippedPreserved == 1 ? " was" : "s were"),
+                    "Duplicate",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
         }
 
         // Modified 2026-11-29: move one slot to the bank.
-        private void BankSlot(IBackpackSlotViewModel slot)
+        private bool BankSlot(IBackpackSlotViewModel slot)
         {
+            // Safe Load (2026-12-02): a preserved custom/modded
+            // slot cannot move to the bank — moving converts the
+            // slot through a model the editor cannot build for
+            // it. Callers count the skip.
+            if (slot is CustomPreservedSlotViewModel)
+            {
+                return false;
+            }
+
             var backpackSlot = slot.BackpackSlot;
             this.Slots.Remove(slot);
 
@@ -2494,6 +2648,23 @@ namespace Gibbed.Borderlands2.SaveEdit
             else if (backpackSlot is BaseItem item)
             {
                 this.Bank.Slots.Add(new BaseItemViewModel(new BaseItem(item)));
+            }
+
+            return true;
+        }
+
+        private void ReportBankSkips(int skippedPreserved)
+        {
+            if (skippedPreserved > 0)
+            {
+                MessageBox.Show(
+                    string.Format(
+                        "{0} custom/modded slot{1} not moved to the bank — Safe Load keeps modded gear exactly as stored, and moving it would need its serial rewritten. It stays in the backpack.",
+                        skippedPreserved,
+                        skippedPreserved == 1 ? " was" : "s were"),
+                    "Move to Bank",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
             }
         }
 
@@ -2514,9 +2685,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
+            var skippedPreserved = 0;
             foreach (var target in targets)
             {
-                this.BankSlot(target);
+                if (this.BankSlot(target) == false)
+                {
+                    skippedPreserved++;
+                }
             }
 
             if (this.SelectedSlot != null &&
@@ -2524,6 +2699,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this.SelectedSlot = this.Slots.FirstOrDefault();
             }
+
+            this.ReportBankSkips(skippedPreserved);
         }
 
         // Modified 2026-11-29: move all ticked slots to the bank at once.
@@ -2543,9 +2720,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
+            var skippedPreserved = 0;
             foreach (var target in targets)
             {
-                this.BankSlot(target);
+                if (this.BankSlot(target) == false)
+                {
+                    skippedPreserved++;
+                }
             }
 
             if (this.SelectedSlot != null &&
@@ -2553,6 +2734,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this.SelectedSlot = this.Slots.FirstOrDefault();
             }
+
+            this.ReportBankSkips(skippedPreserved);
         }
 
         // Modified 2026-11-30: delete the selected slots. A
@@ -2720,6 +2903,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             int changedGuns;
             int changedParts;
             int skippedParts;
+            int skippedCustom;
             SyncAllHelper.ApplyPresetSelection(
                 scoped,
                 w => GetWeaponSyncType(w as BackpackWeaponViewModel),
@@ -2727,7 +2911,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 out matchedGuns,
                 out changedGuns,
                 out changedParts,
-                out skippedParts);
+                out skippedParts,
+                out skippedCustom);
 
             var fields = (parameter as string ?? string.Empty).Split('|');
             var wantedType = fields.Length > 0 ? fields[0] : "all";
@@ -2769,6 +2954,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
+            if (skippedCustom > 0)
+            {
+                message += string.Format(
+                    "\n{0} custom/modded gun{1} skipped — Safe Load keeps modded gear exactly as stored.",
+                    skippedCustom,
+                    skippedCustom == 1 ? " was" : "s were");
+            }
+
             MessageBox.Show(message, "TJ's Presets", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
@@ -2806,12 +2999,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             int capLevel = SettingsViewModel.CurrentSyncAllCapLevel;
             int raised;
             int alreadyThere;
+            int skippedCustom;
             SyncAllHelper.SyncAllGear(
                 this.Slots.OfType<BackpackWeaponViewModel>(),
                 this.Slots.OfType<BackpackItemViewModel>(),
                 capLevel,
                 out raised,
-                out alreadyThere);
+                out alreadyThere,
+                out skippedCustom);
 
             string message = raised == 0
                 ? string.Format(
@@ -2822,6 +3017,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                     raised,
                     SettingsViewModel.CurrentSyncAllCapLabel,
                     alreadyThere);
+
+            if (skippedCustom > 0)
+            {
+                message += string.Format(
+                    " {0} custom/modded slot{1} skipped — Safe Load keeps modded gear exactly as stored (edit its level by hand if you want it raised).",
+                    skippedCustom,
+                    skippedCustom == 1 ? " was" : "s were");
+            }
 
             MessageBox.Show(message, "Sync All", MessageBoxButton.OK, MessageBoxImage.Information);
         }
@@ -2922,6 +3125,27 @@ namespace Gibbed.Borderlands2.SaveEdit
                                   .ToList();
             }
 
+            // Safe Load (2026-12-02): custom/modded guns are
+            // preserve-verbatim. Copying their parts onto stock
+            // guns would write part paths the editor cannot
+            // encode back, and copying onto them would destroy
+            // the modded gun — so a custom source refuses, and
+            // custom targets are skipped and counted.
+            if (source.IsCustomUnknown == true)
+            {
+                MessageBox.Show(
+                    string.Format(
+                        "'{0}' is a custom/modded gun — its parts can't be synced onto other guns, because this editor doesn't know them. Pick a stock gun as the source. Nothing was changed.",
+                        source.DisplayName),
+                    "Sync Parts",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            var skippedCustom = targets.Count(vm => vm.IsCustomUnknown == true);
+            targets = targets.Where(vm => vm.IsCustomUnknown == false).ToList();
+
             // "all parts" asks what to copy first (only when there is
             // actually something to sync to). Cancel syncs nothing.
             var copyEverything = true;
@@ -2967,12 +3191,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 synced++;
             }
 
+            var skipNote = skippedCustom > 0
+                ? string.Format(
+                    "\n{0} custom/modded gun{1} skipped — Safe Load keeps modded gear exactly as stored.",
+                    skippedCustom,
+                    skippedCustom == 1 ? " was" : "s were")
+                : string.Empty;
+
             if (synced == 0)
             {
                 MessageBox.Show(
                     string.Format(
-                        "There are no other {0}s in the backpack to sync parts to.",
-                        selectedType),
+                        "There are no other {0}s in the backpack to sync parts to.{1}",
+                        selectedType,
+                        skipNote),
                     "Sync Parts",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -2981,12 +3213,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 MessageBox.Show(
                     string.Format(
-                        "Synced {0} from '{1}' to {2} other {3}{4}.",
+                        "Synced {0} from '{1}' to {2} other {3}{4}.{5}",
                         syncedAspect,
                         source.DisplayName,
                         synced,
                         selectedType,
-                        synced == 1 ? string.Empty : "s"),
+                        synced == 1 ? string.Empty : "s",
+                        skipNote),
                     "Sync Parts",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -3031,6 +3264,23 @@ namespace Gibbed.Borderlands2.SaveEdit
                 targets = matching.Where(vm => ReferenceEquals(vm, source) == false)
                                   .ToList();
             }
+
+            // Safe Load (2026-12-02): custom/modded items are
+            // preserve-verbatim (see SyncWeaponParts).
+            if (source.IsCustomUnknown == true)
+            {
+                MessageBox.Show(
+                    string.Format(
+                        "'{0}' is a custom/modded item — its parts can't be synced onto other items, because this editor doesn't know them. Pick a stock item as the source. Nothing was changed.",
+                        source.DisplayName),
+                    "Sync Parts",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            var skippedCustom = targets.Count(vm => vm.IsCustomUnknown == true);
+            targets = targets.Where(vm => vm.IsCustomUnknown == false).ToList();
 
             // "all parts" asks what to copy first (only when there is
             // actually something to sync to). Cancel syncs nothing.
@@ -3078,12 +3328,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 synced++;
             }
 
+            var skipNote = skippedCustom > 0
+                ? string.Format(
+                    "\n{0} custom/modded item{1} skipped — Safe Load keeps modded gear exactly as stored.",
+                    skippedCustom,
+                    skippedCustom == 1 ? " was" : "s were")
+                : string.Empty;
+
             if (synced == 0)
             {
                 MessageBox.Show(
                     string.Format(
-                        "There are no other {0}s in the backpack to sync parts to.",
-                        selectedType),
+                        "There are no other {0}s in the backpack to sync parts to.{1}",
+                        selectedType,
+                        skipNote),
                     "Sync Parts",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -3092,12 +3350,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 MessageBox.Show(
                     string.Format(
-                        "Synced {0} from '{1}' to {2} other {3}{4}.",
+                        "Synced {0} from '{1}' to {2} other {3}{4}.{5}",
                         syncedAspect,
                         source.DisplayName,
                         synced,
                         selectedType,
-                        synced == 1 ? string.Empty : "s"),
+                        synced == 1 ? string.Empty : "s",
+                        skipNote),
                     "Sync Parts",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -3219,24 +3478,30 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifySyncAllCapChanged();
             this.Slots.Clear();
 
-            this._BrokenWeapons.Clear();
+            // Safe Load (2026-12-02): a slot this editor cannot
+            // decode — or cannot re-encode byte-identical — is
+            // custom/modded content, not a failed load. It becomes
+            // a preserved Custom / Unknown row holding its
+            // original packed data, written back verbatim on save.
+            // Before this, undecodable slots hid in a "broken"
+            // list and a re-encode mismatch failed the whole open.
             foreach (var packedWeapon in saveGame.PackedWeaponData)
             {
                 BackpackWeapon weapon;
                 try
                 {
                     weapon = (BackpackWeapon)BackpackDataHelper.Decode(packedWeapon.InventorySerialNumber, platform);
+
+                    var test = BackpackDataHelper.Encode(weapon, platform);
+                    if (packedWeapon.InventorySerialNumber.SequenceEqual(test) == false)
+                    {
+                        throw new FormatException("backpack weapon reencode mismatch");
+                    }
                 }
                 catch (Exception e)
                 {
-                    this._BrokenWeapons.Add(new KeyValuePair<PackedWeaponData, Exception>(packedWeapon, e));
+                    this.Slots.Add(CustomPreservedSlotViewModel.FromBackpackWeapon(packedWeapon, platform, e));
                     continue;
-                }
-
-                var test = BackpackDataHelper.Encode(weapon, platform);
-                if (packedWeapon.InventorySerialNumber.SequenceEqual(test) == false)
-                {
-                    throw new FormatException("backpack weapon reencode mismatch");
                 }
 
                 weapon.QuickSlot = packedWeapon.QuickSlot;
@@ -3247,7 +3512,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this._ExpansionItems.Clear();
-            this._BrokenItems.Clear();
             foreach (var packedItem in saveGame.PackedItemData)
             {
                 if (packedItem.Quantity < 0)
@@ -3260,29 +3524,29 @@ namespace Gibbed.Borderlands2.SaveEdit
                 try
                 {
                     item = (BackpackItem)BackpackDataHelper.Decode(packedItem.InventorySerialNumber, platform);
+
+                    var test = BackpackDataHelper.Encode(item, platform);
+                    if (packedItem.InventorySerialNumber.SequenceEqual(test) == false)
+                    {
+                        throw new FormatException("backpack item reencode mismatch");
+                    }
+
+                    item.Quantity = packedItem.Quantity;
+                    item.Equipped = packedItem.Equipped;
+                    item.Mark = (PlayerMark)packedItem.Mark;
+
+                    // required since protobuf is no longer doing the validation for us
+                    if (item.Mark != PlayerMark.Trash &&
+                        item.Mark != PlayerMark.Standard &&
+                        item.Mark != PlayerMark.Favorite)
+                    {
+                        throw new FormatException("invalid PlayerMark value");
+                    }
                 }
                 catch (Exception e)
                 {
-                    this._BrokenItems.Add(new KeyValuePair<PackedItemData, Exception>(packedItem, e));
+                    this.Slots.Add(CustomPreservedSlotViewModel.FromBackpackItem(packedItem, platform, e));
                     continue;
-                }
-
-                var test = BackpackDataHelper.Encode(item, platform);
-                if (packedItem.InventorySerialNumber.SequenceEqual(test) == false)
-                {
-                    throw new FormatException("backpack item reencode mismatch");
-                }
-
-                item.Quantity = packedItem.Quantity;
-                item.Equipped = packedItem.Equipped;
-                item.Mark = (PlayerMark)packedItem.Mark;
-
-                // required since protobuf is no longer doing the validation for us
-                if (item.Mark != PlayerMark.Trash &&
-                    item.Mark != PlayerMark.Standard &&
-                    item.Mark != PlayerMark.Favorite)
-                {
-                    throw new FormatException("invalid PlayerMark value");
                 }
 
                 var viewModel = new BackpackItemViewModel(item);
@@ -3297,6 +3561,23 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             foreach (var viewModel in this.Slots)
             {
+                // Safe Load (2026-12-02): preserved custom/modded
+                // slots write their original packed data back
+                // verbatim, in place.
+                if (viewModel is CustomPreservedSlotViewModel preserved)
+                {
+                    if (preserved.PackedWeaponData != null)
+                    {
+                        saveGame.PackedWeaponData.Add(preserved.PackedWeaponData);
+                    }
+                    else if (preserved.PackedItemData != null)
+                    {
+                        saveGame.PackedItemData.Add(preserved.PackedItemData);
+                    }
+
+                    continue;
+                }
+
                 var slot = viewModel.BackpackSlot;
 
                 if (slot is BackpackWeapon weapon)
@@ -3325,9 +3606,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                     throw new NotSupportedException();
                 }
             }
-
-            this._BrokenWeapons.ForEach(kv => saveGame.PackedWeaponData.Add(kv.Key));
-            this._BrokenItems.ForEach(kv => saveGame.PackedItemData.Add(kv.Key));
 
             foreach (var packedItem in this._ExpansionItems)
             {

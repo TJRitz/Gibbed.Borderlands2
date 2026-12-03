@@ -238,6 +238,120 @@ namespace Gibbed.Borderlands2.FileFormats.Items
             }
         }
 
+        // Added 2026-12-02 (TJRitz fork): best-effort header read
+        // for Safe Load. A serial whose assets this editor's data
+        // does not know (custom/modded gear) fails Decode, but its
+        // header — weapon-or-item, unique id, library set — is
+        // still readable, and so are its grade indexes (the index
+        // fields need no asset lookup). The editor uses these to
+        // label and preserve the slot verbatim instead of dropping
+        // it. Returns false on any structural failure; never
+        // throws.
+        public static bool TryReadHeader(
+            byte[] data,
+            Platform platform,
+            out bool isWeapon,
+            out int uniqueId,
+            out int setId,
+            out int gradeIndex,
+            out int gameStage)
+        {
+            isWeapon = false;
+            uniqueId = 0;
+            setId = 0;
+            gradeIndex = -1;
+            gameStage = -1;
+
+            try
+            {
+                if (data == null || data.Length < 5 || data.Length > 40)
+                {
+                    return false;
+                }
+
+                var seed = BitConverter.ToUInt32(data, 1).Swap();
+                var unobfuscatedBytes = (byte[])data.Clone();
+                BogoDecrypt(seed, unobfuscatedBytes, 5, unobfuscatedBytes.Length - 5);
+
+                var fileCheck = BitConverter.ToUInt16(unobfuscatedBytes, 5).Swap();
+
+                unobfuscatedBytes[5] = 0xFF;
+                unobfuscatedBytes[6] = 0xFF;
+
+                if (unobfuscatedBytes.Length < 40)
+                {
+                    var start = unobfuscatedBytes.Length;
+                    Array.Resize(ref unobfuscatedBytes, 40);
+                    for (int i = start; i < unobfuscatedBytes.Length; i++)
+                    {
+                        unobfuscatedBytes[i] = 0xFF;
+                    }
+                }
+
+                var hash = CRC32.Hash(unobfuscatedBytes, 0, unobfuscatedBytes.Length);
+                var computedCheck = (ushort)(((hash & 0xFFFF0000) >> 16) ^ ((hash & 0x0000FFFF) >> 0));
+
+                if (fileCheck != computedCheck)
+                {
+                    return false;
+                }
+
+                var reader = new BitReader(unobfuscatedBytes);
+
+                var version = reader.ReadInt32(7);
+                isWeapon = reader.ReadBoolean();
+
+                if (version >= 3)
+                {
+                    uniqueId = reader.ReadInt32(32);
+                }
+
+                ushort check = reader.ReadUInt16(16);
+                if (check != 0xFFFF)
+                {
+                    return false;
+                }
+
+                if (version >= 2)
+                {
+                    setId = reader.ReadInt32(8);
+                }
+
+                // The index fields read without any asset lookup,
+                // so the grades survive even when the assets do
+                // not resolve. This part is allowed to fail — the
+                // header above is already good.
+                try
+                {
+                    if (isWeapon == true)
+                    {
+                        var packed = new PackedWeapon();
+                        packed.Read(reader, platform);
+                        gradeIndex = packed.ManufacturerGradeIndex;
+                        gameStage = packed.GameStage;
+                    }
+                    else
+                    {
+                        var packed = new PackedItem();
+                        packed.Read(reader, platform);
+                        gradeIndex = packed.ManufacturerGradeIndex;
+                        gameStage = packed.GameStage;
+                    }
+                }
+                catch
+                {
+                    gradeIndex = -1;
+                    gameStage = -1;
+                }
+
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private static void BogoDecrypt(uint seed, byte[] buffer, int offset, int length)
         {
             if (seed == 0)

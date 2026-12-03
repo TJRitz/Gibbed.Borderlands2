@@ -1,0 +1,35 @@
+<!--
+/* New file added 2026-12-02 (TJRitz fork): Safe Load detail
+ * view for a preserved custom/modded slot. Explains why the
+ * slot has no part controls: the editor cannot read the
+ * modded content, so it keeps it exactly as stored.
+ */
+-->
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.CustomPreservedSlotView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="8">
+            <TextBlock Text="{Binding Path=DisplayName}"
+                       FontWeight="Bold"
+                       FontSize="14"
+                       TextWrapping="Wrap" />
+            <TextBlock Margin="0,6,0,0"
+                       TextWrapping="Wrap">
+                <Run Text="Type: " FontWeight="Bold" />
+                <Run Text="{Binding Path=KindText, Mode=OneWay}" />
+                <Run Text="   Level: " FontWeight="Bold" />
+                <Run Text="{Binding Path=LevelText, Mode=OneWay}" />
+            </TextBlock>
+            <TextBlock Margin="0,10,0,0"
+                       Text="{Binding Path=DetailText}"
+                       TextWrapping="Wrap" />
+            <TextBlock Margin="0,10,0,0"
+                       TextWrapping="Wrap"
+                       Opacity="0.7">
+                <Run Text="Why the editor can't read it: " FontWeight="Bold" />
+                <Run Text="{Binding Path=ErrorMessage, Mode=OneWay}" />
+            </TextBlock>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

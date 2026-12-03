@@ -400,9 +400,16 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (succeeded == true)
             {
+                var skippedPreserved =
+                    this.Shell.Backpack.CustomPreservedSlots.Count +
+                    this.Shell.Bank.CustomPreservedSlots.Count;
+                var skipNote = skippedPreserved > 0
+                    ? $" {skippedPreserved} custom/modded slot(s) were left out of the export — Safe Load keeps them in your save, but they can't be written to an inventory file."
+                    : string.Empty;
+
                 yield return
                     new MyMessageBox(
-                        $"Exported {backpackCount} backpack and {bankCount} bank slots to {fileName}.")
+                        $"Exported {backpackCount - this.Shell.Backpack.CustomPreservedSlots.Count} backpack and {bankCount - this.Shell.Bank.CustomPreservedSlots.Count} bank slots to {fileName}.{skipNote}")
                         .WithButton(MessageBoxButton.OK)
                         .WithIcon(MessageBoxImage.Information);
             }
@@ -413,6 +420,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             var sources = new List<InventoryFileIO.SlotSource>();
             foreach (var viewModel in this.Shell.Backpack.Slots)
             {
+                // Safe Load (2026-12-02): preserved custom/modded
+                // slots have no decodable model to export; they
+                // stay in the save and are left out of the export
+                // (the export dialog reports the skip).
+                if (viewModel is CustomPreservedSlotViewModel)
+                {
+                    continue;
+                }
+
                 sources.Add(new InventoryFileIO.SlotSource
                 {
                     Slot = viewModel.BackpackSlot,
@@ -422,6 +438,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             foreach (var viewModel in this.Shell.Bank.Slots)
             {
+                if (viewModel is CustomPreservedSlotViewModel)
+                {
+                    continue;
+                }
+
                 sources.Add(new InventoryFileIO.SlotSource
                 {
                     Slot = viewModel.BaseSlot,

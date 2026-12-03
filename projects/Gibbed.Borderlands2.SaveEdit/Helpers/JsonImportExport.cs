@@ -91,6 +91,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                     {
                         continue;
                     }
+
+                    // Safe Load (2026-12-02): preserved
+                    // custom/modded slots have no decodable model
+                    // to export; they stay in the save and are
+                    // left out of the export (the export dialog
+                    // reports the skip).
+                    if (viewModel is CustomPreservedSlotViewModel)
+                    {
+                        continue;
+                    }
+
                     AddSlot(backpack, viewModel.BackpackSlot, viewModel.DisplayName, isBank: false);
                 }
             }
@@ -105,6 +116,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                     {
                         continue;
                     }
+                    if (viewModel is CustomPreservedSlotViewModel)
+                    {
+                        continue;
+                    }
+
                     AddSlot(bank, viewModel.BaseSlot, viewModel.DisplayName, isBank: true);
                 }
             }
