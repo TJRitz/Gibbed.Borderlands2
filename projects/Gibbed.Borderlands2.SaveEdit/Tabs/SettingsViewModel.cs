@@ -1927,10 +1927,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this.GetHidden("Character"); }
             set
             {
-                if (this.SetSectionHidden("Character", value) == true)
-                {
-                    this.NotifyOfPropertyChange(nameof(HideCharacter));
-                }
+                this.SetHidden("Character", value);
+                this.NotifyOfPropertyChange(nameof(HideCharacter));
             }
         }
 
@@ -1939,10 +1937,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this.GetHidden("Inventory"); }
             set
             {
-                if (this.SetSectionHidden("Inventory", value) == true)
-                {
-                    this.NotifyOfPropertyChange(nameof(HideInventory));
-                }
+                this.SetHidden("Inventory", value);
+                this.NotifyOfPropertyChange(nameof(HideInventory));
             }
         }
 
@@ -1951,10 +1947,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this.GetHidden("Progress"); }
             set
             {
-                if (this.SetSectionHidden("Progress", value) == true)
-                {
-                    this.NotifyOfPropertyChange(nameof(HideProgress));
-                }
+                this.SetHidden("Progress", value);
+                this.NotifyOfPropertyChange(nameof(HideProgress));
             }
         }
 
@@ -1963,10 +1957,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this.GetHidden("Profile"); }
             set
             {
-                if (this.SetSectionHidden("Profile", value) == true)
-                {
-                    this.NotifyOfPropertyChange(nameof(HideProfile));
-                }
+                this.SetHidden("Profile", value);
+                this.NotifyOfPropertyChange(nameof(HideProfile));
             }
         }
 
@@ -1975,10 +1967,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this.GetHidden("Updates"); }
             set
             {
-                if (this.SetSectionHidden("Updates", value) == true)
-                {
-                    this.NotifyOfPropertyChange(nameof(HideUpdates));
-                }
+                this.SetHidden("Updates", value);
+                this.NotifyOfPropertyChange(nameof(HideUpdates));
             }
         }
 

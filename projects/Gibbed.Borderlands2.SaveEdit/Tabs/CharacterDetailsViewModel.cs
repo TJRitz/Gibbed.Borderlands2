@@ -309,7 +309,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.AwesomeSkillDisabled = saveGame.AwesomeSkillDisabled;
             this.ReceivedDefaultWeapon = saveGame.ReceivedDefaultWeapon;
             this.SaveGameId = saveGame.SaveGameId;
-            this.SaveGuid = saveGame.SaveGuid.ToString();
+            this.SaveGuid = ((System.Guid)saveGame.SaveGuid).ToString();
             this.NumGoldenKeysNotified = saveGame.NumGoldenKeysNotified;
             this.PlayerHasPlayedInPlaythroughThree = saveGame.PlayerHasPlayedInPlaythroughThree ?? -1;
             this.LastOverpowerChoice = saveGame.LastOverpowerChoice ?? -1;
@@ -333,7 +333,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             System.Guid guid;
             if (System.Guid.TryParse(this.SaveGuid, out guid) == true)
             {
-                saveGame.SaveGuid = guid;
+                saveGame.SaveGuid = (Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.Guid)guid;
             }
 
             saveGame.NumGoldenKeysNotified = this.NumGoldenKeysNotified;
