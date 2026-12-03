@@ -41,7 +41,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # Release assets use hyphenated names so GitHub never
           # mangles spaces into dots. The exe inside the zip (and
@@ -53,23 +53,23 @@ jobs:
           $notes = @"
           TJ Ritz's Borderlands Save Editor
 
-          IMPORTANT if you are on v1.0: download the newest release by hand, once. The v1.0 updater looks for the update file under its spaced name, but GitHub stores release files with dots instead of spaces, so v1.0 cannot find it. From 1.0.1 on, the updater accepts the spaced, dotted and hyphenated names and updates work normally again.
+          IMPORTANT if you are on v1.0: download the newest release by hand, once. The v1.0 updater looks for the update file under its spaced name, but GitHub stores release files with dots instead of spaces, so v1.0 cannot find it. From 1.0.1 on, the updater accepts every name form and updates work normally again.
 
-          What's new in v1.0.3:
-
-          Fixed
-          - Missions tab buttons, fixed for real: delete ticked, tick all, untick all and clear pending rewards now always act on the playthrough tab you are looking at. v1.0.2's fix pinned each button to the tab on screen, but the UI framework resolves that aim once and caches it, so after a tab switch the buttons still fired on the first playthrough (NesManiac re-tested and reported the same "nothing is ticked" error). A second route handed the on-screen playthrough to the action at click time; TJ's own test then found all four buttons dead on every playthrough. The buttons are plain click handlers now, wired directly to the playthrough on screen with no framework routing left to go stale, and the tab falls back to its selected playthrough if a button's context ever comes up empty. Verified on NesManiac's own save (ticking Positive Self Image and Uncle Teddy on UVHM asks "delete 2 ticked missions from uvhm?" and deletes exactly those two, other playthroughs untouched) and in TJ's own test, which deleted the missions. Thank you to NesManiac for testing twice and sending the save
+          What's new in v1.0.4:
 
           New
-          - Heads & skins unlock-all in the Profile tab: a new Heads & Skins section unlocks every head and skin for the open profile's game on the next profile save, with a plain-words status line (record found / already unlocked / unlocks on save / no record). The DLC Unlocks tab keeps the same button — both doors lead to the one unlock, which fills the profile's heads & skins record and covers Borderlands 2 and the Pre-Sequel, whichever profile is open
-          - Every button reports to the error log: every button click now writes a one-line ACTION entry to the error log (which button, in which tab's context), and the UI framework's own warnings and errors are forwarded into the same log with their reasons. If a button ever silently does nothing again, the log says what was clicked and why nothing happened, instead of failing in silence. Checkbox ticks don't log, so the log stays readable
+          - Resources tab: every resource your save carries in one list — ammo pools with how much you hold, each pool's max and safe max, fill-all-ammo and safe-max buttons (per pool and all at once), and every currency with stock-cap quick-max buttons. It combines what was split across Black Market and Currency; Gibbed only showed ammo pools buried in Raw. The tabs edit the same save values, so they always agree — Black Market keeps the upgrade buying, Golden Keys stay in the Profile tab.
+
+          Fixed
+          - Weeknd album fonts: they were subsets holding only their own album-title letters, so any other title-font text fell back letter by letter into a ransom-note mix. The full fonts are embedded now, and the Gear Browser heading uses the regular font like every other heading — the album font is for the title in the corner only.
+          - After Hours recreation font completed in its own style: its missing letters were fat slabs from another font; the whole alphabet is coherent thin serif now (still Aurora's recreation, not the real Abel Roman).
+          - Starboy title size: stuck at the small default 28, now renders at its proper 48.
+          - Dropdown arrows sit dead center next to their text on every theme.
 
           Improved
-          - Smooth section transitions: switching sections used to be a hard instant cut. The incoming section now fades in with a short, gentle rise (about a fifth of a second, ease-out, no bounce), the Save Library panel fades as it slides, and the Raw grid and empty-state cards ease in the same way. Only fade and motion animate, so nothing stutters or shifts layout — and when Windows' animate-controls setting is off, the editor respects it and switches instantly
-          - Profile and Black Market tabs scroll: with every section expanded, the Profile tab's bonus-stat rows used to run past the bottom of the window with no scrollbar — the only way down was collapsing sections. Both tabs now scroll like the rest of the editor
+          - Support section moved to the top of the Updates page, front and center, with corrected Muse invite redemption steps (app: Settings, Usage, Redeem referral code).
+          - Coming Next rewritten to the real roadmap: Borderlands 1 (inventory manifest built and verified — 1,785 parts mapped), then Borderlands 3 and Wonderlands (implementation mapped and verified against real saves), the full Pre-Sequel theme pack, Text Mods phase 2, vehicle skins, custom presets, an installer, Borderlands 4, Tales, Mod Studio.
 
-          Download the .zip, extract it anywhere, and run the exe. Back up your saves before editing. Windows may warn about the unsigned exe — that is a false positive; click Allow / Run anyway if you trust the download from this repo.
-
-          Based on Gibbed's Borderlands 2 Save Editor.
+          Based on Gibbed's Borderlands 2 Save Editor by gibbed — a modified fork, not affiliated with or endorsed by gibbed. Made with love by TJ and Aurora.
           "@
           gh release create "${{ github.ref_name }}" "out\TJ-Ritzs-Borderlands-Save-Editor.exe" "out\TJ-Ritzs-Borderlands-2-Save-Editor.exe" $zip --title "${{ github.ref_name }}" --notes $notes
