@@ -53,20 +53,27 @@ jobs:
           $notes = @"
           TJ Ritz's Borderlands Save Editor
 
-          IMPORTANT if you are on v1.0: download v1.0.1 by hand, once. The v1.0 updater looks for the update file under its spaced name, but GitHub stores release files with dots instead of spaces, so v1.0 cannot find it. From 1.0.1 on, the updater accepts the spaced, dotted and hyphenated names and updates work normally again.
+          IMPORTANT if you are on v1.0: download the newest release by hand, once. The v1.0 updater looks for the update file under its spaced name, but GitHub stores release files with dots instead of spaces, so v1.0 cannot find it. From 1.0.1 on, the updater accepts the spaced, dotted and hyphenated names and updates work normally again.
 
-          What's new in v1.0.1:
-          - The Pre-Sequel is here: open, edit and save Pre-Sequel saves — Backpack and Bank with Lasers and Oz Kits, Sync All (cap 70), TJ's Perfect, BLOZ codes, Fast Travel, Black Market, and Game Patches for BorderlandsPreSequel.exe
-          - DLC Unlocks: one card per DLC — unlock fast-travel stations, complete or reset a DLC's missions in bulk, unlock OP10, and unlock all heads & skins in your profile. Completing a DLC unlocks its raid: the raid mission is left ready for you to accept in-game (skip-a-DLC idea suggested by Ki11er Six)
-          - Search Saves: find any gun or item across all your saves at once, read-only, with filters and copy-code
-          - Black-rarity highlighting: gear that fails the sanity check stands out in Backpack and Bank
-          - Hybrid Presets on TJ's Picks: one-click part swaps for famous hybrid combos, every preset labelled Unverified until tested in-game
-          - Ki11er Six tribute theme (Community themes), included with his OK — a tribute, not an endorsement
-          - Pre-Sequel profile support: Golden Keys, Badass Rank/Tokens and heads & skins unlock-all on Pre-Sequel profiles
-          - Browse Gear with live stat cards and the god-roll detector; Custom Items catalog (41 verified entries + community items)
-          - Game Patches: disable the sanity checks, enable the console, remove the array cap, raise currency caps and backpack/bank space, raise the level cap — for both games, pattern-verified against real exes
-          - Fixes: sections rendering blank, Backpack/Bank page swapping, a Pre-Sequel loading crash, Black Market SDU clamping
-          - Brick-proof saving (SHA1/CRC checks, verified writes, backups), smooth lists with hundreds of items, finished keyboard shortcuts
+          What's new in v1.0.2:
+
+          Fixed
+          - Missions tab buttons: delete ticked, tick all, untick all and clear pending rewards now act on the playthrough tab you are looking at. Before, they could land on the wrong playthrough — tick missions on UVHM, click delete ticked, and the editor said "nothing is ticked" because it was reading the Normal playthrough's list (reported by NesManiac)
+          - Startup crash: recent builds could fail to open at all. The Infinite Ammo patch data was built with an incompatible array copy that blew up the first time the Game Patches code loaded; both games' patch sites now write their bytes the safe way, and a startup smoke test guards against a repeat
+          - Pre-Sequel correctness: moonstone-over-99 saves write the Pre-Sequel's own overflow marker, head/skin pickers populate again, the Vehicle tab covers the Moon Buggy and StingRay, the open dialog starts in the real Pre-Sequel save folder, a Pre-Sequel save that fails its format check refuses to open with an explanation instead of silently opening as Borderlands 2, level clamps to 70 with Overpower Borderlands 2 only, and brand-new Pre-Sequel saves open again
+
+          New
+          - Safe Load for modded saves: saves built on modded content open with a plain-words heads-up, and everything the editor doesn't understand is preserved exactly as stored. Custom classes (like the Borderlands 2 Doppelganger mod) keep their class, DLC flags, custom heads and skins; custom skills (like the Purple skill tree mod) show labelled "(custom)" with their grades and are skipped by respec and add-all; custom weapons and gear (like the Arcania mod's SDK-added weapons) are marked "(custom)", never deleted or "fixed" by the sanity checker, skipped by Sync All, presets and part-sync with the skip counted, and gear too custom to decode shows as a Custom / Unknown row that writes back byte-identical. An untouched open-and-save round-trips byte-identical (requested by PapaSquirtz)
+          - Save Library sidebar: the editor finds your Borderlands 2 and Pre-Sequel saves itself — game save folders, Steam userdata copies, and any folder you point it at — and lists them grouped by game. Each row shows the character's name, class, level and playthrough, equipped weapons, shield, grenade mod, class mod and relic / Oz kit, plus the file name and last-saved time. Click a row to open that save; console saves are described and open too
+          - Badass bonus stats and free respecs: the Profile tab edits all 14 Badass bonus stats by percentage or by token count (edit either box, the other follows), and "Reset Badass bonuses" zeroes every stat and refunds the spent tokens. The Skills tab gains "respec skills", which zeroes every spendable skill and refunds its points to the unspent pool
+          - Inventory export / import: export your backpack and bank to .txt, .xml or .json and import them back. The txt and xml formats lay out every item's name, level, rarity and parts above its code, built for mass editing in Notepad — change a Level line, delete an item, paste a code in. Import asks whether to replace or add, skips lines it can't read and reports how many, and flags imported hybrids instead of blocking them (txt/xml mass-editing idea from Squiggs' Squigged tool)
+          - Pre-Sequel Custom Items: 50 verified entries under New Weapon / New Item — Moxxi's Probe in four elements plus a Piercing Rounds build, nine max-roll blue class mods, sanity-safe Celestial and Chronicler of Elpis swaps, and the hybrid set, every entry verified against the game's own part data
+          - Infinite ammo: Settings → Game Patches gains an infinite ammo card for both games — ammo pools (grenades included) stop going down when you fire; the clip still counts down and reloads, the reload just always refills. The Black Market tab gains "fill all ammo", topping every pool up to the max your upgrades allow
+
+          Improved
+          - Pre-Sequel skill trees and missions: real skill names, trees, tiers and maximum grades for all six Vault Hunters (212 tree skills plus the 6 action skills), and the full 103-mission table with real names and DLC grouping, so missing missions can be added and DLC Unlocks completes whole Pre-Sequel DLC chains
+          - Console saves just open: the editor works out PC, Xbox 360, PlayStation 3, PlayStation Vita, NVIDIA SHIELD or Nintendo Switch from the file itself — no platform pick needed first. The Updates tab carries step-by-step console guides for every console, and converting a save to a console that never got some of its DLC warns you first, naming the DLC and what is in the save
+          - Black Market ammo: every ammo row shows how much you hold and accepts any amount, past the normal max included. Each pool shows its safe max — the most it can hold without the game zeroing it — and the safe max buttons raise upgrades and amount together so the ammo holds in game. Warnings only, never blocks
 
           Download the .zip, extract it anywhere, and run the exe. Back up your saves before editing. Windows may warn about the unsigned exe — that is a false positive; click Allow / Run anyway if you trust the download from this repo.
 
