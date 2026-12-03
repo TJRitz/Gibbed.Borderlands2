@@ -278,6 +278,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // the least surprising ones: update check and backups on, folder
         // remembered, overwrite prompt off (nobody asked for a new popup).
         private static bool _CheckForUpdatesOnStartup = true;
+        private static bool _AutoInstallUpdates = false;
         private static bool _AutoBackupOnOpen = true;
         private static bool _RememberLastFolder = true;
         private static bool _ConfirmBeforeOverwrite = false;
