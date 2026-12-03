@@ -145,30 +145,34 @@
                         <StackPanel DockPanel.Dock="Bottom"
                                     Orientation="Horizontal"
                                     Margin="0,4,0,0">
+                            <!-- Plain Click handlers (2026-12-03): these four
+                                 buttons went through Caliburn.Micro actions
+                                 twice and failed in the field both times —
+                                 first the cached action target (v1.0.2),
+                                 then the data-context parameter route,
+                                 which never fired at all (Terry's test:
+                                 dead on all three playthroughs). The code-behind
+                                 handlers read the button's own DataContext
+                                 (the on-screen playthrough, the same one
+                                 the checkboxes bind to) and call the
+                                 MissionViewModel forwarders directly. No
+                                 target resolution, no parameter magic. -->
                             <Button Margin="3"
                                     Content="delete ticked"
-                                    cal:Action.Target="{Binding DataContext, RelativeSource={RelativeSource AncestorType=TabControl}}"
-                                    ToolTip="delete every ticked mission in this playthrough">
-                                <cal:Message.Attach>[Event Click] = [Action DoDeleteTicked($dataContext)]</cal:Message.Attach>
-                            </Button>
+                                    Click="OnDeleteTickedClick"
+                                    ToolTip="delete every ticked mission in this playthrough" />
                             <Button Margin="3"
                                     Content="tick all"
-                                    cal:Action.Target="{Binding DataContext, RelativeSource={RelativeSource AncestorType=TabControl}}"
-                                    ToolTip="tick every mission in this playthrough">
-                                <cal:Message.Attach>[Event Click] = [Action DoTickAll($dataContext)]</cal:Message.Attach>
-                            </Button>
+                                    Click="OnTickAllClick"
+                                    ToolTip="tick every mission in this playthrough" />
                             <Button Margin="3"
                                     Content="untick all"
-                                    cal:Action.Target="{Binding DataContext, RelativeSource={RelativeSource AncestorType=TabControl}}"
-                                    ToolTip="untick every mission in this playthrough">
-                                <cal:Message.Attach>[Event Click] = [Action DoUntickAll($dataContext)]</cal:Message.Attach>
-                            </Button>
+                                    Click="OnUntickAllClick"
+                                    ToolTip="untick every mission in this playthrough" />
                             <Button Margin="3"
                                     Content="clear pending rewards"
-                                    cal:Action.Target="{Binding DataContext, RelativeSource={RelativeSource AncestorType=TabControl}}"
-                                    ToolTip="clear the waiting mission rewards for this playthrough — the missions stay">
-                                <cal:Message.Attach>[Event Click] = [Action DoClearPendingRewards($dataContext)]</cal:Message.Attach>
-                            </Button>
+                                    Click="OnClearPendingRewardsClick"
+                                    ToolTip="clear the waiting mission rewards for this playthrough — the missions stay" />
                             <TextBlock Margin="6,0,0,0"
                                        VerticalAlignment="Center"
                                        Foreground="{DynamicResource TjTextMuted}"

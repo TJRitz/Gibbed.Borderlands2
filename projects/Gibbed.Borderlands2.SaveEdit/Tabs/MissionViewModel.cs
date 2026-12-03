@@ -827,45 +827,52 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // The four per-playthrough buttons (delete ticked, tick all,
         // untick all, clear pending rewards) live inside the playthrough
-        // TabControl's reused content template. Caliburn.Micro resolves
-        // an action's target once and keeps it, so after a tab switch
-        // the buttons still fired on the first playthrough — ticking
-        // UVHM missions and hitting delete ticked read Normal's empty
-        // tick list and said "nothing is ticked" (NesManiac's report;
-        // pinning Action.Target to the template's DataContext did not
-        // help, the cached target stuck). The buttons now target this
-        // view model and pass their own DataContext — the playthrough
-        // actually on screen at click time — so the action always lands
-        // on the visible tab. These forwarders are that landing spot.
+        // TabControl's reused content template. Caliburn.Micro action
+        // routing failed here twice in the field: its cached action
+        // target stuck on the first playthrough (NesManiac's v1.0.2
+        // report), and the $dataContext route never fired at all
+        // (Terry's test: all four buttons dead on Normal, TVHM and
+        // UVHM). The buttons are plain Click handlers now
+        // (MissionView.xaml.cs) that read the button's DataContext —
+        // the on-screen playthrough — at click time and call these
+        // forwarders. The SelectedPlaythrough fallback covers a button
+        // context ever coming up empty: the TabControl binds
+        // SelectedItem to SelectedPlaythrough, so the fallback is the
+        // visible tab too. Either way the action lands on the
+        // playthrough on screen.
         public void DoDeleteTicked(MissionPlaythroughViewModel playthrough)
         {
-            if (playthrough != null)
+            var target = playthrough ?? this.SelectedPlaythrough;
+            if (target != null)
             {
-                playthrough.DoDeleteTicked();
+                target.DoDeleteTicked();
             }
         }
 
         public void DoTickAll(MissionPlaythroughViewModel playthrough)
         {
-            if (playthrough != null)
+            var target = playthrough ?? this.SelectedPlaythrough;
+            if (target != null)
             {
-                playthrough.DoTickAll();
+                target.DoTickAll();
             }
         }
 
         public void DoUntickAll(MissionPlaythroughViewModel playthrough)
         {
-            if (playthrough != null)
+            var target = playthrough ?? this.SelectedPlaythrough;
+            if (target != null)
             {
-                playthrough.DoUntickAll();
+                target.DoUntickAll();
             }
         }
 
         public void DoClearPendingRewards(MissionPlaythroughViewModel playthrough)
         {
-            if (playthrough != null)
+            var target = playthrough ?? this.SelectedPlaythrough;
+            if (target != null)
             {
-                playthrough.DoClearPendingRewards();
+                target.DoClearPendingRewards();
             }
         }
 
