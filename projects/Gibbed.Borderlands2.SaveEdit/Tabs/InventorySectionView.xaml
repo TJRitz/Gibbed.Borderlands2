@@ -13,60 +13,80 @@
                     Value="White" />
         </Style>
     </d:DesignerProperties.DesignStyle>
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
-                  HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="4">
-            <TextBlock Text="backpack on the left, bank on the right — drag items between them, or tick items and use the transfer buttons. Dragging moves the item you grabbed; the buttons move everything ticked (or the selected item when nothing is ticked)."
-                       TextWrapping="Wrap"
-                       Foreground="{DynamicResource TjTextMuted}"
-                       Margin="0,4,0,6" />
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <ContentControl x:Name="BackpackHost"
-                                Grid.Column="0" />
-                <StackPanel Grid.Column="1"
-                            VerticalAlignment="Center"
-                            Margin="6,0,6,0">
-                    <Button Content="transfer to bank →"
-                            Padding="10,6"
-                            Margin="0,0,0,8"
-                            ToolTip="move the ticked backpack items (or the selected one) into the bank">
-                        <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
-                    </Button>
-                    <Button Content="← transfer to backpack"
-                            Padding="10,6"
-                            ToolTip="move the ticked bank items (or the selected one) into the backpack">
-                        <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
-                    </Button>
-                </StackPanel>
-                <ContentControl x:Name="BankHost"
-                                Grid.Column="2" />
-            </Grid>
-
-            <Expander Header="Hybrid — build custom items"
-                      IsExpanded="False"
-                      Margin="0,8,0,2">
-                <ContentControl x:Name="HybridHost" />
-            </Expander>
-            <Expander Header="TJ's Picks"
-                      IsExpanded="False"
-                      Margin="0,2,0,2">
-                <ContentControl x:Name="TJRecommendationsHost" />
-            </Expander>
-            <Expander Header="Pending mission rewards + mementos"
-                      IsExpanded="False"
-                      Margin="0,2,0,2">
-                <ContentControl x:Name="ExtrasHost" />
-            </Expander>
-            <Expander Header="Search saves"
-                      IsExpanded="False"
-                      Margin="0,2,0,2">
-                <ContentControl x:Name="SearchSavesHost" />
-            </Expander>
-        </StackPanel>
-    </ScrollViewer>
+    <!-- Layout (2026-12-03, 1.0.8 fix): the lists get a bounded,
+         star-sized row instead of living inside the page
+         ScrollViewer. Inside a ScrollViewer the lists measure
+         with infinite height, and the grouped virtualizing panel
+         then realizes no item rows on first layout — the group
+         headers showed with counts but the items stayed invisible
+         until an edit forced a re-measure (Terry's field report).
+         Bounded height gives virtualization a real viewport, so
+         items render immediately and each list scrolls itself.
+         The tool expanders sit below in their own capped scroll
+         area. -->
+    <Grid Margin="4">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="280" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Grid.Row="0"
+                   Text="backpack on the left, bank on the right — drag items between them, or tick items and use the transfer buttons. Dragging moves the item you grabbed; the buttons move everything ticked (or the selected item when nothing is ticked)."
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjTextMuted}"
+                   Margin="0,4,0,6" />
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ContentControl x:Name="BackpackHost"
+                            Grid.Column="0" />
+            <StackPanel Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Margin="6,0,6,0">
+                <Button Content="transfer to bank →"
+                        Padding="10,6"
+                        Margin="0,0,0,8"
+                        ToolTip="move the ticked backpack items (or the selected one) into the bank">
+                    <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
+                </Button>
+                <Button Content="← transfer to backpack"
+                        Padding="10,6"
+                        ToolTip="move the ticked bank items (or the selected one) into the backpack">
+                    <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
+                </Button>
+            </StackPanel>
+            <ContentControl x:Name="BankHost"
+                            Grid.Column="2" />
+        </Grid>
+        <ScrollViewer Grid.Row="2"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      MaxHeight="460">
+            <StackPanel>
+                <Expander Header="Hybrid — build custom items"
+                          IsExpanded="False"
+                          Margin="0,8,0,2">
+                    <ContentControl x:Name="HybridHost" />
+                </Expander>
+                <Expander Header="TJ's Picks"
+                          IsExpanded="False"
+                          Margin="0,2,0,2">
+                    <ContentControl x:Name="TJRecommendationsHost" />
+                </Expander>
+                <Expander Header="Pending mission rewards + mementos"
+                          IsExpanded="False"
+                          Margin="0,2,0,2">
+                    <ContentControl x:Name="ExtrasHost" />
+                </Expander>
+                <Expander Header="Search saves"
+                          IsExpanded="False"
+                          Margin="0,2,0,2">
+                    <ContentControl x:Name="SearchSavesHost" />
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

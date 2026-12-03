@@ -546,28 +546,59 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Phase 1 (unified editor): the active game. Opening a save
-        // sets it from detection; the toolbar switcher sets it when
-        // no save is open (it drives New Save's classes and the
-        // gear browser). While a save is open the switcher is
-        // disabled — the badge simply names the detected game.
+        // sets it from detection; the toolbar switcher sets it by
+        // hand (it drives New Save's classes and the gear browser).
+        // Switching by hand while a save is open closes that save
+        // first — with a prompt, since unsaved changes would be
+        // lost (2026-12-03: the switcher used to be disabled while
+        // a save was open, which read as broken; Terry's field
+        // report. The data set still never swaps under an open
+        // save — the save closes, then the game switches).
         public int GameIndex
         {
             get { return (int)GameModules.Current.Kind; }
             set
             {
                 var kind = (GameKind)value;
-                if (kind != GameModules.Current.Kind && this._SaveFile == null)
+                if (kind == GameModules.Current.Kind)
                 {
-                    GameModules.SetCurrent(kind);
-                    this.NotifyOfPropertyChange(nameof(GameIndex));
-                    this.NotifyOfPropertyChange(nameof(CurrentGameName));
-                    this.NotifyOfPropertyChange(nameof(PlayerClasses));
-                    // DLC Unlocks cards are per-game; rebuild them for
-                    // the newly picked game.
+                    return;
+                }
+
+                if (this._SaveFile != null)
+                {
+                    var targetName = GameModules.For(kind).DisplayName;
+                    var result = MessageBox.Show(
+                        "Switching to " + targetName + " will close the open save. " +
+                        "Any unsaved changes will be lost.\n\nSwitch games?",
+                        "Switch game",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Question,
+                        MessageBoxResult.No);
+                    if (result != MessageBoxResult.Yes)
+                    {
+                        // Snap the picker back to the game still open.
+                        this.NotifyOfPropertyChange(nameof(GameIndex));
+                        return;
+                    }
+
+                    this.SaveFile = null;
+                    this.SavePath = null;
                     if (this._DlcUnlocks != null)
                     {
-                        this._DlcUnlocks.Refresh();
+                        this._DlcUnlocks.ClearSave();
                     }
+                }
+
+                GameModules.SetCurrent(kind);
+                this.NotifyOfPropertyChange(nameof(GameIndex));
+                this.NotifyOfPropertyChange(nameof(CurrentGameName));
+                this.NotifyOfPropertyChange(nameof(PlayerClasses));
+                // DLC Unlocks cards are per-game; rebuild them for
+                // the newly picked game.
+                if (this._DlcUnlocks != null)
+                {
+                    this._DlcUnlocks.Refresh();
                 }
             }
         }
@@ -577,9 +608,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return GameModules.Current.DisplayName; }
         }
 
+        // Always switchable now: with a save open, switching asks
+        // first and closes the save (see GameIndex above).
         public bool IsGameSwitcherEnabled
         {
-            get { return this._SaveFile == null; }
+            get { return true; }
         }
 
         private void ApplyDetectedGame(SaveFile saveFile)

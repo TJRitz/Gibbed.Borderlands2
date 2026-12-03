@@ -84,7 +84,23 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-                        <Expander Header="What's new in v1.0.7" IsExpanded="True" Margin="0,4,0,4">
+                        <Expander Header="What's new in v1.0.8" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="Scroll from anywhere" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— the mouse wheel only scrolled while hovering the scrollbar itself, because inner controls swallowed it even when they had nowhere to scroll. Now the wheel scrolls the first area under the pointer that can still move: a list scrolls itself, and at its end the page takes over. Every section, and the Gear Browser too." />
+                    </TextBlock>
+                    <TextBlock Text="Your items show on open" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Backpack and Bank could open with their group headers showing but no items underneath, until adding an item forced a redraw. The lists have their own bounded area now, so they draw immediately and scroll themselves; the Hybrid, TJ's Picks, pending-reward and search tools sit below in their own scroll area." />
+                    </TextBlock>
+                    <TextBlock Text="Crash and game picker fixed" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— an old keyboard-shortcut trigger could crash the editor when a panel unloaded before it had ever loaded; its window lookup is null-safe now. And the Borderlands 2 / The Pre-Sequel picker no longer greys out with a save open: switching games asks first, closes the open save, then switches — opening a save still sets the game automatically. 1.0.7 also shipped still calling itself 1.0.6 inside, so its updater kept offering 1.0.7; the version stamp is right now, with a guard keeping it matched to the changelog." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
+                        <Expander Header="What's new in v1.0.7" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Six sections instead of eighteen tabs" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">

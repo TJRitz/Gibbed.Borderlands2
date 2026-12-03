@@ -49,6 +49,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             this.InitializeComponent();
 
+            // Scroll from anywhere (2026-12-03): the wheel scrolls
+            // the first scrollable area under the pointer that can
+            // still move, instead of dying on controls that swallow
+            // it. See Helpers/WheelScrolling.cs.
+            WheelScrolling.Enable(this);
+
             var descriptor = DependencyPropertyDescriptor.FromProperty(
                 ContentControl.ContentProperty,
                 typeof(ContentControl));

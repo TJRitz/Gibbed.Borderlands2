@@ -196,8 +196,9 @@
             </ComboBox>
             <!-- Phase 1 (unified editor): game switcher. Names the
                  active game; opening a save sets it by detection.
-                 Disabled while a save is open so the data set can
-                 never swap under an open save. -->
+                 Switching by hand with a save open asks first and
+                 closes the save, so the data set never swaps under
+                 an open save (2026-12-03). -->
             <ComboBox x:Name="GamePicker"
                       SelectedIndex="{Binding Path=GameIndex, Mode=TwoWay}"
                       IsEnabled="{Binding Path=IsGameSwitcherEnabled}"
@@ -207,7 +208,7 @@
                       Focusable="False"
                       Background="{DynamicResource TjControlBackground}"
                       Foreground="{DynamicResource TjText}"
-                      ToolTip="Active game (set automatically when a save is opened)">
+                      ToolTip="Active game — set automatically when a save is opened; switching by hand closes the open save">>
                 <!-- Release-date order (Terry, 2026-12-03): BL1 (2009) slots in first when it lands, then BL2 (2012), TPS (2014), Tales (2014), BL3 (2019), Wonderlands (2022), New Tales (2022), BL4 (2025). -->
                 <ComboBoxItem Content="Borderlands 2" />
                 <ComboBoxItem Content="The Pre-Sequel" />

@@ -30,7 +30,11 @@ using System.Windows;
 using System.Windows.Threading;
 using Caliburn.Micro;
 using Caliburn.Micro.Contrib;
-using Gibbed.Gearbox.WPF;
+// No Gibbed.Gearbox.WPF import: Shortcut parsing uses the local
+// ShortcutParser/InputBindingTrigger (Helpers/), whose unload
+// handling is null-safe. The Gearbox originals crashed the
+// editor when a hosted panel unloaded before loading
+// (2026-12-03).
 
 namespace Gibbed.Borderlands2.SaveEdit
 {

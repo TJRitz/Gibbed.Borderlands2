@@ -12,6 +12,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             this.InitializeComponent();
             this.DataContext = viewModel;
+
+            // Scroll from anywhere, same as the main window.
+            WheelScrolling.Enable(this);
         }
     }
 }

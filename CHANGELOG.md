@@ -8,6 +8,15 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.0.8] - 2026-12-03
+
+### Fixed
+- **Scroll from anywhere**: the mouse wheel only scrolled while hovering the scrollbar itself — over lists, dropdowns and panels it did nothing, because inner controls swallowed the wheel even when they had nowhere to scroll. The wheel now scrolls the first scrollable area under the pointer that can still move: a list scrolls itself, and at its end the page takes over. Works in every section and in the Gear Browser.
+- **Backpack and Bank items show on open**: the lists could open with their group headers and counts showing but no items underneath — the items only appeared after adding one forced a redraw. The lists now get a bounded area of their own instead of living inside the page scroller, so they draw immediately and scroll themselves; the Hybrid / TJ's Picks / pending-reward / search tools sit below in their own scroll area.
+- **Crash when panels unload**: an unhandled NullReferenceException in the old keyboard-shortcut trigger could take the editor down when a panel unloaded before it had ever loaded (section switching does exactly that). The trigger's window lookup is null-safe now.
+- **Game picker works with a save open**: the Borderlands 2 / The Pre-Sequel picker used to grey out while a save was open, which just looked broken. It stays usable now — switching games asks first, closes the open save (unsaved changes are called out in the prompt), then switches. Opening a save still sets the game automatically.
+- **Version stamp**: 1.0.7 shipped still calling itself 1.0.6 on the inside, so its updater kept offering 1.0.7. Stamped correctly now, and a harness guard keeps the stamp matched to the newest changelog entry from here on.
+
 ## [1.0.7] - 2026-12-03
 
 ### New
