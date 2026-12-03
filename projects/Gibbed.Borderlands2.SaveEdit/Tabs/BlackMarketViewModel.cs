@@ -484,6 +484,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // the save fields; this tab owns no currency data itself.
         public const int StockMaxCredits = 99999999;
         public const int StockMaxEridium = 500;
+        public const int StockMaxTokens = 999;
 
         private CurrencyOnHandViewModel _Currency;
 
@@ -580,6 +581,16 @@ namespace Gibbed.Borderlands2.SaveEdit
         public void DoMaxEridium()
         {
             this.Eridium = StockMaxEridium;
+        }
+
+        public void DoMaxSeraph()
+        {
+            this.SeraphCrystals = StockMaxTokens;
+        }
+
+        public void DoMaxTorgue()
+        {
+            this.TorgueTokens = StockMaxTokens;
         }
 
         private void OnCurrencyPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)

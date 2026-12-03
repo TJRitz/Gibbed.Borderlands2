@@ -158,9 +158,9 @@
             <StackPanel>
                 <Grid Margin="2">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="0.35*" />
+                        <ColumnDefinition Width="170" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="60" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Label Grid.Column="0"
@@ -182,9 +182,9 @@
                 </Grid>
                 <Grid Margin="2">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="0.35*" />
+                        <ColumnDefinition Width="170" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="60" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Label Grid.Column="0"
@@ -207,9 +207,9 @@
                 <Grid Margin="2"
                       Visibility="{Binding Path=ShowBl2Currencies, Converter={StaticResource BooleanToVisibilityConverter1}}">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="0.35*" />
+                        <ColumnDefinition Width="170" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="60" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Label Grid.Column="0"
@@ -222,13 +222,19 @@
                                         Value="{Binding Path=SeraphCrystals, UpdateSourceTrigger=PropertyChanged}"
                                         Background="{DynamicResource TjControlBackground}"
                                         Foreground="{DynamicResource TjText}" />
+                    <Button Grid.Column="2"
+                            Margin="3,0"
+                            Content="max"
+                            ToolTip="set seraph crystals to the stock cap (999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
+                        <cal:Message.Attach>[Event Click] = [Action DoMaxSeraph]</cal:Message.Attach>
+                    </Button>
                 </Grid>
                 <Grid Margin="2"
                       Visibility="{Binding Path=ShowBl2Currencies, Converter={StaticResource BooleanToVisibilityConverter1}}">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="0.35*" />
+                        <ColumnDefinition Width="170" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="60" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Label Grid.Column="0"
@@ -241,6 +247,12 @@
                                         Value="{Binding Path=TorgueTokens, UpdateSourceTrigger=PropertyChanged}"
                                         Background="{DynamicResource TjControlBackground}"
                                         Foreground="{DynamicResource TjText}" />
+                    <Button Grid.Column="2"
+                            Margin="3,0"
+                            Content="max"
+                            ToolTip="set torgue tokens to the stock cap (999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
+                        <cal:Message.Attach>[Event Click] = [Action DoMaxTorgue]</cal:Message.Attach>
+                    </Button>
                 </Grid>
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
