@@ -108,7 +108,7 @@
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Black Market currency buttons fixed" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                        <Run Text="— TJ's test caught it minutes after 1.0.5 shipped: the new currency code landed in the wrong class, so the max buttons threw an error and the currency boxes never bound. Moved to the right place, with a test guard so it can't happen again. The Save Library arrow is a drawn triangle now too — the font character could never sit dead center, so the shape is exact geometry, centered both ways." />
+                        <Run Text="— my own testing caught it minutes after 1.0.5 shipped: the new currency code landed in the wrong class, so the max buttons threw an error and the currency boxes never bound. Moved to the right place, with a test guard so it can't happen again. The Save Library arrow is a drawn triangle now too — the font character could never sit dead center, so the shape is exact geometry, centered both ways." />
                     </TextBlock>
                 </StackPanel>
             </Expander>
@@ -136,7 +136,7 @@
                 <StackPanel Margin="4,2,0,0">
                 <TextBlock Text="Mission buttons fixed for real" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                 <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                    <Run Text="— NesManiac re-tested v1.0.2 and the Missions buttons still said &quot;nothing is ticked&quot; on UVHM — the first fix pinned each button to the tab on screen, but the UI framework caches that aim once and never re-aims after a tab switch. A second attempt handed the on-screen playthrough to the action at click time, and TJ's own test killed that too: all four buttons dead on every playthrough. So the buttons are wired directly now — plain click handlers that read the tab on screen and act on it, with no framework routing left to go stale. Delete ticked, tick all, untick all and clear pending rewards always land on the missions you're looking at. Verified on NesManiac's own save: ticking Positive Self Image and Uncle Teddy on UVHM asks &quot;delete 2 ticked missions from uvhm?&quot; and deletes exactly those two — and TJ's own test of this build deleted the missions. Thanks again to NesManiac for testing twice and sending the save." />
+                    <Run Text="— NesManiac re-tested v1.0.2 and the Missions buttons still said &quot;nothing is ticked&quot; on UVHM — the first fix pinned each button to the tab on screen, but the UI framework caches that aim once and never re-aims after a tab switch. A second attempt handed the on-screen playthrough to the action at click time, and my own test killed that too: all four buttons dead on every playthrough. So the buttons are wired directly now — plain click handlers that read the tab on screen and act on it, with no framework routing left to go stale. Delete ticked, tick all, untick all and clear pending rewards always land on the missions you're looking at. Verified on NesManiac's own save: ticking Positive Self Image and Uncle Teddy on UVHM asks &quot;delete 2 ticked missions from uvhm?&quot; and deletes exactly those two — and my own test of this build deleted the missions. Thanks again to NesManiac for testing twice and sending the save." />
                 </TextBlock>
                 <TextBlock Text="Smooth section transitions" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                 <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
@@ -144,7 +144,7 @@
                 </TextBlock>
                 <TextBlock Text="Profile tab scrolls, heads &amp; skins unlock-all, buttons report to the error log" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                 <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                    <Run Text="— three quality-of-life fixes from TJ's own testing. The Profile tab (and Black Market) now scrolls instead of running off the bottom of the window. A new Heads &amp; Skins section in the Profile tab unlocks every head and skin for the open profile's game on the next profile save — the same unlock as DLC Unlocks, now also where the profile's other values live. And every button click now writes a line to the Error Log, with the UI framework's own failure reasons forwarded beside it — so if a button ever silently does nothing again, the log says what was clicked and why nothing happened." />
+                    <Run Text="— three quality-of-life fixes from my own testing. The Profile tab (and Black Market) now scrolls instead of running off the bottom of the window. A new Heads &amp; Skins section in the Profile tab unlocks every head and skin for the open profile's game on the next profile save — the same unlock as DLC Unlocks, now also where the profile's other values live. And every button click now writes a line to the Error Log, with the UI framework's own failure reasons forwarded beside it — so if a button ever silently does nothing again, the log says what was clicked and why nothing happened." />
                 </TextBlock>
                 </StackPanel>
             </Expander>
@@ -406,7 +406,7 @@
                     <LineBreak />
                     <Run Text="— Add TJ's Presets button next to Sync Parts: pick a weapon type and a part up there, then apply TJ's Perfect parts to every gun of that type — Preset 1 or Preset 2, they only differ by accessory." />
                     <LineBreak />
-                    <Run Text="— TJ's Picks tab: TJ's recommendation page — his Perfect parts for every weapon type with Add to your guns buttons (Preset 1 or 2, both Backpack and Bank), his Kiss Land theme pick, and his settings pick." />
+                    <Run Text="— TJ's Picks tab: my recommendation page — my Perfect parts for every weapon type with Add to your guns buttons (Preset 1 or 2, both Backpack and Bank), my Kiss Land theme pick, and my settings pick." />
                     <LineBreak />
                     <Run Text="— Select more than one item at a time in the Backpack and Bank: hold Ctrl to pick items one by one, or Shift to pick a whole range — Delete, Duplicate, Add to Bank/Backpack and Copy Code all work on everything selected." />
                     <LineBreak />

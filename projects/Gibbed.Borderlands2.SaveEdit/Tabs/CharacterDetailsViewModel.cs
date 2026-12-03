@@ -29,6 +29,8 @@ using System;
 using System.ComponentModel.Composition;
 using System.Text;
 using Caliburn.Micro;
+using Gibbed.Borderlands2.FileFormats;
+using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -295,7 +297,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.RefreshInternalsText();
         }
 
-        public void ImportData(WillowTwoPlayerSaveGame saveGame, FileFormats.Platform platform)
+        public void ImportData(WillowTwoPlayerSaveGame saveGame, Gibbed.Borderlands2.GameInfo.Platform platform)
         {
             this._SaveGame = saveGame;
             this.TotalPlayTime = saveGame.TotalPlayTime;
@@ -361,13 +363,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._SaveGame.Unknown28.Count);
         }
 
-        private void RefreshStatsText(WillowTwoPlayerSaveGame saveGame, FileFormats.Platform platform)
+        private void RefreshStatsText(WillowTwoPlayerSaveGame saveGame, Gibbed.Borderlands2.GameInfo.Platform platform)
         {
             var builder = new StringBuilder();
             try
             {
                 var stats = new FileFormats.PlayerStats();
-                var endian = FileFormats.PlatformHelpers.GetEndian(platform);
+                var endian = platform.GetEndian();
                 if (saveGame.StatsData != null &&
                     saveGame.StatsData.Length > 0 &&
                     FileFormats.PlayerStats.IsSupportedVersion(saveGame.StatsData, endian) == true)
