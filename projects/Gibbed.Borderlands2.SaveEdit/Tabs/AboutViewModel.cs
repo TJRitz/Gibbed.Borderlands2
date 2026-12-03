@@ -43,6 +43,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _Updating;
         private string _DownloadUrl;
 
+        // Added 2026-12-03 (TJRitz fork): the Error Log lives on
+        // the Updates page now (grouped sections).
+        [Import(typeof(ErrorLogViewModel))]
+        public ErrorLogViewModel ErrorLog { get; set; }
+
         [ImportingConstructor]
         public AboutViewModel()
         {

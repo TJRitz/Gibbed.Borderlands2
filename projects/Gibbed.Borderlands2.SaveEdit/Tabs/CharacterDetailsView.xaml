@@ -1,0 +1,128 @@
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.CharacterDetailsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:c="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
+             mc:Ignorable="d"
+             d:DesignHeight="500"
+             d:DesignWidth="500">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="White" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <StackPanel Margin="4">
+        <TextBlock Text="playtime (seconds) — the game counts it in seconds; the line under the box reads it back in plain words."
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjTextMuted}"
+                   Margin="0,4,0,2" />
+        <xctk:IntegerUpDown Width="180"
+                            HorizontalAlignment="Left"
+                            Minimum="0"
+                            Value="{Binding Path=TotalPlayTime, UpdateSourceTrigger=PropertyChanged}"
+                            Background="{DynamicResource TjControlBackground}"
+                            Foreground="{DynamicResource TjText}" />
+        <TextBlock Text="{Binding Path=PlayTimeText}"
+                   Foreground="{DynamicResource TjText}"
+                   Margin="0,2,0,8" />
+
+        <TextBlock Text="last saved date (as the game wrote it)"
+                   Foreground="{DynamicResource TjTextMuted}"
+                   Margin="0,4,0,2" />
+        <TextBox Width="320"
+                 HorizontalAlignment="Left"
+                 Text="{Binding Path=LastSavedDate, UpdateSourceTrigger=PropertyChanged}"
+                 Background="{DynamicResource TjControlBackground}"
+                 Foreground="{DynamicResource TjText}" />
+
+        <Grid Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="240" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="playthroughs completed" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
+            <xctk:IntegerUpDown Grid.Row="0" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=PlaythroughsCompleted, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="last playthrough number" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
+            <xctk:IntegerUpDown Grid.Row="1" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=LastPlaythroughNumber, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="save game id" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
+            <xctk:IntegerUpDown Grid.Row="2" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=SaveGameId, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="golden key notifications seen" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
+            <xctk:IntegerUpDown Grid.Row="3" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=NumGoldenKeysNotified, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="has played in playthrough three (-1 = not set)" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
+            <xctk:IntegerUpDown Grid.Row="4" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=PlayerHasPlayedInPlaythroughThree, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="last overpower choice (-1 = not set)" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
+            <xctk:IntegerUpDown Grid.Row="5" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=LastOverpowerChoice, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="vehicle steering mode (-1 = not set)" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
+            <xctk:IntegerUpDown Grid.Row="6" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=VehicleSteeringMode, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+        </Grid>
+
+        <CheckBox Content="show the new-playthrough notification"
+                  Margin="0,10,0,2"
+                  Foreground="{DynamicResource TjText}"
+                  IsChecked="{Binding Path=ShowNewPlaythroughNotification, Mode=TwoWay}" />
+        <CheckBox Content="badass mode save game"
+                  Margin="0,2,0,2"
+                  Foreground="{DynamicResource TjText}"
+                  IsChecked="{Binding Path=IsBadassModeSaveGame, Mode=TwoWay}" />
+        <CheckBox Content="awesome skill disabled"
+                  Margin="0,2,0,2"
+                  Foreground="{DynamicResource TjText}"
+                  IsChecked="{Binding Path=AwesomeSkillDisabled, Mode=TwoWay}" />
+        <CheckBox Content="received the default weapon"
+                  Margin="0,2,0,8"
+                  Foreground="{DynamicResource TjText}"
+                  IsChecked="{Binding Path=ReceivedDefaultWeapon, Mode=TwoWay}" />
+
+        <TextBlock Text="save GUID — the save's unique id. Regenerating makes the game treat it as a different save (useful for duplicates)."
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjTextMuted}"
+                   Margin="0,4,0,2" />
+        <StackPanel Orientation="Horizontal">
+            <TextBox Width="300"
+                     Text="{Binding Path=SaveGuid, UpdateSourceTrigger=PropertyChanged}"
+                     Background="{DynamicResource TjControlBackground}"
+                     Foreground="{DynamicResource TjText}" />
+            <Button Content="regenerate"
+                    Margin="6,0,0,0"
+                    Padding="10,4">
+                <c:Message.Attach>[Event Click] = [Action DoRegenerateGuid]</c:Message.Attach>
+            </Button>
+        </StackPanel>
+
+        <TextBlock Text="player stats (read-only — the game tracks these; the block itself is preserved exactly as stored)"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjTextMuted}"
+                   Margin="0,12,0,2" />
+        <TextBox Text="{Binding Path=StatsText, Mode=OneWay}"
+                 IsReadOnly="True"
+                 AcceptsReturn="True"
+                 Height="110"
+                 FontFamily="Consolas"
+                 VerticalScrollBarVisibility="Auto"
+                 Background="{DynamicResource TjControlBackground}"
+                 Foreground="{DynamicResource TjText}" />
+
+        <TextBlock Text="{Binding Path=InternalsText}"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjTextMuted}"
+                   Margin="0,12,0,4" />
+        <Button Content="clear marketing + training leftovers"
+                HorizontalAlignment="Left"
+                Padding="10,4">
+            <c:Message.Attach>[Event Click] = [Action DoClearInternals]</c:Message.Attach>
+        </Button>
+    </StackPanel>
+</UserControl>

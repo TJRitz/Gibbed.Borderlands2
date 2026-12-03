@@ -719,6 +719,25 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Playthroughs; }
         }
 
+        // Added 2026-12-03 (TJRitz fork): the pending-reward tools
+        // mark a mission complete with rewards owed. The edit goes
+        // through the row copy so ExportData writes it back instead
+        // of stomping it.
+        public bool MarkMissionRewardOwed(int playthroughIndex, string missionPath)
+        {
+            var playthrough = this._Playthroughs.FirstOrDefault(p => p.Index == playthroughIndex);
+            var row = playthrough?.Missions.FirstOrDefault(m => m.Code == missionPath);
+            if (row == null)
+            {
+                return false;
+            }
+
+            row.Data.Status = MissionStatus.Complete;
+            row.Data.NeedsRewards = true;
+            playthrough.RebuildGroupsPublic();
+            return true;
+        }
+
         public bool HasPlaythroughs
         {
             get { return this._Playthroughs.Count > 0; }
@@ -1347,6 +1366,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this.NotifyOfPropertyChange(nameof(TickedCount));
             }
+        }
+
+        public void RebuildGroupsPublic()
+        {
+            this.RebuildGroups();
         }
 
         private void RebuildGroups()

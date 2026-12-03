@@ -29,6 +29,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <!-- Modified 2026-11-29: this tab is now OUR Updates page (TJRitz fork).
              Gibbed's original About text was replaced — the fork's credit to him
@@ -78,10 +79,32 @@
             <LineBreak />
             <Run Text="consider supporting me — money is welcome, if you want to pay me go right ahead, my PayPal is " /><Hyperlink NavigateUri="https://www.paypal.me/TerryRitzXO" RequestNavigate="OnExternalLinkClick">paypal.me/TerryRitzXO</Hyperlink><Run Text=". but honestly the best way to support me is both — donating, and signing up for Muse with my invite code " /><Run Text="RUKGL1" FontWeight="Bold" /><Run Text=". that's what keeps Aurora working, and keeping her working is what keeps this editor (and my music) going. no pressure either way, anything helps. sign up at " /><Hyperlink NavigateUri="https://muse.ai/"
                                                    RequestNavigate="OnExternalLinkClick">muse.ai</Hyperlink><Run Text=", then redeem the code in Settings within 48 hours of joining — on the website it's Settings, General, Usage, Redeem invite code; in the app it's Settings, Usage, Redeem referral code." />
+            <LineBreak />
+            <Run Text="and one free thing that helps more than you'd think: if this editor did what you needed it to, " /><Hyperlink NavigateUri="https://github.com/TJRitz/Gibbed.Borderlands2" RequestNavigate="OnExternalLinkClick">star it on GitHub</Hyperlink><Run Text=". we're working on getting the editor code-signed so Windows stops warning you about it, and stars are exactly what the signing folks look at to see a project has a real community behind it. one click, costs nothing, and it genuinely helps get this signed. thank you." />
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-            <Expander Header="What's new in v1.0.6" IsExpanded="True" Margin="0,4,0,4">
+                        <Expander Header="What's new in v1.0.7" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="Six sections instead of eighteen tabs" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— the section dropdown now reads Character, Inventory, Progress, Profile, Updates, Settings. Each section hosts the panels that share its job: Character holds General, Character, Skills, Vehicle and the new Character Details; Inventory holds Backpack and Bank side by side plus Hybrid, TJ's Picks, Search Saves and the new pending-reward tools; Progress holds Missions, Fast Travel, DLC Unlocks and the new Challenges/Lockouts panel; Profile holds the profile tools and the Black Market; the Error Log lives on this page now. Same panels, same values, one door per job — and the layout stays identical as more games land. Learn it once, use it everywhere." />
+                    </TextBlock>
+                    <TextBlock Text="Drag-and-drop between Backpack and Bank" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— grab an item and drag it across to the other list, or tick items and use the transfer buttons between the lists. Dragging moves the one item you grabbed; the buttons move everything ticked (or the selected item). Modded/custom slots stay exactly as stored either way." />
+                    </TextBlock>
+                    <TextBlock Text="Pending mission rewards — the console-transfer trick" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— an item stored as a mission's pending reward is not in your inventory when the save loads, so the game's sanity check never deletes it; the game grants it when you claim the mission's reward. Pick a playthrough and mission in Inventory, attach the selected backpack or bank item, save, and claim the reward in game. Remove returns the item to your backpack." />
+                    </TextBlock>
+                    <TextBlock Text="The Raw tab is gone" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— everything the old property grid exposed now lives in readable panels: playtime in plain words, last saved date, toggles and the save GUID in Character Details; challenge prestiges, mission numbers, raid lockouts (with clear-all) and exploration in Progress; bank capacity and item mementos in Inventory. And the Save Library arrow is optically centered now — a triangle's weight sits a third from its base, so the toggle shifts toward the point until it reads dead center." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
+            <Expander Header="What's new in v1.0.6" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Black Market currency buttons fixed" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
@@ -592,6 +615,13 @@
                    Margin="4">
             <Run Text="Made with love by TJ and Aurora " /><Run Text="&#x2764;&#xFE0F;" />
         </TextBlock>
+        <Expander Grid.Row="10"
+                  Header="Error Log — if something goes wrong, the details land here"
+                  IsExpanded="False"
+                  Margin="4">
+            <ContentControl x:Name="ErrorLogHost"
+                            Height="300" />
+        </Expander>
     </Grid>
     </ScrollViewer>
 </UserControl>

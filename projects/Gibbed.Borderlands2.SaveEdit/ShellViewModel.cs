@@ -374,6 +374,63 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Added 2026-11-29: Settings tab (theme picker, hide sections,
         // auto-maximize).
+        private CharacterSectionViewModel _CharacterSection;
+        private InventorySectionViewModel _InventorySection;
+        private ProgressSectionViewModel _ProgressSection;
+        private ProfileSectionViewModel _ProfileSection;
+        private CharacterDetailsViewModel _CharacterDetails;
+        private ProgressExtrasViewModel _ProgressExtras;
+        private InventoryExtrasViewModel _InventoryExtras;
+
+        [Import(typeof(CharacterSectionViewModel))]
+        public CharacterSectionViewModel CharacterSection
+        {
+            get { return this._CharacterSection; }
+            set { this._CharacterSection = value; }
+        }
+
+        [Import(typeof(InventorySectionViewModel))]
+        public InventorySectionViewModel InventorySection
+        {
+            get { return this._InventorySection; }
+            set { this._InventorySection = value; }
+        }
+
+        [Import(typeof(ProgressSectionViewModel))]
+        public ProgressSectionViewModel ProgressSection
+        {
+            get { return this._ProgressSection; }
+            set { this._ProgressSection = value; }
+        }
+
+        [Import(typeof(ProfileSectionViewModel))]
+        public ProfileSectionViewModel ProfileSection
+        {
+            get { return this._ProfileSection; }
+            set { this._ProfileSection = value; }
+        }
+
+        [Import(typeof(CharacterDetailsViewModel))]
+        public CharacterDetailsViewModel CharacterDetails
+        {
+            get { return this._CharacterDetails; }
+            set { this._CharacterDetails = value; }
+        }
+
+        [Import(typeof(ProgressExtrasViewModel))]
+        public ProgressExtrasViewModel ProgressExtras
+        {
+            get { return this._ProgressExtras; }
+            set { this._ProgressExtras = value; }
+        }
+
+        [Import(typeof(InventoryExtrasViewModel))]
+        public InventoryExtrasViewModel InventoryExtras
+        {
+            get { return this._InventoryExtras; }
+            set { this._InventoryExtras = value; }
+        }
+
         [Import(typeof(SettingsViewModel))]
         public SettingsViewModel Settings
         {
@@ -421,32 +478,19 @@ namespace Gibbed.Borderlands2.SaveEdit
         // section renders immediately — save or no save. Save-gated
         // sections stay disabled until a save opens and show an
         // empty-state card instead of a black pane.
-        private int _SelectedSectionIndex = 15; // Updates (Currency + Resources folded into Black Market, 2026-12-03)
+        private int _SelectedSectionIndex = 4; // Updates (grouped sections, 2026-12-03)
 
-        // Section indices, in picker order. Raw (14) has no viewmodel
-        // — its PropertyGrid is hosted directly in ShellView.
-        // DLC Unlocks (13) added 2026-12-01, after Black Market.
-        // Search Saves (7) added 2026-12-01, after Bank (it sits
-        // with the gear sections); everything below it shifted by
-        // one, and the XAML pickers carry the same order.
-        private const int SectionGeneral = 0;
-        private const int SectionCharacter = 1;
-        private const int SectionVehicle = 2;
-        private const int SectionFastTravel = 3;
-        private const int SectionBackpack = 4;
-        private const int SectionBank = 5;
-        private const int SectionSearchSaves = 6;
-        private const int SectionHybrid = 7;
-        private const int SectionMissions = 8;
-        private const int SectionSkills = 9;
-        private const int SectionProfile = 10;
-        private const int SectionBlackMarket = 11;
-        private const int SectionDlcUnlocks = 12;
-        private const int SectionRaw = 13;
-        private const int SectionTJRecommendations = 14;
-        private const int SectionUpdates = 15;
-        private const int SectionErrorLog = 16;
-        private const int SectionSettings = 17;
+        // Section indices, in picker order. Grouped 2026-12-03
+        // (Terry's restructure): six sections, each hosting the
+        // panels that share its job. The old Raw property grid is
+        // gone — its fields live in readable panels now (Character
+        // Details, Progress Extras, Inventory Extras).
+        private const int SectionCharacter = 0;
+        private const int SectionInventory = 1;
+        private const int SectionProgress = 2;
+        private const int SectionProfile = 3;
+        private const int SectionUpdates = 4;
+        private const int SectionSettings = 5;
         private bool _steamCloudWarningShown;
         private bool _IsHybridSelected;
         private bool _IsTJRecommendationsSelected;
@@ -613,7 +657,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (value == true)
                 {
-                    this.SelectedSectionIndex = SectionGeneral;
+                    this.SelectedSectionIndex = SectionCharacter;
                 }
             }
         }
@@ -644,9 +688,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Added 2026-12-01 (build #243): the section viewmodel the
-        // content host is showing. Raw has no viewmodel (its
-        // PropertyGrid is hosted directly in ShellView), so it maps
-        // to null and the host shows nothing behind the grid.
+        // content host is showing.
         public object ActiveSection
         {
             get { return this.SectionViewModelForIndex(this._SelectedSectionIndex); }
@@ -690,13 +732,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             var model = this.SectionViewModelForIndex(this._SelectedSectionIndex);
             if (model == null)
             {
-                // Raw legitimately has no viewmodel. Any other
-                // index mapping to null means the imports have not
-                // landed yet — leave the computed flag unset so
-                // the next read retries instead of pinning a
-                // blank section.
-                this._ActiveSectionViewComputed =
-                    this._SelectedSectionIndex == SectionRaw;
+                // A null model means the imports have not landed
+                // yet — leave the computed flag unset so the next
+                // read retries instead of pinning a blank section.
+                this._ActiveSectionViewComputed = false;
                 this._ActiveSectionView = null;
                 return;
             }
@@ -803,14 +842,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 switch (this._SelectedSectionIndex)
                 {
                     case SectionProfile:
-                        return string.IsNullOrEmpty(this._ProfilePath) == false;
-                    case SectionDlcUnlocks:
+                        // Profile tools need profile.bin; the Black
+                        // Market needs a save. Either one makes the
+                        // section usable.
                         return this._SaveFile != null ||
                                string.IsNullOrEmpty(this._ProfilePath) == false;
-                    case SectionSearchSaves:
-                    case SectionTJRecommendations:
                     case SectionUpdates:
-                    case SectionErrorLog:
                     case SectionSettings:
                         return true;
                     default:
@@ -828,20 +865,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return false;
                 }
 
-                // DLC Unlocks with only profile.bin open is usable
-                // (the profile unlock works), so the save empty-state
-                // card must not cover it.
-                if (this._SelectedSectionIndex == SectionDlcUnlocks &&
+                // The Profile section with only profile.bin open
+                // is usable, so the save empty-state card must not
+                // cover it.
+                if (this._SelectedSectionIndex == SectionProfile &&
                     string.IsNullOrEmpty(this._ProfilePath) == false)
                 {
                     return false;
                 }
 
                 return this._SelectedSectionIndex != SectionProfile &&
-                       this._SelectedSectionIndex != SectionSearchSaves &&
-                       this._SelectedSectionIndex != SectionTJRecommendations &&
                        this._SelectedSectionIndex != SectionUpdates &&
-                       this._SelectedSectionIndex != SectionErrorLog &&
                        this._SelectedSectionIndex != SectionSettings;
             }
         }
@@ -855,11 +889,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public bool IsRawSectionActive
-        {
-            get { return this._SelectedSectionIndex == SectionRaw; }
-        }
-
         public bool IsProfileSectionActive
         {
             get { return this._SelectedSectionIndex == SectionProfile; }
@@ -869,22 +898,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             switch (index)
             {
-                case SectionGeneral: return this._General;
-                case SectionCharacter: return this._Character;
-                case SectionVehicle: return this._Vehicle;
-                case SectionFastTravel: return this._FastTravel;
-                case SectionBackpack: return this._Backpack;
-                case SectionBank: return this._Bank;
-                case SectionSearchSaves: return this._SearchSaves;
-                case SectionHybrid: return this._Hybrid;
-                case SectionMissions: return this._Mission;
-                case SectionSkills: return this._Skills;
-                case SectionProfile: return this._Profile;
-                case SectionBlackMarket: return this._BlackMarket;
-                case SectionDlcUnlocks: return this._DlcUnlocks;
-                case SectionTJRecommendations: return this._TJRecommendations;
+                case SectionCharacter: return this._CharacterSection;
+                case SectionInventory: return this._InventorySection;
+                case SectionProgress: return this._ProgressSection;
+                case SectionProfile: return this._ProfileSection;
                 case SectionUpdates: return this._About;
-                case SectionErrorLog: return this._ErrorLog;
                 case SectionSettings: return this._Settings;
                 default: return null;
             }
@@ -904,7 +922,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
             this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
             this.NotifyOfPropertyChange(nameof(ShowProfileEmptyState));
-            this.NotifyOfPropertyChange(nameof(IsRawSectionActive));
             this.NotifyOfPropertyChange(nameof(IsProfileSectionActive));
 
             // Picking Profile asks for profile.bin the first time
@@ -919,7 +936,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             // so rebuild them every time the section is shown (edits
             // made in Fast Travel / Missions / Profile since the last
             // visit must show up).
-            if (this._SelectedSectionIndex == SectionDlcUnlocks &&
+            if (this._SelectedSectionIndex == SectionProgress &&
                 this._DlcUnlocks != null)
             {
                 this._DlcUnlocks.Refresh();
@@ -927,7 +944,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             // Search Saves' quick-scan buttons follow the save
             // folders that exist right now.
-            if (this._SelectedSectionIndex == SectionSearchSaves &&
+            if (this._SelectedSectionIndex == SectionInventory &&
                 this._SearchSaves != null)
             {
                 this._SearchSaves.Refresh();
@@ -936,10 +953,10 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void SyncSelectedBools()
         {
-            this._IsGeneralSelected = this._SelectedSectionIndex == SectionGeneral;
+            this._IsGeneralSelected = this._SelectedSectionIndex == SectionCharacter;
             this._IsAboutSelected = this._SelectedSectionIndex == SectionUpdates;
-            this._IsHybridSelected = this._SelectedSectionIndex == SectionHybrid;
-            this._IsTJRecommendationsSelected = this._SelectedSectionIndex == SectionTJRecommendations;
+            this._IsHybridSelected = this._SelectedSectionIndex == SectionInventory;
+            this._IsTJRecommendationsSelected = this._SelectedSectionIndex == SectionInventory;
             this.NotifyOfPropertyChange(nameof(IsGeneralSelected));
             this.NotifyOfPropertyChange(nameof(IsAboutSelected));
             this.NotifyOfPropertyChange(nameof(IsHybridSelected));
@@ -967,7 +984,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (value == true)
                 {
-                    this.SelectedSectionIndex = SectionHybrid;
+                    this.SelectedSectionIndex = SectionInventory;
                 }
             }
         }
@@ -980,7 +997,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (value == true)
                 {
-                    this.SelectedSectionIndex = SectionTJRecommendations;
+                    this.SelectedSectionIndex = SectionInventory;
                 }
             }
         }
@@ -1047,6 +1064,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.Skills.ImportData(saveFile.SaveGame);
             this.BlackMarket.ImportData(saveFile.SaveGame);
             this.DlcUnlocks.ImportData(saveFile.SaveGame);
+            this.CharacterDetails.ImportData(saveFile.SaveGame, saveFile.Platform);
+            this.ProgressExtras.ImportData(saveFile.SaveGame);
+            this.InventoryExtras.ImportData(saveFile.SaveGame, saveFile.Platform);
             this.SavePath = null;
             this.SaveFile = saveFile;
             this.MaybeSwitchToGeneral();
@@ -1359,6 +1379,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                         this.Skills.ImportData(saveFile.SaveGame);
                         this.BlackMarket.ImportData(saveFile.SaveGame);
                         this.DlcUnlocks.ImportData(saveFile.SaveGame);
+            this.CharacterDetails.ImportData(saveFile.SaveGame, saveFile.Platform);
+            this.ProgressExtras.ImportData(saveFile.SaveGame);
+            this.InventoryExtras.ImportData(saveFile.SaveGame, saveFile.Platform);
                         this.SavePath = fileName;
                         this.SaveFile = saveFile;
                         this.MaybeSwitchToGeneral();
@@ -1546,6 +1569,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.Skills.ImportData(saveFile.SaveGame);
                     this.BlackMarket.ImportData(saveFile.SaveGame);
                     this.DlcUnlocks.ImportData(saveFile.SaveGame);
+            this.CharacterDetails.ImportData(saveFile.SaveGame, saveFile.Platform);
+            this.ProgressExtras.ImportData(saveFile.SaveGame);
+            this.InventoryExtras.ImportData(saveFile.SaveGame, saveFile.Platform);
                     this.SavePath = savePath;
                     this.SaveFile = saveFile;
                     this.MaybeSwitchToGeneral();
@@ -2185,6 +2211,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.Mission.ExportData(saveFile.SaveGame);
             this.Skills.ExportData(saveFile.SaveGame);
             this.BlackMarket.ExportData(saveFile.SaveGame);
+            this.CharacterDetails.ExportData(saveFile.SaveGame);
+            this.ProgressExtras.ExportData(saveFile.SaveGame);
+            this.InventoryExtras.ExportData(saveFile.SaveGame);
         }
 
         // DLC package ids of every item in the backpack and bank

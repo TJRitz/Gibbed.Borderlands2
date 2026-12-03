@@ -32,6 +32,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         public AboutView()
         {
             this.InitializeComponent();
+            this.Loaded += (s, e) =>
+            {
+                var model = this.DataContext as AboutViewModel;
+                if (model != null)
+                {
+                    SectionHost.Host(this.ErrorLogHost, model.ErrorLog);
+                }
+            };
         }
 
         // Links used to open with Process.Start on the URL directly, which

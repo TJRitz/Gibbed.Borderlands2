@@ -2577,6 +2577,28 @@ namespace Gibbed.Borderlands2.SaveEdit
             return true;
         }
 
+        // Added 2026-12-03 (TJRitz fork): single-slot transfer for
+        // the Inventory section's drag-and-drop.
+        public void TransferSlotToBackpack(IBaseSlotViewModel slot)
+        {
+            if (slot == null)
+            {
+                return;
+            }
+
+            if (this.UnbankSlot(slot) == false)
+            {
+                this.ReportUnbankSkips(1);
+                return;
+            }
+
+            if (this.SelectedSlot != null &&
+                this.Slots.Contains(this.SelectedSlot) == false)
+            {
+                this.SelectedSlot = this.Slots.FirstOrDefault();
+            }
+        }
+
         private void ReportUnbankSkips(int skippedPreserved)
         {
             if (skippedPreserved > 0)

@@ -373,74 +373,26 @@
                        Margin="0,0,0,4"
                        TextWrapping="Wrap"
                        Foreground="{DynamicResource TjTextMuted}" />
-            <CheckBox Content="General"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideGeneral, Mode=TwoWay}" />
-            <CheckBox Content="Character"
+                        <CheckBox Content="Character"
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"
                       IsChecked="{Binding Path=HideCharacter, Mode=TwoWay}" />
-            <CheckBox Content="Vehicle"
+            <CheckBox Content="Inventory"
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideVehicle, Mode=TwoWay}" />
-            <CheckBox Content="Fast Travel"
+                      IsChecked="{Binding Path=HideInventory, Mode=TwoWay}" />
+            <CheckBox Content="Progress"
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideFastTravel, Mode=TwoWay}" />
-            <CheckBox Content="Backpack"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideBackpack, Mode=TwoWay}" />
-            <CheckBox Content="Bank"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideBank, Mode=TwoWay}" />
-            <CheckBox Content="Search Saves"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideSearchSaves, Mode=TwoWay}" />
-            <CheckBox Content="Hybrid"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideHybrid, Mode=TwoWay}" />
-            <CheckBox Content="Missions"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideMissions, Mode=TwoWay}" />
-            <CheckBox Content="Skills"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideSkills, Mode=TwoWay}" />
+                      IsChecked="{Binding Path=HideProgress, Mode=TwoWay}" />
             <CheckBox Content="Profile"
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"
                       IsChecked="{Binding Path=HideProfile, Mode=TwoWay}" />
-            <CheckBox Content="Black Market"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideBlackMarket, Mode=TwoWay}" />
-            <CheckBox Content="DLC Unlocks"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideDlcUnlocks, Mode=TwoWay}" />
-            <CheckBox Content="Raw"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideRaw, Mode=TwoWay}" />
-            <CheckBox Content="TJ's Picks"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideTJRecommendations, Mode=TwoWay}" />
             <CheckBox Content="Updates"
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"
                       IsChecked="{Binding Path=HideUpdates, Mode=TwoWay}" />
-            <CheckBox Content="Error Log"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideErrorLog, Mode=TwoWay}" />
                 </StackPanel>
             </Border>
 

@@ -56,7 +56,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.SectionHost,
                 this.OnSectionContentChanged);
 
-            this.RawPropertyGrid.IsVisibleChanged += this.OnOverlayVisibleChanged;
             this.SaveEmptyState.IsVisibleChanged += this.OnOverlayVisibleChanged;
             this.ProfileEmptyState.IsVisibleChanged += this.OnOverlayVisibleChanged;
         }

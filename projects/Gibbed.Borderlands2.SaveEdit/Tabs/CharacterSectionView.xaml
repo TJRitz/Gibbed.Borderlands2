@@ -1,0 +1,45 @@
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.CharacterSectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             mc:Ignorable="d"
+             d:DesignHeight="500"
+             d:DesignWidth="500">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="White" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="4">
+            <Expander Header="General"
+                      IsExpanded="True"
+                      Margin="0,2,0,2">
+                <ContentControl x:Name="GeneralHost" />
+            </Expander>
+            <Expander Header="Character"
+                      IsExpanded="True"
+                      Margin="0,2,0,2">
+                <ContentControl x:Name="CharacterHost" />
+            </Expander>
+            <Expander Header="Skills"
+                      IsExpanded="False"
+                      Margin="0,2,0,2">
+                <ContentControl x:Name="SkillsHost" />
+            </Expander>
+            <Expander Header="Vehicle"
+                      IsExpanded="False"
+                      Margin="0,2,0,2">
+                <ContentControl x:Name="VehicleHost" />
+            </Expander>
+            <Expander Header="Character details — playtime, dates, toggles, save identity"
+                      IsExpanded="False"
+                      Margin="0,2,0,2">
+                <ContentControl x:Name="DetailsHost" />
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

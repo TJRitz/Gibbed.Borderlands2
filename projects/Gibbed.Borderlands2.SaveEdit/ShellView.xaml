@@ -182,40 +182,16 @@
                      hidden in the Settings tab. The item stays in the list
                      at its index, so the SelectedIndex binding to the tab
                      strip keeps working 1:1. Settings is never hidden. -->
-                <ComboBoxItem Content="General"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideGeneral, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Character"
+                                <ComboBoxItem Content="Character"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideCharacter, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Vehicle"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideVehicle, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Fast Travel"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideFastTravel, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Backpack"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBackpack, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Bank"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBank, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Search Saves"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideSearchSaves, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Hybrid"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideHybrid, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Missions"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideMissions, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Skills"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideSkills, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Inventory"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideInventory, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Progress"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProgress, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Profile"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProfile, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Black Market"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBlackMarket, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="DLC Unlocks"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideDlcUnlocks, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Raw"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideRaw, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="TJ's Picks"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideTJRecommendations, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Updates"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideUpdates, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Error Log"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideErrorLog, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Settings" />
             </ComboBox>
             <!-- Phase 1 (unified editor): game switcher. Names the
@@ -232,6 +208,7 @@
                       Background="{DynamicResource TjControlBackground}"
                       Foreground="{DynamicResource TjText}"
                       ToolTip="Active game (set automatically when a save is opened)">
+                <!-- Release-date order (Terry, 2026-12-03): BL1 (2009) slots in first when it lands, then BL2 (2012), TPS (2014), Tales (2014), BL3 (2019), Wonderlands (2022), New Tales (2022), BL4 (2025). -->
                 <ComboBoxItem Content="Borderlands 2" />
                 <ComboBoxItem Content="The Pre-Sequel" />
             </ComboBox>
@@ -457,40 +434,16 @@
                     </Style.Triggers>
                 </Style>
             </ListBox.ItemContainerStyle>
-            <ListBoxItem Content="General"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideGeneral, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Character"
+                        <ListBoxItem Content="Character"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideCharacter, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Vehicle"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideVehicle, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Fast Travel"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideFastTravel, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Backpack"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBackpack, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Bank"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBank, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Search Saves"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideSearchSaves, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Hybrid"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideHybrid, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Missions"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideMissions, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Skills"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideSkills, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Inventory"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideInventory, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Progress"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProgress, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Profile"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProfile, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Black Market"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBlackMarket, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="DLC Unlocks"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideDlcUnlocks, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Raw"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideRaw, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="TJ's Picks"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideTJRecommendations, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Updates"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideUpdates, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Error Log"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideErrorLog, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Settings" />
         </ListBox>
         <!-- Section hosting (reworked 2026-12-01, build #243): one
@@ -554,6 +507,12 @@
                              a text baseline, so the ink never sat
                              dead center. A Path's geometry is exact —
                              9x11, centered both ways. -->
+                        <!-- Centroid compensation (2026-12-03): a
+                             triangle's visual weight sits 1/3 from
+                             its base, so a geometrically centered
+                             triangle reads off-center. Shifted 1.5px
+                             toward the point so the weight, not the
+                             box, is centered. -->
                         <Grid Width="9"
                               Height="11"
                               HorizontalAlignment="Center"
@@ -564,11 +523,15 @@
                                     <Style TargetType="Path">
                                         <Setter Property="Data"
                                                 Value="M 0,0 L 9,5.5 L 0,11 Z" />
+                                        <Setter Property="Margin"
+                                                Value="1.5,0,0,0" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding Path=SaveLibrary.IsOpen}"
                                                          Value="True">
                                                 <Setter Property="Data"
                                                         Value="M 9,0 L 0,5.5 L 9,11 Z" />
+                                                <Setter Property="Margin"
+                                                        Value="-1.5,0,0,0" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -651,167 +614,7 @@
                 <ContentControl x:Name="SectionHost"
                                 Content="{Binding Path=ActiveSectionView}"
                                 IsEnabled="{Binding Path=IsActiveSectionEnabled}" />
-                <xctk:PropertyGrid x:Name="RawPropertyGrid"
-                                                   AutoGenerateProperties="False"
-                                                   PropertyContainerStyle="{StaticResource ThemedPropertyItemStyle}"
-                                                   SelectedObject="{Binding Path=SaveFile.SaveGame}"
-                                                   ShowTitle="False"
-                                                   IsCategorized="True"
-                                                   IsEnabled="{Binding Path=SaveFile, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}"
-                                                   Visibility="{Binding Path=IsRawSectionActive, Converter={StaticResource BooleanToVisibilityConverter1}}">
-                                    <!-- Added 2026-11-30 (TJRitz fork): the Raw tab's value
-                                         editors were white boxes that stuck out — Xceed's
-                                         default editors do not pick up the app theme. These
-                                         styles are scoped to this PropertyGrid only, so the
-                                         editors match the theme background like everything
-                                         else. Buttons, combo boxes and number boxes are NOT
-                                         styled here: the theme's implicit Button / ComboBox
-                                         styles and App.xaml's IntegerUpDown / DoubleUpDown /
-                                         ButtonSpinner styles already cover them with the
-                                         full modern template, and a scoped style here would
-                                         shadow that template (a setters-only style drops the
-                                         rounded corners and hover/pressed feedback). -->
-                                    <xctk:PropertyGrid.Resources>
-                                        <Style TargetType="{x:Type TextBox}"
-                                               BasedOn="{StaticResource {x:Type TextBox}}">
-                                            <Setter Property="Background"
-                                                    Value="{DynamicResource TjControlBackground}" />
-                                            <Setter Property="Foreground"
-                                                    Value="{DynamicResource TjText}" />
-                                            <Setter Property="BorderBrush"
-                                                    Value="{DynamicResource TjBorder}" />
-                                            <Setter Property="BorderThickness"
-                                                    Value="1" />
-                                            <Setter Property="CaretBrush"
-                                                    Value="{DynamicResource TjAccent}" />
-                                            <Setter Property="SelectionBrush"
-                                                    Value="{DynamicResource TjSelection}" />
-                                        </Style>
-                                        <Style TargetType="{x:Type CheckBox}"
-                                               BasedOn="{StaticResource {x:Type CheckBox}}">
-                                            <Setter Property="Foreground"
-                                                    Value="{DynamicResource TjText}" />
-                                            <Setter Property="Background"
-                                                    Value="{DynamicResource TjControlBackground}" />
-                                        </Style>
-                                    </xctk:PropertyGrid.Resources>
-                                    <xctk:PropertyGrid.PropertyDefinitions>
-                                        <!-- General: playthrough progress and session info -->
-                                        <xctk:PropertyDefinition TargetProperties="PlaythroughsCompleted" Category="General" />
-                                        <xctk:PropertyDefinition TargetProperties="LastPlaythroughNumber" Category="General" />
-                                        <xctk:PropertyDefinition TargetProperties="PlayerHasPlayedInPlaythroughThree" Category="General" />
-                                        <xctk:PropertyDefinition TargetProperties="LastOverpowerChoice" Category="General" />
-                                        <xctk:PropertyDefinition TargetProperties="TotalPlayTime" Category="General" />
-                                        <xctk:PropertyDefinition TargetProperties="LastSavedDate" Category="General" />
-                                        <xctk:PropertyDefinition TargetProperties="ReceivedDefaultWeapon" Category="General" />
-                                        <xctk:PropertyDefinition TargetProperties="ShowNewPlaythroughNotification" Category="General" />
-                                        <xctk:PropertyDefinition TargetProperties="AwesomeSkillDisabled" Category="General" />
-                                        <xctk:PropertyDefinition TargetProperties="VehicleSteeringMode" Category="General" />
-                                        <!-- Missions: plot/active mission numbers (full mission list is in the Mission tab) -->
-                                        <xctk:PropertyDefinition TargetProperties="PlotMissionNumber" Category="Missions" />
-                                        <xctk:PropertyDefinition TargetProperties="ActiveMissionNumber" Category="Missions" />
-                                        <!-- Inventory: ammo pools, legacy item/weapon lists, bank slots, SDU upgrades -->
-                                        <xctk:PropertyDefinition TargetProperties="ResourceData" Category="Inventory" />
-                                        <xctk:PropertyDefinition TargetProperties="ItemData" Category="Inventory" />
-                                        <xctk:PropertyDefinition TargetProperties="InventorySlotData" Category="Inventory" />
-                                        <xctk:PropertyDefinition TargetProperties="WeaponData" Category="Inventory" />
-                                        <xctk:PropertyDefinition TargetProperties="MaxBankSlots" Category="Inventory" />
-                                        <xctk:PropertyDefinition TargetProperties="BlackMarketUpgrades" Category="Inventory" />
-                                        <!-- Challenges -->
-                                        <xctk:PropertyDefinition TargetProperties="ChallengeList" Category="Challenges" />
-                                        <xctk:PropertyDefinition TargetProperties="LevelChallengeUnlocks" Category="Challenges" />
-                                        <xctk:PropertyDefinition TargetProperties="OneOffLevelChallengeCompletion" Category="Challenges" />
-                                        <xctk:PropertyDefinition TargetProperties="NumChallengePrestiges" Category="Challenges" />
-                                        <!-- World: regions, discovery, lockouts, DLC -->
-                                        <xctk:PropertyDefinition TargetProperties="RegionGameStages" Category="World" />
-                                        <xctk:PropertyDefinition TargetProperties="WorldDiscoveryList" Category="World" />
-                                        <xctk:PropertyDefinition TargetProperties="FullyExploredAreas" Category="World" />
-                                        <xctk:PropertyDefinition TargetProperties="LockoutList" Category="World" />
-                                        <xctk:PropertyDefinition TargetProperties="DLCExpansionData" Category="World" />
-                                        <!-- Misc -->
-                                        <xctk:PropertyDefinition TargetProperties="UsedMarketingCodes" Category="Misc" />
-                                        <xctk:PropertyDefinition TargetProperties="MarketingCodesNeedingNotification" Category="Misc" />
-                                        <xctk:PropertyDefinition TargetProperties="NumGoldenKeysNotified"
-                                                                 Category="Misc"
-                                                                 DisplayName="Golden Keys Notified (notification counter, not key count)"
-                                                                 Description="Notification counter, NOT the golden key count. The real golden key count lives in profile.bin, not in this save file." />
-                                        <xctk:PropertyDefinition TargetProperties="QueuedTrainingMessages" Category="Misc" />
-                                    </xctk:PropertyGrid.PropertyDefinitions>
-                                    <xctk:PropertyGrid.EditorDefinitions>
-                                        <xctk:EditorTemplateDefinition TargetProperties="StatsData">
-                                            <!-- Workaround for broken byte[] support in PropertyGrid. -->
-                                            <xctk:EditorTemplateDefinition.EditingTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding Value}" />
-                                                </DataTemplate>
-                                            </xctk:EditorTemplateDefinition.EditingTemplate>
-                                        </xctk:EditorTemplateDefinition>
-                                        <xctk:EditorTemplateDefinition TargetProperties="IsBadassModeSaveGame">
-                                            <!-- Prevent editing of IsBadassMode -->
-                                            <xctk:EditorTemplateDefinition.EditingTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding Value}" />
-                                                </DataTemplate>
-                                            </xctk:EditorTemplateDefinition.EditingTemplate>
-                                        </xctk:EditorTemplateDefinition>
-                                        <!-- Themed value editors (TJRitz fork, 2026-11-30): Xceed's
-                                             built-in editors ignore the theme and render as white
-                                             boxes. These definitions replace them with themed
-                                             controls. TargetProperties is the supported API here —
-                                             TargetType does not exist on EditorTemplateDefinition
-                                             in this Xceed version (run #88, MC3072). -->
-                                        <xctk:EditorTemplateDefinition TargetProperties="PlaythroughsCompleted,LastPlaythroughNumber,TotalPlayTime,PlotMissionNumber,ActiveMissionNumber,MaxBankSlots,NumChallengePrestiges,NumGoldenKeysNotified">
-                                            <xctk:EditorTemplateDefinition.EditingTemplate>
-                                                <DataTemplate>
-                                                    <xctk:IntegerUpDown Value="{Binding Value, Mode=TwoWay}"
-                                                                        Background="{DynamicResource TjControlBackground}"
-                                                                        Foreground="{DynamicResource TjText}"
-                                                                        BorderBrush="{DynamicResource TjBorder}" />
-                                                </DataTemplate>
-                                            </xctk:EditorTemplateDefinition.EditingTemplate>
-                                        </xctk:EditorTemplateDefinition>
-                                        <xctk:EditorTemplateDefinition TargetProperties="PlayerHasPlayedInPlaythroughThree,LastOverpowerChoice,VehicleSteeringMode,LastSavedDate">
-                                            <xctk:EditorTemplateDefinition.EditingTemplate>
-                                                <DataTemplate>
-                                                    <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                             Background="{DynamicResource TjControlBackground}"
-                                                             Foreground="{DynamicResource TjText}"
-                                                             BorderBrush="{DynamicResource TjBorder}"
-                                                             CaretBrush="{DynamicResource TjAccent}" />
-                                                </DataTemplate>
-                                            </xctk:EditorTemplateDefinition.EditingTemplate>
-                                        </xctk:EditorTemplateDefinition>
-                                        <xctk:EditorTemplateDefinition TargetProperties="ReceivedDefaultWeapon,ShowNewPlaythroughNotification,AwesomeSkillDisabled">
-                                            <xctk:EditorTemplateDefinition.EditingTemplate>
-                                                <DataTemplate>
-                                                    <CheckBox IsChecked="{Binding Value, Mode=TwoWay}"
-                                                              Foreground="{DynamicResource TjText}"
-                                                              VerticalAlignment="Center" />
-                                                </DataTemplate>
-                                            </xctk:EditorTemplateDefinition.EditingTemplate>
-                                        </xctk:EditorTemplateDefinition>
-                                        <!-- Collection properties (TJRitz fork, 2026-11-30): Xceed's
-                                             built-in collection editor renders its "(Collection)"
-                                             box white and ignores the theme — the scalar fixes above
-                                             never reached it, so ChallengeList / ItemData / WeaponData
-                                             etc. stayed white while the scalars went dark. Replace it
-                                             with a themed read-only label. Collections are edited in
-                                             their own tabs (Backpack, Bank, Missions, Black Market),
-                                             so the Raw tab shows them as a dark "(Collection)" line. -->
-                                        <xctk:EditorTemplateDefinition TargetProperties="ResourceData,ItemData,InventorySlotData,WeaponData,BlackMarketUpgrades,ChallengeList,LevelChallengeUnlocks,OneOffLevelChallengeCompletion,RegionGameStages,WorldDiscoveryList,FullyExploredAreas,LockoutList,DLCExpansionData,UsedMarketingCodes,MarketingCodesNeedingNotification,QueuedTrainingMessages">
-                                            <xctk:EditorTemplateDefinition.EditingTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="(Collection)"
-                                                               Foreground="{DynamicResource TjText}"
-                                                               Background="{DynamicResource TjControlBackground}"
-                                                               Padding="4,2"
-                                                               HorizontalAlignment="Stretch"
-                                                               VerticalAlignment="Center" />
-                                                </DataTemplate>
-                                            </xctk:EditorTemplateDefinition.EditingTemplate>
-                                        </xctk:EditorTemplateDefinition>
-                                    </xctk:PropertyGrid.EditorDefinitions>
-                                </xctk:PropertyGrid>
+                <!-- Raw property grid removed 2026-12-03: every field it exposed now lives in a readable panel (Character Details, Progress Extras, Inventory Extras). -->
                 <!-- Empty states: shown over the (disabled) section
                      chrome until a save / profile is open, so the
                      content area never sits black and unexplained. -->

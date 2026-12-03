@@ -8,6 +8,19 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-12-03
+
+### New
+- **Six sections instead of eighteen tabs** (Terry's restructure): the section dropdown now reads Character, Inventory, Progress, Profile, Updates, Settings — each section hosts the panels that share its job as expanders inside it. Character holds General, Character, Skills, Vehicle and the new Character Details. Inventory holds Backpack and Bank side by side, Hybrid, TJ's Picks, Search Saves and the new pending-reward tools. Progress holds Missions, Fast Travel, DLC Unlocks and the new Challenges/Lockouts panel. Profile holds the profile tools and the Black Market. The Error Log lives on the Updates page now. Same panels, same values — one door per job, and the layout stays identical as more games land: learn it once, use it everywhere.
+- **Drag-and-drop between Backpack and Bank** (Terry's ask): the two lists sit side by side in Inventory — grab an item and drag it across to move it, or tick items and use the transfer buttons between the lists. Dragging moves the one item you grabbed; the buttons move everything ticked (or the selected item). Modded/custom slots stay exactly as stored either way (Safe Load).
+- **Pending mission rewards** (the console-transfer trick modders use): an item stored as a mission's pending reward is not in your inventory when the save loads, so the game's sanity check never deletes it — the game grants it when you claim the mission's reward. In Inventory, pick a playthrough and mission, then attach the selected backpack or bank item: it moves into that mission's pending rewards and the mission is marked complete with rewards owed. Remove returns the item to your backpack. The written state matches the shape the game itself writes (verified against real saves), and the full attach → save → reload → remove round-trip is harness-tested.
+- **The Raw tab is gone** (Terry: "the raw tab is ancient, that's Rick's"): everything the property grid exposed now lives in readable panels. Character Details carries playtime (in plain words), last saved date, playthrough counters, the badass-mode/awesome-skill/default-weapon toggles, the save GUID with a regenerate button, player stats, and the marketing/training leftovers with a clear button. Progress gained challenge prestiges, plot/active mission numbers, raid lockouts with a clear-all button, and the exploration lists. Inventory gained bank capacity, the slot-record count, and item mementos with a clear button.
+
+### Improved
+- **Help get this editor signed**: the Support section on the Updates page now asks for the one free thing that helps — if the editor did what you needed, star it on GitHub. Stars are what the code-signing folks look at to see a real community behind a project, and signing is what stops Windows warning you about the download.
+- **Save Library arrow, optically centered**: a triangle's visual weight sits a third of the way from its base, so a geometrically centered triangle still reads off-center (Terry's eye caught it). The toggle now shifts 1.5px toward the point in each state so the weight, not the box, sits dead center.
+
+
 ## [1.0.6] - 2026-12-03
 
 ### Added

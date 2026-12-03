@@ -1,0 +1,72 @@
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.InventorySectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
+             mc:Ignorable="d"
+             d:DesignHeight="500"
+             d:DesignWidth="500">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="White" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="4">
+            <TextBlock Text="backpack on the left, bank on the right — drag items between them, or tick items and use the transfer buttons. Dragging moves the item you grabbed; the buttons move everything ticked (or the selected item when nothing is ticked)."
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Margin="0,4,0,6" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ContentControl x:Name="BackpackHost"
+                                Grid.Column="0" />
+                <StackPanel Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Margin="6,0,6,0">
+                    <Button Content="transfer to bank →"
+                            Padding="10,6"
+                            Margin="0,0,0,8"
+                            ToolTip="move the ticked backpack items (or the selected one) into the bank">
+                        <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
+                    </Button>
+                    <Button Content="← transfer to backpack"
+                            Padding="10,6"
+                            ToolTip="move the ticked bank items (or the selected one) into the backpack">
+                        <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
+                    </Button>
+                </StackPanel>
+                <ContentControl x:Name="BankHost"
+                                Grid.Column="2" />
+            </Grid>
+
+            <Expander Header="Hybrid — build custom items"
+                      IsExpanded="False"
+                      Margin="0,8,0,2">
+                <ContentControl x:Name="HybridHost" />
+            </Expander>
+            <Expander Header="TJ's Picks"
+                      IsExpanded="False"
+                      Margin="0,2,0,2">
+                <ContentControl x:Name="TJRecommendationsHost" />
+            </Expander>
+            <Expander Header="Pending mission rewards + mementos"
+                      IsExpanded="False"
+                      Margin="0,2,0,2">
+                <ContentControl x:Name="ExtrasHost" />
+            </Expander>
+            <Expander Header="Search saves"
+                      IsExpanded="False"
+                      Margin="0,2,0,2">
+                <ContentControl x:Name="SearchSavesHost" />
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

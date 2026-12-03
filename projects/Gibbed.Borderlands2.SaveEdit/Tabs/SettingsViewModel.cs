@@ -61,22 +61,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         // filters the dropdown with IsSectionHidden.
         public static readonly string[] SectionNames = new[]
         {
-            "General",
+            // Grouped sections (2026-12-03): six sections, each
+            // hosting the panels that share its job. Saved hide
+            // lists from the old 18-tab layout simply stop matching.
             "Character",
-            "Vehicle",
-            "Fast Travel",
-            "Backpack",
-            "Bank",
-            "Hybrid",
-            "Missions",
-            "Skills",
+            "Inventory",
+            "Progress",
             "Profile",
-            "Black Market",
-            "DLC Unlocks",
-            "Raw",
-            "TJ's Picks",
             "Updates",
-            "Error Log",
         };
 
         private static readonly string[] _ThemeOptionValues = new[]
@@ -1930,229 +1922,66 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public bool HideGeneral
-        {
-            get { return this.GetHidden("General"); }
-            set
-            {
-                if (this.GetHidden("General") != value)
-                {
-                    this.SetHidden("General", value);
-                    this.NotifyOfPropertyChange(nameof(HideGeneral));
-                }
-            }
-        }
-
         public bool HideCharacter
         {
-            get { return this.GetHidden("Character"); }
+            get { return this.IsSectionHidden("Character"); }
             set
             {
-                if (this.GetHidden("Character") != value)
+                if (this.SetSectionHidden("Character", value) == true)
                 {
-                    this.SetHidden("Character", value);
                     this.NotifyOfPropertyChange(nameof(HideCharacter));
                 }
             }
         }
 
-        public bool HideVehicle
+        public bool HideInventory
         {
-            get { return this.GetHidden("Vehicle"); }
+            get { return this.IsSectionHidden("Inventory"); }
             set
             {
-                if (this.GetHidden("Vehicle") != value)
+                if (this.SetSectionHidden("Inventory", value) == true)
                 {
-                    this.SetHidden("Vehicle", value);
-                    this.NotifyOfPropertyChange(nameof(HideVehicle));
+                    this.NotifyOfPropertyChange(nameof(HideInventory));
                 }
             }
         }
 
-
-        public bool HideFastTravel
+        public bool HideProgress
         {
-            get { return this.GetHidden("Fast Travel"); }
+            get { return this.IsSectionHidden("Progress"); }
             set
             {
-                if (this.GetHidden("Fast Travel") != value)
+                if (this.SetSectionHidden("Progress", value) == true)
                 {
-                    this.SetHidden("Fast Travel", value);
-                    this.NotifyOfPropertyChange(nameof(HideFastTravel));
-                }
-            }
-        }
-
-        public bool HideBackpack
-        {
-            get { return this.GetHidden("Backpack"); }
-            set
-            {
-                if (this.GetHidden("Backpack") != value)
-                {
-                    this.SetHidden("Backpack", value);
-                    this.NotifyOfPropertyChange(nameof(HideBackpack));
-                }
-            }
-        }
-
-        public bool HideBank
-        {
-            get { return this.GetHidden("Bank"); }
-            set
-            {
-                if (this.GetHidden("Bank") != value)
-                {
-                    this.SetHidden("Bank", value);
-                    this.NotifyOfPropertyChange(nameof(HideBank));
-                }
-            }
-        }
-
-        // Added 2026-12-01 (TJRitz fork): Search Saves section.
-        public bool HideSearchSaves
-        {
-            get { return this.GetHidden("Search Saves"); }
-            set
-            {
-                if (this.GetHidden("Search Saves") != value)
-                {
-                    this.SetHidden("Search Saves", value);
-                    this.NotifyOfPropertyChange(nameof(HideSearchSaves));
-                }
-            }
-        }
-
-        public bool HideHybrid
-        {
-            get { return this.GetHidden("Hybrid"); }
-            set
-            {
-                if (this.GetHidden("Hybrid") != value)
-                {
-                    this.SetHidden("Hybrid", value);
-                    this.NotifyOfPropertyChange(nameof(HideHybrid));
-                }
-            }
-        }
-
-        public bool HideMissions
-        {
-            get { return this.GetHidden("Missions"); }
-            set
-            {
-                if (this.GetHidden("Missions") != value)
-                {
-                    this.SetHidden("Missions", value);
-                    this.NotifyOfPropertyChange(nameof(HideMissions));
-                }
-            }
-        }
-
-        public bool HideSkills
-        {
-            get { return this.GetHidden("Skills"); }
-            set
-            {
-                if (this.GetHidden("Skills") != value)
-                {
-                    this.SetHidden("Skills", value);
-                    this.NotifyOfPropertyChange(nameof(HideSkills));
+                    this.NotifyOfPropertyChange(nameof(HideProgress));
                 }
             }
         }
 
         public bool HideProfile
         {
-            get { return this.GetHidden("Profile"); }
+            get { return this.IsSectionHidden("Profile"); }
             set
             {
-                if (this.GetHidden("Profile") != value)
+                if (this.SetSectionHidden("Profile", value) == true)
                 {
-                    this.SetHidden("Profile", value);
                     this.NotifyOfPropertyChange(nameof(HideProfile));
-                }
-            }
-        }
-
-        public bool HideBlackMarket
-        {
-            get { return this.GetHidden("Black Market"); }
-            set
-            {
-                if (this.GetHidden("Black Market") != value)
-                {
-                    this.SetHidden("Black Market", value);
-                    this.NotifyOfPropertyChange(nameof(HideBlackMarket));
-                }
-            }
-        }
-
-
-        public bool HideDlcUnlocks
-        {
-            get { return this.GetHidden("DLC Unlocks"); }
-            set
-            {
-                if (this.GetHidden("DLC Unlocks") != value)
-                {
-                    this.SetHidden("DLC Unlocks", value);
-                    this.NotifyOfPropertyChange(nameof(HideDlcUnlocks));
-                }
-            }
-        }
-
-        public bool HideRaw
-        {
-            get { return this.GetHidden("Raw"); }
-            set
-            {
-                if (this.GetHidden("Raw") != value)
-                {
-                    this.SetHidden("Raw", value);
-                    this.NotifyOfPropertyChange(nameof(HideRaw));
-                }
-            }
-        }
-
-        public bool HideTJRecommendations
-        {
-            get { return this.GetHidden("TJ's Picks"); }
-            set
-            {
-                if (this.GetHidden("TJ's Picks") != value)
-                {
-                    this.SetHidden("TJ's Picks", value);
-                    this.NotifyOfPropertyChange(nameof(HideTJRecommendations));
                 }
             }
         }
 
         public bool HideUpdates
         {
-            get { return this.GetHidden("Updates"); }
+            get { return this.IsSectionHidden("Updates"); }
             set
             {
-                if (this.GetHidden("Updates") != value)
+                if (this.SetSectionHidden("Updates", value) == true)
                 {
-                    this.SetHidden("Updates", value);
                     this.NotifyOfPropertyChange(nameof(HideUpdates));
                 }
             }
         }
 
-        public bool HideErrorLog
-        {
-            get { return this.GetHidden("Error Log"); }
-            set
-            {
-                if (this.GetHidden("Error Log") != value)
-                {
-                    this.SetHidden("Error Log", value);
-                    this.NotifyOfPropertyChange(nameof(HideErrorLog));
-                }
-            }
-        }
 
         // Added 2026-12-01 (TJRitz fork): Game Patches. The editor
         // can disable the game's item sanity check itself (the
