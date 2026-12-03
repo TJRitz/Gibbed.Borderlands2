@@ -147,21 +147,25 @@
                                     Margin="0,4,0,0">
                             <Button Margin="3"
                                     Content="delete ticked"
+                                    cal:Action.Target="{Binding}"
                                     ToolTip="delete every ticked mission in this playthrough">
                                 <cal:Message.Attach>[Event Click] = [Action DoDeleteTicked]</cal:Message.Attach>
                             </Button>
                             <Button Margin="3"
                                     Content="tick all"
+                                    cal:Action.Target="{Binding}"
                                     ToolTip="tick every mission in this playthrough">
                                 <cal:Message.Attach>[Event Click] = [Action DoTickAll]</cal:Message.Attach>
                             </Button>
                             <Button Margin="3"
                                     Content="untick all"
+                                    cal:Action.Target="{Binding}"
                                     ToolTip="untick every mission in this playthrough">
                                 <cal:Message.Attach>[Event Click] = [Action DoUntickAll]</cal:Message.Attach>
                             </Button>
                             <Button Margin="3"
                                     Content="clear pending rewards"
+                                    cal:Action.Target="{Binding}"
                                     ToolTip="clear the waiting mission rewards for this playthrough — the missions stay">
                                 <cal:Message.Attach>[Event Click] = [Action DoClearPendingRewards]</cal:Message.Attach>
                             </Button>
