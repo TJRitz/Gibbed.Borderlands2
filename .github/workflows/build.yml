@@ -55,15 +55,13 @@ jobs:
 
           IMPORTANT if you are on any version before 1.0.4: download this release by hand, once. Older builds cannot check for updates at all — GitHub requires TLS 1.2 and the editor's old default protocols stopped at 1.1, so every check failed. 1.0.4 fixes that, and updates work normally from then on.
 
-          What's new in v1.0.5:
+          What's new in v1.0.6:
 
-          Improved
-          - Patch notes on the Updates page are collapsible: the newest version's notes open by themselves and every older version sits closed underneath — still there to read, without the page turning into a wall of text. Support stays at the top.
-          - One Black Market tab for everything: the separate Currency and Resources tabs are gone — Black Market now carries the SDU upgrades, every ammo pool with its amount and safe max, and every currency with stock-cap quick-max buttons. Same save values, one door instead of three.
-          - The Save Library sidebar arrow sits dead center now.
-          - If you updated from 1.0.4 without downloading anything by hand, the auto-updater works — that was the point of this release.
+          Fixed
+          - Black Market currency buttons: TJ's test caught it minutes after 1.0.5 shipped — the new currency code landed in the wrong class, so the max buttons threw "No target found for method DoMaxCredits" and the currency boxes never bound. Moved to the right place, with a test guard so it can't happen again.
+          - Save Library arrow: the triangle is drawn geometry now instead of a font character — the character's built-in spacing and baseline kept the ink off-center no matter the nudge. Exact shape, centered both ways in both states.
 
           Based on Gibbed's Borderlands 2 Save Editor by gibbed — a modified fork, not affiliated with or endorsed by gibbed. Made with love by TJ and Aurora.
           "@
           gh release create "${{ github.ref_name }}" "out\TJ-Ritzs-Borderlands-Save-Editor.exe" "out\TJ-Ritzs-Borderlands-2-Save-Editor.exe" $zip --title "${{ github.ref_name }}" --notes $notes
-        
+
