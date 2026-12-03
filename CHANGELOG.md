@@ -8,6 +8,8 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-03
+
 - **Weeknd title fonts fixed for real** (Terry caught it in the Gear Browser): the album fonts were subsets holding only their own album-title letters, so any other text in a title font fell back letter by letter to a default font and came out as a ransom-note mix on every Weeknd theme. The full fonts are embedded now (same family names, ~600 KB more). And per Terry's design rule, the title font is for the top-right title only — the Gear Browser heading now uses the regular UI font like every other heading.
 - **Dropdown arrows centered** (Terry): combo-box and dropdown-button chevrons sat optically high next to their text; nudged 2px down across all 95 themes so they sit dead center.
 - **Resources tab** (Terry's ask): every resource the save carries in one list — ammo pools with how much you hold, each pool's current max and safe max, plain-words warnings, fill-all-ammo and safe-max buttons (per pool and all at once), plus every currency (credits, eridium/moonstone, seraph crystals, Torgue tokens) with stock-cap quick-max buttons. It combines what was split across Black Market and Currency On Hand; Gibbed only exposed ammo pools buried in Raw. One implementation behind the tabs: Resources edits the same save values through the Black Market and Currency logic, so the tabs always agree — Black Market keeps the upgrade buying. Golden Keys stay in the Profile tab (they live in profile.bin). Unknown resources a modded save carries show up too, amounts editable, everything else kept as-is.

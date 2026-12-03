@@ -83,7 +83,7 @@
                     Margin="4">
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">
-                <Run Text="Coming in the next update" FontWeight="Bold" FontSize="15" />
+                <Run Text="What's new in v1.0.4" FontWeight="Bold" FontSize="15" />
             </TextBlock>
             <TextBlock Text="Resources tab" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
