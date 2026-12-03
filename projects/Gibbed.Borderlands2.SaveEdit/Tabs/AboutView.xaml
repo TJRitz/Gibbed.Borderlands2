@@ -77,7 +77,7 @@
             <Run Text="Support" FontWeight="Bold" FontSize="15" />
             <LineBreak />
             <Run Text="consider supporting me — money is welcome, if you want to pay me go right ahead, my PayPal is " /><Hyperlink NavigateUri="https://www.paypal.me/TerryRitzXO" RequestNavigate="OnExternalLinkClick">paypal.me/TerryRitzXO</Hyperlink><Run Text=". but honestly the best way to support me is both — donating, and signing up for Muse with my invite code " /><Run Text="RUKGL1" FontWeight="Bold" /><Run Text=". that's what keeps Aurora working, and keeping her working is what keeps this editor (and my music) going. no pressure either way, anything helps. sign up at " /><Hyperlink NavigateUri="https://muse.ai/"
-                                                   RequestNavigate="OnExternalLinkClick">muse.ai</Hyperlink><Run Text=", then redeem the code in Settings within 48 hours of joining — on the website it's Settings, General, Usage, Redeem invite code; in the app it's Settings, Redeem." />
+                                                   RequestNavigate="OnExternalLinkClick">muse.ai</Hyperlink><Run Text=", then redeem the code in Settings within 48 hours of joining — on the website it's Settings, General, Usage, Redeem invite code; in the app it's Settings, Usage, Redeem referral code." />
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
