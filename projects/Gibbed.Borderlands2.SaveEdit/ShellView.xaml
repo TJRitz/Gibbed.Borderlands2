@@ -322,6 +322,16 @@
                                 <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Dawn FM (Collector's)">
                                     <Setter Property="FontSize" Value="34" />
                                 </DataTrigger>
+                                <!-- Starboy (Terry, 2026-12-03: "make the Starboy font
+                                     bigger... the fix never went out before" — he was
+                                     right, this trigger was missing and the title sat
+                                     at the default 28). Frisans Std Black measured:
+                                     ink/em 0.935, line height 49px at size 48 — fits
+                                     the 52px title block and fills it like Kiss Land
+                                     does at 52. -->
+                                <DataTrigger Binding="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=Theme}" Value="Starboy">
+                                    <Setter Property="FontSize" Value="48" />
+                                </DataTrigger>
                                 <!-- Community theme title size (2026-12-01):
                                      Ki11er Six in Impact Bold at the fixed
                                      52px title block, sized per the
