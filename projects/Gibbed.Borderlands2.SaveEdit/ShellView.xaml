@@ -579,6 +579,18 @@
                                                         <CubicEase EasingMode="EaseOut" />
                                                     </DoubleAnimation.EasingFunction>
                                                 </DoubleAnimation>
+                                                <!-- Fade in with the slide (2026-12-03): the
+                                                     panel used to pop its content in at full
+                                                     opacity mid-slide; it now eases in over
+                                                     the same 220 ms. -->
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                 From="0"
+                                                                 To="1"
+                                                                 Duration="0:0:0.22">
+                                                    <DoubleAnimation.EasingFunction>
+                                                        <CubicEase EasingMode="EaseOut" />
+                                                    </DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
                                             </Storyboard>
                                         </BeginStoryboard>
                                     </DataTrigger.EnterActions>
@@ -586,6 +598,13 @@
                                         <BeginStoryboard>
                                             <Storyboard>
                                                 <DoubleAnimation Storyboard.TargetProperty="Width"
+                                                                 To="0"
+                                                                 Duration="0:0:0.18">
+                                                    <DoubleAnimation.EasingFunction>
+                                                        <CubicEase EasingMode="EaseIn" />
+                                                    </DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
                                                                  To="0"
                                                                  Duration="0:0:0.18">
                                                     <DoubleAnimation.EasingFunction>
@@ -603,7 +622,8 @@
                                     Width="320"
                                     HorizontalAlignment="Left" />
                 </Border>
-            <Grid Grid.Column="2">
+            <Grid Grid.Column="2"
+                  ClipToBounds="True">
                 <!-- Fixed 2026-12-01: Content binds to
                      ShellViewModel.ActiveSectionView, which locates
                      and binds the section view under a guard. The
@@ -614,7 +634,8 @@
                 <ContentControl x:Name="SectionHost"
                                 Content="{Binding Path=ActiveSectionView}"
                                 IsEnabled="{Binding Path=IsActiveSectionEnabled}" />
-                <xctk:PropertyGrid AutoGenerateProperties="False"
+                <xctk:PropertyGrid x:Name="RawPropertyGrid"
+                                                   AutoGenerateProperties="False"
                                                    PropertyContainerStyle="{StaticResource ThemedPropertyItemStyle}"
                                                    SelectedObject="{Binding Path=SaveFile.SaveGame}"
                                                    ShowTitle="False"
@@ -777,7 +798,8 @@
                 <!-- Empty states: shown over the (disabled) section
                      chrome until a save / profile is open, so the
                      content area never sits black and unexplained. -->
-                <Grid Background="Transparent"
+                <Grid x:Name="SaveEmptyState"
+                      Background="Transparent"
                       Visibility="{Binding Path=ShowSaveEmptyState, Converter={StaticResource BooleanToVisibilityConverter1}}">
                     <Border Background="{DynamicResource TjSurface}"
                             BorderBrush="{DynamicResource TjBorder}"
@@ -803,7 +825,8 @@
                         </StackPanel>
                     </Border>
                 </Grid>
-                <Grid Background="Transparent"
+                <Grid x:Name="ProfileEmptyState"
+                      Background="Transparent"
                       Visibility="{Binding Path=ShowProfileEmptyState, Converter={StaticResource BooleanToVisibilityConverter1}}">
                     <Border Background="{DynamicResource TjSurface}"
                             BorderBrush="{DynamicResource TjBorder}"

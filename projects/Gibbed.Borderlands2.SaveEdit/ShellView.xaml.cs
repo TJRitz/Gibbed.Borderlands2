@@ -20,13 +20,95 @@
  *    distribution.
  */
 
+using System;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+
 namespace Gibbed.Borderlands2.SaveEdit
 {
     public partial class ShellView
     {
+        // Section transitions (Terry, 2026-12-03): switching sections
+        // used to be a hard instant cut — the new section snapped in
+        // with no motion at all. The incoming section now fades in
+        // with a short 10px rise (180 ms, ease-out), so switches feel
+        // fluid without bounce or layout shift. Only Opacity and
+        // RenderTransform animate (GPU-friendly, no layout cost), and
+        // the whole thing stands down when Windows' "animate controls"
+        // setting is off. The Save Library panel keeps its own width
+        // slide in ShellView.xaml, now with a matching fade.
+        private static readonly Duration TransitionDuration =
+            new Duration(TimeSpan.FromMilliseconds(180));
+
+        private object _LastSectionContent;
+
         public ShellView()
         {
             this.InitializeComponent();
+
+            var descriptor = DependencyPropertyDescriptor.FromProperty(
+                ContentControl.ContentProperty,
+                typeof(ContentControl));
+            descriptor.AddValueChanged(
+                this.SectionHost,
+                this.OnSectionContentChanged);
+
+            this.RawPropertyGrid.IsVisibleChanged += this.OnOverlayVisibleChanged;
+            this.SaveEmptyState.IsVisibleChanged += this.OnOverlayVisibleChanged;
+            this.ProfileEmptyState.IsVisibleChanged += this.OnOverlayVisibleChanged;
+        }
+
+        private void OnSectionContentChanged(object sender, EventArgs e)
+        {
+            var content = this.SectionHost.Content;
+            if (object.ReferenceEquals(content, this._LastSectionContent) == true)
+            {
+                return;
+            }
+
+            this._LastSectionContent = content;
+            AnimateIn(this.SectionHost);
+        }
+
+        private void OnOverlayVisibleChanged(
+            object sender,
+            DependencyPropertyChangedEventArgs e)
+        {
+            var element = sender as FrameworkElement;
+            if (element != null && element.IsVisible == true)
+            {
+                AnimateIn(element);
+            }
+        }
+
+        private static void AnimateIn(FrameworkElement element)
+        {
+            if (SystemParameters.ClientAreaAnimation == false)
+            {
+                element.Opacity = 1;
+                element.RenderTransform = null;
+                return;
+            }
+
+            var translate = new TranslateTransform(0, 10);
+            element.RenderTransform = translate;
+
+            var ease = new CubicEase() { EasingMode = EasingMode.EaseOut };
+
+            var fade = new DoubleAnimation(0, 1, TransitionDuration)
+            {
+                EasingFunction = ease,
+            };
+            var rise = new DoubleAnimation(10, 0, TransitionDuration)
+            {
+                EasingFunction = ease,
+            };
+
+            element.BeginAnimation(UIElement.OpacityProperty, fade);
+            translate.BeginAnimation(TranslateTransform.YProperty, rise);
         }
     }
 }

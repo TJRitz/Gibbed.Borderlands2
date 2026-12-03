@@ -80,6 +80,10 @@
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                 <Run Text="— NesManiac re-tested v1.0.2 and the Missions buttons still said &quot;nothing is ticked&quot; on UVHM — the first fix pinned each button to the tab on screen, but the UI framework caches that aim once and never re-aims after a tab switch. The four buttons now hand the on-screen playthrough to the Missions tab at the moment you click, so there is no cached aim left to go stale: delete ticked, tick all, untick all and clear pending rewards always act on the missions you're looking at. Verified with a two-playthrough test harness — ticking a UVHM mission and deleting now reaches the &quot;delete 1 ticked mission from uvhm?&quot; confirmation and touches nothing else. Thanks again to NesManiac for testing twice." />
             </TextBlock>
+            <TextBlock Text="Smooth section transitions" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                <Run Text="— switching sections used to be a hard instant cut. The incoming section now fades in with a short, gentle rise (about a fifth of a second, no bounce), the Save Library fades as it slides, and the Raw grid and empty-state cards ease in the same way. Only fade and motion animate, so nothing stutters or shifts layout — and if Windows' animate-controls setting is off, the editor respects it and switches instantly like before." />
+            </TextBlock>
             <TextBlock TextWrapping="Wrap"
                        Foreground="{DynamicResource TjText}">
                 <Run Text="What's new in v1.0.2" FontWeight="Bold" FontSize="15" />

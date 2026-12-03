@@ -9,6 +9,7 @@ those lines into that version's section.
 ## [Unreleased]
 
 - **Missions tab buttons, fixed for real** (NesManiac re-tested v1.0.2 and reported the same "nothing is ticked" error — thank you for sticking with it): v1.0.2 pinned each button's action target to the playthrough tab on screen, but Caliburn.Micro resolves that target once and caches it, so after a tab switch the buttons still fired on the first playthrough. The four buttons (delete ticked, tick all, untick all, clear pending rewards) now route through the Missions tab itself, handing it the playthrough that is on screen at the moment of the click — there is no cached target left to go stale, so the action always lands on the missions you're looking at. Verified with a two-playthrough harness: ticking a UVHM mission through its group row and deleting via the new route reaches the "delete 1 ticked mission from uvhm?" confirmation and deletes only from UVHM; tick-all, untick-all and clear-pending-rewards are scoped the same way (30/30 checks pass).
+- **Smooth section transitions** (Terry's video ask): switching sections used to be a hard instant cut. The incoming section now fades in with a short 10px rise — 180 ms, ease-out, no bounce — and the Save Library panel fades as it slides. Only opacity and transform animate, so there's no layout cost or stutter, and the motion stands down entirely when Windows' "animate controls" setting is off. The Raw grid and the empty-state cards ease in the same way.
 
 ## [1.0.2] - 2026-12-03
 
