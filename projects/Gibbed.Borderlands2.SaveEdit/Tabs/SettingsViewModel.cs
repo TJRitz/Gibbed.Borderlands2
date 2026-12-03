@@ -73,6 +73,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Skills",
             "Profile",
             "Black Market",
+            "Resources",
             "DLC Unlocks",
             "Raw",
             "TJ's Picks",
@@ -2055,6 +2056,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this.SetHidden("Black Market", value);
                     this.NotifyOfPropertyChange(nameof(HideBlackMarket));
+                }
+            }
+        }
+
+        public bool HideResources
+        {
+            get { return this.GetHidden("Resources"); }
+            set
+            {
+                if (this.GetHidden("Resources") != value)
+                {
+                    this.SetHidden("Resources", value);
+                    this.NotifyOfPropertyChange(nameof(HideResources));
                 }
             }
         }

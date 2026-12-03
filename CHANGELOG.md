@@ -8,6 +8,7 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+- **Resources tab** (Terry's ask): every resource the save carries in one list — ammo pools with how much you hold, each pool's current max and safe max, plain-words warnings, fill-all-ammo and safe-max buttons (per pool and all at once), plus every currency (credits, eridium/moonstone, seraph crystals, Torgue tokens) with stock-cap quick-max buttons. It combines what was split across Black Market and Currency On Hand; Gibbed only exposed ammo pools buried in Raw. One implementation behind the tabs: Resources edits the same save values through the Black Market and Currency logic, so the tabs always agree — Black Market keeps the upgrade buying. Golden Keys stay in the Profile tab (they live in profile.bin). Unknown resources a modded save carries show up too, amounts editable, everything else kept as-is.
 - **Starboy title size** (Terry): the Starboy theme's title was stuck at the default 28 — its per-theme size never shipped. It now renders at 48 (Frisans Std Black measured: 49px line height, filling the 52px title block like Kiss Land does).
 
 ## [1.0.3] - 2026-12-03

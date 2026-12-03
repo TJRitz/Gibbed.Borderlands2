@@ -62,6 +62,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private SkillsViewModel _Skills;
         private ProfileViewModel _Profile;
         private BlackMarketViewModel _BlackMarket;
+        private ResourcesViewModel _Resources;
         private DlcUnlocksViewModel _DlcUnlocks;
         private SearchSavesViewModel _SearchSaves;
         private SaveLibraryViewModel _SaveLibrary;
@@ -249,6 +250,20 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Added 2026-12-03: Resources tab (every resource the save
+        // carries in one list; forwards to Black Market + Currency).
+        [Import(typeof(ResourcesViewModel))]
+        public ResourcesViewModel Resources
+        {
+            get { return this._Resources; }
+
+            set
+            {
+                this._Resources = value;
+                this.NotifyOfPropertyChange(nameof(Resources));
+            }
+        }
+
         // Added 2026-12-01: DLC Unlocks tab (per-DLC stations,
         // missions, OP10, profile heads & skins).
         [Import(typeof(DlcUnlocksViewModel))]
@@ -418,7 +433,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // section renders immediately — save or no save. Save-gated
         // sections stay disabled until a save opens and show an
         // empty-state card instead of a black pane.
-        private int _SelectedSectionIndex = 16;
+        private int _SelectedSectionIndex = 17; // Updates (was 16 before Resources shifted the indices, 2026-12-03)
 
         // Section indices, in picker order. Raw (14) has no viewmodel
         // — its PropertyGrid is hosted directly in ShellView.
@@ -439,12 +454,15 @@ namespace Gibbed.Borderlands2.SaveEdit
         private const int SectionSkills = 10;
         private const int SectionProfile = 11;
         private const int SectionBlackMarket = 12;
-        private const int SectionDlcUnlocks = 13;
-        private const int SectionRaw = 14;
-        private const int SectionTJRecommendations = 15;
-        private const int SectionUpdates = 16;
-        private const int SectionErrorLog = 17;
-        private const int SectionSettings = 18;
+        // Resources (13) added 2026-12-03, after Black Market;
+        // everything below shifted by one, XAML pickers match.
+        private const int SectionResources = 13;
+        private const int SectionDlcUnlocks = 14;
+        private const int SectionRaw = 15;
+        private const int SectionTJRecommendations = 16;
+        private const int SectionUpdates = 17;
+        private const int SectionErrorLog = 18;
+        private const int SectionSettings = 19;
         private bool _steamCloudWarningShown;
         private bool _IsHybridSelected;
         private bool _IsTJRecommendationsSelected;
@@ -880,6 +898,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case SectionSkills: return this._Skills;
                 case SectionProfile: return this._Profile;
                 case SectionBlackMarket: return this._BlackMarket;
+                case SectionResources: return this._Resources;
                 case SectionDlcUnlocks: return this._DlcUnlocks;
                 case SectionTJRecommendations: return this._TJRecommendations;
                 case SectionUpdates: return this._About;
