@@ -152,6 +152,101 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
+        <Expander Header="currency"
+                  IsExpanded="True"
+                  Margin="0,10,0,0">
+            <StackPanel>
+                <Grid Margin="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0.35*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Credits:" />
+                    <xctk:IntegerUpDown Grid.Column="1"
+                                        Margin="6,0"
+                                        Width="140"
+                                        Minimum="0"
+                                        Value="{Binding Path=Credits, UpdateSourceTrigger=PropertyChanged}"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        Foreground="{DynamicResource TjText}" />
+                    <Button Grid.Column="2"
+                            Margin="3,0"
+                            Content="max"
+                            ToolTip="set credits to the stock cap (99,999,999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
+                        <cal:Message.Attach>[Event Click] = [Action DoMaxCredits]</cal:Message.Attach>
+                    </Button>
+                </Grid>
+                <Grid Margin="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0.35*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="{Binding Path=EridiumLabel}" />
+                    <xctk:IntegerUpDown Grid.Column="1"
+                                        Margin="6,0"
+                                        Width="140"
+                                        Minimum="0"
+                                        Value="{Binding Path=Eridium, UpdateSourceTrigger=PropertyChanged}"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        Foreground="{DynamicResource TjText}" />
+                    <Button Grid.Column="2"
+                            Margin="3,0"
+                            Content="max"
+                            ToolTip="set to the stock cap (500) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
+                        <cal:Message.Attach>[Event Click] = [Action DoMaxEridium]</cal:Message.Attach>
+                    </Button>
+                </Grid>
+                <Grid Margin="2"
+                      Visibility="{Binding Path=ShowBl2Currencies, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0.35*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Seraph Crystals:" />
+                    <xctk:IntegerUpDown Grid.Column="1"
+                                        Margin="6,0"
+                                        Width="140"
+                                        Minimum="0"
+                                        Value="{Binding Path=SeraphCrystals, UpdateSourceTrigger=PropertyChanged}"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        Foreground="{DynamicResource TjText}" />
+                </Grid>
+                <Grid Margin="2"
+                      Visibility="{Binding Path=ShowBl2Currencies, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0.35*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Torgue Tokens:" />
+                    <xctk:IntegerUpDown Grid.Column="1"
+                                        Margin="6,0"
+                                        Width="140"
+                                        Minimum="0"
+                                        Value="{Binding Path=TorgueTokens, UpdateSourceTrigger=PropertyChanged}"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        Foreground="{DynamicResource TjText}" />
+                </Grid>
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           Text="amounts above the stock caps are allowed — the game trims them back on load unless the currency-cap Game Patch (Settings) is applied. Golden Keys live in profile.bin — those are in the Profile tab." />
+            </StackPanel>
+        </Expander>
     </StackPanel>
     </ScrollViewer>
 </UserControl>

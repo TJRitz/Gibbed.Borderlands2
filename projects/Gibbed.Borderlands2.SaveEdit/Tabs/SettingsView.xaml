@@ -385,10 +385,6 @@
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"
                       IsChecked="{Binding Path=HideVehicle, Mode=TwoWay}" />
-            <CheckBox Content="Currency"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideCurrency, Mode=TwoWay}" />
             <CheckBox Content="Fast Travel"
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"
@@ -425,10 +421,6 @@
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"
                       IsChecked="{Binding Path=HideBlackMarket, Mode=TwoWay}" />
-            <CheckBox Content="Resources"
-                      Margin="0,2,0,2"
-                      Foreground="{DynamicResource TjText}"
-                      IsChecked="{Binding Path=HideResources, Mode=TwoWay}" />
             <CheckBox Content="DLC Unlocks"
                       Margin="0,2,0,2"
                       Foreground="{DynamicResource TjText}"

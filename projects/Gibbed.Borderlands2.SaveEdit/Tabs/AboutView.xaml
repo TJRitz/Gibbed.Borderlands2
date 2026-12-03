@@ -87,6 +87,10 @@
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— the patch notes on this page are collapsible now: the newest version opens by itself and every older version sits closed underneath, still there to read without turning the page into a wall of text. And if you're reading this after updating from 1.0.4 without downloading anything by hand — the auto-updater works." />
                     </TextBlock>
+                    <TextBlock Text="One Black Market tab for everything" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— three tabs were carrying the same save values, so now there's one: Black Market holds the SDU upgrades, every ammo pool with its amount and safe max, and every currency with stock-cap quick-max buttons. The separate Currency and Resources tabs are gone. Same values, same warnings, one door." />
+                    </TextBlock>
                 </StackPanel>
             </Expander>
             <Expander Header="What's new in v1.0.4" IsExpanded="False" Margin="0,4,0,4">

@@ -883,5 +883,125 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return "";
             }
         }
+        // Currency (folded in 2026-12-03, Terry's consolidation: one
+        // Black Market tab carries SDUs, ammo, and currencies — the
+        // separate Currency and Resources tabs are gone). These
+        // forward to the Currency On Hand view model, which owns
+        // the save fields; this tab owns no currency data itself.
+        public const int StockMaxCredits = 99999999;
+        public const int StockMaxEridium = 500;
+
+        private CurrencyOnHandViewModel _Currency;
+
+        [Import(typeof(CurrencyOnHandViewModel))]
+        public CurrencyOnHandViewModel Currency
+        {
+            get { return this._Currency; }
+            set
+            {
+                if (this._Currency != value)
+                {
+                    if (this._Currency != null)
+                    {
+                        ((PropertyChangedBase)this._Currency).PropertyChanged -=
+                            this.OnCurrencyPropertyChanged;
+                    }
+
+                    this._Currency = value;
+
+                    if (this._Currency != null)
+                    {
+                        ((PropertyChangedBase)this._Currency).PropertyChanged +=
+                            this.OnCurrencyPropertyChanged;
+                    }
+
+                    this.NotifyCurrencyChanged();
+                }
+            }
+        }
+
+        public int Credits
+        {
+            get { return this._Currency == null ? 0 : this._Currency.Credits; }
+            set
+            {
+                if (this._Currency != null)
+                {
+                    this._Currency.Credits = value;
+                }
+            }
+        }
+
+        public string EridiumLabel
+        {
+            get { return this._Currency == null ? "Eridium:" : this._Currency.EridiumLabel; }
+        }
+
+        public int Eridium
+        {
+            get { return this._Currency == null ? 0 : this._Currency.Eridium; }
+            set
+            {
+                if (this._Currency != null)
+                {
+                    this._Currency.Eridium = value;
+                }
+            }
+        }
+
+        public bool ShowBl2Currencies
+        {
+            get { return this._Currency != null && this._Currency.ShowBl2Currencies; }
+        }
+
+        public int SeraphCrystals
+        {
+            get { return this._Currency == null ? 0 : this._Currency.SeraphCrystals; }
+            set
+            {
+                if (this._Currency != null)
+                {
+                    this._Currency.SeraphCrystals = value;
+                }
+            }
+        }
+
+        public int TorgueTokens
+        {
+            get { return this._Currency == null ? 0 : this._Currency.TorgueTokens; }
+            set
+            {
+                if (this._Currency != null)
+                {
+                    this._Currency.TorgueTokens = value;
+                }
+            }
+        }
+
+        public void DoMaxCredits()
+        {
+            this.Credits = StockMaxCredits;
+        }
+
+        public void DoMaxEridium()
+        {
+            this.Eridium = StockMaxEridium;
+        }
+
+        private void OnCurrencyPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            this.NotifyCurrencyChanged();
+        }
+
+        private void NotifyCurrencyChanged()
+        {
+            this.NotifyOfPropertyChange(nameof(Credits));
+            this.NotifyOfPropertyChange(nameof(Eridium));
+            this.NotifyOfPropertyChange(nameof(EridiumLabel));
+            this.NotifyOfPropertyChange(nameof(ShowBl2Currencies));
+            this.NotifyOfPropertyChange(nameof(SeraphCrystals));
+            this.NotifyOfPropertyChange(nameof(TorgueTokens));
+        }
+
     }
 }

@@ -64,7 +64,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             "General",
             "Character",
             "Vehicle",
-            "Currency",
             "Fast Travel",
             "Backpack",
             "Bank",
@@ -73,7 +72,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Skills",
             "Profile",
             "Black Market",
-            "Resources",
             "DLC Unlocks",
             "Raw",
             "TJ's Picks",
@@ -1929,18 +1927,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public bool HideCurrency
-        {
-            get { return this.GetHidden("Currency"); }
-            set
-            {
-                if (this.GetHidden("Currency") != value)
-                {
-                    this.SetHidden("Currency", value);
-                    this.NotifyOfPropertyChange(nameof(HideCurrency));
-                }
-            }
-        }
 
         public bool HideFastTravel
         {
@@ -2060,18 +2046,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public bool HideResources
-        {
-            get { return this.GetHidden("Resources"); }
-            set
-            {
-                if (this.GetHidden("Resources") != value)
-                {
-                    this.SetHidden("Resources", value);
-                    this.NotifyOfPropertyChange(nameof(HideResources));
-                }
-            }
-        }
 
         public bool HideDlcUnlocks
         {

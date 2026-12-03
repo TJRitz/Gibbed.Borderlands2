@@ -188,8 +188,6 @@
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideCharacter, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Vehicle"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideVehicle, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Currency"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideCurrency, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Fast Travel"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideFastTravel, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Backpack"
@@ -208,8 +206,6 @@
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProfile, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Black Market"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBlackMarket, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-                <ComboBoxItem Content="Resources"
-                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideResources, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="DLC Unlocks"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideDlcUnlocks, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Raw"
@@ -467,8 +463,6 @@
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideCharacter, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Vehicle"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideVehicle, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Currency"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideCurrency, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Fast Travel"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideFastTravel, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Backpack"
@@ -487,8 +481,6 @@
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProfile, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Black Market"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideBlackMarket, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
-            <ListBoxItem Content="Resources"
-                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideResources, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="DLC Unlocks"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideDlcUnlocks, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Raw"

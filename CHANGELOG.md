@@ -12,6 +12,7 @@ those lines into that version's section.
 
 ### Improved
 - **Patch notes on the Updates page are collapsible** (Terry's idea): the latest version's notes open by default and every older version sits closed underneath — still there to read, without the page turning into a wall of text. Support stays at the top.
+- **One Black Market tab for everything** (Terry's consolidation): the separate Currency and Resources tabs are gone — Black Market now carries the SDU upgrades, every ammo pool with its amount and safe max, and every currency with stock-cap quick-max buttons, all in one place. Same save values as before, one door instead of three.
 
 ## [1.0.4] - 2026-12-03
 
