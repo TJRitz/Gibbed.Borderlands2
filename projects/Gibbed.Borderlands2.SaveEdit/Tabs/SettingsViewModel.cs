@@ -456,6 +456,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                     _CheckForUpdatesOnStartup = ((JsonBool)value).Value;
                 }
 
+                if (root.TryGetValue("autoInstallUpdates", out value) == true &&
+                    value is JsonBool)
+                {
+                    _AutoInstallUpdates = ((JsonBool)value).Value;
+                }
+
                 if (root.TryGetValue("autoBackupOnOpen", out value) == true &&
                     value is JsonBool)
                 {
@@ -607,6 +613,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 root.Add("autoMaximize", new JsonBool(_AutoMaximize));
                 root.Add("checkForUpdatesOnStartup", new JsonBool(_CheckForUpdatesOnStartup));
+                root.Add("autoInstallUpdates", new JsonBool(_AutoInstallUpdates));
                 root.Add("autoBackupOnOpen", new JsonBool(_AutoBackupOnOpen));
                 root.Add("rememberLastFolder", new JsonBool(_RememberLastFolder));
                 root.Add("confirmBeforeOverwrite", new JsonBool(_ConfirmBeforeOverwrite));
@@ -771,6 +778,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 EnsureLoaded();
                 return _AutoMaximize;
+            }
+        }
+
+        public static bool CurrentAutoInstallUpdates
+        {
+            get
+            {
+                EnsureLoaded();
+                return _AutoInstallUpdates;
             }
         }
 
@@ -1635,6 +1651,31 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 _CheckForUpdatesOnStartup = value;
                 this.NotifyOfPropertyChange(nameof(CheckForUpdatesOnStartup));
+                Save();
+            }
+        }
+
+        // Added 2026-12-03 (TJRitz fork): when on, an update found
+        // by the startup check installs itself without waiting for
+        // the Update now click. Off by default.
+        public bool AutoInstallUpdates
+        {
+            get
+            {
+                EnsureLoaded();
+                return _AutoInstallUpdates;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (_AutoInstallUpdates == value)
+                {
+                    return;
+                }
+
+                _AutoInstallUpdates = value;
+                this.NotifyOfPropertyChange(nameof(AutoInstallUpdates));
                 Save();
             }
         }

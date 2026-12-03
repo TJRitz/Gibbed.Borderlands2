@@ -10,6 +10,9 @@ those lines into that version's section.
 
 ## [1.0.6] - 2026-12-03
 
+### Added
+- **Install updates automatically** (Settings, off by default): the startup update check already ran on every launch; now, with this on, a found update downloads and installs itself without the Update now click. Turn it on once and the editor keeps itself current forever.
+
 ### Fixed
 - **Black Market currency buttons fixed** (Terry's test caught it minutes after 1.0.5 shipped): the currency code landed inside the row view model instead of the tab's, so the max buttons threw "No target found for method DoMaxCredits" and the currency boxes never bound. Moved to the tab view model; a harness guard now asserts the members live on the right class.
 - **Save Library arrow, for real this time**: the ▶/◀ font glyphs carry side bearings and a text baseline, so the ink sat 2.5px right and 5px low no matter the nudge (measured off Terry's screenshot). The toggle now draws a triangle Path — exact geometry, centered both ways in both states.

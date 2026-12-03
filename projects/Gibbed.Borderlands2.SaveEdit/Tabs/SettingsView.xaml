@@ -456,6 +456,10 @@
                               Margin="0,2,0,2"
                               Foreground="{DynamicResource TjText}"
                               IsChecked="{Binding Path=CheckForUpdatesOnStartup, Mode=TwoWay}" />
+                    <CheckBox Content="install updates automatically (when the startup check finds one, it downloads and installs itself — no clicking)"
+                              Margin="16,2,0,2"
+                              Foreground="{DynamicResource TjText}"
+                              IsChecked="{Binding Path=AutoInstallUpdates, Mode=TwoWay}" />
                     <CheckBox Content="back up saves when opening them"
                               Margin="0,2,0,2"
                               Foreground="{DynamicResource TjText}"

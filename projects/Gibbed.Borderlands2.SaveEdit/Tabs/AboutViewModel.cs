@@ -168,6 +168,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this._DownloadUrl = info.DownloadUrl;
                     this.IsUpdateAvailable = true;
                     this.UpdateStatus = "Version " + AutoUpdater.DisplayVersion(info.Tag) + " is available.";
+
+                    // Auto-install (2026-12-03): the setting makes the
+                    // startup check finish the job on its own.
+                    if (SettingsViewModel.CurrentAutoInstallUpdates == true)
+                    {
+                        this.UpdateNow();
+                    }
                 }));
             });
             thread.IsBackground = true;
