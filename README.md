@@ -10,7 +10,7 @@ Borderlands 2 and Borderlands: The Pre-Sequel are supported today. Borderlands 1
 
 I got tired of setting every gun part one at a time. This editor fixes that, and a lot more. Designed and tested by TJ Ritz, built with Aurora.
 
-> **v1.0.1 is out now.** Download it from the Releases page — extract the zip anywhere and run the exe inside. **On v1.0? Download 1.0.1 by hand, once:** the v1.0 updater looks for the update file under its spaced name, but GitHub stores release files with dots, so v1.0 can't find it. From 1.0.1 on, the updater accepts every name form and updates work normally again. What's new: Pre-Sequel support, DLC Unlocks (skip a DLC, raids left ready to accept), Search Saves across all your characters, black-rarity highlighting, hybrid presets, the Ki11er Six tribute theme, and Pre-Sequel profile editing.
+> **v1.0.2 is out now.** Download it from the Releases page — extract the zip anywhere and run the exe inside. **On v1.0? Download the newest release by hand, once:** the v1.0 updater looks for the update file under its spaced name, but GitHub stores release files with dots, so v1.0 can't find it. From 1.0.1 on, the updater accepts every name form and updates work normally again. What's new in 1.0.2: Safe Load for modded saves (custom classes, skills and gear preserved, never deleted), a Save Library sidebar that finds your saves itself, Badass bonus-stat editing with a free respec, inventory export/import in txt/xml/json for mass editing, Pre-Sequel skill trees, missions and Custom Items, console saves that just open, infinite ammo Game Patches, and a fix for the Missions tab buttons acting on the wrong playthrough.
 >
 > **The Pre-Sequel is here.** This is now TJ Ritz's Borderlands Save Editor — one editor for the whole series. Borderlands: The Pre-Sequel is supported (open/edit/save, Backpack/Bank with Lasers and Oz Kits, Sync All, TJ's Perfect, BLOZ codes, Game Patches), alongside full Borderlands 2 support. Pre-Sequel stat cards and the full theme pack follow.
 
@@ -109,7 +109,7 @@ Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderl
 - **Error Log tab** — read the error log right in the editor.
 
 ## Coming next
-- Infinite ammo, an unlock-all vehicle skins button, and an add-a-skill picker.
+- An unlock-all vehicle skins button, and an add-a-skill picker.
 - Custom presets in Settings, and reorderable toolbar buttons.
 - The rest of the series: Borderlands 1, Borderlands 3, Tiny Tina's Wonderlands, Borderlands 4, and Borderlands 5.
 
