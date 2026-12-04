@@ -34,19 +34,89 @@ namespace Gibbed.Borderlands2.SaveEdit
         public ObservableCollection<Bl1SlotEditor> SlotEditors { get; } =
             new ObservableCollection<Bl1SlotEditor>();
 
+        // The weapons and items lists each bind their OWN
+        // selection property. Binding both lists TwoWay to one
+        // shared SelectedRow ping-pongs: the list that does not
+        // contain the row coerces its selection to null and
+        // pushes null back, wiping the other list's pick (and
+        // rebuilding the slot editors on every bounce).
+        private Bl1ObjectRow _SelectedWeaponRow;
+        private Bl1ObjectRow _SelectedItemRow;
+
+        public Bl1ObjectRow SelectedWeaponRow
+        {
+            get { return this._SelectedWeaponRow; }
+            set
+            {
+                if (this._SelectedWeaponRow == value)
+                {
+                    return;
+                }
+                this._SelectedWeaponRow = value;
+                if (value != null)
+                {
+                    this._SelectedItemRow = null;
+                    this.NotifyOfPropertyChange(nameof(SelectedItemRow));
+                }
+                this.NotifyOfPropertyChange(nameof(SelectedWeaponRow));
+                this.OnSelectionChanged();
+            }
+        }
+
+        public Bl1ObjectRow SelectedItemRow
+        {
+            get { return this._SelectedItemRow; }
+            set
+            {
+                if (this._SelectedItemRow == value)
+                {
+                    return;
+                }
+                this._SelectedItemRow = value;
+                if (value != null)
+                {
+                    this._SelectedWeaponRow = null;
+                    this.NotifyOfPropertyChange(nameof(SelectedWeaponRow));
+                }
+                this.NotifyOfPropertyChange(nameof(SelectedItemRow));
+                this.OnSelectionChanged();
+            }
+        }
+
         public Bl1ObjectRow SelectedRow
         {
             get { return this._SelectedRow; }
             set
             {
-                this._SelectedRow = value;
-                this.NotifyOfPropertyChange(nameof(SelectedRow));
-                this.NotifyOfPropertyChange(nameof(HasSelection));
-                this.NotifyOfPropertyChange(nameof(SelectedTitle));
-                this.NotifyOfPropertyChange(nameof(SelectedIsWeapon));
-                this.NotifyOfPropertyChange(nameof(AmmoLabel));
-                this.RebuildSlotEditors();
+                // Programmatic selection (import, add, delete):
+                // route through the per-list properties so the
+                // lists highlight the right row.
+                if (value != null && value.IsWeapon == true)
+                {
+                    this.SelectedWeaponRow = value;
+                }
+                else if (value != null)
+                {
+                    this.SelectedItemRow = value;
+                }
+                else
+                {
+                    this.SelectedWeaponRow = null;
+                    this.SelectedItemRow = null;
+                    this.OnSelectionChanged();
+                }
             }
+        }
+
+        private void OnSelectionChanged()
+        {
+            this._SelectedRow = this._SelectedWeaponRow ?? this._SelectedItemRow;
+            this.NotifyOfPropertyChange(nameof(SelectedRow));
+            this.NotifyOfPropertyChange(nameof(HasSelection));
+            this.NotifyOfPropertyChange(nameof(SelectedTitle));
+            this.NotifyOfPropertyChange(nameof(SelectedIsWeapon));
+            this.NotifyOfPropertyChange(nameof(AmmoLabel));
+            this.RebuildSlotEditors();
         }
 
         public bool HasSelection
@@ -93,7 +163,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         public string CountsText
         {
             get { return this._CountsText; }
-            private set { this._CountsText = value; this.NotifyOfPropertyChange(nameof(CountsText)); }
+            private set { if (this._CountsText != value) { this._CountsText = value; this.NotifyOfPropertyChange(nameof(CountsText)); } }
         }
 
         public IEnumerable<Bl1ObjectRow> VisibleWeapons

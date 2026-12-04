@@ -41,6 +41,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._SelectedQuestList; }
             set
             {
+                if (this._SelectedQuestList == value)
+                {
+                    return;
+                }
                 this._SelectedQuestList = value;
                 this.NotifyOfPropertyChange(nameof(SelectedQuestList));
                 this.SelectedQuest = value == null ? null : value.Quests.FirstOrDefault();
@@ -50,19 +54,19 @@ namespace Gibbed.Borderlands2.SaveEdit
         public Bl1QuestRow SelectedQuest
         {
             get { return this._SelectedQuest; }
-            set { this._SelectedQuest = value; this.NotifyOfPropertyChange(nameof(SelectedQuest)); }
+            set { if (this._SelectedQuest != value) { this._SelectedQuest = value; this.NotifyOfPropertyChange(nameof(SelectedQuest)); } }
         }
 
         public string NewLocation
         {
             get { return this._NewLocation; }
-            set { this._NewLocation = value; this.NotifyOfPropertyChange(nameof(NewLocation)); }
+            set { if (this._NewLocation != value) { this._NewLocation = value; this.NotifyOfPropertyChange(nameof(NewLocation)); } }
         }
 
         public string SkillsText
         {
             get { return this._SkillsText; }
-            private set { this._SkillsText = value; this.NotifyOfPropertyChange(nameof(SkillsText)); }
+            private set { if (this._SkillsText != value) { this._SkillsText = value; this.NotifyOfPropertyChange(nameof(SkillsText)); } }
         }
 
         public string ChallengeFilter
@@ -258,7 +262,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         public string CurrentQuest
         {
             get { return this._CurrentQuest; }
-            set { this._CurrentQuest = value; this.NotifyOfPropertyChange(nameof(CurrentQuest)); }
+            set { if (this._CurrentQuest != value) { this._CurrentQuest = value; this.NotifyOfPropertyChange(nameof(CurrentQuest)); } }
         }
 
         public IEnumerable<string> QuestNames
@@ -382,7 +386,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         public int Progress
         {
             get { return this._Progress; }
-            set { this._Progress = value; this.NotifyOfPropertyChange(nameof(Progress)); }
+            set { if (this._Progress != value) { this._Progress = value; this.NotifyOfPropertyChange(nameof(Progress)); } }
         }
 
         public void ExportData()
@@ -431,13 +435,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         public int Level
         {
             get { return this._Level; }
-            set { this._Level = value; this.NotifyOfPropertyChange(nameof(Level)); }
+            set { if (this._Level != value) { this._Level = value; this.NotifyOfPropertyChange(nameof(Level)); } }
         }
 
         public int Experience
         {
             get { return this._Experience; }
-            set { this._Experience = value; this.NotifyOfPropertyChange(nameof(Experience)); }
+            set { if (this._Experience != value) { this._Experience = value; this.NotifyOfPropertyChange(nameof(Experience)); } }
         }
 
         public void ExportData()
@@ -466,7 +470,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         public int Value
         {
             get { return this._Value; }
-            set { this._Value = value; this.NotifyOfPropertyChange(nameof(Value)); }
+            set { if (this._Value != value) { this._Value = value; this.NotifyOfPropertyChange(nameof(Value)); } }
         }
 
         public void ExportData()

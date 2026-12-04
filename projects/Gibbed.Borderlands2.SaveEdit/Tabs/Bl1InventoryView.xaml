@@ -45,7 +45,7 @@
 
         <GroupBox Grid.Row="1" Grid.Column="0" Header="Weapons" Margin="0,0,4,0">
             <ListBox ItemsSource="{Binding Path=VisibleWeapons}"
-                     SelectedItem="{Binding Path=SelectedRow}">
+                     SelectedItem="{Binding Path=SelectedWeaponRow}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Margin="2">
@@ -60,7 +60,7 @@
 
         <GroupBox Grid.Row="1" Grid.Column="1" Header="Items" Margin="4,0,0,0">
             <ListBox ItemsSource="{Binding Path=VisibleItems}"
-                     SelectedItem="{Binding Path=SelectedRow}">
+                     SelectedItem="{Binding Path=SelectedItemRow}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Margin="2">

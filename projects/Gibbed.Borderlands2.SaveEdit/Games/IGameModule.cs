@@ -119,7 +119,12 @@ namespace Gibbed.Borderlands2.SaveEdit.Games
             new PreSequelModule(),
         };
 
-        private static IGameModule _Current = _All[0];
+        // Startup default stays Borderlands 2 (the editor's home
+        // game); the picker ORDER is release-date, but launch
+        // behavior does not change just because BL1 joined the
+        // list. (1.1.0 first shipped with BL1 as the startup
+        // game and the window froze on launch for Terry.)
+        private static IGameModule _Current = _All[1];
 
         public static IEnumerable<IGameModule> All
         {

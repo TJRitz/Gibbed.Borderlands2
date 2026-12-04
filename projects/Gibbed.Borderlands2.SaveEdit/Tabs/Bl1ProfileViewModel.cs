@@ -35,19 +35,19 @@ namespace Gibbed.Borderlands2.SaveEdit
         public string ProfilePath
         {
             get { return this._ProfilePath; }
-            private set { this._ProfilePath = value; this.NotifyOfPropertyChange(nameof(ProfilePath)); }
+            private set { if (this._ProfilePath != value) { this._ProfilePath = value; this.NotifyOfPropertyChange(nameof(ProfilePath)); } }
         }
 
         public string ProfileStatus
         {
             get { return this._ProfileStatus; }
-            private set { this._ProfileStatus = value; this.NotifyOfPropertyChange(nameof(ProfileStatus)); }
+            private set { if (this._ProfileStatus != value) { this._ProfileStatus = value; this.NotifyOfPropertyChange(nameof(ProfileStatus)); } }
         }
 
         public int GoldenKeys
         {
             get { return this._GoldenKeys; }
-            set { this._GoldenKeys = value; this.NotifyOfPropertyChange(nameof(GoldenKeys)); }
+            set { if (this._GoldenKeys != value) { this._GoldenKeys = value; this.NotifyOfPropertyChange(nameof(GoldenKeys)); } }
         }
 
         public bool CanEditKeys
@@ -58,13 +58,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         public string BankText
         {
             get { return this._BankText; }
-            private set { this._BankText = value; this.NotifyOfPropertyChange(nameof(BankText)); }
+            private set { if (this._BankText != value) { this._BankText = value; this.NotifyOfPropertyChange(nameof(BankText)); } }
         }
 
         public string DlcText
         {
             get { return this._DlcText; }
-            private set { this._DlcText = value; this.NotifyOfPropertyChange(nameof(DlcText)); }
+            private set { if (this._DlcText != value) { this._DlcText = value; this.NotifyOfPropertyChange(nameof(DlcText)); } }
         }
 
         public void ImportData(Bl1SaveGame save)

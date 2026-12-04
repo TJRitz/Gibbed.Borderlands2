@@ -763,7 +763,10 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             foreach (var steamFolder in SteamSaveFolders())
             {
-                AddFolderFiles(steamFolder, recursive: false, found, seen);
+                // Recursive: cloud layouts vary by game (BL2 keeps
+                // saves under a SteamID subfolder, BL1 Enhanced
+                // under SaveData), and a flat scan missed them.
+                AddFolderFiles(steamFolder, recursive: true, found, seen);
             }
 
             if (customFolders != null)
