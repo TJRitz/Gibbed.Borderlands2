@@ -110,14 +110,11 @@
                     <gbx:MyComboBox Grid.Row="1"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.WeaponType, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=WeaponTypeAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <ComboBox.Text>
-                            <Binding Path="Weapon.WeaponType" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                        </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
@@ -170,14 +167,11 @@
                     <gbx:MyComboBox Grid.Row="2"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.Balance, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=BalanceAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <ComboBox.Text>
-                            <Binding Path="Weapon.Balance" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                        </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
@@ -256,14 +250,11 @@
                     <gbx:MyComboBox Grid.Row="3"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.Manufacturer, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=ManufacturerAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <ComboBox.Text>
-                            <Binding Path="Weapon.Manufacturer" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                        </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -328,14 +319,11 @@
                     <gbx:MyComboBox Grid.Row="5"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.BodyPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=BodyPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <ComboBox.Text>
-                            <Binding Path="Weapon.BodyPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                        </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -388,14 +376,11 @@
                     <gbx:MyComboBox Grid.Row="6"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.GripPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=GripPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <ComboBox.Text>
-                            <Binding Path="Weapon.GripPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                        </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -448,14 +433,11 @@
                     <gbx:MyComboBox Grid.Row="7"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.BarrelPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=BarrelPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <ComboBox.Text>
-                            <Binding Path="Weapon.BarrelPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                        </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -508,14 +490,11 @@
                     <gbx:MyComboBox Grid.Row="8"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.SightPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=SightPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <ComboBox.Text>
-                            <Binding Path="Weapon.SightPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                        </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -568,14 +547,11 @@
                     <gbx:MyComboBox Grid.Row="9"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.StockPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=StockPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <ComboBox.Text>
-                            <Binding Path="Weapon.StockPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                        </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -628,14 +604,11 @@
                     <gbx:MyComboBox Grid.Row="10"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.ElementalPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=ElementalPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <ComboBox.Text>
-                            <Binding Path="Weapon.ElementalPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                        </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -688,7 +661,7 @@
                     <gbx:MyComboBox Grid.Row="11"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.Accessory1Part, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=Accessory1PartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -748,7 +721,7 @@
                     <gbx:MyComboBox Grid.Row="12"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.Accessory2Part, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=Accessory2PartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
@@ -808,14 +781,11 @@
                     <gbx:MyComboBox Grid.Row="13"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.MaterialPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=MaterialPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <ComboBox.Text>
-                            <Binding Path="Weapon.MaterialPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                        </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -868,14 +838,11 @@
                     <gbx:MyComboBox Grid.Row="14"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.PrefixPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=PrefixPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <ComboBox.Text>
-                            <Binding Path="Weapon.PrefixPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                        </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -928,14 +895,11 @@
                     <gbx:MyComboBox Grid.Row="15"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="true"
+                                    IsEditable="false" IsTextSearchEnabled="false"
                                                     SelectedItem="{Binding Path=Weapon.TitlePart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=TitlePartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <ComboBox.Text>
-                            <Binding Path="Weapon.TitlePart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                        </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -1035,14 +999,11 @@
                 <gbx:MyComboBox Grid.Row="1"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.Item, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ItemTypeAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.Item" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
@@ -1095,14 +1056,11 @@
                 <gbx:MyComboBox Grid.Row="2"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.Balance, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ItemBalanceAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.Balance" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
@@ -1155,14 +1113,11 @@
                 <gbx:MyComboBox Grid.Row="3"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.Manufacturer, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ItemManufacturerAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.Manufacturer" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -1227,14 +1182,11 @@
                 <gbx:MyComboBox Grid.Row="5"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.AlphaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=AlphaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.AlphaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -1287,14 +1239,11 @@
                 <gbx:MyComboBox Grid.Row="6"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.BetaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=BetaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.BetaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -1347,14 +1296,11 @@
                 <gbx:MyComboBox Grid.Row="7"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.GammaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=GammaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.GammaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -1407,14 +1353,11 @@
                 <gbx:MyComboBox Grid.Row="8"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.DeltaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=DeltaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.DeltaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -1467,14 +1410,11 @@
                 <gbx:MyComboBox Grid.Row="9"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.EpsilonPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=EpsilonPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.EpsilonPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -1527,14 +1467,11 @@
                 <gbx:MyComboBox Grid.Row="10"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.ZetaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ZetaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.ZetaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -1587,14 +1524,11 @@
                 <gbx:MyComboBox Grid.Row="11"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.EtaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=EtaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.EtaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -1647,14 +1581,11 @@
                 <gbx:MyComboBox Grid.Row="12"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.ThetaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ThetaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.ThetaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -1707,14 +1638,11 @@
                 <gbx:MyComboBox Grid.Row="13"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.MaterialPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ItemMaterialPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.MaterialPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -1767,14 +1695,11 @@
                 <gbx:MyComboBox Grid.Row="14"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.PrefixPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ItemPrefixPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.PrefixPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
@@ -1827,14 +1752,11 @@
                 <gbx:MyComboBox Grid.Row="15"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="true"
+                                IsEditable="false" IsTextSearchEnabled="false"
                                 SelectedItem="{Binding Path=Item.TitlePart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ItemTitlePartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <ComboBox.Text>
-                        <Binding Path="Item.TitlePart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
-                    </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
