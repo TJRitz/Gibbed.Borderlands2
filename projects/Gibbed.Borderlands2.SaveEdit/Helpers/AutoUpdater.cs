@@ -286,7 +286,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // to exit, retries the move until it works, renames the
                 // folder and exe to the new version, starts the new exe,
                 // then deletes itself.
+                // Step out of the install folder first: the batch
+                // inherits the editor's working directory, and
+                // Windows will not rename the folder a process
+                // is standing in (the exe rename worked, the
+                // folder rename silently failed — Terry's
+                // 1.0.12 test, 2026-12-03).
                 string bat = "@echo off\r\n" +
+                    "cd /d \"%TEMP%\"\r\n" +
                     "set tries=0\r\n" +
                     ":wait\r\n" +
                     "ping -n 3 127.0.0.1 >nul\r\n" +
@@ -301,6 +308,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 File.WriteAllText(batPath, bat, Encoding.Default);
 
                 var start = new ProcessStartInfo(batPath);
+                start.WorkingDirectory = Path.GetTempPath();
                 start.WindowStyle = ProcessWindowStyle.Hidden;
                 Process.Start(start);
                 return true;
@@ -462,7 +470,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // the first pass may race the app's exit (a
                 // running exe cannot be renamed), and re-running
                 // them is harmless once a rename has landed.
+                // Step out of the install folder first: the batch
+                // inherits the editor's working directory, and
+                // Windows will not rename the folder a process
+                // is standing in (the exe rename worked, the
+                // folder rename silently failed — Terry's
+                // 1.0.12 test, 2026-12-03).
                 string bat = "@echo off\r\n" +
+                    "cd /d \"%TEMP%\"\r\n" +
                     "set tries=0\r\n" +
                     ":wait\r\n" +
                     "ping -n 3 127.0.0.1 >nul\r\n" +
@@ -476,6 +491,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 File.WriteAllText(batPath, bat, Encoding.Default);
 
                 var start = new ProcessStartInfo(batPath);
+                start.WorkingDirectory = Path.GetTempPath();
                 start.WindowStyle = ProcessWindowStyle.Hidden;
                 Process.Start(start);
                 return true;

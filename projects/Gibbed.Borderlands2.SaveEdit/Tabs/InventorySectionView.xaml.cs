@@ -172,15 +172,26 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return;
                 }
 
-                var item = FindAncestor<ListViewItem>(e.OriginalSource as DependencyObject);
-                var slot = item?.DataContext;
-                if (slot == null)
+                try
                 {
-                    return;
-                }
+                    var item = FindAncestor<ListViewItem>(e.OriginalSource as DependencyObject);
+                    var slot = item?.DataContext;
+                    if (slot == null)
+                    {
+                        return;
+                    }
 
-                var data = new DataObject(isBackpack ? "BackpackSlot" : "BankSlot", slot);
-                DragDrop.DoDragDrop(list, data, DragDropEffects.Move);
+                    var data = new DataObject(isBackpack ? "BackpackSlot" : "BankSlot", slot);
+                    DragDrop.DoDragDrop(list, data, DragDropEffects.Move);
+                }
+                catch (Exception ex)
+                {
+                    // Dragging is a convenience — the transfer
+                    // buttons do the same job — so a surprise in
+                    // drag wiring must never take the editor
+                    // down (the Run crash, 2026-12-03).
+                    ErrorLog.Log("Drag start failed", ex);
+                }
             };
             list.DragOver += (s, e) =>
             {
