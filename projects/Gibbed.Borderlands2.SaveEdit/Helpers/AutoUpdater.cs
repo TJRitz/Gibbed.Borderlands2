@@ -210,7 +210,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // the batch file are ready; the caller must exit the app right
         // after a true result so the swap can happen. Returns false (and
         // never throws) when the download or the file work fails.
-        public static bool DownloadAndInstall(string downloadUrl)
+        public static bool DownloadAndInstall(string downloadUrl, string newVersion)
         {
             try
             {
@@ -238,7 +238,18 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 string newExePath = Path.Combine(folder, "SaveEdit.new.exe");
-                string batPath = Path.Combine(folder, "update-saveedit.bat");
+
+                // The batch file lives in %TEMP%, not the app
+                // folder (2026-12-03): after the swap it renames
+                // the app folder to the new version when the
+                // folder follows our release naming
+                // (TJ-Ritzs-Borderlands-Save-Editor-vX.Y.Z), so
+                // the folder stops claiming an old version
+                // forever (Terry's 1.0.9 sat in a v1.0.4 folder).
+                // A batch file cannot reliably keep running
+                // from inside a folder being renamed, hence TEMP.
+                string batPath = Path.Combine(
+                    Path.GetTempPath(), "tj-saveedit-update.bat");
 
                 if (File.Exists(newExePath) == true)
                 {
@@ -260,20 +271,75 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return false;
                 }
 
+                // Folder rename (2026-12-03): only when the
+                // folder name is exactly our release pattern
+                // with a version suffix, and only when the
+                // target name is free — a folder the user named
+                // themselves is never touched, and an existing
+                // newer extraction is never clobbered. If the
+                // rename fails for any reason the launch falls
+                // back to the old path.
+                string renameLines = string.Empty;
+                string folderName = Path.GetFileName(folder);
+                string parentFolder = Path.GetDirectoryName(folder);
+                const string folderPrefix = "TJ-Ritzs-Borderlands-Save-Editor-v";
+                if (string.IsNullOrEmpty(newVersion) == false &&
+                    string.IsNullOrEmpty(parentFolder) == false &&
+                    folderName != null &&
+                    folderName.StartsWith(folderPrefix, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    string suffix = folderName.Substring(folderPrefix.Length);
+                    bool suffixIsVersion = suffix.Length > 0;
+                    foreach (char ch in suffix)
+                    {
+                        if (char.IsDigit(ch) == false && ch != '.')
+                        {
+                            suffixIsVersion = false;
+                            break;
+                        }
+                    }
+                    bool newIsVersion = newVersion.Length > 0;
+                    foreach (char ch in newVersion)
+                    {
+                        if (char.IsDigit(ch) == false && ch != '.')
+                        {
+                            newIsVersion = false;
+                            break;
+                        }
+                    }
+
+                    string newFolderName = folderPrefix + newVersion;
+                    if (suffixIsVersion == true && newIsVersion == true &&
+                        string.Equals(newFolderName, folderName, StringComparison.OrdinalIgnoreCase) == false)
+                    {
+                        string newFolderPath = Path.Combine(parentFolder, newFolderName);
+                        string newLaunchPath = Path.Combine(
+                            newFolderPath, Path.GetFileName(exePath));
+                        renameLines =
+                            string.Format("if exist \"{0}\" goto launchit\r\n", newFolderPath) +
+                            string.Format("ren \"{0}\" \"{1}\" 2>nul\r\n", folder, newFolderName) +
+                            string.Format("if exist \"{0}\" set \"launch={0}\"\r\n", newLaunchPath) +
+                            ":launchit\r\n";
+                    }
+                }
+
                 // The app is still running, so it cannot overwrite its own
                 // exe. The batch file waits a couple of seconds for the app
-                // to exit, retries the move until it works, starts the new
-                // exe, then deletes itself.
+                // to exit, retries the move until it works, renames the
+                // folder to the new version when it follows our naming,
+                // starts the new exe, then deletes itself.
                 string bat = "@echo off\r\n" +
                     "set tries=0\r\n" +
                     ":wait\r\n" +
                     "ping -n 3 127.0.0.1 >nul\r\n" +
                     string.Format("move /Y \"{0}\" \"{1}\" >nul\r\n", newExePath, exePath) +
-                    string.Format("if not exist \"{0}\" goto done\r\n", newExePath) +
+                    string.Format("if not exist \"{0}\" goto swapped\r\n", newExePath) +
                     "set /a tries=tries+1\r\n" +
                     "if %tries% lss 10 goto wait\r\n" +
-                    ":done\r\n" +
-                    string.Format("start \"\" \"{0}\"\r\n", exePath) +
+                    ":swapped\r\n" +
+                    string.Format("set \"launch={0}\"\r\n", exePath) +
+                    renameLines +
+                    "start \"\" \"%launch%\"\r\n" +
                     "(goto) 2>nul & del \"%~f0\"\r\n";
                 File.WriteAllText(batPath, bat, Encoding.Default);
 

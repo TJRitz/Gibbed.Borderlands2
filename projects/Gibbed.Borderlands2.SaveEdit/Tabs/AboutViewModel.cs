@@ -42,6 +42,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _Checking;
         private bool _Updating;
         private string _DownloadUrl;
+        private string _LatestTag;
 
         // Added 2026-12-03 (TJRitz fork): the Error Log lives on
         // the Updates page now (grouped sections).
@@ -129,6 +130,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
 
                     this._DownloadUrl = info.DownloadUrl;
+                    this._LatestTag = info.Tag;
                     this.IsUpdateAvailable = true;
                     this.UpdateStatus = "Version " + AutoUpdater.DisplayVersion(info.Tag) + " is available.";
                 }));
@@ -171,6 +173,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
 
                     this._DownloadUrl = info.DownloadUrl;
+                    this._LatestTag = info.Tag;
                     this.IsUpdateAvailable = true;
                     this.UpdateStatus = "Version " + AutoUpdater.DisplayVersion(info.Tag) + " is available.";
 
@@ -199,9 +202,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.UpdateStatus = "Downloading update...";
 
             string downloadUrl = this._DownloadUrl;
+            string newVersion = AutoUpdater.DisplayVersion(this._LatestTag);
             var thread = new Thread(() =>
             {
-                bool ready = AutoUpdater.DownloadAndInstall(downloadUrl);
+                bool ready = AutoUpdater.DownloadAndInstall(downloadUrl, newVersion);
                 Application.Current.Dispatcher.BeginInvoke(new System.Action(() =>
                 {
                     if (ready == false)
