@@ -1,4 +1,4 @@
-// Added 2026-11-30: Hybrid item builder (TJ Ritz's fork of Gibbed's
+﻿// Added 2026-11-30: Hybrid item builder (TJ Ritz's fork of Gibbed's
 // Borderlands 2 Save Editor, zlib license, see LICENSE.txt).
 // A hybrid is a weapon built from ANY parts — any type, any balance,
 // any manufacturer — with no incorrect-part checker. The checker lives
@@ -83,6 +83,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private ICollectionView _MaterialGroupedAssets;
         private ICollectionView _PrefixGroupedAssets;
         private ICollectionView _TitleGroupedAssets;
+        private ICollectionView _ManufacturerGroupedAssets;
 
         // Unfiltered item part lists: every part in the game, whatever
         // item or balance it belongs to. Built once, lazily, on first
@@ -120,6 +121,76 @@ namespace Gibbed.Borderlands2.SaveEdit
         private ICollectionView _ItemMaterialGroupedAssets;
         private ICollectionView _ItemPrefixGroupedAssets;
         private ICollectionView _ItemTitleGroupedAssets;
+        private ICollectionView _ItemManufacturerGroupedAssets;
+
+        // Universal pools (Terry, 2026-12-04): EVERY dropdown in
+        // the hybrid builder offers EVERY asset in the game -
+        // weapon types, balances, manufacturers, every part of
+        // every kind, prefixes and titles - because real hybrids
+        // stack parts across kinds (barrels in grip slots,
+        // accessories stacked on accessories). The lists stay
+        // navigable by grouping on asset KIND with the field's
+        // own kind pinned first, plus a type-to-search filter in
+        // the view. These maps record each asset's native kind.
+        private static readonly Dictionary<string, string> _WeaponAssetKinds =
+            new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, string> _ItemAssetKinds =
+            new Dictionary<string, string>(StringComparer.Ordinal);
+
+        private IEnumerable<string> _UniversalWeaponAssets;
+        private IEnumerable<string> _UniversalItemAssets;
+
+        internal static string AssetKindOf(string path)
+        {
+            if (string.IsNullOrEmpty(path) == true || path == "None")
+            {
+                return null;
+            }
+
+            string kind;
+            if (_WeaponAssetKinds.TryGetValue(path, out kind) == true)
+            {
+                return kind;
+            }
+
+            if (_ItemAssetKinds.TryGetValue(path, out kind) == true)
+            {
+                return kind;
+            }
+
+            return null;
+        }
+
+        internal static bool IsHybridPick(string path, string nativeKind)
+        {
+            var kind = AssetKindOf(path);
+            return kind != null &&
+                   string.Equals(kind, nativeKind, StringComparison.Ordinal) == false;
+        }
+
+        private static void RecordKind(
+            Dictionary<string, string> kinds,
+            IEnumerable<string> paths,
+            string kind)
+        {
+            if (paths == null)
+            {
+                return;
+            }
+
+            foreach (var path in paths)
+            {
+                if (string.IsNullOrEmpty(path) == true || path == "None")
+                {
+                    continue;
+                }
+
+                if (kinds.ContainsKey(path) == false)
+                {
+                    kinds[path] = kind;
+                }
+            }
+        }
 
         public HybridViewModel()
         {
@@ -1061,12 +1132,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> ManufacturerAssets
+        public ICollectionView ManufacturerAssets
         {
             get
             {
                 this.EnsureAssets();
-                return this._ManufacturerAssets;
+                return this._ManufacturerGroupedAssets;
             }
         }
 
@@ -1220,14 +1291,23 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
 
                     AddParts(parts, resolved.Parts.BodyParts);
+                    RecordKind(_WeaponAssetKinds, resolved.Parts.BodyParts, "Body");
                     AddParts(parts, resolved.Parts.GripParts);
+                    RecordKind(_WeaponAssetKinds, resolved.Parts.GripParts, "Grip");
                     AddParts(parts, resolved.Parts.BarrelParts);
+                    RecordKind(_WeaponAssetKinds, resolved.Parts.BarrelParts, "Barrel");
                     AddParts(parts, resolved.Parts.SightParts);
+                    RecordKind(_WeaponAssetKinds, resolved.Parts.SightParts, "Sight");
                     AddParts(parts, resolved.Parts.StockParts);
+                    RecordKind(_WeaponAssetKinds, resolved.Parts.StockParts, "Stock");
                     AddParts(parts, resolved.Parts.ElementalParts);
+                    RecordKind(_WeaponAssetKinds, resolved.Parts.ElementalParts, "Elemental");
                     AddParts(parts, resolved.Parts.Accessory1Parts);
+                    RecordKind(_WeaponAssetKinds, resolved.Parts.Accessory1Parts, "Accessory");
                     AddParts(parts, resolved.Parts.Accessory2Parts);
+                    RecordKind(_WeaponAssetKinds, resolved.Parts.Accessory2Parts, "Accessory");
                     AddParts(parts, resolved.Parts.MaterialParts);
+                    RecordKind(_WeaponAssetKinds, resolved.Parts.MaterialParts, "Material");
                 }
             }
 
@@ -1273,6 +1353,24 @@ namespace Gibbed.Borderlands2.SaveEdit
                 BaseWeaponViewModel.CreateAssetList(nameParts),
                 this.Weapon.TitlePart);
 
+            // Universal pool: every asset of every kind in one
+            // list (see _WeaponAssetKinds). Each dropdown below
+            // shows this list grouped by kind, its own kind
+            // first, so any aspect of the weapon can be stacked
+            // into any field.
+            RecordKind(_WeaponAssetKinds, this._WeaponTypeAssets, "Weapon Type");
+            RecordKind(_WeaponAssetKinds, this._BalanceAssets, "Balance");
+            RecordKind(_WeaponAssetKinds, manufacturers, "Manufacturer");
+            RecordKind(_WeaponAssetKinds, nameParts, "Name");
+            var universal = new HashSet<string>();
+            universal.UnionWith(this._WeaponTypeAssets);
+            universal.UnionWith(this._BalanceAssets);
+            universal.UnionWith(manufacturers);
+            universal.UnionWith(parts);
+            universal.UnionWith(nameParts);
+            this._UniversalWeaponAssets =
+                BaseWeaponViewModel.CreateAssetList(universal);
+
             // Grouped views for the dropdowns: each long list is shown in
             // sections by its own key (see the assignments below) instead
             // of one flat wall. The source is sorted by (group order,
@@ -1280,60 +1378,62 @@ namespace Gibbed.Borderlands2.SaveEdit
             // fixed order (None first, real groups in order, Other last)
             // and items stay path-sorted inside each group — the groups
             // themselves show in first-occurrence order.
-            this._WeaponTypeGroupedAssets = GroupedAssets(
-                this._WeaponTypeAssets,
-                new WeaponFamilyGroupConverter(),
-                WeaponFamilyGroupConverter.WeaponFamilyGroupOrder);
-            this._BalanceGroupedAssets = GroupedAssets(
-                this._BalanceAssets,
-                new WeaponFamilyGroupConverter(),
-                WeaponFamilyGroupConverter.WeaponFamilyGroupOrder,
-                new BalanceRarityGroupConverter(),
-                BalanceRarityGroupConverter.BalanceRarityGroupOrder);
-            this._BodyGroupedAssets = GroupedAssets(
-                this._BodyPartAssets,
-                new PartManufacturerGroupConverter(),
-                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
-            this._GripGroupedAssets = GroupedAssets(
-                this._GripPartAssets,
-                new PartManufacturerGroupConverter(),
-                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
-            this._BarrelGroupedAssets = GroupedAssets(
-                this._BarrelPartAssets,
-                new PartManufacturerGroupConverter(),
-                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
-            this._SightGroupedAssets = GroupedAssets(
-                this._SightPartAssets,
-                new PartManufacturerGroupConverter(),
-                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
-            this._StockGroupedAssets = GroupedAssets(
-                this._StockPartAssets,
-                new PartManufacturerGroupConverter(),
-                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
-            this._ElementalGroupedAssets = GroupedAssets(
-                this._ElementalPartAssets,
-                new PartElementGroupConverter(),
-                PartElementGroupConverter.PartElementGroupOrder);
-            this._Accessory1GroupedAssets = GroupedAssets(
-                this._Accessory1PartAssets,
-                new AccessoryFamilyGroupConverter(),
-                AccessoryFamilyGroupConverter.AccessoryFamilyGroupOrder);
-            this._Accessory2GroupedAssets = GroupedAssets(
-                this._Accessory2PartAssets,
-                new AccessoryFamilyGroupConverter(),
-                AccessoryFamilyGroupConverter.AccessoryFamilyGroupOrder);
-            this._MaterialGroupedAssets = GroupedAssets(
-                this._MaterialPartAssets,
-                new PartManufacturerGroupConverter(),
-                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
-            this._PrefixGroupedAssets = GroupedAssets(
-                this._PrefixPartAssets,
-                new WeaponFamilyGroupConverter(),
-                WeaponFamilyGroupConverter.WeaponFamilyGroupOrder);
-            this._TitleGroupedAssets = GroupedAssets(
-                this._TitlePartAssets,
-                new WeaponFamilyGroupConverter(),
-                WeaponFamilyGroupConverter.WeaponFamilyGroupOrder);
+            this._WeaponTypeGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.WeaponType),
+                "Weapon Type", _WeaponAssetKinds);
+            this._BalanceGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.Balance),
+                "Balance", _WeaponAssetKinds);
+            this._ManufacturerGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.Manufacturer),
+                "Manufacturer", _WeaponAssetKinds);
+            this._BodyGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.BodyPart),
+                "Body", _WeaponAssetKinds);
+            this._GripGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.GripPart),
+                "Grip", _WeaponAssetKinds);
+            this._BarrelGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.BarrelPart),
+                "Barrel", _WeaponAssetKinds);
+            this._SightGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.SightPart),
+                "Sight", _WeaponAssetKinds);
+            this._StockGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.StockPart),
+                "Stock", _WeaponAssetKinds);
+            this._ElementalGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.ElementalPart),
+                "Elemental", _WeaponAssetKinds);
+            this._Accessory1GroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.Accessory1Part),
+                "Accessory", _WeaponAssetKinds);
+            this._Accessory2GroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.Accessory2Part),
+                "Accessory", _WeaponAssetKinds);
+            this._MaterialGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.MaterialPart),
+                "Material", _WeaponAssetKinds);
+            this._PrefixGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.PrefixPart),
+                "Name", _WeaponAssetKinds);
+            this._TitleGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalWeaponAssets, this.Weapon.TitlePart),
+                "Name", _WeaponAssetKinds);
 
             // Friendly-name lookup for typed text (see
             // PartDisplayNameConverter): every path in every dropdown
@@ -1435,6 +1535,39 @@ namespace Gibbed.Borderlands2.SaveEdit
             return view;
         }
 
+        // Universal-pool view: one kind group per asset kind,
+        // the field's own kind first ("belongs here"), the
+        // rest labeled "(hybrid)"; inside a group, parts sort
+        // by manufacturer then path so a stack hunt stays
+        // short. "None" leads, as in every other list.
+        private static ICollectionView UniversalGroupedAssets(
+            IEnumerable<string> assets,
+            string nativeKind,
+            Dictionary<string, string> kinds)
+        {
+            var converter = new AssetKindGroupConverter(nativeKind, kinds);
+            var manufacturerConverter = new PartManufacturerGroupConverter();
+            var grouped = assets
+                .Select(path => new
+                {
+                    Path = path,
+                    Group = (string)converter.Convert(
+                        path, typeof(string), null, CultureInfo.InvariantCulture),
+                    Maker = (string)manufacturerConverter.Convert(
+                        path, typeof(string), null, CultureInfo.InvariantCulture),
+                })
+                .OrderBy(item => AssetKindGroupConverter.GroupOrder(item.Group, nativeKind))
+                .ThenBy(item => item.Group, StringComparer.Ordinal)
+                .ThenBy(item => item.Maker, StringComparer.Ordinal)
+                .ThenBy(item => item.Path, StringComparer.Ordinal)
+                .Select(item => item.Path)
+                .ToList();
+            var view = new ListCollectionView(grouped);
+            view.GroupDescriptions.Add(new PropertyGroupDescription(
+                ".", converter));
+            return view;
+        }
+
         private static void AddParts(HashSet<string> destination, IEnumerable<string> source)
         {
             if (source == null)
@@ -1471,12 +1604,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<string> ItemManufacturerAssets
+        public ICollectionView ItemManufacturerAssets
         {
             get
             {
                 this.EnsureItemAssets();
-                return this._ItemManufacturerAssets;
+                return this._ItemManufacturerGroupedAssets;
             }
         }
 
@@ -1649,14 +1782,23 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
 
                     AddParts(parts, resolved.Parts.AlphaParts);
+                    RecordKind(_ItemAssetKinds, resolved.Parts.AlphaParts, "Alpha");
                     AddParts(parts, resolved.Parts.BetaParts);
+                    RecordKind(_ItemAssetKinds, resolved.Parts.BetaParts, "Beta");
                     AddParts(parts, resolved.Parts.GammaParts);
+                    RecordKind(_ItemAssetKinds, resolved.Parts.GammaParts, "Gamma");
                     AddParts(parts, resolved.Parts.DeltaParts);
+                    RecordKind(_ItemAssetKinds, resolved.Parts.DeltaParts, "Delta");
                     AddParts(parts, resolved.Parts.EpsilonParts);
+                    RecordKind(_ItemAssetKinds, resolved.Parts.EpsilonParts, "Epsilon");
                     AddParts(parts, resolved.Parts.ZetaParts);
+                    RecordKind(_ItemAssetKinds, resolved.Parts.ZetaParts, "Zeta");
                     AddParts(parts, resolved.Parts.EtaParts);
+                    RecordKind(_ItemAssetKinds, resolved.Parts.EtaParts, "Eta");
                     AddParts(parts, resolved.Parts.ThetaParts);
+                    RecordKind(_ItemAssetKinds, resolved.Parts.ThetaParts, "Theta");
                     AddParts(parts, resolved.Parts.MaterialParts);
+                    RecordKind(_ItemAssetKinds, resolved.Parts.MaterialParts, "Material");
                 }
             }
 
@@ -1703,63 +1845,82 @@ namespace Gibbed.Borderlands2.SaveEdit
                 BaseItemViewModel.CreateAssetList(nameParts),
                 this.Item.TitlePart);
 
+            // Universal pool, item side: every item asset of
+            // every kind in one list, grouped by kind below.
+            RecordKind(_ItemAssetKinds, this._ItemTypeAssets, "Item Type");
+            RecordKind(_ItemAssetKinds, this._ItemBalanceAssets, "Item Balance");
+            RecordKind(_ItemAssetKinds, manufacturers, "Manufacturer");
+            RecordKind(_ItemAssetKinds, nameParts, "Name");
+            var universal = new HashSet<string>();
+            universal.UnionWith(this._ItemTypeAssets);
+            universal.UnionWith(this._ItemBalanceAssets);
+            universal.UnionWith(manufacturers);
+            universal.UnionWith(parts);
+            universal.UnionWith(nameParts);
+            this._UniversalItemAssets =
+                BaseItemViewModel.CreateAssetList(universal);
+
             // Grouped views for the dropdowns: the item list groups by
             // category (class mods split per Vault Hunter); the
             // balance list by the category of the item it covers;
             // Alpha-Theta by functional family; Material by
             // manufacturer; Prefix/Title by Prefix/Title.
-            this._ItemTypeGroupedAssets = GroupedAssets(
-                this._ItemTypeAssets,
-                new ItemCategoryGroupConverter(),
-                ItemCategoryGroupConverter.ItemCategoryGroupOrder);
-            this._ItemBalanceGroupedAssets = GroupedAssets(
-                this._ItemBalanceAssets,
-                new ItemBalanceCategoryGroupConverter(),
-                ItemBalanceCategoryGroupConverter.ItemBalanceCategoryGroupOrder);
-            this._ItemAlphaGroupedAssets = GroupedAssets(
-                this._ItemAlphaPartAssets,
-                new ItemPartFamilyGroupConverter(),
-                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
-            this._ItemBetaGroupedAssets = GroupedAssets(
-                this._ItemBetaPartAssets,
-                new ItemPartFamilyGroupConverter(),
-                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
-            this._ItemGammaGroupedAssets = GroupedAssets(
-                this._ItemGammaPartAssets,
-                new ItemPartFamilyGroupConverter(),
-                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
-            this._ItemDeltaGroupedAssets = GroupedAssets(
-                this._ItemDeltaPartAssets,
-                new ItemPartFamilyGroupConverter(),
-                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
-            this._ItemEpsilonGroupedAssets = GroupedAssets(
-                this._ItemEpsilonPartAssets,
-                new ItemPartFamilyGroupConverter(),
-                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
-            this._ItemZetaGroupedAssets = GroupedAssets(
-                this._ItemZetaPartAssets,
-                new ItemPartFamilyGroupConverter(),
-                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
-            this._ItemEtaGroupedAssets = GroupedAssets(
-                this._ItemEtaPartAssets,
-                new ItemPartFamilyGroupConverter(),
-                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
-            this._ItemThetaGroupedAssets = GroupedAssets(
-                this._ItemThetaPartAssets,
-                new ItemPartFamilyGroupConverter(),
-                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
-            this._ItemMaterialGroupedAssets = GroupedAssets(
-                this._ItemMaterialPartAssets,
-                new PartManufacturerGroupConverter(),
-                PartManufacturerGroupConverter.PartManufacturerGroupOrder);
-            this._ItemPrefixGroupedAssets = GroupedAssets(
-                this._ItemPrefixPartAssets,
-                new ItemPartFamilyGroupConverter(),
-                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
-            this._ItemTitleGroupedAssets = GroupedAssets(
-                this._ItemTitlePartAssets,
-                new ItemPartFamilyGroupConverter(),
-                ItemPartFamilyGroupConverter.ItemPartFamilyGroupOrder);
+            this._ItemTypeGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.Item),
+                "Item Type", _ItemAssetKinds);
+            this._ItemBalanceGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.Balance),
+                "Item Balance", _ItemAssetKinds);
+            this._ItemManufacturerGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.Manufacturer),
+                "Manufacturer", _ItemAssetKinds);
+            this._ItemAlphaGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.AlphaPart),
+                "Alpha", _ItemAssetKinds);
+            this._ItemBetaGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.BetaPart),
+                "Beta", _ItemAssetKinds);
+            this._ItemGammaGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.GammaPart),
+                "Gamma", _ItemAssetKinds);
+            this._ItemDeltaGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.DeltaPart),
+                "Delta", _ItemAssetKinds);
+            this._ItemEpsilonGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.EpsilonPart),
+                "Epsilon", _ItemAssetKinds);
+            this._ItemZetaGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.ZetaPart),
+                "Zeta", _ItemAssetKinds);
+            this._ItemEtaGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.EtaPart),
+                "Eta", _ItemAssetKinds);
+            this._ItemThetaGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.ThetaPart),
+                "Theta", _ItemAssetKinds);
+            this._ItemMaterialGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.MaterialPart),
+                "Material", _ItemAssetKinds);
+            this._ItemPrefixGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.PrefixPart),
+                "Name", _ItemAssetKinds);
+            this._ItemTitleGroupedAssets = UniversalGroupedAssets(
+                SanityCheckerSettings.IncludeCurrentValue(
+                    this._UniversalItemAssets, this.Item.TitlePart),
+                "Name", _ItemAssetKinds);
 
             // Friendly-name lookup for typed text (see
             // PartDisplayNameConverter): every path in every dropdown
@@ -2415,6 +2576,169 @@ namespace Gibbed.Borderlands2.SaveEdit
     /// untouched. Only a typed friendly name that belongs to exactly
     /// one path resolves; anything else is left exactly as typed.
     /// </summary>
+    // Universal-pool group header: the field's own kind reads
+    // "Barrels — belongs here", every other kind reads
+    // "Grips (hybrid)" so a stacker sees at a glance which
+    // sections are native and which are cross-kind.
+    public sealed class AssetKindGroupConverter : IValueConverter
+    {
+        private readonly string _NativeKind;
+        private readonly Dictionary<string, string> _Kinds;
+
+        private static readonly string[] _KindOrder =
+        {
+            "Weapon Type", "Item Type", "Balance", "Item Balance",
+            "Manufacturer", "Body", "Grip", "Barrel", "Sight",
+            "Stock", "Elemental", "Accessory", "Alpha", "Beta",
+            "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta",
+            "Material", "Name",
+        };
+
+        private static readonly Dictionary<string, string> _Plurals =
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "Weapon Type", "Weapon Types" },
+                { "Item Type", "Item Types" },
+                { "Balance", "Balances" },
+                { "Item Balance", "Item Balances" },
+                { "Manufacturer", "Manufacturers" },
+                { "Body", "Bodies" },
+                { "Grip", "Grips" },
+                { "Barrel", "Barrels" },
+                { "Sight", "Sights" },
+                { "Stock", "Stocks" },
+                { "Elemental", "Elementals" },
+                { "Accessory", "Accessories" },
+                { "Alpha", "Alpha Parts" },
+                { "Beta", "Beta Parts" },
+                { "Gamma", "Gamma Parts" },
+                { "Delta", "Delta Parts" },
+                { "Epsilon", "Epsilon Parts" },
+                { "Zeta", "Zeta Parts" },
+                { "Eta", "Eta Parts" },
+                { "Theta", "Theta Parts" },
+                { "Material", "Materials" },
+                { "Name", "Prefixes & Titles" },
+            };
+
+        public AssetKindGroupConverter(
+            string nativeKind,
+            Dictionary<string, string> kinds)
+        {
+            this._NativeKind = nativeKind;
+            this._Kinds = kinds;
+        }
+
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var path = value as string;
+            if (string.IsNullOrEmpty(path) == true || path == "None")
+            {
+                return "None";
+            }
+
+            string kind;
+            if (this._Kinds.TryGetValue(path, out kind) == false)
+            {
+                return "Other (hybrid)";
+            }
+
+            string plural;
+            if (_Plurals.TryGetValue(kind, out plural) == false)
+            {
+                plural = kind;
+            }
+
+            return string.Equals(kind, this._NativeKind, StringComparison.Ordinal) == true
+                ? plural + " — belongs here"
+                : plural + " (hybrid)";
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotSupportedException();
+        }
+
+        internal static int GroupOrder(string group, string nativeKind)
+        {
+            if (group == "None")
+            {
+                return 0;
+            }
+
+            if (group != null && group.EndsWith("belongs here", StringComparison.Ordinal) == true)
+            {
+                return 1;
+            }
+
+            if (group == "Other (hybrid)")
+            {
+                return 1000;
+            }
+
+            for (var i = 0; i < _KindOrder.Length; i++)
+            {
+                string plural;
+                if (_Plurals.TryGetValue(_KindOrder[i], out plural) == true &&
+                    group != null &&
+                    group.StartsWith(plural, StringComparison.Ordinal) == true)
+                {
+                    return 10 + i;
+                }
+            }
+
+            return 999;
+        }
+    }
+
+    // Dropdown group auto-expand: the native-kind group and
+    // any group small enough to read at a glance (a filtered
+    // search result) open expanded; the big unfiltered hybrid
+    // groups stay collapsed so the list opens short.
+    public sealed class GroupAutoExpandConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var group = value as CollectionViewGroup;
+            if (group == null)
+            {
+                return false;
+            }
+
+            var name = group.Name as string;
+            if (name != null && name.EndsWith("belongs here", StringComparison.Ordinal) == true)
+            {
+                return true;
+            }
+
+            return group.ItemCount <= 40;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotSupportedException();
+        }
+    }
+
+    // "hybrid" badge beside a slot whose pick is a different
+    // kind than the field's native kind.
+    public sealed class HybridBadgeConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var path = value as string;
+            var nativeKind = parameter as string;
+            return HybridViewModel.IsHybridPick(path, nativeKind) == true
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotSupportedException();
+        }
+    }
+
     public sealed class PartDisplayNameConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)

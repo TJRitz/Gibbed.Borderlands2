@@ -1,4 +1,4 @@
-<!-- Added 2026-11-30: Hybrid tab — build any weapon or item from any parts.
+﻿<!-- Added 2026-11-30: Hybrid tab — build any weapon or item from any parts.
      Part dropdowns on the left (every part in the game, no checker),
      live preview on the right, Add to Backpack / Add to Bank / Save /
      Copy Code along the bottom. Ctrl+C copies the code too (2026-12-01). -->
@@ -14,6 +14,8 @@
              mc:Ignorable="d">
     <UserControl.Resources>
         <local:PartDisplayNameConverter x:Key="PartDisplayNameConverter" />
+        <local:GroupAutoExpandConverter x:Key="GroupAutoExpandConverter" />
+        <local:HybridBadgeConverter x:Key="HybridBadgeConverter" />
         <local:PartDisplayNameWithDlcConverter x:Key="PartDisplayNameWithDlcConverter" />
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     </UserControl.Resources>
@@ -25,9 +27,10 @@
              pattern as Ctrl+V (PasteCode) on the Backpack/Bank
              DockPanels. CopyCode guards the number boxes: while a
              text field has focus it re-dispatches a native Copy, so
-             copying digits out of a number box still works; every
-             dropdown on this tab is select-only, so there is no
-             other text entry for Ctrl+C to steal. -->
+             copying digits out of a number box still works. The
+             dropdowns are type-to-search since 2026-12-04; their
+             edit boxes are text fields, so the same guard covers
+             Ctrl+C while a search is being typed. -->
         <c:Message.Attach>
             [Shortcut Control+C] = [Action CopyCode]
         </c:Message.Attach>
@@ -107,14 +110,16 @@
                     <gbx:MyComboBox Grid.Row="1"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.WeaponType, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=WeaponTypeAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.WeaponType"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.WeaponType" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -129,7 +134,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="15"
                                                                        FontWeight="Bold"
@@ -150,6 +155,17 @@
                             </GroupStyle>
                         </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.WeaponType, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Weapon Type}" />
                     <Label Grid.Row="2"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -157,14 +173,16 @@
                     <gbx:MyComboBox Grid.Row="2"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.Balance, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=BalanceAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.Balance"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.Balance" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -179,7 +197,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="15"
                                                                        FontWeight="Bold"
@@ -205,7 +223,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="13"
                                                                        FontWeight="Bold"
@@ -226,6 +244,17 @@
                             </GroupStyle>
                         </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="2"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.Balance, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Balance}" />
                     <Label Grid.Row="3"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -233,14 +262,16 @@
                     <gbx:MyComboBox Grid.Row="3"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.Manufacturer, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=ManufacturerAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.Manufacturer"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.Manufacturer" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -248,7 +279,45 @@
                                            Foreground="{DynamicResource TjText}" />
                             </DataTemplate>
                         </gbx:MyComboBox.ItemTemplate>
+                                            <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="3"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.Manufacturer, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Manufacturer}" />
                     <Label Grid.Row="4"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -268,14 +337,16 @@
                     <gbx:MyComboBox Grid.Row="5"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.BodyPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=BodyPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.BodyPart"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.BodyPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -290,7 +361,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="15"
                                                                        FontWeight="Bold"
@@ -311,6 +382,17 @@
                             </GroupStyle>
                         </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="5"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.BodyPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Body}" />
                     <Label Grid.Row="6"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -318,14 +400,16 @@
                     <gbx:MyComboBox Grid.Row="6"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.GripPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=GripPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.GripPart"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.GripPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -340,7 +424,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="15"
                                                                        FontWeight="Bold"
@@ -361,6 +445,17 @@
                             </GroupStyle>
                         </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="6"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.GripPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Grip}" />
                     <Label Grid.Row="7"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -368,14 +463,16 @@
                     <gbx:MyComboBox Grid.Row="7"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.BarrelPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=BarrelPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.BarrelPart"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.BarrelPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -390,7 +487,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="15"
                                                                        FontWeight="Bold"
@@ -411,6 +508,17 @@
                             </GroupStyle>
                         </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="7"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.BarrelPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Barrel}" />
                     <Label Grid.Row="8"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -418,14 +526,16 @@
                     <gbx:MyComboBox Grid.Row="8"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.SightPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=SightPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.SightPart"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.SightPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -440,7 +550,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="15"
                                                                        FontWeight="Bold"
@@ -461,6 +571,17 @@
                             </GroupStyle>
                         </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="8"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.SightPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Sight}" />
                     <Label Grid.Row="9"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -468,14 +589,16 @@
                     <gbx:MyComboBox Grid.Row="9"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.StockPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=StockPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.StockPart"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.StockPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -490,7 +613,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="15"
                                                                        FontWeight="Bold"
@@ -511,6 +634,17 @@
                             </GroupStyle>
                         </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="9"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.StockPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Stock}" />
                     <Label Grid.Row="10"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -518,14 +652,16 @@
                     <gbx:MyComboBox Grid.Row="10"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.ElementalPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=ElementalPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.ElementalPart"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.ElementalPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -540,7 +676,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="15"
                                                                        FontWeight="Bold"
@@ -561,6 +697,17 @@
                             </GroupStyle>
                         </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="10"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.ElementalPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Elemental}" />
                     <Label Grid.Row="11"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -568,14 +715,16 @@
                     <gbx:MyComboBox Grid.Row="11"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.Accessory1Part, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=Accessory1PartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.Accessory1Part"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.Accessory1Part" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -590,7 +739,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="15"
                                                                        FontWeight="Bold"
@@ -611,6 +760,17 @@
                             </GroupStyle>
                         </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="11"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.Accessory1Part, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Accessory}" />
                     <Label Grid.Row="12"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -618,14 +778,16 @@
                     <gbx:MyComboBox Grid.Row="12"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.Accessory2Part, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=Accessory2PartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.Accessory2Part"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.Accessory2Part" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -640,7 +802,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="15"
                                                                        FontWeight="Bold"
@@ -661,6 +823,17 @@
                             </GroupStyle>
                         </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="12"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.Accessory2Part, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Accessory}" />
                     <Label Grid.Row="13"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -668,14 +841,16 @@
                     <gbx:MyComboBox Grid.Row="13"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.MaterialPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=MaterialPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.MaterialPart"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.MaterialPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -690,7 +865,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="15"
                                                                        FontWeight="Bold"
@@ -711,6 +886,17 @@
                             </GroupStyle>
                         </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="13"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.MaterialPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Material}" />
                     <Label Grid.Row="14"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -718,14 +904,16 @@
                     <gbx:MyComboBox Grid.Row="14"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.PrefixPart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=PrefixPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.PrefixPart"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.PrefixPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -740,7 +928,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="15"
                                                                        FontWeight="Bold"
@@ -761,6 +949,17 @@
                             </GroupStyle>
                         </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="14"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.PrefixPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Name}" />
                     <Label Grid.Row="15"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -768,14 +967,16 @@
                     <gbx:MyComboBox Grid.Row="15"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
-                                    IsEditable="false"
+                                    IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                                     SelectedItem="{Binding Path=Weapon.TitlePart, Mode=TwoWay}"
                                     ItemsSource="{Binding Path=TitlePartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                         <ComboBox.Text>
-                            <Binding Path="Weapon.TitlePart"
-                                     UpdateSourceTrigger="PropertyChanged" />
+                            <Binding Path="Weapon.TitlePart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
@@ -790,7 +991,7 @@
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate>
-                                                    <Expander IsExpanded="False">
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                         <Expander.Header>
                                                             <TextBlock FontSize="15"
                                                                        FontWeight="Bold"
@@ -811,6 +1012,17 @@
                             </GroupStyle>
                         </gbx:MyComboBox.GroupStyle>
                     </gbx:MyComboBox>
+                    <TextBlock Grid.Row="15"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Weapon.TitlePart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Name}" />
                     <Label Grid.Row="16"
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
@@ -865,14 +1077,16 @@
                 <gbx:MyComboBox Grid.Row="1"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.Item, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ItemTypeAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.Item"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.Item" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -887,7 +1101,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="False">
+                                                <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -908,6 +1122,17 @@
                         </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.Item, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Item Type}" />
                 <Label Grid.Row="2"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -915,14 +1140,16 @@
                 <gbx:MyComboBox Grid.Row="2"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.Balance, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ItemBalanceAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.Balance"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.Balance" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -937,7 +1164,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="False">
+                                                <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -958,6 +1185,17 @@
                         </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
+                    <TextBlock Grid.Row="2"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.Balance, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Item Balance}" />
                 <Label Grid.Row="3"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -965,14 +1203,16 @@
                 <gbx:MyComboBox Grid.Row="3"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.Manufacturer, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ItemManufacturerAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.Manufacturer"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.Manufacturer" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -980,7 +1220,45 @@
                                        Foreground="{DynamicResource TjText}" />
                         </DataTemplate>
                     </gbx:MyComboBox.ItemTemplate>
-                </gbx:MyComboBox>
+                                        <gbx:MyComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.ContainerStyle>
+                                    <Style TargetType="{x:Type GroupItem}">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate>
+                                                    <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
+                                                        <Expander.Header>
+                                                            <TextBlock FontSize="15"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TjText}">
+                                                                <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                <Run Text=" (" />
+                                                                <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                <Run Text=")" />
+                                                            </TextBlock>
+                                                        </Expander.Header>
+                                                        <ItemsPresenter />
+                                                    </Expander>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </GroupStyle.ContainerStyle>
+                            </GroupStyle>
+                        </gbx:MyComboBox.GroupStyle>
+                    </gbx:MyComboBox>
+                    <TextBlock Grid.Row="3"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.Manufacturer, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Manufacturer}" />
                 <Label Grid.Row="4"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -1000,14 +1278,16 @@
                 <gbx:MyComboBox Grid.Row="5"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.AlphaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=AlphaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.AlphaPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.AlphaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -1022,7 +1302,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="False">
+                                                <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -1043,6 +1323,17 @@
                         </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
+                    <TextBlock Grid.Row="5"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.AlphaPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Alpha}" />
                 <Label Grid.Row="6"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -1050,14 +1341,16 @@
                 <gbx:MyComboBox Grid.Row="6"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.BetaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=BetaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.BetaPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.BetaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -1072,7 +1365,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="False">
+                                                <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -1093,6 +1386,17 @@
                         </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
+                    <TextBlock Grid.Row="6"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.BetaPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Beta}" />
                 <Label Grid.Row="7"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -1100,14 +1404,16 @@
                 <gbx:MyComboBox Grid.Row="7"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.GammaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=GammaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.GammaPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.GammaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -1122,7 +1428,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="False">
+                                                <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -1143,6 +1449,17 @@
                         </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
+                    <TextBlock Grid.Row="7"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.GammaPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Gamma}" />
                 <Label Grid.Row="8"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -1150,14 +1467,16 @@
                 <gbx:MyComboBox Grid.Row="8"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.DeltaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=DeltaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.DeltaPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.DeltaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -1172,7 +1491,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="False">
+                                                <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -1193,6 +1512,17 @@
                         </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
+                    <TextBlock Grid.Row="8"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.DeltaPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Delta}" />
                 <Label Grid.Row="9"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -1200,14 +1530,16 @@
                 <gbx:MyComboBox Grid.Row="9"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.EpsilonPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=EpsilonPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.EpsilonPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.EpsilonPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -1222,7 +1554,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="False">
+                                                <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -1243,6 +1575,17 @@
                         </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
+                    <TextBlock Grid.Row="9"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.EpsilonPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Epsilon}" />
                 <Label Grid.Row="10"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -1250,14 +1593,16 @@
                 <gbx:MyComboBox Grid.Row="10"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.ZetaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ZetaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.ZetaPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.ZetaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -1272,7 +1617,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="False">
+                                                <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -1293,6 +1638,17 @@
                         </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
+                    <TextBlock Grid.Row="10"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.ZetaPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Zeta}" />
                 <Label Grid.Row="11"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -1300,14 +1656,16 @@
                 <gbx:MyComboBox Grid.Row="11"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.EtaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=EtaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.EtaPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.EtaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -1322,7 +1680,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="False">
+                                                <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -1343,6 +1701,17 @@
                         </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
+                    <TextBlock Grid.Row="11"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.EtaPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Eta}" />
                 <Label Grid.Row="12"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -1350,14 +1719,16 @@
                 <gbx:MyComboBox Grid.Row="12"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.ThetaPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ThetaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.ThetaPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.ThetaPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -1372,7 +1743,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="False">
+                                                <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -1393,6 +1764,17 @@
                         </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
+                    <TextBlock Grid.Row="12"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.ThetaPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Theta}" />
                 <Label Grid.Row="13"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -1400,14 +1782,16 @@
                 <gbx:MyComboBox Grid.Row="13"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.MaterialPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ItemMaterialPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.MaterialPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.MaterialPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -1422,7 +1806,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="False">
+                                                <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -1443,6 +1827,17 @@
                         </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
+                    <TextBlock Grid.Row="13"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.MaterialPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Material}" />
                 <Label Grid.Row="14"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -1450,14 +1845,16 @@
                 <gbx:MyComboBox Grid.Row="14"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.PrefixPart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ItemPrefixPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.PrefixPart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.PrefixPart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -1472,7 +1869,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="False">
+                                                <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -1493,6 +1890,17 @@
                         </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
+                    <TextBlock Grid.Row="14"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.PrefixPart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Name}" />
                 <Label Grid.Row="15"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
@@ -1500,14 +1908,16 @@
                 <gbx:MyComboBox Grid.Row="15"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
-                                IsEditable="false"
+                                IsEditable="true"
+                                    TextChanged="OnHybridComboTextChanged"
+                                    SelectionChanged="OnHybridComboSelectionChanged"
+                                    DropDownClosed="OnHybridComboDropDownClosed"
                                 SelectedItem="{Binding Path=Item.TitlePart, Mode=TwoWay}"
                                 ItemsSource="{Binding Path=ItemTitlePartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
                     <ComboBox.Text>
-                        <Binding Path="Item.TitlePart"
-                                 UpdateSourceTrigger="PropertyChanged" />
+                        <Binding Path="Item.TitlePart" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                     </ComboBox.Text>
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
@@ -1522,7 +1932,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate>
-                                                <Expander IsExpanded="False">
+                                                <Expander IsExpanded="{Binding Converter={StaticResource GroupAutoExpandConverter}, Mode=OneWay}">
                                                     <Expander.Header>
                                                         <TextBlock FontSize="15"
                                                                    FontWeight="Bold"
@@ -1543,6 +1953,17 @@
                         </GroupStyle>
                     </gbx:MyComboBox.GroupStyle>
                 </gbx:MyComboBox>
+                    <TextBlock Grid.Row="15"
+                               Grid.Column="1"
+                               Text="hybrid"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjAccent}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,30,0"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Path=Item.TitlePart, Converter={StaticResource HybridBadgeConverter}, ConverterParameter=Name}" />
                 <Label Grid.Row="16"
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"

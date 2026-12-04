@@ -1,12 +1,178 @@
+using System;
+using System.ComponentModel;
 using System.Windows.Controls;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
     public partial class HybridView : UserControl
     {
+        // Type-to-search for the universal hybrid dropdowns
+        // (2026-12-04): every dropdown holds every asset in
+        // the game grouped by kind, so typing narrows the
+        // open list by friendly name or asset path instead of
+        // scrolling the whole pool. Selection still flows
+        // through SelectedItem; the text box is display +
+        // filter only (its binding is OneWay), so half-typed
+        // text can never land in the weapon being built.
+        private bool _SyncingComboText;
+
+        // A filter that hides the current pick makes the
+        // ComboBox drop its selection (and the TwoWay binding
+        // would write null into the weapon). The pick is
+        // stashed when filtering starts and restored if the
+        // filter eats it; a real user pick always arrives
+        // with AddedItems, so it is never overridden.
+        private readonly System.Collections.Generic.Dictionary<ComboBox, string>
+            _PreFilterSelection =
+                new System.Collections.Generic.Dictionary<ComboBox, string>();
+        private bool _RestoringSelection;
+
         public HybridView()
         {
             this.InitializeComponent();
+        }
+
+        private void OnHybridComboTextChanged(
+            object sender,
+            TextChangedEventArgs e)
+        {
+            var combo = sender as ComboBox;
+            if (combo == null || this._SyncingComboText == true)
+            {
+                return;
+            }
+
+            var view = combo.ItemsSource as ICollectionView;
+            if (view == null)
+            {
+                return;
+            }
+
+            var text = combo.Text;
+            var selected = combo.SelectedItem as string;
+            var selectedName = selected == null
+                ? null
+                : HybridViewModel.FriendlyPartName(selected);
+            if (string.IsNullOrEmpty(text) == true ||
+                string.Equals(text, selectedName, StringComparison.Ordinal) == true ||
+                string.Equals(text, selected, StringComparison.Ordinal) == true)
+            {
+                if (view.Filter != null)
+                {
+                    view.Filter = null;
+                }
+
+                return;
+            }
+
+            if (view.Filter == null)
+            {
+                this._PreFilterSelection[combo] = selected;
+            }
+
+            view.Filter = item => MatchesHybridSearch(item as string, text);
+            if (combo.IsDropDownOpen == false)
+            {
+                combo.IsDropDownOpen = true;
+            }
+        }
+
+        private void OnHybridComboSelectionChanged(
+            object sender,
+            SelectionChangedEventArgs e)
+        {
+            var combo = sender as ComboBox;
+            if (combo == null || this._RestoringSelection == true)
+            {
+                return;
+            }
+
+            var view = combo.ItemsSource as ICollectionView;
+            if (view == null)
+            {
+                return;
+            }
+
+            if (view.Filter != null && e.AddedItems.Count == 0)
+            {
+                string stashed;
+                if (this._PreFilterSelection.TryGetValue(combo, out stashed) == true &&
+                    stashed != null)
+                {
+                    this._RestoringSelection = true;
+                    try
+                    {
+                        combo.SelectedItem = stashed;
+                    }
+                    finally
+                    {
+                        this._RestoringSelection = false;
+                    }
+                }
+
+                return;
+            }
+
+            if (view.Filter != null)
+            {
+                view.Filter = null;
+            }
+
+            this._PreFilterSelection.Remove(combo);
+        }
+
+        private void OnHybridComboDropDownClosed(
+            object sender,
+            EventArgs e)
+        {
+            var combo = sender as ComboBox;
+            if (combo == null)
+            {
+                return;
+            }
+
+            var view = combo.ItemsSource as ICollectionView;
+            if (view != null && view.Filter != null)
+            {
+                view.Filter = null;
+            }
+
+            this._PreFilterSelection.Remove(combo);
+
+            // Closed without a pick: the text box goes back to
+            // naming the current pick, never the half-typed
+            // search.
+            var selected = combo.SelectedItem as string;
+            var name = HybridViewModel.FriendlyPartName(selected);
+            if (string.Equals(combo.Text, name, StringComparison.Ordinal) == false)
+            {
+                this._SyncingComboText = true;
+                try
+                {
+                    combo.Text = name;
+                }
+                finally
+                {
+                    this._SyncingComboText = false;
+                }
+            }
+        }
+
+        private static bool MatchesHybridSearch(string path, string text)
+        {
+            if (string.IsNullOrEmpty(path) == true)
+            {
+                return false;
+            }
+
+            if (path.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+
+            var friendly = HybridViewModel.FriendlyPartName(path);
+            return friendly != null &&
+                   friendly.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0;
         }
     }
 }
