@@ -8,6 +8,12 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
+### Added
+- **Borderlands 1 is here.** My editor now opens, edits and saves Borderlands 1 characters — both the original 2009 GOTY and GOTY Enhanced editions. Pick "Borderlands 1" in the game switcher (it sits first now, games in release order), or just open a BL1 save and the editor detects it. The same sections you already know, with BL1 contents: Character (name, class, level, XP, cash, skill points, pack sizes, head, colors, vehicle, ammo pools), Inventory (every weapon and item with full part editing against the game's real part tables, junk/favorite marks on Enhanced), Progress (missions per playthrough with complete/reset, skills and weapon proficiencies, fast-travel locations, challenges), and Profile (Golden Keys on Enhanced profiles, bank status). New BL1 characters can be created from the New menu with the real starter gear. My writer re-encodes real BL1 saves byte-for-byte identical before it ever touches an edit, and every save is verified by re-reading it before the file is written. One honest limit: bank contents stay read-only until a save with banked items proves the bank entry format — deposit items in the Moxxi Underdome bank in-game and that unlocks next.
+- **Save Library and Open now cover BL1**: both BL1 save folders (original and Enhanced) are scanned, BL1 saves show in the library with their character, class and level, and Open lands in the BL1 folder when BL1 is selected. The Settings "your files" card gained the Borderlands 1 saves row.
+
 ## [1.0.18] - 2026-12-03
 
 ### Added

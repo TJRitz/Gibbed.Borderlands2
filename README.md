@@ -6,17 +6,17 @@ A fork of Rick Gibbed's Borderlands 2 save editor — but not just a copy of it.
 
 Rick's editor hasn't been maintained in years. Back on November 9, 2021, I asked Rick for a sync-all-parts button — the one thing I always wished the editor had. I never got a response, so I built it myself, and then I kept going: doing exactly what should have been done this entire time. Rick's name and credit stay right where they belong, and this fork is under the same zlib license he released his work under. This is his foundation, carried forward.
 
-Borderlands 2 and Borderlands: The Pre-Sequel are supported today. Borderlands 1, Borderlands 3, Tiny Tina's Wonderlands, Borderlands 4, and Borderlands 5 are on the roadmap.
+Borderlands 1 (original GOTY and GOTY Enhanced), Borderlands 2 and Borderlands: The Pre-Sequel are supported today. Borderlands 3, Tiny Tina's Wonderlands, Borderlands 4, and Borderlands 5 are on the roadmap.
 
 I got tired of setting every gun part one at a time. This editor fixes that, and a lot more. Designed and tested by TJ Ritz, built with Aurora.
 
-> **v1.0.18 is out now.** Two ways to run it: the **Setup exe** installs it permanently (Start Menu shortcut, uninstaller, no admin rights, updates keep working), or download the **.zip**, extract it anywhere, and run the exe. **On any version before 1.0.4? Download the newest release by hand once** — older builds cannot check for updates at all (GitHub requires TLS 1.2; the editor's old defaults stopped at 1.1). From 1.0.4 on, updates work automatically. New in 1.0.18: the installable Setup exe. 1.0.17 listed every folder the editor uses in Settings, each with its path and an Open button.
+> **v1.1.0 is out now — Borderlands 1 is here.** BL1 characters from both editions open, edit and save in the same editor: character basics, full weapon/item part editing against the game's real part tables, missions, skills and proficiencies, fast travel, challenges, and Golden Keys on Enhanced profiles. New BL1 characters start from the New menu with the real starter gear. The BL1 writer re-encodes real saves byte-for-byte identical and verifies every save by re-reading it before writing; bank contents stay read-only until a banked-items save proves the entry format. Two ways to run it: the **Setup exe** installs it permanently (Start Menu shortcut, uninstaller, no admin rights, updates keep working), or download the **.zip**, extract it anywhere, and run the exe. **On any version before 1.0.4? Download the newest release by hand once** — older builds cannot check for updates at all (GitHub requires TLS 1.2; the editor's old defaults stopped at 1.1). From 1.0.4 on, updates work automatically.
 >
 > **The Pre-Sequel is here.** This is now TJ Ritz's Borderlands Save Editor — one editor for the whole series. Borderlands: The Pre-Sequel is supported (open/edit/save, Backpack/Bank with Lasers and Oz Kits, Sync All, TJ's Perfect, BLOZ codes, Game Patches), alongside full Borderlands 2 support. Pre-Sequel stat cards and the full theme pack follow.
 
 ## Download
 
-Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderlands2/releases/latest). It's a **zip file** — extract it anywhere and run `TJ Ritzs Borderlands Save Editor.exe`. No install.
+Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderlands2/releases/latest). Two ways to run it: the **Setup exe** installs it permanently (Start Menu shortcut, uninstaller, no admin rights), or the **.zip** — extract it anywhere and run `TJ Ritzs Borderlands Save Editor.exe`.
 
 **Back up your saves first.** Copy your save folder before you edit anything.
 
