@@ -61,9 +61,25 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             // Borderlands 1 keeps saves directly under
             // SaveData (no WillowGame level), in two edition
-            // folders; the first that exists wins.
+            // folders; the first that exists wins. Each edition
+            // also has a Binaries\SaveData variant (2026-12-04:
+            // Terry's Enhanced saves live there) — prefer the
+            // variant that actually holds saves.
             if (game == GameKind.Borderlands1)
             {
+                foreach (var edition in new[] { "Borderlands Game of the Year", "Borderlands" })
+                {
+                    foreach (var level in new[] { Path.Combine("Binaries", "SaveData"), "SaveData" })
+                    {
+                        var folder = Path.Combine(savePath, edition, level);
+                        if (Directory.Exists(folder) == true &&
+                            Directory.GetFiles(folder, "*.sav").Length > 0)
+                        {
+                            return folder;
+                        }
+                    }
+                }
+
                 var enhanced = Path.Combine(savePath, "Borderlands Game of the Year", "SaveData");
                 if (Directory.Exists(enhanced) == true)
                 {

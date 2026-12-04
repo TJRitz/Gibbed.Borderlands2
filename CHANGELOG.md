@@ -8,6 +8,11 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-04
+
+### Fixed
+- **Enhanced BL1 saves show in the Save Library**: Borderlands 1 keeps a second save home at `Binaries\SaveData` inside each edition folder, and my library scan only knew the plain `SaveData` level — Enhanced saves sitting in the Binaries home opened fine by hand but never appeared in the side panel. The scan now covers both levels (and their subfolders) for both editions, and Open lands in whichever BL1 home actually holds saves.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added

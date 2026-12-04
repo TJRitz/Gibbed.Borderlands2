@@ -747,16 +747,23 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             // BL1 has two edition folders; GameSavePath returns
-            // the first that exists, so scan the other too.
+            // the first that exists, so scan the other too. Each
+            // edition also keeps a Binaries\SaveData variant
+            // (2026-12-04: Terry's Enhanced saves live there and
+            // the flat scan never saw them) — scan both levels
+            // and their subfolders.
             var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             if (string.IsNullOrEmpty(documents) == false)
             {
                 foreach (var edition in new[] { "Borderlands", "Borderlands Game of the Year" })
                 {
-                    var folder = Path.Combine(documents, "My Games", edition, "SaveData");
-                    if (Directory.Exists(folder) == true)
+                    foreach (var level in new[] { "SaveData", Path.Combine("Binaries", "SaveData") })
                     {
-                        AddFolderFiles(folder, recursive: false, found, seen);
+                        var folder = Path.Combine(documents, "My Games", edition, level);
+                        if (Directory.Exists(folder) == true)
+                        {
+                            AddFolderFiles(folder, recursive: true, found, seen);
+                        }
                     }
                 }
             }

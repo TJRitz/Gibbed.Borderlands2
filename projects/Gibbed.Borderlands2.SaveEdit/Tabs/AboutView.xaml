@@ -84,7 +84,15 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-                        <Expander Header="What's new in v1.1.0" IsExpanded="True" Margin="0,4,0,4">
+                        <Expander Header="What's new in v1.1.1" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="Enhanced BL1 saves in the library" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Borderlands 1 keeps a second save home at Binaries\SaveData inside each edition folder, and my library scan only knew the plain SaveData level — Enhanced saves sitting in the Binaries home opened fine by hand but never appeared in the side panel. The scan now covers both levels for both editions, and Open lands in whichever BL1 home actually holds saves." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
+                        <Expander Header="What's new in v1.1.0" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Borderlands 1 joins the editor" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
