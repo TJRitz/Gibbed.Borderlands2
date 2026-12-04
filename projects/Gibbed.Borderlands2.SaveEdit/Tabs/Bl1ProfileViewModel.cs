@@ -13,6 +13,8 @@ using System.ComponentModel.Composition;
 using System.IO;
 using System.Windows;
 using Caliburn.Micro;
+using Caliburn.Micro.Contrib;
+using Caliburn.Micro.Contrib.Results;
 using Gibbed.Borderlands2.FileFormats.WillowOneSave;
 using Microsoft.Win32;
 
