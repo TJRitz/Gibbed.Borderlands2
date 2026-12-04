@@ -915,7 +915,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // launch with no selector involvement in the
                 // log. Record every setter call with its
                 // caller so the flip names itself.
-                ErrorLog.LogAction(string.Format(
+                global::Gibbed.Borderlands2.SaveEdit.ErrorLog.LogAction(string.Format(
                     "INPUT section index set: {0} -> {1} (shellLoaded={2}) via {3}",
                     this._SelectedSectionIndex, value, this._ShellLoaded,
                     DescribeCaller()));
