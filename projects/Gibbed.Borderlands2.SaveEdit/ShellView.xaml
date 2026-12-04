@@ -194,34 +194,19 @@
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideUpdates, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Settings" />
             </ComboBox>
-            <!-- Phase 1 (unified editor): game switcher. Names the
-                 active game; opening a save sets it by detection.
-                 Switching by hand with a save open asks first and
-                 closes the save, so the data set never swaps under
-                 an open save (2026-12-03). -->
-            <ComboBox x:Name="GamePicker"
-                      SelectedIndex="{Binding Path=GameIndex, Mode=TwoWay}"
-                      IsEnabled="{Binding Path=IsGameSwitcherEnabled}"
-                      Width="150"
-                      Margin="8,0,0,0"
-                      VerticalAlignment="Center"
-                      Focusable="False"
-                      Background="{DynamicResource TjControlBackground}"
-                      Foreground="{DynamicResource TjText}"
-                      ToolTip="Active game — set automatically when a save is opened; switching by hand closes the open save">
-                <!-- Release-date order (Terry, 2026-12-03): BL1 (2009) slots in first when it lands, then BL2 (2012), TPS (2014), Tales (2014), BL3 (2019), Wonderlands (2022), New Tales (2022), BL4 (2025). -->
-                <ComboBoxItem Content="Borderlands 2" />
-                <ComboBoxItem Content="The Pre-Sequel" />
-            </ComboBox>
-            <!-- Inventory layout prototype A (2026-12-03): view
-                 picker beside the game picker, shown only in the
-                 Inventory section while prototype A is active.
-                 One job gets the whole stage. -->
+            <!-- Inventory view picker (2026-12-03): sits
+                 between the section picker and the game picker
+                 (Terry's order), shown only in the Inventory
+                 section while the view-picker layout is active.
+                 Stretched to the toolbar height like its
+                 neighbors — a local Style opts out of the
+                 ToolBar's own ComboBox stretch style, so the
+                 stretch is set here directly. -->
             <ComboBox x:Name="InventoryViewPicker"
                       SelectedIndex="{Binding Path=InventoryViewIndex, Mode=TwoWay}"
                       Width="170"
-                      Margin="8,0,0,0"
-                      VerticalAlignment="Center"
+                      Margin="8,2,0,2"
+                      VerticalAlignment="Stretch"
                       Focusable="False"
                       Background="{DynamicResource TjControlBackground}"
                       Foreground="{DynamicResource TjText}"
@@ -247,6 +232,25 @@
                 <ComboBoxItem Content="TJ's Picks" />
                 <ComboBoxItem Content="Pending rewards" />
                 <ComboBoxItem Content="Search saves" />
+            </ComboBox>
+            <!-- Phase 1 (unified editor): game switcher. Names the
+                 active game; opening a save sets it by detection.
+                 Switching by hand with a save open asks first and
+                 closes the save, so the data set never swaps under
+                 an open save (2026-12-03). -->
+            <ComboBox x:Name="GamePicker"
+                      SelectedIndex="{Binding Path=GameIndex, Mode=TwoWay}"
+                      IsEnabled="{Binding Path=IsGameSwitcherEnabled}"
+                      Width="150"
+                      Margin="8,0,0,0"
+                      VerticalAlignment="Center"
+                      Focusable="False"
+                      Background="{DynamicResource TjControlBackground}"
+                      Foreground="{DynamicResource TjText}"
+                      ToolTip="Active game — set automatically when a save is opened; switching by hand closes the open save">
+                <!-- Release-date order (Terry, 2026-12-03): BL1 (2009) slots in first when it lands, then BL2 (2012), TPS (2014), Tales (2014), BL3 (2019), Wonderlands (2022), New Tales (2022), BL4 (2025). -->
+                <ComboBoxItem Content="Borderlands 2" />
+                <ComboBoxItem Content="The Pre-Sequel" />
             </ComboBox>
         </ToolBar>
             <!-- Title box (Terry, 2026-11-30): shows the current THEME name

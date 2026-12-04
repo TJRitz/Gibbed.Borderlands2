@@ -225,7 +225,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return match;
                 }
 
-                current = VisualTreeHelper.GetParent(current);
+                // Mouse OriginalSource is often a Run inside a
+                // TextBlock — not a Visual, and
+                // VisualTreeHelper.GetParent throws on it
+                // (Terry's crash, 2026-12-03). Non-visuals climb
+                // the logical tree until a Visual takes over.
+                current = current is Visual || current is Visual3D
+                    ? VisualTreeHelper.GetParent(current)
+                    : LogicalTreeHelper.GetParent(current);
             }
 
             return null;
