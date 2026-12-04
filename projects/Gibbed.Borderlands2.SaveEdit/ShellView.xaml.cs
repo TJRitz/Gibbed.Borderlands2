@@ -66,6 +66,22 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.SaveEmptyState.IsVisibleChanged += this.OnOverlayVisibleChanged;
             this.ProfileEmptyState.IsVisibleChanged += this.OnOverlayVisibleChanged;
             this.Loaded += this.OnShellLoaded;
+
+            // Freeze hunt (2026-12-04): name the moment the
+            // section host flips enablement, with the section
+            // index beside it.
+            this.SectionHost.IsEnabledChanged += (s, args) =>
+            {
+                var model = this.DataContext as ShellViewModel;
+                ErrorLog.LogAction(string.Format(
+                    "INPUT SectionHost.IsEnabled -> {0} (index={1} activeEnabled={2} content={3})",
+                    args.NewValue,
+                    model == null ? -1 : model.SelectedSectionIndex,
+                    model == null ? "?" : model.IsActiveSectionEnabled.ToString(),
+                    this.SectionHost.Content == null
+                        ? "null"
+                        : this.SectionHost.Content.GetType().Name));
+            };
         }
 
         // Startup input diagnostics (2026-12-03): dump the
