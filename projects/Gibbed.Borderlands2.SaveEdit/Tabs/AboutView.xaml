@@ -88,7 +88,7 @@
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Now with an installer" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                        <Run Text="— Releases now carry a Setup exe next to the portable zip: install permanently with a Start Menu shortcut and an uninstaller, no admin rights needed, and the auto-updater keeps working just like the portable copy. Installed copies keep their folder and exe names steady so shortcuts never break." />
+                        <Run Text="— Releases now carry a Setup exe next to the portable zip: install permanently with a Start Menu shortcut and an uninstaller, no admin rights needed, and the auto-updater keeps working just like the portable copy. Installed copies keep their folder and exe names steady so shortcuts never break. And switching games with a save open now truly closes it: every section empties, instead of the old save's character and gear lingering on screen after the switch." />
                     </TextBlock>
                 </StackPanel>
             </Expander>

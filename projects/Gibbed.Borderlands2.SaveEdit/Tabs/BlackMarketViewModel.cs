@@ -427,6 +427,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             return false;
         }
 
+        public void ClearData()
+        {
+            // ImportData(null) is the designed empty state.
+            this.ImportData(null);
+        }
+
         public void ExportData(WillowTwoPlayerSaveGame saveGame)
         {
             if (saveGame == null)

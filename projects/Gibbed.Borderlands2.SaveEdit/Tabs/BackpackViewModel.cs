@@ -3616,6 +3616,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        public void ClearData()
+        {
+            this.Slots.Clear();
+            this._ExpansionItems.Clear();
+            this.NotifySyncAllCapChanged();
+        }
+
         public void ExportData(WillowTwoPlayerSaveGame saveGame, Platform platform)
         {
             saveGame.PackedWeaponData.Clear();

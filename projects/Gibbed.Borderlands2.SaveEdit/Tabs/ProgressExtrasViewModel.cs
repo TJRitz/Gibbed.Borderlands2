@@ -146,6 +146,18 @@ namespace Gibbed.Borderlands2.SaveEdit
                 saveGame.OneOffLevelChallengeCompletion.Count);
         }
 
+        public void ClearData()
+        {
+            this._SaveGame = null;
+            this.NumChallengePrestiges = 0;
+            this.PlotMissionNumber = 0;
+            this.ActiveMissionNumber = 0;
+            this.ChallengeRows.Clear();
+            this.ExploredRows.Clear();
+            this.ExplorationText = string.Empty;
+            this.RefreshLockouts();
+        }
+
         public void ExportData(WillowTwoPlayerSaveGame saveGame)
         {
             saveGame.NumChallengePrestiges = this.NumChallengePrestiges;

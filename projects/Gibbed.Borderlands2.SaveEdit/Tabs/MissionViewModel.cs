@@ -974,6 +974,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(HasPlaythroughs));
         }
 
+        public void ClearData()
+        {
+            this._Playthroughs.Clear();
+            this._MissingMissions.Clear();
+            this._SelectedMissingMissionCode = null;
+            this.SelectedPlaythrough = null;
+            this.NotifyOfPropertyChange(nameof(HasPlaythroughs));
+        }
+
         public void ExportData(WillowTwoPlayerSaveGame saveGame)
         {
             if (saveGame == null ||

@@ -695,6 +695,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.SaveGameId = saveGame.SaveGameId;
         }
 
+        // Closing a save must empty every section, not just
+        // null the shell's reference (Terry, 2026-12-03:
+        // switching games "closed" the save but every tab
+        // still showed its data).
+        public void ClearData()
+        {
+            this.SaveGuid = default(SystemGuid);
+            this.SaveGameId = 0;
+        }
+
         public void ExportData(WillowTwoPlayerSaveGame saveGame, out Platform platform)
         {
             platform = this.Platform;

@@ -490,6 +490,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.BuildCustomizationAssets();
         }
 
+        public void ClearData()
+        {
+            this.IsModdedClass = false;
+            this.ModdedClassNote = null;
+            this.CharacterName = string.Empty;
+            this.ExpLevel = 1;
+            this.ExpPoints = 0;
+            this.OverpowerLevel = 0;
+            this.SelectedHead = "None";
+            this.SelectedSkin = "None";
+            this.PlayerClass = null;
+        }
+
         public void ExportData(WillowTwoPlayerSaveGame saveGame)
         {
             saveGame.PlayerClass = this.PlayerClass;

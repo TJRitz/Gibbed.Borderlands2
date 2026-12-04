@@ -348,6 +348,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 saveGame.InventorySlotData.NumQuickSlotsFlourished);
         }
 
+        public void ClearData()
+        {
+            this._SaveGame = null;
+            this.PlaythroughNames.Clear();
+            this._SelectedPlaythroughIndex = 0;
+            this.NotifyOfPropertyChange(nameof(SelectedPlaythroughIndex));
+            this.RefreshMissions();
+            this.RefreshRewards();
+            this.RefreshMementos();
+            this.MaxBankSlots = 0;
+            this.SlotDataText = string.Empty;
+        }
+
         public void ExportData(WillowTwoPlayerSaveGame saveGame)
         {
             saveGame.MaxBankSlots = this.MaxBankSlots;

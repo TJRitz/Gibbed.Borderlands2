@@ -318,6 +318,27 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.RefreshStatsText(saveGame, platform);
         }
 
+        public void ClearData()
+        {
+            this._SaveGame = null;
+            this.TotalPlayTime = 0;
+            this.LastSavedDate = string.Empty;
+            this.PlaythroughsCompleted = 0;
+            this.LastPlaythroughNumber = 0;
+            this.ShowNewPlaythroughNotification = false;
+            this.IsBadassModeSaveGame = false;
+            this.AwesomeSkillDisabled = false;
+            this.ReceivedDefaultWeapon = false;
+            this.SaveGameId = 0;
+            this.SaveGuid = string.Empty;
+            this.NumGoldenKeysNotified = 0;
+            this.PlayerHasPlayedInPlaythroughThree = -1;
+            this.LastOverpowerChoice = -1;
+            this.VehicleSteeringMode = -1;
+            this.RefreshInternalsText();
+            this.StatsText = string.Empty;
+        }
+
         public void ExportData(WillowTwoPlayerSaveGame saveGame)
         {
             saveGame.TotalPlayTime = this.TotalPlayTime;

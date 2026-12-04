@@ -13,6 +13,9 @@ those lines into that version's section.
 ### Added
 - **Installable version**: releases now carry a Setup exe alongside the portable zip. It installs per-user (no admin rights), adds a Start Menu shortcut and an uninstaller, and the built-in auto-updater keeps working exactly like the portable copy — installed copies skip the folder/exe version renames so shortcuts always stay valid.
 
+### Fixed
+- **Switching games now truly closes the save**: the switch asked and "closed" the save, but every section kept displaying the closed save's character, inventory and missions — the data each tab copied at open time was never emptied. Closing now clears all fourteen sections, so nothing on screen (or behind it) still belongs to a save that is no longer open.
+
 ## [1.0.17] - 2026-12-03
 
 ### Added

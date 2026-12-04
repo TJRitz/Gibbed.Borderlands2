@@ -546,6 +546,39 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // A real close (Terry, 2026-12-03): nulling SaveFile
+        // alone left every section still showing the closed
+        // save's data, because opening a save copies its data
+        // into fourteen view models. Closing now empties all
+        // of them, so no tab can display — or act on — a save
+        // that is no longer open. Used by the game switcher
+        // and by the failed-open cleanup.
+        public void CloseSave()
+        {
+            this.SaveFile = null;
+            this.SavePath = null;
+
+            this.General.ClearData();
+            this.Character.ClearData();
+            this.Vehicle.ClearData();
+            this.CurrencyOnHand.ClearData();
+            this.Backpack.ClearData();
+            this.Bank.ClearData();
+            this.FastTravel.ClearData();
+            this.Mission.ClearData();
+            this.Skills.ClearData();
+            this.BlackMarket.ClearData();
+            this.CharacterDetails.ClearData();
+            this.ProgressExtras.ClearData();
+            this.InventoryExtras.ClearData();
+            if (this._DlcUnlocks != null)
+            {
+                this._DlcUnlocks.ClearSave();
+            }
+
+            this.RefreshActiveSectionView();
+        }
+
         // Phase 1 (unified editor): the active game. Opening a save
         // sets it from detection; the toolbar switcher sets it by
         // hand (it drives New Save's classes and the gear browser).
@@ -583,12 +616,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         return;
                     }
 
-                    this.SaveFile = null;
-                    this.SavePath = null;
-                    if (this._DlcUnlocks != null)
-                    {
-                        this._DlcUnlocks.ClearSave();
-                    }
+                    this.CloseSave();
                 }
 
                 GameModules.SetCurrent(kind);
@@ -1484,11 +1512,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                     catch (Exception)
                     {
-                        this.SaveFile = null;
-                        if (this._DlcUnlocks != null)
-                        {
-                            this._DlcUnlocks.ClearSave();
-                        }
+                        this.CloseSave();
                         throw;
                     }
                 })

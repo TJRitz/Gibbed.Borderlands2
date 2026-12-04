@@ -230,6 +230,28 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        public void ClearData()
+        {
+            foreach (var teleporter in this.AvailableTeleporters.Where(t => t.Custom == true).ToList())
+            {
+                this.AvailableTeleporters.Remove(teleporter);
+            }
+
+            foreach (var station in this.VisitedTeleporters.ToArray())
+            {
+                if (station.Custom == true)
+                {
+                    this.VisitedTeleporters.Remove(station);
+                }
+                else
+                {
+                    station.Visited = false;
+                }
+            }
+
+            this.LastVisitedTeleporter = null;
+        }
+
         public void ExportData(WillowTwoPlayerSaveGame saveGame)
         {
             saveGame.LastVisitedTeleporter = this.LastVisitedTeleporter;

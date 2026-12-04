@@ -439,6 +439,28 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        public void ClearData()
+        {
+            this.ExtraRunner.Clear();
+            this.ExtraBanditTech.Clear();
+            this.ExtraHovercraft.Clear();
+            this.ExtraFanBoat.Clear();
+            this._ExtraMoonBuggy.Clear();
+            this._ExtraStingRay.Clear();
+            this.SelectedRunner1 = "None";
+            this.SelectedRunner2 = "None";
+            this.SelectedBanditTech1 = "None";
+            this.SelectedBanditTech2 = "None";
+            this.SelectedHovercraft1 = "None";
+            this.SelectedHovercraft2 = "None";
+            this.SelectedFanBoat1 = "None";
+            this.SelectedFanBoat2 = "None";
+            this.SelectedMoonBuggy1 = "None";
+            this.SelectedMoonBuggy2 = "None";
+            this.SelectedStingRay1 = "None";
+            this.SelectedStingRay2 = "None";
+        }
+
         public void ExportData(WillowTwoPlayerSaveGame saveGame)
         {
             ExportTarget(

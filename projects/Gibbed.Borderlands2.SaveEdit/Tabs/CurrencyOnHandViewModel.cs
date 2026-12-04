@@ -286,6 +286,23 @@ namespace Gibbed.Borderlands2.SaveEdit
                                  : 0;
         }
 
+        public void ClearData()
+        {
+            this.Credits = 0;
+            this.Eridium = 0;
+            this.SeraphCrystals = 0;
+            this.ReservedA = 0;
+            this.TorgueTokens = 0;
+            this.ReservedC = 0;
+            this.ReservedD = 0;
+            this.ReservedE = 0;
+            this.ReservedF = 0;
+            this.ReservedG = 0;
+            this.ReservedH = 0;
+            this.ReservedI = 0;
+            this.ReservedJ = 0;
+        }
+
         public void ExportData(WillowTwoPlayerSaveGame saveGame)
         {
             saveGame.CurrencyOnHand.Clear();
