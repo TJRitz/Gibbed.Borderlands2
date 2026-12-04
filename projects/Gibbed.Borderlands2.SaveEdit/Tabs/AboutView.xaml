@@ -84,7 +84,15 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-                        <Expander Header="What's new in v1.0.13" IsExpanded="True" Margin="0,4,0,4">
+                        <Expander Header="What's new in v1.0.14" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="Arrow centered the way the eye judges it" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The Save Library arrow's ink block now sits dead center in its button. The last fix centered the triangle's visual weight instead, which left the ink itself 2px off — close, but not centered." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
+                        <Expander Header="What's new in v1.0.13" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Folder rename actually lands" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">

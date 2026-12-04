@@ -549,15 +549,15 @@
                              a text baseline, so the ink never sat
                              dead center. A Path's geometry is exact. -->
                         <!-- Centered by construction (2026-12-03,
-                             third attempt — Terry kept catching it):
-                             no margins, no transforms, nothing to
-                             misapply. The triangles are drawn in a
-                             16x12 box with their centroid exactly
-                             at the box center (8,6): closed points
-                             right (4,0)(16,6)(4,12), open points
-                             left (12,0)(0,6)(12,12). Same 12px ink
-                             width in both states, centroid dead
-                             center in both states. -->
+                             fourth attempt — Terry kept catching
+                             it, and Terry was right): the ink
+                             BLOCK is centered in the 16x12 box
+                             (ink spans x=2..14, center 8), so the
+                             visible triangle sits dead center in
+                             the button. Centroid-centering put the
+                             ink block 2px off to one side, which
+                             is what the eye actually judges. No
+                             margins, no transforms. -->
                         <Grid Width="16"
                               Height="12"
                               HorizontalAlignment="Center"
@@ -571,12 +571,12 @@
                                 <Path.Style>
                                     <Style TargetType="Path">
                                         <Setter Property="Data"
-                                                Value="M 4,0 L 16,6 L 4,12 Z" />
+                                                Value="M 2,0 L 14,6 L 2,12 Z" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding Path=SaveLibrary.IsOpen}"
                                                          Value="True">
                                                 <Setter Property="Data"
-                                                        Value="M 12,0 L 0,6 L 12,12 Z" />
+                                                        Value="M 14,0 L 2,6 L 14,12 Z" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>

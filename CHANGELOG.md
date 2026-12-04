@@ -8,6 +8,11 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.0.14] - 2026-12-03
+
+### Fixed
+- **Save Library arrow, centered the way the eye judges it**: the previous fix centered the triangle's visual weight, which left the ink block itself 2px off to one side. The ink block is now dead center in the button in both states.
+
 ## [1.0.13] - 2026-12-03
 
 ### Fixed
