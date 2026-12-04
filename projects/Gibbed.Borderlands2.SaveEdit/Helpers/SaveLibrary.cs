@@ -499,6 +499,115 @@ namespace Gibbed.Borderlands2.SaveEdit
         public int CacheHits { get; private set; }
         public int CacheMisses { get; private set; }
 
+        // Where the Open dialog should start (2026-12-03,
+        // Terry's ask): the folder that actually holds this
+        // game's saves, found by looking — the game's SaveData
+        // root and its SteamID subfolders, Steam's userdata
+        // copies for the game's AppID, and the user's own
+        // library folders. The folder whose newest .sav is most
+        // recent wins (the one the user actually plays from).
+        // Returns null when no .sav turns up anywhere.
+        public static string BestSaveFolder(
+            GameKind kind, IEnumerable<string> customFolders)
+        {
+            string bestFolder = null;
+            DateTime bestWrite = DateTime.MinValue;
+
+            var saveData = SaveLoad.GameSavePath(kind);
+            if (string.IsNullOrEmpty(saveData) == false)
+            {
+                ConsiderSaveFolder(saveData, ref bestFolder, ref bestWrite);
+                foreach (var sub in SafeSubdirectories(saveData))
+                {
+                    ConsiderSaveFolder(sub, ref bestFolder, ref bestWrite);
+                }
+            }
+
+            int appId = kind == GameKind.Borderlands2 ? 49520 :
+                        kind == GameKind.PreSequel ? 261640 : 0;
+            if (appId != 0)
+            {
+                try
+                {
+                    var steamPath = SteamCloudCheck.FindSteamPath();
+                    if (string.IsNullOrEmpty(steamPath) == false)
+                    {
+                        var userdata = Path.Combine(steamPath, "userdata");
+                        foreach (var account in SafeSubdirectories(userdata))
+                        {
+                            var remote = Path.Combine(
+                                account, appId.ToString(), "remote");
+                            ConsiderSaveFolder(remote, ref bestFolder, ref bestWrite);
+                            ConsiderSaveFolder(Path.Combine(remote, "SaveData"), ref bestFolder, ref bestWrite);
+                        }
+                    }
+                }
+                catch
+                {
+                    // No Steam: the Documents folders above stand.
+                }
+            }
+
+            if (customFolders != null)
+            {
+                foreach (var folder in customFolders)
+                {
+                    if (string.IsNullOrEmpty(folder) == true ||
+                        Directory.Exists(folder) == false)
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        foreach (var file in Directory.GetFiles(
+                            folder, "*.sav", SearchOption.AllDirectories))
+                        {
+                            var write = File.GetLastWriteTimeUtc(file);
+                            if (write > bestWrite)
+                            {
+                                bestWrite = write;
+                                bestFolder = Path.GetDirectoryName(file);
+                            }
+                        }
+                    }
+                    catch
+                    {
+                        // Unreadable tree: skip, never fatal.
+                    }
+                }
+            }
+
+            return bestFolder;
+        }
+
+        private static void ConsiderSaveFolder(
+            string folder, ref string bestFolder, ref DateTime bestWrite)
+        {
+            if (string.IsNullOrEmpty(folder) == true ||
+                Directory.Exists(folder) == false)
+            {
+                return;
+            }
+
+            try
+            {
+                foreach (var file in Directory.GetFiles(folder, "*.sav"))
+                {
+                    var write = File.GetLastWriteTimeUtc(file);
+                    if (write > bestWrite)
+                    {
+                        bestWrite = write;
+                        bestFolder = folder;
+                    }
+                }
+            }
+            catch
+            {
+                // Unreadable folder: skip, never fatal.
+            }
+        }
+
         // Every .sav the library should describe: the games'
         // SaveData folders (root + the SteamID subfolders inside
         // them), Steam's userdata copies, and the user's own

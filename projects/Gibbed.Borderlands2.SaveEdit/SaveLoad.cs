@@ -64,23 +64,70 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Added 2026-11-30 (TJRitz fork): where the file dialogs start.
-        // With "remember the last folder" on, it is the folder the last
-        // save was opened from or saved to (when it still exists);
-        // otherwise it is the usual SaveData folder.
+        // Reworked 2026-12-03 (Terry's ask): Open should land where
+        // the saves actually are, not in Downloads. The remembered
+        // folder only wins when it really holds .sav files;
+        // otherwise the editor looks for the current game's saves
+        // (SaveData + SteamID subfolders, Steam userdata copies,
+        // the user's library folders) and starts in the folder
+        // with the newest save. The plain SaveData root and the
+        // remembered folder remain as fallbacks.
         private string InitialFolder()
         {
-            if (SettingsViewModel.CurrentRememberLastFolder == true)
+            string lastFolder = SettingsViewModel.CurrentLastFolder;
+            bool lastFolderUsable =
+                SettingsViewModel.CurrentRememberLastFolder == true &&
+                string.IsNullOrEmpty(lastFolder) == false &&
+                Directory.Exists(lastFolder) == true;
+
+            if (lastFolderUsable == true && FolderHasSaves(lastFolder) == true)
             {
-                string lastFolder = SettingsViewModel.CurrentLastFolder;
-                if (string.IsNullOrEmpty(lastFolder) == false &&
-                    Directory.Exists(lastFolder) == true)
+                return lastFolder;
+            }
+
+            string best = SaveLibraryScanner.BestSaveFolder(
+                GameModules.Current.Kind,
+                SettingsViewModel.CurrentSaveLibraryFolders);
+            if (string.IsNullOrEmpty(best) == false)
+            {
+                return best;
+            }
+
+            string gameFolder = GameSavePath(GameModules.Current.Kind) ?? this._SavePath;
+            if (string.IsNullOrEmpty(gameFolder) == false)
+            {
+                return gameFolder;
+            }
+
+            if (lastFolderUsable == true)
+            {
+                return lastFolder;
+            }
+
+            var documents = Environment.GetFolderPath(
+                Environment.SpecialFolder.MyDocuments);
+            if (string.IsNullOrEmpty(documents) == false)
+            {
+                var myGames = Path.Combine(documents, "My Games");
+                if (Directory.Exists(myGames) == true)
                 {
-                    return lastFolder;
+                    return myGames;
                 }
             }
 
-            // Phase 1: start in the active game's save folder.
-            return GameSavePath(GameModules.Current.Kind) ?? this._SavePath;
+            return null;
+        }
+
+        private static bool FolderHasSaves(string folder)
+        {
+            try
+            {
+                return Directory.GetFiles(folder, "*.sav").Length > 0;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         public IEnumerable<IResult> OpenFile(Action<string> fileNameAction, Action<Platform> platformAction)
