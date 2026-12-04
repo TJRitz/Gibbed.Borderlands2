@@ -49,7 +49,7 @@ jobs:
           }
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found" }
           $version = "${{ github.ref_name }}".TrimStart('v')
-          & $iscc /DMyAppVersion=$version /DSourceExe="out\TJ Ritzs Borderlands Save Editor.exe" /O"out" "installer\TJ-Ritzs-Borderlands-Save-Editor.iss"
+          & $iscc /DMyAppVersion=$version /DSourceExe="$PWD\out\TJ Ritzs Borderlands Save Editor.exe" /O"$PWD\out" "installer\TJ-Ritzs-Borderlands-Save-Editor.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed" }
           Get-Item "out\TJ-Ritzs-Borderlands-Save-Editor-Setup-*.exe" | Format-List Length,FullName
       - name: Publish release
