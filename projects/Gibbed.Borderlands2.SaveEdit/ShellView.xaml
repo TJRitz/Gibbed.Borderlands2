@@ -59,13 +59,14 @@
          (It was on this Grid first, but Grid has no FontSize property.) -->
     <Grid>
         <Border Background="{DynamicResource TjBackgroundImage}" />
+    <!-- Keyboard shortcuts live in ShellView.xaml.cs, NOT in a
+         c:Message.Attach here (2026-12-04 freeze root cause):
+         Caliburn.Micro binds an action guard to the element
+         hosting Message.Attach, so CanWriteSave=false at
+         startup disabled this whole DockPanel — every click
+         in the editor died until a save opened and flipped
+         the guard true. -->
     <DockPanel>
-        <c:Message.Attach>
-            [Shortcut Control+N] = [Action NewSave];
-            [Shortcut Control+O] = [Action ReadSave];
-            [Shortcut Control+S] = [Action WriteSave];
-            [Shortcut Control+Shift+S] = [Action WriteSaveAs];
-        </c:Message.Attach>
         <!-- Added 2026-11-29: "Borderlands 2 Save Editor" title at the
              top right, in the active theme's font (TjTitleFont /
              TjTitleFontWeight — only the Weeknd album themes define

@@ -27,10 +27,7 @@
              pattern as Ctrl+V (PasteCode) on the Backpack/Bank
              DockPanels. CopyCode guards the number boxes: while a
              text field has focus it re-dispatches a native Copy, so
-             copying digits out of a number box still works. The
-             dropdowns are type-to-search since 2026-12-04; their
-             edit boxes are text fields, so the same guard covers
-             Ctrl+C while a search is being typed. -->
+             copying digits out of a number box still works. -->
         <c:Message.Attach>
             [Shortcut Control+C] = [Action CopyCode]
         </c:Message.Attach>
