@@ -84,7 +84,15 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-                        <Expander Header="What's new in v1.0.16" IsExpanded="True" Margin="0,4,0,4">
+                        <Expander Header="What's new in v1.0.17" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="Every folder, one click away" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The 'your files' card in Settings now lists every folder the editor uses — save backups, your BL2 and Pre-Sequel save folders, game exe backups, the error log, community screenshots, settings, and the install folder — each with its full path and its own Open button. No more hunting through Explorer for your own files." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
+                        <Expander Header="What's new in v1.0.16" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Where your backups live, said out loud" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">

@@ -8,6 +8,11 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.0.17] - 2026-12-03
+
+### Added
+- **Every folder, openable from inside the editor**: the "your files" card now lists every folder the editor uses — save backups, your Borderlands 2 and Pre-Sequel save folders, game exe backups, the error log, community screenshots, settings, and the install folder — each with its full path and its own Open button.
+
 ## [1.0.16] - 2026-12-03
 
 ### Added

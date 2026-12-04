@@ -10,7 +10,7 @@ Borderlands 2 and Borderlands: The Pre-Sequel are supported today. Borderlands 1
 
 I got tired of setting every gun part one at a time. This editor fixes that, and a lot more. Designed and tested by TJ Ritz, built with Aurora.
 
-> **v1.0.16 is out now.** Download it from the Releases page — extract the zip anywhere and run the exe inside. **On any version before 1.0.4? Download the newest release by hand once** — older builds cannot check for updates at all (GitHub requires TLS 1.2; the editor's old defaults stopped at 1.1). From 1.0.4 on, updates work automatically. New in 1.0.16: Settings opens with a 'your files' card showing where your save backups, settings and error log live, with a button that opens the folder. 1.0.15 centered the New dropdown chevron.
+> **v1.0.17 is out now.** Download it from the Releases page — extract the zip anywhere and run the exe inside. **On any version before 1.0.4? Download the newest release by hand once** — older builds cannot check for updates at all (GitHub requires TLS 1.2; the editor's old defaults stopped at 1.1). From 1.0.4 on, updates work automatically. New in 1.0.17: the 'your files' card in Settings lists every folder the editor uses — save backups, your BL2 and Pre-Sequel save folders, game exe backups, the error log, community screenshots, settings, and the install folder — each with its full path and an Open button. 1.0.16 added the card itself.
 >
 > **The Pre-Sequel is here.** This is now TJ Ritz's Borderlands Save Editor — one editor for the whole series. Borderlands: The Pre-Sequel is supported (open/edit/save, Backpack/Bank with Lasers and Oz Kits, Sync All, TJ's Perfect, BLOZ codes, Game Patches), alongside full Borderlands 2 support. Pre-Sequel stat cards and the full theme pack follow.
 

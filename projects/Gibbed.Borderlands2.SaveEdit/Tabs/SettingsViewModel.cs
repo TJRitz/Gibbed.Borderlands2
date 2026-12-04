@@ -2857,12 +2857,72 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return AppPaths.BackupsFolder; }
         }
 
-        public void OpenAppDataFolder()
+        // Every folder the editor uses, each openable from
+        // inside the app (Terry, 2026-12-03): nobody should
+        // have to hunt through Explorer for their own saves
+        // and backups.
+        private static string PathOrNotFound(string path)
+        {
+            return string.IsNullOrEmpty(path) == true
+                ? "(not found on this PC)"
+                : path;
+        }
+
+        public string SaveBackupsPath
+        {
+            get { return PathOrNotFound(AppPaths.BackupsFolder); }
+        }
+
+        public string GameBackupsPath
+        {
+            get { return PathOrNotFound(AppPaths.GameBackupsFolder); }
+        }
+
+        public string ErrorLogFolderPath
+        {
+            get
+            {
+                var logPath = AppPaths.LogFilePath;
+                return PathOrNotFound(string.IsNullOrEmpty(logPath) == true
+                    ? null
+                    : System.IO.Path.GetDirectoryName(logPath));
+            }
+        }
+
+        public string CommunityScreenshotsPath
+        {
+            get { return PathOrNotFound(AppPaths.CommunityScreenshotsFolder); }
+        }
+
+        public string InstallFolderPath
+        {
+            get { return PathOrNotFound(AppPaths.InstallFolder); }
+        }
+
+        public string Bl2SaveFolderPath
+        {
+            get { return PathOrNotFound(SaveLibraryScanner.GameSaveFolder(GameKind.Borderlands2)); }
+        }
+
+        public string TpsSaveFolderPath
+        {
+            get { return PathOrNotFound(SaveLibraryScanner.GameSaveFolder(GameKind.PreSequel)); }
+        }
+
+        private void OpenFolder(string folder, bool createIfMissing)
         {
             try
             {
-                var folder = AppPaths.AppDataFolder;
                 if (string.IsNullOrEmpty(folder) == true)
+                {
+                    return;
+                }
+
+                if (createIfMissing == true)
+                {
+                    System.IO.Directory.CreateDirectory(folder);
+                }
+                else if (System.IO.Directory.Exists(folder) == false)
                 {
                     return;
                 }
@@ -2873,8 +2933,51 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             catch (Exception ex)
             {
-                ErrorLog.Log("Open AppData folder failed", ex);
+                ErrorLog.Log("Open folder failed: " + folder, ex);
             }
+        }
+
+        public void OpenAppDataFolder()
+        {
+            this.OpenFolder(AppPaths.AppDataFolder, true);
+        }
+
+        public void OpenSaveBackups()
+        {
+            this.OpenFolder(AppPaths.BackupsFolder, true);
+        }
+
+        public void OpenGameBackups()
+        {
+            this.OpenFolder(AppPaths.GameBackupsFolder, true);
+        }
+
+        public void OpenErrorLogFolder()
+        {
+            var logPath = AppPaths.LogFilePath;
+            this.OpenFolder(string.IsNullOrEmpty(logPath) == true
+                ? null
+                : System.IO.Path.GetDirectoryName(logPath), true);
+        }
+
+        public void OpenCommunityScreenshots()
+        {
+            this.OpenFolder(AppPaths.CommunityScreenshotsFolder, true);
+        }
+
+        public void OpenInstallFolder()
+        {
+            this.OpenFolder(AppPaths.InstallFolder, false);
+        }
+
+        public void OpenBl2SaveFolder()
+        {
+            this.OpenFolder(SaveLibraryScanner.GameSaveFolder(GameKind.Borderlands2), false);
+        }
+
+        public void OpenTpsSaveFolder()
+        {
+            this.OpenFolder(SaveLibraryScanner.GameSaveFolder(GameKind.PreSequel), false);
         }
 
         public void BrowseForGameExe()

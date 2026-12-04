@@ -97,6 +97,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return DataFolder; }
         }
 
+        public static string InstallFolder
+        {
+            get { return ExeFolder; }
+        }
+
         // The %APPDATA% data folder, or null when it cannot be used
         // (no ApplicationData folder, or creating ours fails).
         private static string DataFolder

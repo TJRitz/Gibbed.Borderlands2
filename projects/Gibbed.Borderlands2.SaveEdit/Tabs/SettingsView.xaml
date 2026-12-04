@@ -91,23 +91,186 @@
                                FontWeight="Bold"
                                FontSize="14"
                                Foreground="{DynamicResource TjAccent}" />
-                    <TextBlock Text="Everything the editor keeps for you lives in one folder, outside the install folder — so updating or deleting the editor never touches it:"
+                    <TextBlock Text="Every folder the editor uses, openable right from here — nobody should have to hunt through Explorer for their own saves and backups. Everything the editor keeps for you lives outside the install folder, so updating or deleting the editor never touches it."
                                Margin="0,4,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjText}" />
-                    <TextBlock Text="{Binding Path=AppDataFolderPath}"
-                               Margin="0,4,0,0"
-                               TextWrapping="Wrap"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource TjText}" />
-                    <TextBlock Text="Save backups are in the backups folder inside it — every save you open gets a backup copy there. Settings are in SaveEdit.settings.json, and the error log is in logs."
-                               Margin="0,4,0,0"
-                               TextWrapping="Wrap"
-                               Foreground="{DynamicResource TjTextMuted}" />
-                    <Button x:Name="OpenAppDataFolder"
-                            Content="Open the folder"
-                            Margin="0,8,0,0"
-                            HorizontalAlignment="Left" />
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Save backups"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TjText}" />
+                            <TextBlock Text="a backup copy of every save you open, made before anything changes it"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Text="{Binding Path=SaveBackupsPath}"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="OpenSaveBackups"
+                                Content="Open"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Borderlands 2 saves"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TjText}" />
+                            <TextBlock Text="where the game keeps your BL2 saves"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Text="{Binding Path=Bl2SaveFolderPath}"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="OpenBl2SaveFolder"
+                                Content="Open"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Pre-Sequel saves"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TjText}" />
+                            <TextBlock Text="where the game keeps your TPS saves"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Text="{Binding Path=TpsSaveFolderPath}"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="OpenTpsSaveFolder"
+                                Content="Open"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Game exe backups"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TjText}" />
+                            <TextBlock Text="the original game exes Game Patches backs up before patching"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Text="{Binding Path=GameBackupsPath}"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="OpenGameBackups"
+                                Content="Open"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Error log"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TjText}" />
+                            <TextBlock Text="the log file behind the Error Log section"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Text="{Binding Path=ErrorLogFolderPath}"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="OpenErrorLogFolder"
+                                Content="Open"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Community screenshots"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TjText}" />
+                            <TextBlock Text="screenshots cached for TJ's Picks and community items"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Text="{Binding Path=CommunityScreenshotsPath}"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="OpenCommunityScreenshots"
+                                Content="Open"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Settings and everything else"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TjText}" />
+                            <TextBlock Text="your settings file (SaveEdit.settings.json) and the rest of the editor's data"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Text="{Binding Path=AppDataFolderPath}"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="OpenAppDataFolder"
+                                Content="Open"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Install folder"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TjText}" />
+                            <TextBlock Text="where this copy of the editor itself lives"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Text="{Binding Path=InstallFolderPath}"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="OpenInstallFolder"
+                                Content="Open"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center" />
+                    </Grid>
                 </StackPanel>
             </Border>
 
