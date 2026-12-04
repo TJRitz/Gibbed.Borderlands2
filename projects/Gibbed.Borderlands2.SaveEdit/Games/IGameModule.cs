@@ -85,10 +85,36 @@ namespace Gibbed.Borderlands2.SaveEdit.Games
         public bool HasGearStats { get { return false; } }
     }
 
+    internal sealed class Borderlands1Module : IGameModule
+    {
+        public GameKind Kind { get { return GameKind.Borderlands1; } }
+        public string DisplayName { get { return "Borderlands 1"; } }
+        public string CodePrefix { get { return "BL1("; } }
+        public int LevelCap { get { return 69; } }
+        public bool SupportsOverpower { get { return false; } }
+
+        // Original GOTY saves live under Borderlands\SaveData;
+        // the library scanner also checks the Enhanced folder
+        // (Borderlands Game of the Year\SaveData).
+        public string SaveFolderName { get { return "Borderlands"; } }
+        public string ExeFileName { get { return "BorderlandsGOTY.exe"; } }
+        public string SteamAppId { get { return "8980"; } }
+        public string ThemePackCategory { get { return "Borderlands 1"; } }
+        public string ArtifactLabel { get { return "Artifacts"; } }
+
+        // BL1 gear stats are not computed (no stat engine for
+        // the BL1 part system yet); the browser says so plainly.
+        public bool HasGearStats { get { return false; } }
+    }
+
     internal static class GameModules
     {
+        // Release-date order (Terry's continuity rule): the
+        // picker lists games as they shipped — BL1 (2009),
+        // BL2 (2012), TPS (2014).
         private static readonly IGameModule[] _All =
         {
+            new Borderlands1Module(),
             new Borderlands2Module(),
             new PreSequelModule(),
         };

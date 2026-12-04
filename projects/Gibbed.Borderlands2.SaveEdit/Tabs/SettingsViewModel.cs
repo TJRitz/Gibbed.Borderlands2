@@ -2899,6 +2899,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return PathOrNotFound(AppPaths.InstallFolder); }
         }
 
+        public string Bl1SaveFolderPath
+        {
+            get { return PathOrNotFound(SaveLibraryScanner.GameSaveFolder(GameKind.Borderlands1)); }
+        }
+
         public string Bl2SaveFolderPath
         {
             get { return PathOrNotFound(SaveLibraryScanner.GameSaveFolder(GameKind.Borderlands2)); }
@@ -2968,6 +2973,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         public void OpenInstallFolder()
         {
             this.OpenFolder(AppPaths.InstallFolder, false);
+        }
+
+        public void OpenBl1SaveFolder()
+        {
+            this.OpenFolder(SaveLibraryScanner.GameSaveFolder(GameKind.Borderlands1), false);
         }
 
         public void OpenBl2SaveFolder()

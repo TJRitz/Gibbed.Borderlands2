@@ -119,7 +119,7 @@
                 </StackPanel>
                 <Button.ToolTip>Open profile.bin (Badass Rank / Tokens)</Button.ToolTip>
             </Button>
-            <Button IsEnabled="{Binding Path=SavePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
+            <Button IsEnabled="{Binding Path=CanWriteSave}">
                 <c:Message.Attach>[Event Click] = [Action WriteSave]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Save" />
@@ -133,7 +133,7 @@
                  (SaveFile), not only when it already has a path — a New
                  character has no path yet, so gating on SavePath left
                  Terry with no way to save it at all. -->
-            <Button IsEnabled="{Binding Path=SaveFile, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
+            <Button IsEnabled="{Binding Path=CanWriteSaveAs}">
                 <c:Message.Attach>[Event Click] = [Action WriteSaveAs]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Save As" />
@@ -144,7 +144,7 @@
                  Steam Cloud trap. Writes the save to the next free
                  SaveXXXX.sav in the same folder and removes the old slot,
                  so Steam has no cloud copy to clobber it with. -->
-            <Button IsEnabled="{Binding Path=SavePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
+            <Button IsEnabled="{Binding Path=CanWriteSave}">
                 <c:Message.Attach>[Event Click] = [Action WriteSaveToNewSlot]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Save to New Slot" />
@@ -250,7 +250,8 @@
                       Background="{DynamicResource TjControlBackground}"
                       Foreground="{DynamicResource TjText}"
                       ToolTip="Active game — set automatically when a save is opened; switching by hand closes the open save">
-                <!-- Release-date order (Terry, 2026-12-03): BL1 (2009) slots in first when it lands, then BL2 (2012), TPS (2014), Tales (2014), BL3 (2019), Wonderlands (2022), New Tales (2022), BL4 (2025). -->
+                <!-- Release-date order (Terry, 2026-12-03): BL1 (2009), BL2 (2012), TPS (2014), Tales (2014), BL3 (2019), Wonderlands (2022), New Tales (2022), BL4 (2025). Order matches GameModules.All. -->
+                <ComboBoxItem Content="Borderlands 1" />
                 <ComboBoxItem Content="Borderlands 2" />
                 <ComboBoxItem Content="The Pre-Sequel" />
             </ComboBox>

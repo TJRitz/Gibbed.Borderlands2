@@ -410,6 +410,42 @@ namespace Gibbed.Borderlands2.SaveEdit
             set { this._ProfileSection = value; }
         }
 
+        // Borderlands 1 sections (BL1 phase 1): same section
+        // slots, BL1-shaped contents. SectionViewModelForIndex
+        // returns these while BL1 is the active game.
+        private Bl1CharacterSectionViewModel _Bl1CharacterSection;
+        private Bl1InventorySectionViewModel _Bl1InventorySection;
+        private Bl1ProgressSectionViewModel _Bl1ProgressSection;
+        private Bl1ProfileSectionViewModel _Bl1ProfileSection;
+
+        [Import(typeof(Bl1CharacterSectionViewModel))]
+        public Bl1CharacterSectionViewModel Bl1CharacterSection
+        {
+            get { return this._Bl1CharacterSection; }
+            set { this._Bl1CharacterSection = value; }
+        }
+
+        [Import(typeof(Bl1InventorySectionViewModel))]
+        public Bl1InventorySectionViewModel Bl1InventorySection
+        {
+            get { return this._Bl1InventorySection; }
+            set { this._Bl1InventorySection = value; }
+        }
+
+        [Import(typeof(Bl1ProgressSectionViewModel))]
+        public Bl1ProgressSectionViewModel Bl1ProgressSection
+        {
+            get { return this._Bl1ProgressSection; }
+            set { this._Bl1ProgressSection = value; }
+        }
+
+        [Import(typeof(Bl1ProfileSectionViewModel))]
+        public Bl1ProfileSectionViewModel Bl1ProfileSection
+        {
+            get { return this._Bl1ProfileSection; }
+            set { this._Bl1ProfileSection = value; }
+        }
+
         [Import(typeof(CharacterDetailsViewModel))]
         public CharacterDetailsViewModel CharacterDetails
         {
@@ -448,6 +484,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         private SaveLoad _SaveLoad;
         private string _SavePath;
         private SaveFile _SaveFile;
+        private string _Bl1SavePath;
+        private FileFormats.WillowOneSave.Bl1SaveGame _Bl1SaveGame;
         private string _ProfilePath;
         private ProfileFile _ProfileFile;
         private readonly ICommand _NewSaveFromPlayerClass;
@@ -502,6 +540,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
+                // BL1's classes live in the BL1 tables, not the
+                // (deliberately empty) BL1 GameInfoSet.
+                if (GameModules.Current.Kind == GameKind.Borderlands1)
+                {
+                    return GameInfo.Bl1.Bl1Data.NewCharacterClasses;
+                }
+
                 return InfoManager.PlayerClasses.Items
                                   .Select(kv => kv.Value)
                                   .Distinct()
@@ -518,6 +563,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this._SavePath = value;
                     this.NotifyOfPropertyChange(nameof(SavePath));
+                    this.NotifyOfPropertyChange(nameof(CanWriteSave));
                     // Keep the Save Library's "open now" marker
                     // on the save being edited (opens, Save As
                     // and New all land here).
@@ -542,6 +588,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.NotifyOfPropertyChange(nameof(IsGameSwitcherEnabled));
                     this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
                     this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
+                    this.NotifyOfPropertyChange(nameof(CanWriteSaveAs));
                 }
             }
         }
@@ -553,10 +600,91 @@ namespace Gibbed.Borderlands2.SaveEdit
         // of them, so no tab can display — or act on — a save
         // that is no longer open. Used by the game switcher
         // and by the failed-open cleanup.
+        // Borderlands 1 open state (BL1 phase 1): parallel to
+        // SaveFile/SavePath — exactly one game's save is open at
+        // a time, and CloseSave clears both.
+        public FileFormats.WillowOneSave.Bl1SaveGame Bl1SaveGame
+        {
+            get { return this._Bl1SaveGame; }
+            private set
+            {
+                if (this._Bl1SaveGame != value)
+                {
+                    this._Bl1SaveGame = value;
+                    this.NotifyOfPropertyChange(nameof(Bl1SaveGame));
+                    this.NotifyOfPropertyChange(nameof(IsBl1SaveOpen));
+                    this.NotifyOfPropertyChange(nameof(IsSectionPickerVisible));
+                    this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
+                    this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
+                    this.NotifyOfPropertyChange(nameof(CanWriteSaveAs));
+                }
+            }
+        }
+
+        public string Bl1SavePath
+        {
+            get { return this._Bl1SavePath; }
+            private set
+            {
+                if (this._Bl1SavePath != value)
+                {
+                    this._Bl1SavePath = value;
+                    this.NotifyOfPropertyChange(nameof(Bl1SavePath));
+                    this.NotifyOfPropertyChange(nameof(CanWriteSave));
+                }
+            }
+        }
+
+        public bool IsBl1SaveOpen
+        {
+            get { return this._Bl1SaveGame != null; }
+        }
+
+        public bool IsAnySaveOpen
+        {
+            get { return this._SaveFile != null || this._Bl1SaveGame != null; }
+        }
+
+        // Toolbar Save enablement across both save pipelines.
+        public bool CanWriteSave
+        {
+            get
+            {
+                return string.IsNullOrEmpty(this._SavePath) == false ||
+                       string.IsNullOrEmpty(this._Bl1SavePath) == false;
+            }
+        }
+
+        public bool CanWriteSaveAs
+        {
+            get { return this.IsAnySaveOpen; }
+        }
+
         public void CloseSave()
         {
             this.SaveFile = null;
             this.SavePath = null;
+            this.Bl1SaveGame = null;
+            this.Bl1SavePath = null;
+            if (this._Bl1CharacterSection != null)
+            {
+                this._Bl1CharacterSection.ClearData();
+            }
+
+            if (this._Bl1InventorySection != null)
+            {
+                this._Bl1InventorySection.ClearData();
+            }
+
+            if (this._Bl1ProgressSection != null)
+            {
+                this._Bl1ProgressSection.ClearData();
+            }
+
+            if (this._Bl1ProfileSection != null)
+            {
+                this._Bl1ProfileSection.ClearData();
+            }
 
             this.General.ClearData();
             this.Character.ClearData();
@@ -590,16 +718,44 @@ namespace Gibbed.Borderlands2.SaveEdit
         // save — the save closes, then the game switches).
         public int GameIndex
         {
-            get { return (int)GameModules.Current.Kind; }
+            // Picker order is release-date order (GameModules.All),
+            // not enum order: index maps through the module list.
+            get
+            {
+                var index = 0;
+                foreach (var module in GameModules.All)
+                {
+                    if (module.Kind == GameModules.Current.Kind)
+                    {
+                        return index;
+                    }
+
+                    index++;
+                }
+
+                return 0;
+            }
             set
             {
-                var kind = (GameKind)value;
+                var kind = GameModules.Current.Kind;
+                var index = 0;
+                foreach (var module in GameModules.All)
+                {
+                    if (index == value)
+                    {
+                        kind = module.Kind;
+                        break;
+                    }
+
+                    index++;
+                }
+
                 if (kind == GameModules.Current.Kind)
                 {
                     return;
                 }
 
-                if (this._SaveFile != null)
+                if (this._SaveFile != null || this._Bl1SaveGame != null)
                 {
                     var targetName = GameModules.For(kind).DisplayName;
                     var result = MessageBox.Show(
@@ -623,6 +779,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(GameIndex));
                 this.NotifyOfPropertyChange(nameof(CurrentGameName));
                 this.NotifyOfPropertyChange(nameof(PlayerClasses));
+                // The save sections host per-game contents (BL1
+                // swaps in its own section view models), so the
+                // hosted view must re-resolve on a game switch.
+                this.RefreshActiveSectionView();
+                this.NotifyOfPropertyChange(nameof(ActiveSectionView));
+                this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
+                this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
                 // DLC Unlocks cards are per-game; rebuild them for
                 // the newly picked game.
                 if (this._DlcUnlocks != null)
@@ -964,14 +1127,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                         // Profile tools need profile.bin; the Black
                         // Market needs a save. Either one makes the
                         // section usable.
-                        return this._SaveFile != null ||
+                        return this.IsAnySaveOpen ||
                                string.IsNullOrEmpty(this._ProfilePath) == false;
                     case SectionUpdates:
                     case SectionSettings:
                     case SectionErrorLog:
                         return true;
                     default:
-                        return this._SaveFile != null;
+                        return this.IsAnySaveOpen;
                 }
             }
         }
@@ -980,7 +1143,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                if (this._SaveFile != null)
+                if (this.IsAnySaveOpen == true)
                 {
                     return false;
                 }
@@ -1017,6 +1180,21 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private object SectionViewModelForIndex(int index)
         {
+            // BL1 phase 1: while Borderlands 1 is the active
+            // game, the four save sections host their BL1
+            // counterparts — same slots, same names, BL1-shaped
+            // contents (Terry's continuity rule).
+            if (GameModules.Current.Kind == GameKind.Borderlands1)
+            {
+                switch (index)
+                {
+                    case SectionCharacter: return this._Bl1CharacterSection;
+                    case SectionInventory: return this._Bl1InventorySection;
+                    case SectionProgress: return this._Bl1ProgressSection;
+                    case SectionProfile: return this._Bl1ProfileSection;
+                }
+            }
+
             switch (index)
             {
                 case SectionCharacter: return this._CharacterSection;
@@ -1150,6 +1328,21 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void DoNewSaveFromPlayerClass(PlayerClassDefinition playerClass)
         {
+            if (GameModules.Current.Kind == GameKind.Borderlands1)
+            {
+                var bl1Save = FileFormats.WillowOneSave.Bl1NewSave.Create(playerClass.ResourcePath);
+                this._Bl1CharacterSection.ImportData(bl1Save);
+                this._Bl1InventorySection.ImportData(bl1Save);
+                this._Bl1ProgressSection.ImportData(bl1Save);
+                this._Bl1ProfileSection.ImportData(bl1Save);
+                this.Bl1SavePath = null;
+                this.Bl1SaveGame = bl1Save;
+                this.RefreshActiveSectionView();
+                this.NotifyOfPropertyChange(nameof(ActiveSectionView));
+                this.MaybeSwitchToGeneral();
+                return;
+            }
+
             var saveFile = new SaveFile()
             {
                 Platform = Platform.PC,
@@ -1201,8 +1394,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             yield return new DelegateResult(
                 () =>
                 {
-                    var playerClasses =
-                        InfoManager.PlayerClasses.Items.Where(pc => pc.Value.DLC == null)
+                    var playerClasses = GameModules.Current.Kind == GameKind.Borderlands1
+                        ? GameInfo.Bl1.Bl1Data.NewCharacterClasses
+                        : InfoManager.PlayerClasses.Items.Where(pc => pc.Value.DLC == null)
                                    .Select(kv => kv.Value)
                                    .ToArray();
                     var playerClass = playerClasses[new Random().Next(playerClasses.Length)];
@@ -1472,6 +1666,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             yield return new DelegateResult(
                 () =>
                 {
+                    // BL1 phase 1: a WSG file is a Borderlands 1
+                    // save — it takes its own open path (own
+                    // codec, own sections) instead of the
+                    // WillowTwo pipeline below.
+                    var probe = File.ReadAllBytes(fileName);
+                    if (FileFormats.WillowOneSave.Bl1SaveFile.IsBl1Save(probe) == true)
+                    {
+                        this.OpenBl1Save(fileName, probe);
+                        return;
+                    }
+
                     // Console P0 pack (2026-12-02): platform
                     // auto-detection — the file identifies itself;
                     // the dialog filter is now only an override.
@@ -1785,8 +1990,148 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // ---- Borderlands 1 open/write (BL1 phase 1) ----
+
+        private void OpenBl1Save(string fileName, byte[] probe)
+        {
+            FileFormats.WillowOneSave.Bl1SaveGame bl1Save;
+            using (var stream = new MemoryStream(probe))
+            {
+                bl1Save = FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(stream);
+            }
+
+            if (SettingsViewModel.CurrentAutoBackupOnOpen == true)
+            {
+                BackupSaveFile(fileName);
+            }
+
+            try
+            {
+                GameModules.SetCurrent(GameKind.Borderlands1);
+                this.NotifyOfPropertyChange(nameof(GameIndex));
+                this.NotifyOfPropertyChange(nameof(CurrentGameName));
+                this.NotifyOfPropertyChange(nameof(PlayerClasses));
+
+                this._Bl1CharacterSection.ImportData(bl1Save);
+                this._Bl1InventorySection.ImportData(bl1Save);
+                this._Bl1ProgressSection.ImportData(bl1Save);
+                this._Bl1ProfileSection.ImportData(bl1Save);
+
+                this.Bl1SavePath = fileName;
+                this.Bl1SaveGame = bl1Save;
+                this.RefreshActiveSectionView();
+                this.NotifyOfPropertyChange(nameof(ActiveSectionView));
+                this.MaybeSwitchToGeneral();
+            }
+            catch (Exception)
+            {
+                this.CloseSave();
+                throw;
+            }
+        }
+
+        private void ExportBl1Save()
+        {
+            this._Bl1CharacterSection.ExportData(this._Bl1SaveGame);
+            this._Bl1InventorySection.ExportData(this._Bl1SaveGame);
+            this._Bl1ProgressSection.ExportData(this._Bl1SaveGame);
+            this._Bl1ProfileSection.ExportData(this._Bl1SaveGame);
+        }
+
+        private void WriteBl1Save(string savePath)
+        {
+            this.ExportBl1Save();
+
+            byte[] bytes;
+            using (var stream = new MemoryStream())
+            {
+                FileFormats.WillowOneSave.Bl1SaveFile.Serialize(stream, this._Bl1SaveGame);
+                bytes = stream.ToArray();
+            }
+
+            // Verify before touching the file: the written bytes
+            // must strict-parse back, or nothing is written.
+            using (var stream = new MemoryStream(bytes))
+            {
+                FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(stream);
+            }
+
+            File.WriteAllBytes(savePath, bytes);
+        }
+
+        private IEnumerable<IResult> WriteBl1SaveFlow(string savePath, bool isSaveAs)
+        {
+            if (SettingsViewModel.CurrentConfirmBeforeOverwrite == true &&
+                (isSaveAs == false || File.Exists(savePath) == true))
+            {
+                var result = MessageBoxResult.No;
+                yield return
+                    new MyMessageBox(
+                        "Save over this file?\n\n" + savePath,
+                        "Save")
+                        .WithButton(MessageBoxButton.YesNo)
+                        .WithDefaultResult(MessageBoxResult.No)
+                        .WithResultDo(r => result = r)
+                        .WithIcon(MessageBoxImage.Question);
+                if (result != MessageBoxResult.Yes)
+                {
+                    yield break;
+                }
+            }
+
+            if (GameRunningCheck.IsGameExeRunning(
+                    Path.GetFileNameWithoutExtension(
+                        GameModules.Current.ExeFileName)) == true &&
+                (isSaveAs == false || File.Exists(savePath) == true))
+            {
+                var saveAnyway = MessageBoxResult.No;
+                yield return
+                    new MyMessageBox(
+                        GameRunningCheck.SaveWarning(
+                            GameModules.Current.DisplayName, savePath),
+                        GameModules.Current.DisplayName + " is running")
+                        .WithButton(MessageBoxButton.YesNo)
+                        .WithDefaultResult(MessageBoxResult.No)
+                        .WithResultDo(r => saveAnyway = r)
+                        .WithIcon(MessageBoxImage.Warning);
+                if (saveAnyway != MessageBoxResult.Yes)
+                {
+                    yield break;
+                }
+            }
+
+            yield return new DelegateResult(
+                () =>
+                {
+                    this.WriteBl1Save(savePath);
+                    this.Bl1SavePath = savePath;
+                })
+                .Rescue()
+                .Execute(
+                    x =>
+                    new MyMessageBox(
+                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
+                        "Error")
+                        .WithIcon(MessageBoxImage.Error).AsCoroutine());
+        }
+
         public IEnumerable<IResult> WriteSave()
         {
+            if (this._Bl1SaveGame != null)
+            {
+                if (string.IsNullOrEmpty(this._Bl1SavePath) == true)
+                {
+                    yield break;
+                }
+
+                foreach (var result in this.WriteBl1SaveFlow(this._Bl1SavePath, false))
+                {
+                    yield return result;
+                }
+
+                yield break;
+            }
+
             if (this.SaveFile == null || string.IsNullOrEmpty(this.SavePath) == true)
             {
                 yield break;
@@ -1856,6 +2201,27 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public IEnumerable<IResult> WriteSaveAs()
         {
+            if (this._Bl1SaveGame != null)
+            {
+                string bl1Path = null;
+                foreach (var result in this.SaveLoad.SaveFile(s => bl1Path = s))
+                {
+                    yield return result;
+                }
+
+                if (bl1Path == null)
+                {
+                    yield break;
+                }
+
+                foreach (var result in this.WriteBl1SaveFlow(bl1Path, true))
+                {
+                    yield return result;
+                }
+
+                yield break;
+            }
+
             if (this.SaveFile == null)
             {
                 yield break;
@@ -1957,6 +2323,73 @@ namespace Gibbed.Borderlands2.SaveEdit
         // so nothing is truly lost.
         public IEnumerable<IResult> WriteSaveToNewSlot()
         {
+            if (this._Bl1SaveGame != null)
+            {
+                if (string.IsNullOrEmpty(this._Bl1SavePath) == true)
+                {
+                    yield break;
+                }
+
+                var bl1OldPath = this._Bl1SavePath;
+                string bl1NewPath = null;
+                int bl1NewSlot = 0;
+                try
+                {
+                    bl1NewPath = GetNextFreeSaveSlotPath(bl1OldPath);
+                    var name = Path.GetFileNameWithoutExtension(bl1NewPath);
+                    int.TryParse(name.Substring(4), out bl1NewSlot);
+                }
+                catch
+                {
+                    bl1NewPath = null;
+                }
+
+                if (bl1NewPath == null || bl1NewSlot <= 0)
+                {
+                    foreach (var result in this.WriteSaveAs())
+                    {
+                        yield return result;
+                    }
+
+                    yield break;
+                }
+
+                yield return new DelegateResult(
+                    () =>
+                    {
+                        // BL1 stores its slot number in the save;
+                        // a new slot carries its own number.
+                        var previousSlot = this._Bl1SaveGame.SaveNumber;
+                        this._Bl1SaveGame.SaveNumber = bl1NewSlot;
+                        try
+                        {
+                            this.WriteBl1Save(bl1NewPath);
+                        }
+                        catch
+                        {
+                            this._Bl1SaveGame.SaveNumber = previousSlot;
+                            throw;
+                        }
+
+                        this.Bl1SavePath = bl1NewPath;
+                        try
+                        {
+                            File.Delete(bl1OldPath);
+                        }
+                        catch
+                        {
+                        }
+                    })
+                    .Rescue()
+                    .Execute(
+                        x =>
+                        new MyMessageBox(
+                            $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
+                            "Error")
+                            .WithIcon(MessageBoxImage.Error).AsCoroutine());
+                yield break;
+            }
+
             if (this.SaveFile == null || string.IsNullOrEmpty(this.SavePath) == true)
             {
                 yield break;
@@ -2125,6 +2558,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         // the first time (only when no profile is loaded yet).
         public IEnumerable<IResult> OpenProfileIfNeeded()
         {
+            // BL1's profile.bin is a different format with its
+            // own open button in the BL1 Profile panel; the
+            // BL2 profile prompt must not fire for BL1.
+            if (GameModules.Current.Kind == GameKind.Borderlands1)
+            {
+                yield break;
+            }
+
             if (string.IsNullOrEmpty(this.ProfilePath) == false)
             {
                 yield break;

@@ -254,8 +254,97 @@ namespace Gibbed.Borderlands2.SaveEdit
         // editor phases.
         public static readonly ISaveDescriber[] All = new ISaveDescriber[]
         {
+            new Bl1SaveDescriber(),
             new WillowTwoSaveDescriber(),
         };
+    }
+
+    // Borderlands 1 (WSG format, both editions). Claims only
+    // files the BL1 detector recognizes; a claimed file that
+    // fails the strict parse is listed unreadable with the
+    // reason instead of falling through.
+    internal sealed class Bl1SaveDescriber : ISaveDescriber
+    {
+        public bool TryDescribe(string path, out SaveLibraryEntry entry)
+        {
+            entry = null;
+            byte[] bytes;
+            try
+            {
+                bytes = File.ReadAllBytes(path);
+            }
+            catch
+            {
+                return false;
+            }
+
+            if (FileFormats.WillowOneSave.Bl1SaveFile.IsBl1Save(bytes) == false)
+            {
+                return false;
+            }
+
+            entry = new SaveLibraryEntry()
+            {
+                FilePath = path,
+                FileName = Path.GetFileName(path),
+                EquippedWeapons = new List<string>(),
+                EquippedGear = new List<string>(),
+            };
+            try
+            {
+                entry.LastModified = File.GetLastWriteTime(path);
+            }
+            catch
+            {
+                entry.LastModified = DateTime.MinValue;
+            }
+
+            entry.Game = GameKind.Borderlands1;
+            entry.GameName = GameModules.For(GameKind.Borderlands1).DisplayName;
+
+            try
+            {
+                FileFormats.WillowOneSave.Bl1SaveGame save;
+                using (var stream = new MemoryStream(bytes))
+                {
+                    save = FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(stream);
+                }
+
+                entry.CharacterName = save.CharacterName;
+                entry.CharacterClass = GameInfo.Bl1.Bl1Data.ClassDisplayName(save.PlayerClass);
+                entry.Level = save.Level;
+                entry.PlatformName = save.IsEnhanced == true ? "GOTY Enhanced" : "Original GOTY";
+                entry.PlaythroughText = save.FinishedPlaythrough1 != 0
+                    ? "Playthrough 2 unlocked"
+                    : "Playthrough 1";
+                foreach (var weapon in save.Weapons)
+                {
+                    if (weapon.EquipSlot >= 1 && weapon.EquipSlot <= 4)
+                    {
+                        entry.EquippedWeapons.Add(GameInfo.Bl1.Bl1Data.ObjectDisplayName(
+                            weapon.Prefix, weapon.Title, weapon.Type));
+                    }
+                }
+
+                foreach (var item in save.Items)
+                {
+                    if (item.EquipSlot == 1)
+                    {
+                        entry.EquippedGear.Add(GameInfo.Bl1.Bl1Data.ObjectDisplayName(
+                            item.Prefix, item.Title, item.Type));
+                    }
+                }
+
+                entry.IsReadable = true;
+            }
+            catch (Exception ex)
+            {
+                entry.IsReadable = false;
+                entry.UnreadableReason = ex.Message;
+            }
+
+            return true;
+        }
     }
 
     // Borderlands 2 + The Pre-Sequel (shared WillowTwo format;
@@ -482,7 +571,8 @@ namespace Gibbed.Borderlands2.SaveEdit
     {
         // Steam AppIDs whose userdata folders hold save copies.
         // Borderlands 2's is the same id SteamCloudCheck uses.
-        private static readonly int[] _SteamAppIds = new[] { 49520, 261640 };
+        // BL2, TPS, BL1 GOTY, BL1 GOTY Enhanced.
+        private static readonly int[] _SteamAppIds = new[] { 49520, 261640, 8980, 729040 };
 
         private sealed class CacheSlot
         {
@@ -652,6 +742,21 @@ namespace Gibbed.Borderlands2.SaveEdit
                     foreach (var sub in SafeSubdirectories(saveData))
                     {
                         AddFolderFiles(sub, recursive: false, found, seen);
+                    }
+                }
+            }
+
+            // BL1 has two edition folders; GameSavePath returns
+            // the first that exists, so scan the other too.
+            var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (string.IsNullOrEmpty(documents) == false)
+            {
+                foreach (var edition in new[] { "Borderlands", "Borderlands Game of the Year" })
+                {
+                    var folder = Path.Combine(documents, "My Games", edition, "SaveData");
+                    if (Directory.Exists(folder) == true)
+                    {
+                        AddFolderFiles(folder, recursive: false, found, seen);
                     }
                 }
             }

@@ -123,6 +123,28 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
+                            <TextBlock Text="Borderlands 1 saves"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TjText}" />
+                            <TextBlock Text="where the game keeps your BL1 saves (both editions are scanned)"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Text="{Binding Path=Bl1SaveFolderPath}"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="OpenBl1SaveFolder"
+                                Content="Open"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
                             <TextBlock Text="Borderlands 2 saves"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjText}" />

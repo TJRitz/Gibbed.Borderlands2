@@ -58,6 +58,22 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             savePath = Path.Combine(savePath, "My Games");
+
+            // Borderlands 1 keeps saves directly under
+            // SaveData (no WillowGame level), in two edition
+            // folders; the first that exists wins.
+            if (game == GameKind.Borderlands1)
+            {
+                var enhanced = Path.Combine(savePath, "Borderlands Game of the Year", "SaveData");
+                if (Directory.Exists(enhanced) == true)
+                {
+                    return enhanced;
+                }
+
+                var original = Path.Combine(savePath, "Borderlands", "SaveData");
+                return Directory.Exists(original) == true ? original : null;
+            }
+
             savePath = Path.Combine(
                 savePath, GameModules.For(game).SaveFolderName, "WillowGame", "SaveData");
             return Directory.Exists(savePath) == true ? savePath : null;
