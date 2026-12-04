@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -287,6 +287,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private List<PickerBuilder.PickerEntry> _AddAllMatching =
             new List<PickerBuilder.PickerEntry>();
         private bool _AddAllPistols = true;
+        private bool _AddAllLasers = true;
         private bool _AddAllAssaultRifles = true;
         private bool _AddAllShotguns = true;
         private bool _AddAllSmgs = true;
@@ -844,7 +845,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                        this._AddAllShotguns == true &&
                        this._AddAllSmgs == true &&
                        this._AddAllSniperRifles == true &&
-                       this._AddAllLaunchers == true;
+                       this._AddAllLaunchers == true &&
+                       (GameModules.Current.Kind != GameKind.PreSequel ||
+                        this._AddAllLasers == true);
             }
             set
             {
@@ -854,6 +857,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._AddAllSmgs = value;
                 this._AddAllSniperRifles = value;
                 this._AddAllLaunchers = value;
+                this._AddAllLasers = value;
                 this.NotifyAddAllTypes();
                 this.RefreshAddAllMatches();
             }
@@ -869,6 +873,64 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(AddAllAllTypes));
                 this.RefreshAddAllMatches();
             }
+        }
+
+        // Lasers exist only in the Pre-Sequel (2026-12-04
+        // per-game buttons): the box shows there and hides in
+        // BL2, where the family does not exist.
+        public bool AddAllLasers
+        {
+            get { return this._AddAllLasers; }
+            set
+            {
+                this._AddAllLasers = value;
+                this.NotifyOfPropertyChange(nameof(AddAllLasers));
+                this.NotifyOfPropertyChange(nameof(AddAllAllTypes));
+                this.RefreshAddAllMatches();
+            }
+        }
+
+        public bool IsPreSequel
+        {
+            get { return GameModules.Current.Kind == GameKind.PreSequel; }
+        }
+
+        // Per-game Add All Items labels (2026-12-04): the six
+        // class-mod boxes name the current game's hunters, and
+        // the artifact box reads Relics in BL2, Oz Kits in TPS.
+        public string AddAllItemsClass1Label
+        {
+            get { return this.IsPreSequel == true ? "Athena Class Mods" : "Axton Class Mods"; }
+        }
+
+        public string AddAllItemsClass2Label
+        {
+            get { return this.IsPreSequel == true ? "Wilhelm Class Mods" : "Maya Class Mods"; }
+        }
+
+        public string AddAllItemsClass3Label
+        {
+            get { return this.IsPreSequel == true ? "Nisha Class Mods" : "Salvador Class Mods"; }
+        }
+
+        public string AddAllItemsClass4Label
+        {
+            get { return this.IsPreSequel == true ? "Claptrap Class Mods" : "Zer0 Class Mods"; }
+        }
+
+        public string AddAllItemsClass5Label
+        {
+            get { return this.IsPreSequel == true ? "Jack Class Mods" : "Gaige Class Mods"; }
+        }
+
+        public string AddAllItemsClass6Label
+        {
+            get { return this.IsPreSequel == true ? "Aurelia Class Mods" : "Krieg Class Mods"; }
+        }
+
+        public string AddAllItemsRelicsLabel
+        {
+            get { return this.IsPreSequel == true ? "Oz Kits" : "Relics"; }
         }
 
         public bool AddAllAssaultRifles
@@ -1850,6 +1912,20 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(AddAllSmgs));
             this.NotifyOfPropertyChange(nameof(AddAllSniperRifles));
             this.NotifyOfPropertyChange(nameof(AddAllLaunchers));
+            this.NotifyOfPropertyChange(nameof(AddAllLasers));
+            this.NotifyOfPropertyChange(nameof(IsPreSequel));
+        }
+
+        private void NotifyAddAllItemsLabels()
+        {
+            this.NotifyOfPropertyChange(nameof(IsPreSequel));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsClass1Label));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsClass2Label));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsClass3Label));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsClass4Label));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsClass5Label));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsClass6Label));
+            this.NotifyOfPropertyChange(nameof(AddAllItemsRelicsLabel));
         }
 
         private void NotifyAddAllPreset()
@@ -1919,6 +1995,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return this._AddAllSniperRifles;
                 case "Launchers":
                     return this._AddAllLaunchers;
+                case "Lasers":
+                    return this._AddAllLasers;
                 default:
                     return false;
             }
@@ -2069,6 +2147,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             this._AddAllItemsMatching = matching;
             this._AddAllItemsMatchingCount = matching.Count;
+            this.NotifyAddAllItemsLabels();
             this.NotifyOfPropertyChange(nameof(AddAllItemsMatchingCount));
             this.NotifyOfPropertyChange(nameof(AddAllItemsMatchingText));
             this.NotifyOfPropertyChange(nameof(AddAllItemsButtonText));
@@ -2091,7 +2170,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return this._AddAllItemsGaige;
                 case "Krieg Class Mods":
                     return this._AddAllItemsKrieg;
+                case "Athena Class Mods":
+                    return this._AddAllItemsAxton;
+                case "Wilhelm Class Mods":
+                    return this._AddAllItemsMaya;
+                case "Nisha Class Mods":
+                    return this._AddAllItemsSalvador;
+                case "Claptrap Class Mods":
+                    return this._AddAllItemsZer0;
+                case "Jack Class Mods":
+                    return this._AddAllItemsGaige;
+                case "Aurelia Class Mods":
+                    return this._AddAllItemsKrieg;
                 case "Relics":
+                case "Oz Kits":
                     return this._AddAllItemsRelics;
                 case "Shields":
                     return this._AddAllItemsShields;

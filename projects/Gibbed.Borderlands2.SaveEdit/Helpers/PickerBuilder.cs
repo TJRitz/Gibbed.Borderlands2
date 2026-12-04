@@ -383,6 +383,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Assault Rifles";
                 case WeaponType.RocketLauncher:
                     return "Launchers";
+                case WeaponType.Laser:
+                    return "Lasers";
                 default:
                     return "Other";
             }
@@ -400,7 +402,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case ItemType.CrossDLCClassMod:
                     return "Class Mods";
                 case ItemType.Artifact:
-                    return "Relics";
+                    // The artifact slot is Relics in BL2 and Oz
+                    // Kits in the Pre-Sequel (2026-12-04 per-game
+                    // buttons: each game names its own gear).
+                    return GameModules.Current.Kind == GameKind.PreSequel
+                        ? "Oz Kits"
+                        : "Relics";
                 case ItemType.UsableItem:
                     return "Usable Items";
                 case ItemType.MissionItem:
@@ -600,6 +607,21 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Gaige";
                 case "Psycho":
                     return "Krieg";
+                // Pre-Sequel hunters (2026-12-04): class tokens
+                // from the TPS dumps (Player Classes.json).
+                case "Gladiator":
+                    return "Athena";
+                case "Enforcer":
+                    return "Wilhelm";
+                case "Lawbringer":
+                    return "Nisha";
+                case "Prototype":
+                    return "Claptrap";
+                case "Doppel":
+                case "Doppelganger":
+                    return "Jack";
+                case "Baroness":
+                    return "Aurelia";
                 default:
                     return null;
             }
@@ -650,7 +672,22 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return 4;
                 case "Krieg Class Mods":
                     return 5;
+                // Pre-Sequel hunters share the same slots (only
+                // one game's groups exist in a set at a time).
+                case "Athena Class Mods":
+                    return 0;
+                case "Wilhelm Class Mods":
+                    return 1;
+                case "Nisha Class Mods":
+                    return 2;
+                case "Claptrap Class Mods":
+                    return 3;
+                case "Jack Class Mods":
+                    return 4;
+                case "Aurelia Class Mods":
+                    return 5;
                 case "Relics":
+                case "Oz Kits":
                     return 6;
                 case "Shields":
                     return 7;

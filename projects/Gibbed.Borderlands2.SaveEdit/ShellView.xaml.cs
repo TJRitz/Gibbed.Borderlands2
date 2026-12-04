@@ -224,6 +224,63 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Keyboard shortcuts (2026-12-04): handled here instead
+        // of c:Message.Attach on the root DockPanel — CM binds
+        // action guards to the hosting element, and
+        // CanWriteSave=false at startup disabled the entire
+        // editor until a save opened (the launch freeze).
+        private void OnShellPreviewKeyDown(
+            object sender,
+            System.Windows.Input.KeyEventArgs e)
+        {
+            var model = this.DataContext as ShellViewModel;
+            if (model == null)
+            {
+                return;
+            }
+
+            var modifiers = System.Windows.Input.Keyboard.Modifiers;
+            var control = (modifiers & System.Windows.Input.ModifierKeys.Control) != 0;
+            if (control == false)
+            {
+                return;
+            }
+
+            var shift = (modifiers & System.Windows.Input.ModifierKeys.Shift) != 0;
+            System.Collections.Generic.IEnumerable<Caliburn.Micro.IResult> action = null;
+            if (e.Key == System.Windows.Input.Key.N && shift == false)
+            {
+                action = model.NewSave();
+            }
+            else if (e.Key == System.Windows.Input.Key.O && shift == false)
+            {
+                action = model.ReadSave();
+            }
+            else if (e.Key == System.Windows.Input.Key.S && shift == false)
+            {
+                if (model.CanWriteSave == true)
+                {
+                    action = model.WriteSave();
+                }
+            }
+            else if (e.Key == System.Windows.Input.Key.S && shift == true)
+            {
+                if (model.CanWriteSaveAs == true)
+                {
+                    action = model.WriteSaveAs();
+                }
+            }
+
+            if (action == null)
+            {
+                return;
+            }
+
+            e.Handled = true;
+            var context = new Caliburn.Micro.ActionExecutionContext { Target = model };
+            Caliburn.Micro.Coroutine.BeginExecute(action.GetEnumerator(), context, null);
+        }
+
         private void OnSectionContentChanged(object sender, EventArgs e)
         {
             var content = this.SectionHost.Content;

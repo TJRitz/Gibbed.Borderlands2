@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -293,6 +293,7 @@
                         <CheckBox Content="SMGs" IsChecked="{Binding Path=AddAllSmgs, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                         <CheckBox Content="Sniper Rifles" IsChecked="{Binding Path=AddAllSniperRifles, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                         <CheckBox Content="Launchers" IsChecked="{Binding Path=AddAllLaunchers, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Lasers" IsChecked="{Binding Path=AddAllLasers, Mode=TwoWay}" Foreground="{DynamicResource TjText}" Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}" />
                     </UniformGrid>
                     <TextBlock Text="Rarity" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
                     <ComboBox Style="{DynamicResource {x:Type ComboBox}}"
@@ -333,13 +334,13 @@
                     <TextBlock Text="Categories" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
                     <CheckBox Content="All" IsChecked="{Binding Path=AddAllItemsAllCategories, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                     <UniformGrid Columns="2">
-                        <CheckBox Content="Axton Class Mods" IsChecked="{Binding Path=AddAllItemsAxton, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
-                        <CheckBox Content="Maya Class Mods" IsChecked="{Binding Path=AddAllItemsMaya, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
-                        <CheckBox Content="Salvador Class Mods" IsChecked="{Binding Path=AddAllItemsSalvador, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
-                        <CheckBox Content="Zer0 Class Mods" IsChecked="{Binding Path=AddAllItemsZer0, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
-                        <CheckBox Content="Gaige Class Mods" IsChecked="{Binding Path=AddAllItemsGaige, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
-                        <CheckBox Content="Krieg Class Mods" IsChecked="{Binding Path=AddAllItemsKrieg, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
-                        <CheckBox Content="Relics" IsChecked="{Binding Path=AddAllItemsRelics, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="{Binding Path=AddAllItemsClass1Label}" IsChecked="{Binding Path=AddAllItemsAxton, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="{Binding Path=AddAllItemsClass2Label}" IsChecked="{Binding Path=AddAllItemsMaya, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="{Binding Path=AddAllItemsClass3Label}" IsChecked="{Binding Path=AddAllItemsSalvador, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="{Binding Path=AddAllItemsClass4Label}" IsChecked="{Binding Path=AddAllItemsZer0, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="{Binding Path=AddAllItemsClass5Label}" IsChecked="{Binding Path=AddAllItemsGaige, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="{Binding Path=AddAllItemsClass6Label}" IsChecked="{Binding Path=AddAllItemsKrieg, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="{Binding Path=AddAllItemsRelicsLabel}" IsChecked="{Binding Path=AddAllItemsRelics, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                         <CheckBox Content="Shields" IsChecked="{Binding Path=AddAllItemsShields, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                         <CheckBox Content="Grenade Mods" IsChecked="{Binding Path=AddAllItemsGrenadeMods, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                         <CheckBox Content="Usable Items" IsChecked="{Binding Path=AddAllItemsUsableItems, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
