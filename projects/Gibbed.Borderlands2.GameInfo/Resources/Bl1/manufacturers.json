@@ -1,0 +1,182 @@
+{
+ "gd_manufacturers.Manufacturers.Anshin": {
+  "kind": "manufacturer",
+  "manufacturer": "Anshin",
+  "partName": "Anshin",
+  "path": "gd_manufacturers.Manufacturers.Anshin",
+  "props": {
+   "Manufacturer": "Anshin"
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.Atlas": {
+  "kind": "manufacturer",
+  "manufacturer": "Atlas",
+  "partName": "Atlas",
+  "path": "gd_manufacturers.Manufacturers.Atlas",
+  "props": {
+   "Manufacturer": "Atlas"
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.Corraza": {
+  "kind": "manufacturer",
+  "manufacturer": "Corraza",
+  "partName": "Corraza",
+  "path": "gd_manufacturers.Manufacturers.Corraza",
+  "props": {
+   "Manufacturer": "Corraza"
+  },
+  "provenance": "data-table",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.Dahl": {
+  "kind": "manufacturer",
+  "manufacturer": "Dahl",
+  "partName": "Dahl",
+  "path": "gd_manufacturers.Manufacturers.Dahl",
+  "props": {
+   "Manufacturer": "Dahl"
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.Eridian": {
+  "kind": "manufacturer",
+  "manufacturer": "Eridian",
+  "partName": "Eridian",
+  "path": "gd_manufacturers.Manufacturers.Eridian",
+  "props": {
+   "Manufacturer": "Eridian"
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.Gearbox": {
+  "kind": "manufacturer",
+  "manufacturer": "Gearbox ",
+  "partName": "Gearbox ",
+  "path": "gd_manufacturers.Manufacturers.Gearbox",
+  "props": {
+   "Manufacturer": "Gearbox "
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.Hyperion": {
+  "kind": "manufacturer",
+  "manufacturer": "Hyperion",
+  "partName": "Hyperion",
+  "path": "gd_manufacturers.Manufacturers.Hyperion",
+  "props": {
+   "Manufacturer": "Hyperion"
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.Jakobs": {
+  "kind": "manufacturer",
+  "manufacturer": "Jakobs",
+  "partName": "Jakobs",
+  "path": "gd_manufacturers.Manufacturers.Jakobs",
+  "props": {
+   "Manufacturer": "Jakobs"
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.Maliwan": {
+  "kind": "manufacturer",
+  "manufacturer": "Maliwan",
+  "partName": "Maliwan",
+  "path": "gd_manufacturers.Manufacturers.Maliwan",
+  "props": {
+   "Manufacturer": "Maliwan"
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.Pangolin": {
+  "kind": "manufacturer",
+  "manufacturer": "Pangolin",
+  "partName": "Pangolin",
+  "path": "gd_manufacturers.Manufacturers.Pangolin",
+  "props": {
+   "Manufacturer": "Pangolin"
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.SandSMunitions": {
+  "kind": "manufacturer",
+  "manufacturer": "SandSMunitions",
+  "partName": "SandSMunitions",
+  "path": "gd_manufacturers.Manufacturers.SandSMunitions",
+  "props": {
+   "Manufacturer": "SandSMunitions"
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.Stock": {
+  "kind": "manufacturer",
+  "manufacturer": "Stock",
+  "partName": "Stock",
+  "path": "gd_manufacturers.Manufacturers.Stock",
+  "props": {
+   "Manufacturer": "Stock"
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.Torgue": {
+  "kind": "manufacturer",
+  "manufacturer": "Torgue",
+  "partName": "Torgue",
+  "path": "gd_manufacturers.Manufacturers.Torgue",
+  "props": {
+   "Manufacturer": "Torgue"
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.Vladof": {
+  "kind": "manufacturer",
+  "manufacturer": "Vladof",
+  "partName": "Vladof",
+  "path": "gd_manufacturers.Manufacturers.Vladof",
+  "props": {
+   "Manufacturer": "Vladof"
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.tediore": {
+  "kind": "manufacturer",
+  "manufacturer": "Tediore",
+  "partName": "Tediore",
+  "path": "gd_manufacturers.Manufacturers.tediore",
+  "props": {
+   "Manufacturer": "Tediore"
+  },
+  "provenance": "sample-verified",
+  "slot": "manufacturers",
+  "source": "wt-data:gd_manufacturers.txt"
+ }
+}

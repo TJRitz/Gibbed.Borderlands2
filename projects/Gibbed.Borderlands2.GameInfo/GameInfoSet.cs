@@ -44,8 +44,46 @@ namespace Gibbed.Borderlands2.GameInfo
             }
         }
 
+        // Borderlands 1 does not use the BL2-shaped definition
+        // system at all (its parts are string paths resolved
+        // against the BL1 manifest tables). Its set is empty on
+        // purpose: any BL2-shaped read while BL1 is active gets
+        // nothing instead of silently wrong BL2 data.
+        public static GameInfoSet LoadEmpty(GameKind game)
+        {
+            return new GameInfoSet
+            {
+                Game = game,
+                DownloadablePackages = new InfoDictionary<DownloadablePackageDefinition>(new System.Collections.Generic.Dictionary<string, DownloadablePackageDefinition>()),
+                DownloadableContents = new InfoDictionary<DownloadableContentDefinition>(new System.Collections.Generic.Dictionary<string, DownloadableContentDefinition>()),
+                PlatformConfigurations = new InfoDictionary<Platform, PlatformConfiguration>(new System.Collections.Generic.Dictionary<Platform, PlatformConfiguration>()),
+                AssetLibraryManager = new AssetLibraryManager
+                {
+                    Configurations = new System.Collections.Generic.Dictionary<AssetGroup, AssetLibraryConfiguration>(),
+                    Sets = new System.Collections.Generic.List<AssetLibrarySet>(),
+                },
+                PlayerClasses = new InfoDictionary<PlayerClassDefinition>(new System.Collections.Generic.Dictionary<string, PlayerClassDefinition>()),
+                WeaponTypes = new InfoDictionary<WeaponTypeDefinition>(new System.Collections.Generic.Dictionary<string, WeaponTypeDefinition>()),
+                WeaponNameParts = new InfoDictionary<WeaponNamePartDefinition>(new System.Collections.Generic.Dictionary<string, WeaponNamePartDefinition>()),
+                WeaponBalance = new InfoDictionary<WeaponBalanceDefinition>(new System.Collections.Generic.Dictionary<string, WeaponBalanceDefinition>()),
+                WeaponParts = new InfoDictionary<WeaponPartDefinition>(new System.Collections.Generic.Dictionary<string, WeaponPartDefinition>()),
+                Items = new InfoDictionary<ItemDefinition>(new System.Collections.Generic.Dictionary<string, ItemDefinition>()),
+                ItemNameParts = new InfoDictionary<ItemNamePartDefinition>(new System.Collections.Generic.Dictionary<string, ItemNamePartDefinition>()),
+                ItemBalance = new InfoDictionary<ItemBalanceDefinition>(new System.Collections.Generic.Dictionary<string, ItemBalanceDefinition>()),
+                ItemParts = new InfoDictionary<ItemPartDefinition>(new System.Collections.Generic.Dictionary<string, ItemPartDefinition>()),
+                Customizations = new InfoDictionary<CustomizationDefinition>(new System.Collections.Generic.Dictionary<string, CustomizationDefinition>()),
+                TravelStations = new InfoDictionary<TravelStationDefinition>(new System.Collections.Generic.Dictionary<string, TravelStationDefinition>()),
+                FastTravelStationOrdering = new InfoDictionary<FastTravelStationOrdering>(new System.Collections.Generic.Dictionary<string, FastTravelStationOrdering>()),
+            };
+        }
+
         public static GameInfoSet Load(GameKind game)
         {
+            if (game == GameKind.Borderlands1)
+            {
+                return LoadEmpty(game);
+            }
+
             var prefix = ResourcePrefixFor(game);
             var set = new GameInfoSet()
             {

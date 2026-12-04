@@ -9,5 +9,6 @@ namespace Gibbed.Borderlands2.GameInfo
     {
         Borderlands2 = 0,
         PreSequel = 1,
+        Borderlands1 = 2,
     }
 }

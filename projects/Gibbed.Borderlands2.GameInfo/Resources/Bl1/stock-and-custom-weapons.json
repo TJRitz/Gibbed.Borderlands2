@@ -1,0 +1,1233 @@
+{
+ "dlc3_gd_customweapons.Eridan_Weapons.CustomWeap_Eridan_FlareGun": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Eridan_Weapons.CustomWeap_Eridan_FlareGun",
+  "props": {
+   "Eridian(0)": "8",
+   "Eridian(1)": "15",
+   "Eridian(2)": "24",
+   "Eridian(3)": "33",
+   "Eridian(4)": "42",
+   "Eridian(5)": "50"
+  },
+  "provenance": "sample-verified",
+  "slot": "eridan_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Eridan_Weapons.CustomWeap_Eridan_MegaCannon": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Eridan_Weapons.CustomWeap_Eridan_MegaCannon",
+  "props": {
+   "Eridian(0)": "8",
+   "Eridian(1)": "15",
+   "Eridian(2)": "24",
+   "Eridian(3)": "33",
+   "Eridian(4)": "42",
+   "Eridian(5)": "50"
+  },
+  "provenance": "sample-verified",
+  "slot": "eridan_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Eridan_Weapons.CustomWeap_Eridan_RifleGun": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Eridan_Weapons.CustomWeap_Eridan_RifleGun",
+  "props": {
+   "Eridian(0)": "8",
+   "Eridian(1)": "15",
+   "Eridian(2)": "24",
+   "Eridian(3)": "33",
+   "Eridian(4)": "42",
+   "Eridian(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "eridan_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Eridan_Weapons.CustomWeap_Eridan_SplatGun": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Eridan_Weapons.CustomWeap_Eridan_SplatGun",
+  "props": {
+   "Eridian(0)": "8",
+   "Eridian(1)": "15",
+   "Eridian(2)": "24",
+   "Eridian(3)": "33",
+   "Eridian(4)": "42",
+   "Eridian(5)": "50"
+  },
+  "provenance": "sample-verified",
+  "slot": "eridan_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_CombatRifle_TedioreAvenger": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_CombatRifle_TedioreAvenger",
+  "props": {
+   "tediore(0)": "6",
+   "tediore(1)": "15",
+   "tediore(2)": "24",
+   "tediore(3)": "33",
+   "tediore(4)": "42",
+   "tediore(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "pearlescent_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_CombatShotgun_DahlJackal": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_CombatShotgun_DahlJackal",
+  "props": {
+   "Dahl(0)": "6",
+   "Dahl(1)": "15",
+   "Dahl(2)": "24",
+   "Dahl(3)": "33",
+   "Dahl(4)": "42",
+   "Dahl(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "pearlescent_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_MachinePistol_VladofRevenge": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_MachinePistol_VladofRevenge",
+  "props": {
+   "Vladof(0)": "6",
+   "Vladof(1)": "15",
+   "Vladof(2)": "24",
+   "Vladof(3)": "33",
+   "Vladof(4)": "42",
+   "Vladof(5)": "50"
+  },
+  "provenance": "sample-verified",
+  "slot": "pearlescent_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_Repeater_HyperionNemesis": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_Repeater_HyperionNemesis",
+  "props": {
+   "Hyperion(0)": "6",
+   "Hyperion(1)": "15",
+   "Hyperion(2)": "24",
+   "Hyperion(3)": "33",
+   "Hyperion(4)": "42",
+   "Hyperion(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "pearlescent_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_Revolver_AtlasAries": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_Revolver_AtlasAries",
+  "props": {
+   "Atlas(0)": "6",
+   "Atlas(1)": "15",
+   "Atlas(2)": "24",
+   "Atlas(3)": "33",
+   "Atlas(4)": "42",
+   "Atlas(5)": "50"
+  },
+  "provenance": "sample-verified",
+  "slot": "pearlescent_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_RocketLauncher_TorgueUndertaker": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_RocketLauncher_TorgueUndertaker",
+  "props": {
+   "Torgue(0)": "6",
+   "Torgue(1)": "15",
+   "Torgue(2)": "24",
+   "Torgue(3)": "33",
+   "Torgue(4)": "42",
+   "Torgue(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "pearlescent_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_SMG_MaliwanTsunami": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_SMG_MaliwanTsunami",
+  "props": {
+   "Maliwan(0)": "6",
+   "Maliwan(1)": "15",
+   "Maliwan(2)": "24",
+   "Maliwan(3)": "33",
+   "Maliwan(4)": "42",
+   "Maliwan(5)": "50"
+  },
+  "provenance": "sample-verified",
+  "slot": "pearlescent_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_SniperRifle_JakobsBessie": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_SniperRifle_JakobsBessie",
+  "props": {
+   "Jakobs(0)": "6",
+   "Jakobs(1)": "15",
+   "Jakobs(2)": "24",
+   "Jakobs(3)": "33",
+   "Jakobs(4)": "42",
+   "Jakobs(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "pearlescent_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_SupportMG_SandSSerpens": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Pearlescent_Weapons.CustomWeap_SupportMG_SandSSerpens",
+  "props": {
+   "SandSMunitions(0)": "6",
+   "SandSMunitions(1)": "15",
+   "SandSMunitions(2)": "24",
+   "SandSMunitions(3)": "33",
+   "SandSMunitions(4)": "42",
+   "SandSMunitions(5)": "50"
+  },
+  "provenance": "sample-verified",
+  "slot": "pearlescent_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_Repeater_AthenasWisdom": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_Repeater_AthenasWisdom",
+  "props": {
+   "Hyperion(0)": "9",
+   "Hyperion(1)": "18",
+   "Hyperion(2)": "27",
+   "Hyperion(3)": "36",
+   "Hyperion(4)": "45",
+   "Hyperion(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "unique_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_Repeater_ChiquitoAmigo": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_Repeater_ChiquitoAmigo",
+  "props": {
+   "tediore(0)": "9",
+   "tediore(1)": "18",
+   "tediore(2)": "27",
+   "tediore(3)": "36",
+   "tediore(4)": "45",
+   "tediore(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "unique_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_Repeater_KnoxsGold": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_Repeater_KnoxsGold",
+  "props": {
+   "SandSMunitions(0)": "9",
+   "SandSMunitions(1)": "18",
+   "SandSMunitions(2)": "27",
+   "SandSMunitions(3)": "36",
+   "SandSMunitions(4)": "45",
+   "SandSMunitions(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "unique_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_SMG_Typhoon": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_SMG_Typhoon",
+  "props": {
+   "Dahl(0)": "9",
+   "Dahl(1)": "18",
+   "Dahl(2)": "27",
+   "Dahl(3)": "36",
+   "Dahl(4)": "45",
+   "Dahl(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "unique_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_SemiAutoSniper_KyrosPower": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_SemiAutoSniper_KyrosPower",
+  "props": {
+   "Atlas(0)": "9",
+   "Atlas(1)": "18",
+   "Atlas(2)": "27",
+   "Atlas(3)": "36",
+   "Atlas(4)": "45",
+   "Atlas(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "unique_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_SupportMG_AjaxSpear": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_SupportMG_AjaxSpear",
+  "props": {
+   "Atlas(0)": "9",
+   "Atlas(1)": "18",
+   "Atlas(2)": "27",
+   "Atlas(3)": "36",
+   "Atlas(4)": "45",
+   "Atlas(5)": "50"
+  },
+  "provenance": "sample-verified",
+  "slot": "unique_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_SupportMG_TheChopper": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Unique_Weapons.CustomWeap_SupportMG_TheChopper",
+  "props": {
+   "Vladof(0)": "9",
+   "Vladof(1)": "18",
+   "Vladof(2)": "27",
+   "Vladof(3)": "36",
+   "Vladof(4)": "45",
+   "Vladof(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "unique_weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "dlc3_gd_customweapons.Weapons.CustomWeap_Repeater_Corrosive": {
+  "kind": "stockWeapon",
+  "path": "dlc3_gd_customweapons.Weapons.CustomWeap_Repeater_Corrosive",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:dlc3_gd_customweapons.txt"
+ },
+ "gd_customweapons.BSG_Weapons.GoldenChest_BSG_CombatRifle_MugShot": {
+  "edition": "enhanced-only",
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.BSG_Weapons.GoldenChest_BSG_CombatRifle_MugShot",
+  "provenance": "sample-verified",
+  "slot": "type",
+  "source": "sample saves (Enhanced golden chest)"
+ },
+ "gd_customweapons.BSG_Weapons.GoldenChest_BSG_RocketLauncher_HiveMind": {
+  "edition": "enhanced-only",
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.BSG_Weapons.GoldenChest_BSG_RocketLauncher_HiveMind",
+  "provenance": "sample-verified",
+  "slot": "type",
+  "source": "sample saves (Enhanced golden chest)"
+ },
+ "gd_customweapons.BSG_Weapons.TitleU_BSG_PrefixOverride": {
+  "edition": "enhanced-only",
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.BSG_Weapons.TitleU_BSG_PrefixOverride",
+  "provenance": "sample-verified",
+  "slot": "prefix",
+  "source": "sample saves (Enhanced golden chest)"
+ },
+ "gd_customweapons.Custom_Starters.CustomWeap_repeater_starter_accurate": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Custom_Starters.CustomWeap_repeater_starter_accurate",
+  "props": {
+   "Hyperion(0)": "2"
+  },
+  "provenance": "sample-verified",
+  "slot": "custom_starters",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Custom_Starters.CustomWeap_repeater_starter_fast": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Custom_Starters.CustomWeap_repeater_starter_fast",
+  "props": {
+   "Vladof(0)": "2"
+  },
+  "provenance": "data-table",
+  "slot": "custom_starters",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Custom_Starters.CustomWeap_repeater_starter_magsize": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Custom_Starters.CustomWeap_repeater_starter_magsize",
+  "props": {
+   "SandSMunitions(0)": "2"
+  },
+  "provenance": "data-table",
+  "slot": "custom_starters",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Custom_Starters.CustomWeap_repeater_starter_strong": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Custom_Starters.CustomWeap_repeater_starter_strong",
+  "props": {
+   "Torgue(0)": "2"
+  },
+  "provenance": "sample-verified",
+  "slot": "custom_starters",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_AssaultShotgun": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_AssaultShotgun",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gbx_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_CombatRifle": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_CombatRifle",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gbx_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_CombatShotgun": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_CombatShotgun",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gbx_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_Launcher_Grenade": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_Launcher_Grenade",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gbx_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_Launcher_Rocket": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_Launcher_Rocket",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gbx_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_MachinePistol": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_MachinePistol",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gbx_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_Repeater": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_Repeater",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gbx_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_Revolver": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_Revolver",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gbx_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_SMG": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_SMG",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gbx_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_SemiAutoSniperRifle": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_SemiAutoSniperRifle",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gbx_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_SniperRifle": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_SniperRifle",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gbx_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_SupportMachineGun": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GBX_Weapons.CustomWeap_Gearbox_SupportMachineGun",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gbx_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_AssaultShotgun": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_AssaultShotgun",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gunpack_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_CombatRifle": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_CombatRifle",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gunpack_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_Repeater_Brick": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_Repeater_Brick",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gunpack_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_Repeater_Lilith": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_Repeater_Lilith",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gunpack_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_Repeater_Mordecai": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_Repeater_Mordecai",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gunpack_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_Repeater_Roland": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_Repeater_Roland",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gunpack_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_SMG": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_SMG",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gunpack_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_SemiAutoSniperRifle": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.GunPack_Weapons.CustomWeap_Gunpack_SemiAutoSniperRifle",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "gunpack_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_AssaultShotgun": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_AssaultShotgun",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "gunpack_partcollections",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_CombatRifle": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_CombatRifle",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "gunpack_partcollections",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_Repeater_Brick": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_Repeater_Brick",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "gunpack_partcollections",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_Repeater_Lilith": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_Repeater_Lilith",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "gunpack_partcollections",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_Repeater_Mordecai": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_Repeater_Mordecai",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "gunpack_partcollections",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_Repeater_Roland": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_Repeater_Roland",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "gunpack_partcollections",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_SMG": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_SMG",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "gunpack_partcollections",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_SemiAutoSniperRifle": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Gunpack_PartCollections.PartCollection_Gunpack_SemiAutoSniperRifle",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "gunpack_partcollections",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Retail_Weapons.CustomWeap_CombatRifle_Sentinel": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Retail_Weapons.CustomWeap_CombatRifle_Sentinel",
+  "props": {
+   "Hyperion(0)": "8",
+   "Hyperion(1)": "17",
+   "Hyperion(2)": "26",
+   "Hyperion(3)": "35",
+   "Hyperion(4)": "44",
+   "Hyperion(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "retail_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Retail_Weapons.CustomWeap_CombatShotgun_Blister": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Retail_Weapons.CustomWeap_CombatShotgun_Blister",
+  "props": {
+   "Torgue(0)": "12",
+   "Torgue(1)": "21",
+   "Torgue(2)": "30",
+   "Torgue(3)": "39",
+   "Torgue(4)": "49",
+   "Torgue(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "retail_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Retail_Weapons.CustomWeap_Revolver_Patton": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Retail_Weapons.CustomWeap_Revolver_Patton",
+  "props": {
+   "Atlas(0)": "12",
+   "Atlas(1)": "21",
+   "Atlas(2)": "30",
+   "Atlas(3)": "39",
+   "Atlas(4)": "48",
+   "Atlas(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "retail_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Retail_Weapons.CustomWeap_RocketLauncher_Leviathan": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Retail_Weapons.CustomWeap_RocketLauncher_Leviathan",
+  "props": {
+   "Torgue(0)": "12",
+   "Torgue(1)": "21",
+   "Torgue(2)": "30",
+   "Torgue(3)": "39",
+   "Torgue(4)": "49",
+   "Torgue(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "retail_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Retail_Weapons.CustomWeap_SMG_TheSpy": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Retail_Weapons.CustomWeap_SMG_TheSpy",
+  "props": {
+   "Hyperion(0)": "8",
+   "Hyperion(1)": "17",
+   "Hyperion(2)": "26",
+   "Hyperion(3)": "35",
+   "Hyperion(4)": "44",
+   "Hyperion(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "retail_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Retail_Weapons.CustomWeap_Sniper_Nailer": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Retail_Weapons.CustomWeap_Sniper_Nailer",
+  "props": {
+   "Dahl(0)": "6",
+   "Dahl(1)": "18",
+   "Dahl(2)": "27",
+   "Dahl(3)": "36",
+   "Dahl(4)": "45",
+   "Dahl(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "retail_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Retail_Weapons.CustomWeap_Sniper_Rider": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Retail_Weapons.CustomWeap_Sniper_Rider",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "retail_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Retail_Weapons.CustomWeap_repeater_TheDove": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Retail_Weapons.CustomWeap_repeater_TheDove",
+  "props": {
+   "Dahl(0)": "4",
+   "Dahl(1)": "18",
+   "Dahl(2)": "27",
+   "Dahl(3)": "36",
+   "Dahl(4)": "45",
+   "Dahl(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "retail_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Reward_Weapons.CustomWeap_reward_AssaultShotgun": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Reward_Weapons.CustomWeap_reward_AssaultShotgun",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "reward_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Reward_Weapons.CustomWeap_reward_CombatRifle": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Reward_Weapons.CustomWeap_reward_CombatRifle",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "reward_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Reward_Weapons.CustomWeap_reward_CombatShotgun": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Reward_Weapons.CustomWeap_reward_CombatShotgun",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "reward_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Reward_Weapons.CustomWeap_reward_Launcher_Rocket": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Reward_Weapons.CustomWeap_reward_Launcher_Rocket",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "reward_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Reward_Weapons.CustomWeap_reward_MachinePistol": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Reward_Weapons.CustomWeap_reward_MachinePistol",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "reward_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Reward_Weapons.CustomWeap_reward_PatrolSMG": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Reward_Weapons.CustomWeap_reward_PatrolSMG",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "reward_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Reward_Weapons.CustomWeap_reward_RepeaterPistol": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Reward_Weapons.CustomWeap_reward_RepeaterPistol",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "reward_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Reward_Weapons.CustomWeap_reward_RevolverPistol": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Reward_Weapons.CustomWeap_reward_RevolverPistol",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "reward_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Reward_Weapons.CustomWeap_reward_SemiAutoSniperRifle": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Reward_Weapons.CustomWeap_reward_SemiAutoSniperRifle",
+  "props": {
+   "Dahl(0)": "6",
+   "Dahl(1)": "18",
+   "Dahl(2)": "27",
+   "Dahl(3)": "36",
+   "Dahl(4)": "45",
+   "Dahl(5)": "50",
+   "Hyperion(0)": "8",
+   "Hyperion(1)": "17",
+   "Hyperion(2)": "26",
+   "Hyperion(3)": "35",
+   "Hyperion(4)": "44",
+   "Hyperion(5)": "50",
+   "SandSMunitions(0)": "6",
+   "SandSMunitions(1)": "15",
+   "SandSMunitions(2)": "24",
+   "SandSMunitions(3)": "33",
+   "SandSMunitions(4)": "42",
+   "SandSMunitions(5)": "50",
+   "Torgue(0)": "12",
+   "Torgue(1)": "21",
+   "Torgue(2)": "30",
+   "Torgue(3)": "39",
+   "Torgue(4)": "49",
+   "Torgue(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "reward_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Reward_Weapons.CustomWeap_reward_SniperRifle": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Reward_Weapons.CustomWeap_reward_SniperRifle",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "reward_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Reward_Weapons.CustomWeap_reward_SupportMachineGun": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Reward_Weapons.CustomWeap_reward_SupportMachineGun",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "reward_weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_CombatRifle_Corrosive": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_CombatRifle_Corrosive",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_CombatRifle_Incendiary": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_CombatRifle_Incendiary",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_CombatRifle_Shock": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_CombatRifle_Shock",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_CombatShotgun_BoomStick": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_CombatShotgun_BoomStick",
+  "props": {
+   "Torgue(0)": "12",
+   "Torgue(1)": "21",
+   "Torgue(2)": "30",
+   "Torgue(3)": "39",
+   "Torgue(4)": "49",
+   "Torgue(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_CombatShotgun_SledgesShotgun": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_CombatShotgun_SledgesShotgun",
+  "props": {
+   "Jakobs(0)": "6",
+   "Jakobs(1)": "15",
+   "Jakobs(2)": "24",
+   "Jakobs(3)": "33",
+   "Jakobs(4)": "42",
+   "Jakobs(5)": "50"
+  },
+  "provenance": "sample-verified",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_CombatShotgun_TKsWave": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_CombatShotgun_TKsWave",
+  "props": {
+   "Dahl(0)": "7",
+   "Dahl(1)": "20",
+   "Dahl(2)": "29",
+   "Dahl(3)": "38",
+   "Dahl(4)": "47",
+   "Dahl(5)": "50"
+  },
+  "provenance": "sample-verified",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_EridanCannon_MegaCannon": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_EridanCannon_MegaCannon",
+  "props": {
+   "Eridian(0)": "12",
+   "Eridian(1)": "21",
+   "Eridian(2)": "30",
+   "Eridian(3)": "39",
+   "Eridian(4)": "48",
+   "Eridian(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_GrenadeLauncher_NineToes_BigToe": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_GrenadeLauncher_NineToes_BigToe",
+  "props": {
+   "Dahl(0)": "7",
+   "Dahl(1)": "18",
+   "Dahl(2)": "27",
+   "Dahl(3)": "36",
+   "Dahl(4)": "45",
+   "Dahl(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_MachinePistol_TheClipper": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_MachinePistol_TheClipper",
+  "props": {
+   "Vladof(0)": "4",
+   "Vladof(1)": "14",
+   "Vladof(2)": "24",
+   "Vladof(3)": "34",
+   "Vladof(4)": "44",
+   "Vladof(5)": "50"
+  },
+  "provenance": "sample-verified",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_RepeaterPistol_Tech": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_RepeaterPistol_Tech",
+  "props": {},
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_Repeater_KromsSidearm": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_Repeater_KromsSidearm",
+  "props": {
+   "Atlas(0)": "12",
+   "Atlas(1)": "25",
+   "Atlas(2)": "33",
+   "Atlas(3)": "39",
+   "Atlas(4)": "48",
+   "Atlas(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_Repeater_LadiesFinger": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_Repeater_LadiesFinger",
+  "props": {
+   "Hyperion(0)": "4",
+   "Hyperion(1)": "17",
+   "Hyperion(2)": "26",
+   "Hyperion(3)": "35",
+   "Hyperion(4)": "44",
+   "Hyperion(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_Revolver_Madjack": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_Revolver_Madjack",
+  "props": {
+   "Maliwan(0)": "8",
+   "Maliwan(1)": "17",
+   "Maliwan(2)": "27",
+   "Maliwan(3)": "36",
+   "Maliwan(4)": "45",
+   "Maliwan(5)": "50"
+  },
+  "provenance": "sample-verified",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_RocketLauncher_TheRoaster": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_RocketLauncher_TheRoaster",
+  "props": {
+   "Maliwan(0)": "9",
+   "Maliwan(1)": "17",
+   "Maliwan(2)": "27",
+   "Maliwan(3)": "36",
+   "Maliwan(4)": "45",
+   "Maliwan(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_SMG_BoneShredder": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_SMG_BoneShredder",
+  "props": {
+   "tediore(0)": "5",
+   "tediore(1)": "17",
+   "tediore(2)": "26",
+   "tediore(3)": "35",
+   "tediore(4)": "44",
+   "tediore(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_SemiAutoSniper_ReaversEdge": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_SemiAutoSniper_ReaversEdge",
+  "props": {
+   "Dahl(0)": "7",
+   "Dahl(1)": "18",
+   "Dahl(2)": "27",
+   "Dahl(3)": "36",
+   "Dahl(4)": "45",
+   "Dahl(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_Sniper_ShepsElephantGun": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_Sniper_ShepsElephantGun",
+  "props": {
+   "Jakobs(0)": "6",
+   "Jakobs(1)": "15",
+   "Jakobs(2)": "24",
+   "Jakobs(3)": "33",
+   "Jakobs(4)": "42",
+   "Jakobs(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_customweapons.Weapons.CustomWeap_SupportMG_TheMeatGrinder": {
+  "kind": "stockWeapon",
+  "path": "gd_customweapons.Weapons.CustomWeap_SupportMG_TheMeatGrinder",
+  "props": {
+   "Torgue(0)": "12",
+   "Torgue(1)": "21",
+   "Torgue(2)": "30",
+   "Torgue(3)": "39",
+   "Torgue(4)": "49",
+   "Torgue(5)": "50"
+  },
+  "provenance": "data-table",
+  "slot": "weapons",
+  "source": "wt-data:gd_customweapons.txt"
+ },
+ "gd_weap_stock_weapons.A_Weapon.WeaponType_machine_pistol_stock": {
+  "kind": "stockWeapon",
+  "path": "gd_weap_stock_weapons.A_Weapon.WeaponType_machine_pistol_stock",
+  "props": {
+   "Presentation": "repeater"
+  },
+  "provenance": "data-table",
+  "slot": "type",
+  "source": "wt-data:gd_weap_stock_weapons.txt"
+ },
+ "gd_weap_stock_weapons.A_Weapon.WeaponType_patrol_smg_stock": {
+  "kind": "stockWeapon",
+  "path": "gd_weap_stock_weapons.A_Weapon.WeaponType_patrol_smg_stock",
+  "props": {
+   "Presentation": "smg"
+  },
+  "provenance": "data-table",
+  "slot": "type",
+  "source": "wt-data:gd_weap_stock_weapons.txt"
+ }
+}

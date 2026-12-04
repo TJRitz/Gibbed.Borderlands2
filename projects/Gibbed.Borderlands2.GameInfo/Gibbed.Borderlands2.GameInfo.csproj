@@ -16,6 +16,12 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Resources\Downloadable Package Display Name Overrides.json" />
+    <EmbeddedResource Include="Resources\Bl1\weapon-parts.json" />
+    <EmbeddedResource Include="Resources\Bl1\item-parts.json" />
+    <EmbeddedResource Include="Resources\Bl1\grades.json" />
+    <EmbeddedResource Include="Resources\Bl1\manufacturers.json" />
+    <EmbeddedResource Include="Resources\Bl1\stock-and-custom-weapons.json" />
+    <EmbeddedResource Include="Resources\Bl1\other-parts.json" />
     <EmbeddedResource Include="Resources\Dumps\Asset Library Manager.json" />
     <EmbeddedResource Include="Resources\Dumps\Customizations.json" />
     <EmbeddedResource Include="Resources\Dumps\Downloadable Contents.json" />
