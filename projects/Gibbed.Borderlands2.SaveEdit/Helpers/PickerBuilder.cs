@@ -246,18 +246,26 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            if (setId == null || setId.Value == 0)
+            var display = name;
+            if (setId != null && setId.Value != 0)
             {
-                return name;
+                var dlc = DlcDisplayName(setId.Value);
+                if (string.IsNullOrEmpty(dlc) == false)
+                {
+                    display = name + " — " + dlc;
+                }
             }
 
-            var dlc = DlcDisplayName(setId.Value);
-            if (string.IsNullOrEmpty(dlc) == true)
+            // Part rows say what the part does (2026-12-04, the
+            // BL1 treatment extended to BL2/TPS): real percentages
+            // from the gear-stats data, appended after the name.
+            var effects = GearStatEngine.DescribePartEffects(path);
+            if (string.IsNullOrEmpty(effects) == false)
             {
-                return name;
+                display += " — " + effects;
             }
 
-            return name + " — " + dlc;
+            return display;
         }
 
         // Weapon family for a path, for grouping dropdowns. Resolves

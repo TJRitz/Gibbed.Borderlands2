@@ -2389,6 +2389,300 @@ namespace Gibbed.Borderlands2.SaveEdit
             return text;
         }
 
+        // Plain-words part effects for picker rows (2026-12-04):
+        // what the part does, in real percentages. Grade effects
+        // resolve through the grade tables' typical per-grade
+        // values (the modal PerGrade per slot across the weapon
+        // and item definitions — a part row has no single weapon
+        // context, and the modal value is what the overwhelming
+        // majority of definitions use). Fire-interval scales
+        // convert to the fire-rate percent a player feels.
+        // Returns null for parts with no gear-stats data (never
+        // guesses), "no stat changes" for known-inert parts.
+        public static string DescribePartEffects(string path)
+        {
+            if (string.IsNullOrEmpty(path) == true || path == "None")
+            {
+                return null;
+            }
+
+            GearStatsData.EnsureLoaded();
+            GearPart part;
+            if (GearStatsData.WeaponParts.TryGetValue(path, out part) == false &&
+                GearStatsData.ItemParts.TryGetValue(path, out part) == false)
+            {
+                ClassModPart classModPart;
+                if (GearStatsData.ClassModParts.TryGetValue(path, out classModPart) == true)
+                {
+                    return DescribeClassModPart(classModPart);
+                }
+
+                return null;
+            }
+
+            if (part.Effects.Count == 0)
+            {
+                return "no stat changes";
+            }
+
+            var texts = new List<string>();
+            foreach (var effect in part.Effects)
+            {
+                var text = DescribeEffectPlain(effect);
+                if (string.IsNullOrEmpty(text) == false &&
+                    texts.Contains(text) == false)
+                {
+                    texts.Add(text);
+                }
+            }
+
+            if (texts.Count == 0)
+            {
+                return null;
+            }
+
+            var shown = texts.Take(4).ToList();
+            var result = string.Join(", ", shown.ToArray());
+            if (texts.Count > 4)
+            {
+                result += ", +" + (texts.Count - 4) + " more";
+            }
+
+            return result;
+        }
+
+        private static string DescribeClassModPart(ClassModPart part)
+        {
+            if (part == null)
+            {
+                return null;
+            }
+
+            if (part.Kind == "spec")
+            {
+                var bits = new List<string>();
+                foreach (var pair in part.Increases)
+                {
+                    if (pair.Value != 0)
+                    {
+                        bits.Add("skill " + pair.Key + " " + Signed(pair.Value));
+                    }
+                }
+
+                return bits.Count == 0 ? "no stat changes" : string.Join(", ", bits.ToArray());
+            }
+
+            if (part.Activated == false || part.Increase == 0)
+            {
+                return "no stat changes";
+            }
+
+            var label = part.Slot == "StatPenalty" ? "penalty stat" : "stat";
+            return label + " " + Signed(part.Increase) + " grades";
+        }
+
+        private static string DescribeEffectPlain(GearEffect effect)
+        {
+            string text = null;
+            switch (effect.Type)
+            {
+                case "grade":
+                    text = DescribeGradeEffect(effect);
+                    break;
+                case "scale":
+                    text = DescribeScaleEffect(effect);
+                    break;
+                case "pre-add":
+                case "post-add":
+                    text = DescribeAddEffect(effect);
+                    break;
+                default:
+                    return null;
+            }
+
+            if (text == null)
+            {
+                return null;
+            }
+
+            if (effect.RestrictZoom == true)
+            {
+                text += " (while zoomed)";
+            }
+
+            if (string.IsNullOrEmpty(effect.RestrictManu) == false)
+            {
+                text += " (on " + effect.RestrictManu + ")";
+            }
+
+            return text;
+        }
+
+        private static string DescribeGradeEffect(GearEffect effect)
+        {
+            var slot = effect.Slot;
+            var grades = effect.Value;
+            if (string.IsNullOrEmpty(slot) == true || grades == 0)
+            {
+                return null;
+            }
+
+            switch (slot)
+            {
+                case "WeaponDamage":
+                    return "Damage " + Percent(0.03 * grades);
+                case "WeaponFireRate":
+                    return "Fire rate " + Percent(IntervalToRate(-0.03 * grades));
+                case "WeaponMagSize":
+                    return "Magazine size " + Percent(0.05 * grades);
+                case "WeaponReloadSpeed":
+                    return "Reload time " + Percent(-0.05 * grades);
+                case "WeaponSpread":
+                    return "Spread " + Percent(-0.05 * grades);
+                case "WeaponAccuracyImpulse":
+                    return "Accuracy impulse " + Percent(0.05 * grades);
+                case "WeaponBurstImpulse":
+                    return "Burst impulse " + Percent(-0.05 * grades);
+                case "AccuracyMax":
+                    return "Max accuracy " + Percent(0.05 * grades);
+                case "AccuracyMin":
+                    return "Min accuracy " + Percent(0.05 * grades);
+                case "AccuracyRegen":
+                    return "Accuracy regen " + Percent(0.05 * grades);
+                case "WeaponZoomFOV":
+                    return "Zoom " + Percent(0.13 * grades);
+                case "WeaponRocketSpeed":
+                    return "Projectile speed " + Percent(0.4 * grades);
+                case "Capacity":
+                    return "Capacity " + Percent(0.03 * grades);
+                case "RechargeRate":
+                    return "Recharge rate " + Percent(0.03 * grades);
+                case "RechargeDelay":
+                    return "Recharge delay " + Percent(-0.04 * grades);
+                case "Damage":
+                    return "Grenade damage " + Percent(0.03 * grades);
+                case "ChildCount":
+                    return "Child grenades " + Signed(grades);
+                case "FuseTime":
+                    return "Fuse time " + Signed(0.6 * grades) + "s";
+                case "DamageRadius":
+                    return "Blast radius " + Signed(120 * grades);
+                case "FireResist":
+                case "FireDamageResist":
+                    return grades > 0 ? "fire resistance" : "fire weakness";
+                case "ShockResist":
+                case "ShockDamageResist":
+                    return grades > 0 ? "shock resistance" : "shock weakness";
+                case "CorrosiveResist":
+                case "CorrosiveDamageResist":
+                    return grades > 0 ? "corrosive resistance" : "corrosive weakness";
+                case "SlagDamageResist":
+                    return grades > 0 ? "slag resistance" : "slag weakness";
+                case "ExplosiveDamageResist":
+                case "ExplosiveDamageResistance":
+                    return grades > 0 ? "explosive resistance" : "explosive weakness";
+                case "NormalDamageResist":
+                    return grades > 0 ? "bullet resistance" : "bullet weakness";
+                case "IceResist":
+                    return grades > 0 ? "cryo resistance" : "cryo weakness";
+                case "OxygenDamage":
+                    return "Oxygen damage " + Percent(0.03 * grades);
+                case "Special01":
+                case "Special02":
+                case "Special03":
+                case "Special04":
+                    return "special effect " + Signed(grades) + " grades";
+                default:
+                    if (slot.StartsWith("StatusEffectChanceModifier", StringComparison.Ordinal) == true)
+                    {
+                        return "Elemental chance " + Percent(0.13 * grades);
+                    }
+
+                    if (slot.StartsWith("StatusEffectDamage", StringComparison.Ordinal) == true)
+                    {
+                        return "Elemental damage " + Signed(grades) + " grades (level-scaled)";
+                    }
+
+                    if (slot.StartsWith("Is", StringComparison.Ordinal) == true)
+                    {
+                        return null;
+                    }
+
+                    return slot + " " + Signed(grades) + " grades";
+            }
+        }
+
+        private static string DescribeScaleEffect(GearEffect effect)
+        {
+            var target = FriendlyAttribute(effect.Attribute, effect.Slot);
+            if (target == null)
+            {
+                return null;
+            }
+
+            var last = LastSegment(effect.Attribute);
+            if (last == "WeaponFireInterval")
+            {
+                return "Fire rate " + Percent(IntervalToRate(effect.Value));
+            }
+
+            return target + " " + Percent(effect.Value);
+        }
+
+        private static string DescribeAddEffect(GearEffect effect)
+        {
+            var target = FriendlyAttribute(effect.Attribute, effect.Slot);
+            if (target == null)
+            {
+                return null;
+            }
+
+            var last = LastSegment(effect.Attribute);
+            switch (last)
+            {
+                // Fractions the player reads as percents.
+                case "InstigatedMeleeDamageModifier":
+                case "PlayerCriticalHitBonus":
+                case "WeaponBaseStatusEffectChanceModifier":
+                case "WeaponStatusEffectChanceModifier":
+                case "PercentChanceInstigatedBulletDmgIgnoresShields":
+                case "PlayerConvertDamageToHealingPercent":
+                case "BulletReflectionOffSelfChance":
+                case "WeaponExtraShotChance":
+                case "ReceivedMeleeDamageModifier":
+                case "FootSpeed":
+                case "WeaponProjectileSpeedMultiplier":
+                    return target + " " + Percent(effect.Value);
+                case "WeaponFireInterval":
+                    return "Fire interval " + Signed(effect.Value) + "s";
+                case "WeaponReloadSpeed":
+                    return "Reload time " + Signed(effect.Value) + "s";
+                case "FuseTime":
+                    return "Fuse time " + Signed(effect.Value) + "s";
+                default:
+                    var text = target + " " + Signed(effect.Value);
+                    if (effect.LevelScaled == true)
+                    {
+                        text += " (level-scaled)";
+                    }
+
+                    return text;
+            }
+        }
+
+        // Interval scale -> the fire-rate percent it produces:
+        // interval x0.82 is rate +22%.
+        private static double IntervalToRate(double intervalScale)
+        {
+            var factor = 1 + intervalScale;
+            if (factor <= 0)
+            {
+                return 0;
+            }
+
+            return 1 / factor - 1;
+        }
+
         private static string Signed(double value)
         {
             var text = Math.Abs(value) >= 100
@@ -2474,6 +2768,56 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Fuse time";
                 case "ChildCount":
                     return "Child grenades";
+                case "PercentChanceInstigatedBulletDmgIgnoresShields":
+                    return "Shield-piercing chance";
+                case "PlayerConvertDamageToHealingPercent":
+                    return "Damage converted to health";
+                case "BulletReflectionOffSelfChance":
+                    return "Bullet reflection chance";
+                case "WeaponExtraShotChance":
+                    return "Extra shot chance";
+                case "ReceivedMeleeDamageModifier":
+                    return "Melee damage taken";
+                case "FootSpeed":
+                    return "Move speed";
+                case "WeaponMeleeDamage":
+                    return "Melee damage";
+                case "WeaponBulletSpeed":
+                    return "Bullet speed";
+                case "WeaponAdditionalRicochets":
+                    return "Ricochets";
+                case "WeaponAutomaticBurstCount":
+                    return "Burst count";
+                case "WeaponBarrelSpinUpDuration":
+                    return "Spin-up time";
+                case "WeaponBarrelSpinDownDuration":
+                    return "Spin-down time";
+                case "WeaponEquipTime":
+                    return "Equip time";
+                case "WeaponPutDownTime":
+                    return "Put-down time";
+                case "WeaponBurstInterval":
+                    return "Burst interval";
+                case "WeaponBurstShotAccuracyImpulseScale":
+                    return "Burst impulse";
+                case "Ammo_Patrol_SMG_RegenerationRate":
+                    return "SMG ammo regen";
+                case "Ammo_Rocket_Launcher_RegenerationRate":
+                    return "Rocket ammo regen";
+                case "BaseArmor":
+                    return "Armor";
+                case "CorrosiveImpactDamageModifier":
+                    return "Corrosive damage taken";
+                case "IncendiaryImpactDamageModifier":
+                    return "Fire damage taken";
+                case "ShockImpactDamageModifier":
+                    return "Shock damage taken";
+                case "CorrosiveStatusEffectDamageModifier":
+                    return "Corrosive damage";
+                case "IncendiaryStatusEffectDamageModifier":
+                    return "Fire damage";
+                case "ShockStatusEffectDamageModifier":
+                    return "Shock damage";
                 default:
                     return null;
             }
