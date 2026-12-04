@@ -8,6 +8,10 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+### Fixed
+- **Startup freeze**: the window could open with a save-gated section active behind the "no save open yet" card — chrome grayed, every content click swallowed by the empty-state overlay — even though the editor starts on Updates. The section selectors could coerce the section index while bindings first applied; pre-load pushes to a save-gated section are refused now, the startup section is pinned to Updates when the shell loads, the hosted section view is recomputed at load so a stale blank can never stick, and the empty-state overlays no longer carry a hit-testable background, so only the card itself takes clicks.
+- **BL1 part pickers**: seven unique accessories (Nemesis, Aries, Typhoon, Tsunami, Kyros' Power, Serpens, The Chopper) were missing from the Accessory pool, the Eridan WeaponType and SupplyDrop types were unpooled, and stock/custom definitions (CustomWeap_*/CustomItem_* — the grades real saves carry for unique and golden-chest gear) were missing from the Grade pool. Junk part-name fragments from the data dumps ("-B", " U") rendered as near-blank rows, and shared names ("Explosive" names eleven different parts) made rows indistinguishable. Every pool entry now shows a real, unique display name, and every part on the sample saves is pooled for its slot (harness-guarded).
+
 ## [1.1.0] - 2026-12-03
 
 ### Added

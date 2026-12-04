@@ -28,6 +28,11 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
         public string Kind { get; set; }
         public string Slot { get; set; }        // canonical slot (see Bl1Data.CanonicalSlot)
         public string PartName { get; set; }    // display name when the table carries one
+        // Picker text: PartName, disambiguated with the part's
+        // own name when several parts share one PartName
+        // ("Explosive" alone names eleven different parts), so
+        // no picker row is blank or indistinguishable.
+        public string DisplayName { get; set; }
         public string Manufacturer { get; set; }
         public bool SampleVerified { get; set; }
     }
@@ -185,25 +190,43 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
             EnsureLoaded();
             var canonical = CanonicalSlotName(slotName);
             var pool = new List<Bl1PartEntry>();
-            var source = canonical == "grade" ? _Grades
-                : canonical == "manufacturer" ? _Manufacturers
-                : isWeapon == true ? _WeaponParts
-                : _ItemParts;
-            foreach (var entry in source)
+            if (canonical == "grade")
             {
                 // The grades table's slot field is a category
                 // (weapons/gear/startergear/...), not the grade
                 // slot — filtering on it hid 83 of 89 grades
                 // (Terry, 2026-12-04). The whole table is the
-                // grade pool.
-                if (canonical == "grade" || entry.Slot == canonical)
+                // grade pool, plus the stock/custom definitions
+                // (CustomWeap_*/CustomItem_*), which real saves
+                // carry in the grade slot.
+                pool.AddRange(_Grades);
+                var stockSource = isWeapon == true ? _WeaponParts : _ItemParts;
+                foreach (var entry in stockSource)
                 {
-                    pool.Add(entry);
+                    if (entry.Slot == "grade")
+                    {
+                        pool.Add(entry);
+                    }
+                }
+            }
+            else
+            {
+                var source = canonical == "manufacturer" ? _Manufacturers
+                    : isWeapon == true ? _WeaponParts
+                    : _ItemParts;
+                foreach (var entry in source)
+                {
+                    if (entry.Slot == canonical)
+                    {
+                        pool.Add(entry);
+                    }
                 }
             }
 
             pool.Sort((a, b) => string.Compare(
-                a.PartName ?? a.Path, b.PartName ?? b.Path, StringComparison.OrdinalIgnoreCase));
+                a.DisplayName ?? a.PartName ?? a.Path,
+                b.DisplayName ?? b.PartName ?? b.Path,
+                StringComparison.OrdinalIgnoreCase));
             return pool;
         }
 
@@ -236,8 +259,13 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
                 _ItemParts = LoadTable("item-parts");
                 _Grades = LoadTable("grades");
                 _Manufacturers = LoadTable("manufacturers");
-                LoadTable("stock-and-custom-weapons");
-                LoadTable("other-parts");
+                // Stock/custom weapon definitions ride in the
+                // weapon parts list: saves carry them in the
+                // grade slot (one BSG entry is a prefix), and
+                // CanonicalSlot maps them there.
+                _WeaponParts.AddRange(LoadTable("stock-and-custom-weapons"));
+                _ItemParts.AddRange(LoadTable("other-parts"));
+                BuildDisplayNames();
             }
         }
 
@@ -272,16 +300,19 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
                             Manufacturer = (string)obj["manufacturer"],
                             SampleVerified = (string)obj["provenance"] == "sample-verified",
                         };
-                        entry.Slot = CanonicalSlot((string)obj["slot"], entry.Path);
+                        entry.Slot = CanonicalSlot((string)obj["slot"], entry.Path, entry.Kind);
 
-                        // Picker rows bind PartName directly; a
+                        // Picker rows bind the part name directly; a
                         // table entry without one rendered as a
                         // blank row (Terry, 2026-12-04: Type /
                         // Barrel / Sight / Stock / Accessory /
-                        // Material looked missing). Fall back to
-                        // the prettified path so every row shows
-                        // text.
-                        if (string.IsNullOrEmpty(entry.PartName) == true)
+                        // Material looked missing). Some entries
+                        // carry a junk fragment instead ("-B",
+                        // " U", ".99" — material-name scraps from
+                        // the dumps), which reads as blank too.
+                        // Fall back to the prettified path so
+                        // every row shows real text.
+                        if (IsJunkPartName(entry.PartName) == true)
                         {
                             entry.PartName = PrettifyPath(entry.Path);
                         }
@@ -303,12 +334,112 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
             return list;
         }
 
+        // A part name is junk when it carries no readable
+        // text: empty, a single letter, or starting with
+        // punctuation ("-B", ".N", "/V3"). Real BL1 part codes
+        // ("CR", "HVY", "100") start with a letter or digit
+        // and run at least two characters.
+        private static bool IsJunkPartName(string partName)
+        {
+            if (string.IsNullOrEmpty(partName) == true)
+            {
+                return true;
+            }
+
+            var trimmed = partName.Trim();
+            if (trimmed.Length < 2)
+            {
+                return true;
+            }
+
+            return char.IsLetterOrDigit(trimmed[0]) == false;
+        }
+
+        // Picker display names: the part name, plus the
+        // part's own prettified tail when the name is shared
+        // by several parts ("Explosive" x11, "100" x7), so
+        // every row is identifiable. PartName itself stays
+        // raw for object naming (prefix + title).
+        private static void BuildDisplayNames()
+        {
+            var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in _ByPath.Values)
+            {
+                int count;
+                counts.TryGetValue(entry.PartName ?? string.Empty, out count);
+                counts[entry.PartName ?? string.Empty] = count + 1;
+            }
+
+            foreach (var entry in _ByPath.Values)
+            {
+                int count;
+                counts.TryGetValue(entry.PartName ?? string.Empty, out count);
+                entry.DisplayName = count > 1
+                    ? entry.PartName + " · " + FamilyName(entry.Path) + " " + PrettifyPath(entry.Path)
+                    : entry.PartName;
+            }
+        }
+
+        // The package segment of a part path, readable:
+        // "gd_weap_patrol_smg.acc.acc3" -> "patrol smg".
+        private static string FamilyName(string path)
+        {
+            if (string.IsNullOrEmpty(path) == true)
+            {
+                return string.Empty;
+            }
+
+            var first = path.Split('.')[0];
+            foreach (var prefix in new[] { "dlc3_gd_", "dlc2_gd_", "dlc1_gd_", "gd_" })
+            {
+                if (first.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    first = first.Substring(prefix.Length);
+                    break;
+                }
+            }
+
+            foreach (var prefix in new[] { "weap_", "item_", "items_" })
+            {
+                if (first.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    first = first.Substring(prefix.Length);
+                    break;
+                }
+            }
+
+            return first.Replace('_', ' ');
+        }
+
         // The manifest's slot field is canonical for most
         // entries; unique parts are grouped by weapon family
         // instead (slot "combatrifle", "smg"...), so their real
         // slot is inferred from the part name.
-        private static string CanonicalSlot(string slot, string path)
+        private static string CanonicalSlot(string slot, string path, string kind)
         {
+            var lowerPath = (path ?? string.Empty).ToLowerInvariant();
+
+            // Stock/custom definitions (CustomWeap_* weapons,
+            // CustomItem_* items) are whole-object definitions
+            // that real saves carry in the GRADE slot, whatever
+            // grouping the manifest filed them under. The one
+            // BSG prefix override stays a prefix, and genuine
+            // WeaponType_*_stock entries stay types.
+            if (kind == "stockWeapon")
+            {
+                if (slot == "prefix")
+                {
+                    return "prefix";
+                }
+
+                return lowerPath.Contains("weapontype") == true ? "type" : "grade";
+            }
+
+            if (lowerPath.Contains("customitems") == true)
+            {
+                return "grade";
+            }
+
             if (slot == null)
             {
                 return string.Empty;
@@ -344,10 +475,17 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
             if (lower.Contains("stock")) return "stock";
             if (lower.Contains("mag")) return "magazine";
             if (lower.Contains("action")) return "action";
-            if (lower.Contains("accessory") || lower.Contains("acc_")) return "accessory";
+            // Unique accessories are named acc<digit>_... after
+            // a dot ("...SMG.acc3_Maliwan_Tsunami"), which the
+            // plain "acc_" check missed — seven pearlescent /
+            // unique accessories fell out of every pool
+            // (Terry, 2026-12-04).
+            if (lower.Contains("accessory") || lower.Contains("acc_") ||
+                lower.Contains(".acc")) return "accessory";
             if (lower.Contains("body")) return "body";
             if (lower.Contains("prefix")) return "prefix";
             if (lower.Contains("title")) return "title";
+            if (lower.Contains("weapontype") || lower.Contains("supplydrop")) return "type";
             return slot;
         }
     }

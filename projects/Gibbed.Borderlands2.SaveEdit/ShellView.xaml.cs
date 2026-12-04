@@ -106,7 +106,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 var model = this.DataContext as ShellViewModel;
                 if (model != null)
                 {
-                    model.RefreshSectionBindings();
+                    model.NotifyShellLoaded();
                     ErrorLog.LogAction(string.Format(
                         "INPUT section bindings refreshed: index={0} activeEnabled={1} showSaveEmpty={2} showProfileEmpty={3}",
                         model.SelectedSectionIndex,

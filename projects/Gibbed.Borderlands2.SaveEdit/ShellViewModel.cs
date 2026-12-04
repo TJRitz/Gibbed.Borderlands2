@@ -892,12 +892,34 @@ namespace Gibbed.Borderlands2.SaveEdit
         // current section stays and the change notification sends
         // the real index back to every selector, so the content
         // area can never be left showing nothing.
+        // Startup section guard (2026-12-04): the launch-freeze
+        // logs (builds #387/#392) show the shell opening with a
+        // save-gated section active — chrome grayed, the
+        // empty-state overlay eating every content click —
+        // even though the startup section is Updates. The two
+        // TwoWay-bound selectors (dropdown + tab strip) can
+        // coerce the index while bindings first apply, before
+        // the shell has loaded and before any user input is
+        // possible. Until NotifyShellLoaded runs, a push to a
+        // save-gated section with nothing open is coercion,
+        // not a pick: refuse it the same way -1 is refused.
+        private bool _ShellLoaded;
+
         public int SelectedSectionIndex
         {
             get { return this._SelectedSectionIndex; }
             set
             {
                 if (value < 0)
+                {
+                    this.NotifyOfPropertyChange(nameof(SelectedSectionIndex));
+                    return;
+                }
+
+                if (this._ShellLoaded == false &&
+                    value != SectionUpdates &&
+                    this.IsAnySaveOpen == false &&
+                    string.IsNullOrEmpty(this._ProfilePath) == true)
                 {
                     this.NotifyOfPropertyChange(nameof(SelectedSectionIndex));
                     return;
@@ -1012,11 +1034,32 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Startup input fix (2026-12-04): the 1.1.0 launch
         // freeze logs show content clicks falling through to a
         // bare Grid while every enablement flag reads correct.
-        // Re-notify the section bindings once the shell has
-        // loaded so no binding can sit on a stale pre-load
-        // evaluation (overlay visibility / section enablement).
+        // Once the shell has loaded: pin the startup section
+        // (Updates, when nothing is open — the documented
+        // launch state), recompute the hosted view so a
+        // pre-import null view can never stick, and re-notify
+        // every section binding so none sits on a stale
+        // pre-load evaluation (overlay visibility / section
+        // enablement).
+        public void NotifyShellLoaded()
+        {
+            this._ShellLoaded = true;
+            if (this.IsAnySaveOpen == false &&
+                string.IsNullOrEmpty(this._ProfilePath) == true &&
+                this._SelectedSectionIndex != SectionUpdates)
+            {
+                this._SelectedSectionIndex = SectionUpdates;
+                this.NotifyOfPropertyChange(nameof(SelectedSectionIndex));
+                this.OnSectionChanged();
+            }
+
+            this.RefreshSectionBindings();
+        }
+
         public void RefreshSectionBindings()
         {
+            this._ActiveSectionViewComputed = false;
+            this.RefreshActiveSectionView();
             this.NotifyOfPropertyChange(nameof(SelectedSectionIndex));
             this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
             this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));

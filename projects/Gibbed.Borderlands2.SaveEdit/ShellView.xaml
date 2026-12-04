@@ -667,9 +667,14 @@
                 <!-- Raw property grid removed 2026-12-03: every field it exposed now lives in a readable panel (Character Details, Progress Extras, Inventory Extras). -->
                 <!-- Empty states: shown over the (disabled) section
                      chrome until a save / profile is open, so the
-                     content area never sits black and unexplained. -->
+                     content area never sits black and unexplained.
+                     No Background on the overlay Grids (2026-12-04):
+                     a Transparent brush is hit-testable, so the
+                     overlay swallowed every content click and the
+                     window read as dead at startup. With no
+                     background only the card itself takes clicks;
+                     the rest falls through to the chrome beneath. -->
                 <Grid x:Name="SaveEmptyState"
-                      Background="Transparent"
                       IsHitTestVisible="{Binding Path=ShowSaveEmptyState}"
                       Visibility="{Binding Path=ShowSaveEmptyState, Converter={StaticResource BooleanToVisibilityConverter1}}">
                     <Border Background="{DynamicResource TjSurface}"
@@ -697,7 +702,6 @@
                     </Border>
                 </Grid>
                 <Grid x:Name="ProfileEmptyState"
-                      Background="Transparent"
                       IsHitTestVisible="{Binding Path=ShowProfileEmptyState}"
                       Visibility="{Binding Path=ShowProfileEmptyState, Converter={StaticResource BooleanToVisibilityConverter1}}">
                     <Border Background="{DynamicResource TjSurface}"

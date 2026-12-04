@@ -88,7 +88,7 @@
                                     <Label Grid.Column="0" Content="{Binding Path=SlotName}" />
                                     <ComboBox Grid.Column="1"
                                               ItemsSource="{Binding Path=Pool}"
-                                              DisplayMemberPath="PartName"
+                                              DisplayMemberPath="DisplayName"
                                               SelectedValuePath="Path"
                                               SelectedValue="{Binding Path=SelectedPath}" />
                                 </Grid>

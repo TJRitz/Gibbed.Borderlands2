@@ -90,6 +90,10 @@
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— Borderlands 1 is here: my editor now opens, edits and saves BL1 characters from both the original 2009 GOTY and GOTY Enhanced. Pick Borderlands 1 in the game switcher (games sit in release order now), or just open a BL1 save and it's detected. Same sections you already know, BL1 contents: character basics, full weapon and item part editing against the game's real part tables, missions per playthrough, skills and proficiencies, fast travel, challenges, and Golden Keys on Enhanced profiles. New BL1 characters start from the New menu with the real starter gear. My writer re-encodes real BL1 saves byte-for-byte identical and verifies every save by re-reading it before writing. Bank contents stay read-only until a save with banked items proves the entry format — deposit gear in the Moxxi Underdome bank and that unlocks next. The Save Library, Open dialog and the Settings files card cover BL1's folders too." />
                     </TextBlock>
+                    <TextBlock Text="Launch and picker fixes" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Fixed the startup freeze where the window opened grayed and un-clickable behind the &quot;no save open yet&quot; card: the editor now pins its startup section (Updates) at load, refuses pre-load section coercion, and the empty-state card no longer swallows clicks meant for the chrome beneath it. BL1 part pickers: the missing unique accessories (Nemesis, Aries, Typhoon, Tsunami, Kyros' Power, Serpens, The Chopper), Eridan and SupplyDrop types, and the stock/custom grades real saves carry are pooled now, and every picker row shows a real, unique part name instead of blanks or look-alike duplicates." />
+                    </TextBlock>
                 </StackPanel>
             </Expander>
                         <Expander Header="What's new in v1.0.18" IsExpanded="False" Margin="0,4,0,4">

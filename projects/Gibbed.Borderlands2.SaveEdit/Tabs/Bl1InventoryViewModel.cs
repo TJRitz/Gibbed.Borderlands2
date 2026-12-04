@@ -546,7 +546,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var pool = new List<Bl1PartEntry>
             {
-                new Bl1PartEntry { Path = "None", PartName = "None" },
+                new Bl1PartEntry { Path = "None", PartName = "None", DisplayName = "None" },
             };
             pool.AddRange(Bl1Data.PartsForSlot(slotName, isWeapon));
             if (Bl1Data.IsNone(currentPath) == false &&
@@ -558,6 +558,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     Path = currentPath,
                     PartName = Bl1Data.PrettifyPath(currentPath) + " (not in tables)",
+                    DisplayName = Bl1Data.PrettifyPath(currentPath) + " (not in tables)",
                 });
             }
 
