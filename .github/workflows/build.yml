@@ -37,6 +37,21 @@ jobs:
         with:
           name: TJ Ritzs Borderlands Save Editor
           path: out/TJ Ritzs Borderlands Save Editor.exe
+      - name: Build installer
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          # Inno Setup ships in the runner image; install it
+          # only when the compiler is missing.
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress | Out-Null
+          }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          & $iscc /DMyAppVersion=$version /DSourceExe="out\TJ Ritzs Borderlands Save Editor.exe" /O"out" "installer\TJ-Ritzs-Borderlands-Save-Editor.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed" }
+          Get-Item "out\TJ-Ritzs-Borderlands-Save-Editor-Setup-*.exe" | Format-List Length,FullName
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
@@ -73,9 +88,11 @@ jobs:
 
           $section
 
-          Download the .zip, extract it anywhere, and run the exe. Back up your saves before editing. Windows may warn about the unsigned exe — that is a false positive; click Allow / Run anyway if you trust the download from this repo.
+          Two ways to run it: the Setup exe installs it permanently (Start Menu shortcut, uninstaller, updates keep working), or download the .zip, extract it anywhere, and run the exe. Back up your saves before editing. Windows may warn about the unsigned exe — that is a false positive; click Allow / Run anyway if you trust the download from this repo.
 
           Based on Gibbed's Borderlands 2 Save Editor.
           "@
           Set-Content -Path release-notes.md -Value $notes -Encoding utf8
-          gh release create "${{ github.ref_name }}" "out\TJ-Ritzs-Borderlands-Save-Editor.exe" "out\TJ-Ritzs-Borderlands-2-Save-Editor.exe" $zip --title "${{ github.ref_name }}" --notes-file release-notes.md
+          $setup = Get-Item "out\TJ-Ritzs-Borderlands-Save-Editor-Setup-*.exe" | Select-Object -First 1
+          if (-not $setup) { throw "Installer exe not found under out\" }
+          gh release create "${{ github.ref_name }}" "out\TJ-Ritzs-Borderlands-Save-Editor.exe" "out\TJ-Ritzs-Borderlands-2-Save-Editor.exe" $zip $setup.FullName --title "${{ github.ref_name }}" --notes-file release-notes.md
