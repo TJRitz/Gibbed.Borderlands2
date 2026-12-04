@@ -728,11 +728,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this.SectionViewModelForIndex(this._SelectedSectionIndex); }
         }
 
-        // Inventory layout prototype A (2026-12-03): the view
-        // picker sits in the toolbar beside the game picker,
-        // shown only while the Inventory section is active and
-        // prototype A is selected. It forwards to the section
-        // view model's ViewIndex.
+        // Inventory view picker (2026-12-03): sits in the
+        // toolbar beside the game picker, shown only while the
+        // Inventory section is active and the view-picker
+        // layout is selected in Settings. It forwards to the
+        // section view model's ViewIndex.
         public int InventoryViewIndex
         {
             get
@@ -757,7 +757,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 return this._SelectedSectionIndex == SectionInventory &&
                        this._InventorySection != null &&
-                       this._InventorySection.IsPrototypeA == true;
+                       this._InventorySection.IsLayoutA == true;
             }
         }
 
@@ -777,7 +777,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this.NotifyOfPropertyChange(nameof(InventoryViewIndex));
                 }
-                if (e.PropertyName == nameof(InventorySectionViewModel.PrototypeIndex))
+                if (e.PropertyName == nameof(InventorySectionViewModel.LayoutIndex))
                 {
                     this.NotifyOfPropertyChange(nameof(ShowInventoryViewPicker));
                 }

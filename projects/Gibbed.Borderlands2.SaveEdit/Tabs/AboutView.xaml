@@ -84,7 +84,23 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-                        <Expander Header="What's new in v1.0.9" IsExpanded="True" Margin="0,4,0,4">
+                        <Expander Header="What's new in v1.0.10" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="Three Inventory layouts, your pick" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Inventory now comes in three layouts, chosen in Settings, navigation, inventory layout (applies right away, remembered between launches). View picker: a dropdown in the top bar gives one job the whole stage. Collapsible panels: Backpack and Bank fold away individually. Workspace: lists own their width and item details slide over the list. I built all three to settle which one shipped, liked all three, so all three ship." />
+                    </TextBlock>
+                    <TextBlock Text="Lists get real width; unlock button says what it covers" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The lists were squeezed into a narrow column beside an empty details void; they now take a proper share of the width, and the details area says select an item instead of sitting empty. The profile unlock is now named heads, skins &amp; vehicle skins — vehicle skins ride in the same unlock list, Fight for Sanctuary items included, verified in the game data. And what saving keeps safe now sits at the top of the Profile page instead of hiding in a collapsed box." />
+                    </TextBlock>
+                    <TextBlock Text="Arrow centered; updater renames the folder" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The Save Library arrow's centering shift was resizing the triangle per state, so it never looked straight; it is the same size both ways now, visual center dead on. Updating in place also left the install folder named after the old version — the updater now renames a versioned folder to match the new version." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
+                        <Expander Header="What's new in v1.0.9" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Game picker phantom entry gone" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">

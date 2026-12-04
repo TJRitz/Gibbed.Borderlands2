@@ -13,12 +13,9 @@
                     Value="White" />
         </Style>
     </d:DesignerProperties.DesignStyle>
-    <!-- Layout prototypes (2026-12-03, Terry's call): the first
-         grouped Inventory layout squeezed the lists into a narrow
-         column, left an empty details void, and letterboxed the
-         tools under a height cap. Three candidate layouts live
-         here behind the switcher so Terry can flip between them
-         on real saves and pick the winner:
+    <!-- Inventory layouts (2026-12-03): three layouts, chosen
+         in Settings (navigation -> inventory layout) after
+         Terry judged all three and liked them all:
            A — view picker: one job gets the whole stage (picker
                in the shell toolbar, beside the game picker).
            B — collapsible panels: Backpack and Bank fold away,
@@ -34,62 +31,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Prototype switcher (test build only) -->
         <StackPanel Grid.Row="0">
-            <StackPanel Orientation="Horizontal"
-                        Margin="0,4,0,2">
-                <TextBlock Text="Layout prototype (test build):"
-                           VerticalAlignment="Center"
-                           Foreground="{DynamicResource TjTextMuted}"
-                           Margin="0,0,8,0" />
-                <Button Content="A — View picker"
-                        Padding="10,4"
-                        Margin="0,0,6,0">
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Path=IsPrototypeA}" Value="True">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
-                                    <Setter Property="BorderThickness" Value="2" />
-                                    <Setter Property="FontWeight" Value="Bold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                    <c:Message.Attach>[Event Click] = [Action DoSetPrototypeA]</c:Message.Attach>
-                </Button>
-                <Button Content="B — Collapsible panels"
-                        Padding="10,4"
-                        Margin="0,0,6,0">
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Path=IsPrototypeB}" Value="True">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
-                                    <Setter Property="BorderThickness" Value="2" />
-                                    <Setter Property="FontWeight" Value="Bold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                    <c:Message.Attach>[Event Click] = [Action DoSetPrototypeB]</c:Message.Attach>
-                </Button>
-                <Button Content="C — Workspace"
-                        Padding="10,4">
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Path=IsPrototypeC}" Value="True">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
-                                    <Setter Property="BorderThickness" Value="2" />
-                                    <Setter Property="FontWeight" Value="Bold" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                    <c:Message.Attach>[Event Click] = [Action DoSetPrototypeC]</c:Message.Attach>
-                </Button>
-            </StackPanel>
             <TextBlock Text="backpack on the left, bank on the right — drag items between them, or tick items and use the transfer buttons. Dragging moves the item you grabbed; the buttons move everything ticked (or the selected item when nothing is ticked)."
                        TextWrapping="Wrap"
                        Foreground="{DynamicResource TjTextMuted}"
@@ -106,12 +48,12 @@
             </TextBlock>
         </StackPanel>
 
-        <!-- ============ Prototype A: view picker ============ -->
+        <!-- ============ Layout A: view picker ============ -->
         <Grid Grid.Row="1">
             <Grid.Style>
                 <Style TargetType="Grid">
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding Path=IsPrototypeA}" Value="False">
+                        <DataTrigger Binding="{Binding Path=IsLayoutA}" Value="False">
                             <Setter Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                     </Style.Triggers>
@@ -215,14 +157,14 @@
             </ScrollViewer>
         </Grid>
 
-        <!-- ============ Prototype B: collapsible panels ============ -->
+        <!-- ============ Layout B: collapsible panels ============ -->
         <ScrollViewer Grid.Row="1"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
             <ScrollViewer.Style>
                 <Style TargetType="ScrollViewer">
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding Path=IsPrototypeB}" Value="False">
+                        <DataTrigger Binding="{Binding Path=IsLayoutB}" Value="False">
                             <Setter Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                     </Style.Triggers>
@@ -279,12 +221,12 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- ============ Prototype C: workspace ============ -->
+        <!-- ============ Layout C: workspace ============ -->
         <Grid Grid.Row="1">
             <Grid.Style>
                 <Style TargetType="Grid">
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding Path=IsPrototypeC}" Value="False">
+                        <DataTrigger Binding="{Binding Path=IsLayoutC}" Value="False">
                             <Setter Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                     </Style.Triggers>

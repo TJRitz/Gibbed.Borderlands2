@@ -271,6 +271,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // remembered, overwrite prompt off (nobody asked for a new popup).
         private static bool _CheckForUpdatesOnStartup = true;
         private static bool _AutoInstallUpdates = false;
+        private static int _InventoryLayout = 0;
         private static bool _AutoBackupOnOpen = true;
         private static bool _RememberLastFolder = true;
         private static bool _ConfirmBeforeOverwrite = false;
@@ -455,6 +456,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                     _AutoInstallUpdates = ((JsonBool)value).Value;
                 }
 
+                if (root.TryGetValue("inventoryLayout", out value) == true &&
+                    value is JsonNumber)
+                {
+                    int layout = (int)((JsonNumber)value).Value;
+                    _InventoryLayout = Math.Max(0, Math.Min(2, layout));
+                }
+
                 if (root.TryGetValue("autoBackupOnOpen", out value) == true &&
                     value is JsonBool)
                 {
@@ -607,6 +615,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 root.Add("autoMaximize", new JsonBool(_AutoMaximize));
                 root.Add("checkForUpdatesOnStartup", new JsonBool(_CheckForUpdatesOnStartup));
                 root.Add("autoInstallUpdates", new JsonBool(_AutoInstallUpdates));
+                root.Add("inventoryLayout", new JsonNumber(_InventoryLayout));
                 root.Add("autoBackupOnOpen", new JsonBool(_AutoBackupOnOpen));
                 root.Add("rememberLastFolder", new JsonBool(_RememberLastFolder));
                 root.Add("confirmBeforeOverwrite", new JsonBool(_ConfirmBeforeOverwrite));
@@ -780,6 +789,18 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 EnsureLoaded();
                 return _AutoInstallUpdates;
+            }
+        }
+
+        // Inventory layout (2026-12-03): 0 = view picker,
+        // 1 = collapsible panels, 2 = workspace. Terry liked
+        // all three prototypes, so all three ship as a choice.
+        public static int CurrentInventoryLayout
+        {
+            get
+            {
+                EnsureLoaded();
+                return _InventoryLayout;
             }
         }
 
@@ -1669,6 +1690,29 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 _AutoInstallUpdates = value;
                 this.NotifyOfPropertyChange(nameof(AutoInstallUpdates));
+                Save();
+            }
+        }
+
+        public int InventoryLayout
+        {
+            get
+            {
+                EnsureLoaded();
+                return _InventoryLayout;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                int clamped = Math.Max(0, Math.Min(2, value));
+                if (_InventoryLayout == clamped)
+                {
+                    return;
+                }
+
+                _InventoryLayout = clamped;
+                this.NotifyOfPropertyChange(nameof(InventoryLayout));
                 Save();
             }
         }

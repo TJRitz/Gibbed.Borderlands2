@@ -25,13 +25,13 @@
 // drag-and-drop between them, plus Hybrid, TJ's Picks, Search
 // Saves, and the pending-reward tools.
 //
-// Layout prototypes (2026-12-03, Terry's call): the first grouped
-// Inventory layout squeezed the lists and letterboxed the tools,
-// so three candidate layouts ship in one test build behind a
-// switcher — A: view picker (one job full-stage), B: collapsible
-// Backpack/Bank panels, C: workspace with slide-over item
-// details. Terry picks the winner; the losers and the switcher
-// come out before the real release.
+// Inventory layouts (2026-12-03): the first grouped Inventory
+// layout squeezed the lists and letterboxed the tools, so three
+// candidate layouts were built for Terry to judge — A: view
+// picker (one job full-stage), B: collapsible Backpack/Bank
+// panels, C: workspace with slide-over item details. Terry
+// liked all three, so all three ship as a Settings choice
+// (Settings -> navigation -> inventory layout).
 
 using System.ComponentModel.Composition;
 using System.Windows;
@@ -72,65 +72,50 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.Bank?.UnbankTickedSlots();
         }
 
-        // ---- Layout prototypes ----
+        // ---- Inventory layouts (Settings choice) ----
 
-        public const int PrototypePicker = 0;
-        public const int PrototypePanels = 1;
-        public const int PrototypeWorkspace = 2;
+        public const int LayoutPicker = 0;
+        public const int LayoutPanels = 1;
+        public const int LayoutWorkspace = 2;
 
-        private int _PrototypeIndex = PrototypePicker;
+        private int _LayoutIndex = LayoutPicker;
 
-        public int PrototypeIndex
+        public int LayoutIndex
         {
-            get { return this._PrototypeIndex; }
+            get { return this._LayoutIndex; }
             set
             {
-                if (this._PrototypeIndex != value)
+                if (this._LayoutIndex != value)
                 {
-                    this._PrototypeIndex = value;
-                    this.NotifyOfPropertyChange(nameof(PrototypeIndex));
-                    this.NotifyOfPropertyChange(nameof(IsPrototypeA));
-                    this.NotifyOfPropertyChange(nameof(IsPrototypeB));
-                    this.NotifyOfPropertyChange(nameof(IsPrototypeC));
+                    this._LayoutIndex = value;
+                    this.NotifyOfPropertyChange(nameof(LayoutIndex));
+                    this.NotifyOfPropertyChange(nameof(IsLayoutA));
+                    this.NotifyOfPropertyChange(nameof(IsLayoutB));
+                    this.NotifyOfPropertyChange(nameof(IsLayoutC));
                     this.NotifyOfPropertyChange(nameof(ShowIntro));
                     this.ApplyOverlayDetails();
                 }
             }
         }
 
-        public bool IsPrototypeA
+        public bool IsLayoutA
         {
-            get { return this._PrototypeIndex == PrototypePicker; }
+            get { return this._LayoutIndex == LayoutPicker; }
         }
 
-        public bool IsPrototypeB
+        public bool IsLayoutB
         {
-            get { return this._PrototypeIndex == PrototypePanels; }
+            get { return this._LayoutIndex == LayoutPanels; }
         }
 
-        public bool IsPrototypeC
+        public bool IsLayoutC
         {
-            get { return this._PrototypeIndex == PrototypeWorkspace; }
-        }
-
-        public void DoSetPrototypeA()
-        {
-            this.PrototypeIndex = PrototypePicker;
-        }
-
-        public void DoSetPrototypeB()
-        {
-            this.PrototypeIndex = PrototypePanels;
-        }
-
-        public void DoSetPrototypeC()
-        {
-            this.PrototypeIndex = PrototypeWorkspace;
+            get { return this._LayoutIndex == LayoutWorkspace; }
         }
 
         private void ApplyOverlayDetails()
         {
-            bool overlay = this._PrototypeIndex == PrototypeWorkspace;
+            bool overlay = this._LayoutIndex == LayoutWorkspace;
             if (this.Backpack != null)
             {
                 this.Backpack.UseOverlayDetails = overlay;
@@ -238,12 +223,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                return this._PrototypeIndex != PrototypePicker ||
+                return this._LayoutIndex != LayoutPicker ||
                        this.IsListsView == true;
             }
         }
 
-        // Prototype C tool buttons + back.
+        // Workspace tool buttons + back.
         public void DoShowLists()
         {
             this.ViewIndex = ViewBoth;
@@ -269,7 +254,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.ViewIndex = ViewSearch;
         }
 
-        // Prototype C slide-over details.
+        // Workspace slide-over details.
         public bool ShowBackpackOverlay
         {
             get
@@ -338,6 +323,20 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.ApplyOverlayDetails();
+
+            // Follow the Settings choice live (2026-12-03): the
+            // layout picker in Settings applies right away.
+            this.LayoutIndex = SettingsViewModel.CurrentInventoryLayout;
+            if (SettingsViewModel.Current != null)
+            {
+                SettingsViewModel.Current.PropertyChanged += (s, e) =>
+                {
+                    if (e.PropertyName == nameof(SettingsViewModel.InventoryLayout))
+                    {
+                        this.LayoutIndex = SettingsViewModel.CurrentInventoryLayout;
+                    }
+                };
+            }
         }
     }
 }

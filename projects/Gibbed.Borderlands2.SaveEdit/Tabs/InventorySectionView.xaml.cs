@@ -26,9 +26,9 @@
 // button held on a row; dropping on the other list moves that one
 // item through the same per-slot transfer the buttons use.
 //
-// Layout prototypes (2026-12-03): three candidate layouts share
+// Inventory layouts (2026-12-03): the three layouts share
 // the same hosted views (SectionHost caches one view per view
-// model), so switching prototypes detaches every host and
+// model), so switching layouts detaches every host and
 // re-hosts the panels into the active layout. Drag wiring rides
 // on the list elements themselves and survives re-hosting.
 
@@ -45,7 +45,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     {
         private Point _DragStart;
         private readonly HashSet<ListView> _WiredLists = new HashSet<ListView>();
-        private bool _PrototypeHooked;
+        private bool _LayoutHooked;
 
         public InventorySectionView()
         {
@@ -79,12 +79,12 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             model.HookSelectionNotifications();
 
-            if (this._PrototypeHooked == false)
+            if (this._LayoutHooked == false)
             {
-                this._PrototypeHooked = true;
+                this._LayoutHooked = true;
                 model.PropertyChanged += (s, e) =>
                 {
-                    if (e.PropertyName == nameof(InventorySectionViewModel.PrototypeIndex))
+                    if (e.PropertyName == nameof(InventorySectionViewModel.LayoutIndex))
                     {
                         this.HostSections();
                     }
@@ -103,9 +103,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             ContentControl extrasHost;
             ContentControl searchHost;
 
-            switch (model.PrototypeIndex)
+            switch (model.LayoutIndex)
             {
-                case InventorySectionViewModel.PrototypePanels:
+                case InventorySectionViewModel.LayoutPanels:
                     backpackHost = this.BBackpackHost;
                     bankHost = this.BBankHost;
                     hybridHost = this.BHybridHost;
@@ -113,7 +113,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     extrasHost = this.BExtrasHost;
                     searchHost = this.BSearchHost;
                     break;
-                case InventorySectionViewModel.PrototypeWorkspace:
+                case InventorySectionViewModel.LayoutWorkspace:
                     backpackHost = this.CBackpackHost;
                     bankHost = this.CBankHost;
                     hybridHost = this.CHybridHost;

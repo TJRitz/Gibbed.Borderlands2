@@ -401,7 +401,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
 
-        // Inventory layout prototypes (2026-12-03): prototype C
+        // Inventory workspace layout (2026-12-03): the workspace
         // shows the item details as a slide-over panel hosted by
         // the Inventory section, so this view collapses its own
         // details column and gives the list the full width.

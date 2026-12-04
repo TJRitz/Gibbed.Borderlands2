@@ -8,6 +8,20 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.0.10] - 2026-12-03
+
+### New
+- **Three Inventory layouts, your pick**: the Inventory section now comes in three layouts, chosen in Settings → navigation → inventory layout (applies right away, remembered between launches). **View picker**: a dropdown in the top bar gives one job the whole stage — Backpack + Bank side by side, either list alone at full width, or Hybrid / TJ's Picks / pending rewards / search saves full-area. **Collapsible panels**: Backpack and Bank fold away individually, tools below as expanders. **Workspace**: the lists own their full width and item details slide over the list when you select something, tools open full-area from a button row. I built all three to settle which one shipped, liked all three, so all three ship.
+
+### Improved
+- **Inventory lists get real width**: the lists were squeezed into a narrow column with a big empty details area beside them. The lists now take a proper share of the width, and the details area says "Select an item to see and edit its parts" instead of sitting empty.
+- **Heads, skins & vehicle skins**: the profile unlock button now says what it covers. Vehicle skins ride in the same unlock list as heads and character skins — verified in the game data, all 282 vehicle skins and the 18 Commander Lilith & the Fight for Sanctuary items included — so the one button has always covered them; the name and notes now say so, and the old "vehicle skins button" coming-next item is gone because it was already done.
+- **Profile preservation note up top**: what saving keeps safe (keybindings, redeemed SHiFT codes, Claptrap's stash — never rewritten) now sits at the top of the Profile page where you see it before touching anything, instead of hiding in a collapsed box at the bottom.
+
+### Fixed
+- **Save Library arrow centered for real**: the arrow's centering shift was applied as a margin, which also resized the triangle — 7.5px wide leaning one way when closed, 10.5px leaning the other when open, so it never looked straight. The shift is now a render transform: same size in both states, visual center dead on.
+- **Updater renames the install folder**: updating in place left the folder named after the old version (a v1.0.4 folder holding 1.0.9). When the folder follows the release naming, the updater now renames it to the new version after the swap; folders you named yourself are never touched.
+
 ## [1.0.9] - 2026-12-03
 
 ### Fixed

@@ -150,6 +150,25 @@
                                Margin="0,2,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
+                    <StackPanel Style="{StaticResource SettingsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Label Content="inventory layout:"
+                               Width="110"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <ComboBox Width="220"
+                                  SelectedIndex="{Binding Path=InventoryLayout, Mode=TwoWay}"
+                                  Background="{DynamicResource TjControlBackground}"
+                                  Foreground="{DynamicResource TjText}">
+                            <ComboBoxItem Content="View picker" />
+                            <ComboBoxItem Content="Collapsible panels" />
+                            <ComboBoxItem Content="Workspace" />
+                        </ComboBox>
+                    </StackPanel>
+                    <TextBlock Text="how the Inventory section lays out your backpack, bank and tools. view picker: one job at a time gets the whole stage, chosen from the top bar. collapsible panels: backpack and bank fold away, tools below. workspace: lists own their width and item details slide over the list. applies right away."
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
                 </StackPanel>
             </Border>
 
