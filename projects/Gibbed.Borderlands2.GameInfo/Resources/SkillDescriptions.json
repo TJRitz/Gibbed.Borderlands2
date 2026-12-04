@@ -1093,5 +1093,1015 @@
   "name": "Omega Strike",
   "description": "While a target is painted, Wilhelm can order Wolf to unleash a missile barrage on it for heavy damage.",
   "perRank": "1 point: Wolf fires a missile barrage at the painted target."
+ },
+ "GD_Soldier_Skills.ActionSkill.Skill_SabreTurret": {
+  "name": "Sabre Turret",
+  "description": "Deploys an automated turret that shoots nearby enemies for you. It can be picked back up early to shorten the cooldown.",
+  "perRank": "1 point (action skill): turret lasts 20 seconds, 42 second cooldown."
+ },
+ "GD_Soldier_Skills.Guerrilla.Sentry": {
+  "name": "Sentry",
+  "description": "Your Sabre Turret fires longer bursts and stays deployed longer.",
+  "perRank": "+1 shot per burst and +2 seconds of turret duration per rank (+5 shots, +10 seconds at rank 5)."
+ },
+ "GD_Soldier_Skills.Guerrilla.Ready": {
+  "name": "Ready",
+  "description": "You reload all of your weapons faster.",
+  "perRank": "+8% reload speed per rank (+40% at rank 5)."
+ },
+ "GD_Soldier_Skills.Guerrilla.LaserSight": {
+  "name": "Laser Sight",
+  "description": "Your Sabre Turret aims more accurately, landing more of its shots.",
+  "perRank": "+10% turret accuracy per rank (+50% at rank 5)."
+ },
+ "GD_Soldier_Skills.Guerrilla.Willing": {
+  "name": "Willing",
+  "description": "Your shield starts recharging sooner and refills faster once it does.",
+  "perRank": "+15% shield recharge rate and -12% shield recharge delay per rank (+75% rate, -60% delay at rank 5)."
+ },
+ "GD_Soldier_Skills.Guerrilla.Onslaught": {
+  "name": "Onslaught",
+  "description": "Kill skill: killing an enemy briefly boosts your gun damage and movement speed.",
+  "perRank": "+6% gun damage and +12% movement speed per rank for a few seconds (+30% gun damage, +60% speed at rank 5)."
+ },
+ "GD_Soldier_Skills.Guerrilla.ScorchedEarth": {
+  "name": "Scorched Earth",
+  "description": "Adds rocket pods to your Sabre Turret, letting it fire volleys of explosive rockets on top of its bullets.",
+  "perRank": "1 point: turret fires 22 rockets per volley."
+ },
+ "GD_Soldier_Skills.Guerrilla.Able": {
+  "name": "Able",
+  "description": "Damaging an enemy starts a short burst of health regeneration.",
+  "perRank": "Regenerate 0.4% of max health per second per rank for 3 seconds (2% per second at rank 5)."
+ },
+ "GD_Soldier_Skills.Guerrilla.Grenadier": {
+  "name": "Grenadier",
+  "description": "You can carry more grenades.",
+  "perRank": "+1 grenade capacity per rank (+5 at rank 5)."
+ },
+ "GD_Soldier_Skills.Guerrilla.CrisisManagement": {
+  "name": "Crisis Management",
+  "description": "While your shield is down you hit harder with both guns and melee.",
+  "perRank": "+7% gun damage and +6% melee damage per rank while shields are depleted (+35% gun, +30% melee at rank 5)."
+ },
+ "GD_Soldier_Skills.Guerrilla.DoubleUp": {
+  "name": "Double Up",
+  "description": "Your Sabre Turret gains a second gun, and both guns fire slag bullets that make enemies take more damage.",
+  "perRank": "1 point: second turret gun added, both guns slag enemies."
+ },
+ "GD_Soldier_Skills.Gunpowder.Impact": {
+  "name": "Impact",
+  "description": "Straightforward extra damage with guns and melee attacks.",
+  "perRank": "+4% gun damage and +3% melee damage per rank (+20% gun, +15% melee at rank 5)."
+ },
+ "GD_Soldier_Skills.Gunpowder.Expertise": {
+  "name": "Expertise",
+  "description": "You swap weapons and aim down sights faster, and move quicker while aiming.",
+  "perRank": "+14% weapon swap and aim speed and +7% movement speed while aiming per rank (+70% swap/aim, +35% aim-move at rank 5)."
+ },
+ "GD_Soldier_Skills.Gunpowder.Overload": {
+  "name": "Overload",
+  "description": "Assault rifles hold more rounds per magazine.",
+  "perRank": "+10% assault rifle magazine size per rank (+50% at rank 5)."
+ },
+ "GD_Soldier_Skills.Gunpowder.MetalStorm": {
+  "name": "Metal Storm",
+  "description": "Kill skill: killing an enemy briefly raises your fire rate and steadies your aim.",
+  "perRank": "+12% fire rate and +15% recoil reduction per rank for a few seconds (+60% fire rate, +75% recoil reduction at rank 5)."
+ },
+ "GD_Soldier_Skills.Gunpowder.Steady": {
+  "name": "Steady",
+  "description": "Less recoil on every gun, plus stronger grenades and rockets.",
+  "perRank": "+8% recoil reduction, +5% grenade damage and +4% rocket launcher damage per rank (+40% recoil, +25% grenade, +20% rocket at rank 5)."
+ },
+ "GD_Soldier_Skills.Gunpowder.LongbowTurret": {
+  "name": "Longbow Turret",
+  "description": "Your Sabre Turret can be thrown much farther and is far tougher.",
+  "perRank": "1 point: +100% turret deploy range and +110% turret health."
+ },
+ "GD_Soldier_Skills.Gunpowder.Battlefront": {
+  "name": "Battlefront",
+  "description": "While your Sabre Turret is deployed, all of your damage goes up.",
+  "perRank": "+6% gun, melee and grenade damage per rank while the turret is out (+30% at rank 5)."
+ },
+ "GD_Soldier_Skills.Gunpowder.DutyCalls": {
+  "name": "Duty Calls",
+  "description": "Non-elemental guns deal more damage and fire faster.",
+  "perRank": "+5% gun damage and +3% fire rate per rank with non-elemental guns (+25% damage, +15% fire rate at rank 5)."
+ },
+ "GD_Soldier_Skills.Gunpowder.DoOrDie": {
+  "name": "Do or Die",
+  "description": "You can throw grenades while downed in Fight For Your Life, and your explosives hit harder.",
+  "perRank": "1 point: grenades usable in Fight For Your Life, +10% grenade and rocket launcher damage."
+ },
+ "GD_Soldier_Skills.Gunpowder.Ranger": {
+  "name": "Ranger",
+  "description": "A little bit of everything: damage, accuracy, crits, fire rate, magazine size, reload speed and health.",
+  "perRank": "+1% gun damage, accuracy, critical hit damage, fire rate, magazine size, reload speed and max health per rank (+5% to each at rank 5)."
+ },
+ "GD_Soldier_Skills.Gunpowder.Nuke": {
+  "name": "Nuke",
+  "description": "Deploying your Sabre Turret triggers a small nuclear explosion where it lands.",
+  "perRank": "1 point: turret deployment causes a nuclear blast."
+ },
+ "GD_Soldier_Skills.Survival.Healthy": {
+  "name": "Healthy",
+  "description": "Raises your maximum health.",
+  "perRank": "+6% max health per rank (+30% at rank 5)."
+ },
+ "GD_Soldier_Skills.Survival.Preparation": {
+  "name": "Preparation",
+  "description": "Bigger shield, and your health slowly regenerates while your shield is full.",
+  "perRank": "+3% shield capacity and 0.4% health regeneration per second per rank while shields are full (+15% capacity, 2% per second at rank 5)."
+ },
+ "GD_Soldier_Skills.Survival.LastDitchEffort": {
+  "name": "Last Ditch Effort",
+  "description": "While downed in Fight For Your Life you shoot harder and crawl faster, improving your odds of a Second Wind.",
+  "perRank": "+8% gun damage and +14% movement speed per rank in Fight For Your Life (+40% damage, +70% speed at rank 5)."
+ },
+ "GD_Soldier_Skills.Survival.Pressure": {
+  "name": "Pressure",
+  "description": "The lower your health, the faster you reload and the sooner your shield starts recharging.",
+  "perRank": "Up to +14% reload speed and -12% shield recharge delay per rank, scaling with missing health (up to +70% reload, -60% delay at rank 5)."
+ },
+ "GD_Soldier_Skills.Survival.Forbearance": {
+  "name": "Forbearance",
+  "description": "Elemental status effects wear off you sooner, and you gain a little max health.",
+  "perRank": "-8% status effect duration and +1% max health per rank (-40% duration, +5% health at rank 5)."
+ },
+ "GD_Soldier_Skills.Survival.QuickCharge": {
+  "name": "Quick Charge",
+  "description": "Kill skill: killing an enemy briefly regenerates your shield.",
+  "perRank": "Regenerate 1% of your shield per second per rank for a few seconds (5% per second at rank 5)."
+ },
+ "GD_Soldier_Skills.Survival.PhalanxShield": {
+  "name": "Phalanx Shield",
+  "description": "Your Sabre Turret projects an energy shield that blocks enemy gunfire while letting friendly shots pass through.",
+  "perRank": "1 point: turret gains a protective shield bubble."
+ },
+ "GD_Soldier_Skills.Survival.Resourceful": {
+  "name": "Resourceful",
+  "description": "Your Sabre Turret recharges faster after use.",
+  "perRank": "+5% action skill cooldown rate per rank (+25% at rank 5)."
+ },
+ "GD_Soldier_Skills.Survival.MagLock": {
+  "name": "Mag-Lock",
+  "description": "Your Sabre Turret sticks to walls and ceilings instead of only sitting on the floor.",
+  "perRank": "1 point: turret can be deployed on walls and ceilings."
+ },
+ "GD_Soldier_Skills.Survival.Grit": {
+  "name": "Grit",
+  "description": "Sometimes a hit that should kill you simply does not, and you get half your health back instead.",
+  "perRank": "4% chance per rank to ignore lethal damage and regain 50% of max health (20% chance at rank 5)."
+ },
+ "GD_Soldier_Skills.Survival.Gemini": {
+  "name": "Gemini",
+  "description": "You can deploy two Sabre Turrets at the same time.",
+  "perRank": "1 point: two turrets can be active at once."
+ },
+ "GD_Assassin_Skills.ActionSkill.Skill_Deception": {
+  "name": "Decepti0n",
+  "description": "Turn invisible and leave a holographic decoy behind. Your next attack deals bonus damage that grows the longer you stay hidden, and attacking sooner recharges the skill faster.",
+  "perRank": "1 point (action skill): 6 seconds of invisibility, up to 15 second cooldown; next attack up to +200% gun damage or +650% melee damage."
+ },
+ "GD_Assassin_Skills.Sniping.Headsh0t": {
+  "name": "Headsh0t",
+  "description": "Critical hits deal more damage.",
+  "perRank": "+4% critical hit damage per rank (+20% at rank 5)."
+ },
+ "GD_Assassin_Skills.Sniping.0ptics": {
+  "name": "0ptics",
+  "description": "Scopes zoom farther and your aim is knocked around less when you take damage.",
+  "perRank": "+3% zoom and +12% aim steadiness per rank (+15% zoom, +60% steadiness at rank 5)."
+ },
+ "GD_Assassin_Skills.Sniping.Killer": {
+  "name": "Killer",
+  "description": "Kill skill: killing an enemy briefly boosts your critical damage and reload speed.",
+  "perRank": "+10% critical hit damage and +15% reload speed per rank for a few seconds (+50% crit, +75% reload at rank 5)."
+ },
+ "GD_Assassin_Skills.Sniping.Precisi0n": {
+  "name": "Precisi0n",
+  "description": "All of your guns are more accurate.",
+  "perRank": "+5% accuracy per rank (+25% at rank 5)."
+ },
+ "GD_Assassin_Skills.Sniping.0neSh0t0neKill": {
+  "name": "0ne Sh0t 0ne Kill",
+  "description": "The first shot fired from a full magazine hits harder.",
+  "perRank": "+12% damage per rank on the first shot of a full magazine (+60% at rank 5)."
+ },
+ "GD_Assassin_Skills.Sniping.Vel0city": {
+  "name": "Vel0city",
+  "description": "Bullets travel faster and hit harder, especially on critical hits.",
+  "perRank": "+20% bullet speed, +3% critical hit damage and +2% gun damage per rank (+100% speed, +15% crit, +10% gun at rank 5)."
+ },
+ "GD_Assassin_Skills.Sniping.B0re": {
+  "name": "B0re",
+  "description": "Your shots punch through enemies and deal much more damage to anything behind them. During Decepti0n, enemy weak points are highlighted.",
+  "perRank": "1 point: shots pierce enemies, +100% damage for each enemy pierced; crit spots highlighted in Decepti0n."
+ },
+ "GD_Assassin_Skills.Sniping.KillC0nfirmed": {
+  "name": "Kill C0nfirmed",
+  "description": "The longer you stay aimed down sights, the more critical damage you deal.",
+  "perRank": "Up to +8% critical hit damage per rank depending on aim time (up to +40% at rank 5)."
+ },
+ "GD_Assassin_Skills.Sniping.At0neWithTheGun": {
+  "name": "At 0ne with the Gun",
+  "description": "Sniper rifles handle better from the hip, reload faster and hold more rounds.",
+  "perRank": "+25% hip-fire accuracy, +10% reload speed and +1 magazine size with sniper rifles per rank (+125% hip accuracy, +50% reload, +5 rounds at rank 5)."
+ },
+ "GD_Assassin_Skills.Sniping.CriticalAscensi0n": {
+  "name": "Critical Ascensi0n",
+  "description": "Landing critical hits with a sniper rifle stacks up bonus sniper damage and critical damage. Stacks fade if you go a few seconds without a crit.",
+  "perRank": "1 point: each sniper crit grants +6% critical hit damage and +5% sniper damage, stacking up to 999 times."
+ },
+ "GD_Assassin_Skills.Cunning.FastHands": {
+  "name": "Fast Hands",
+  "description": "You reload and swap weapons faster.",
+  "perRank": "+5% reload speed and +10% weapon swap speed per rank (+25% reload, +50% swap at rank 5)."
+ },
+ "GD_Assassin_Skills.Cunning.C0unterStrike": {
+  "name": "C0unter Strike",
+  "description": "After an enemy hits you, your next melee attack may deal heavy bonus damage.",
+  "perRank": "Chance for +50% melee damage per rank after being hit (up to +250% at rank 5)."
+ },
+ "GD_Assassin_Skills.Cunning.Fearless": {
+  "name": "Fearless",
+  "description": "While your shield is down, your guns fire faster and hit harder.",
+  "perRank": "+5% fire rate and +3% gun damage per rank while shields are depleted (+25% fire rate, +15% damage at rank 5)."
+ },
+ "GD_Assassin_Skills.Cunning.Ambush": {
+  "name": "Ambush",
+  "description": "You deal bonus damage when hitting enemies from behind, or enemies that are focused on someone else.",
+  "perRank": "+4% damage per rank from behind or against distracted enemies (+20% at rank 5)."
+ },
+ "GD_Assassin_Skills.Cunning.RisingSh0t": {
+  "name": "Rising Sh0t",
+  "description": "Every hit you land, gun or melee, briefly stacks up extra gun and melee damage.",
+  "perRank": "+2% gun damage and +1.8% melee damage per rank per stack, up to 5 stacks (+50% gun, +45% melee at rank 5 with 5 stacks)."
+ },
+ "GD_Assassin_Skills.Cunning.Unf0rseen": {
+  "name": "Unf0rseen",
+  "description": "Your Decepti0n decoy explodes with shock damage when you reappear.",
+  "perRank": "Decoy explosion damage increases per rank (damage scales with your level and skill rank)."
+ },
+ "GD_Assassin_Skills.Cunning.Deathmark": {
+  "name": "Death Mark",
+  "description": "Melee hits mark an enemy, making it take extra damage from every source.",
+  "perRank": "1 point: melee marks a target for 8 seconds; marked targets take +20% damage from all sources."
+ },
+ "GD_Assassin_Skills.Cunning.Innervate": {
+  "name": "Innervate",
+  "description": "While Decepti0n is active you move faster, deal more gun damage and regenerate health.",
+  "perRank": "+2% gun damage, +7% movement speed and 0.8% health regeneration per second per rank during Decepti0n (+10% gun, +35% speed, 4% per second at rank 5)."
+ },
+ "GD_Assassin_Skills.Cunning.Tw0Fang": {
+  "name": "Tw0 Fang",
+  "description": "Your guns sometimes fire an extra shot for free.",
+  "perRank": "6% chance per rank to fire twice (30% at rank 5)."
+ },
+ "GD_Assassin_Skills.Cunning.DeathBl0ss0m": {
+  "name": "Death Bl0ss0m",
+  "description": "During Decepti0n you can throw spreads of elemental kunai without breaking invisibility. Kunai can apply Death Mark.",
+  "perRank": "1 point: 5 kunai throws per Decepti0n, random elements, does not end Decepti0n."
+ },
+ "GD_Assassin_Skills.Bloodshed.KillingBl0w": {
+  "name": "Killing Bl0w",
+  "description": "Melee attacks deal massive damage to enemies that are low on health.",
+  "perRank": "+100% melee damage per rank against low-health enemies (+500% at rank 5)."
+ },
+ "GD_Assassin_Skills.Bloodshed.Ir0nHand": {
+  "name": "Ir0n Hand",
+  "description": "More melee damage and more max health.",
+  "perRank": "+3% melee damage and +3% max health per rank (+15% each at rank 5)."
+ },
+ "GD_Assassin_Skills.Bloodshed.Grim": {
+  "name": "Grim",
+  "description": "Kill skill: killing an enemy briefly regenerates your shield and speeds up Decepti0n's recharge.",
+  "perRank": "Regenerate 0.7% shield per second and +1.5% cooldown rate per rank for a few seconds (3.5% per second, +7.5% cooldown rate at rank 5)."
+ },
+ "GD_Assassin_Skills.Bloodshed.BeLikeWater": {
+  "name": "Be Like Water",
+  "description": "Shooting an enemy empowers your next melee hit, and melee hits empower your next shot.",
+  "perRank": "+6% melee damage per rank after shooting an enemy; +4% gun damage per rank after a melee hit (+30% melee, +20% gun at rank 5)."
+ },
+ "GD_Assassin_Skills.Bloodshed.F0ll0wthr0ugh": {
+  "name": "F0ll0wthr0ugh",
+  "description": "Kill skill: killing an enemy briefly makes you faster and deadlier with guns and melee.",
+  "perRank": "+8% movement speed, +6% gun damage and +8% melee damage per rank for a few seconds (+40% speed, +30% gun, +40% melee at rank 5)."
+ },
+ "GD_Assassin_Skills.Bloodshed.Backstab": {
+  "name": "Backstab",
+  "description": "Melee attacks from behind deal extra damage.",
+  "perRank": "+8% melee damage per rank when hitting an enemy in the back (+40% at rank 5)."
+ },
+ "GD_Assassin_Skills.Bloodshed.Execute": {
+  "name": "Execute",
+  "description": "During Decepti0n, meleeing an enemy in your sights dashes you to them for a devastating strike.",
+  "perRank": "1 point: melee dash attack during Decepti0n with a 3 meter lunge range."
+ },
+ "GD_Assassin_Skills.Bloodshed.Resurgence": {
+  "name": "Resurgence",
+  "description": "Killing an enemy with melee restores some of your health, more when you are hurt worse.",
+  "perRank": "Restore up to 4% of max health per rank on a melee kill, scaled by missing health (up to 20% at rank 5)."
+ },
+ "GD_Assassin_Skills.Bloodshed.LikeTheWind": {
+  "name": "Like the Wind",
+  "description": "You deal more gun and melee damage while moving.",
+  "perRank": "+3% gun and melee damage per rank while moving (+15% at rank 5)."
+ },
+ "GD_Assassin_Skills.Bloodshed.ManyMustFall": {
+  "name": "Many Must Fall",
+  "description": "Killing an enemy with melee during Decepti0n keeps you invisible, spawns another decoy and extends Decepti0n instead of ending it.",
+  "perRank": "1 point: melee kills in Decepti0n refresh the decoy and extend its duration."
+ },
+ "GD_Siren_Skills.Phaselock.Skill_Phaselock": {
+  "name": "Phaselock",
+  "description": "Trap an enemy in a sphere of energy, holding it helpless in the air. Enemies too large to lift take damage instead.",
+  "perRank": "1 point (action skill): holds a target for 5 seconds, 13 second cooldown."
+ },
+ "GD_Siren_Skills.Motion.Ward": {
+  "name": "Ward",
+  "description": "A bigger shield that starts recharging sooner.",
+  "perRank": "+5% shield capacity and -8% shield recharge delay per rank (+25% capacity, -40% delay at rank 5)."
+ },
+ "GD_Siren_Skills.Motion.Accelerate": {
+  "name": "Accelerate",
+  "description": "Your guns deal more damage and their bullets fly faster.",
+  "perRank": "+3% gun damage and +4% bullet speed per rank (+15% damage, +20% speed at rank 5)."
+ },
+ "GD_Siren_Skills.Motion.Suspension": {
+  "name": "Suspension",
+  "description": "Phaselock holds enemies for longer.",
+  "perRank": "+0.5 seconds of Phaselock duration per rank (+2.5 seconds at rank 5)."
+ },
+ "GD_Siren_Skills.Motion.KineticReflection": {
+  "name": "Kinetic Reflection",
+  "description": "Kill skill: killing an enemy briefly makes enemy bullets bounce off you into nearby enemies, and you take less bullet damage.",
+  "perRank": "10% bullet damage reduction and 20% reflected damage per rank for a few seconds (50% reduction, 100% reflected at rank 5)."
+ },
+ "GD_Siren_Skills.Motion.Fleet": {
+  "name": "Fleet",
+  "description": "You run faster while your shield is down.",
+  "perRank": "+10% movement speed per rank while shields are depleted (+50% at rank 5)."
+ },
+ "GD_Siren_Skills.Motion.Inertia": {
+  "name": "Inertia",
+  "description": "Kill skill: killing an enemy briefly regenerates your shield and speeds up your reloads.",
+  "perRank": "Regenerate 0.8% shield per second and +10% reload speed per rank for a few seconds (4% per second, +50% reload at rank 5)."
+ },
+ "GD_Siren_Skills.Motion.Converge": {
+  "name": "Converge",
+  "description": "Phaselock yanks nearby enemies in toward the trapped target, bunching them up.",
+  "perRank": "1 point: Phaselock pulls nearby enemies toward the target."
+ },
+ "GD_Siren_Skills.Motion.Quicken": {
+  "name": "Quicken",
+  "description": "Phaselock recharges faster.",
+  "perRank": "+6% action skill cooldown rate per rank (+30% at rank 5)."
+ },
+ "GD_Siren_Skills.Motion.SubSequence": {
+  "name": "Sub-Sequence",
+  "description": "When a Phaselocked enemy dies, the Phaselock may jump to another enemy instead of ending.",
+  "perRank": "20% chance per rank for Phaselock to seek a new target when its victim dies (100% at rank 5)."
+ },
+ "GD_Siren_Skills.Motion.ThoughtLock": {
+  "name": "Thoughtlock",
+  "description": "Phaselock turns an enemy against its allies, making it fight for you.",
+  "perRank": "1 point: target fights for you; Phaselock duration +3 seconds and cooldown +4 seconds."
+ },
+ "GD_Siren_Skills.Harmony.MindsEye": {
+  "name": "Mind's Eye",
+  "description": "Critical hits and melee attacks deal more damage.",
+  "perRank": "+5% critical hit damage and +6% melee damage per rank (+25% crit, +30% melee at rank 5)."
+ },
+ "GD_Siren_Skills.Harmony.SweetRelease": {
+  "name": "Sweet Release",
+  "description": "Killing a Phaselocked enemy releases healing orbs that seek out you and your allies.",
+  "perRank": "1 life orb per rank; each orb heals up to 15% of max health, more when health is low (5 orbs at rank 5)."
+ },
+ "GD_Siren_Skills.Harmony.Restoration": {
+  "name": "Restoration",
+  "description": "More max health, and shooting your allies heals them instead of hurting them.",
+  "perRank": "+3% max health per rank; attacks heal allies for 6% of the damage per rank (+15% health, 30% healing at rank 5)."
+ },
+ "GD_Siren_Skills.Harmony.Wreck": {
+  "name": "Wreck",
+  "description": "While an enemy is Phaselocked, your guns fire faster and hit harder.",
+  "perRank": "+10% fire rate and +6% gun damage per rank while an enemy is Phaselocked (+50% fire rate, +30% damage at rank 5)."
+ },
+ "GD_Siren_Skills.Harmony.Elated": {
+  "name": "Elated",
+  "description": "While an enemy is Phaselocked, you and your allies regenerate health.",
+  "perRank": "Regenerate 1% of max health per second per rank for you and allies during Phaselock (5% per second at rank 5)."
+ },
+ "GD_Siren_Skills.Harmony.Recompense": {
+  "name": "Recompense",
+  "description": "When an enemy damages your health, it may take the same damage back.",
+  "perRank": "10% chance per rank to reflect health damage back at the attacker (50% at rank 5)."
+ },
+ "GD_Siren_Skills.Harmony.Res": {
+  "name": "Res",
+  "description": "Phaselock a downed ally to instantly revive them from a distance.",
+  "perRank": "1 point: Phaselock instantly revives a downed ally."
+ },
+ "GD_Siren_Skills.Harmony.Sustenance": {
+  "name": "Sustenance",
+  "description": "Your health slowly regenerates, faster the more health you are missing.",
+  "perRank": "Regenerate 0.4% of missing health per second per rank (2% of missing health per second at rank 5)."
+ },
+ "GD_Siren_Skills.Harmony.LifeTap": {
+  "name": "Life Tap",
+  "description": "Kill skill: killing an enemy briefly lets your damage steal health back to you.",
+  "perRank": "1.2% life steal per rank for a few seconds (6% at rank 5)."
+ },
+ "GD_Siren_Skills.Harmony.Scorn": {
+  "name": "Scorn",
+  "description": "Melee throws a slow orb of slag that damages and slags enemies near it.",
+  "perRank": "1 point: melee override slag orb with an 18 second cooldown."
+ },
+ "GD_Siren_Skills.Cataclysm.Flicker": {
+  "name": "Flicker",
+  "description": "Your elemental weapons trigger their status effects more often.",
+  "perRank": "+6% elemental effect chance per rank (+30% at rank 5)."
+ },
+ "GD_Siren_Skills.Cataclysm.Foresight": {
+  "name": "Foresight",
+  "description": "Bigger magazines and faster reloads with every weapon type.",
+  "perRank": "+4% magazine size and +5% reload speed per rank (+20% magazine, +25% reload at rank 5)."
+ },
+ "GD_Siren_Skills.Cataclysm.Immolate": {
+  "name": "Immolate",
+  "description": "While downed in Fight For Your Life, your shots add bonus fire damage.",
+  "perRank": "+10% bonus fire damage per rank in Fight For Your Life (+50% at rank 5)."
+ },
+ "GD_Siren_Skills.Cataclysm.Helios": {
+  "name": "Helios",
+  "description": "Phaselocking an enemy sets off a fiery explosion that burns enemies around it.",
+  "perRank": "+1 Helios damage rank per rank; explosion damage scales with your level and skill rank."
+ },
+ "GD_Siren_Skills.Cataclysm.ChainReaction": {
+  "name": "Chain Reaction",
+  "description": "While an enemy is Phaselocked, your bullets can ricochet into other nearby enemies.",
+  "perRank": "8% ricochet chance per rank during Phaselock (40% at rank 5)."
+ },
+ "GD_Siren_Skills.Cataclysm.Backdraft": {
+  "name": "Backdraft",
+  "description": "Melee hits add fire damage, and your shield breaking unleashes a fiery explosion.",
+  "perRank": "+1 Backdraft damage rank per rank; melee fire damage and shield-break nova scale with level and skill rank."
+ },
+ "GD_Siren_Skills.Cataclysm.CloudKill": {
+  "name": "Cloud Kill",
+  "description": "Shooting an enemy leaves a lingering cloud of acid that melts anything standing in it.",
+  "perRank": "1 point: acid cloud lasts 5 seconds; only one cloud at a time."
+ },
+ "GD_Siren_Skills.Cataclysm.Reaper": {
+  "name": "Reaper",
+  "description": "You deal bonus gun damage to enemies that still have most of their health.",
+  "perRank": "+8% gun damage per rank against enemies above 50% health (+40% at rank 5)."
+ },
+ "GD_Siren_Skills.Cataclysm.BlightPhoenix": {
+  "name": "Blight Phoenix",
+  "description": "Kill skill: killing an enemy wreaths you in fire and acid that damages enemies standing close.",
+  "perRank": "Aura damage increases per rank and scales with your level."
+ },
+ "GD_Siren_Skills.Cataclysm.Ruin": {
+  "name": "Ruin",
+  "description": "Phaselock also slags, corrodes and electrocutes the target and everything near it.",
+  "perRank": "1 point: Phaselock applies slag, corrosive and shock effects around the target."
+ },
+ "GD_Mercenary_Skills.ActionSkill.Skill_Gunzerking": {
+  "name": "Gunzerking",
+  "description": "Draw a second gun and fire both at once. Activating it restores half your health and keeps regenerating health while it lasts.",
+  "perRank": "1 point (action skill): dual-wield for 20 seconds, 42 second cooldown; instantly restores 50% health."
+ },
+ "GD_Mercenary_Skills.Gun_Lust.LockedandLoaded": {
+  "name": "Locked and Loaded",
+  "description": "Reloading briefly boosts your fire rate.",
+  "perRank": "+5% fire rate per rank for 5 seconds after reloading (+25% at rank 5)."
+ },
+ "GD_Mercenary_Skills.Gun_Lust.QuickDraw": {
+  "name": "Quick Draw",
+  "description": "You swap weapons faster and land harder critical hits.",
+  "perRank": "+7% weapon swap speed and +2% critical hit damage per rank (+35% swap, +10% crit at rank 5)."
+ },
+ "GD_Mercenary_Skills.Gun_Lust.ImYourHuckleberry": {
+  "name": "I'm Your Huckleberry",
+  "description": "Pistols deal more damage and reload faster.",
+  "perRank": "+3% pistol damage and +3% pistol reload speed per rank (+15% each at rank 5)."
+ },
+ "GD_Mercenary_Skills.Gun_Lust.AllIneedIsOne": {
+  "name": "All I Need is One",
+  "description": "The first shot after swapping weapons deals bonus damage.",
+  "perRank": "+8% damage per rank on the first shot after a weapon swap (+40% at rank 5)."
+ },
+ "GD_Mercenary_Skills.Gun_Lust.DivergentLikness": {
+  "name": "Divergent Likeness",
+  "description": "While Gunzerking, matching gun types deal more damage; mismatched types are more accurate.",
+  "perRank": "+6% damage per rank with two guns of the same type; +6% accuracy per rank with different types (+30% at rank 5)."
+ },
+ "GD_Mercenary_Skills.Gun_Lust.MoneyShot": {
+  "name": "Money Shot",
+  "description": "The last bullet in a magazine deals hugely increased damage, more with bigger magazines.",
+  "perRank": "+8% damage per rank for each point of magazine size on the last bullet, up to +80% per rank (up to +400% at rank 5 with a magazine of 10 or more)."
+ },
+ "GD_Mercenary_Skills.Gun_Lust.AutoLoader": {
+  "name": "Auto-Loader",
+  "description": "Killing an enemy instantly reloads every gun you are not currently holding.",
+  "perRank": "1 point: kills instantly reload all stowed weapons."
+ },
+ "GD_Mercenary_Skills.Gun_Lust.LayWaste": {
+  "name": "Lay Waste",
+  "description": "Kill skill: killing an enemy briefly boosts your fire rate and critical damage.",
+  "perRank": "+8% fire rate and +5% critical hit damage per rank for a few seconds (+40% fire rate, +25% crit at rank 5)."
+ },
+ "GD_Mercenary_Skills.Gun_Lust.DownNotOut": {
+  "name": "Down Not Out",
+  "description": "You can Gunzerk while downed in Fight For Your Life.",
+  "perRank": "1 point: Gunzerking usable in Fight For Your Life."
+ },
+ "GD_Mercenary_Skills.Gun_Lust.KeepItPipingHot": {
+  "name": "Keep It Piping Hot",
+  "description": "While Gunzerking is recharging, your gun, melee and grenade damage are all raised.",
+  "perRank": "+5% gun damage, +6% melee damage and +5% grenade damage per rank while Gunzerking is on cooldown (+25% gun, +30% melee, +25% grenade at rank 5)."
+ },
+ "GD_Mercenary_Skills.Gun_Lust.NoKillLikeOverkill": {
+  "name": "No Kill Like Overkill",
+  "description": "When you kill an enemy, the excess damage beyond the kill is added to your gun damage for a few seconds.",
+  "perRank": "1 point: overkill damage becomes bonus gun damage for a few seconds."
+ },
+ "GD_Mercenary_Skills.Rampage.Inconceivable": {
+  "name": "Inconceivable",
+  "description": "Shots sometimes do not use ammo, more often when your health and shield are low.",
+  "perRank": "Up to +10% chance per rank to not consume ammo, scaled by missing health and shield (up to 50% at rank 5)."
+ },
+ "GD_Mercenary_Skills.Rampage.FilledtotheBrim": {
+  "name": "Filled to the Brim",
+  "description": "Bigger magazines and you can carry more ammo of every type.",
+  "perRank": "+5% magazine size and +3% ammo capacity per rank (+25% magazine, +15% capacity at rank 5)."
+ },
+ "GD_Mercenary_Skills.Rampage.AllInTheReflexes": {
+  "name": "All in the Reflexes",
+  "description": "Faster reloads and stronger melee attacks.",
+  "perRank": "+5% reload speed and +4% melee damage per rank (+25% reload, +20% melee at rank 5)."
+ },
+ "GD_Mercenary_Skills.Rampage.LastLonger": {
+  "name": "Last Longer",
+  "description": "Gunzerking lasts longer.",
+  "perRank": "+3 seconds of Gunzerking duration per rank (+15 seconds at rank 5)."
+ },
+ "GD_Mercenary_Skills.Rampage.ImReadyAlready": {
+  "name": "I'm Ready Already",
+  "description": "Gunzerking recharges faster.",
+  "perRank": "+5% action skill cooldown rate per rank (+25% at rank 5)."
+ },
+ "GD_Mercenary_Skills.Rampage.5Shotsor6": {
+  "name": "5 Shots or 6",
+  "description": "Shots sometimes add ammo to the magazine instead of using it.",
+  "perRank": "5% chance per rank to add ammo instead of consuming it (25% at rank 5)."
+ },
+ "GD_Mercenary_Skills.Rampage.SteadyAsSheGoes": {
+  "name": "Steady as She Goes",
+  "description": "While Gunzerking your recoil drops sharply, and hits can steady your aim instead of throwing it off.",
+  "perRank": "1 point: +80% recoil reduction and 30% chance to improve accuracy on hit while Gunzerking."
+ },
+ "GD_Mercenary_Skills.Rampage.YippeeKiYay": {
+  "name": "Yippee Ki Yay",
+  "description": "Killing enemies while Gunzerking extends how long it lasts.",
+  "perRank": "+0.6 seconds of Gunzerking duration per rank per kill (+3 seconds per kill at rank 5)."
+ },
+ "GD_Mercenary_Skills.Rampage.DoubleYourFun": {
+  "name": "Double Your Fun",
+  "description": "While Gunzerking you throw two grenades at once while only spending one.",
+  "perRank": "1 point: double grenade throws while Gunzerking for the cost of one."
+ },
+ "GD_Mercenary_Skills.Rampage.GetSome": {
+  "name": "Get Some",
+  "description": "Shooting enemies shaves time off Gunzerking's cooldown.",
+  "perRank": "-0.6 seconds of cooldown per rank when a shot hits, at most once every 3 seconds (-3 seconds at rank 5)."
+ },
+ "GD_Mercenary_Skills.Rampage.KeepFiring": {
+  "name": "Keep Firing...",
+  "description": "While Gunzerking, holding the trigger ramps up your fire rate and reload speed the longer you keep shooting.",
+  "perRank": "1 point: sustained fire while Gunzerking builds up to +88% fire rate and +25% reload speed."
+ },
+ "GD_Mercenary_Skills.Brawn.Diehard": {
+  "name": "Hard to Kill",
+  "description": "More max health, plus a slow constant health regeneration.",
+  "perRank": "+4% max health and 0.1% health regeneration per second per rank (+20% health, 0.5% per second at rank 5)."
+ },
+ "GD_Mercenary_Skills.Brawn.Incite": {
+  "name": "Incite",
+  "description": "Taking damage briefly makes you move and reload faster.",
+  "perRank": "+6% movement speed and +5% reload speed per rank for a few seconds after taking damage (+30% speed, +25% reload at rank 5)."
+ },
+ "GD_Mercenary_Skills.Brawn.Asbestos": {
+  "name": "Asbestos",
+  "description": "Elemental status effects wear off you sooner.",
+  "perRank": "-8% status effect duration per rank (-40% at rank 5)."
+ },
+ "GD_Mercenary_Skills.Brawn.ImTheJuggernaut": {
+  "name": "I'm the Juggernaut",
+  "description": "Kill skill: killing an enemy briefly reduces all damage you take.",
+  "perRank": "+4% damage reduction per rank for a few seconds (20% at rank 5)."
+ },
+ "GD_Mercenary_Skills.Brawn.AintGotTimeToBleed": {
+  "name": "Ain't Got Time to Bleed",
+  "description": "While Gunzerking you regenerate health, faster the more health you are missing.",
+  "perRank": "Regenerate up to 0.8% of max health per second per rank while Gunzerking, scaled by missing health (up to 4% per second at rank 5)."
+ },
+ "GD_Mercenary_Skills.Brawn.OutOfBubblegum": {
+  "name": "Out of Bubblegum",
+  "description": "Your guns fire faster while your shield is down.",
+  "perRank": "+7% fire rate per rank while shields are depleted (+35% at rank 5)."
+ },
+ "GD_Mercenary_Skills.Brawn.FistfulOfHurt": {
+  "name": "Fistful of Hurt",
+  "description": "Melee becomes a crushing blow that deals heavy damage and knocks enemies back.",
+  "perRank": "1 point: melee override dealing massive damage with knockback, 15 second cooldown."
+ },
+ "GD_Mercenary_Skills.Brawn.BusThatCantSlowDown": {
+  "name": "Bus That Can't Slow Down",
+  "description": "You move much faster while Gunzerking.",
+  "perRank": "+10% movement speed per rank while Gunzerking (+50% at rank 5)."
+ },
+ "GD_Mercenary_Skills.Brawn.JustGotReal": {
+  "name": "Just Got Real",
+  "description": "The lower your health, the more gun damage you deal.",
+  "perRank": "Up to +8% gun damage per rank, scaled by missing health (up to +40% at rank 5)."
+ },
+ "GD_Mercenary_Skills.Brawn.SexualTyrannosaurus": {
+  "name": "Sexual Tyrannosaurus",
+  "description": "Taking damage triggers a few seconds of health regeneration. The effect does not stack with itself.",
+  "perRank": "Regenerate 0.4% of max health per second per rank for 5 seconds after taking damage (2% per second at rank 5)."
+ },
+ "GD_Mercenary_Skills.Brawn.ComeAtMeBro": {
+  "name": "Come At Me Bro",
+  "description": "During Gunzerking you can taunt enemies into attacking you, instantly refilling your health and shrugging off damage.",
+  "perRank": "1 point: taunt during Gunzerking fully restores health and grants heavy damage resistance for a few seconds."
+ },
+ "GD_Tulip_Mechromancer_Skills.Action.Skill_DeathTrap": {
+  "name": "Deathtrap",
+  "description": "Summon D374-TP, a robot that fights beside you with claws and energy attacks. Deathtrap can be recalled early to shorten the cooldown.",
+  "perRank": "1 point (action skill): Deathtrap lasts 60 seconds, 60 second cooldown."
+ },
+ "GD_Tulip_Mechromancer_Skills.BestFriendsForever.CloseEnough": {
+  "name": "Close Enough",
+  "description": "Bullets that hit walls or objects can ricochet into a nearby enemy.",
+  "perRank": "10% ricochet chance per rank, dealing 50% damage (50% chance at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.BestFriendsForever.CookingUpTrouble": {
+  "name": "Cooking Up Trouble",
+  "description": "While your magazine is full, your health regenerates.",
+  "perRank": "Regenerate 0.4% of max health per second per rank with a full magazine (2% per second at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.BestFriendsForever.FancyMathematics": {
+  "name": "Fancy Mathematics",
+  "description": "Your shield recharges sooner and faster, with bigger bonuses the lower your health is.",
+  "perRank": "Up to -14% shield recharge delay and +12% shield recharge rate per rank, scaled by missing health (up to -70% delay, +60% rate at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.BestFriendsForever.BuckUp": {
+  "name": "Buck Up",
+  "description": "Deathtrap restores part of an ally's shield.",
+  "perRank": "1 point: Deathtrap restores 30% of one ally's shield."
+ },
+ "GD_Tulip_Mechromancer_Skills.BestFriendsForever.TheBetterHalf": {
+  "name": "The Better Half",
+  "description": "Once your magazine drops below half, your fire rate jumps.",
+  "perRank": "+12% fire rate per rank while the magazine is at most half full (+60% at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.BestFriendsForever.PotentAsAPony": {
+  "name": "Potent as a Pony",
+  "description": "You and Deathtrap both gain max health.",
+  "perRank": "+4% max health for you and +2% for Deathtrap per rank (+20% you, +10% Deathtrap at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.BestFriendsForever.UpshotRobot": {
+  "name": "Upshot Robot",
+  "description": "Kills by you or Deathtrap while it is active extend its time and stack up melee damage for both of you.",
+  "perRank": "1 point: each kill adds 5 seconds to Deathtrap and a stacking +4% melee damage bonus."
+ },
+ "GD_Tulip_Mechromancer_Skills.BestFriendsForever.UnstoppableForce": {
+  "name": "Unstoppable Force",
+  "description": "Kill skill: killing an enemy briefly boosts your movement speed and regenerates your shield.",
+  "perRank": "+7% movement speed and 0.8% shield regeneration per second per rank for a short time (+35% speed, 4% per second at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.BestFriendsForever.ExplosiveClap": {
+  "name": "Explosive Clap",
+  "description": "Deathtrap claps its claws together, causing an explosion that damages enemies in front of it.",
+  "perRank": "1 point: Deathtrap gains an explosive clap attack."
+ },
+ "GD_Tulip_Mechromancer_Skills.BestFriendsForever.MadeOfSternerStuff": {
+  "name": "Made of Sterner Stuff",
+  "description": "You and Deathtrap take less damage, and Deathtrap's melee hits harder.",
+  "perRank": "1% damage reduction per rank for you and Deathtrap; +4% Deathtrap melee damage per rank (5% reduction, +20% melee at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.BestFriendsForever.20PercentCooler": {
+  "name": "20% Cooler",
+  "description": "Deathtrap recharges faster after use.",
+  "perRank": "+6% action skill cooldown rate per rank (+30% at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.BestFriendsForever.SharingIsCaring": {
+  "name": "Sharing is Caring",
+  "description": "Deathtrap gets a copy of your shield, including any special effects it has.",
+  "perRank": "1 point: Deathtrap equips a copy of your shield."
+ },
+ "GD_Tulip_Mechromancer_Skills.LittleBigTrouble.MorePep": {
+  "name": "More Pep",
+  "description": "Your elemental weapons trigger status effects more often, especially electrocution.",
+  "perRank": "+2% elemental effect chance per rank, +4% per rank for electrocute (+10% / +20% at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.LittleBigTrouble.Myelin": {
+  "name": "Myelin",
+  "description": "You resist shock damage and carry a bigger shield.",
+  "perRank": "+6% shock resistance and +3% shield capacity per rank (+30% resistance, +15% capacity at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.LittleBigTrouble.ShockStorm": {
+  "name": "Shock Storm",
+  "description": "Killing an enemy with a critical hit triggers an electric storm that shocks nearby enemies. Deathtrap's kills trigger storms too.",
+  "perRank": "Storm damage increases per rank and scales with your level."
+ },
+ "GD_Tulip_Mechromancer_Skills.LittleBigTrouble.TheStare": {
+  "name": "The Stare",
+  "description": "Deathtrap fires a sweeping laser beam that burns enemies it touches.",
+  "perRank": "1 point: Deathtrap gains a fire laser attack."
+ },
+ "GD_Tulip_Mechromancer_Skills.LittleBigTrouble.StrengthOfFiveGorillas": {
+  "name": "Strength of Five Gorillas",
+  "description": "You and Deathtrap both hit harder in melee.",
+  "perRank": "+3% melee damage per rank for you and Deathtrap (+15% at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.LittleBigTrouble.ElectricalBurn": {
+  "name": "Electrical Burn",
+  "description": "Enemies being electrocuted by your effects may burst into flames and take burn damage too.",
+  "perRank": "4% chance per rank for electrocution damage to also ignite the enemy (20% at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.LittleBigTrouble.ShockAndAAAGGGHHH": {
+  "name": "Shock and \"AAAGGGGHHH!\"",
+  "description": "Reloading your gun sets off an electrical explosion around you.",
+  "perRank": "1 point: reloading causes a shock explosion damaging nearby enemies."
+ },
+ "GD_Tulip_Mechromancer_Skills.LittleBigTrouble.EvilEnchantress": {
+  "name": "Evil Enchantress",
+  "description": "Kill skill: killing an enemy briefly makes your burn, electrocute and corrode effects deal more damage.",
+  "perRank": "+6% status effect damage per rank for a short time (+30% at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.LittleBigTrouble.OneTwoBoom": {
+  "name": "One Two Boom",
+  "description": "Deathtrap launches an energy orb; shooting the orb detonates it for heavy shock damage.",
+  "perRank": "1 point: Deathtrap gains a shootable shock orb attack."
+ },
+ "GD_Tulip_Mechromancer_Skills.LittleBigTrouble.WiresDontTalk": {
+  "name": "Wires Don't Talk",
+  "description": "All of your shock and electrocute damage is increased.",
+  "perRank": "+3% shock and electrocute damage per rank (+15% at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.LittleBigTrouble.InterspersedOutburst": {
+  "name": "Interspersed Outburst",
+  "description": "Not shooting for a while builds stacks; your next shot spends them to deal slag damage, with more stacks giving a better chance to slag.",
+  "perRank": "Stacks build faster and the slag chance per stack increases per rank."
+ },
+ "GD_Tulip_Mechromancer_Skills.LittleBigTrouble.MakeItSparkle": {
+  "name": "Make it Sparkle",
+  "description": "Shooting Deathtrap with an elemental weapon charges it with that element, adding that damage to its melee attacks.",
+  "perRank": "1 point: Deathtrap's melee gains the element of the gun you shoot it with."
+ },
+ "GD_Tulip_Mechromancer_Skills.EmbraceChaos.SmallerLighterFaster": {
+  "name": "Smaller, Lighter, Faster",
+  "description": "You reload faster but your magazines hold slightly fewer rounds, making Anarchy stacks easier to build.",
+  "perRank": "+6% reload speed and -1% magazine size per rank (+24% reload, -4% magazine at rank 4)."
+ },
+ "GD_Tulip_Mechromancer_Skills.EmbraceChaos.Anarchy": {
+  "name": "Anarchy",
+  "description": "Killing enemies or emptying a magazine builds Anarchy stacks that raise gun damage but wreck accuracy. Reloading early throws all stacks away.",
+  "perRank": "1 point: each stack gives +1.75% gun damage and -1.75% accuracy, up to 150 stacks."
+ },
+ "GD_Tulip_Mechromancer_Skills.EmbraceChaos.PreshrunkCyberpunk": {
+  "name": "Preshrunk Cyberpunk",
+  "description": "You can hold more Anarchy stacks.",
+  "perRank": "+50 maximum Anarchy stacks per rank (400 stacks at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.EmbraceChaos.RobotRampage": {
+  "name": "Robot Rampage",
+  "description": "Deathtrap lashes out with a flurry of rapid claw attacks.",
+  "perRank": "1 point: Deathtrap gains a multi-hit rampage attack."
+ },
+ "GD_Tulip_Mechromancer_Skills.EmbraceChaos.BloodSoakedShields": {
+  "name": "Blood Soaked Shields",
+  "description": "Killing an enemy instantly restores part of your shield at the cost of a slice of your health.",
+  "perRank": "Restore 20% of shields per rank on kill, losing 1% health per rank (100% shield for 5% health at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.EmbraceChaos.AnnoyedAndroid": {
+  "name": "Annoyed Android",
+  "description": "Deathtrap moves faster, reaching enemies sooner.",
+  "perRank": "+7% Deathtrap movement speed per rank (+35% at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.EmbraceChaos.Discord": {
+  "name": "Discord",
+  "description": "Reloading early activates Discord instead of wasting your stacks: better accuracy, fire rate and health regeneration while stacks slowly drain.",
+  "perRank": "1 point: Discord grants +65% accuracy, +25% fire rate and 3% health regeneration per second while Anarchy stacks drain."
+ },
+ "GD_Tulip_Mechromancer_Skills.EmbraceChaos.TypecastIconoclast": {
+  "name": "Typecast Iconoclast",
+  "description": "Gaining an Anarchy stack sometimes grants a bonus extra stack.",
+  "perRank": "6% chance per rank to gain an additional Anarchy stack (30% at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.EmbraceChaos.RationalAnarchist": {
+  "name": "Rational Anarchist",
+  "description": "Starting from zero stacks, your first Anarchy gain jumps straight to 25 stacks.",
+  "perRank": "1 point: gaining Anarchy from 0 stacks grants 25 stacks instead of 1."
+ },
+ "GD_Tulip_Mechromancer_Skills.EmbraceChaos.DeathFromAbove": {
+  "name": "Death From Above",
+  "description": "Shooting an enemy while airborne spends Anarchy stacks to trigger an explosion on them.",
+  "perRank": "Explosion damage increases per rank; each airborne hit consumes Anarchy stacks."
+ },
+ "GD_Tulip_Mechromancer_Skills.EmbraceChaos.TheNthDegree": {
+  "name": "The Nth Degree",
+  "description": "Every Nth bullet that hits an enemy ricochets into another nearby enemy.",
+  "perRank": "Ricochet triggers more often per rank (every 5th hit at rank 5)."
+ },
+ "GD_Tulip_Mechromancer_Skills.EmbraceChaos.WithClaws": {
+  "name": "With Claws",
+  "description": "Melee digistructs claws for a double swipe whose damage grows with your Anarchy stacks and steals health.",
+  "perRank": "1 point: claw swipe deals +0.6% melee damage per Anarchy stack and restores health, consuming 1 stack."
+ },
+ "GD_Lilac_SkillsBase.ActionSkill.Skill_Psycho": {
+  "name": "Buzz Axe Rampage",
+  "description": "Krieg pulls out his buzz axe and can only run, swing and throw it. Melee damage and speed skyrocket, and every kill fully restores his health.",
+  "perRank": "1 point (action skill): 16 seconds, 120 second cooldown; +500% melee damage, melee kills restore full health, taking damage shortens the cooldown."
+ },
+ "GD_Lilac_Skills_Bloodlust.Skills.BloodyTwitch": {
+  "name": "Blood Twitch",
+  "description": "Kill skill: killing an enemy briefly makes you swap weapons faster, scaling with your Bloodlust stacks. Bloodlust stacks build from dealing damage, up to 100, and decay after a few seconds.",
+  "perRank": "+0.3% weapon swap speed per Bloodlust stack per rank for a short time after a kill (up to +150% at rank 5 with 100 stacks)."
+ },
+ "GD_Lilac_Skills_Bloodlust.Skills.BloodfilledGuns": {
+  "name": "Blood-Filled Guns",
+  "description": "Bloodlust stacks increase your magazine sizes.",
+  "perRank": "+0.5% magazine size per Bloodlust stack per rank (up to +250% at rank 5 with 100 stacks)."
+ },
+ "GD_Lilac_Skills_Bloodlust.Skills.BloodOverdrive": {
+  "name": "Blood Overdrive",
+  "description": "Kill skill: killing an enemy with a bullet briefly boosts your melee damage and shortens grenade fuse times, scaling with your Bloodlust stacks.",
+  "perRank": "+0.5% melee damage and -0.005 seconds grenade fuse time per Bloodlust stack per rank after a bullet kill."
+ },
+ "GD_Lilac_Skills_Bloodlust.Skills.BloodEuphoria": {
+  "name": "Bloody Revival",
+  "description": "While downed in Fight For Your Life, your assault rifles deal bonus damage based on your Bloodlust stacks.",
+  "perRank": "+0.3% assault rifle damage per Bloodlust stack per rank in Fight For Your Life (up to +150% at rank 5 with 100 stacks)."
+ },
+ "GD_Lilac_Skills_Bloodlust.Skills.TasteOfBlood": {
+  "name": "Taste of Blood",
+  "description": "During Buzz Axe Rampage, your Bloodlust stacks reduce the damage you take, and kills feed you even more stacks.",
+  "perRank": "+0.1% damage reduction per Bloodlust stack per rank during Buzz Axe Rampage (up to 50% at rank 5 with 100 stacks); rampage kills grant bonus Bloodlust stacks."
+ },
+ "GD_Lilac_Skills_Bloodlust.Skills.BloodBath": {
+  "name": "Blood Bath",
+  "description": "Kill skill: killing an enemy with a grenade or explosion briefly boosts your weapon damage based on your stacks, and those kills often drop grenade ammo.",
+  "perRank": "+0.5% weapon damage per Bloodlust stack per rank after a grenade or explosion kill; 15% chance per rank for those kills to drop grenade ammo."
+ },
+ "GD_Lilac_Skills_Bloodlust.Skills.BuzzAxeBombadier": {
+  "name": "Buzz Axe Bombardier",
+  "description": "Buzz axes thrown during Buzz Axe Rampage explode on impact.",
+  "perRank": "1 point: thrown buzz axes deal explosive damage."
+ },
+ "GD_Lilac_Skills_Bloodlust.Skills.FuelTheBlood": {
+  "name": "Fuel the Blood",
+  "description": "Kill skill: melee kills briefly boost your grenade damage based on your Bloodlust stacks and grant extra stacks.",
+  "perRank": "+0.2% grenade damage per Bloodlust stack per rank after a melee kill, plus +2 Bloodlust stacks per rank."
+ },
+ "GD_Lilac_Skills_Bloodlust.Skills.BoilingBlood": {
+  "name": "Boiling Blood",
+  "description": "Your Bloodlust stacks last longer before they start decaying.",
+  "perRank": "+0.5 seconds of stack duration per rank (+2.5 seconds at rank 5)."
+ },
+ "GD_Lilac_Skills_Bloodlust.Skills.BloodTrance": {
+  "name": "Blood Trance",
+  "description": "Buzz Axe Rampage lasts longer based on how many Bloodlust stacks you had when you activated it.",
+  "perRank": "+0.05 seconds of Buzz Axe Rampage duration per Bloodlust stack per rank, counted at activation (up to +25 seconds at rank 5 with 100 stacks)."
+ },
+ "GD_Lilac_Skills_Bloodlust.Skills.NervousBlood": {
+  "name": "Nervous Blood",
+  "description": "Kill skill: killing an enemy briefly boosts your reload speed based on your Bloodlust stacks.",
+  "perRank": "+0.3% reload speed per Bloodlust stack per rank for a short time after a kill (up to +150% at rank 5 with 100 stacks)."
+ },
+ "GD_Lilac_Skills_Bloodlust.Skills.Bloodsplosion": {
+  "name": "Bloodsplosion",
+  "description": "Enemies you kill explode in an elemental nova matching the damage that killed them. Overkill damage and your Bloodlust stacks make the explosion bigger, and it can chain.",
+  "perRank": "1 point: kills cause elemental explosions; overkill damage is added and each Bloodlust stack adds +5% explosion damage."
+ },
+ "GD_Lilac_Skills_Mania.Skills.EmptyRage": {
+  "name": "Empty the Rage",
+  "description": "Melee hits harder, and harder still when your magazine is empty or your shield is down.",
+  "perRank": "+4% melee damage per rank, plus an additional +10% per rank while your shield is down or magazine is empty (+20% base, +70% with the bonus at rank 5)."
+ },
+ "GD_Lilac_Skills_Mania.Skills.PullThePin": {
+  "name": "Pull the Pin",
+  "description": "While downed in Fight For Your Life you drop live grenades, and kills you score while downed earn double experience.",
+  "perRank": "1 point: drop a live grenade in Fight For Your Life; downed kills grant double XP."
+ },
+ "GD_Lilac_Skills_Mania.Skills.FeedTheMeat": {
+  "name": "Feed the Meat",
+  "description": "More max health, at the cost of a slower shield recharge delay.",
+  "perRank": "+10% max health and +0.5 seconds shield recharge delay per rank (+50% health, +2.5 seconds delay at rank 5)."
+ },
+ "GD_Lilac_Skills_Mania.Skills.FuelTheRampage": {
+  "name": "Fuel the Rampage",
+  "description": "Taking damage while Buzz Axe Rampage is recharging cuts its cooldown much faster, especially health damage. Allies can damage you too.",
+  "perRank": "+20% cooldown reduction from damage taken per rank, plus another +20% per rank from health damage; friendly fire against you is reduced as rank rises."
+ },
+ "GD_Lilac_Skills_Mania.Skills.EmbraceThePain": {
+  "name": "Embrace the Pain",
+  "description": "Your guns fire faster while your shield is down, at the cost of a slower shield recharge delay.",
+  "perRank": "+7% fire rate per rank while shields are depleted; +1 second shield recharge delay per rank (+35% fire rate, +5 seconds delay at rank 5)."
+ },
+ "GD_Lilac_Skills_Mania.Skills.ThrillOfTheKill": {
+  "name": "Thrill of the Kill",
+  "description": "Overkill damage heals you: the harder you overkill an enemy, the more health you get back.",
+  "perRank": "Heal for up to 10% of overkill damage per rank (up to 50% at rank 5)."
+ },
+ "GD_Lilac_Skills_Mania.Skills.LightTheFuse": {
+  "name": "Light the Fuse",
+  "description": "Fight For Your Life becomes a dynamite-throwing rampage: throw sticks of dynamite and blow yourself up; a kill revives you at full health.",
+  "perRank": "1 point: Fight For Your Life replaced with dynamite throwing; kills revive you fully."
+ },
+ "GD_Lilac_Skills_Mania.Skills.StripTheFlesh": {
+  "name": "Strip the Flesh",
+  "description": "Explosives deal more damage, and even more while you are downed.",
+  "perRank": "+3% explosive damage per rank, plus an additional +3% per rank in Fight For Your Life (+15% / +30% at rank 5)."
+ },
+ "GD_Lilac_Skills_Mania.Skills.RedeemTheSoul": {
+  "name": "Redeem the Soul",
+  "description": "Instantly revive a downed ally by taking their place in Fight For Your Life, once per Buzz Axe Rampage cooldown. You also stay downed longer before bleeding out.",
+  "perRank": "1 point: trade places with a downed ally to revive them; +50% Fight For Your Life time."
+ },
+ "GD_Lilac_Skills_Mania.Skills.SaltTheWound": {
+  "name": "Salt the Wound",
+  "description": "Taking damage while your shield is down stacks up bonus melee and shotgun damage.",
+  "perRank": "+1.5% melee damage and +1% shotgun damage per rank per stack, up to 20 stacks (+150% melee, +100% shotgun at rank 5 with 20 stacks)."
+ },
+ "GD_Lilac_Skills_Mania.Skills.SilenceTheVoices": {
+  "name": "Silence the Voices",
+  "description": "Melee damage is massively increased, but your swings sometimes hit yourself instead.",
+  "perRank": "+50% melee damage per rank; 12% chance to hit yourself (+250% at rank 5)."
+ },
+ "GD_Lilac_Skills_Mania.Skills.ReleaseTheBeast": {
+  "name": "Release the Beast",
+  "description": "Activating Buzz Axe Rampage at low health transforms Krieg into a hulking beast: full heal, huge melee damage, heavy damage resistance, and the rampage recharges instantly.",
+  "perRank": "1 point: rampaging at 33% health or less fully heals, grants +100% melee damage and +50% damage resistance, and resets the cooldown."
+ },
+ "GD_Lilac_Skills_Hellborn.Skills.BurnBabyBurn": {
+  "name": "Burn, Baby, Burn",
+  "description": "Your burn damage increases, and igniting enemies may set you on fire too, which makes the burn bonus even stronger.",
+  "perRank": "+7% burn damage per rank, plus an additional +15% per rank while on fire; 7% chance per rank to ignite yourself when igniting an enemy (+35% / +110% while burning, 35% self-ignite at rank 5)."
+ },
+ "GD_Lilac_Skills_Hellborn.Skills.FuelTheFire": {
+  "name": "Fuel the Fire",
+  "description": "Kill skill: killing an enemy briefly raises your chance to apply elemental effects, and your fire attacks can set you ablaze.",
+  "perRank": "+40% elemental effect chance per rank for a short time after a kill (+200% at rank 5); 7% chance per rank per fire attack to ignite yourself."
+ },
+ "GD_Lilac_Skills_Hellborn.Skills.PainIsPower": {
+  "name": "Pain is Power",
+  "description": "Your gun and melee damage rise, more so while you are on fire, but your critical hits suffer. Sniper rifles do not benefit.",
+  "perRank": "+5% gun and melee damage per rank, +10% per rank while on fire; -5% critical hit damage per rank (+25% / +50% while burning, -25% crit at rank 5)."
+ },
+ "GD_Lilac_Skills_Hellborn.Skills.NumbedNerves": {
+  "name": "Numbed Nerves",
+  "description": "While on fire you take much less damage from everything.",
+  "perRank": "+10% damage resistance per rank while on fire (50% at rank 5)."
+ },
+ "GD_Lilac_Skills_Hellborn.Skills.ElementalElation": {
+  "name": "Elemental Elation",
+  "description": "Dealing elemental damage over time stacks up fire rate and magazine size. Stacks hold steady while you are on fire.",
+  "perRank": "+1% fire rate and +1% magazine size per rank per stack, up to 20 stacks (+100% each at rank 5 with 20 stacks)."
+ },
+ "GD_Lilac_Skills_Hellborn.Skills.DelusionalDamage": {
+  "name": "Delusional Damage",
+  "description": "Any elemental damage you deal, not just fire, can set you on fire.",
+  "perRank": "1 point: all elemental damage types can ignite Krieg."
+ },
+ "GD_Lilac_Skills_Hellborn.Skills.FireFiend": {
+  "name": "Fire Fiend",
+  "description": "While on fire your aim steadies and reloads quicken, and your melee attacks can ignite enemies.",
+  "perRank": "10% chance per rank for melee attacks to ignite enemies; while on fire +10% accuracy and +7% reload speed (50% ignite chance at rank 5)."
+ },
+ "GD_Lilac_Skills_Hellborn.Skills.HellfireHalitosis": {
+  "name": "Hellfire Halitosis",
+  "description": "Melee breathes a gout of fire that damages and ignites enemies in front of you.",
+  "perRank": "1 point: melee override fire breath with a 15 second cooldown."
+ },
+ "GD_Lilac_Skills_Hellborn.Skills.FlameFlare": {
+  "name": "Flame Flare",
+  "description": "Your own burn lasts longer, and burn effects you apply may flare up into additional burns.",
+  "perRank": "+20% burn duration on you per rank; 15% chance per rank for your burn effects to apply another burn (+100% duration, 75% flare chance at rank 5)."
+ },
+ "GD_Lilac_Skills_Hellborn.Skills.ElementalEmpathy": {
+  "name": "Elemental Empathy",
+  "description": "Elemental damage over time you inflict heals you for a portion of the damage dealt.",
+  "perRank": "Heal for 5% of elemental damage-over-time damage dealt per rank (25% at rank 5)."
+ },
+ "GD_Lilac_Skills_Hellborn.Skills.RavingRetribution": {
+  "name": "Raving Retribution",
+  "description": "While on fire, taking damage launches homing fireballs at your attackers.",
+  "perRank": "1 point: while burning, damage taken fires a homing fireball about once per second."
  }
 }

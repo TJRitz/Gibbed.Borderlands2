@@ -688,7 +688,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             const string soldier = "GD_Soldier_Skills.";
             AddSkill(soldier + "Guerrilla.Sentry", "Sentry", "Guerrilla", 1, 5);
             AddSkill(soldier + "Guerrilla.Ready", "Ready", "Guerrilla", 1, 5);
-            AddSkill(soldier + "Guerrilla.LaserSight", "Laser Sight", "Guerrilla", 2, 1);
+            AddSkill(soldier + "Guerrilla.LaserSight", "Laser Sight", "Guerrilla", 2, 5);
             AddSkill(soldier + "Guerrilla.Willing", "Willing", "Guerrilla", 2, 5);
             AddSkill(soldier + "Guerrilla.Onslaught", "Onslaught", "Guerrilla", 3, 5);
             AddSkill(soldier + "Guerrilla.ScorchedEarth", "Scorched Earth", "Guerrilla", 3, 1);
@@ -867,7 +867,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             AddSkill(bloodlust + "BloodyTwitch", "Blood Twitch", "Bloodlust", 1, 5);
             AddSkill(bloodlust + "BloodfilledGuns", "Blood-Filled Guns", "Bloodlust", 1, 5);
             AddSkill(bloodlust + "BloodOverdrive", "Blood Overdrive", "Bloodlust", 2, 5);
-            AddSkill(bloodlust + "BloodEuphoria", "Blood Euphoria", "Bloodlust", 2, 5);
+            AddSkill(bloodlust + "BloodEuphoria", "Bloody Revival", "Bloodlust", 2, 5);
             AddSkill(bloodlust + "TasteOfBlood", "Taste of Blood", "Bloodlust", 2, 5);
             AddSkill(bloodlust + "BloodBath", "Blood Bath", "Bloodlust", 3, 5);
             AddSkill(bloodlust + "BuzzAxeBombadier", "Buzz Axe Bombardier", "Bloodlust", 3, 1);
