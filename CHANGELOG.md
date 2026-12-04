@@ -12,6 +12,8 @@ those lines into that version's section.
 
 ### Fixed
 - **Install folder and exe names heal themselves**: the folder rename only fired when the version performing an update already carried the rename code, so installs updated by older builds kept stale names (a v1.0.4 folder holding 1.0.11). The editor now checks on launch: if the folder or the exe file name does not match the running version, it renames them and relaunches. The exe carries its version too — "TJ Ritzs Borderlands Save Editor v1.0.12.exe" — so what you are running is obvious from the file name. Folders and files you named yourself are still never touched, and the updater renames both on every update from here on.
+- **Open Save lands in the selected game's save folder**: the remembered folder used to outrank the game's own location whenever it held any .sav at all — Downloads, where other people's saves land, kept winning. Open now goes to the selected game's auto-detected save folder first (Documents\My Games\<game>\WillowGame\SaveData, down to the SteamID subfolder holding your newest save), for Borderlands 2 and The Pre-Sequel alike.
+- **Save Library arrow centered for real**: the open state's shift moved the triangle sideways when its geometry needed a downward shift. Both states now put the centroid dead center.
 
 ## [1.0.11] - 2026-12-03
 

@@ -64,14 +64,15 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Added 2026-11-30 (TJRitz fork): where the file dialogs start.
-        // Reworked 2026-12-03 (Terry's ask): Open should land where
-        // the saves actually are, not in Downloads. The remembered
-        // folder only wins when it really holds .sav files;
-        // otherwise the editor looks for the current game's saves
-        // (SaveData + SteamID subfolders, Steam userdata copies,
-        // the user's library folders) and starts in the folder
-        // with the newest save. The plain SaveData root and the
-        // remembered folder remain as fallbacks.
+        // Reworked 2026-12-03 (Terry's ask): Open lands in the
+        // SELECTED game's own save location first — Documents\My
+        // Games\<game>\WillowGame\SaveData, auto-detected down to
+        // the SteamID subfolder holding the newest save. The
+        // remembered folder used to outrank it whenever it held
+        // any .sav at all, which kept sending Open to Downloads
+        // (where other people's saves land). Steam userdata
+        // copies and library folders come next, then the
+        // remembered folder, then the plain SaveData root.
         private string InitialFolder()
         {
             string lastFolder = SettingsViewModel.CurrentLastFolder;
@@ -80,9 +81,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 string.IsNullOrEmpty(lastFolder) == false &&
                 Directory.Exists(lastFolder) == true;
 
-            if (lastFolderUsable == true && FolderHasSaves(lastFolder) == true)
+            string gameSaves = SaveLibraryScanner.GameSaveFolder(
+                GameModules.Current.Kind);
+            if (string.IsNullOrEmpty(gameSaves) == false)
             {
-                return lastFolder;
+                return gameSaves;
             }
 
             string best = SaveLibraryScanner.BestSaveFolder(
@@ -91,6 +94,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (string.IsNullOrEmpty(best) == false)
             {
                 return best;
+            }
+
+            if (lastFolderUsable == true && FolderHasSaves(lastFolder) == true)
+            {
+                return lastFolder;
             }
 
             string gameFolder = GameSavePath(GameModules.Current.Kind) ?? this._SavePath;

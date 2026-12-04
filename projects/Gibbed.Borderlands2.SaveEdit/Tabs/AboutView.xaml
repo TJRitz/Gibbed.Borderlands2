@@ -88,7 +88,7 @@
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Folder and exe names heal themselves" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                        <Run Text="— The folder rename only fired when the version doing the updating already had the rename code, so older installs kept stale names — a v1.0.4 folder holding 1.0.11. The editor now checks on launch and renames the folder and the exe file to match the running version, then relaunches. The exe carries its version in its name now, so what you are running is obvious from the file name." />
+                        <Run Text="— The folder rename only fired when the version doing the updating already had the rename code, so older installs kept stale names — a v1.0.4 folder holding 1.0.11. The editor now checks on launch and renames the folder and the exe file to match the running version, then relaunches. The exe carries its version in its name now, so what you are running is obvious from the file name. Open Save also lands in the selected game's own save folder now — auto-detected down to your SteamID subfolder — instead of wherever a stray .sav happened to sit, and the Save Library arrow is centered in both states." />
                     </TextBlock>
                 </StackPanel>
             </Expander>

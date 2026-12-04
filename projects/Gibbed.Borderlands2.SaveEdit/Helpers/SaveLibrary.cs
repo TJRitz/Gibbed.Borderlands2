@@ -502,6 +502,29 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Where the Open dialog should start (2026-12-03,
         // Terry's ask): the folder that actually holds this
         // game's saves, found by looking — the game's SaveData
+        // The selected game's own save location, auto-detected:
+        // Documents\My Games\<game>\WillowGame\SaveData and its
+        // SteamID subfolders. The folder holding the newest
+        // .sav wins (the account the user actually plays).
+        // Returns null when the game has no saves there.
+        public static string GameSaveFolder(GameKind kind)
+        {
+            string bestFolder = null;
+            DateTime bestWrite = DateTime.MinValue;
+
+            var saveData = SaveLoad.GameSavePath(kind);
+            if (string.IsNullOrEmpty(saveData) == false)
+            {
+                ConsiderSaveFolder(saveData, ref bestFolder, ref bestWrite);
+                foreach (var sub in SafeSubdirectories(saveData))
+                {
+                    ConsiderSaveFolder(sub, ref bestFolder, ref bestWrite);
+                }
+            }
+
+            return bestFolder;
+        }
+
         // root and its SteamID subfolders, Steam's userdata
         // copies for the game's AppID, and the user's own
         // library folders. The folder whose newest .sav is most

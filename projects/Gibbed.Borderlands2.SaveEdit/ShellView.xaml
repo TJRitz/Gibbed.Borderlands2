@@ -555,8 +555,10 @@
                              Now the shift is a RenderTransform,
                              which moves the drawing without
                              resizing it: 12x12 triangle in a 16x12
-                             grid, translated 2px toward the point
-                             so the centroid lands exactly on
+                             grid. Closed (point right): centroid
+                             x=4, shift +2 right. Open (point
+                             down): centroid x=6, y=4, shift +2
+                             down. Centroid lands exactly on
                              center in both states, same size. -->
                         <Grid Width="16"
                               Height="12"
@@ -584,7 +586,8 @@
                                                         Value="M 12,0 L 0,6 L 12,12 Z" />
                                                 <Setter Property="RenderTransform">
                                                     <Setter.Value>
-                                                        <TranslateTransform X="-2" />
+                                                        <!-- Down triangle: centroid x=6 (centered), y=4 — shift DOWN 2px, not sideways (Terry's eye, 2026-12-03). -->
+                                                        <TranslateTransform X="0" Y="2" />
                                                     </Setter.Value>
                                                 </Setter>
                                             </DataTrigger>
