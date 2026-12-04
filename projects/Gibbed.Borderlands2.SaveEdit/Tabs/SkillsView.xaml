@@ -48,7 +48,7 @@
             <Setter Property="Padding"
                     Value="4" />
             <Setter Property="MinHeight"
-                    Value="48" />
+                    Value="66" />
             <Setter Property="HorizontalContentAlignment"
                     Value="Stretch" />
             <Style.Triggers>
@@ -95,11 +95,21 @@
                         <TextBlock Text="{Binding Path=DisplayName}"
                                    TextWrapping="Wrap"
                                    TextAlignment="Center"
-                                   FontSize="11" />
-                        <TextBlock Text="{Binding Path=GradeText}"
-                                   TextAlignment="Center"
                                    FontWeight="Bold"
                                    FontSize="12" />
+                        <TextBlock TextAlignment="Center"
+                                   FontSize="11">
+                            <Run Text="{Binding Path=PipsText, Mode=OneWay}" />
+                            <Run Text=" " />
+                            <Run Text="{Binding Path=GradeText, Mode=OneWay}" FontWeight="Bold" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding Path=ShortEffectText}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   FontSize="10"
+                                   MaxHeight="28"
+                                   TextTrimming="CharacterEllipsis"
+                                   Opacity="0.85" />
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource RemovePointStyle}"
@@ -226,7 +236,13 @@
                         <ContentControl Content="{Binding Path=ActionSkill}"
                                         ContentTemplate="{StaticResource SkillCellTemplate}"
                                         HorizontalAlignment="Center"
-                                        Width="160" />
+                                        Width="200" />
+                        <TextBlock Text="{Binding Path=ActionSkill.DescriptionText}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   FontSize="11"
+                                   Margin="4,2,4,0"
+                                   Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                 </Border>
                 <ItemsControl ItemsSource="{Binding Path=Trees}"

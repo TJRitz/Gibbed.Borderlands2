@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -855,7 +855,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             AddSkill(tulip + "EmbraceChaos.AnnoyedAndroid", "Annoyed Android", "EmbraceChaos", 3, 5);
             AddSkill(tulip + "EmbraceChaos.Discord", "Discord", "EmbraceChaos", 3, 1);
             AddSkill(tulip + "EmbraceChaos.TypecastIconoclast", "Typecast Iconoclast", "EmbraceChaos", 3, 5);
-            AddSkill(tulip + "EmbraceChaos.RationalAnarchist", "Rational Anarchist", "EmbraceChaos", 4, 5);
+            AddSkill(tulip + "EmbraceChaos.RationalAnarchist", "Rational Anarchist", "EmbraceChaos", 4, 1);
             AddSkill(tulip + "EmbraceChaos.DeathFromAbove", "Death From Above", "EmbraceChaos", 4, 5);
             AddSkill(tulip + "EmbraceChaos.TheNthDegree", "The Nth Degree", "EmbraceChaos", 5, 5);
             AddSkill(tulip + "EmbraceChaos.WithClaws", "With Claws", "EmbraceChaos", 6, 1);
@@ -1535,6 +1535,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this._Grade = value;
                     this.NotifyOfPropertyChange(nameof(Grade));
                     this.NotifyOfPropertyChange(nameof(GradeText));
+                    this.NotifyOfPropertyChange(nameof(PipsText));
                     this.NotifyOfPropertyChange(nameof(HasPoints));
                     this.NotifyOfPropertyChange(nameof(IsMaxed));
                     this.NotifyOfPropertyChange(nameof(CanAddPoint));
@@ -1546,6 +1547,64 @@ namespace Gibbed.Borderlands2.SaveEdit
         public string GradeText
         {
             get { return $"{this.Grade}/{this.MaxGrade}"; }
+        }
+
+        // Rank pips for the tile (2026-12-04 redesign): filled
+        // dots for spent ranks, hollow for the rest, like the
+        // game's skill icons. Over-max modded grades show every
+        // pip filled plus the real number in GradeText.
+        public string PipsText
+        {
+            get
+            {
+                if (this.MaxGrade <= 0 || this.MaxGrade > 10)
+                {
+                    return "";
+                }
+
+                var filled = Math.Min(this.Grade, this.MaxGrade);
+                var pips = "";
+                for (var i = 0; i < this.MaxGrade; i++)
+                {
+                    pips += i < filled ? "●" : "○";
+                }
+
+                return pips;
+            }
+        }
+
+        // One-line effect summary for the tile face: the first
+        // clause of the per-rank text, so the tree reads at a
+        // glance and the full text waits in the detail readout.
+        public string ShortEffectText
+        {
+            get
+            {
+                var description = SkillDescriptions.For(this.Code);
+                if (description == null)
+                {
+                    return "";
+                }
+
+                var text = description.PerRank;
+                if (string.IsNullOrEmpty(text) == true)
+                {
+                    text = description.Description;
+                }
+
+                if (string.IsNullOrEmpty(text) == true)
+                {
+                    return "";
+                }
+
+                var cut = text.IndexOfAny(new[] { ';', '.' });
+                if (cut > 0)
+                {
+                    text = text.Substring(0, cut);
+                }
+
+                return text.Trim();
+            }
         }
 
         public bool HasPoints
