@@ -1009,6 +1009,21 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Startup input fix (2026-12-04): the 1.1.0 launch
+        // freeze logs show content clicks falling through to a
+        // bare Grid while every enablement flag reads correct.
+        // Re-notify the section bindings once the shell has
+        // loaded so no binding can sit on a stale pre-load
+        // evaluation (overlay visibility / section enablement).
+        public void RefreshSectionBindings()
+        {
+            this.NotifyOfPropertyChange(nameof(SelectedSectionIndex));
+            this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
+            this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
+            this.NotifyOfPropertyChange(nameof(ShowProfileEmptyState));
+            this.NotifyOfPropertyChange(nameof(ActiveSectionView));
+        }
+
         private void RefreshActiveSectionView()
         {
             var model = this.SectionViewModelForIndex(this._SelectedSectionIndex);

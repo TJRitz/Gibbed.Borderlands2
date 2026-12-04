@@ -670,6 +670,7 @@
                      content area never sits black and unexplained. -->
                 <Grid x:Name="SaveEmptyState"
                       Background="Transparent"
+                      IsHitTestVisible="{Binding Path=ShowSaveEmptyState}"
                       Visibility="{Binding Path=ShowSaveEmptyState, Converter={StaticResource BooleanToVisibilityConverter1}}">
                     <Border Background="{DynamicResource TjSurface}"
                             BorderBrush="{DynamicResource TjBorder}"
@@ -697,6 +698,7 @@
                 </Grid>
                 <Grid x:Name="ProfileEmptyState"
                       Background="Transparent"
+                      IsHitTestVisible="{Binding Path=ShowProfileEmptyState}"
                       Visibility="{Binding Path=ShowProfileEmptyState, Converter={StaticResource BooleanToVisibilityConverter1}}">
                     <Border Background="{DynamicResource TjSurface}"
                             BorderBrush="{DynamicResource TjBorder}"

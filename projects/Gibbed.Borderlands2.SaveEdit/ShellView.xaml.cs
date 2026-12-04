@@ -93,7 +93,27 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                 }
 
+                sb.AppendFormat(
+                    " SaveEmptyState.Visibility={0} ProfileEmptyState.Visibility={1} SectionHost.IsHitTestVisible={2} SectionHost.Content={3}",
+                    this.SaveEmptyState.Visibility,
+                    this.ProfileEmptyState.Visibility,
+                    this.SectionHost.IsHitTestVisible,
+                    this.SectionHost.Content == null
+                        ? "null"
+                        : this.SectionHost.Content.GetType().Name);
                 ErrorLog.LogAction(sb.ToString());
+
+                var model = this.DataContext as ShellViewModel;
+                if (model != null)
+                {
+                    model.RefreshSectionBindings();
+                    ErrorLog.LogAction(string.Format(
+                        "INPUT section bindings refreshed: index={0} activeEnabled={1} showSaveEmpty={2} showProfileEmpty={3}",
+                        model.SelectedSectionIndex,
+                        model.IsActiveSectionEnabled,
+                        model.ShowSaveEmptyState,
+                        model.ShowProfileEmptyState));
+                }
             }
             catch
             {

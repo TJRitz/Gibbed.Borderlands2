@@ -167,9 +167,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                     ? "null"
                     : e.OriginalSource.GetType().Name;
                 LogAction(string.Format(
-                    "INPUT preview-mousedown #{0} source={1} handled={2} button={3} nearestControl={4}",
+                    "INPUT preview-mousedown #{0} source={1} handled={2} button={3} nearestControl={4} hits={5}",
                     _MouseDownLogs, source, e.Handled, e.ChangedButton,
-                    DescribeNearestControl(e.OriginalSource as DependencyObject)));
+                    DescribeNearestControl(e.OriginalSource as DependencyObject),
+                    DescribeHitStack(sender as Window, e)));
             }
             catch
             {
@@ -224,6 +225,49 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             return "none";
+        }
+
+        // Enumerates every element under the click point,
+        // topmost first — names whatever covers the content
+        // when clicks fall through (2026-12-04 freeze hunt).
+        private static string DescribeHitStack(Window window, MouseButtonEventArgs e)
+        {
+            try
+            {
+                if (window == null)
+                {
+                    return "n/a";
+                }
+
+                var hits = new System.Collections.Generic.List<string>();
+                var point = e.GetPosition(window);
+                VisualTreeHelper.HitTest(
+                    window,
+                    null,
+                    result =>
+                    {
+                        var element = result.VisualHit as FrameworkElement;
+                        if (element != null && hits.Count < 6)
+                        {
+                            hits.Add(string.Format(
+                                "{0}(hit={1},en={2},vis={3})",
+                                element.GetType().Name,
+                                element.IsHitTestVisible,
+                                element.IsEnabled,
+                                element.Visibility));
+                        }
+
+                        return hits.Count >= 6
+                            ? HitTestResultBehavior.Stop
+                            : HitTestResultBehavior.Continue;
+                    },
+                    new PointHitTestParameters(point));
+                return string.Join(" > ", hits.ToArray());
+            }
+            catch
+            {
+                return "error";
+            }
         }
 
         private static void OnWindowLoaded(object sender, RoutedEventArgs e)
