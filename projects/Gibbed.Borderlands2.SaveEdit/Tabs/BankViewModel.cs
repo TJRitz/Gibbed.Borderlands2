@@ -940,11 +940,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public bool IsPreSequel
-        {
-            get { return GameModules.Current.Kind == GameKind.PreSequel; }
-        }
-
         // Per-game Add All Items labels (2026-12-04): the six
         // class-mod boxes name the current game's hunters, and
         // the artifact box reads Relics in BL2, Oz Kits in TPS.
