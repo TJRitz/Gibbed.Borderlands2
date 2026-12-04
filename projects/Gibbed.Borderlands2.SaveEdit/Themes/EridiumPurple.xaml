@@ -567,7 +567,7 @@
                                                             RecognizesAccessKey="True" />
                                             <Grid x:Name="arrowGlyph"
                                                   IsHitTestVisible="False"
-                                                  Margin="6,2,0,0"
+                                                  Margin="6,0,0,0"
                                                   VerticalAlignment="Center">
                                                 <Path x:Name="Arrow"
                                                       Width="7"
@@ -598,7 +598,13 @@
                                             <Setter Property="Foreground"
                                                     Value="{DynamicResource TjDisabledText}" />
                                         </Trigger>
-                                    </ControlTemplate.Triggers>
+                                                                            <Trigger Property="Content"
+                                                 Value="{x:Null}">
+                                            <Setter TargetName="arrowGlyph"
+                                                    Property="Margin"
+                                                    Value="0" />
+                                        </Trigger>
+</ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
