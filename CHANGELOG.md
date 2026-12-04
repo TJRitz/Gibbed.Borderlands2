@@ -8,6 +8,11 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.0.16] - 2026-12-03
+
+### Added
+- **"Your files" card at the top of Settings**: where your save backups, settings and error log live (%AppData%\TJ Ritzs Borderlands Save Editor), with a button that opens the folder. It was only ever mentioned in old patch notes — preservation info belongs front and center, not buried.
+
 ## [1.0.15] - 2026-12-03
 
 ### Fixed

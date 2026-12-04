@@ -2837,6 +2837,46 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // "Your files" card (2026-12-03, Terry): where the
+        // editor keeps settings, logs and save backups. It was
+        // only ever said in old patch notes; preservation info
+        // belongs front and center.
+        public string AppDataFolderPath
+        {
+            get
+            {
+                var folder = AppPaths.AppDataFolder;
+                return string.IsNullOrEmpty(folder) == true
+                    ? "(AppData folder unavailable)"
+                    : folder;
+            }
+        }
+
+        public string BackupsFolderPath
+        {
+            get { return AppPaths.BackupsFolder; }
+        }
+
+        public void OpenAppDataFolder()
+        {
+            try
+            {
+                var folder = AppPaths.AppDataFolder;
+                if (string.IsNullOrEmpty(folder) == true)
+                {
+                    return;
+                }
+
+                // Explorer handoff, same elevation-safe route
+                // the Updates links use.
+                System.Diagnostics.Process.Start("explorer.exe", "\"" + folder + "\"");
+            }
+            catch (Exception ex)
+            {
+                ErrorLog.Log("Open AppData folder failed", ex);
+            }
+        }
+
         public void BrowseForGameExe()
         {
             var exeName = this.GamePatchExeName;

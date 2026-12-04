@@ -87,6 +87,32 @@
 
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel>
+                    <TextBlock Text="your files"
+                               FontWeight="Bold"
+                               FontSize="14"
+                               Foreground="{DynamicResource TjAccent}" />
+                    <TextBlock Text="Everything the editor keeps for you lives in one folder, outside the install folder — so updating or deleting the editor never touches it:"
+                               Margin="0,4,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="{Binding Path=AppDataFolderPath}"
+                               Margin="0,4,0,0"
+                               TextWrapping="Wrap"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="Save backups are in the backups folder inside it — every save you open gets a backup copy there. Settings are in SaveEdit.settings.json, and the error log is in logs."
+                               Margin="0,4,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <Button x:Name="OpenAppDataFolder"
+                            Content="Open the folder"
+                            Margin="0,8,0,0"
+                            HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <StackPanel>
                     <TextBlock Text="appearance"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
                     <StackPanel Style="{StaticResource SettingsRowStyle}">

@@ -88,6 +88,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return AppDomain.CurrentDomain.BaseDirectory; }
         }
 
+        // Public face of DataFolder for the Settings "your
+        // files" card (2026-12-03): where settings, logs and
+        // backups live, so the editor can say it out loud
+        // instead of leaving it buried in old patch notes.
+        public static string AppDataFolder
+        {
+            get { return DataFolder; }
+        }
+
         // The %APPDATA% data folder, or null when it cannot be used
         // (no ApplicationData folder, or creating ours fails).
         private static string DataFolder
