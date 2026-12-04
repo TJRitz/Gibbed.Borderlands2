@@ -84,7 +84,15 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-                        <Expander Header="What's new in v1.0.10" IsExpanded="True" Margin="0,4,0,4">
+                        <Expander Header="What's new in v1.0.11" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="View picker matches its neighbors" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The Inventory view picker in the top bar rendered with a plain white face next to the themed section and game pickers. Its style now builds on the theme like theirs, so all three pickers match. In the collapsible-panels layout, the transfer buttons also fold away with their panels instead of floating between two closed headers." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
+                        <Expander Header="What's new in v1.0.10" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Three Inventory layouts, your pick" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">

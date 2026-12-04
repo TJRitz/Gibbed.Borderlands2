@@ -227,7 +227,12 @@
                       Foreground="{DynamicResource TjText}"
                       ToolTip="Inventory view — one job at a time gets the whole stage">
                 <ComboBox.Style>
-                    <Style TargetType="ComboBox">
+                    <!-- BasedOn the theme ComboBox style: without
+                         it this visibility style replaces the
+                         themed template and the picker renders
+                         white next to the themed pickers
+                         (Terry's screenshot, 2026-12-03). -->
+                    <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Path=ShowInventoryViewPicker}" Value="False">
                                 <Setter Property="Visibility" Value="Collapsed" />

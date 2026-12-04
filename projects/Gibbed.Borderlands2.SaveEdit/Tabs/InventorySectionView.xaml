@@ -172,14 +172,15 @@
             </ScrollViewer.Style>
             <StackPanel>
                 <Expander Header="Backpack"
-                          IsExpanded="True"
+                          IsExpanded="{Binding Path=BackpackPanelExpanded, Mode=TwoWay}"
                           Margin="0,2,0,2">
                     <ContentControl x:Name="BBackpackHost"
                                     Height="480" />
                 </Expander>
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Center"
-                            Margin="0,6,0,6">
+                            Margin="0,6,0,6"
+                            Visibility="{Binding Path=ShowTransferRow, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <Button Content="transfer to bank ↓"
                             Padding="10,6"
                             Margin="0,0,8,0"
@@ -193,7 +194,7 @@
                     </Button>
                 </StackPanel>
                 <Expander Header="Bank"
-                          IsExpanded="True"
+                          IsExpanded="{Binding Path=BankPanelExpanded, Mode=TwoWay}"
                           Margin="0,2,0,2">
                     <ContentControl x:Name="BBankHost"
                                     Height="480" />
@@ -239,7 +240,7 @@
             <StackPanel Grid.Row="0"
                         Orientation="Horizontal"
                         Margin="0,2,0,6">
-                <Button Content="← back to lists"
+                <Button Content="← Backpack + Bank"
                         Padding="10,4"
                         Margin="0,0,12,0">
                     <Button.Style>

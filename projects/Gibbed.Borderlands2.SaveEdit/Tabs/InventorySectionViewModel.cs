@@ -228,6 +228,55 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // ---- Collapsible panels (layout B) ----
+
+        private bool _BackpackPanelExpanded = true;
+
+        public bool BackpackPanelExpanded
+        {
+            get { return this._BackpackPanelExpanded; }
+
+            set
+            {
+                if (this._BackpackPanelExpanded == value)
+                {
+                    return;
+                }
+
+                this._BackpackPanelExpanded = value;
+                this.NotifyOfPropertyChange(nameof(BackpackPanelExpanded));
+                this.NotifyOfPropertyChange(nameof(ShowTransferRow));
+            }
+        }
+
+        private bool _BankPanelExpanded = true;
+
+        public bool BankPanelExpanded
+        {
+            get { return this._BankPanelExpanded; }
+
+            set
+            {
+                if (this._BankPanelExpanded == value)
+                {
+                    return;
+                }
+
+                this._BankPanelExpanded = value;
+                this.NotifyOfPropertyChange(nameof(BankPanelExpanded));
+                this.NotifyOfPropertyChange(nameof(ShowTransferRow));
+            }
+        }
+
+        // The transfer buttons move items between the two lists,
+        // so they belong to the panels: with both folded away
+        // they fold too instead of floating between two closed
+        // headers (Terry's screenshot, 2026-12-03).
+        public bool ShowTransferRow
+        {
+            get { return this._BackpackPanelExpanded || this._BankPanelExpanded; }
+        }
+
         // Workspace tool buttons + back.
         public void DoShowLists()
         {

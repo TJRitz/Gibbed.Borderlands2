@@ -8,6 +8,12 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.0.11] - 2026-12-03
+
+### Fixed
+- **Inventory view picker matches the other pickers**: the view picker in the top bar rendered with a plain white face next to the themed section and game pickers — its visibility style replaced the theme's ComboBox template instead of building on it, the same bug class as the white boxes fixed in 1.0.10. It now takes the theme like its neighbors.
+- **Transfer buttons fold with their panels**: in the collapsible-panels layout, the transfer-to-bank / transfer-to-backpack buttons stayed visible between two folded panels. They now belong to the panels — fold both away and the buttons fold too. The workspace's back button also says where it goes now: "← Backpack + Bank" instead of "back to lists".
+
 ## [1.0.10] - 2026-12-03
 
 ### New
