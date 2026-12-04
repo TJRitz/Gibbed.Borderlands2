@@ -1,0 +1,161 @@
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.Bl1ProgressView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
+             mc:Ignorable="d"
+             d:DesignWidth="900"
+             d:DesignHeight="560">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="#121212" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <StackPanel Margin="4">
+        <Expander Header="Missions" IsExpanded="True" Margin="0,2,0,2">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Playthrough" />
+                    <ComboBox Width="260"
+                              ItemsSource="{Binding Path=QuestLists}"
+                              DisplayMemberPath="DisplayName"
+                              SelectedItem="{Binding Path=SelectedQuestList}" />
+                    <Label Content="Current quest" Margin="12,0,0,0" />
+                    <ComboBox Width="300"
+                              ItemsSource="{Binding Path=SelectedQuestList.QuestNames}"
+                              SelectedItem="{Binding Path=SelectedQuestList.CurrentQuest}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,6">
+                    <Button Content="Complete quest">
+                        <cal:Message.Attach>[Event Click] = [Action CompleteSelectedQuest]</cal:Message.Attach>
+                    </Button>
+                    <Button Content="Reset quest" Margin="6,0,0,0">
+                        <cal:Message.Attach>[Event Click] = [Action ResetSelectedQuest]</cal:Message.Attach>
+                    </Button>
+                    <Button Content="Complete all in playthrough" Margin="6,0,0,0">
+                        <cal:Message.Attach>[Event Click] = [Action CompleteAllQuests]</cal:Message.Attach>
+                    </Button>
+                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ListBox Grid.Column="0" Margin="0,0,4,0" MaxHeight="300"
+                             ItemsSource="{Binding Path=SelectedQuestList.Quests}"
+                             SelectedItem="{Binding Path=SelectedQuest}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="2">
+                                    <TextBlock Text="{Binding Path=DisplayName}" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding Path=ProgressText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                        <TextBlock Text="{Binding Path=SelectedQuest.DisplayName}" FontWeight="Bold" />
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,4">
+                            <Label Content="Progress (4 = complete)" />
+                            <xctk:IntegerUpDown Width="80" Minimum="0" Maximum="4"
+                                                Value="{Binding Path=SelectedQuest.Progress, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <TextBlock Text="Objectives" FontWeight="Bold" Margin="0,4,0,2" />
+                        <DataGrid ItemsSource="{Binding Path=SelectedQuest.Objectives}"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  HeadersVisibility="Column"
+                                  MaxHeight="200">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Objective"
+                                                    Binding="{Binding Path=Description}"
+                                                    IsReadOnly="True"
+                                                    Width="*" />
+                                <DataGridTextColumn Header="Progress"
+                                                    Binding="{Binding Path=Progress, UpdateSourceTrigger=PropertyChanged}"
+                                                    Width="90" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Expander>
+
+        <Expander Header="Skills" IsExpanded="False" Margin="0,2,0,2">
+            <StackPanel>
+                <TextBlock Text="{Binding Path=SkillsText}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                <DataGrid ItemsSource="{Binding Path=Skills}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          HeadersVisibility="Column"
+                          MaxHeight="280">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Skill"
+                                            Binding="{Binding Path=DisplayName}"
+                                            IsReadOnly="True"
+                                            Width="*" />
+                        <DataGridTextColumn Header="Kind"
+                                            Binding="{Binding Path=KindText}"
+                                            IsReadOnly="True"
+                                            Width="110" />
+                        <DataGridTextColumn Header="Level"
+                                            Binding="{Binding Path=Level, UpdateSourceTrigger=PropertyChanged}"
+                                            Width="90" />
+                        <DataGridTextColumn Header="Experience"
+                                            Binding="{Binding Path=Experience, UpdateSourceTrigger=PropertyChanged}"
+                                            Width="110" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Expander>
+
+        <Expander Header="Fast travel — visited locations" IsExpanded="False" Margin="0,2,0,2">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBox Width="260"
+                             Text="{Binding Path=NewLocation, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Content="Add location" Margin="6,0,0,0">
+                        <cal:Message.Attach>[Event Click] = [Action AddLocation]</cal:Message.Attach>
+                    </Button>
+                </StackPanel>
+                <ListBox ItemsSource="{Binding Path=Locations}" MaxHeight="180" Margin="0,6,0,0"
+                         x:Name="LocationList" />
+                <Button Content="Remove selected location" Margin="0,6,0,0" HorizontalAlignment="Left">
+                    <cal:Message.Attach>[Event Click] = [Action RemoveLocation(LocationList.SelectedItem)]</cal:Message.Attach>
+                </Button>
+            </StackPanel>
+        </Expander>
+
+        <Expander Header="Challenges" IsExpanded="False" Margin="0,2,0,2">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Filter by id" />
+                    <TextBox Width="160"
+                             Text="{Binding Path=ChallengeFilter, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <DataGrid ItemsSource="{Binding Path=VisibleChallenges}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          HeadersVisibility="Column"
+                          MaxHeight="260"
+                          Margin="0,6,0,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Challenge id"
+                                            Binding="{Binding Path=Id}"
+                                            IsReadOnly="True"
+                                            Width="140" />
+                        <DataGridTextColumn Header="Value"
+                                            Binding="{Binding Path=Value, UpdateSourceTrigger=PropertyChanged}"
+                                            Width="140" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+</UserControl>

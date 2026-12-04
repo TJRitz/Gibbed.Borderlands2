@@ -1,0 +1,140 @@
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.Bl1InventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
+             mc:Ignorable="d"
+             d:DesignWidth="900"
+             d:DesignHeight="560">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="#121212" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <Grid Margin="4">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,6">
+            <Label Content="Filter" />
+            <TextBox Width="220"
+                     Text="{Binding Path=FilterText, UpdateSourceTrigger=PropertyChanged}" />
+            <Button Margin="10,0,0,0" Content="Add weapon">
+                <cal:Message.Attach>[Event Click] = [Action AddWeapon]</cal:Message.Attach>
+            </Button>
+            <Button Margin="6,0,0,0" Content="Add item">
+                <cal:Message.Attach>[Event Click] = [Action AddItem]</cal:Message.Attach>
+            </Button>
+            <Button Margin="6,0,0,0" Content="Duplicate">
+                <cal:Message.Attach>[Event Click] = [Action DuplicateSelected]</cal:Message.Attach>
+            </Button>
+            <Button Margin="6,0,0,0" Content="Delete">
+                <cal:Message.Attach>[Event Click] = [Action DeleteSelected]</cal:Message.Attach>
+            </Button>
+        </StackPanel>
+
+        <GroupBox Grid.Row="1" Grid.Column="0" Header="Weapons" Margin="0,0,4,0">
+            <ListBox ItemsSource="{Binding Path=VisibleWeapons}"
+                     SelectedItem="{Binding Path=SelectedRow}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="2">
+                            <TextBlock Text="{Binding Path=DisplayName}" FontWeight="Bold" />
+                            <TextBlock Text="{Binding Path=ManufacturerName}" />
+                            <TextBlock Text="{Binding Path=DetailText}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </GroupBox>
+
+        <GroupBox Grid.Row="1" Grid.Column="1" Header="Items" Margin="4,0,0,0">
+            <ListBox ItemsSource="{Binding Path=VisibleItems}"
+                     SelectedItem="{Binding Path=SelectedRow}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="2">
+                            <TextBlock Text="{Binding Path=DisplayName}" FontWeight="Bold" />
+                            <TextBlock Text="{Binding Path=ManufacturerName}" />
+                            <TextBlock Text="{Binding Path=DetailText}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </GroupBox>
+
+        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,6,0,0">
+            <TextBlock Text="{Binding Path=CountsText}" TextWrapping="Wrap" Margin="0,0,0,6" />
+            <GroupBox Header="{Binding Path=SelectedTitle}">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Path=SlotEditors}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,1,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Label Grid.Column="0" Content="{Binding Path=SlotName}" />
+                                    <ComboBox Grid.Column="1"
+                                              ItemsSource="{Binding Path=Pool}"
+                                              DisplayMemberPath="PartName"
+                                              SelectedValuePath="Path"
+                                              SelectedValue="{Binding Path=SelectedPath}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Grid.Column="0" Content="Quality" />
+                        <xctk:IntegerUpDown Grid.Column="1" Minimum="0" Maximum="5"
+                                            Value="{Binding Path=SelectedRow.Quality, UpdateSourceTrigger=PropertyChanged}" />
+                        <Label Grid.Column="2" Content="Level index" />
+                        <xctk:IntegerUpDown Grid.Column="3" Minimum="0" Maximum="99"
+                                            Value="{Binding Path=SelectedRow.LevelIndex, UpdateSourceTrigger=PropertyChanged}" />
+                        <Label Grid.Column="4" Content="{Binding Path=AmmoLabel}" />
+                        <xctk:IntegerUpDown Grid.Column="5" Minimum="0"
+                                            Value="{Binding Path=SelectedRow.AmmoOrQuantity, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Column="6"
+                                   Text="{Binding Path=SelectedRow.LevelRequirementText}"
+                                   VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Label Content="Equip slot (0 = backpack)" />
+                        <xctk:IntegerUpDown Width="80" Minimum="0" Maximum="4"
+                                            Value="{Binding Path=SelectedRow.EquipSlot, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox Content="Junk" Margin="16,0,0,0" VerticalAlignment="Center"
+                                  IsChecked="{Binding Path=SelectedRow.IsJunk}"
+                                  IsEnabled="{Binding Path=IsEnhanced}" />
+                        <CheckBox Content="Favorite" Margin="10,0,0,0" VerticalAlignment="Center"
+                                  IsChecked="{Binding Path=SelectedRow.IsFavorite}"
+                                  IsEnabled="{Binding Path=IsEnhanced}" />
+                        <TextBlock Text="Junk/Favorite are Enhanced-only marks."
+                                   Margin="10,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+    </Grid>
+</UserControl>
