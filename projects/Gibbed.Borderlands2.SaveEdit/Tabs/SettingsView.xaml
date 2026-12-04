@@ -123,18 +123,40 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Borderlands 1 saves"
+                            <TextBlock Text="Borderlands 1 saves (original 2009 GOTY)"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjText}" />
-                            <TextBlock Text="where the game keeps your BL1 saves (both editions are scanned)"
+                            <TextBlock Text="where the original BL1 keeps its saves — its own folder, separate from Enhanced"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjTextMuted}" />
-                            <TextBlock Text="{Binding Path=Bl1SaveFolderPath}"
+                            <TextBlock Text="{Binding Path=Bl1OriginalSaveFolderPath}"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjText}" />
                         </StackPanel>
                         <Button Grid.Column="1"
-                                x:Name="OpenBl1SaveFolder"
+                                x:Name="OpenBl1OriginalSaveFolder"
+                                Content="Open"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Borderlands 1 saves (GOTY Enhanced)"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TjText}" />
+                            <TextBlock Text="where Enhanced keeps its saves — its own folder, separate from the original"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Text="{Binding Path=Bl1EnhancedSaveFolderPath}"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjText}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="OpenBl1EnhancedSaveFolder"
                                 Content="Open"
                                 Margin="8,0,0,0"
                                 VerticalAlignment="Center" />

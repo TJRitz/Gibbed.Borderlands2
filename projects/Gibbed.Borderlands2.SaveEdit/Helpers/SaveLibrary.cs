@@ -615,6 +615,38 @@ namespace Gibbed.Borderlands2.SaveEdit
             return bestFolder;
         }
 
+        // One BL1 edition's save home (2026-12-04): the two
+        // editions keep separate folders, and each has a plain
+        // SaveData level and a Binaries\SaveData variant. The
+        // variant holding saves wins (newest .sav); with no saves
+        // anywhere, the plain SaveData path is returned so the
+        // Settings card can still name where the edition lives.
+        public static string Bl1EditionSaveFolder(bool enhanced)
+        {
+            var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (string.IsNullOrEmpty(documents) == true)
+            {
+                return null;
+            }
+
+            var edition = enhanced == true
+                ? "Borderlands Game of the Year"
+                : "Borderlands";
+            string bestFolder = null;
+            DateTime bestWrite = DateTime.MinValue;
+            foreach (var level in new[] { "SaveData", Path.Combine("Binaries", "SaveData") })
+            {
+                var folder = Path.Combine(documents, "My Games", edition, level);
+                ConsiderSaveFolder(folder, ref bestFolder, ref bestWrite);
+                foreach (var sub in SafeSubdirectories(folder))
+                {
+                    ConsiderSaveFolder(sub, ref bestFolder, ref bestWrite);
+                }
+            }
+
+            return bestFolder ?? Path.Combine(documents, "My Games", edition, "SaveData");
+        }
+
         // root and its SteamID subfolders, Steam's userdata
         // copies for the game's AppID, and the user's own
         // library folders. The folder whose newest .sav is most

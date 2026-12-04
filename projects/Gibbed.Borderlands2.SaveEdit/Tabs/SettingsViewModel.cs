@@ -2987,9 +2987,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return PathOrNotFound(AppPaths.InstallFolder); }
         }
 
-        public string Bl1SaveFolderPath
+        // BL1's two editions keep separate save homes, so the
+        // files card lists both (2026-12-04).
+        public string Bl1OriginalSaveFolderPath
         {
-            get { return PathOrNotFound(SaveLibraryScanner.GameSaveFolder(GameKind.Borderlands1)); }
+            get { return PathOrNotFound(SaveLibraryScanner.Bl1EditionSaveFolder(false)); }
+        }
+
+        public string Bl1EnhancedSaveFolderPath
+        {
+            get { return PathOrNotFound(SaveLibraryScanner.Bl1EditionSaveFolder(true)); }
         }
 
         public string Bl2SaveFolderPath
@@ -3063,9 +3070,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.OpenFolder(AppPaths.InstallFolder, false);
         }
 
-        public void OpenBl1SaveFolder()
+        public void OpenBl1OriginalSaveFolder()
         {
-            this.OpenFolder(SaveLibraryScanner.GameSaveFolder(GameKind.Borderlands1), false);
+            this.OpenFolder(SaveLibraryScanner.Bl1EditionSaveFolder(false), false);
+        }
+
+        public void OpenBl1EnhancedSaveFolder()
+        {
+            this.OpenFolder(SaveLibraryScanner.Bl1EditionSaveFolder(true), false);
         }
 
         public void OpenBl2SaveFolder()
