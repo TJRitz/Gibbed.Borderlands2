@@ -8,6 +8,11 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.0.15] - 2026-12-03
+
+### Fixed
+- **New dropdown chevron centered**: the little chevron button beside New carried the text-separation margin meant for labeled dropdowns, which pushed its arrow 3px right and a hair low. Content-less dropdowns now center their arrow exactly, and labeled dropdowns (TJ's Presets, Sync All) lose the 2px droop their arrows had.
+
 ## [1.0.14] - 2026-12-03
 
 ### Fixed
