@@ -270,6 +270,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // in Themes/PreSequel/. Per-game packs: each game
                 // module names its theme-pack category, and future
                 // games add their own folder + cases here.
+                // Completed 2026-12-04: the full Pre-Sequel pack —
+                // 39 themes (locations in game order, the six
+                // hunters, Scav, Glitch, and the TPS cast), all in
+                // Themes/PreSequel/ under the "Pre-Sequel" category.
                 case "Elpis":
                     return "PreSequel/Elpis.xaml";
                 case "Helios":
@@ -278,6 +282,76 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "PreSequel/Concordia.xaml";
                 case "Veins of Helios":
                     return "PreSequel/VeinsOfHelios.xaml";
+                case "Serenity's Waste":
+                    return "PreSequel/SerenitysWaste.xaml";
+                case "Regolith Range":
+                    return "PreSequel/RegolithRange.xaml";
+                case "Triton Flats":
+                    return "PreSequel/TritonFlats.xaml";
+                case "Stanton's Liver":
+                    return "PreSequel/StantonsLiver.xaml";
+                case "Outlands Canyon":
+                    return "PreSequel/OutlandsCanyon.xaml";
+                case "Outlands Spur":
+                    return "PreSequel/OutlandsSpur.xaml";
+                case "Crisis Scar":
+                    return "PreSequel/CrisisScar.xaml";
+                case "Pity's Fall":
+                    return "PreSequel/PitysFall.xaml";
+                case "Vorago Solitude":
+                    return "PreSequel/VoragoSolitude.xaml";
+                case "Lunar Launching Station":
+                    return "PreSequel/LunarLaunchingStation.xaml";
+                case "Eye of Helios":
+                    return "PreSequel/EyeOfHelios.xaml";
+                case "Research & Development":
+                    return "PreSequel/ResearchAndDevelopment.xaml";
+                case "Hub of Heroism":
+                    return "PreSequel/HubOfHeroism.xaml";
+                case "Tycho's Ribs":
+                    return "PreSequel/TychosRibs.xaml";
+                case "Eleseer":
+                    return "PreSequel/Eleseer.xaml";
+                case "Jackpot":
+                    return "PreSequel/Jackpot.xaml";
+                case "Deck 13½":
+                    return "PreSequel/Deck135.xaml";
+                case "Motherlessboard":
+                    return "PreSequel/Motherlessboard.xaml";
+                case "The Nexus":
+                    return "PreSequel/TheNexus.xaml";
+                case "Holodome":
+                    return "PreSequel/Holodome.xaml";
+                case "Athena":
+                    return "PreSequel/Athena.xaml";
+                case "Wilhelm":
+                    return "PreSequel/Wilhelm.xaml";
+                case "Nisha":
+                    return "PreSequel/Nisha.xaml";
+                case "Fragtrap":
+                    return "PreSequel/Fragtrap.xaml";
+                case "Doppelganger":
+                    return "PreSequel/Doppelganger.xaml";
+                case "Aurelia":
+                    return "PreSequel/Aurelia.xaml";
+                case "Scav":
+                    return "PreSequel/Scav.xaml";
+                case "Glitch":
+                    return "PreSequel/Glitch.xaml";
+                case "Janey Springs":
+                    return "PreSequel/JaneySprings.xaml";
+                case "Nurse Nina":
+                    return "PreSequel/NurseNina.xaml";
+                case "Pickle":
+                    return "PreSequel/Pickle.xaml";
+                case "Zarpedon":
+                    return "PreSequel/Zarpedon.xaml";
+                case "Felicity":
+                    return "PreSequel/Felicity.xaml";
+                case "RedBelly":
+                    return "PreSequel/RedBelly.xaml";
+                case "Gladstone":
+                    return "PreSequel/Gladstone.xaml";
                 case "Borderlands Orange":
                 default:
                     return "DarkOrange.xaml";

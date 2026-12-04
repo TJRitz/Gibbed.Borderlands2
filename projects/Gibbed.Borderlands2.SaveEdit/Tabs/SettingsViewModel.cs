@@ -197,6 +197,51 @@ namespace Gibbed.Borderlands2.SaveEdit
             // an endorsement. Other creators' themes stay out until
             // they say yes.
             "Ki11er Six",
+            // Added 2026-12-04: the full Pre-Sequel pack — 39
+            // themes in Themes/PreSequel/ (the Dec 1 starter four
+            // join the picker here too; they were mapped in
+            // ThemeManager but never listed). Locations in game
+            // order, then the six hunters, Scav, Glitch, and the
+            // TPS cast.
+            "Elpis",
+            "Helios",
+            "Concordia",
+            "Veins of Helios",
+            "Serenity's Waste",
+            "Regolith Range",
+            "Triton Flats",
+            "Stanton's Liver",
+            "Outlands Canyon",
+            "Outlands Spur",
+            "Crisis Scar",
+            "Pity's Fall",
+            "Vorago Solitude",
+            "Lunar Launching Station",
+            "Eye of Helios",
+            "Research & Development",
+            "Hub of Heroism",
+            "Tycho's Ribs",
+            "Eleseer",
+            "Jackpot",
+            "Deck 13½",
+            "Motherlessboard",
+            "The Nexus",
+            "Holodome",
+            "Athena",
+            "Wilhelm",
+            "Nisha",
+            "Fragtrap",
+            "Doppelganger",
+            "Aurelia",
+            "Scav",
+            "Glitch",
+            "Janey Springs",
+            "Nurse Nina",
+            "Pickle",
+            "Zarpedon",
+            "Felicity",
+            "RedBelly",
+            "Gladstone",
             "Custom",
         };
 
@@ -1201,6 +1246,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Added 2026-12-01: the Community fan-tribute themes
             // get their own category.
             "Community",
+            // Added 2026-12-04: the Pre-Sequel pack gets its own
+            // category (per-game packs).
+            "Pre-Sequel",
             "Custom",
         };
 
@@ -1307,6 +1355,46 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Characters";
                 case "Ki11er Six":
                     return "Community";
+                case "Elpis":
+                case "Helios":
+                case "Concordia":
+                case "Veins of Helios":
+                case "Serenity's Waste":
+                case "Regolith Range":
+                case "Triton Flats":
+                case "Stanton's Liver":
+                case "Outlands Canyon":
+                case "Outlands Spur":
+                case "Crisis Scar":
+                case "Pity's Fall":
+                case "Vorago Solitude":
+                case "Lunar Launching Station":
+                case "Eye of Helios":
+                case "Research & Development":
+                case "Hub of Heroism":
+                case "Tycho's Ribs":
+                case "Eleseer":
+                case "Jackpot":
+                case "Deck 13½":
+                case "Motherlessboard":
+                case "The Nexus":
+                case "Holodome":
+                case "Athena":
+                case "Wilhelm":
+                case "Nisha":
+                case "Fragtrap":
+                case "Doppelganger":
+                case "Aurelia":
+                case "Scav":
+                case "Glitch":
+                case "Janey Springs":
+                case "Nurse Nina":
+                case "Pickle":
+                case "Zarpedon":
+                case "Felicity":
+                case "RedBelly":
+                case "Gladstone":
+                    return "Pre-Sequel";
                 case "Custom":
                     return "Custom";
                 default:
