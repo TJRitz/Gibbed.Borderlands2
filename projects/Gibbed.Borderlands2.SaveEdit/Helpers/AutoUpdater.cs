@@ -354,11 +354,35 @@ namespace Gibbed.Borderlands2.SaveEdit
         // exe name, renamed folder with renamed exe. Renames
         // only happen when the current names follow our
         // patterns and the targets are free.
+        // Installed copies (2026-12-03): the Inno Setup
+        // installer drops unins000.exe beside the editor.
+        // Installed copies must never rename their folder or
+        // exe — shortcuts and the uninstall entry point at
+        // those exact paths. The update swap itself (same
+        // file name, per-user folder) keeps working.
+        private static bool IsInstalledCopy(string folder)
+        {
+            try
+            {
+                return string.IsNullOrEmpty(folder) == false &&
+                       File.Exists(Path.Combine(folder, "unins000.exe")) == true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private static string BuildRenameLines(
             string exePath, string folder, string version)
         {
             var lines = new System.Text.StringBuilder();
             lines.Append(string.Format("set \"launch={0}\"\r\n", exePath));
+
+            if (IsInstalledCopy(folder) == true)
+            {
+                return lines.ToString();
+            }
 
             if (IsVersionText(version) == false)
             {

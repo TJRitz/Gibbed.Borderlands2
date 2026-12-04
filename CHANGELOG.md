@@ -8,6 +8,11 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.0.18] - 2026-12-03
+
+### Added
+- **Installable version**: releases now carry a Setup exe alongside the portable zip. It installs per-user (no admin rights), adds a Start Menu shortcut and an uninstaller, and the built-in auto-updater keeps working exactly like the portable copy — installed copies skip the folder/exe version renames so shortcuts always stay valid.
+
 ## [1.0.17] - 2026-12-03
 
 ### Added
