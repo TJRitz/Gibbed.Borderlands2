@@ -88,7 +88,7 @@
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Folder rename actually lands" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                        <Run Text="— The rename script was standing inside the folder it tried to rename, and Windows refuses that — the exe renamed fine, the folder silently did not. The script steps out first now, so the folder rename lands on update and on launch." />
+                        <Run Text="— The rename script was standing inside the folder it tried to rename, and Windows refuses that — the exe renamed fine, the folder silently did not. The script steps out first now, so the folder rename lands on update and on launch. The Backpack and Bank tool rows also wrap instead of hiding buttons in an overflow popup — TJ's Presets and friends stay on screen and clickable — and Sync All asks for its cap every time instead of reusing the last one." />
                     </TextBlock>
                 </StackPanel>
             </Expander>

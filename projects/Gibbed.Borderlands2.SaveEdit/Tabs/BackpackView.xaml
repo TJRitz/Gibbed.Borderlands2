@@ -70,9 +70,34 @@
              checked state shows the pressed face while a panel is open. -->
     </UserControl.Resources>
     <DockPanel Background="{DynamicResource TjBackground}">
-        <ToolBar Name="ButtonBar"
-                 DockPanel.Dock="Top">
-            <xctk:DropDownButton x:Name="NewWeaponDropDownButton"
+        <WrapPanel Name="ButtonBar"
+                 DockPanel.Dock="Top"
+                 Margin="4,4,0,0">
+            <WrapPanel.Resources>
+                <!-- WrapPanel replaces the ToolBar (2026-12-03):
+                     the ToolBar hid half these buttons in its
+                     overflow popup, where dropdowns fought the
+                     overflow popup and clicks died (Terry's
+                     report). Wrapping keeps every button on
+                     screen and clickable. BasedOn keeps the
+                     theme templates. -->
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="MinHeight" Value="40" />
+                    <Setter Property="Margin" Value="0,0,4,4" />
+                </Style>
+                <Style TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+                    <Setter Property="Height" Value="40" />
+                    <Setter Property="Margin" Value="0,0,4,4" />
+                </Style>
+                <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                    <Setter Property="Margin" Value="0,0,4,4" />
+                </Style>
+                <Style TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">
+                    <Setter Property="Margin" Value="0,0,4,4" />
+                </Style>
+            </WrapPanel.Resources>
+
+            <xctk:DropDownButton x:Name="NewWeaponDropDownButton" Height="40" Margin="0,0,4,4"
                                  IsEnabled="{Binding Path=HasWeaponPickerPackages}"
                                  IsOpen="{Binding Path=NewWeaponDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
@@ -124,7 +149,7 @@
                     <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconChevronDown}" Width="8" Height="5" VerticalAlignment="Center" Margin="2,0,0,0" Fill="{DynamicResource TjText}" />
                 </StackPanel>
             </ToggleButton>
-            <xctk:DropDownButton x:Name="NewItemDropDownButton"
+            <xctk:DropDownButton x:Name="NewItemDropDownButton" Height="40" Margin="0,0,4,4"
                                  IsEnabled="{Binding Path=HasDownloadablePackages}"
                                  IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
@@ -226,7 +251,7 @@
                     <Label Content="Delete" />
                 </StackPanel>
             </Button>
-        </ToolBar>
+        </WrapPanel>
         <!-- Add All Weapons panel: StaysOpen=True, so picking a set,
              ticking types or opening the rarity dropdown never closes
              it. Closes only when Add runs (the VM sets
@@ -574,8 +599,33 @@
         <!-- Modified 2026-11-29: Sync Parts picker on its own row so the three
              boxes and the Sync Parts button are always visible. The main toolbar
              is too crowded and used to push them into its overflow menu. -->
-        <ToolBar Name="SyncPartsBar"
-                 DockPanel.Dock="Top">
+        <WrapPanel Name="SyncPartsBar"
+                 DockPanel.Dock="Top"
+                 Margin="4,4,0,0">
+            <WrapPanel.Resources>
+                <!-- WrapPanel replaces the ToolBar (2026-12-03):
+                     the ToolBar hid half these buttons in its
+                     overflow popup, where dropdowns fought the
+                     overflow popup and clicks died (Terry's
+                     report). Wrapping keeps every button on
+                     screen and clickable. BasedOn keeps the
+                     theme templates. -->
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="MinHeight" Value="40" />
+                    <Setter Property="Margin" Value="0,0,4,4" />
+                </Style>
+                <Style TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+                    <Setter Property="Height" Value="40" />
+                    <Setter Property="Margin" Value="0,0,4,4" />
+                </Style>
+                <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                    <Setter Property="Margin" Value="0,0,4,4" />
+                </Style>
+                <Style TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">
+                    <Setter Property="Margin" Value="0,0,4,4" />
+                </Style>
+            </WrapPanel.Resources>
+
             <Label Content="sync parts:"
                    VerticalAlignment="Center" />
             <ComboBox Width="80" Height="40"
@@ -617,7 +667,7 @@
             <Button x:Name="SyncAllButton"
                     Height="40"
                     Click="SyncAll_Click"
-                    ToolTip="Sync All: raise every weapon and item in the backpack to your saved cap (never syncs gear down). Right-click to pick the cap: Normal, TVHM or UVHM plus an OP level, max 80 OP10.">
+                    ToolTip="Sync All: raise every weapon and item in the backpack to the cap you pick (never syncs gear down). Click to pick the cap every time: Normal, TVHM or UVHM plus an OP level, max 80 OP10 — then Sync now.">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Sync All" />
                 </StackPanel>
@@ -678,8 +728,7 @@
                  type. SMGs also get the Hyperion/Dahl grip+stock
                  variants. Command parameters are
                  "type|preset[|variant]". -->
-            <xctk:DropDownButton x:Name="TJPresetsDropDownButton"
-                                 Height="40"
+            <xctk:DropDownButton x:Name="TJPresetsDropDownButton" Height="40" Margin="0,0,4,4"
                                  IsEnabled="{Binding Path=CanApplyTJPresets}"
                                  IsOpen="{Binding Path=TJPresetsDropDownIsOpen, Mode=TwoWay}"
                                  ToolTip="TJ's Presets for the guns you have selected or ticked, grouped by weapon type. Barrel, body and element are never touched.">
@@ -801,7 +850,7 @@
                       Content="disable sanity checker (keep modded parts as-is)"
                       IsChecked="{Binding Path=DisableSanityChecker, Mode=TwoWay}"
                       ToolTip="turn the sanity checker off so modded parts are kept as-is for saves and codes opened or pasted afterwards" />
-        </ToolBar>
+        </WrapPanel>
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="{Binding Path=ListColumnWidth}" />

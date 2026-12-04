@@ -14,6 +14,8 @@ those lines into that version's section.
 - **Folder rename actually lands**: the rename script inherited the editor's working directory — the install folder itself — and Windows will not rename a folder a process is standing in. The exe rename worked; the folder rename silently failed. The script now steps out to the temp folder first, in both the updater and the launch self-heal, so the folder rename lands.
 - **Save Library arrow, centered by construction**: rebuilt with no margins and no transforms — both triangles are drawn with their centroid exactly at the box center, so there is nothing left to misapply. Same size in both states.
 - **Drag hardening**: after the text-run crash, the whole interaction layer was audited for the same failure class (tree walks from mouse sources, unguarded casts). The other walks were already safe; drag start is now also wrapped so a surprise there can never take the editor down — the transfer buttons remain as the fallback.
+- **Inventory toolbars wrap instead of overflowing**: the Backpack and Bank toolbars hid half their buttons in a ToolBar overflow popup, where dropdowns fought the overflow popup (TJ's Presets snapped shut instantly) and clicks died. The tool rows now wrap onto a second line — every button stays on screen and clickable.
+- **Sync All asks every time**: clicking Sync All always opens the cap picker now, instead of silently reusing the last cap. Pick the cap, then Sync now.
 
 ## [1.0.12] - 2026-12-03
 

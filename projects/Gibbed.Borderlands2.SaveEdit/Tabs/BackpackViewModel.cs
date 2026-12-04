@@ -3036,13 +3036,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         // true when the view should open the cap menu.
         public bool SyncAll()
         {
-            if (SettingsViewModel.CurrentSyncAllCapChosen == false)
-            {
-                return true;
-            }
-
-            this.DoSyncAll();
-            return false;
+            // Ask every time (Terry, 2026-12-03): clicking
+            // Sync All always opens the cap picker instead of
+            // silently reusing the last cap. "Sync now" in
+            // the picker runs the sync.
+            return true;
         }
 
         // The cap menu's "Sync now" button: sync to the cap just
