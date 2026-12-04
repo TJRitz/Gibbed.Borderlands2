@@ -89,6 +89,7 @@
                 <Button Style="{StaticResource SkillTileStyle}"
                         ToolTip="{Binding Path=ToolTipText}"
                         Click="SkillTile_Click"
+                        MouseEnter="SkillTile_MouseEnter"
                         MouseRightButtonUp="SkillTile_RightClick">
                     <StackPanel>
                         <TextBlock Text="{Binding Path=DisplayName}"
@@ -189,6 +190,16 @@
                            FontSize="11"
                            Foreground="{DynamicResource TjTextMuted}" />
             </StackPanel>
+            <Border BorderBrush="{DynamicResource TjBorder}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Margin="4,0,4,4"
+                    Padding="6">
+                <TextBlock Text="{Binding Path=SelectedSkillDetail}"
+                           TextWrapping="Wrap"
+                           FontSize="12"
+                           Foreground="{DynamicResource TjText}" />
+            </Border>
             <TextBlock Text="{Binding Path=ModdedNote}"
                        Visibility="{Binding Path=ModdedVisibility}"
                        TextWrapping="Wrap"

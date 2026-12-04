@@ -47,6 +47,18 @@ namespace Gibbed.Borderlands2.SaveEdit
             return element.DataContext as SkillEntryViewModel;
         }
 
+        // Hover a skill tile: show what it does in the detail
+        // readout, like the game's skill screen.
+        private void SkillTile_MouseEnter(object sender, MouseEventArgs e)
+        {
+            var skill = GetSkill(sender);
+            var viewModel = this.DataContext as SkillsViewModel;
+            if (skill != null && viewModel != null)
+            {
+                viewModel.ShowSkillDetail(skill);
+            }
+        }
+
         // Left-click a skill tile: add a point.
         private void SkillTile_Click(object sender, RoutedEventArgs e)
         {
@@ -54,6 +66,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (skill != null)
             {
                 skill.AddPoint();
+                var viewModel = this.DataContext as SkillsViewModel;
+                if (viewModel != null)
+                {
+                    viewModel.ShowSkillDetail(skill);
+                }
             }
         }
 

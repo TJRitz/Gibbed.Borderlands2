@@ -81,6 +81,36 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Skill detail readout (2026-12-04): the hovered/clicked
+        // skill's name, what it does, and its per-rank effect —
+        // the game's skill-screen text, inside the editor.
+        private string _SelectedSkillDetail =
+            "Hover a skill to see what it does.";
+
+        public string SelectedSkillDetail
+        {
+            get { return this._SelectedSkillDetail; }
+        }
+
+        public void ShowSkillDetail(SkillEntryViewModel skill)
+        {
+            if (skill == null)
+            {
+                return;
+            }
+
+            var text = skill.DisplayName + " — " + skill.GradeText;
+            var description = skill.DescriptionText;
+            text += description != null
+                ? "\n" + description
+                : "\nNo description for this skill yet.";
+            if (this._SelectedSkillDetail != text)
+            {
+                this._SelectedSkillDetail = text;
+                this.NotifyOfPropertyChange(nameof(SelectedSkillDetail));
+            }
+        }
+
         public string ClassDisplayName
         {
             get { return this._ClassDisplayName; }
@@ -1538,11 +1568,43 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this.Grade > 0; }
         }
 
+        // What the skill does (2026-12-04): description + per-rank
+        // effect from SkillDescriptions.json, shown in the tile
+        // tooltip and the detail readout, like the game's skill
+        // screen. Null for skills the dataset doesn't cover.
+        public string DescriptionText
+        {
+            get
+            {
+                var description = SkillDescriptions.For(this.Code);
+                if (description == null)
+                {
+                    return null;
+                }
+
+                var text = description.Description ?? "";
+                if (string.IsNullOrEmpty(description.PerRank) == false)
+                {
+                    text += (text.Length > 0 ? "\n" : "") + description.PerRank;
+                }
+
+                return text.Length > 0 ? text : null;
+            }
+        }
+
         public string ToolTipText
         {
             get
             {
-                return $"{this.DisplayName} ({this.Code})\nLeft-click: add a point. Right-click: remove a point.";
+                var text = this.DisplayName;
+                var description = this.DescriptionText;
+                if (description != null)
+                {
+                    text += "\n" + description;
+                }
+
+                text += "\nLeft-click: add a point. Right-click: remove a point.";
+                return text;
             }
         }
 

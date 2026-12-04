@@ -1,0 +1,1097 @@
+{
+ "GD_Gladiator_Skills.ActionSkill.Skill_Gladiator": {
+  "name": "Kinetic Aspis",
+  "description": "Athena raises her Aspis shield, which blocks and absorbs frontal damage; when it ends or is thrown, the Aspis flies at an enemy and deals damage based on what it absorbed.",
+  "perRank": "Action skill: 11 second duration, 16 second cooldown. Absorbed damage is stored and added to the throw's damage."
+ },
+ "GD_Enforcer_Skills.ActionSkill.Skill_AirPower": {
+  "name": "Wolf and Saint",
+  "description": "Wilhelm deploys two drones: Wolf, a combat drone that shoots enemies, and Saint, a support drone that restores Wilhelm's shields and health.",
+  "perRank": "Action skill: Wolf fights alongside you while Saint keeps your shields and health topped up for the duration."
+ },
+ "GD_Lawbringer_Skills.ActionSkill.Skill_Showdown": {
+  "name": "Showdown",
+  "description": "Nisha automatically aims at enemies and gains large boosts to gun damage, fire rate, reload speed, accuracy, recoil control and bullet speed; flicking the aim stick switches targets. Sniper rifles and rocket launchers do not get the damage bonus.",
+  "perRank": "Action skill: 6 second duration, 16 second cooldown. +42% gun damage, +15% fire rate, +125% reload speed, +15% accuracy, +50% bullet speed while active."
+ },
+ "GD_Prototype_Skills_GBX.ActionSkill.Skill_VaultHunterEXE": {
+  "name": "VaultHunter.EXE",
+  "description": "Claptrap runs a random combat subroutine chosen from the packages he has unlocked, granting powerful temporary effects that change how he fights.",
+  "perRank": "Action skill: activates one unlocked subroutine package (such as Gun Wizard, Pirate Ship Mode or Laser Inferno) for a short time."
+ },
+ "Crocus_Baroness_ActionSkill.ActionSkill.Skill_ColdAsIce": {
+  "name": "Cold as Ice",
+  "description": "Aurelia throws her Frost Diadem Shard, which attaches to an enemy and deals cryo damage over time; she can redirect it to a new target, and it returns to her when the skill ends.",
+  "perRank": "Action skill: 21 second duration, 35 second cooldown. The shard deals continuous cryo damage to its host."
+ },
+ "Quince_Doppel_Skills.ActionSkill.Skill_SummonDigiJack": {
+  "name": "Expendable Assets",
+  "description": "Jack summons two Digi-Jacks, holographic copies of himself that fight beside him; when one is destroyed or expires, another takes its place. Cancelling early refunds part of the cooldown.",
+  "perRank": "Action skill: 40 second duration, 40 second cooldown. Two Digi-Jacks active at a time, replaced as they fall."
+ },
+ "Quince_Doppel_Streaming.ActionSkill.Skill_Doppelganging": {
+  "name": "Expendable Assets",
+  "description": "Jack summons two Digi-Jacks, holographic copies of himself that fight beside him; when one is destroyed or expires, another takes its place. Cancelling early refunds part of the cooldown.",
+  "perRank": "Action skill: 40 second duration, 40 second cooldown. Two Digi-Jacks active at a time, replaced as they fall."
+ },
+ "GD_Gladiator_Skills.Phalanx.Ephodos": {
+  "name": "Ephodos",
+  "description": "While the Aspis is raised, Athena moves faster and deals more gun damage.",
+  "perRank": "+4% movement speed and +4% gun damage per rank while holding the Aspis (up to +20% each at rank 5)."
+ },
+ "GD_Gladiator_Skills.Phalanx.Invictus": {
+  "name": "Invictus",
+  "description": "Increases the damage the Aspis deals when thrown.",
+  "perRank": "+7% thrown Aspis damage per rank (up to +35% at rank 5)."
+ },
+ "GD_Gladiator_Skills.Phalanx.HoldTheLine": {
+  "name": "Hold the Line",
+  "description": "Extends how long Athena can hold the Aspis before it is automatically thrown.",
+  "perRank": "+1.1 seconds of Aspis duration per rank (up to +5.5 seconds at rank 5)."
+ },
+ "GD_Gladiator_Skills.Phalanx.Vanguard": {
+  "name": "Vanguard",
+  "description": "While the Aspis is active, Athena and nearby allies regenerate health, and the regeneration grows stronger as the Aspis absorbs damage.",
+  "perRank": "+0.5% max health regenerated per second per rank (up to 2.5%/s at rank 5), increasing further as the Aspis absorbs damage."
+ },
+ "GD_Gladiator_Skills.Phalanx.PrismaticAegis": {
+  "name": "Prismatic Aegis",
+  "description": "The Aspis stores the elemental damage types it absorbs, and when thrown it deals damage of every stored type, with each element drawing on its own absorbed-damage pool.",
+  "perRank": "1 point: the Aspis can store and deal fire, shock, corrosive and cryo damage in addition to its normal damage."
+ },
+ "GD_Gladiator_Skills.Phalanx.Clear": {
+  "name": "Clear!",
+  "description": "When the Aspis is thrown, its explosion instantly revives allies caught in the blast, and Athena deals bonus damage while in Fight For Your Life.",
+  "perRank": "1 point: thrown Aspis grants Second Wind to allies in the blast radius; +40% damage while in Fight For Your Life."
+ },
+ "GD_Gladiator_Skills.Phalanx.Stalwart": {
+  "name": "Stalwart",
+  "description": "The Aspis absorbs a share of the damage dealt by allies' guns, letting teammates charge it up, and Athena's maximum health increases.",
+  "perRank": "+20% of friendly-fire damage absorbed per rank and +5% maximum health per rank (up to 100% absorption and +25% health at rank 5)."
+ },
+ "GD_Gladiator_Skills.Phalanx.UnitedFront": {
+  "name": "United Front",
+  "description": "Damage absorbed by the Aspis is converted into shield energy for Athena and nearby allies, and her maximum shield capacity increases.",
+  "perRank": "+4% shield capacity per rank; 5% of absorbed damage per rank is converted into shields for you and nearby allies (up to +20% capacity and 25% conversion at rank 5)."
+ },
+ "GD_Gladiator_Skills.Phalanx.PrepareForGlory": {
+  "name": "Prepare for Glory",
+  "description": "Raising the Aspis taunts nearby enemies into attacking Athena, and each enemy that damages the Aspis grants a stack that increases her gun damage, lasting briefly after the throw.",
+  "perRank": "+2% gun damage per stack per rank (up to +10% per stack at rank 5); one stack per enemy that hits the Aspis."
+ },
+ "GD_Gladiator_Skills.Phalanx.ReturningFire": {
+  "name": "Return Fire",
+  "description": "While raised, the Aspis has a chance to reflect incoming bullets and lasers back at attackers while still absorbing their energy.",
+  "perRank": "+10% chance per rank to reflect bullets and lasers (up to 50% at rank 5)."
+ },
+ "GD_Gladiator_Skills.Phalanx.User": {
+  "name": "Wrath of the Goddess",
+  "description": "The thrown Aspis ricochets between up to four additional enemies before returning to Athena, dealing less damage with each bounce.",
+  "perRank": "1 point: Aspis ricochets to up to 4 extra enemies, losing 33% damage per ricochet."
+ },
+ "GD_Gladiator_Skills.Xiphos.ClarityOfPurpose": {
+  "name": "Clarity of Purpose",
+  "description": "Increases Athena's maximum health and melee damage.",
+  "perRank": "+3% maximum health and +5% melee damage per rank (up to +15% health and +25% melee at rank 5)."
+ },
+ "GD_Gladiator_Skills.Xiphos.Gun-kata": {
+  "name": "Gun Kata",
+  "description": "Increases gun damage, and shooting an enemy briefly boosts Athena's melee damage.",
+  "perRank": "+3% gun damage per rank; after shooting an enemy, +10% melee damage per rank for a short time (up to +15% gun and +50% melee at rank 5)."
+ },
+ "GD_Gladiator_Skills.Xiphos.FinalVictory": {
+  "name": "Omega-Senshu",
+  "description": "Athena deals increased damage of all kinds to enemies below half health.",
+  "perRank": "+7% damage per rank against enemies with less than 50% health remaining (up to +35% at rank 5)."
+ },
+ "GD_Gladiator_Skills.Xiphos.Mercurial": {
+  "name": "Mercurial",
+  "description": "Killing an enemy briefly increases Athena's movement speed and damage resistance.",
+  "perRank": "+4% movement speed per rank and damage resistance per rank for 7 seconds on kill (up to +20% speed and about 20% resistance at rank 5; resistance has diminishing returns)."
+ },
+ "GD_Gladiator_Skills.Xiphos.Rend": {
+  "name": "Rend",
+  "description": "Athena's melee attacks make enemies bleed, dealing non-elemental damage over time that hits harder against healthier targets and benefits from melee bonuses.",
+  "perRank": "1 point: melee hits inflict a 12 second bleed; damage rises by up to +100% against high-health targets."
+ },
+ "GD_Gladiator_Skills.Xiphos.Bloodlust": {
+  "name": "Bloodlust",
+  "description": "Athena regenerates health for each enemy currently bleeding from Rend.",
+  "perRank": "+0.8% max health regenerated per second per rank for each bleeding enemy (up to 4%/s per enemy at rank 5)."
+ },
+ "GD_Gladiator_Skills.Xiphos.Epicenter": {
+  "name": "Epicenter",
+  "description": "Athena's slam generates a singularity that pulls nearby enemies toward her and deals bonus damage.",
+  "perRank": "1 point: slams pull enemies in with a singularity and deal extra damage."
+ },
+ "GD_Gladiator_Skills.Xiphos.Tear": {
+  "name": "Tear",
+  "description": "Athena deals increased gun damage to bleeding enemies.",
+  "perRank": "+7% gun damage per rank against bleeding targets (up to +35% at rank 5)."
+ },
+ "GD_Gladiator_Skills.Xiphos.FuryOfTheArena": {
+  "name": "Fury of the Arena",
+  "description": "For each bleeding enemy, Athena gains increased fire rate and reload speed.",
+  "perRank": "+2% fire rate and +2% reload speed per rank for each bleeding enemy (up to +10% each per enemy at rank 5)."
+ },
+ "GD_Gladiator_Skills.Xiphos.YouveGotRedonYou": {
+  "name": "You've Got Red on You",
+  "description": "Enemies killed by Athena's melee attacks or while bleeding explode, damaging nearby enemies; higher ranks make the explosion stronger and larger.",
+  "perRank": "Bleeding or melee-killed enemies explode; explosion damage and radius grow with rank."
+ },
+ "GD_Gladiator_Skills.Xiphos.BladeSurge": {
+  "name": "Blood Rush",
+  "description": "Melee override: Athena dashes to an enemy and strikes for bonus melee damage. The cooldown resets if the strike kills the target or makes it bleed.",
+  "perRank": "1 point: dashing melee attack dealing +40% damage, 10 second cooldown, reset on kill or bleed."
+ },
+ "GD_Gladiator_Skills.CeraunicStorm.Maelstrom": {
+  "name": "Maelstrom",
+  "description": "Dealing incendiary or shock damage builds Maelstrom stacks, and every stack increases all of Athena's elemental damage; stacks decay over time, faster at high counts.",
+  "perRank": "1 point: +0.4% elemental damage per Maelstrom stack, up to 999 stacks (+399.6% at maximum)."
+ },
+ "GD_Gladiator_Skills.CeraunicStorm.StormWeaving": {
+  "name": "Storm Weaving",
+  "description": "Swapping weapons briefly increases Athena's fire rate and elemental effect chance.",
+  "perRank": "+7.5% fire rate and +25% elemental effect chance per rank for 9 seconds after swapping (up to +30% fire rate and +100% effect chance at rank 4)."
+ },
+ "GD_Gladiator_Skills.CeraunicStorm.Conduit_V2": {
+  "name": "Conduit",
+  "description": "While at least one enemy is electrocuted, Athena regenerates shields based on her Maelstrom stacks.",
+  "perRank": "+0.02% shield regeneration per second per rank for each Maelstrom stack (at rank 5, 100 stacks give 10% shields per second)."
+ },
+ "GD_Gladiator_Skills.CeraunicStorm.GatheringTempest": {
+  "name": "Gathering Tempest",
+  "description": "Increases magazine size and reload speed for all of Athena's guns.",
+  "perRank": "+8% magazine size and +5% reload speed per rank (up to +40% magazine and +25% reload at rank 5)."
+ },
+ "GD_Gladiator_Skills.CeraunicStorm.Smite_V2": {
+  "name": "Smite",
+  "description": "While airborne with at least 10 Maelstrom stacks, shooting an enemy calls down incendiary and shock damage on it, scaled by Athena's current stacks.",
+  "perRank": "1 point: airborne shots smite the target with fire and shock damage based on Maelstrom stacks; 12 second cooldown."
+ },
+ "GD_Gladiator_Skills.CeraunicStorm.Unrelenting": {
+  "name": "Unrelenting",
+  "description": "Killing an enemy briefly increases Athena's weapon swap speed and fire rate based on her Maelstrom stacks.",
+  "perRank": "On kill: +0.08% swap speed and +0.06% fire rate per rank for each Maelstrom stack (at rank 5, 100 stacks give +40% swap speed and +30% fire rate)."
+ },
+ "GD_Gladiator_Skills.CeraunicStorm.ElementalBarrage": {
+  "name": "Elemental Barrage",
+  "description": "While Storm Weaving is active, Athena's shots have a chance not to consume ammo, and the chance grows with her Maelstrom stacks.",
+  "perRank": "+6% chance per rank for shots to not consume ammo, plus +0.02% per rank per Maelstrom stack (up to 30% + 0.1% per stack at rank 5)."
+ },
+ "GD_Gladiator_Skills.CeraunicStorm.Superconductor": {
+  "name": "Superconductor",
+  "description": "When the raised Aspis is struck, it may shock nearby enemies and grant Athena bonus Maelstrom stacks.",
+  "perRank": "+10% chance per rank to shock nearby enemies when the Aspis is hit, granting +5 Maelstrom stacks (up to 50% chance at rank 5)."
+ },
+ "GD_Gladiator_Skills.CeraunicStorm.ZeusRage": {
+  "name": "Zeus' Rage",
+  "description": "Throwing the Aspis creates a lingering storm of fire and lightning where it strikes, dealing area damage that grows with the damage the Aspis absorbed and Athena's Maelstrom stacks.",
+  "perRank": "1 point: thrown Aspis leaves a fire-and-lightning storm at the impact point."
+ },
+ "GD_Gladiator_Skills.CeraunicStorm.FlashFreeze": {
+  "name": "Flash Freeze",
+  "description": "Freezing an enemy locks Athena's Maelstrom stacks in place for a short time, so she can neither gain nor lose them.",
+  "perRank": "+1 second of frozen Maelstrom stacks per rank when you freeze an enemy (up to 5 seconds at rank 5)."
+ },
+ "GD_Gladiator_Skills.CeraunicStorm.Overload": {
+  "name": "Overload",
+  "description": "Killing an electrocuted or burning enemy may spread those status effects to nearby enemies and grant Athena bonus Maelstrom stacks.",
+  "perRank": "+9% chance per rank to spread status effects on kill, granting +4 Maelstrom stacks per rank (double if the enemy had both effects; up to 45% chance and 20 stacks at rank 5)."
+ },
+ "GD_Gladiator_Skills.CeraunicStorm.HadesShackles": {
+  "name": "Hades' Shackles",
+  "description": "Slamming tethers nearby enemies to Athena with shock energy for a few seconds, granting Maelstrom stacks; each tethered enemy then erupts in an incendiary nova.",
+  "perRank": "1 point: slam tethers nearby enemies for 3 seconds, +20 Maelstrom stacks per enemy affected, then each releases an incendiary nova."
+ },
+ "Crocus_Baroness_Huntress.Skills.Markswoman": {
+  "name": "Markswoman",
+  "description": "Increases critical hit damage and aim speed with all gun types.",
+  "perRank": "+6% critical hit damage and +20% aim speed per rank (up to +30% crit damage and +100% aim speed at rank 5)."
+ },
+ "Crocus_Baroness_Huntress.Skills.OnlyTheBest": {
+  "name": "Only the Best",
+  "description": "Increases bullet speed with all guns and magazine size for sniper rifles.",
+  "perRank": "+20% bullet speed and +1 sniper rifle magazine size per rank (up to +100% bullet speed and +5 magazine at rank 5)."
+ },
+ "Crocus_Baroness_Huntress.Skills.CullingTheHerd": {
+  "name": "Culling the Herd",
+  "description": "Scoring a critical hit briefly increases Aurelia's gun damage.",
+  "perRank": "+6% gun damage per rank for a few seconds after a critical hit (up to +30% at rank 5)."
+ },
+ "Crocus_Baroness_Huntress.Skills.LongRangeKiller": {
+  "name": "Long-Range Killer",
+  "description": "Aurelia's shots deal bonus damage based on her distance to the target; the farther away she is, the greater the bonus.",
+  "perRank": "1 point: up to +60% bonus damage at long range, scaling with distance."
+ },
+ "Crocus_Baroness_Huntress.Skills.WarningShot": {
+  "name": "Warning Shot",
+  "description": "Missing a shot with a sniper rifle briefly boosts Aurelia's fire rate, accuracy, critical hit damage and weapon swap speed with all guns.",
+  "perRank": "+7% fire rate, +9% accuracy, +7% critical hit damage and +10% weapon swap speed per rank after a missed sniper shot (up to +35%/+45%/+35%/+50% at rank 5)."
+ },
+ "Crocus_Baroness_Huntress.Skills.SilverLining": {
+  "name": "Silver Lining",
+  "description": "Killing an enemy with a critical hit adds a bullet directly into Aurelia's magazine; does not work with rocket launchers.",
+  "perRank": "1 point: critical-hit kills add 1 bullet to your magazine."
+ },
+ "Crocus_Baroness_Huntress.Skills.INeverMiss": {
+  "name": "I Never Miss",
+  "description": "Hitting enemies with a sniper rifle builds stacks that increase sniper critical hit damage, with critical hits granting two stacks; missing a shot loses all stacks.",
+  "perRank": "+0.7% sniper critical hit damage per stack per rank, up to 999 stacks (at rank 5, +3.5% per stack; 100 stacks give +350%)."
+ },
+ "Crocus_Baroness_Huntress.Skills.MagicBullet": {
+  "name": "Magic Bullet",
+  "description": "Scoring a critical hit with a sniper rifle regenerates Aurelia's health and creates a healing nova around the target that heals allies and instantly revives anyone in Fight For Your Life within it.",
+  "perRank": "1 point: sniper crits regenerate up to 7.5% max health per second and release a healing nova worth up to 25% max health that grants Second Wind."
+ },
+ "Crocus_Baroness_Huntress.Skills.WaitForIt": {
+  "name": "Wait for It...",
+  "description": "Missing a shot with a sniper rifle grants a stack that increases sniper damage; damaging an enemy with a sniper rifle consumes all stacks.",
+  "perRank": "+1.5% sniper rifle damage per stack per rank, up to 10 stacks (at rank 5, +7.5% per stack, +75% at 10 stacks)."
+ },
+ "Crocus_Baroness_Huntress.Skills.LargeCalibur": {
+  "name": "Large Caliber",
+  "description": "Increases gun damage and reload speed at the cost of magazine size.",
+  "perRank": "+10% gun damage and +5% reload speed per rank, with reduced magazine size (up to +50% damage and +25% reload at rank 5)."
+ },
+ "Crocus_Baroness_Huntress.Skills.PrudentPrudence": {
+  "name": "Prudent Prudence",
+  "description": "After Aurelia takes melee damage or her fully charged shield is depleted, she briefly gains movement speed, reload speed and gun damage.",
+  "perRank": "+6% movement speed, +8% reload speed and +6% gun damage per rank when triggered (up to +30%/+40%/+30% at rank 5)."
+ },
+ "Crocus_Baroness_Huntress.Skills.CustomLoads": {
+  "name": "Custom Loads",
+  "description": "While aiming down a sniper rifle's scope, an elemental wheel cycles; firing adds bonus damage of the shown element, and critical hits also trigger a small elemental nova.",
+  "perRank": "1 point: scoped sniper shots add bonus elemental damage equal to 30% of damage dealt; crits add a nova worth 15%."
+ },
+ "Crocus_Baroness_ColdMoney.Skills.Avalanche": {
+  "name": "Avalanche",
+  "description": "Dealing cryo damage to an enemy grants an Avalanche stack (one per enemy), and each stack increases Aurelia's cryo damage and freeze chance; stacks decay slowly, and quickly when she deals incendiary damage or enters Fight For Your Life.",
+  "perRank": "+0.15% cryo damage and +0.08% freeze chance per stack per rank, up to 100 stacks (at rank 5, +0.75% and +0.4% per stack; 100 stacks give +75% cryo damage and +40% freeze chance)."
+ },
+ "Crocus_Baroness_ColdMoney.Skills.BitterRiposte": {
+  "name": "Bitter Riposte",
+  "description": "Taking damage while Aurelia's shield is fully charged fires a homing ice dart at the attacker, dealing cryo damage that grows with rank.",
+  "perRank": "Ice dart damage scales with rank; fires whenever you are damaged with a full shield."
+ },
+ "Crocus_Baroness_ColdMoney.Skills.FrigidTouch": {
+  "name": "Frigid Touch",
+  "description": "Kill skill: for a short time after a kill, a portion of the cryo damage Aurelia deals is converted into healing.",
+  "perRank": "2% of cryo damage dealt is converted to health per rank (up to 10% at rank 5)."
+ },
+ "Crocus_Baroness_ColdMoney.Skills.ShortSummer": {
+  "name": "Short Summer",
+  "description": "Dealing cryo damage while Cold as Ice is active builds stacks that improve Aurelia's action skill cooldown rate and shield recharge delay; stacks decay after the skill ends and are lost when it is activated.",
+  "perRank": "+0.15% action skill cooldown rate and -0.2% shield recharge delay per stack per rank, up to 200 stacks (at rank 5, +0.75% and -1% per stack)."
+ },
+ "Crocus_Baroness_ColdMoney.Skills.WintersFury": {
+  "name": "Winter's Fury",
+  "description": "Activating Cold as Ice knocks back all nearby enemies, and redirecting the shard knocks them back again; each enemy can only be knocked back once every few seconds.",
+  "perRank": "1 point: activating or redirecting Cold as Ice knocks back nearby enemies."
+ },
+ "Crocus_Baroness_ColdMoney.Skills.FragmentRain": {
+  "name": "Fragment Rain",
+  "description": "When the Frost Shard attaches to an enemy, it may spawn ice fragments that fly to nearby enemies and deal cryo damage.",
+  "perRank": "1 point: 35% chance for the shard to spawn damaging ice fragments on attach."
+ },
+ "Crocus_Baroness_ColdMoney.Skills.ColdAdvance": {
+  "name": "Cold Advance",
+  "description": "Increases critical hit damage, and scoring critical hits while Cold as Ice is active extends its duration, with diminishing returns.",
+  "perRank": "+6% critical hit damage per rank (up to +30% at rank 5); crits during Cold as Ice extend it by up to +0.5 seconds per rank."
+ },
+ "Crocus_Baroness_ColdMoney.Skills.Frostbite": {
+  "name": "Frostbite",
+  "description": "Enemies damaged by the Frost Shard or ice fragments become Frostbitten, taking increased cryo damage, with an even larger bonus against their shields.",
+  "perRank": "+7% cryo damage taken per rank, and +11% per rank against shields (up to +35% and +55% at rank 5)."
+ },
+ "Crocus_Baroness_ColdMoney.Skills.PolarVortex": {
+  "name": "Polar Vortex",
+  "description": "The Frost Shard can create a singularity that pulls enemies together when it attaches.",
+  "perRank": "1 point: shard creates a singularity on attach (100% chance the first time, 35% on later attaches)."
+ },
+ "Crocus_Baroness_ColdMoney.Skills.Whiteout": {
+  "name": "Whiteout",
+  "description": "While Cold as Ice is active, enemies near Aurelia deal reduced damage; the reduction grows with each rank but with diminishing returns.",
+  "perRank": "Nearby enemy damage reduced by about 17% at rank 1, rising to 50% at rank 5."
+ },
+ "Crocus_Baroness_ColdMoney.Skills.WintersVeil": {
+  "name": "Winter's Veil",
+  "description": "When Aurelia is struck by a melee attack or her shield is depleted, she emits a cryo nova with a high chance to freeze nearby enemies; the nova grows stronger with rank.",
+  "perRank": "Cryo nova damage scales with rank; triggers on melee hits taken or shield depletion."
+ },
+ "Crocus_Baroness_ColdMoney.Skills.Wintertide": {
+  "name": "Wintertide",
+  "description": "Kill skill: Aurelia's non-cryo guns add cryo damage to their shots, and her cryo guns deal even more cryo damage.",
+  "perRank": "1 point: on kill, all guns deal +25% bonus cryo damage for a short time."
+ },
+ "Crocus_Baroness_Servant.Skills.ContractualObligations": {
+  "name": "Contractual Obligations",
+  "description": "Co-op skill: an ally who melee-attacks Aurelia signs her contract, becoming her Servant while she becomes their Master; the Master gains gun damage and the Servant gains shield capacity.",
+  "perRank": "1 point: Master gains +15% gun damage; Servant gains +10% shield capacity."
+ },
+ "Crocus_Baroness_Servant.Skills.Duchess": {
+  "name": "Duchess",
+  "description": "Killing an enemy grants a Duchess stack that increases Aurelia's accuracy; stacks are lost if she or her Servant dies.",
+  "perRank": "+0.8% accuracy per stack; stack cap is 50 at rank 1 and 100 at rank 2 (up to +80% accuracy at 100 stacks)."
+ },
+ "Crocus_Baroness_Servant.Skills.Valet": {
+  "name": "Valet",
+  "description": "When Aurelia's Servant kills an enemy, she gains a Valet stack, and both Master and Servant gain reload speed for each stack.",
+  "perRank": "Per stack per rank: Master +0.2% reload speed, Servant +0.15% reload speed, up to 100 stacks (at rank 2, +40% and +30% at 100 stacks)."
+ },
+ "Crocus_Baroness_Servant.Skills.ProtectYourAssets": {
+  "name": "Protect Your Assets",
+  "description": "Increases shield capacity and maximum health for both Aurelia and her Servant.",
+  "perRank": "Per rank: Master +4% shield capacity and +3% max health; Servant +3% shield capacity and +1% max health (up to +20%/+15% and +15%/+5% at rank 5)."
+ },
+ "Crocus_Baroness_Servant.Skills.QualityNotQuantity": {
+  "name": "Quality Not Quantity",
+  "description": "Aurelia gains gun damage and fire rate when using blue-rarity or better guns, but loses both when using green-rarity or worse guns.",
+  "perRank": "With blue-or-better guns: +5% gun damage and +3% fire rate per rank (up to +25%/+15% at rank 5). With green-or-worse guns: -1% gun damage and -1% fire rate per rank."
+ },
+ "Crocus_Baroness_Servant.Skills.YouFirst": {
+  "name": "You First",
+  "description": "Kill skill: when Aurelia kills an enemy, part of her Servant's shield is restored.",
+  "perRank": "1 point: kills restore 55% of your Servant's shield."
+ },
+ "Crocus_Baroness_Servant.Skills.ExcellentShotMadam": {
+  "name": "Excellent Shot, Madam",
+  "description": "Enemies damaged by Aurelia's Servant become Set Up; when Aurelia damages a Set Up enemy, it takes bonus cryo damage and the setup is consumed.",
+  "perRank": "1 point: your hits on enemies your Servant damaged deal bonus cryo damage."
+ },
+ "Crocus_Baroness_Servant.Skills.AllGloryToTheMaster": {
+  "name": "All Glory to the Master",
+  "description": "Killing an enemy first damaged by her Servant converts a Valet stack into a Glory stack, and both Master and Servant gain critical hit damage for each Glory stack.",
+  "perRank": "1 point: Master +0.4% critical hit damage and Servant +0.2% per Glory stack, up to 250 stacks (+100% and +50% at maximum)."
+ },
+ "Crocus_Baroness_Servant.Skills.KeepYourChinUp": {
+  "name": "Keep Your Chin Up",
+  "description": "While bound by a contract, kills by either Aurelia or her Servant restore health to the other party.",
+  "perRank": "Restores 1.9% of the other party's max health per rank on kill (up to 9.5% at rank 5)."
+ },
+ "Crocus_Baroness_Servant.Skills.NextToCleanliness": {
+  "name": "Next to Cleanliness",
+  "description": "Increases gun damage and reload speed with guns that are not incendiary, corrosive or explosive (non-elemental, shock and cryo guns).",
+  "perRank": "+4% gun damage and +4% reload speed per rank with qualifying guns (up to +20% each at rank 5)."
+ },
+ "Crocus_Baroness_Servant.Skills.Podsnappery": {
+  "name": "Podsnappery",
+  "description": "Improves Aurelia's shield recharge delay and fire rate, with the bonuses growing stronger the lower her health is.",
+  "perRank": "Up to +7% fire rate and -7% shield recharge delay per rank, scaling with missing health (up to 35% each at rank 5)."
+ },
+ "Crocus_Baroness_Servant.Skills.SaveTheQueen": {
+  "name": "Save the Queen",
+  "description": "An enemy that melee-attacks Aurelia is marked; if her Servant damages a marked enemy, it takes cryo damage and the mark is consumed. The damage grows with rank.",
+  "perRank": "Marked-enemy cryo damage scales with rank; triggered by your Servant damaging the marked enemy."
+ },
+ "Crocus_Baroness_Servant.Skills.ABackhandToRemember": {
+  "name": "A Backhand to Remember",
+  "description": "Melee override: Aurelia backhands an enemy, knocking it back and dealing cryo damage, then briefly gains movement and reload speed.",
+  "perRank": "1 point: backhand deals cryo damage with knockback, then +20% movement speed and +20% reload speed for a short time."
+ },
+ "GD_Prototype_Skills.Boomtrap.DropTheHammer": {
+  "name": "Drop the Hammer",
+  "description": "Reloading briefly increases Claptrap's fire rate and reload speed at the cost of accuracy.",
+  "perRank": "On reload: +5% fire rate, +5% reload speed and -2% accuracy per rank (up to +25%/+25%/-10% at rank 5)."
+ },
+ "GD_Prototype_Skills.Boomtrap.KillBot": {
+  "name": "Killbot",
+  "description": "Killing an enemy restores Claptrap's health based on how much he is missing, but drains some of his shields.",
+  "perRank": "Kills restore up to 7% max health (more when health is lower); drains 2% max shields per rank."
+ },
+ "GD_Prototype_Skills.Boomtrap.CoincidentalCombustion": {
+  "name": "Coincidental Combustion",
+  "description": "Shots from non-explosive guns have a chance to deal bonus explosive damage.",
+  "perRank": "+7% chance per rank for non-explosive shots to deal bonus explosive damage (up to 35% at rank 5)."
+ },
+ "GD_Prototype_Skills.Boomtrap.Repulsive": {
+  "name": "Repulsive",
+  "description": "When Claptrap is hit by a melee attack, he emits a blastwave that knocks back and damages nearby enemies; the blast grows with rank.",
+  "perRank": "Melee hits trigger a knockback blastwave; 5 second cooldown; damage and radius grow with rank."
+ },
+ "GD_Prototype_Skills.Boomtrap.SecondWindByTediore": {
+  "name": "Second Wind (by Tediore)",
+  "description": "When Claptrap enters Fight For Your Life, he throws out an exploding copy of himself that seeks enemies and detonates with elemental novas, helping him earn a Second Wind.",
+  "perRank": "1 point: entering Fight For Your Life deploys an exploding clone that hunts enemies."
+ },
+ "GD_Prototype_Skills.Boomtrap.IAmRubberYouAreGlue": {
+  "name": "I Am Rubber, You Are Glue",
+  "description": "Killing an enemy briefly makes Claptrap reflect a share of incoming bullets, and unlocks the Torgue Fiesta package for VaultHunter.EXE.",
+  "perRank": "1 point: kills grant 25% bullet reflection for a short time; adds the Torgue Fiesta subroutine package."
+ },
+ "GD_Prototype_Skills.Boomtrap.LoadNSplode": {
+  "name": "Load 'n' Splode",
+  "description": "Reloading builds stacks that increase Claptrap's explosive damage, up to five stacks.",
+  "perRank": "+4% explosive damage per rank per reload stack, up to 5 stacks (up to +20% per stack at rank 5)."
+ },
+ "GD_Prototype_Skills.Boomtrap.StartWithABang": {
+  "name": "Start With a Bang",
+  "description": "The first shot after reloading creates an explosive nova around Claptrap, at the cost of a little of his current health.",
+  "perRank": "First shot after a reload triggers an explosive nova; costs 1% of current health per rank."
+ },
+ "GD_Prototype_Skills.Boomtrap.HyperionPunch": {
+  "name": "Hyperion Punch",
+  "description": "Melee attacks build explosive stacks; at five stacks, Claptrap's next melee becomes a powerful incendiary punch.",
+  "perRank": "5 melee stacks convert the next melee into a bonus-damage incendiary punch."
+ },
+ "GD_Prototype_Skills.Boomtrap.OneLastThing": {
+  "name": "One Last Thing",
+  "description": "The last shot in Claptrap's magazine deals greatly increased damage, with a reduced bonus for small magazines.",
+  "perRank": "+80% damage per rank on the last shot in the magazine (up to +400% at rank 5; reduced if the magazine holds fewer than 8 rounds)."
+ },
+ "GD_Prototype_Skills.Boomtrap.LivinNearTheEdge": {
+  "name": "Livin' Near the Edge",
+  "description": "Claptrap gains fire rate and reload speed as his health and shields drop, up to a large bonus when both are low, and unlocks the Pirate Ship Mode package for VaultHunter.EXE.",
+  "perRank": "1 point: up to +100% fire rate and +100% reload speed at low health and shields; adds the Pirate Ship Mode subroutine package."
+ },
+ "GD_Prototype_Skills.ILoveYouGuys.BestBuds4Life": {
+  "name": "Best Buds 4 Life",
+  "description": "Reviving an ally grants both Claptrap and the revived ally damage resistance and health regeneration, and improves Claptrap's Fight For Your Life performance.",
+  "perRank": "Revives grant +7% damage resistance and +0.5% max health regeneration per second per rank; +5% Fight For Your Life gun damage and duration per rank."
+ },
+ "GD_Prototype_Skills.ILoveYouGuys.ManiacalLaughter": {
+  "name": "Maniacal Laughter",
+  "description": "Applying status effects builds stacks that increase Claptrap's status effect chance and regenerate health for the whole team.",
+  "perRank": "+4% status effect chance per rank; stacks up to 200, each granting the team up to 0.03% max health regeneration per second per rank."
+ },
+ "GD_Prototype_Skills.ILoveYouGuys.AllTheThingsAreAwesome": {
+  "name": "All the Things are Awesome!",
+  "description": "Claptrap gains fire rate, weapon swap speed and maximum health, with small additional bonuses for each teammate in the game.",
+  "perRank": "+3% fire rate, +3% swap speed and +5% max health per rank, plus +1% fire rate, +1% swap speed and +2% health per teammate per rank."
+ },
+ "GD_Prototype_Skills.ILoveYouGuys.KickHimWhileHesDown": {
+  "name": "Kick Him While He's Down",
+  "description": "While in Fight For Your Life, Claptrap draws enemy attention and can deploy a Clap-in-the-Box that explodes to help secure a Second Wind.",
+  "perRank": "1 point: Fight For Your Life draws enemy fire and adds the Clap-in-the-Box explosive."
+ },
+ "GD_Prototype_Skills.ILoveYouGuys.ThroughThickAndThin": {
+  "name": "Through Thick and Thin",
+  "description": "Improves Claptrap's action skill cooldown rate, and while VaultHunter.EXE is active the bonus is shared with allies.",
+  "perRank": "+4% action skill cooldown rate per rank (up to +20% at rank 5), shared with allies during VaultHunter.EXE."
+ },
+ "GD_Prototype_Skills.ILoveYouGuys.YoureGOINGTOLOVEME": {
+  "name": "You're... GOING TO LOVE ME!!",
+  "description": "Killing an enemy can trigger a Friendship Nova that heals Claptrap and nearby allies, and unlocks the Gun Wizard package for VaultHunter.EXE.",
+  "perRank": "1 point: kills can release a Friendship Nova healing up to 15% max health; adds the Gun Wizard subroutine package."
+ },
+ "GD_Prototype_Skills.ILoveYouGuys.ItsATrapCard": {
+  "name": "It's a Trap... Card",
+  "description": "When Claptrap's shield breaks, he releases a Mega-Nova that damages enemies and heals him and his allies.",
+  "perRank": "1 point: shield break triggers a Mega-Nova that deals damage and heals up to 15% max health."
+ },
+ "GD_Prototype_Skills.ILoveYouGuys.PainSimulatorIsPainful": {
+  "name": "Pain Simulator is Painful",
+  "description": "Increases Claptrap's maximum health and grants damage resistance that grows stronger as his health drops.",
+  "perRank": "+6% max health per rank, plus up to +4.8% damage resistance per rank scaling with missing health."
+ },
+ "GD_Prototype_Skills.ILoveYouGuys.WaxOffWaxOn": {
+  "name": "Wax Off, Wax On",
+  "description": "Improves Claptrap's shield capacity, recharge rate and recharge delay.",
+  "perRank": "+3% shield capacity, +3% shield recharge rate and -3% shield recharge delay per rank (up to +15%/+15%/-15% at rank 5)."
+ },
+ "GD_Prototype_Skills.ILoveYouGuys.KickHimWhileHesUp": {
+  "name": "Kick Him While He's Up",
+  "description": "Getting a Second Wind briefly boosts Claptrap's gun damage, melee damage and critical hit damage.",
+  "perRank": "On Second Wind: +5% gun damage, +5% melee damage and +5% critical hit damage per rank (up to +25% each at rank 5)."
+ },
+ "GD_Prototype_Skills.ILoveYouGuys.OrganizedGunsAreHappyGuns": {
+  "name": "Organized Guns are Happy Guns",
+  "description": "Increases magazine size for Claptrap, and by a smaller amount for his teammates.",
+  "perRank": "+5% magazine size per rank for Claptrap and +2% per rank for teammates (up to +25% and +10% at rank 5)."
+ },
+ "GD_Prototype_Skills.ILoveYouGuys.HighFivesGuys": {
+  "name": "HIGH FIVES GUYS",
+  "description": "Melee override: Claptrap holds up his hand for a high five; an ally who high-fives him grants both of them gun damage, fire rate and health regeneration for a short time.",
+  "perRank": "1 point: high-fiving an ally grants both +15% gun damage, +50% fire rate and 3% max health per second; 30 second cooldown."
+ },
+ "GD_Prototype_Skills.Fragmented.AllTheGuns": {
+  "name": "All the Guns",
+  "description": "Unlocks the All the Guns subroutine: VaultHunter.EXE picks a gun type to boost while penalizing the others, and Claptrap's Frag Stacks cycle through subroutines as he fights.",
+  "perRank": "1 point: subroutine grants +25% damage, +20% fire rate and +20% reload speed to the chosen gun type, and -15% to all others."
+ },
+ "GD_Prototype_Skills.Fragmented.FuzzyLogic": {
+  "name": "Fuzzy Logic",
+  "description": "Taking damage briefly increases Claptrap's critical hit damage.",
+  "perRank": "+10% critical hit damage per rank when damaged (up to +30% at rank 3)."
+ },
+ "GD_Prototype_Skills.Fragmented.SafetyFirst": {
+  "name": "Safety First",
+  "description": "Unlocks the Safety First subroutine, which boosts Claptrap's health or shield capacity and regeneration at the cost of gun damage.",
+  "perRank": "1 point: subroutine grants +35% health or shield capacity and 2.5% regeneration per second, but -15% gun damage."
+ },
+ "GD_Prototype_Skills.Fragmented.BlueShell": {
+  "name": "Blue Shell",
+  "description": "Improves Claptrap's gun damage, fire rate, reload speed and Fight For Your Life duration while he is downed.",
+  "perRank": "+7% gun damage, +7% fire rate, +7% reload speed and +7% Fight For Your Life duration per rank (up to +35% each at rank 5)."
+ },
+ "GD_Prototype_Skills.Fragmented.RopeADerp": {
+  "name": "Rope-a-Derp",
+  "description": "Unlocks the Rope-a-Derp subroutine, which greatly boosts Claptrap's melee damage at the cost of gun damage.",
+  "perRank": "1 point: subroutine grants +150% melee damage but -15% gun damage."
+ },
+ "GD_Prototype_Skills.Fragmented.SurprisedStabalize": {
+  "name": "Surprised? Stabilize!",
+  "description": "Taking damage briefly improves Claptrap's accuracy and recoil control.",
+  "perRank": "+10% accuracy and +10% recoil reduction per rank when damaged (up to +50% each at rank 5)."
+ },
+ "GD_Prototype_Skills.Fragmented.Tripleclocked": {
+  "name": "Tripleclocked",
+  "description": "Subroutine bonuses and penalties grow up to three times stronger as Claptrap's Frag Stacks run down, and unlocks the One-Shot Wonder package for VaultHunter.EXE.",
+  "perRank": "1 point: subroutine effects scale up to 3x as Frag Stacks fall; adds the One-Shot Wonder subroutine package."
+ },
+ "GD_Prototype_Skills.Fragmented.DeathMachine": {
+  "name": "Death Machine",
+  "description": "Kill skill: killing an enemy briefly increases Claptrap's gun damage, reload speed and movement speed.",
+  "perRank": "On kill: +6% gun damage, +6% reload speed and +4% movement speed per rank (up to +30%/+30%/+20% at rank 5)."
+ },
+ "GD_Prototype_Skills.Fragmented.ElementOfSurprise": {
+  "name": "Element of Surprise",
+  "description": "Unlocks the Element of Surprise subroutine: VaultHunter.EXE picks an element to boost while penalizing the others, and shield events trigger an elemental nova of the chosen type.",
+  "perRank": "1 point: subroutine grants +32% damage with the chosen element and -16% with all others, plus an elemental nova when shields break or recharge."
+ },
+ "GD_Prototype_Skills.Fragmented.GrenadeVent": {
+  "name": "Grenade Vent",
+  "description": "Increases grenade damage, and throwing grenades grants Frag Stacks that fuel Claptrap's subroutines.",
+  "perRank": "+9% grenade damage per rank; each grenade thrown grants +1 Frag Stack per rank."
+ },
+ "GD_Prototype_Skills.Fragmented.CryogenicExhaustManifold": {
+  "name": "Cryogenic Exhaust Manifold",
+  "description": "Claptrap's slam releases a cryo nova, and each rank reduces the Frag Stack cost of his subroutines' slam effects.",
+  "perRank": "Slams trigger a cryo nova; -1 Frag Stack cost per rank."
+ },
+ "GD_Prototype_Skills.Fragmented.FloatLikeABee": {
+  "name": "Float like a Bee",
+  "description": "Increases melee damage, and melee kills grant a Frag Stack, restore health and briefly boost movement speed.",
+  "perRank": "+6% melee damage per rank; melee kills grant +1 Frag Stack, restore 5% max health per rank and +3% movement speed per rank."
+ },
+ "GD_Prototype_Skills.Fragmented.RainbowCoolant": {
+  "name": "Rainbow Coolant",
+  "description": "When a subroutine ends, Claptrap releases a rainbow nova matching its element, and unlocks the Laser Inferno package for VaultHunter.EXE.",
+  "perRank": "1 point: expiring subroutines release an elemental nova; adds the Laser Inferno subroutine package."
+ },
+ "GD_Lawbringer_Skills.Order.LAW": {
+  "name": "Law",
+  "description": "Increases Nisha's shield capacity and melee damage.",
+  "perRank": "+5% shield capacity and +5% melee damage per rank (up to +20% each at rank 4)."
+ },
+ "GD_Lawbringer_Skills.Order.Order": {
+  "name": "Order",
+  "description": "Every time Nisha takes damage equal to 15% of her maximum health she gains an Order stack, and each stack gives her a chance to instantly heal double the damage taken; stacks fade quickly out of combat.",
+  "perRank": "1 point: +1.2% chance per Order stack to heal double the damage taken, up to 10 stacks."
+ },
+ "GD_Lawbringer_Skills.Order.RoughRider": {
+  "name": "Rough Rider",
+  "description": "Slam augment: Nisha's slam deals more damage, grants Order stacks for each enemy hit, and raises her maximum Order stacks.",
+  "perRank": "1 point: +25% slam damage, +5 Order stacks per enemy damaged by slam, +5 maximum Order stacks."
+ },
+ "GD_Lawbringer_Skills.Order.TheThirdDegree": {
+  "name": "The Third Degree",
+  "description": "Nisha's next melee attack deals bonus damage after Showdown ends or after she kills an enemy, stacking up to five times.",
+  "perRank": "+20% melee damage per stack per rank, up to 5 stacks (up to +500% at rank 5 with 5 stacks)."
+ },
+ "GD_Lawbringer_Skills.Order.Wanted": {
+  "name": "Wanted",
+  "description": "Enemies that damage Nisha enough to grant Order stacks gain Wanted stacks, and her attacks deal bonus damage to Wanted enemies for each stack; the bonus damage grows with rank.",
+  "perRank": "Bonus damage per Wanted stack scales with rank, up to 5 Wanted stacks per enemy."
+ },
+ "GD_Lawbringer_Skills.Order.Discipline": {
+  "name": "Discipline",
+  "description": "Raises Nisha's maximum Order stacks; reaching 10 stacks fully restores her shields, and at 10 or more stacks she gains melee damage, gun damage and faster shield recharge for each stack.",
+  "perRank": "1 point: +5 maximum Order stacks; at 10+ stacks, +1.5% melee damage, +1% gun damage and -1.5% shield recharge delay per stack; reaching 10 stacks restores shields."
+ },
+ "GD_Lawbringer_Skills.Order.BloodOfTheGuilty": {
+  "name": "Blood of the Guilty",
+  "description": "Raises Nisha's maximum Order stacks, and kills by her or her allies restore her health and grant an Order stack.",
+  "perRank": "1 point: +5 maximum Order stacks; kills restore 5% max health and grant +1 Order stack."
+ },
+ "GD_Lawbringer_Skills.Order.DueProcess": {
+  "name": "Due Process",
+  "description": "Hitting an enemy with a melee attack briefly boosts Nisha's gun damage.",
+  "perRank": "+5% gun damage per rank for several seconds after a melee hit (up to +25% at rank 5)."
+ },
+ "GD_Lawbringer_Skills.Order.Jurisdiction": {
+  "name": "Jurisdiction",
+  "description": "During Showdown, Nisha regenerates health and moves faster.",
+  "perRank": "During Showdown: +0.8% max health regenerated per second and +4% movement speed per rank (up to 4%/s and +20% at rank 5)."
+ },
+ "GD_Lawbringer_Skills.Order.NoPainNoGain": {
+  "name": "No Pain, No Gain",
+  "description": "Nisha's gun damage increases the lower her health is.",
+  "perRank": "Up to +10% gun damage per rank, scaling with missing health (up to +50% at rank 5)."
+ },
+ "GD_Lawbringer_Skills.Order.RarinToGo": {
+  "name": "Rarin' to Go",
+  "description": "Kill skill: killing an enemy boosts Nisha's gun damage and reload speed based on her current Order stacks.",
+  "perRank": "On kill: +0.4% gun damage and +0.4% reload speed per Order stack per rank (at rank 5 with 30 stacks, +60% each)."
+ },
+ "GD_Lawbringer_Skills.Order.ThunderCrackdown": {
+  "name": "Thunder Crackdown",
+  "description": "Melee override: Nisha's melee unleashes a cone of lightning whose damage grows with her Order stacks, and her maximum Order stacks increase.",
+  "perRank": "1 point: lightning cone melee dealing +25% damage per Order stack, 15 second cooldown; +5 maximum Order stacks."
+ },
+ "GD_Lawbringer_Skills.FanTheHammer.Ruthless": {
+  "name": "Ruthless",
+  "description": "Kills made during Showdown extend its duration.",
+  "perRank": "+0.1 seconds of Showdown duration per kill per rank (up to +0.5 seconds per kill at rank 5)."
+ },
+ "GD_Lawbringer_Skills.FanTheHammer.SaddleUp": {
+  "name": "Saddle Up",
+  "description": "Kill skill: killing an enemy briefly increases Nisha's movement speed and gun damage.",
+  "perRank": "On kill: +4% movement speed and +5% gun damage per rank (up to +20% and +25% at rank 5)."
+ },
+ "GD_Lawbringer_Skills.FanTheHammer.BottledCourage": {
+  "name": "Bottled Courage",
+  "description": "Activating Showdown restores part of Nisha's shields, and while Showdown is on cooldown her shield recharge improves.",
+  "perRank": "Showdown restores 10% of shields per rank; during cooldown, +7% shield recharge rate and -7% recharge delay per rank (up to 50% restore and +/-35% at rank 5)."
+ },
+ "GD_Lawbringer_Skills.FanTheHammer.MagnificentSix": {
+  "name": "Magnificent Six",
+  "description": "The last six bullets in the magazine of a non-elemental gun deal bonus damage.",
+  "perRank": "+6% damage per rank on the last 6 bullets of non-elemental guns (up to +30% at rank 5)."
+ },
+ "GD_Lawbringer_Skills.FanTheHammer.ShortFused": {
+  "name": "Short Fused",
+  "description": "Killing an enemy makes Nisha's shots deal bonus explosive damage for a few seconds, with closer enemies taking more.",
+  "perRank": "1 point: on kill, shots deal up to +35% bonus explosive damage, scaling with closeness to the target."
+ },
+ "GD_Lawbringer_Skills.FanTheHammer.FasterNYou": {
+  "name": "Faster 'n You",
+  "description": "Kill skill: killing an enemy briefly increases Nisha's fire rate, weapon swap speed and reload speed.",
+  "perRank": "On kill: +7% fire rate, +7% weapon swap speed and +7% reload speed per rank (up to +35% each at rank 5)."
+ },
+ "GD_Lawbringer_Skills.FanTheHammer.Gunslinger": {
+  "name": "Gunslinger",
+  "description": "When Showdown begins and when it ends, part of Nisha's current magazine is instantly reloaded.",
+  "perRank": "Restores up to 1 bullet per rank at Showdown start and end (up to 5 bullets at rank 5)."
+ },
+ "GD_Lawbringer_Skills.FanTheHammer.Pickpocket": {
+  "name": "Pickpocket",
+  "description": "Melee attacks steal bullets from the enemy and load them straight into Nisha's equipped gun.",
+  "perRank": "1 point: melee hits steal up to 6 bullets into your current gun."
+ },
+ "GD_Lawbringer_Skills.FanTheHammer.HellsCominWithMe": {
+  "name": "Hell's Comin' With Me!",
+  "description": "After reloading, or topping off her magazine with Pickpocket, Nisha briefly has a chance for each shot to fire twice.",
+  "perRank": "+9% chance per rank for shots to fire an extra bullet after reloading (up to 45% at rank 5)."
+ },
+ "GD_Lawbringer_Skills.FanTheHammer.HighNoon": {
+  "name": "High Noon",
+  "description": "Nisha's gun damage grows the longer she stays in Showdown.",
+  "perRank": "+3% gun damage per second spent in Showdown per rank (up to +15% per second at rank 5)."
+ },
+ "GD_Lawbringer_Skills.FanTheHammer.OneForEachOfYa": {
+  "name": "One for Each of Ya",
+  "description": "Equipping a pistol creates an exact duplicate in Nisha's off hand, letting her dual-wield it.",
+  "perRank": "1 point: pistols are duplicated in your off hand for dual-wielding."
+ },
+ "GD_Lawbringer_Skills.Riflewoman.BonaFideGrit": {
+  "name": "Bona Fide Grit",
+  "description": "Kill skill: killing an enemy briefly grants Nisha critical hit damage and health regeneration.",
+  "perRank": "On kill: +7% critical hit damage and +0.4% max health regenerated per second per rank (up to +35% crit damage and 2%/s at rank 5)."
+ },
+ "GD_Lawbringer_Skills.Riflewoman.SnapShot": {
+  "name": "Snap Shot",
+  "description": "Firing from the hip grants Nisha increased accuracy and recoil reduction.",
+  "perRank": "Hip-firing: +7% accuracy and +5% recoil reduction per rank (up to +35% and +25% at rank 5)."
+ },
+ "GD_Lawbringer_Skills.Riflewoman.QuickShot": {
+  "name": "Quick Shot",
+  "description": "For a short time after reloading, Nisha gains gun damage and fire rate when firing from the hip.",
+  "perRank": "After reloading, hip-firing: +6% gun damage and +7% fire rate per rank (up to +30% and +35% at rank 5)."
+ },
+ "GD_Lawbringer_Skills.Riflewoman.Unchained": {
+  "name": "Unchained",
+  "description": "Shooting an enemy builds Unchained stacks (at most one per second), and each stack increases Nisha's fire rate.",
+  "perRank": "+1% fire rate per stack per rank, up to 21 stacks (up to +105% fire rate at rank 5)."
+ },
+ "GD_Lawbringer_Skills.Riflewoman.FistfulOfBullets": {
+  "name": "Fistful of Bullets",
+  "description": "Increases the magazine size of all of Nisha's weapons.",
+  "perRank": "1 point: +3 magazine size on all weapons."
+ },
+ "GD_Lawbringer_Skills.Riflewoman.CrackShot": {
+  "name": "Crack Shot",
+  "description": "The first shot from a full magazine deals bonus damage, and if that shot kills an enemy, the enemy explodes and damages those nearby.",
+  "perRank": "+10% damage per rank on the first shot from a full magazine (up to +50% at rank 5); kills with that shot cause an explosion."
+ },
+ "GD_Lawbringer_Skills.Riflewoman.HotLead": {
+  "name": "Hot Lead",
+  "description": "Critical hits with non-elemental weapons deal bonus incendiary damage over time with a high chance to ignite the target.",
+  "perRank": "Critical hits add incendiary damage equal to 5% of gun damage per second per rank (up to 25% per second at rank 5)."
+ },
+ "GD_Lawbringer_Skills.Riflewoman.Impatience": {
+  "name": "Impatience",
+  "description": "Killing an enemy grants an Impatience stack, and each stack increases Nisha's reload speed.",
+  "perRank": "1 point: +20% reload speed per stack on kill, up to 21 stacks."
+ },
+ "GD_Lawbringer_Skills.Riflewoman.Tombstone": {
+  "name": "Tombstone",
+  "description": "Kill skill: after a kill, all of Nisha's hits have a chance to count as critical hits for several seconds.",
+  "perRank": "On kill: +6% chance per rank for any hit to count as a critical hit (up to 30% at rank 5)."
+ },
+ "GD_Lawbringer_Skills.Riflewoman.TrickShot": {
+  "name": "Trick Shot",
+  "description": "Bullets that hit walls or objects have a chance to ricochet into nearby enemies at reduced damage.",
+  "perRank": "+8% ricochet chance per rank; ricocheted bullets deal 20% less damage (up to 40% chance at rank 5)."
+ },
+ "GD_Lawbringer_Skills.Riflewoman.TheUnforgiven": {
+  "name": "The Unforgiven",
+  "description": "During Showdown, Nisha's shots ricochet off enemies into other enemies, and every enemy she hit explodes when Showdown ends.",
+  "perRank": "1 point: Showdown shots ricochet for 10% damage; all enemies hit during Showdown explode at its end."
+ },
+ "Quince_Doppel_Hero.Skills.BestFootForward": {
+  "name": "Best Foot Forward",
+  "description": "Kills made while Expendable Assets is active extend its duration, with diminishing returns on repeated kills.",
+  "perRank": "+0.5 seconds of Expendable Assets duration per kill per rank, diminishing (up to +2.5 seconds per kill at rank 5)."
+ },
+ "Quince_Doppel_Hero.Skills.Bolster": {
+  "name": "Bolster",
+  "description": "Increases Jack's and his Digi-Jacks' maximum health, and Digi-Jacks deal more damage the longer they survive.",
+  "perRank": "+3% max health for Jack and +6% for Digi-Jacks per rank; Digi-Jacks gain +2% damage per second survived per rank."
+ },
+ "Quince_Doppel_Hero.Skills.JustCompensation": {
+  "name": "Just Compensation",
+  "description": "Jack gains magazine size and grenade damage for each grenade he is missing from his inventory.",
+  "perRank": "Up to +12% magazine size and +8% grenade damage per rank, scaled by missing grenades."
+ },
+ "Quince_Doppel_Hero.Skills.TakeTheirFreedom": {
+  "name": "Take Their Freedom",
+  "description": "Kills restore health to Jack and his Digi-Jacks.",
+  "perRank": "Kills restore 2.5% max health per rank to Jack and his Digi-Jacks (up to 12.5% at rank 5)."
+ },
+ "Quince_Doppel_Hero.Skills.YouHaveMyShield": {
+  "name": "You Have My Shield",
+  "description": "Jack's Digi-Jacks are equipped with a copy of his shield, including its effects.",
+  "perRank": "1 point: Digi-Jacks gain a copy of your equipped shield."
+ },
+ "Quince_Doppel_Hero.Skills.Inspire": {
+  "name": "Inspire",
+  "description": "Jack delivers an inspirational monologue when Expendable Assets is activated, complete with a heroic star effect; it has no gameplay effect.",
+  "perRank": "1 point: cosmetic only — heroic monologue and star effect on activation."
+ },
+ "Quince_Doppel_Hero.Skills.JacksCache": {
+  "name": "Jack's Cache",
+  "description": "Killing enemies builds stacks; at four stacks, Jack's next grenade throw does not consume a grenade.",
+  "perRank": "1 point: every 4 kill stacks makes your next grenade free."
+ },
+ "Quince_Doppel_Hero.Skills.HeroPose": {
+  "name": "Hero Pose",
+  "description": "Improves Jack's shield capacity, recharge rate and recharge delay.",
+  "perRank": "+4% shield capacity, +4% recharge rate and -4% recharge delay per rank (up to +20%/+20%/-20% at rank 5)."
+ },
+ "Quince_Doppel_Hero.Skills.LeanOnMe": {
+  "name": "Lean on Me",
+  "description": "Increases Jack's fire rate, and his Digi-Jacks gain a chance to fire bonus corrosive shots that grows stronger as Jack's health drops.",
+  "perRank": "+7% fire rate per rank; Digi-Jacks gain up to 7% bonus corrosive shot chance per rank, scaled by your missing health."
+ },
+ "Quince_Doppel_Hero.Skills.OnMyMark": {
+  "name": "On My Mark",
+  "description": "Once per activation of Expendable Assets, Jack can order his Digi-Jacks to throw a copy of his grenade.",
+  "perRank": "1 point: Digi-Jacks throw your grenade on command, once per activation."
+ },
+ "Quince_Doppel_Hero.Skills.Persistence": {
+  "name": "Persistence",
+  "description": "While Expendable Assets is on cooldown, Jack gains shield capacity and health regeneration that grows stronger at low health.",
+  "perRank": "On cooldown: +8% shield capacity per rank and up to 2% max health regeneration per second per rank, stronger at low health."
+ },
+ "Quince_Doppel_Hero.Skills.Resolute": {
+  "name": "Resolute",
+  "description": "After Jack takes damage, he briefly gains damage resistance and weapon damage.",
+  "perRank": "On taking damage: +4% damage resistance and +7% weapon damage per rank (up to +20% and +35% at rank 5)."
+ },
+ "Quince_Doppel_Hero.Skills.PromotetheRanks": {
+  "name": "Promote the Ranks",
+  "description": "The first Digi-Jack summoned is a Badass with missile launchers, and later Digi-Jacks have a chance to spawn as Badasses.",
+  "perRank": "1 point: first Digi-Jack is a Badass with missiles; later spawns have a 33% Badass chance."
+ },
+ "Quince_Doppel_GreaterGood.Skills.Collaborate": {
+  "name": "Collaborate",
+  "description": "Jack and his Digi-Jacks gain damage stacks whenever one of them kills an enemy, up to ten stacks.",
+  "perRank": "+1% damage per stack per rank for Jack and his Digi-Jacks, up to 10 stacks (up to +50% at rank 5)."
+ },
+ "Quince_Doppel_GreaterGood.Skills.Integrity": {
+  "name": "Integrity",
+  "description": "Jack and his Digi-Jacks deal bonus damage to enemies below 40% health, with a huge bonus on the first hit against an untouched low-health enemy.",
+  "perRank": "+8% damage per rank against enemies below 40% health; +300% damage on the first hit against an untouched enemy below 40% health."
+ },
+ "Quince_Doppel_GreaterGood.Skills.Diversify": {
+  "name": "Diversify",
+  "description": "Jack's Digi-Jacks are equipped with shotgun-style wrist lasers.",
+  "perRank": "1 point: Digi-Jacks gain shotgun wrist lasers."
+ },
+ "Quince_Doppel_GreaterGood.Skills.Synergy": {
+  "name": "Synergy",
+  "description": "Kill skill: killing an enemy briefly increases Jack's weapon damage and critical hit damage.",
+  "perRank": "On kill: +6% weapon damage and +6% critical hit damage per rank (up to +30% each at rank 5)."
+ },
+ "Quince_Doppel_GreaterGood.Skills.Teamwork": {
+  "name": "Teamwork",
+  "description": "When an ally enters Fight For Your Life or a Digi-Jack is destroyed, Jack gains health regeneration stacks.",
+  "perRank": "+0.5% max health regeneration per second per rank per stack, up to 10 stacks (up to 2.5%/s per stack at rank 5)."
+ },
+ "Quince_Doppel_GreaterGood.Skills.Commitment": {
+  "name": "Commitment",
+  "description": "Jack gains fire rate and reload speed stacks as his Digi-Jacks are destroyed, keeping his momentum as they fall.",
+  "perRank": "1 point: +2% fire rate and +4% reload speed per stack when a Digi-Jack is destroyed."
+ },
+ "Quince_Doppel_GreaterGood.Skills.Accountability": {
+  "name": "Accountability",
+  "description": "Jack builds fire rate and reload speed stacks over time, but loses half of them when he takes damage.",
+  "perRank": "1 point: +1% fire rate and +2% reload speed per stack, up to 50 stacks; taking damage removes half your stacks."
+ },
+ "Quince_Doppel_GreaterGood.Skills.Optimism": {
+  "name": "Optimism",
+  "description": "Digi-Jacks explode when destroyed, and the next Digi-Jack summoned is weaker but cheaper to replace; explosion damage grows with rank.",
+  "perRank": "Digi-Jacks explode on death; explosion damage scales with rank."
+ },
+ "Quince_Doppel_GreaterGood.Skills.Winning": {
+  "name": "Winning",
+  "description": "Kill skill: killing an enemy restores part of Jack's shields and briefly increases his movement speed.",
+  "perRank": "On kill: restores 5% of shields and +4% movement speed per rank (up to 25% shields and +20% speed at rank 5)."
+ },
+ "Quince_Doppel_GreaterGood.Skills.Believe": {
+  "name": "Believe",
+  "description": "Kill skill: killing an enemy briefly increases Jack's weapon damage, fire rate, reload speed and accuracy.",
+  "perRank": "On kill: +5% weapon damage, +4% fire rate, +4% reload speed and +4% accuracy per rank (up to +25%/+20%/+20%/+20% at rank 5)."
+ },
+ "Quince_Doppel_GreaterGood.Skills.Delegation": {
+  "name": "Delegation",
+  "description": "A share of the damage Jack takes is redirected to his Digi-Jacks instead.",
+  "perRank": "5% of damage taken per rank is redirected to your Digi-Jacks (up to 25% at rank 5)."
+ },
+ "Quince_Doppel_GreaterGood.Skills.Potential": {
+  "name": "Potential",
+  "description": "Digi-Jacks release a shock nova when summoned, and Jack can activate Expendable Assets while in Fight For Your Life.",
+  "perRank": "1 point: Digi-Jacks spawn with a shock nova; Expendable Assets can be used in Fight For Your Life."
+ },
+ "Quince_Doppel_GreaterGood.Skills.Leadership": {
+  "name": "Leadership",
+  "description": "A Digi-Jack's death counts as Jack's kill for his kill skills, and once per activation a Digi-Jack's death grants him a Second Wind.",
+  "perRank": "1 point: Digi-Jack deaths trigger your kill skills; one Digi-Jack death per activation grants Second Wind."
+ },
+ "Quince_Doppel_FreeEnterprise.Skills.HighFrequencyTrading": {
+  "name": "High Frequency Trading",
+  "description": "Increases Jack's weapon swap speed.",
+  "perRank": "+15% weapon swap speed per rank (up to +75% at rank 5)."
+ },
+ "Quince_Doppel_FreeEnterprise.Skills.Incentives": {
+  "name": "Incentives",
+  "description": "Swapping weapons grants a stack that increases fire rate for a few seconds, up to four stacks.",
+  "perRank": "+2% fire rate per stack per rank for 10 seconds, up to 4 stacks (up to +10% per stack at rank 5)."
+ },
+ "Quince_Doppel_FreeEnterprise.Skills.CompoundInterest": {
+  "name": "Compound Interest",
+  "description": "Hitting an enemy builds interest on it; hitting it with a different gun cashes the interest out as bonus explosive damage.",
+  "perRank": "+14% interest per second per rank for 5 seconds; swapping guns converts it to bonus explosive damage."
+ },
+ "Quince_Doppel_FreeEnterprise.Skills.MarginalBenefit": {
+  "name": "Marginal Benefits",
+  "description": "Throwing a grenade has a chance to instantly reload all of Jack's guns.",
+  "perRank": "+9% chance per rank for a grenade throw to reload all guns (up to 45% at rank 5)."
+ },
+ "Quince_Doppel_FreeEnterprise.Skills.MoneyIsPower": {
+  "name": "Money Is Power",
+  "description": "Picking up money grants a stack that increases Jack's gun damage; stacks are lost when he dies.",
+  "perRank": "1 point: +0.25% gun damage per money stack, up to 999 stacks (+249.75% at maximum)."
+ },
+ "Quince_Doppel_FreeEnterprise.Skills.CompanyMan": {
+  "name": "Company Man",
+  "description": "Jack gains accuracy and critical hit damage for each piece of Hyperion gear he has equipped.",
+  "perRank": "+1.5% accuracy and +2% critical hit damage per rank for each Hyperion item equipped."
+ },
+ "Quince_Doppel_FreeEnterprise.Skills.Merger": {
+  "name": "Merger",
+  "description": "Melee override: Jack fires shock lasers from his wrists, dealing shock damage to enemies in front of him.",
+  "perRank": "1 point: wrist shock lasers on melee override, 20 second cooldown."
+ },
+ "Quince_Doppel_FreeEnterprise.Skills.TaxationofTradeRoutes": {
+  "name": "Taxation of Trade Routes",
+  "description": "Jack gains fire rate based on how many of his equipped guns have empty magazines.",
+  "perRank": "Up to +12% fire rate per rank, scaled by the number of empty magazines (up to +60% at rank 5)."
+ },
+ "Quince_Doppel_FreeEnterprise.Skills.AbsoluteAdvantage": {
+  "name": "Absolute Advantage",
+  "description": "Kill skill: after a kill, Jack's shots have a chance not to consume ammo.",
+  "perRank": "On kill: 8% chance per rank for shots to not consume ammo (4% per rank for rocket launchers; up to 40% at rank 5)."
+ },
+ "Quince_Doppel_FreeEnterprise.Skills.LaserSurplus": {
+  "name": "Laser Surplus",
+  "description": "Jack's slam fires a cone of laser beams at enemies in front of him.",
+  "perRank": "1 point: slams emit a damaging laser cone."
+ },
+ "Quince_Doppel_FreeEnterprise.Skills.SupplyAndDemand": {
+  "name": "Supply and Demand",
+  "description": "Jack regenerates health, and nearby allies regenerate a smaller amount.",
+  "perRank": "Up to 1% max health regeneration per second per rank for Jack and 0.2% per rank for allies, stronger at low health."
+ },
+ "Quince_Doppel_FreeEnterprise.Skills.SponsoredBy": {
+  "name": "Sponsored By...",
+  "description": "Jack gains a bonus based on the manufacturer of his equipped gun: Dahl recoil reduction, Hyperion accuracy, Jakobs damage, Maliwan elemental damage, Scav magazine size, Tediore reload speed, Torgue explosive damage or Vladof fire rate.",
+  "perRank": "1 point: Dahl +50% recoil reduction, Hyperion +30% accuracy, Jakobs +30% gun damage, Maliwan +25% elemental damage, Scav +35% magazine size, Tediore +35% reload speed, Torgue +25% explosive damage, Vladof +35% fire rate."
+ },
+ "GD_Enforcer_Skills.CyberCommando.LezerFighter": {
+  "name": "Laser Focus",
+  "description": "Increases laser damage and laser magazine size.",
+  "perRank": "+4% laser damage per rank; laser magazine size +4 at rank 1, then +2 per additional rank."
+ },
+ "GD_Enforcer_Skills.CyberCommando.ManandMachine": {
+  "name": "Man and Machine",
+  "description": "Increases Wilhelm's maximum health and shield capacity, and Wolf's maximum health.",
+  "perRank": "+3% max health and shield capacity per rank for Wilhelm; +5% max health per rank for Wolf."
+ },
+ "GD_Enforcer_Skills.CyberCommando.FirsttoFight": {
+  "name": "First to Fight",
+  "description": "Wilhelm deals bonus gun damage until a few seconds after he first deals damage in a fight.",
+  "perRank": "+8% gun damage per rank, lasting until 5 seconds after you deal damage (up to +40% at rank 5)."
+ },
+ "GD_Enforcer_Skills.CyberCommando.HyZ33TargetingScope": {
+  "name": "Targeting Scope",
+  "description": "Kill skill: killing an enemy briefly increases Wilhelm's critical hit damage and accuracy.",
+  "perRank": "On kill: +10% critical hit damage and +5% accuracy per rank (up to +50% and +25% at rank 5)."
+ },
+ "GD_Enforcer_Skills.CyberCommando.PowerFist": {
+  "name": "Power Fist",
+  "description": "Melee override: Wilhelm's cybernetic arm delivers an explosive punch that deals heavy bonus damage.",
+  "perRank": "1 point: explosive power punch on melee override, 12 second cooldown."
+ },
+ "GD_Enforcer_Skills.CyberCommando.DivertPower": {
+  "name": "Divert Power",
+  "description": "When Wilhelm's health falls low, he briefly gains heavy damage resistance and rapid shield regeneration.",
+  "perRank": "At 30% health or below: 50%/66.7%/75%/80%/83.3% damage resistance at ranks 1-5 and +20% shield regeneration per rank for 3 seconds; 25 second cooldown."
+ },
+ "GD_Enforcer_Skills.CyberCommando.EmergencyResponse": {
+  "name": "Emergency Response",
+  "description": "When Wilhelm's shield breaks, he and Wolf briefly gain fire rate and reload speed.",
+  "perRank": "On shield break: +10% fire rate, +10% reload speed and +10% Wolf fire rate per rank for 15 seconds (up to +50% each at rank 5)."
+ },
+ "GD_Enforcer_Skills.CyberCommando.ShockAbsorbers": {
+  "name": "Shock Absorbers",
+  "description": "Wilhelm can fire his weapons while sprinting and deals bonus gun damage while doing so.",
+  "perRank": "1 point: shoot while sprinting with +20% gun damage."
+ },
+ "GD_Enforcer_Skills.CyberCommando.DeathFromAbove": {
+  "name": "Meteor Slam",
+  "description": "Wilhelm's slam deals increased damage over a larger radius, growing with each rank.",
+  "perRank": "Slam damage and radius increase with rank."
+ },
+ "GD_Enforcer_Skills.CyberCommando.WelcomeToTheGunShow": {
+  "name": "Welcome to the Gun Show",
+  "description": "Increases Wilhelm's gun damage, reload speed, magazine size, accuracy and recoil control across the board.",
+  "perRank": "+3% gun damage, reload speed, magazine size, accuracy and recoil reduction per rank (up to +15% each at rank 5)."
+ },
+ "GD_Enforcer_Skills.CyberCommando.VengeanceCannon": {
+  "name": "Vengeance Cannon",
+  "description": "When Wilhelm's shield breaks, shoulder-mounted cannons fire incendiary lasers at nearby enemies for a short time.",
+  "perRank": "1 point: shield break activates incendiary shoulder lasers for 12 seconds."
+ },
+ "GD_Enforcer_Skills.Dreadnought.AuxillaryTanks": {
+  "name": "Auxiliary Tanks",
+  "description": "Extends Wolf and Saint's duration and improves its cooldown rate.",
+  "perRank": "+2 seconds duration and +3% cooldown rate per rank (up to +10 seconds and +15% at rank 5)."
+ },
+ "GD_Enforcer_Skills.Dreadnought.Fortify": {
+  "name": "Fortify",
+  "description": "Increases Wilhelm's and Wolf's maximum health, and Wilhelm deals bonus gun damage while Saint is active.",
+  "perRank": "+3% max health per rank for Wilhelm and Wolf; +4% gun damage per rank while Saint is active."
+ },
+ "GD_Enforcer_Skills.Dreadnought.Energize": {
+  "name": "Energize",
+  "description": "Saint's shield boosts become stronger and it also regenerates Wilhelm's health.",
+  "perRank": "Saint grants +8% shield capacity per rank and +0.6% max health regeneration per second per rank."
+ },
+ "GD_Enforcer_Skills.Dreadnought.Heatsinks": {
+  "name": "Heatsinks",
+  "description": "Improves Wilhelm's shield recharge rate and delay, with the bonuses doubled while Wolf and Saint is on cooldown.",
+  "perRank": "+6% shield recharge rate and about -4% recharge delay per rank (doubled during action skill cooldown)."
+ },
+ "GD_Enforcer_Skills.Dreadnought.TerminationProtocols": {
+  "name": "Termination Protocols",
+  "description": "Instead of Fight For Your Life, Wilhelm enters a termination mode where he can walk, shoot and emit a shock aura; if he fails to get a kill, he self-destructs in a nuclear explosion that can still earn a Second Wind.",
+  "perRank": "1 point: replaces Fight For Your Life with a mobile shock-aura mode ending in a nuclear explosion."
+ },
+ "GD_Enforcer_Skills.Dreadnought.HazmatContainmentSystems": {
+  "name": "Hazmat Containment System",
+  "description": "Wilhelm gains resistance to whichever elemental status effect is currently affecting him, and spreads that element to nearby enemies.",
+  "perRank": "17% resistance to your active status element, +12% per additional rank; spreads the element to nearby enemies."
+ },
+ "GD_Enforcer_Skills.Dreadnought.RapidReinforcement": {
+  "name": "Rapid Reinforcement",
+  "description": "Kill skill: killing an enemy briefly improves Wilhelm's action skill cooldown rate, movement speed and reload speed.",
+  "perRank": "On kill: +4% cooldown rate, +3% movement speed and +8% reload speed per rank (up to +20%/+15%/+40% at rank 5)."
+ },
+ "GD_Enforcer_Skills.Dreadnought.ZeroHour": {
+  "name": "Zero Hour",
+  "description": "When Wolf and Saint ends, it leaves behind a healing zone that restores Wilhelm's and allies' health.",
+  "perRank": "1 point: healing zone lasting 12 seconds, restoring 8% max health per second."
+ },
+ "GD_Enforcer_Skills.Dreadnought.HardToKill": {
+  "name": "Hard to Kill",
+  "description": "Taking damage builds stacks that grant Wilhelm damage resistance, up to a large stack cap.",
+  "perRank": "+0.1% damage resistance per stack, +0.1% more per rank, up to 100 stacks."
+ },
+ "GD_Enforcer_Skills.Dreadnought.KineticArmor": {
+  "name": "Kinetic Armor",
+  "description": "Increases Wilhelm's maximum health, and attackers at close range may take explosive feedback damage when they hit him.",
+  "perRank": "+5% max health per rank; 5% chance per rank to deal explosive feedback damage to close-range attackers."
+ },
+ "GD_Enforcer_Skills.Dreadnought.Overcharge": {
+  "name": "Overcharge",
+  "description": "When Saint overcharges Wilhelm, he briefly gains movement speed, fire rate, reload speed and ammo regeneration.",
+  "perRank": "1 point: 10 seconds of +15% movement speed, +75% fire rate, +75% reload speed and ammo regeneration."
+ },
+ "GD_Enforcer_Skills.HunterKiller.Afterburner": {
+  "name": "Afterburner",
+  "description": "Increases Wolf's flight speed and Wilhelm's reload speed and bullet speed.",
+  "perRank": "+6% Wolf air speed, +5% reload speed and +5% bullet speed per rank (up to +30%/+25%/+25% at rank 5)."
+ },
+ "GD_Enforcer_Skills.HunterKiller.FireSupport": {
+  "name": "Fire Support",
+  "description": "Increases Wilhelm's gun damage and Wolf's damage.",
+  "perRank": "+3% gun damage and +5% Wolf damage per rank (up to +15% and +25% at rank 5)."
+ },
+ "GD_Enforcer_Skills.HunterKiller.Suppression": {
+  "name": "Suppression",
+  "description": "Kill skill: killing an enemy briefly increases Wilhelm's and Wolf's fire rate.",
+  "perRank": "On kill: +6% fire rate for Wilhelm and +15% fire rate for Wolf per rank (up to +30% and +75% at rank 5)."
+ },
+ "GD_Enforcer_Skills.HunterKiller.VenomBolts": {
+  "name": "Venom Bolts",
+  "description": "Wolf's shots can deal corrosive damage, and Wilhelm gains corrosive effect chance and damage.",
+  "perRank": "Wolf gains 10% corrosive shot chance, +5% per additional rank; Wilhelm gains +2% corrode chance and +4% corrode damage per rank."
+ },
+ "GD_Enforcer_Skills.HunterKiller.LaserGuided": {
+  "name": "Laser Guided",
+  "description": "Wilhelm can paint a target for Wolf; painted enemies take increased damage, and killing a painted enemy extends Wolf and Saint's duration.",
+  "perRank": "1 point: painted enemies take +25% damage; killing one adds +5 seconds to Wolf and Saint."
+ },
+ "GD_Enforcer_Skills.HunterKiller.KillSwitch": {
+  "name": "Kill Switch",
+  "description": "When Wolf is recalled, destroyed or expires, it dive-bombs the nearest enemy and explodes.",
+  "perRank": "1 point: Wolf dive-bombs an enemy when it ends."
+ },
+ "GD_Enforcer_Skills.HunterKiller.RollingThunder": {
+  "name": "Rolling Thunder",
+  "description": "Wolf gains damage stacks the longer it stays active, building one stack every few seconds.",
+  "perRank": "+2% Wolf damage per stack per rank, gaining a stack every 5 seconds."
+ },
+ "GD_Enforcer_Skills.HunterKiller.Scramble": {
+  "name": "Scramble",
+  "description": "If Wolf is destroyed, a replacement is deployed for free with bonus duration, and Wolf and Saint's overall duration increases.",
+  "perRank": "Free Wolf replacement on destruction; +30% duration, +5% per additional rank."
+ },
+ "GD_Enforcer_Skills.HunterKiller.ColdWar": {
+  "name": "Cold War",
+  "description": "Wilhelm gains cryo freeze chance, and his shock, fire and corrosive effects can also freeze enemies.",
+  "perRank": "+2% cryo freeze chance per rank; shock, incendiary and corrosive procs gain +5% freeze chance per rank."
+ },
+ "GD_Enforcer_Skills.HunterKiller.Escalation": {
+  "name": "Escalation",
+  "description": "Increases Wilhelm's critical hit damage, and landing critical hits reduces Wolf and Saint's cooldown.",
+  "perRank": "+5% critical hit damage per rank; critical hits reduce cooldown by 0.6 seconds per rank (6 second internal cooldown)."
+ },
+ "GD_Enforcer_Skills.HunterKiller.OmegaStrike": {
+  "name": "Omega Strike",
+  "description": "While a target is painted, Wilhelm can order Wolf to unleash a missile barrage on it for heavy damage.",
+  "perRank": "1 point: Wolf fires a missile barrage at the painted target."
+ }
+}
