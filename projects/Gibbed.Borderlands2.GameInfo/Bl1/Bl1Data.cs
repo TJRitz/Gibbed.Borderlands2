@@ -20,12 +20,16 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
 {
     public sealed class Bl1PartEntry
     {
-        public string Path;
-        public string Kind;
-        public string Slot;        // canonical slot (see Bl1Data.CanonicalSlot)
-        public string PartName;    // display name when the table carries one
-        public string Manufacturer;
-        public bool SampleVerified;
+        // Properties, not fields: the part pickers bind
+        // DisplayMemberPath/SelectedValuePath to PartName/Path,
+        // and WPF binding cannot see plain fields — with fields
+        // every picker row rendered blank (Terry's #387 test).
+        public string Path { get; set; }
+        public string Kind { get; set; }
+        public string Slot { get; set; }        // canonical slot (see Bl1Data.CanonicalSlot)
+        public string PartName { get; set; }    // display name when the table carries one
+        public string Manufacturer { get; set; }
+        public bool SampleVerified { get; set; }
     }
 
     public static class Bl1Data
