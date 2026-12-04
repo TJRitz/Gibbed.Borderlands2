@@ -88,7 +88,7 @@
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Arrow centered the way the eye judges it" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                        <Run Text="— The Save Library arrow's ink block now sits dead center in its button. The last fix centered the triangle's visual weight instead, which left the ink itself 2px off — close, but not centered. The Error Log is its own section now instead of a collapsed expander at the bottom of this page, and the folder rename recognizes spaced folder names like "TJ Ritzs Borderlands Save Editor" too." />
+                        <Run Text="— The Save Library arrow's ink block now sits dead center in its button. The last fix centered the triangle's visual weight instead, which left the ink itself 2px off — close, but not centered. The Error Log is its own section now instead of a collapsed expander at the bottom of this page, and the folder rename recognizes spaced folder names like 'TJ Ritzs Borderlands Save Editor' too." />
                     </TextBlock>
                 </StackPanel>
             </Expander>
