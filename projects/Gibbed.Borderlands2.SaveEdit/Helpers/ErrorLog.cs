@@ -127,6 +127,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // bury the signal.
                 Caliburn.Micro.LogManager.GetLog =
                     type => new CaliburnLogBridge(type);
+
+                // Freeze hunt (2026-12-04): a binding that fails
+                // falls back to the property default (IsEnabled
+                // false) with no other trace. Forward WPF data
+                // binding errors into the log so a silent
+                // fallback names itself.
+                System.Diagnostics.PresentationTraceSources.DataBindingSource.Listeners.Add(
+                    new BindingTraceListener());
+                System.Diagnostics.PresentationTraceSources.DataBindingSource.Switch.Level =
+                    System.Diagnostics.SourceLevels.Warning;
             }
             catch
             {
@@ -152,6 +162,27 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         private static int _MouseDownLogs;
+
+        private sealed class BindingTraceListener : System.Diagnostics.TraceListener
+        {
+            public override void Write(string message)
+            {
+            }
+
+            public override void WriteLine(string message)
+            {
+                try
+                {
+                    if (string.IsNullOrEmpty(message) == false)
+                    {
+                        WriteActionLine("BINDING " + message.Trim());
+                    }
+                }
+                catch
+                {
+                }
+            }
+        }
 
         private static void OnPreviewMouseDown(object sender, MouseButtonEventArgs e)
         {

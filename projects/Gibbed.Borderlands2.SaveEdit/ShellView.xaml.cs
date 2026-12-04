@@ -74,13 +74,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var model = this.DataContext as ShellViewModel;
                 ErrorLog.LogAction(string.Format(
-                    "INPUT SectionHost.IsEnabled -> {0} (index={1} activeEnabled={2} content={3})",
+                    "INPUT SectionHost.IsEnabled -> {0} (index={1} activeEnabled={2} content={3}) via {4}",
                     args.NewValue,
                     model == null ? -1 : model.SelectedSectionIndex,
                     model == null ? "?" : model.IsActiveSectionEnabled.ToString(),
                     this.SectionHost.Content == null
                         ? "null"
-                        : this.SectionHost.Content.GetType().Name));
+                        : this.SectionHost.Content.GetType().Name,
+                    DescribeStack()));
             };
         }
 
@@ -220,6 +221,49 @@ namespace Gibbed.Borderlands2.SaveEdit
             finally
             {
                 this._SectionSelectionSyncing = false;
+            }
+        }
+
+        private static string DescribeStack()
+        {
+            try
+            {
+                var frames = new System.Diagnostics.StackTrace(1, false).GetFrames();
+                if (frames == null)
+                {
+                    return "?";
+                }
+
+                var names = new System.Collections.Generic.List<string>();
+                foreach (var frame in frames)
+                {
+                    var method = frame.GetMethod();
+                    if (method == null || method.DeclaringType == null)
+                    {
+                        continue;
+                    }
+
+                    var name = method.DeclaringType.Name + "." + method.Name;
+                    if (name.Contains("DescribeStack") == true ||
+                        name.Contains("LogAction") == true ||
+                        name.Contains("RaiseEvent") == true ||
+                        name.Contains("Invoke") == true)
+                    {
+                        continue;
+                    }
+
+                    names.Add(name);
+                    if (names.Count >= 6)
+                    {
+                        break;
+                    }
+                }
+
+                return string.Join(" <- ", names.ToArray());
+            }
+            catch
+            {
+                return "?";
             }
         }
 
