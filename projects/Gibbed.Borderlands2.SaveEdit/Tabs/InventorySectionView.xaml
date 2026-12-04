@@ -183,7 +183,8 @@
                                 <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
                         </Style.Triggers>
-                    </ScrollViewer.Style>
+                    </Style>
+                </ScrollViewer.Style>
                 <ContentControl x:Name="ATJHost" />
             </ScrollViewer>
             <ScrollViewer VerticalScrollBarVisibility="Auto"
