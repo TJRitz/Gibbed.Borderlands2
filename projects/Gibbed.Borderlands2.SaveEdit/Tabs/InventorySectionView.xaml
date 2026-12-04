@@ -13,80 +13,530 @@
                     Value="White" />
         </Style>
     </d:DesignerProperties.DesignStyle>
-    <!-- Layout (2026-12-03, 1.0.8 fix): the lists get a bounded,
-         star-sized row instead of living inside the page
-         ScrollViewer. Inside a ScrollViewer the lists measure
-         with infinite height, and the grouped virtualizing panel
-         then realizes no item rows on first layout — the group
-         headers showed with counts but the items stayed invisible
-         until an edit forced a re-measure (Terry's field report).
-         Bounded height gives virtualization a real viewport, so
-         items render immediately and each list scrolls itself.
-         The tool expanders sit below in their own capped scroll
-         area. -->
+    <!-- Layout prototypes (2026-12-03, Terry's call): the first
+         grouped Inventory layout squeezed the lists into a narrow
+         column, left an empty details void, and letterboxed the
+         tools under a height cap. Three candidate layouts live
+         here behind the switcher so Terry can flip between them
+         on real saves and pick the winner:
+           A — view picker: one job gets the whole stage (picker
+               in the shell toolbar, beside the game picker).
+           B — collapsible panels: Backpack and Bank fold away,
+               tools below as expanders, one page scroll.
+           C — workspace: lists own their width, item details
+               slide over the list, tools open full-area.
+         Lists always get bounded height (never inside an
+         infinite-height page measure) so grouped virtualization
+         renders items on open. -->
     <Grid Margin="4">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" MinHeight="280" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <TextBlock Grid.Row="0"
-                   Text="backpack on the left, bank on the right — drag items between them, or tick items and use the transfer buttons. Dragging moves the item you grabbed; the buttons move everything ticked (or the selected item when nothing is ticked)."
-                   TextWrapping="Wrap"
-                   Foreground="{DynamicResource TjTextMuted}"
-                   Margin="0,4,0,6" />
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <ContentControl x:Name="BackpackHost"
-                            Grid.Column="0" />
-            <StackPanel Grid.Column="1"
-                        VerticalAlignment="Center"
-                        Margin="6,0,6,0">
-                <Button Content="transfer to bank →"
-                        Padding="10,6"
-                        Margin="0,0,0,8"
-                        ToolTip="move the ticked backpack items (or the selected one) into the bank">
-                    <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
+
+        <!-- Prototype switcher (test build only) -->
+        <StackPanel Grid.Row="0">
+            <StackPanel Orientation="Horizontal"
+                        Margin="0,4,0,2">
+                <TextBlock Text="Layout prototype (test build):"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TjTextMuted}"
+                           Margin="0,0,8,0" />
+                <Button Content="A — View picker"
+                        Padding="10,4"
+                        Margin="0,0,6,0">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsPrototypeA}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                    <Setter Property="BorderThickness" Value="2" />
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <c:Message.Attach>[Event Click] = [Action DoSetPrototypeA]</c:Message.Attach>
                 </Button>
-                <Button Content="← transfer to backpack"
-                        Padding="10,6"
-                        ToolTip="move the ticked bank items (or the selected one) into the backpack">
-                    <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
+                <Button Content="B — Collapsible panels"
+                        Padding="10,4"
+                        Margin="0,0,6,0">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsPrototypeB}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                    <Setter Property="BorderThickness" Value="2" />
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <c:Message.Attach>[Event Click] = [Action DoSetPrototypeB]</c:Message.Attach>
+                </Button>
+                <Button Content="C — Workspace"
+                        Padding="10,4">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsPrototypeC}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                    <Setter Property="BorderThickness" Value="2" />
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <c:Message.Attach>[Event Click] = [Action DoSetPrototypeC]</c:Message.Attach>
                 </Button>
             </StackPanel>
-            <ContentControl x:Name="BankHost"
-                            Grid.Column="2" />
+            <TextBlock Text="backpack on the left, bank on the right — drag items between them, or tick items and use the transfer buttons. Dragging moves the item you grabbed; the buttons move everything ticked (or the selected item when nothing is ticked)."
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Margin="0,2,0,6">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path=ShowIntro}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+
+        <!-- ============ Prototype A: view picker ============ -->
+        <Grid Grid.Row="1">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Path=IsPrototypeA}" Value="False">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path=IsListsView}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{Binding Path=BackpackColumnWidth}" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="{Binding Path=BankColumnWidth}" />
+                </Grid.ColumnDefinitions>
+                <ContentControl x:Name="ABackpackHost"
+                                Grid.Column="0" />
+                <StackPanel Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Margin="6,0,6,0">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsBothView}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <Button Content="transfer to bank →"
+                            Padding="10,6"
+                            Margin="0,0,0,8"
+                            ToolTip="move the ticked backpack items (or the selected one) into the bank">
+                        <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
+                    </Button>
+                    <Button Content="← transfer to backpack"
+                            Padding="10,6"
+                            ToolTip="move the ticked bank items (or the selected one) into the backpack">
+                        <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
+                    </Button>
+                </StackPanel>
+                <ContentControl x:Name="ABankHost"
+                                Grid.Column="2" />
+            </Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer.Style>
+                    <Style TargetType="ScrollViewer">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path=IsHybridView}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ScrollViewer.Style>
+                <ContentControl x:Name="AHybridHost" />
+            </ScrollViewer>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer.Style>
+                    <Style TargetType="ScrollViewer">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path=IsTJView}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </ScrollViewer.Style>
+                <ContentControl x:Name="ATJHost" />
+            </ScrollViewer>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer.Style>
+                    <Style TargetType="ScrollViewer">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path=IsExtrasView}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ScrollViewer.Style>
+                <ContentControl x:Name="AExtrasHost" />
+            </ScrollViewer>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer.Style>
+                    <Style TargetType="ScrollViewer">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path=IsSearchView}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ScrollViewer.Style>
+                <ContentControl x:Name="ASearchHost" />
+            </ScrollViewer>
         </Grid>
-        <ScrollViewer Grid.Row="2"
+
+        <!-- ============ Prototype B: collapsible panels ============ -->
+        <ScrollViewer Grid.Row="1"
                       VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled"
-                      MaxHeight="460">
+                      HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer.Style>
+                <Style TargetType="ScrollViewer">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Path=IsPrototypeB}" Value="False">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ScrollViewer.Style>
             <StackPanel>
+                <Expander Header="Backpack"
+                          IsExpanded="True"
+                          Margin="0,2,0,2">
+                    <ContentControl x:Name="BBackpackHost"
+                                    Height="480" />
+                </Expander>
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Margin="0,6,0,6">
+                    <Button Content="transfer to bank ↓"
+                            Padding="10,6"
+                            Margin="0,0,8,0"
+                            ToolTip="move the ticked backpack items (or the selected one) into the bank">
+                        <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
+                    </Button>
+                    <Button Content="↑ transfer to backpack"
+                            Padding="10,6"
+                            ToolTip="move the ticked bank items (or the selected one) into the backpack">
+                        <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
+                    </Button>
+                </StackPanel>
+                <Expander Header="Bank"
+                          IsExpanded="True"
+                          Margin="0,2,0,2">
+                    <ContentControl x:Name="BBankHost"
+                                    Height="480" />
+                </Expander>
                 <Expander Header="Hybrid — build custom items"
                           IsExpanded="False"
                           Margin="0,8,0,2">
-                    <ContentControl x:Name="HybridHost" />
+                    <ContentControl x:Name="BHybridHost" />
                 </Expander>
                 <Expander Header="TJ's Picks"
                           IsExpanded="False"
                           Margin="0,2,0,2">
-                    <ContentControl x:Name="TJRecommendationsHost" />
+                    <ContentControl x:Name="BTJHost" />
                 </Expander>
                 <Expander Header="Pending mission rewards + mementos"
                           IsExpanded="False"
                           Margin="0,2,0,2">
-                    <ContentControl x:Name="ExtrasHost" />
+                    <ContentControl x:Name="BExtrasHost" />
                 </Expander>
                 <Expander Header="Search saves"
                           IsExpanded="False"
                           Margin="0,2,0,2">
-                    <ContentControl x:Name="SearchSavesHost" />
+                    <ContentControl x:Name="BSearchHost" />
                 </Expander>
             </StackPanel>
         </ScrollViewer>
+
+        <!-- ============ Prototype C: workspace ============ -->
+        <Grid Grid.Row="1">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Path=IsPrototypeC}" Value="False">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0"
+                        Orientation="Horizontal"
+                        Margin="0,2,0,6">
+                <Button Content="← back to lists"
+                        Padding="10,4"
+                        Margin="0,0,12,0">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsToolOpen}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <c:Message.Attach>[Event Click] = [Action DoShowLists]</c:Message.Attach>
+                </Button>
+                <Button Content="Hybrid — build custom items"
+                        Padding="10,4"
+                        Margin="0,0,6,0">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsHybridView}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                    <Setter Property="BorderThickness" Value="2" />
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <c:Message.Attach>[Event Click] = [Action DoShowHybrid]</c:Message.Attach>
+                </Button>
+                <Button Content="TJ's Picks"
+                        Padding="10,4"
+                        Margin="0,0,6,0">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsTJView}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                    <Setter Property="BorderThickness" Value="2" />
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <c:Message.Attach>[Event Click] = [Action DoShowTJ]</c:Message.Attach>
+                </Button>
+                <Button Content="Pending mission rewards"
+                        Padding="10,4"
+                        Margin="0,0,6,0">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsExtrasView}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                    <Setter Property="BorderThickness" Value="2" />
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <c:Message.Attach>[Event Click] = [Action DoShowExtras]</c:Message.Attach>
+                </Button>
+                <Button Content="Search saves"
+                        Padding="10,4">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsSearchView}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                    <Setter Property="BorderThickness" Value="2" />
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <c:Message.Attach>[Event Click] = [Action DoShowSearch]</c:Message.Attach>
+                </Button>
+            </StackPanel>
+            <Grid Grid.Row="1">
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsToolOpen}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ContentControl x:Name="CBackpackHost"
+                                    Grid.Column="0" />
+                    <StackPanel Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="6,0,6,0">
+                        <Button Content="transfer to bank →"
+                                Padding="10,6"
+                                Margin="0,0,0,8"
+                                ToolTip="move the ticked backpack items (or the selected one) into the bank">
+                            <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
+                        </Button>
+                        <Button Content="← transfer to backpack"
+                                Padding="10,6"
+                                ToolTip="move the ticked bank items (or the selected one) into the backpack">
+                            <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
+                        </Button>
+                    </StackPanel>
+                    <ContentControl x:Name="CBankHost"
+                                    Grid.Column="2" />
+                    <Border Grid.Column="0"
+                            HorizontalAlignment="Right"
+                            Width="540"
+                            Margin="6"
+                            Padding="6"
+                            CornerRadius="6"
+                            BorderThickness="1"
+                            Background="{DynamicResource TjSurface}"
+                            BorderBrush="{DynamicResource TjBorder}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Path=ShowBackpackOverlay}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top"
+                                  Margin="0,0,0,4">
+                                <TextBlock Text="Item details"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource TjText}"
+                                           VerticalAlignment="Center" />
+                                <Button Content="✕ close"
+                                        HorizontalAlignment="Right"
+                                        Padding="8,2">
+                                    <c:Message.Attach>[Event Click] = [Action DoCloseBackpackDetails]</c:Message.Attach>
+                                </Button>
+                            </Grid>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled">
+                                <ContentControl c:View.Model="{Binding Path=Backpack.SelectedSlot}" />
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Column="2"
+                            HorizontalAlignment="Right"
+                            Width="540"
+                            Margin="6"
+                            Padding="6"
+                            CornerRadius="6"
+                            BorderThickness="1"
+                            Background="{DynamicResource TjSurface}"
+                            BorderBrush="{DynamicResource TjBorder}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Path=ShowBankOverlay}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top"
+                                  Margin="0,0,0,4">
+                                <TextBlock Text="Item details"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource TjText}"
+                                           VerticalAlignment="Center" />
+                                <Button Content="✕ close"
+                                        HorizontalAlignment="Right"
+                                        Padding="8,2">
+                                    <c:Message.Attach>[Event Click] = [Action DoCloseBankDetails]</c:Message.Attach>
+                                </Button>
+                            </Grid>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled">
+                                <ContentControl c:View.Model="{Binding Path=Bank.SelectedSlot}" />
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsHybridView}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+                    <ContentControl x:Name="CHybridHost" />
+                </ScrollViewer>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsTJView}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+                    <ContentControl x:Name="CTJHost" />
+                </ScrollViewer>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsExtrasView}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+                    <ContentControl x:Name="CExtrasHost" />
+                </ScrollViewer>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsSearchView}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+                    <ContentControl x:Name="CSearchHost" />
+                </ScrollViewer>
+            </Grid>
+        </Grid>
     </Grid>
 </UserControl>

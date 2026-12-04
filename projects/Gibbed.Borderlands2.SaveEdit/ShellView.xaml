@@ -213,6 +213,36 @@
                 <ComboBoxItem Content="Borderlands 2" />
                 <ComboBoxItem Content="The Pre-Sequel" />
             </ComboBox>
+            <!-- Inventory layout prototype A (2026-12-03): view
+                 picker beside the game picker, shown only in the
+                 Inventory section while prototype A is active.
+                 One job gets the whole stage. -->
+            <ComboBox x:Name="InventoryViewPicker"
+                      SelectedIndex="{Binding Path=InventoryViewIndex, Mode=TwoWay}"
+                      Width="170"
+                      Margin="8,0,0,0"
+                      VerticalAlignment="Center"
+                      Focusable="False"
+                      Background="{DynamicResource TjControlBackground}"
+                      Foreground="{DynamicResource TjText}"
+                      ToolTip="Inventory view — one job at a time gets the whole stage">
+                <ComboBox.Style>
+                    <Style TargetType="ComboBox">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path=ShowInventoryViewPicker}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ComboBox.Style>
+                <ComboBoxItem Content="Backpack + Bank" />
+                <ComboBoxItem Content="Backpack" />
+                <ComboBoxItem Content="Bank" />
+                <ComboBoxItem Content="Hybrid" />
+                <ComboBoxItem Content="TJ's Picks" />
+                <ComboBoxItem Content="Pending rewards" />
+                <ComboBoxItem Content="Search saves" />
+            </ComboBox>
         </ToolBar>
             <!-- Title box (Terry, 2026-11-30): shows the current THEME name
                  (Kiss Land, Hurry Up Tomorrow, Borderlands Orange...) instead

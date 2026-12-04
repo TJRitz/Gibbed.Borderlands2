@@ -616,8 +616,6 @@
             <LineBreak />
             <Run Text="— Full Pre-Sequel theme pack, and Text Mods phase 2." />
             <LineBreak />
-            <Run Text="— Unlock all vehicle skins button." />
-            <LineBreak />
             <Run Text="— Custom presets in Settings: define your own part presets for weapons and items and apply them with a preset button." />
             <LineBreak />
             <Run Text="— A proper installer (the editor is a portable exe today; update checks already work)." />

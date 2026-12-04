@@ -435,6 +435,48 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+
+        // Inventory layout prototypes (2026-12-03): prototype C
+        // shows the item details as a slide-over panel hosted by
+        // the Inventory section, so this view collapses its own
+        // details column and gives the list the full width.
+        private bool _UseOverlayDetails;
+
+        public bool UseOverlayDetails
+        {
+            get { return this._UseOverlayDetails; }
+            set
+            {
+                if (this._UseOverlayDetails != value)
+                {
+                    this._UseOverlayDetails = value;
+                    this.NotifyOfPropertyChange(nameof(UseOverlayDetails));
+                    this.NotifyOfPropertyChange(nameof(ListColumnWidth));
+                    this.NotifyOfPropertyChange(nameof(DetailsColumnWidth));
+                }
+            }
+        }
+
+        public GridLength ListColumnWidth
+        {
+            get
+            {
+                return this._UseOverlayDetails == true
+                    ? new GridLength(1, GridUnitType.Star)
+                    : new GridLength(0.75, GridUnitType.Star);
+            }
+        }
+
+        public GridLength DetailsColumnWidth
+        {
+            get
+            {
+                return this._UseOverlayDetails == true
+                    ? new GridLength(0)
+                    : new GridLength(1, GridUnitType.Star);
+            }
+        }
+
         public ICommand NewWeapon
         {
             get { return this._NewWeapon; }

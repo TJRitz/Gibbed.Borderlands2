@@ -109,7 +109,7 @@ Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderl
 - **Error Log tab** — read the error log right in the editor.
 
 ## Coming next
-- An unlock-all vehicle skins button, and an add-a-skill picker.
+- An add-a-skill picker. (Vehicle skins already unlock with the heads & skins button — they share the profile's unlock list.)
 - Custom presets in Settings, and reorderable toolbar buttons.
 - The rest of the series: Borderlands 1, Borderlands 3, Tiny Tina's Wonderlands, Borderlands 4, and Borderlands 5.
 

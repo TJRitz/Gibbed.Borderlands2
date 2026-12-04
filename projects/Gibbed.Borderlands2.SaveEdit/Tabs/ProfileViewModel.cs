@@ -242,25 +242,25 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (this._IsLoaded == false)
                 {
-                    return "Open profile.bin to unlock heads & skins.";
+                    return "Open profile.bin to unlock heads, skins and vehicle skins.";
                 }
 
                 if (this._HasCustomizationRecord == false)
                 {
-                    return "This profile has no heads & skins record (0x062c), so there's nothing to unlock — the editor never invents records.";
+                    return "This profile has no customization record (0x062c), so there's nothing to unlock — the editor never invents records.";
                 }
 
                 if (this._UnlockCustomizationsRequested == true)
                 {
-                    return "All heads & skins will be unlocked when you save the profile.";
+                    return "All heads, skins and vehicle skins will be unlocked when you save the profile.";
                 }
 
                 if (this._CustomizationsAllUnlocked == true)
                 {
-                    return "All heads & skins are already unlocked in this profile.";
+                    return "All heads, skins and vehicle skins are already unlocked in this profile.";
                 }
 
-                return "Heads & skins record found. Unlock-all fills it — every head and skin for this game, all at once (which bit is which head/skin isn't known, so per-DLC unlocking isn't possible yet).";
+                return "Customization record found. Unlock-all fills it — every head, character skin and vehicle skin for this game, Fight for Sanctuary items included, all at once (which bit is which item isn't known, so per-DLC unlocking isn't possible yet).";
             }
         }
 

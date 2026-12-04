@@ -715,6 +715,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this._SelectedSectionIndex = value;
                     this.NotifyOfPropertyChange(nameof(SelectedSectionIndex));
+                    this.NotifyOfPropertyChange(nameof(ShowInventoryViewPicker));
                     this.OnSectionChanged();
                 }
             }
@@ -725,6 +726,62 @@ namespace Gibbed.Borderlands2.SaveEdit
         public object ActiveSection
         {
             get { return this.SectionViewModelForIndex(this._SelectedSectionIndex); }
+        }
+
+        // Inventory layout prototype A (2026-12-03): the view
+        // picker sits in the toolbar beside the game picker,
+        // shown only while the Inventory section is active and
+        // prototype A is selected. It forwards to the section
+        // view model's ViewIndex.
+        public int InventoryViewIndex
+        {
+            get
+            {
+                return this._InventorySection != null
+                    ? this._InventorySection.ViewIndex
+                    : 0;
+            }
+            set
+            {
+                if (this._InventorySection != null)
+                {
+                    this._InventorySection.ViewIndex = value;
+                }
+                this.NotifyOfPropertyChange(nameof(InventoryViewIndex));
+            }
+        }
+
+        public bool ShowInventoryViewPicker
+        {
+            get
+            {
+                return this._SelectedSectionIndex == SectionInventory &&
+                       this._InventorySection != null &&
+                       this._InventorySection.IsPrototypeA == true;
+            }
+        }
+
+        private bool _InventoryPickerHooked;
+
+        public void HookInventoryPickerNotifications()
+        {
+            if (this._InventoryPickerHooked == true ||
+                this._InventorySection == null)
+            {
+                return;
+            }
+            this._InventoryPickerHooked = true;
+            this._InventorySection.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(InventorySectionViewModel.ViewIndex))
+                {
+                    this.NotifyOfPropertyChange(nameof(InventoryViewIndex));
+                }
+                if (e.PropertyName == nameof(InventorySectionViewModel.PrototypeIndex))
+                {
+                    this.NotifyOfPropertyChange(nameof(ShowInventoryViewPicker));
+                }
+            };
         }
 
         // Fixed 2026-12-01 (build #243 follow-up): the section VIEW
@@ -943,6 +1000,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void OnSectionChanged()
         {
+            this.HookInventoryPickerNotifications();
+
             if (this._SelectedSectionIndex != SectionUpdates)
             {
                 this._IsFirstAboutSelection = false;

@@ -25,8 +25,15 @@
 // after the pointer moves past the system threshold with the left
 // button held on a row; dropping on the other list moves that one
 // item through the same per-slot transfer the buttons use.
+//
+// Layout prototypes (2026-12-03): three candidate layouts share
+// the same hosted views (SectionHost caches one view per view
+// model), so switching prototypes detaches every host and
+// re-hosts the panels into the active layout. Drag wiring rides
+// on the list elements themselves and survives re-hosting.
 
 using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -37,12 +44,29 @@ namespace Gibbed.Borderlands2.SaveEdit
     public partial class InventorySectionView : UserControl
     {
         private Point _DragStart;
-        private bool _DragWired;
+        private readonly HashSet<ListView> _WiredLists = new HashSet<ListView>();
+        private bool _PrototypeHooked;
 
         public InventorySectionView()
         {
             this.InitializeComponent();
             this.Loaded += (s, e) => this.HostSections();
+        }
+
+        private ContentControl[] AllHosts
+        {
+            get
+            {
+                return new[]
+                {
+                    this.ABackpackHost, this.ABankHost, this.AHybridHost,
+                    this.ATJHost, this.AExtrasHost, this.ASearchHost,
+                    this.BBackpackHost, this.BBankHost, this.BHybridHost,
+                    this.BTJHost, this.BExtrasHost, this.BSearchHost,
+                    this.CBackpackHost, this.CBankHost, this.CHybridHost,
+                    this.CTJHost, this.CExtrasHost, this.CSearchHost,
+                };
+            }
         }
 
         private void HostSections()
@@ -53,29 +77,80 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            SectionHost.Host(this.BackpackHost, model.Backpack);
-            SectionHost.Host(this.BankHost, model.Bank);
-            SectionHost.Host(this.HybridHost, model.Hybrid);
-            SectionHost.Host(this.TJRecommendationsHost, model.TJRecommendations);
-            SectionHost.Host(this.ExtrasHost, model.Extras);
-            SectionHost.Host(this.SearchSavesHost, model.SearchSaves);
+            model.HookSelectionNotifications();
 
-            if (this._DragWired == false)
+            if (this._PrototypeHooked == false)
             {
-                this._DragWired = true;
-                this.WireDragDrop(this.BackpackHost, isBackpack: true);
-                this.WireDragDrop(this.BankHost, isBackpack: false);
+                this._PrototypeHooked = true;
+                model.PropertyChanged += (s, e) =>
+                {
+                    if (e.PropertyName == nameof(InventorySectionViewModel.PrototypeIndex))
+                    {
+                        this.HostSections();
+                    }
+                };
             }
+
+            foreach (var host in this.AllHosts)
+            {
+                host.Content = null;
+            }
+
+            ContentControl backpackHost;
+            ContentControl bankHost;
+            ContentControl hybridHost;
+            ContentControl tjHost;
+            ContentControl extrasHost;
+            ContentControl searchHost;
+
+            switch (model.PrototypeIndex)
+            {
+                case InventorySectionViewModel.PrototypePanels:
+                    backpackHost = this.BBackpackHost;
+                    bankHost = this.BBankHost;
+                    hybridHost = this.BHybridHost;
+                    tjHost = this.BTJHost;
+                    extrasHost = this.BExtrasHost;
+                    searchHost = this.BSearchHost;
+                    break;
+                case InventorySectionViewModel.PrototypeWorkspace:
+                    backpackHost = this.CBackpackHost;
+                    bankHost = this.CBankHost;
+                    hybridHost = this.CHybridHost;
+                    tjHost = this.CTJHost;
+                    extrasHost = this.CExtrasHost;
+                    searchHost = this.CSearchHost;
+                    break;
+                default:
+                    backpackHost = this.ABackpackHost;
+                    bankHost = this.ABankHost;
+                    hybridHost = this.AHybridHost;
+                    tjHost = this.ATJHost;
+                    extrasHost = this.AExtrasHost;
+                    searchHost = this.ASearchHost;
+                    break;
+            }
+
+            SectionHost.Host(backpackHost, model.Backpack);
+            SectionHost.Host(bankHost, model.Bank);
+            SectionHost.Host(hybridHost, model.Hybrid);
+            SectionHost.Host(tjHost, model.TJRecommendations);
+            SectionHost.Host(extrasHost, model.Extras);
+            SectionHost.Host(searchHost, model.SearchSaves);
+
+            this.WireDragDrop(backpackHost, isBackpack: true);
+            this.WireDragDrop(bankHost, isBackpack: false);
         }
 
         private void WireDragDrop(ContentControl host, bool isBackpack)
         {
             var view = host.Content as FrameworkElement;
             var list = view?.FindName("SlotList") as ListView;
-            if (list == null)
+            if (list == null || this._WiredLists.Contains(list) == true)
             {
                 return;
             }
+            this._WiredLists.Add(list);
 
             list.AllowDrop = true;
             list.PreviewMouseLeftButtonDown += (s, e) =>

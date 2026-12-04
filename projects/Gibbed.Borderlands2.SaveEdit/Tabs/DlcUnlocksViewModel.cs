@@ -276,7 +276,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 if (this._Profile.HasCustomizationRecord == false)
                 {
-                    return "This profile has no heads & skins record " +
+                    return "This profile has no customization record " +
                            "(0x062c), so there's nothing to unlock. The " +
                            "editor never invents profile records.";
                 }
@@ -675,7 +675,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (this._Profile.HasCustomizationRecord == false)
             {
                 this.StatusText =
-                    "This profile has no heads & skins record (0x062c), so " +
+                    "This profile has no customization record (0x062c), so " +
                     "there's nothing to unlock — the editor never invents records.";
                 return;
             }

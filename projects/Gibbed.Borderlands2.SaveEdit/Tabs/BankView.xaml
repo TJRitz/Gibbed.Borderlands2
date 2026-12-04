@@ -814,9 +814,9 @@
         </ToolBar>
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="0.35*" />
+                <ColumnDefinition Width="{Binding Path=ListColumnWidth}" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="{Binding Path=DetailsColumnWidth}" />
             </Grid.ColumnDefinitions>
             <!-- Virtualized 2026-12-01: GroupedListVirtualization turns
                  grouped virtualization on at runtime (see
@@ -1047,13 +1047,42 @@
             </ListView>
             <GridSplitter Grid.Column="1"
                           Width="4"
-                          ResizeBehavior="PreviousAndNext" />
-            <ScrollViewer Grid.Column="2"
-                          Padding="4"
-                          HorizontalScrollBarVisibility="Disabled"
-                          VerticalScrollBarVisibility="Auto">
-                <ContentControl x:Name="SelectedSlot" />
-            </ScrollViewer>
+                          ResizeBehavior="PreviousAndNext">
+                <GridSplitter.Style>
+                    <Style TargetType="GridSplitter">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path=UseOverlayDetails}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </GridSplitter.Style>
+            </GridSplitter>
+            <Grid Grid.Column="2">
+                <ScrollViewer Padding="4"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <ContentControl x:Name="SelectedSlot" />
+                </ScrollViewer>
+                <TextBlock Text="Select an item to see and edit its parts."
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"
+                           Margin="12"
+                           Foreground="{DynamicResource TjText}"
+                           Opacity="0.55">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=SelectedSlot}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
         </Grid>
     </DockPanel>
 </UserControl>
