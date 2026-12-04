@@ -97,7 +97,47 @@ namespace Gibbed.Borderlands2.SaveEdit
                               ? "?"
                               : bindingExpression.ParentBinding.Path.Path),
                     DescribeStack()));
+                ErrorLog.LogAction(
+                    "INPUT SectionHost ancestors: " + DescribeAncestors());
             };
+        }
+
+        private string DescribeAncestors()
+        {
+            try
+            {
+                var parts = new System.Collections.Generic.List<string>();
+                var current = VisualTreeHelper.GetParent(this.SectionHost);
+                while (current != null && parts.Count < 10)
+                {
+                    var element = current as FrameworkElement;
+                    if (element != null)
+                    {
+                        var source = DependencyPropertyHelper.GetValueSource(
+                            element, UIElement.IsEnabledProperty);
+                        var expr = BindingOperations.GetBindingExpression(
+                            element, UIElement.IsEnabledProperty);
+                        parts.Add(string.Format(
+                            "{0}(en={1},src={2},expr={3},binding={4})",
+                            element.GetType().Name,
+                            element.IsEnabled,
+                            source.BaseValueSource,
+                            source.IsExpression,
+                            expr == null || expr.ParentBinding == null ||
+                            expr.ParentBinding.Path == null
+                                ? "none"
+                                : expr.ParentBinding.Path.Path));
+                    }
+
+                    current = VisualTreeHelper.GetParent(current);
+                }
+
+                return string.Join(" > ", parts.ToArray());
+            }
+            catch
+            {
+                return "?";
+            }
         }
 
         // Startup input diagnostics (2026-12-03): dump the
