@@ -46,6 +46,7 @@
          weapon/item browser (derived from bl2.parts by
          tools/generate_gear_stats.py; see docs/gear-stat-data.md). -->
     <EmbeddedResource Include="Resources\GearStats.json" />
+    <EmbeddedResource Include="Resources\Tps\GearStats.json" />
     <!-- Phase 1 (unified editor): The Pre-Sequel data set, from
          Gibbed's BorderlandsOzDumps (zlib lineage). Loaded when a
          TPS save is opened; see GameInfoSet. -->

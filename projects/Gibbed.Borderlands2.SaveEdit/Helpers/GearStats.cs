@@ -260,11 +260,86 @@ namespace Gibbed.Borderlands2.SaveEdit
                     LoadGradeTables(root);
                     LoadBalanceConstants(root);
                 }
+
+                LoadTpsDataset(assembly);
             }
             catch (Exception ex)
             {
                 _LoadError = "GearStats.json failed to load: " + ex.Message;
             }
+        }
+
+        // Pre-Sequel dataset (2026-12-04): same schema, TPS
+        // paths (GD_Cork_/Crocus_/Quince_) never collide with
+        // BL2's, so parts and definitions merge into the shared
+        // tables with a collision guard. Oz kits ride in the TPS
+        // file's relics section with different grade math, so
+        // they stay out of the BL2 relic engine for now — their
+        // parts still describe. TPS part paths are remembered
+        // so descriptions can present Bandit as Scav.
+        public static readonly HashSet<string> TpsPartPaths =
+            new HashSet<string>(StringComparer.Ordinal);
+
+        private static void LoadTpsDataset(Assembly assembly)
+        {
+            try
+            {
+                using (var stream = assembly.GetManifestResourceStream(
+                    "Gibbed.Borderlands2.GameInfo.Resources.Tps.GearStats.json"))
+                {
+                    if (stream == null)
+                    {
+                        return;
+                    }
+
+                    string text;
+                    using (var reader = new StreamReader(stream))
+                    {
+                        text = reader.ReadToEnd();
+                    }
+
+                    var root = JsonParser.Parse(text) as JsonObject;
+                    if (root == null)
+                    {
+                        return;
+                    }
+
+                    LoadDefinitions(root, "weaponDefinitions", WeaponDefinitions);
+                    LoadDefinitions(root, "itemDefinitions", ItemDefinitions);
+                    LoadParts(root, "weaponParts", WeaponParts);
+                    LoadParts(root, "itemParts", ItemParts);
+                    LoadClassMods(root);
+                    LoadClassModParts(root);
+
+                    foreach (var path in WeaponParts.Keys)
+                    {
+                        if (IsTpsPath(path) == true)
+                        {
+                            TpsPartPaths.Add(path);
+                        }
+                    }
+
+                    foreach (var path in ItemParts.Keys)
+                    {
+                        if (IsTpsPath(path) == true)
+                        {
+                            TpsPartPaths.Add(path);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ErrorLog.Log("TPS GearStats.json failed to load", ex);
+            }
+        }
+
+        private static bool IsTpsPath(string path)
+        {
+            return path.StartsWith("GD_Cork", StringComparison.Ordinal) == true ||
+                   path.StartsWith("Crocus", StringComparison.Ordinal) == true ||
+                   path.StartsWith("Quince", StringComparison.Ordinal) == true ||
+                   path.StartsWith("GD_Petunia", StringComparison.Ordinal) == true;
         }
 
         private static void LoadDefinitions(
@@ -358,7 +433,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 definition.Bonuses = LoadEffects(defObj, "bonuses");
-                target[member.Key] = definition;
+                // First dataset wins: the TPS merge never
+                // overwrites a BL2 entry on a shared path.
+                if (target.ContainsKey(member.Key) == false)
+                {
+                    target[member.Key] = definition;
+                }
             }
         }
 
@@ -385,12 +465,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                     continue;
                 }
 
-                target[member.Key] = new GearPart()
+                if (target.ContainsKey(member.Key) == false)
                 {
-                    Name = GetString(partObj, "name"),
-                    Slot = GetString(partObj, "slot"),
-                    Effects = LoadEffects(partObj, "effects"),
-                };
+                    target[member.Key] = new GearPart()
+                    {
+                        Name = GetString(partObj, "name"),
+                        Slot = GetString(partObj, "slot"),
+                        Effects = LoadEffects(partObj, "effects"),
+                    };
+                }
             }
         }
 
@@ -894,7 +977,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public static double Beta(int level, int overpower)
         {
-            return Math.Pow(1.13, level + overpower);
+            // TPS scales at 1.10 per level with no overpower
+            // (its balanceConstants.universalBalanceScaler).
+            return GameModules.Current.Kind == GameKind.PreSequel
+                ? Math.Pow(1.10, level)
+                : Math.Pow(1.13, level + overpower);
         }
 
         private sealed class Accumulator
@@ -2428,7 +2515,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var texts = new List<string>();
             foreach (var effect in part.Effects)
             {
-                var text = DescribeEffectPlain(effect);
+                var text = DescribeEffectPlain(effect, path);
                 if (string.IsNullOrEmpty(text) == false &&
                     texts.Contains(text) == false)
                 {
@@ -2481,13 +2568,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             return label + " " + Signed(part.Increase) + " grades";
         }
 
-        private static string DescribeEffectPlain(GearEffect effect)
+        private static string DescribeEffectPlain(GearEffect effect, string partPath)
         {
             string text = null;
             switch (effect.Type)
             {
                 case "grade":
-                    text = DescribeGradeEffect(effect);
+                    text = DescribeGradeEffect(effect, partPath);
                     break;
                 case "scale":
                     text = DescribeScaleEffect(effect);
@@ -2512,13 +2599,26 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (string.IsNullOrEmpty(effect.RestrictManu) == false)
             {
-                text += " (on " + effect.RestrictManu + ")";
+                var manu = effect.RestrictManu;
+                // TPS presents Bandit as Scav (the dataset keeps
+                // the asset segment name).
+                if (manu == "Bandit" &&
+                    GearStatsData.TpsPartPaths.Contains(partPath) == true)
+                {
+                    manu = "Scav";
+                }
+                else if (manu == "Hyperion_Old")
+                {
+                    manu = "Old Hyperion";
+                }
+
+                text += " (on " + manu + ")";
             }
 
             return text;
         }
 
-        private static string DescribeGradeEffect(GearEffect effect)
+        private static string DescribeGradeEffect(GearEffect effect, string partPath)
         {
             var slot = effect.Slot;
             var grades = effect.Value;
@@ -2553,6 +2653,18 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Zoom " + Percent(0.13 * grades);
                 case "WeaponRocketSpeed":
                     return "Projectile speed " + Percent(0.4 * grades);
+                case "ContinuousDamageScaleMax":
+                    return "Continuous damage cap " + Percent(0.05 * grades);
+                case "ProjectilesPerShot":
+                    return "Projectiles " + Signed(grades);
+                case "ShotCost":
+                    return "Ammo per shot " + Percent(-0.05 * grades);
+                case "WeaponBurstInterval":
+                    return "Burst interval " + Percent(-0.05 * grades);
+                case "WeaponFireInterval":
+                    return "Fire rate " + Percent(IntervalToRate(-0.05 * grades));
+                case "AccuracyOnIdleRegen":
+                    return "Accuracy regen " + Percent(-0.05 * grades);
                 case "Capacity":
                     return "Capacity " + Percent(0.03 * grades);
                 case "RechargeRate":
@@ -2591,7 +2703,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case "Special02":
                 case "Special03":
                 case "Special04":
-                    return "special effect " + Signed(grades) + " grades";
+                    return DescribeSpecialGrade(slot, grades, partPath);
                 default:
                     if (slot.StartsWith("StatusEffectChanceModifier", StringComparison.Ordinal) == true)
                     {
@@ -2610,6 +2722,84 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                     return slot + " " + Signed(grades) + " grades";
             }
+        }
+
+        // Shield "Special" grade slots mean different things per
+        // shield family; the part's own name usually carries the
+        // family (Roid, Nova, Spike, Booster...). Per-grade
+        // values are the modal ones from the item definitions.
+        // A generic Body/Battery/Capacitor part keeps the honest
+        // "special effect" wording — its special depends on the
+        // shield it lands in.
+        private static string DescribeSpecialGrade(string slot, double grades, string partPath)
+        {
+            var name = LastSegment(partPath ?? "");
+            var slotNumber = slot.Substring("Special".Length);
+            if (name.IndexOf("Roid", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Pun-chee", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Order", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return slotNumber == "02"
+                    ? "booster drop chance " + Percent(0.00275 * grades)
+                    : "roid melee damage " + Percent(0.64 * grades);
+            }
+
+            if (name.IndexOf("Nova", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Singularity", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return slotNumber == "01"
+                    ? "nova damage " + Signed(4.4 * grades) + " (level-scaled)"
+                    : "nova size " + Signed(28 * grades);
+            }
+
+            if (name.IndexOf("Spike", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "spike damage " + Signed(1.6 * grades) + " (level-scaled)";
+            }
+
+            if (name.IndexOf("Booster", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "booster drop chance " + Percent(0.00275 * grades);
+            }
+
+            if (name.IndexOf("Sponge", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Absorb", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return slotNumber == "01"
+                    ? "ammo absorb chance " + Percent(0.008 * grades)
+                    : "absorbed damage negated " + Percent(0.01 * grades);
+            }
+
+            if (name.IndexOf("Amp", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Bee", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "amp shot damage " + Percent(0.76 * grades);
+            }
+
+            if (name.IndexOf("Antagonist", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Reflect", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "reflected bullet damage " + Percent(0.2 * grades);
+            }
+
+            if (name.IndexOf("Buckler", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Turtle", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "max health " + Signed(0.72 * grades) + " (level-scaled)";
+            }
+
+            if (name.IndexOf("Anshin", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Adaptive", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "max health " + Signed(0.72 * grades) + " (level-scaled)";
+            }
+
+            if (name.IndexOf("Chimera", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "elemental resistance " + Percent(0.013 * grades);
+            }
+
+            return "special effect " + Signed(grades) + " grades";
         }
 
         private static string DescribeScaleEffect(GearEffect effect)
@@ -2652,7 +2842,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case "ReceivedMeleeDamageModifier":
                 case "FootSpeed":
                 case "WeaponProjectileSpeedMultiplier":
+                case "BulletReflectionOffEnemyChance":
+                case "BulletRicochetTowardsEnemyChance":
+                case "BulletReflectedOffEnemyDamageScale":
+                case "BulletRicochetedTowardsEnemyDamageScale":
+                case "InstigatedGrenadeDamageModifier":
+                case "PlayerAirborneTargetBonus":
+                case "VacuumStatusEffectDamageModifier":
+                case "GearDrops_CommonWeightModifier":
+                case "GearDrops_RareWeightModifier":
                     return target + " " + Percent(effect.Value);
+                case "ExperiencePointsFromCombatScale":
+                    // Fast Learner: XP scale grows with player
+                    // level (0.1% per level), not a flat bonus.
+                    return "Combat XP +0.1% per level";
                 case "WeaponFireInterval":
                     return "Fire interval " + Signed(effect.Value) + "s";
                 case "WeaponReloadSpeed":
@@ -2818,6 +3021,44 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return "Fire damage";
                 case "ShockStatusEffectDamageModifier":
                     return "Shock damage";
+                case "ContinuousDamage_MaxValue":
+                    return "Continuous damage cap";
+                case "WeaponContinuousDamageScale":
+                    return "Continuous damage";
+                case "ContinuousDamage_OnIdleRegenerationDelay":
+                    return "Continuous damage reset delay";
+                case "ExperiencePointsFromCombatScale":
+                    return "Combat XP";
+                case "InstigatedGrenadeDamageModifier":
+                    return "Grenade damage";
+                case "PlayerAirborneTargetBonus":
+                    return "Airborne damage bonus";
+                case "BulletReflectionOffEnemyChance":
+                    return "Bullet reflection chance";
+                case "BulletRicochetTowardsEnemyChance":
+                    return "Ricochet chance";
+                case "BulletReflectedOffEnemyDamageScale":
+                    return "Reflected bullet damage";
+                case "BulletRicochetedTowardsEnemyDamageScale":
+                    return "Ricochet damage";
+                case "GearDrops_CommonWeightModifier":
+                    return "Common loot drops";
+                case "GearDrops_RareWeightModifier":
+                    return "Rare loot drops";
+                case "Attribute_Oxygenator_OxygenSteal":
+                    return "Oxygen steal";
+                case "VacuumStatusEffectDamageModifier":
+                    return "Vacuum elemental damage";
+                case "ShieldMaxValue_Player":
+                    return "Capacity";
+                case "Des_Glitch_Amp_Weight":
+                    return "Glitch (Amp) weight";
+                case "Des_Glitch_Loop_Weight":
+                    return "Glitch (Loop) weight";
+                case "Des_Glitch_Multishot_Weight":
+                    return "Glitch (Multishot) weight";
+                case "Des_Glitch_Overload_Weight":
+                    return "Glitch (Overload) weight";
                 default:
                     return null;
             }
