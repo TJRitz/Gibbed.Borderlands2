@@ -48,6 +48,13 @@
     <ScrollViewer Background="{DynamicResource TjBackground}"
                   VerticalScrollBarVisibility="Auto">
     <StackPanel Background="{DynamicResource TjBackground}">
+        <!-- Preservation note up top where people see it before
+             they touch anything (Terry, 2026-12-03) — it used to
+             hide in a collapsed expander at the bottom. -->
+        <TextBlock Margin="6,4,6,6"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjTextMuted}"
+                   Text="Saving this profile preserves everything else byte-for-byte: keybindings, redeemed SHiFT codes, and Claptrap's stash are never rewritten — only the Badass Rank, Badass Tokens, Golden Keys, and bonus-stat values below, plus the heads, skins &amp; vehicle skins unlock-all when you ask for it. This page edits Borderlands 2 and Pre-Sequel profiles alike; the game shown at the top is the one this profile belongs to." />
         <Expander Header="Profile"
                   IsExpanded="True">
             <StackPanel>
@@ -245,15 +252,6 @@
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
                            Text="Leaving the stats alone preserves the stored string byte-for-byte. Reset refunds into the Badass Tokens box above; save the profile to apply either change." />
-            </StackPanel>
-        </Expander>
-        <Expander Header="Not edited here"
-                  FontStyle="Italic"
-                  IsExpanded="False">
-            <StackPanel>
-                <TextBlock Margin="3"
-                           TextWrapping="Wrap"
-                           Text="Saving this profile preserves everything else byte-for-byte: keybindings, redeemed SHiFT codes, and Claptrap's stash are never rewritten — only the Badass Rank, Badass Tokens, Golden Keys, and bonus-stat values above, plus the heads &amp; skins unlock-all from DLC Unlocks when you ask for it. This tab edits Borderlands 2 and Pre-Sequel profiles alike; the game shown at the top is the one this profile belongs to." />
             </StackPanel>
         </Expander>
     </StackPanel>
