@@ -2016,6 +2016,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        public bool HideErrorLog
+        {
+            get { return this.GetHidden("ErrorLog"); }
+            set
+            {
+                this.SetHidden("ErrorLog", value);
+                this.NotifyOfPropertyChange(nameof(HideErrorLog));
+            }
+        }
+
 
         // Added 2026-12-01 (TJRitz fork): Game Patches. The editor
         // can disable the game's item sanity check itself (the

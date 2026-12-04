@@ -193,6 +193,8 @@
                 <ComboBoxItem Content="Updates"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideUpdates, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Settings" />
+                <ComboBoxItem Content="Error Log"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideErrorLog, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             </ComboBox>
             <!-- Inventory view picker (2026-12-03): sits
                  between the section picker and the game picker
@@ -485,6 +487,8 @@
             <ListBoxItem Content="Updates"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideUpdates, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Settings" />
+            <ListBoxItem Content="Error Log"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideErrorLog, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
         </ListBox>
         <!-- Section hosting (reworked 2026-12-01, build #243): one
              ContentControl bound to ShellViewModel.ActiveSectionView.

@@ -12,6 +12,8 @@ those lines into that version's section.
 
 ### Fixed
 - **Save Library arrow, centered the way the eye judges it**: the previous fix centered the triangle's visual weight, which left the ink block itself 2px off to one side. The ink block is now dead center in the button in both states.
+- **Error Log is its own section**: it was buried as a collapsed expander at the bottom of the Updates page, where nobody would find it. It now sits in the section picker (and the tab strip) as its own section, hideable in Settings like the others.
+- **Folder rename recognizes spaced folder names**: installs in a "TJ Ritzs Borderlands Save Editor" folder (spaces, no version) never matched the hyphenated rename pattern, so the folder silently kept its stale name. Both patterns rename to carry the running version now.
 
 ## [1.0.13] - 2026-12-03
 

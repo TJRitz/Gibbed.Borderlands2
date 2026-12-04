@@ -491,6 +491,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private const int SectionProfile = 3;
         private const int SectionUpdates = 4;
         private const int SectionSettings = 5;
+        private const int SectionErrorLog = 6; // own section (Terry, 2026-12-03): buried at the bottom of Updates, nobody would find it
         private bool _steamCloudWarningShown;
         private bool _IsHybridSelected;
         private bool _IsTJRecommendationsSelected;
@@ -939,6 +940,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                                string.IsNullOrEmpty(this._ProfilePath) == false;
                     case SectionUpdates:
                     case SectionSettings:
+                    case SectionErrorLog:
                         return true;
                     default:
                         return this._SaveFile != null;
@@ -966,7 +968,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 return this._SelectedSectionIndex != SectionProfile &&
                        this._SelectedSectionIndex != SectionUpdates &&
-                       this._SelectedSectionIndex != SectionSettings;
+                       this._SelectedSectionIndex != SectionSettings &&
+                       this._SelectedSectionIndex != SectionErrorLog;
             }
         }
 
@@ -994,6 +997,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case SectionProfile: return this._ProfileSection;
                 case SectionUpdates: return this._About;
                 case SectionSettings: return this._Settings;
+                case SectionErrorLog: return this._ErrorLog;
                 default: return null;
             }
         }

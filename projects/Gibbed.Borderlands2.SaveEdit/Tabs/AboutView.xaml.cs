@@ -32,14 +32,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         public AboutView()
         {
             this.InitializeComponent();
-            this.Loaded += (s, e) =>
-            {
-                var model = this.DataContext as AboutViewModel;
-                if (model != null)
-                {
-                    SectionHost.Host(this.ErrorLogHost, model.ErrorLog);
-                }
-            };
+            // The Error Log used to be hosted here, buried at
+            // the bottom of Updates; it is its own section
+            // now (Terry, 2026-12-03).
         }
 
         // Links used to open with Process.Start on the URL directly, which

@@ -379,15 +379,30 @@ namespace Gibbed.Borderlands2.SaveEdit
             string folderName = Path.GetFileName(folder);
             string parentFolder = Path.GetDirectoryName(folder);
             const string folderPrefix = "TJ-Ritzs-Borderlands-Save-Editor-v";
+            const string spacedBase = "TJ Ritzs Borderlands Save Editor";
             string newFolderName = null;
             string newFolderPath = null;
-            if (string.IsNullOrEmpty(parentFolder) == false &&
-                folderName != null &&
-                folderName.StartsWith(folderPrefix, StringComparison.OrdinalIgnoreCase) == true &&
-                IsVersionText(folderName.Substring(folderPrefix.Length)) == true)
+            if (string.IsNullOrEmpty(parentFolder) == false && folderName != null)
             {
-                string candidate = folderPrefix + version;
-                if (string.Equals(candidate, folderName, StringComparison.OrdinalIgnoreCase) == false &&
+                string candidate = null;
+                if (folderName.StartsWith(folderPrefix, StringComparison.OrdinalIgnoreCase) == true &&
+                    IsVersionText(folderName.Substring(folderPrefix.Length)) == true)
+                {
+                    candidate = folderPrefix + version;
+                }
+                else if (string.Equals(folderName, spacedBase, StringComparison.OrdinalIgnoreCase) == true ||
+                         (folderName.StartsWith(spacedBase + " v", StringComparison.OrdinalIgnoreCase) == true &&
+                          IsVersionText(folderName.Substring(spacedBase.Length + 2)) == true))
+                {
+                    // Terry's own install folder (2026-12-03):
+                    // spaced name, no version at all — the
+                    // hyphenated-only pattern never matched it,
+                    // so the folder rename silently skipped.
+                    candidate = spacedBase + " v" + version;
+                }
+
+                if (candidate != null &&
+                    string.Equals(candidate, folderName, StringComparison.OrdinalIgnoreCase) == false &&
                     Directory.Exists(Path.Combine(parentFolder, candidate)) == false)
                 {
                     newFolderName = candidate;
