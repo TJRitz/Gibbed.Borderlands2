@@ -33,6 +33,13 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
         // ("Explosive" alone names eleven different parts), so
         // no picker row is blank or indistinguishable.
         public string DisplayName { get; set; }
+        // Plain-words stat effects from the part's attribute
+        // modifiers ("+15% damage, much faster fire"), shown
+        // after the name in the pickers so a row says what
+        // the part DOES (Terry, 2026-12-04: "action1..5 —
+        // make them say what the action does"). Null when
+        // the part carries no stat modifiers.
+        public string Effects { get; set; }
         public string Manufacturer { get; set; }
         public bool SampleVerified { get; set; }
     }
@@ -301,6 +308,7 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
                             SampleVerified = (string)obj["provenance"] == "sample-verified",
                         };
                         entry.Slot = CanonicalSlot((string)obj["slot"], entry.Path, entry.Kind);
+                        entry.Effects = DescribeEffects(obj["props"] as JObject, entry.Slot);
 
                         // Picker rows bind the part name directly; a
                         // table entry without one rendered as a
@@ -374,10 +382,228 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
             {
                 int count;
                 counts.TryGetValue(entry.PartName ?? string.Empty, out count);
-                entry.DisplayName = count > 1
+                var name = count > 1
                     ? entry.PartName + " · " + FamilyName(entry.Path) + " " + PrettifyPath(entry.Path)
                     : entry.PartName;
+                entry.DisplayName = string.IsNullOrEmpty(entry.Effects) == true
+                    ? name
+                    : name + " — " + entry.Effects;
             }
+        }
+
+        // Plain-words stat effects from a part's attribute
+        // modifiers. BL1 modifiers are additive on attribute
+        // values where LOWER is better for fire interval,
+        // spread, accuracy and reload time — the wording
+        // follows the player-facing direction ("faster
+        // fire", "tighter spread"), never the raw sign.
+        // Unparseable values (dump scraps) are skipped, and
+        // the list caps at four effects plus rarity so rows
+        // stay readable.
+        private static string DescribeEffects(JObject props, string slot)
+        {
+            if (props == null)
+            {
+                return null;
+            }
+
+            var effects = new List<string>();
+
+            double value;
+            if (TryProp(props, "WeaponDamage", out value) == true && value != 0)
+            {
+                effects.Add(Percent(value) + " damage");
+            }
+
+            if (TryProp(props, "WeaponFireRate", out value) == true && value != 0)
+            {
+                effects.Add(Magnitude(value, 0.1, 0.25) +
+                            (value < 0 ? "faster fire" : "slower fire"));
+            }
+
+            if (TryProp(props, "WeaponProjectiles", out value) == true ||
+                TryProp(props, "ProjectilesPerShot", out value) == true)
+            {
+                var count = (int)Math.Round(value);
+                if (count >= 1)
+                {
+                    effects.Add("+" + count + (count == 1 ? " projectile" : " projectiles"));
+                }
+                else if (count <= -1)
+                {
+                    effects.Add(count + " projectiles");
+                }
+            }
+
+            if (TryProp(props, "WeaponBurstCount", out value) == true && value != 0)
+            {
+                var count = (int)Math.Round(value);
+                if (count != 0)
+                {
+                    effects.Add("burst " + (count > 0 ? "+" : string.Empty) + count);
+                }
+            }
+
+            if (TryProp(props, "WeaponSpread", out value) == true ||
+                TryProp(props, "Spread", out value) == true)
+            {
+                if (value != 0)
+                {
+                    effects.Add(Magnitude(value, 0.5, 1.5) +
+                                (value < 0 ? "tighter spread" : "more spread"));
+                }
+            }
+
+            if (TryProp(props, "WeaponPerShotAccuracyImpulse", out value) == true ||
+                TryProp(props, "PerShotAccuracyImpulse", out value) == true ||
+                TryProp(props, "CardWeaponPerShotAccuracyImpulse", out value) == true)
+            {
+                if (value != 0)
+                {
+                    effects.Add(Magnitude(value, 0.15, 0.4) +
+                                (value < 0 ? "less spread per shot" : "more spread per shot"));
+                }
+            }
+
+            if (TryProp(props, "MinAccuracy", out value) == true && value != 0)
+            {
+                effects.Add(Magnitude(value, 0.3, 1.0) +
+                            (value < 0 ? "tighter accuracy" : "looser accuracy"));
+            }
+
+            if (TryProp(props, "MaxAccuracy", out value) == true && value != 0)
+            {
+                effects.Add(Magnitude(value, 0.3, 1.0) +
+                            (value < 0 ? "tighter max accuracy" : "looser max accuracy"));
+            }
+
+            if (TryProp(props, "ZoomMinAccuracy", out value) == true ||
+                TryProp(props, "ZoomMaxAccuracy", out value) == true ||
+                TryProp(props, "ZoomAccuracyImpuse", out value) == true)
+            {
+                if (value != 0)
+                {
+                    effects.Add(value < 0 ? "tighter zoom accuracy" : "looser zoom accuracy");
+                }
+            }
+
+            if (TryProp(props, "WeaponReloadSpeed", out value) == true ||
+                TryProp(props, "ReloadTime", out value) == true)
+            {
+                if (value != 0)
+                {
+                    effects.Add(Magnitude(value, 0.15, 0.4) +
+                                (value < 0 ? "faster reload" : "slower reload"));
+                }
+            }
+
+            if (TryProp(props, "WeaponClipSize", out value) == true ||
+                TryProp(props, "ClipSize", out value) == true)
+            {
+                if (Math.Abs(value) >= 1)
+                {
+                    var count = (int)Math.Round(value);
+                    effects.Add((count > 0 ? "+" : string.Empty) + count + " magazine");
+                }
+                else if (value != 0)
+                {
+                    effects.Add(Percent(value) + " magazine");
+                }
+            }
+
+            if (TryProp(props, "TechLevelIncrease", out value) == true &&
+                value != 0 && Math.Abs(value) < 100)
+            {
+                var count = (int)Math.Round(value);
+                effects.Add((count > 0 ? "+" : string.Empty) + count + " tech level");
+            }
+
+            if (TryProp(props, "WeaponCritBonus", out value) == true && value != 0)
+            {
+                effects.Add(Percent(value) + " crit bonus");
+            }
+
+            if (TryProp(props, "WeaponKnockback", out value) == true && value != 0)
+            {
+                effects.Add(value > 0 ? "more knockback" : "less knockback");
+            }
+
+            if (TryProp(props, "ShotCost", out value) == true && value != 0)
+            {
+                var count = (int)Math.Round(value);
+                if (count != 0)
+                {
+                    effects.Add((count > 0 ? "+" : string.Empty) + count + " ammo per shot");
+                }
+            }
+
+            if (effects.Count > 4)
+            {
+                effects = effects.GetRange(0, 4);
+            }
+
+            if (TryProp(props, "Rarity", out value) == true && value > 0)
+            {
+                effects.Add("rarity +" + (int)Math.Round(value));
+            }
+
+            if (effects.Count == 0)
+            {
+                // The action slot's baseline part carries no
+                // modifiers at all — say so instead of leaving
+                // a bare "action1".
+                return slot == "action" ? "standard, no stat change" : null;
+            }
+
+            return string.Join(", ", effects.ToArray());
+        }
+
+        // Prop values arrive as "0.110000" or
+        // "1.000000,MT_PreAdd" (value + modifier type); only
+        // the leading number matters here.
+        private static bool TryProp(JObject props, string key, out double value)
+        {
+            value = 0;
+            var token = props[key];
+            if (token == null)
+            {
+                return false;
+            }
+
+            var text = (string)token;
+            if (string.IsNullOrEmpty(text) == true)
+            {
+                return false;
+            }
+
+            var comma = text.IndexOf(',');
+            if (comma >= 0)
+            {
+                text = text.Substring(0, comma);
+            }
+
+            return double.TryParse(
+                text.Trim(),
+                System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out value);
+        }
+
+        private static string Percent(double value)
+        {
+            var pct = (int)Math.Round(value * 100);
+            return (pct > 0 ? "+" : string.Empty) + pct + "%";
+        }
+
+        private static string Magnitude(double value, double slight, double much)
+        {
+            var abs = Math.Abs(value);
+            if (abs < slight)
+            {
+                return "slightly ";
+            }
+
+            return abs >= much ? "much " : string.Empty;
         }
 
         // The package segment of a part path, readable:

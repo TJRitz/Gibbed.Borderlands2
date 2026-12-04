@@ -161,6 +161,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             return null;
         }
 
+        // Set by the view while a type-to-search filter is
+        // active on any hybrid dropdown: every group opens
+        // expanded so matches are visible instead of hiding
+        // inside collapsed sections.
+        internal static bool SearchActive;
+
         internal static bool IsHybridPick(string path, string nativeKind)
         {
             var kind = AssetKindOf(path);
@@ -1368,6 +1374,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             universal.UnionWith(manufacturers);
             universal.UnionWith(parts);
             universal.UnionWith(nameParts);
+            universal.Remove("None");
             this._UniversalWeaponAssets =
                 BaseWeaponViewModel.CreateAssetList(universal);
 
@@ -1857,6 +1864,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             universal.UnionWith(manufacturers);
             universal.UnionWith(parts);
             universal.UnionWith(nameParts);
+            universal.Remove("None");
             this._UniversalItemAssets =
                 BaseItemViewModel.CreateAssetList(universal);
 
@@ -2703,6 +2711,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (group == null)
             {
                 return false;
+            }
+
+            if (HybridViewModel.SearchActive == true)
+            {
+                return true;
             }
 
             var name = group.Name as string;

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -61,6 +61,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     new TextChangedEventHandler(this.OnHybridComboTextChanged));
                 combo.SelectionChanged += this.OnHybridComboSelectionChanged;
                 combo.DropDownClosed += this.OnHybridComboDropDownClosed;
+                combo.PreviewKeyDown += this.OnHybridComboPreviewKeyDown;
             }
 
             var count = VisualTreeHelper.GetChildrenCount(root);
@@ -98,6 +99,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (view.Filter != null)
                 {
                     view.Filter = null;
+                    HybridViewModel.SearchActive = false;
                 }
 
                 return;
@@ -108,6 +110,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._PreFilterSelection[combo] = selected;
             }
 
+            HybridViewModel.SearchActive = true;
             view.Filter = item => MatchesHybridSearch(item as string, text);
 
             // The filter refresh can eat the current pick
@@ -131,7 +134,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            if (combo.IsDropDownOpen == false)
+            // Only pop the list open for real typing (the
+            // edit box has keyboard focus) — a programmatic
+            // text change must never reopen a list the user
+            // just closed.
+            if (combo.IsDropDownOpen == false &&
+                combo.IsKeyboardFocusWithin == true)
             {
                 combo.IsDropDownOpen = true;
             }
@@ -176,6 +184,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (view.Filter != null)
             {
                 view.Filter = null;
+                HybridViewModel.SearchActive = false;
             }
 
             this._PreFilterSelection.Remove(combo);
@@ -195,6 +204,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (view != null && view.Filter != null)
             {
                 view.Filter = null;
+                HybridViewModel.SearchActive = false;
             }
 
             // Filter cleared, so the stashed pick is back in
@@ -235,6 +245,44 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this._SyncingComboText = false;
                 }
             }
+        }
+
+        // Enter finishes the search: one match left means
+        // that match is the pick; otherwise the list just
+        // closes with the current pick untouched.
+        private void OnHybridComboPreviewKeyDown(
+            object sender,
+            System.Windows.Input.KeyEventArgs e)
+        {
+            var combo = sender as ComboBox;
+            if (combo == null || e.Key != System.Windows.Input.Key.Enter)
+            {
+                return;
+            }
+
+            var view = combo.ItemsSource as ICollectionView;
+            if (view != null && view.Filter != null)
+            {
+                string only = null;
+                var count = 0;
+                foreach (var item in view)
+                {
+                    only = item as string;
+                    count++;
+                    if (count > 1)
+                    {
+                        break;
+                    }
+                }
+
+                if (count == 1 && only != null)
+                {
+                    combo.SelectedItem = only;
+                }
+            }
+
+            combo.IsDropDownOpen = false;
+            e.Handled = true;
         }
 
         private static bool MatchesHybridSearch(string path, string text)
