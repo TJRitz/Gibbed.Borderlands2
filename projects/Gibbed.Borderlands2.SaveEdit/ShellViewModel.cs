@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -910,16 +910,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._SelectedSectionIndex; }
             set
             {
-                // Freeze hunt (2026-12-04): the section index
-                // flips to a save-gated section seconds after
-                // launch with no selector involvement in the
-                // log. Record every setter call with its
-                // caller so the flip names itself.
-                global::Gibbed.Borderlands2.SaveEdit.ErrorLog.LogAction(string.Format(
-                    "INPUT section index set: {0} -> {1} (shellLoaded={2}) via {3}",
-                    this._SelectedSectionIndex, value, this._ShellLoaded,
-                    DescribeCaller()));
-
                 if (value < 0)
                 {
                     this.NotifyOfPropertyChange(nameof(SelectedSectionIndex));
@@ -1038,47 +1028,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 return this._ActiveSectionView;
-            }
-        }
-
-        private static string DescribeCaller()
-        {
-            try
-            {
-                var frames = new System.Diagnostics.StackTrace(2, false).GetFrames();
-                if (frames == null)
-                {
-                    return "?";
-                }
-
-                var names = new System.Collections.Generic.List<string>();
-                foreach (var frame in frames)
-                {
-                    var method = frame.GetMethod();
-                    if (method == null || method.DeclaringType == null)
-                    {
-                        continue;
-                    }
-
-                    var name = method.DeclaringType.Name + "." + method.Name;
-                    if (name.Contains("DescribeCaller") == true ||
-                        name.Contains("LogAction") == true)
-                    {
-                        continue;
-                    }
-
-                    names.Add(name);
-                    if (names.Count >= 5)
-                    {
-                        break;
-                    }
-                }
-
-                return string.Join(" <- ", names.ToArray());
-            }
-            catch
-            {
-                return "?";
             }
         }
 

@@ -69,76 +69,20 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.Loaded += this.OnShellLoaded;
             this.PreviewKeyDown += this.OnShellPreviewKeyDown;
 
-            // Freeze hunt (2026-12-04): name the moment the
-            // section host flips enablement, with the section
-            // index beside it.
+            // Keep a one-line record if the section host ever
+            // flips enablement unexpectedly (the 2026-12-04
+            // launch freeze hunt left this behind on purpose:
+            // cheap, and it names the section state at flip
+            // time in any log a user sends in).
             this.SectionHost.IsEnabledChanged += (s, args) =>
             {
                 var model = this.DataContext as ShellViewModel;
-                var valueSource = DependencyPropertyHelper.GetValueSource(
-                    this.SectionHost, UIElement.IsEnabledProperty);
-                var bindingExpression = BindingOperations.GetBindingExpression(
-                    this.SectionHost, UIElement.IsEnabledProperty);
                 ErrorLog.LogAction(string.Format(
-                    "INPUT SectionHost.IsEnabled -> {0} (index={1} activeEnabled={2} content={3} source={4} expr={5} animated={6} binding={7}) via {8}",
+                    "INPUT SectionHost.IsEnabled -> {0} (index={1} activeEnabled={2})",
                     args.NewValue,
                     model == null ? -1 : model.SelectedSectionIndex,
-                    model == null ? "?" : model.IsActiveSectionEnabled.ToString(),
-                    this.SectionHost.Content == null
-                        ? "null"
-                        : this.SectionHost.Content.GetType().Name,
-                    valueSource.BaseValueSource,
-                    valueSource.IsExpression,
-                    valueSource.IsAnimated,
-                    bindingExpression == null
-                        ? "none"
-                        : bindingExpression.Status + ":" +
-                          (bindingExpression.ParentBinding == null ||
-                           bindingExpression.ParentBinding.Path == null
-                              ? "?"
-                              : bindingExpression.ParentBinding.Path.Path),
-                    DescribeStack()));
-                ErrorLog.LogAction(
-                    "INPUT SectionHost ancestors: " + DescribeAncestors());
+                    model == null ? "?" : model.IsActiveSectionEnabled.ToString()));
             };
-        }
-
-        private string DescribeAncestors()
-        {
-            try
-            {
-                var parts = new System.Collections.Generic.List<string>();
-                var current = VisualTreeHelper.GetParent(this.SectionHost);
-                while (current != null && parts.Count < 10)
-                {
-                    var element = current as FrameworkElement;
-                    if (element != null)
-                    {
-                        var source = DependencyPropertyHelper.GetValueSource(
-                            element, UIElement.IsEnabledProperty);
-                        var expr = BindingOperations.GetBindingExpression(
-                            element, UIElement.IsEnabledProperty);
-                        parts.Add(string.Format(
-                            "{0}(en={1},src={2},expr={3},binding={4})",
-                            element.GetType().Name,
-                            element.IsEnabled,
-                            source.BaseValueSource,
-                            source.IsExpression,
-                            expr == null || expr.ParentBinding == null ||
-                            expr.ParentBinding.Path == null
-                                ? "none"
-                                : expr.ParentBinding.Path.Path));
-                    }
-
-                    current = VisualTreeHelper.GetParent(current);
-                }
-
-                return string.Join(" > ", parts.ToArray());
-            }
-            catch
-            {
-                return "?";
-            }
         }
 
         // Startup input diagnostics (2026-12-03): dump the
@@ -278,106 +222,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this._SectionSelectionSyncing = false;
             }
-        }
-
-        private static string DescribeStack()
-        {
-            try
-            {
-                var frames = new System.Diagnostics.StackTrace(1, false).GetFrames();
-                if (frames == null)
-                {
-                    return "?";
-                }
-
-                var names = new System.Collections.Generic.List<string>();
-                foreach (var frame in frames)
-                {
-                    var method = frame.GetMethod();
-                    if (method == null || method.DeclaringType == null)
-                    {
-                        continue;
-                    }
-
-                    var name = method.DeclaringType.Name + "." + method.Name;
-                    if (name.Contains("DescribeStack") == true ||
-                        name.Contains("LogAction") == true ||
-                        name.Contains("RaiseDependencyPropertyChanged") == true ||
-                        name.Contains("OnIsEnabledChanged") == true)
-                    {
-                        continue;
-                    }
-
-                    names.Add(name);
-                    if (names.Count >= 14)
-                    {
-                        break;
-                    }
-                }
-
-                return string.Join(" <- ", names.ToArray());
-            }
-            catch
-            {
-                return "?";
-            }
-        }
-
-        // Keyboard shortcuts (2026-12-04): handled here instead
-        // of c:Message.Attach on the root DockPanel — CM binds
-        // action guards to the hosting element, and
-        // CanWriteSave=false at startup disabled the entire
-        // editor until a save opened (the launch freeze).
-        private void OnShellPreviewKeyDown(
-            object sender,
-            System.Windows.Input.KeyEventArgs e)
-        {
-            var model = this.DataContext as ShellViewModel;
-            if (model == null)
-            {
-                return;
-            }
-
-            var modifiers = System.Windows.Input.Keyboard.Modifiers;
-            var control = (modifiers & System.Windows.Input.ModifierKeys.Control) != 0;
-            if (control == false)
-            {
-                return;
-            }
-
-            var shift = (modifiers & System.Windows.Input.ModifierKeys.Shift) != 0;
-            System.Collections.Generic.IEnumerable<Caliburn.Micro.IResult> action = null;
-            if (e.Key == System.Windows.Input.Key.N && shift == false)
-            {
-                action = model.NewSave();
-            }
-            else if (e.Key == System.Windows.Input.Key.O && shift == false)
-            {
-                action = model.ReadSave();
-            }
-            else if (e.Key == System.Windows.Input.Key.S && shift == false)
-            {
-                if (model.CanWriteSave == true)
-                {
-                    action = model.WriteSave();
-                }
-            }
-            else if (e.Key == System.Windows.Input.Key.S && shift == true)
-            {
-                if (model.CanWriteSaveAs == true)
-                {
-                    action = model.WriteSaveAs();
-                }
-            }
-
-            if (action == null)
-            {
-                return;
-            }
-
-            e.Handled = true;
-            var context = new Caliburn.Micro.ActionExecutionContext { Target = model };
-            Caliburn.Micro.Coroutine.BeginExecute(action.GetEnumerator(), context, null);
         }
 
         private void OnSectionContentChanged(object sender, EventArgs e)

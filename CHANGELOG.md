@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 One list of what changed in each version. This is the source of truth — the
 in-app Updates page (`Tabs/AboutView.xaml`), the release notes in
@@ -8,15 +8,17 @@ those lines into that version's section.
 
 ## [Unreleased]
 
-### Fixed
-- **Startup freeze**: the window could open with a save-gated section active behind the "no save open yet" card — chrome grayed, every content click swallowed by the empty-state overlay — even though the editor starts on Updates. The section selectors could coerce the section index while bindings first applied; pre-load pushes to a save-gated section are refused now, the startup section is pinned to Updates when the shell loads, the hosted section view is recomputed at load so a stale blank can never stick, and the empty-state overlays no longer carry a hit-testable background, so only the card itself takes clicks.
-- **BL1 part pickers**: seven unique accessories (Nemesis, Aries, Typhoon, Tsunami, Kyros' Power, Serpens, The Chopper) were missing from the Accessory pool, the Eridan WeaponType and SupplyDrop types were unpooled, and stock/custom definitions (CustomWeap_*/CustomItem_* — the grades real saves carry for unique and golden-chest gear) were missing from the Grade pool. Junk part-name fragments from the data dumps ("-B", " U") rendered as near-blank rows, and shared names ("Explosive" names eleven different parts) made rows indistinguishable. Every pool entry now shows a real, unique display name, and every part on the sample saves is pooled for its slot (harness-guarded).
-
 ## [1.1.0] - 2026-12-03
 
 ### Added
 - **Borderlands 1 is here.** My editor now opens, edits and saves Borderlands 1 characters — both the original 2009 GOTY and GOTY Enhanced editions. Pick "Borderlands 1" in the game switcher (it sits first now, games in release order), or just open a BL1 save and the editor detects it. The same sections you already know, with BL1 contents: Character (name, class, level, XP, cash, skill points, pack sizes, head, colors, vehicle, ammo pools), Inventory (every weapon and item with full part editing against the game's real part tables, junk/favorite marks on Enhanced), Progress (missions per playthrough with complete/reset, skills and weapon proficiencies, fast-travel locations, challenges), and Profile (Golden Keys on Enhanced profiles, bank status). New BL1 characters can be created from the New menu with the real starter gear. My writer re-encodes real BL1 saves byte-for-byte identical before it ever touches an edit, and every save is verified by re-reading it before the file is written. One honest limit: bank contents stay read-only until a save with banked items proves the bank entry format — deposit items in the Moxxi Underdome bank in-game and that unlocks next.
 - **Save Library and Open now cover BL1**: both BL1 save folders (original and Enhanced) are scanned, BL1 saves show in the library with their character, class and level, and Open lands in the BL1 folder when BL1 is selected. The Settings "your files" card gained the Borderlands 1 saves row.
+- **The Hybrid builder stacks anything anywhere**: every dropdown in the Hybrid builder now offers every asset kind — every type, balance, manufacturer, part and name part — grouped by kind with the kind that belongs in the slot first, and cross-kind picks carry a "hybrid" badge so you can see the stack you are building. Barrels in grip slots, accessories on accessories: if the game can be tricked into holding it, the builder lets you build it. Plain dropdowns, no typing.
+- **BL1 part rows say what the part does**: every part in the BL1 pickers now carries its stat effects in plain words ("+6% damage, much faster fire"), read from the game's own part data — including the five repeater Action parts, which are the only Action parts Borderlands 1 ever shipped.
+
+### Fixed
+- **The launch freeze, root-caused and killed**: the editor could open with every click dead until a save was opened. The keyboard shortcuts (Ctrl+O, Ctrl+S and friends) were attached to the editor's main panel, and the UI framework ties that panel's on/off switch to the Save guard — "can save" is false until a save is open, so the whole editor switched itself off at launch. The shortcuts now live in code where no guard can touch them. Clicks work from the first second, and opening a save is no longer the magic unlock.
+- **BL1 part pickers**: seven unique accessories (Nemesis, Aries, Typhoon, Tsunami, Kyros' Power, Serpens, The Chopper) were missing from the Accessory pool, the Eridan WeaponType and SupplyDrop types were unpooled, and stock/custom definitions (CustomWeap_*/CustomItem_* — the grades real saves carry for unique and golden-chest gear) were missing from the Grade pool. Junk part-name fragments from the data dumps ("-B", " U") rendered as near-blank rows, and shared names ("Explosive" names eleven different parts) made rows indistinguishable. Every pool entry now shows a real, unique display name, and every part on the sample saves is pooled for its slot (harness-guarded).
 
 ## [1.0.18] - 2026-12-03
 
