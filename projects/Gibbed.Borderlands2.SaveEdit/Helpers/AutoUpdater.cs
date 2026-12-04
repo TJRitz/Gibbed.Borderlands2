@@ -271,63 +271,21 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return false;
                 }
 
-                // Folder rename (2026-12-03): only when the
-                // folder name is exactly our release pattern
-                // with a version suffix, and only when the
-                // target name is free — a folder the user named
-                // themselves is never touched, and an existing
-                // newer extraction is never clobbered. If the
-                // rename fails for any reason the launch falls
-                // back to the old path.
-                string renameLines = string.Empty;
-                string folderName = Path.GetFileName(folder);
-                string parentFolder = Path.GetDirectoryName(folder);
-                const string folderPrefix = "TJ-Ritzs-Borderlands-Save-Editor-v";
-                if (string.IsNullOrEmpty(newVersion) == false &&
-                    string.IsNullOrEmpty(parentFolder) == false &&
-                    folderName != null &&
-                    folderName.StartsWith(folderPrefix, StringComparison.OrdinalIgnoreCase) == true)
-                {
-                    string suffix = folderName.Substring(folderPrefix.Length);
-                    bool suffixIsVersion = suffix.Length > 0;
-                    foreach (char ch in suffix)
-                    {
-                        if (char.IsDigit(ch) == false && ch != '.')
-                        {
-                            suffixIsVersion = false;
-                            break;
-                        }
-                    }
-                    bool newIsVersion = newVersion.Length > 0;
-                    foreach (char ch in newVersion)
-                    {
-                        if (char.IsDigit(ch) == false && ch != '.')
-                        {
-                            newIsVersion = false;
-                            break;
-                        }
-                    }
-
-                    string newFolderName = folderPrefix + newVersion;
-                    if (suffixIsVersion == true && newIsVersion == true &&
-                        string.Equals(newFolderName, folderName, StringComparison.OrdinalIgnoreCase) == false)
-                    {
-                        string newFolderPath = Path.Combine(parentFolder, newFolderName);
-                        string newLaunchPath = Path.Combine(
-                            newFolderPath, Path.GetFileName(exePath));
-                        renameLines =
-                            string.Format("if exist \"{0}\" goto launchit\r\n", newFolderPath) +
-                            string.Format("ren \"{0}\" \"{1}\" 2>nul\r\n", folder, newFolderName) +
-                            string.Format("if exist \"{0}\" set \"launch={0}\"\r\n", newLaunchPath) +
-                            ":launchit\r\n";
-                    }
-                }
+                // Rename the install folder and the exe file to
+                // the new version (2026-12-03): the folder only
+                // when it follows our release naming, the exe
+                // only when it carries our name — folders and
+                // files the user named themselves are never
+                // touched, and existing targets are never
+                // clobbered. Any rename that fails falls back
+                // to launching the old path.
+                string renameLines = BuildRenameLines(exePath, folder, newVersion);
 
                 // The app is still running, so it cannot overwrite its own
                 // exe. The batch file waits a couple of seconds for the app
                 // to exit, retries the move until it works, renames the
-                // folder to the new version when it follows our naming,
-                // starts the new exe, then deletes itself.
+                // folder and exe to the new version, starts the new exe,
+                // then deletes itself.
                 string bat = "@echo off\r\n" +
                     "set tries=0\r\n" +
                     ":wait\r\n" +
@@ -337,8 +295,182 @@ namespace Gibbed.Borderlands2.SaveEdit
                     "set /a tries=tries+1\r\n" +
                     "if %tries% lss 10 goto wait\r\n" +
                     ":swapped\r\n" +
-                    string.Format("set \"launch={0}\"\r\n", exePath) +
                     renameLines +
+                    "start \"\" \"%launch%\"\r\n" +
+                    "(goto) 2>nul & del \"%~f0\"\r\n";
+                File.WriteAllText(batPath, bat, Encoding.Default);
+
+                var start = new ProcessStartInfo(batPath);
+                start.WindowStyle = ProcessWindowStyle.Hidden;
+                Process.Start(start);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        // The exe file name for a version (2026-12-03, Terry's
+        // ask): the exe carries its version like the folder
+        // does, so what you are running is obvious from the
+        // file name alone.
+        private static string CanonicalExeName(string version)
+        {
+            return "TJ Ritzs Borderlands Save Editor v" + version + ".exe";
+        }
+
+        private static bool IsVersionText(string text)
+        {
+            if (string.IsNullOrEmpty(text) == true)
+            {
+                return false;
+            }
+
+            foreach (char ch in text)
+            {
+                if (char.IsDigit(ch) == false && ch != '.')
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // Batch lines that rename the exe file and the install
+        // folder to the given version, then set %launch% to the
+        // best path that exists afterwards. Candidates are
+        // tested least-preferred first so the last match wins:
+        // old exe path, renamed exe, renamed folder with old
+        // exe name, renamed folder with renamed exe. Renames
+        // only happen when the current names follow our
+        // patterns and the targets are free.
+        private static string BuildRenameLines(
+            string exePath, string folder, string version)
+        {
+            var lines = new System.Text.StringBuilder();
+            lines.Append(string.Format("set \"launch={0}\"\r\n", exePath));
+
+            if (IsVersionText(version) == false)
+            {
+                return lines.ToString();
+            }
+
+            string exeName = Path.GetFileName(exePath);
+            string canonicalName = CanonicalExeName(version);
+            string canonicalPath = Path.Combine(folder, canonicalName);
+            bool renameExe =
+                exeName != null &&
+                exeName.StartsWith(
+                    "TJ Ritzs Borderlands Save Editor",
+                    StringComparison.OrdinalIgnoreCase) == true &&
+                string.Equals(exeName, canonicalName, StringComparison.OrdinalIgnoreCase) == false &&
+                File.Exists(canonicalPath) == false;
+
+            string folderName = Path.GetFileName(folder);
+            string parentFolder = Path.GetDirectoryName(folder);
+            const string folderPrefix = "TJ-Ritzs-Borderlands-Save-Editor-v";
+            string newFolderName = null;
+            string newFolderPath = null;
+            if (string.IsNullOrEmpty(parentFolder) == false &&
+                folderName != null &&
+                folderName.StartsWith(folderPrefix, StringComparison.OrdinalIgnoreCase) == true &&
+                IsVersionText(folderName.Substring(folderPrefix.Length)) == true)
+            {
+                string candidate = folderPrefix + version;
+                if (string.Equals(candidate, folderName, StringComparison.OrdinalIgnoreCase) == false &&
+                    Directory.Exists(Path.Combine(parentFolder, candidate)) == false)
+                {
+                    newFolderName = candidate;
+                    newFolderPath = Path.Combine(parentFolder, candidate);
+                }
+            }
+
+            if (renameExe == true)
+            {
+                lines.Append(string.Format(
+                    "ren \"{0}\" \"{1}\" 2>nul\r\n", exePath, canonicalName));
+                lines.Append(string.Format(
+                    "if exist \"{0}\" set \"launch={0}\"\r\n", canonicalPath));
+            }
+
+            if (newFolderName != null)
+            {
+                lines.Append(string.Format(
+                    "ren \"{0}\" \"{1}\" 2>nul\r\n", folder, newFolderName));
+                lines.Append(string.Format(
+                    "if exist \"{0}\" set \"launch={0}\"\r\n",
+                    Path.Combine(newFolderPath, exeName)));
+                lines.Append(string.Format(
+                    "if exist \"{0}\" set \"launch={0}\"\r\n",
+                    Path.Combine(newFolderPath, canonicalName)));
+            }
+
+            return lines.ToString();
+        }
+
+        // Startup self-heal (2026-12-03): the folder/exe rename
+        // only fires when the version performing an update
+        // already carries the rename code, so installs updated
+        // by older builds keep stale names forever (Terry's
+        // v1.0.4 folder survived two updates). On launch, if
+        // the folder or exe name does not match the running
+        // version, a temp batch file renames them and
+        // relaunches; the caller then exits. A per-version
+        // marker in %TEMP% keeps a persistently failing rename
+        // from relaunching on every start. Returns true when
+        // the heal batch was started (caller must exit).
+        public static bool TrySelfHealInstallNames()
+        {
+            try
+            {
+                var entryAssembly = Assembly.GetEntryAssembly();
+                string exePath = entryAssembly != null
+                    ? entryAssembly.Location
+                    : Assembly.GetExecutingAssembly().Location;
+                if (string.IsNullOrEmpty(exePath) == true)
+                {
+                    return false;
+                }
+
+                string folder = Path.GetDirectoryName(exePath);
+                if (string.IsNullOrEmpty(folder) == true)
+                {
+                    return false;
+                }
+
+                string version = AppInfo.CurrentVersion;
+                string renameLines = BuildRenameLines(exePath, folder, version);
+                if (renameLines.Contains("ren \"") == false)
+                {
+                    return false;
+                }
+
+                string marker = Path.Combine(
+                    Path.GetTempPath(), "tj-saveedit-heal-" + version + ".done");
+                if (File.Exists(marker) == true)
+                {
+                    return false;
+                }
+
+                File.WriteAllText(marker, "1");
+
+                string batPath = Path.Combine(
+                    Path.GetTempPath(), "tj-saveedit-heal.bat");
+                // The rename lines run inside the retry loop:
+                // the first pass may race the app's exit (a
+                // running exe cannot be renamed), and re-running
+                // them is harmless once a rename has landed.
+                string bat = "@echo off\r\n" +
+                    "set tries=0\r\n" +
+                    ":wait\r\n" +
+                    "ping -n 3 127.0.0.1 >nul\r\n" +
+                    renameLines +
+                    "if exist \"%launch%\" goto launchit\r\n" +
+                    "set /a tries=tries+1\r\n" +
+                    "if %tries% lss 10 goto wait\r\n" +
+                    ":launchit\r\n" +
                     "start \"\" \"%launch%\"\r\n" +
                     "(goto) 2>nul & del \"%~f0\"\r\n";
                 File.WriteAllText(batPath, bat, Encoding.Default);

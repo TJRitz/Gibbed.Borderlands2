@@ -107,6 +107,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // error-log.txt next to the exe.
                 ErrorLog.Setup();
 
+                // Added 2026-12-03 (TJRitz fork): if the install
+                // folder or exe name does not match the running
+                // version (installs updated by pre-rename builds
+                // keep stale names), rename them and relaunch.
+                if (AutoUpdater.TrySelfHealInstallNames() == true)
+                {
+                    Application.Shutdown();
+                    return;
+                }
+
                 // Added 2026-11-29 (TJRitz fork): apply the saved theme
                 // before the shell window is created, so the first paint
                 // already has the TJ look instead of the old grey.

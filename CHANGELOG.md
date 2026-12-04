@@ -8,6 +8,11 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.0.12] - 2026-12-03
+
+### Fixed
+- **Install folder and exe names heal themselves**: the folder rename only fired when the version performing an update already carried the rename code, so installs updated by older builds kept stale names (a v1.0.4 folder holding 1.0.11). The editor now checks on launch: if the folder or the exe file name does not match the running version, it renames them and relaunches. The exe carries its version too — "TJ Ritzs Borderlands Save Editor v1.0.12.exe" — so what you are running is obvious from the file name. Folders and files you named yourself are still never touched, and the updater renames both on every update from here on.
+
 ## [1.0.11] - 2026-12-03
 
 ### Fixed
