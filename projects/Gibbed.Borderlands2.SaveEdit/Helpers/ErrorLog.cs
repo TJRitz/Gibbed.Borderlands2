@@ -167,8 +167,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                     ? "null"
                     : e.OriginalSource.GetType().Name;
                 LogAction(string.Format(
-                    "INPUT preview-mousedown #{0} source={1} handled={2} button={3}",
-                    _MouseDownLogs, source, e.Handled, e.ChangedButton));
+                    "INPUT preview-mousedown #{0} source={1} handled={2} button={3} nearestControl={4}",
+                    _MouseDownLogs, source, e.Handled, e.ChangedButton,
+                    DescribeNearestControl(e.OriginalSource as DependencyObject)));
             }
             catch
             {
@@ -194,6 +195,35 @@ namespace Gibbed.Borderlands2.SaveEdit
             catch
             {
             }
+        }
+
+        // Walks up from the hit element to the nearest control
+        // that should have taken the click, reporting its type
+        // and IsEnabled — distinguishes "button disabled, click
+        // fell through" from "something covers the button".
+        private static string DescribeNearestControl(DependencyObject start)
+        {
+            try
+            {
+                var current = start;
+                while (current != null)
+                {
+                    var control = current as Control;
+                    if (control != null)
+                    {
+                        return string.Format(
+                            "{0}(IsEnabled={1})",
+                            control.GetType().Name, control.IsEnabled);
+                    }
+
+                    current = VisualTreeHelper.GetParent(current);
+                }
+            }
+            catch
+            {
+            }
+
+            return "none";
         }
 
         private static void OnWindowLoaded(object sender, RoutedEventArgs e)

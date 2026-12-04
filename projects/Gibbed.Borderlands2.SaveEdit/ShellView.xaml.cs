@@ -64,6 +64,40 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             this.SaveEmptyState.IsVisibleChanged += this.OnOverlayVisibleChanged;
             this.ProfileEmptyState.IsVisibleChanged += this.OnOverlayVisibleChanged;
+            this.Loaded += this.OnShellLoaded;
+        }
+
+        // Startup input diagnostics (2026-12-03): dump the
+        // enablement state the 1.1.0 launch freeze hunt needs —
+        // which toolbar buttons are enabled, picker/section host
+        // state, and the shell's own IsEnabled/DataContext.
+        private void OnShellLoaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var sb = new System.Text.StringBuilder();
+                sb.AppendFormat(
+                    "INPUT shell loaded: IsEnabled={0} DataContext={1} SectionHost.IsEnabled={2} GamePicker.IsEnabled={3}",
+                    this.IsEnabled,
+                    this.DataContext == null ? "null" : this.DataContext.GetType().Name,
+                    this.SectionHost.IsEnabled,
+                    this.GamePicker.IsEnabled);
+                foreach (var item in this.ButtonBar.Items)
+                {
+                    var button = item as System.Windows.Controls.Primitives.ButtonBase;
+                    if (button != null)
+                    {
+                        sb.AppendFormat(
+                            " [{0} IsEnabled={1}]",
+                            button.GetType().Name, button.IsEnabled);
+                    }
+                }
+
+                ErrorLog.LogAction(sb.ToString());
+            }
+            catch
+            {
+            }
         }
 
         private void OnSectionContentChanged(object sender, EventArgs e)
