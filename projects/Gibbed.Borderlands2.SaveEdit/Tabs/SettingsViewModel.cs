@@ -2154,6 +2154,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(GameExePath));
                 this.NotifyOfPropertyChange(nameof(GamePatchExeName));
                 this.InitializeGamePatch();
+                this.RefreshTextMods();
             }
         }
 
@@ -2352,6 +2353,189 @@ namespace Gibbed.Borderlands2.SaveEdit
         public string ConsoleStatusText
         {
             get { return this._ConsoleStatusText; }
+        }
+
+        // ---- Text Mods (2026-12-04) ----
+        // The card shares the Game Patches game selector: mods
+        // are per-game, and TJMods.txt lands beside that game's
+        // exe. Enabled state + order persist in the library
+        // folder (TextMods.SaveState).
+
+        private readonly System.Collections.ObjectModel.ObservableCollection<TextModEntry> _TextModEntries =
+            new System.Collections.ObjectModel.ObservableCollection<TextModEntry>();
+        private string _TextModsStatusText = "";
+        private bool _TextModsLoaded;
+
+        public System.Collections.ObjectModel.ObservableCollection<TextModEntry> TextModEntries
+        {
+            get
+            {
+                if (this._TextModsLoaded == false)
+                {
+                    this.RefreshTextMods();
+                }
+
+                return this._TextModEntries;
+            }
+        }
+
+        public string TextModsStatusText
+        {
+            get { return this._TextModsStatusText; }
+        }
+
+        public string TextModsLibraryPath
+        {
+            get { return TextMods.LibraryFolder(this.GamePatchGame); }
+        }
+
+        public string TextModsDeployedText
+        {
+            get
+            {
+                var exePath = CurrentGameExePath(this.GamePatchGame);
+                var deployed = TextMods.DeployedPath(exePath);
+                if (deployed == null)
+                {
+                    return "TJMods.txt lands beside the game exe once the Game Patches card above knows where it is.";
+                }
+
+                return TextMods.IsDeployed(exePath) == true
+                    ? "Deployed: " + deployed + " — at the title screen, open the console and run: exec " + TextMods.DeployedFileName
+                    : "Not deployed yet. Deploy writes " + deployed + "; in game, run: exec " + TextMods.DeployedFileName;
+            }
+        }
+
+        public string TextModsConsoleText
+        {
+            get
+            {
+                var exePath = CurrentGameExePath(this.GamePatchGame);
+                if (string.IsNullOrEmpty(exePath) == true)
+                {
+                    return "Text mods run through the in-game console — point the Game Patches card at the exe, then enable the console there.";
+                }
+
+                var state = GamePatcher.GetConsoleState(exePath, this.GamePatchGame);
+                // SetState.Disabled is the patched state: the
+                // console's `set` command works (PatchState names
+                // the stock guard, not the feature).
+                return state.SetState == GamePatcher.PatchState.Disabled
+                    ? "Console is on for this game — exec will work."
+                    : "Console is not on yet for this game — enable it on the Game Patches card above, or exec does nothing.";
+            }
+        }
+
+        public void RefreshTextMods()
+        {
+            this._TextModsLoaded = true;
+            this._TextModEntries.Clear();
+            foreach (var entry in TextMods.LoadLibrary(this.GamePatchGame))
+            {
+                this._TextModEntries.Add(entry);
+            }
+
+            this.NotifyOfPropertyChange(nameof(TextModsLibraryPath));
+            this.NotifyOfPropertyChange(nameof(TextModsDeployedText));
+            this.NotifyOfPropertyChange(nameof(TextModsConsoleText));
+        }
+
+        public void TextModToggled()
+        {
+            TextMods.SaveState(this.GamePatchGame, this._TextModEntries);
+            var enabled = 0;
+            foreach (var entry in this._TextModEntries)
+            {
+                if (entry.Enabled == true)
+                {
+                    enabled++;
+                }
+            }
+
+            this._TextModsStatusText = enabled == 0
+                ? "Nothing ticked — deploy stays off until a mod is ticked."
+                : enabled + " mod(s) ticked. Deploy to write them into TJMods.txt.";
+            this.NotifyOfPropertyChange(nameof(TextModsStatusText));
+        }
+
+        public void MoveTextModUp(TextModEntry entry)
+        {
+            var index = this._TextModEntries.IndexOf(entry);
+            if (index > 0)
+            {
+                this._TextModEntries.Move(index, index - 1);
+                TextMods.SaveState(this.GamePatchGame, this._TextModEntries);
+            }
+        }
+
+        public void MoveTextModDown(TextModEntry entry)
+        {
+            var index = this._TextModEntries.IndexOf(entry);
+            if (index >= 0 && index < this._TextModEntries.Count - 1)
+            {
+                this._TextModEntries.Move(index, index + 1);
+                TextMods.SaveState(this.GamePatchGame, this._TextModEntries);
+            }
+        }
+
+        public void AddTextMod()
+        {
+            var dialog = new OpenFileDialog();
+            dialog.Title = "pick a text mod (.txt)";
+            dialog.Filter = "Text mods (*.txt)|*.txt|All files (*.*)|*.*";
+            dialog.Multiselect = true;
+            if (dialog.ShowDialog() != true)
+            {
+                return;
+            }
+
+            var added = 0;
+            string error = null;
+            foreach (var file in dialog.FileNames)
+            {
+                if (TextMods.AddModFile(this.GamePatchGame, file, out error) != null)
+                {
+                    added++;
+                }
+            }
+
+            this.RefreshTextMods();
+            this._TextModsStatusText = added > 0
+                ? "Added " + added + " mod(s) to the library. Tick the ones you want, then deploy."
+                : "Could not add that file: " + error;
+            this.NotifyOfPropertyChange(nameof(TextModsStatusText));
+        }
+
+        public void DeployTextMods()
+        {
+            string error;
+            var target = TextMods.Deploy(
+                this.GamePatchGame,
+                CurrentGameExePath(this.GamePatchGame),
+                this._TextModEntries,
+                out error);
+            this._TextModsStatusText = target != null
+                ? "Deployed to " + target + ". In game: console → exec " + TextMods.DeployedFileName + " (re-run it each session — text mods don't persist)."
+                : error;
+            this.NotifyOfPropertyChange(nameof(TextModsStatusText));
+            this.NotifyOfPropertyChange(nameof(TextModsDeployedText));
+        }
+
+        public void RemoveDeployedTextMods()
+        {
+            string error;
+            var removed = TextMods.RemoveDeployed(
+                CurrentGameExePath(this.GamePatchGame), out error);
+            this._TextModsStatusText = removed == true
+                ? "TJMods.txt removed (any pre-deploy file was restored from its backup)."
+                : error;
+            this.NotifyOfPropertyChange(nameof(TextModsStatusText));
+            this.NotifyOfPropertyChange(nameof(TextModsDeployedText));
+        }
+
+        public void OpenTextModsFolder()
+        {
+            this.OpenFolder(TextMods.LibraryFolder(this.GamePatchGame), true);
         }
 
         public List<string> ConsoleKeyOptions
