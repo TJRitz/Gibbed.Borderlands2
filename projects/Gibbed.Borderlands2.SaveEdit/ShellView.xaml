@@ -168,9 +168,16 @@
                  used to bind their SelectedIndex TwoWay to each other,
                  so one selector coercing to -1 emptied the whole
                  content area (every tab black). All three now bind to
-                 ShellViewModel.SelectedSectionIndex, which refuses -1. -->
+                 ShellViewModel.SelectedSectionIndex, which refuses -1.
+                 Reworked 2026-12-04: the bindings are OneWay now and
+                 only user-driven picks write back (see
+                 ShellView.xaml.cs) — a TwoWay selector re-coerced
+                 its selection to Character seconds after launch
+                 when settings loaded, disabling the whole content
+                 area (the 1.1.0 launch freeze). -->
             <ComboBox x:Name="SectionPicker"
-                      SelectedIndex="{Binding Path=SelectedSectionIndex, Mode=TwoWay}"
+                      SelectedIndex="{Binding Path=SelectedSectionIndex, Mode=OneWay}"
+                      SelectionChanged="OnSectionPickerSelectionChanged"
                       Width="180"
                       Margin="8,0,0,0"
                       VerticalAlignment="Center"
@@ -428,7 +435,8 @@
                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
                  ScrollViewer.VerticalScrollBarVisibility="Disabled"
                  Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsNavigationTabs, Converter={StaticResource BooleanToVisibilityConverter1}}"
-                 SelectedIndex="{Binding Path=SelectedSectionIndex, Mode=TwoWay}">
+                 SelectedIndex="{Binding Path=SelectedSectionIndex, Mode=OneWay}"
+                 SelectionChanged="OnSectionTabStripSelectionChanged">
             <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
                     <StackPanel Orientation="Horizontal" />

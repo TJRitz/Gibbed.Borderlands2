@@ -24,6 +24,7 @@ using System;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
@@ -117,6 +118,92 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             catch
             {
+            }
+        }
+
+        // Section selector coercion fix (2026-12-04): the two
+        // section selectors used to bind SelectedIndex TwoWay.
+        // When a selector's items materialize or an item's
+        // visibility flips (settings load), WPF re-coerces the
+        // selection to the first visible item and the TwoWay
+        // binding pushed Character (index 0) into the view
+        // model seconds after launch — a save-gated section
+        // with nothing open, so the whole content area sat
+        // disabled and clicks fell through (the 1.1.0 launch
+        // freeze; hit-stack logs show en=False content).
+        // The selectors now bind OneWay (view model -> view)
+        // and only a user-driven selection change writes back:
+        // a pick made with the dropdown open / mouse over /
+        // keyboard focus inside the selector. Coercion changes
+        // arrive with none of those, so they snap back to the
+        // view model's index instead of switching sections.
+        private bool _SectionSelectionSyncing;
+
+        private void OnSectionPickerSelectionChanged(
+            object sender,
+            SelectionChangedEventArgs e)
+        {
+            var picker = sender as ComboBox;
+            var model = this.DataContext as ShellViewModel;
+            if (picker == null || model == null || this._SectionSelectionSyncing == true)
+            {
+                return;
+            }
+
+            var userDriven = picker.IsDropDownOpen == true ||
+                             picker.IsMouseOver == true ||
+                             picker.IsKeyboardFocusWithin == true;
+            this.ApplySectionSelection(picker, model, userDriven, "picker");
+        }
+
+        private void OnSectionTabStripSelectionChanged(
+            object sender,
+            SelectionChangedEventArgs e)
+        {
+            var strip = sender as ListBox;
+            var model = this.DataContext as ShellViewModel;
+            if (strip == null || model == null || this._SectionSelectionSyncing == true)
+            {
+                return;
+            }
+
+            var userDriven = strip.IsMouseOver == true ||
+                             strip.IsKeyboardFocusWithin == true;
+            this.ApplySectionSelection(strip, model, userDriven, "tabstrip");
+        }
+
+        private void ApplySectionSelection(
+            Selector selector,
+            ShellViewModel model,
+            bool userDriven,
+            string source)
+        {
+            var picked = selector.SelectedIndex;
+            if (picked < 0 || picked == model.SelectedSectionIndex)
+            {
+                return;
+            }
+
+            if (userDriven == true)
+            {
+                ErrorLog.LogAction(string.Format(
+                    "INPUT section pick accepted ({0}): {1} -> {2}",
+                    source, model.SelectedSectionIndex, picked));
+                model.SelectedSectionIndex = picked;
+                return;
+            }
+
+            ErrorLog.LogAction(string.Format(
+                "INPUT section coercion refused ({0}): selector wanted {1}, keeping {2}",
+                source, picked, model.SelectedSectionIndex));
+            this._SectionSelectionSyncing = true;
+            try
+            {
+                selector.SelectedIndex = model.SelectedSectionIndex;
+            }
+            finally
+            {
+                this._SectionSelectionSyncing = false;
             }
         }
 
