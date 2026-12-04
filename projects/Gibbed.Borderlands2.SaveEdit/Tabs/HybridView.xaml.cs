@@ -1,6 +1,9 @@
 using System;
 using System.ComponentModel;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -27,9 +30,44 @@ namespace Gibbed.Borderlands2.SaveEdit
                 new System.Collections.Generic.Dictionary<ComboBox, string>();
         private bool _RestoringSelection;
 
+        // Handlers attach in code, not XAML: MyComboBox has
+        // no XAML-settable TextChanged (it rides
+        // TextBoxBase.TextChangedEvent), and its
+        // OnSelectionChanged swallows empty-selection
+        // changes, so the filter-eaten selection is restored
+        // synchronously in the text handler below instead of
+        // waiting for a SelectionChanged that never comes.
+        private readonly System.Collections.Generic.HashSet<ComboBox>
+            _HookedCombos = new System.Collections.Generic.HashSet<ComboBox>();
+
         public HybridView()
         {
             this.InitializeComponent();
+            this.Loaded += this.OnHybridViewLoaded;
+        }
+
+        private void OnHybridViewLoaded(object sender, RoutedEventArgs e)
+        {
+            HookCombos(this);
+        }
+
+        private void HookCombos(DependencyObject root)
+        {
+            var combo = root as ComboBox;
+            if (combo != null && this._HookedCombos.Add(combo) == true)
+            {
+                combo.AddHandler(
+                    TextBoxBase.TextChangedEvent,
+                    new TextChangedEventHandler(this.OnHybridComboTextChanged));
+                combo.SelectionChanged += this.OnHybridComboSelectionChanged;
+                combo.DropDownClosed += this.OnHybridComboDropDownClosed;
+            }
+
+            var count = VisualTreeHelper.GetChildrenCount(root);
+            for (var i = 0; i < count; i++)
+            {
+                HookCombos(VisualTreeHelper.GetChild(root, i));
+            }
         }
 
         private void OnHybridComboTextChanged(
@@ -71,6 +109,28 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             view.Filter = item => MatchesHybridSearch(item as string, text);
+
+            // The filter refresh can eat the current pick
+            // synchronously (and MyComboBox swallows the
+            // empty SelectionChanged), so restore it here.
+            if (combo.SelectedItem == null)
+            {
+                string stashed;
+                if (this._PreFilterSelection.TryGetValue(combo, out stashed) == true &&
+                    stashed != null)
+                {
+                    this._RestoringSelection = true;
+                    try
+                    {
+                        combo.SelectedItem = stashed;
+                    }
+                    finally
+                    {
+                        this._RestoringSelection = false;
+                    }
+                }
+            }
+
             if (combo.IsDropDownOpen == false)
             {
                 combo.IsDropDownOpen = true;
@@ -135,6 +195,25 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (view != null && view.Filter != null)
             {
                 view.Filter = null;
+            }
+
+            // Filter cleared, so the stashed pick is back in
+            // the list: restore it if the filter ate it and
+            // no new pick replaced it.
+            string stashed;
+            if (combo.SelectedItem == null &&
+                this._PreFilterSelection.TryGetValue(combo, out stashed) == true &&
+                stashed != null)
+            {
+                this._RestoringSelection = true;
+                try
+                {
+                    combo.SelectedItem = stashed;
+                }
+                finally
+                {
+                    this._RestoringSelection = false;
+                }
             }
 
             this._PreFilterSelection.Remove(combo);
