@@ -95,6 +95,29 @@ namespace Gibbed.Borderlands2.SaveEdit
                     ButtonBase.ClickEvent,
                     new RoutedEventHandler(OnButtonClicked));
 
+                // Startup input diagnostics (2026-12-03): Terry's
+                // 1.1.0 launches showed a live window whose content
+                // buttons never fired Click, while keyboard
+                // shortcuts and the caption buttons worked. Log the
+                // first mouse-downs at the window (tunnel + bubble,
+                // handledEventsToo so a handled mark is visible)
+                // and the window's activation state, bounded so
+                // the log stays readable.
+                EventManager.RegisterClassHandler(
+                    typeof(Window),
+                    UIElement.PreviewMouseDownEvent,
+                    new MouseButtonEventHandler(OnPreviewMouseDown),
+                    true);
+                EventManager.RegisterClassHandler(
+                    typeof(Window),
+                    UIElement.MouseDownEvent,
+                    new MouseButtonEventHandler(OnMouseDown),
+                    true);
+                EventManager.RegisterClassHandler(
+                    typeof(Window),
+                    FrameworkElement.LoadedEvent,
+                    new RoutedEventHandler(OnWindowLoaded));
+
                 // Forward Caliburn.Micro's warnings and errors (the
                 // framework reports action/binding failures through
                 // its logger) so a swallowed failure lands in the log
@@ -124,6 +147,76 @@ namespace Gibbed.Borderlands2.SaveEdit
             catch
             {
                 // Logging must never throw.
+            }
+        }
+
+        private static int _MouseDownLogs;
+
+        private static void OnPreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (_MouseDownLogs >= 25)
+            {
+                return;
+            }
+
+            _MouseDownLogs++;
+            try
+            {
+                var source = e.OriginalSource == null
+                    ? "null"
+                    : e.OriginalSource.GetType().Name;
+                LogAction(string.Format(
+                    "INPUT preview-mousedown #{0} source={1} handled={2} button={3}",
+                    _MouseDownLogs, source, e.Handled, e.ChangedButton));
+            }
+            catch
+            {
+            }
+        }
+
+        private static void OnMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (_MouseDownLogs > 25)
+            {
+                return;
+            }
+
+            try
+            {
+                var source = e.OriginalSource == null
+                    ? "null"
+                    : e.OriginalSource.GetType().Name;
+                LogAction(string.Format(
+                    "INPUT mousedown source={0} handled={1} button={2}",
+                    source, e.Handled, e.ChangedButton));
+            }
+            catch
+            {
+            }
+        }
+
+        private static void OnWindowLoaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var window = sender as Window;
+                if (window == null)
+                {
+                    return;
+                }
+
+                LogAction(string.Format(
+                    "INPUT window loaded: IsActive={0} IsEnabled={1} Content={2}",
+                    window.IsActive,
+                    window.IsEnabled,
+                    window.Content == null ? "null" : window.Content.GetType().Name));
+                window.Activated += (s, args) =>
+                    LogAction("INPUT window activated");
+                window.Deactivated += (s, args) =>
+                    LogAction("INPUT window deactivated");
+            }
+            catch
+            {
             }
         }
 
