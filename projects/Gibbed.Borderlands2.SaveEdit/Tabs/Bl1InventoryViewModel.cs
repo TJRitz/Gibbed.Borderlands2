@@ -562,7 +562,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.Pool = pool;
-            this._SelectedPath = Bl1Data.IsNone(currentPath) == true ? "None" : currentPath;
+
+            // ComboBox value matching is case-sensitive;
+            // select the pool's exact casing so a save path
+            // written in different case still shows as
+            // selected instead of blank.
+            var match = pool.FirstOrDefault(p => string.Equals(
+                p.Path, currentPath, StringComparison.OrdinalIgnoreCase));
+            this._SelectedPath = Bl1Data.IsNone(currentPath) == true
+                ? "None"
+                : match != null ? match.Path : currentPath;
         }
 
         public string SlotName { get; }

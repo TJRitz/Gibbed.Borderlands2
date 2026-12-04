@@ -191,7 +191,12 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
                 : _ItemParts;
             foreach (var entry in source)
             {
-                if (entry.Slot == canonical)
+                // The grades table's slot field is a category
+                // (weapons/gear/startergear/...), not the grade
+                // slot — filtering on it hid 83 of 89 grades
+                // (Terry, 2026-12-04). The whole table is the
+                // grade pool.
+                if (canonical == "grade" || entry.Slot == canonical)
                 {
                     pool.Add(entry);
                 }
@@ -268,6 +273,19 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
                             SampleVerified = (string)obj["provenance"] == "sample-verified",
                         };
                         entry.Slot = CanonicalSlot((string)obj["slot"], entry.Path);
+
+                        // Picker rows bind PartName directly; a
+                        // table entry without one rendered as a
+                        // blank row (Terry, 2026-12-04: Type /
+                        // Barrel / Sight / Stock / Accessory /
+                        // Material looked missing). Fall back to
+                        // the prettified path so every row shows
+                        // text.
+                        if (string.IsNullOrEmpty(entry.PartName) == true)
+                        {
+                            entry.PartName = PrettifyPath(entry.Path);
+                        }
+
                         if (entry.Slot == "deleted")
                         {
                             continue;
