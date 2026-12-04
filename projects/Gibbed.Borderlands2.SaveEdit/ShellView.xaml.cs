@@ -25,6 +25,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
@@ -73,14 +74,28 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.SectionHost.IsEnabledChanged += (s, args) =>
             {
                 var model = this.DataContext as ShellViewModel;
+                var valueSource = DependencyPropertyHelper.GetValueSource(
+                    this.SectionHost, UIElement.IsEnabledProperty);
+                var bindingExpression = BindingOperations.GetBindingExpression(
+                    this.SectionHost, UIElement.IsEnabledProperty);
                 ErrorLog.LogAction(string.Format(
-                    "INPUT SectionHost.IsEnabled -> {0} (index={1} activeEnabled={2} content={3}) via {4}",
+                    "INPUT SectionHost.IsEnabled -> {0} (index={1} activeEnabled={2} content={3} source={4} expr={5} animated={6} binding={7}) via {8}",
                     args.NewValue,
                     model == null ? -1 : model.SelectedSectionIndex,
                     model == null ? "?" : model.IsActiveSectionEnabled.ToString(),
                     this.SectionHost.Content == null
                         ? "null"
                         : this.SectionHost.Content.GetType().Name,
+                    valueSource.BaseValueSource,
+                    valueSource.IsExpression,
+                    valueSource.IsAnimated,
+                    bindingExpression == null
+                        ? "none"
+                        : bindingExpression.Status + ":" +
+                          (bindingExpression.ParentBinding == null ||
+                           bindingExpression.ParentBinding.Path == null
+                              ? "?"
+                              : bindingExpression.ParentBinding.Path.Path),
                     DescribeStack()));
             };
         }
@@ -246,14 +261,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                     var name = method.DeclaringType.Name + "." + method.Name;
                     if (name.Contains("DescribeStack") == true ||
                         name.Contains("LogAction") == true ||
-                        name.Contains("RaiseEvent") == true ||
-                        name.Contains("Invoke") == true)
+                        name.Contains("RaiseDependencyPropertyChanged") == true ||
+                        name.Contains("OnIsEnabledChanged") == true)
                     {
                         continue;
                     }
 
                     names.Add(name);
-                    if (names.Count >= 6)
+                    if (names.Count >= 14)
                     {
                         break;
                     }
