@@ -104,8 +104,13 @@
             <Setter Property="Padding"
                     Value="6,3" />
         </Style>
+        <!-- BasedOn the theme's implicit ComboBox style: without
+             it this keyed style replaces the themed template and
+             the boxes fall back to white Aero chrome (Terry's
+             screenshot, 2026-12-03). -->
         <Style x:Key="SearchComboBoxStyle"
-               TargetType="{x:Type ComboBox}">
+               TargetType="{x:Type ComboBox}"
+               BasedOn="{StaticResource {x:Type ComboBox}}">
             <Setter Property="Background"
                     Value="{DynamicResource TjControlBackground}" />
             <Setter Property="Foreground"

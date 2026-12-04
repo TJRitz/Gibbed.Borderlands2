@@ -243,7 +243,7 @@
                         Padding="10,4"
                         Margin="0,0,12,0">
                     <Button.Style>
-                        <Style TargetType="Button">
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Path=IsToolOpen}" Value="False">
                                     <Setter Property="Visibility" Value="Collapsed" />
@@ -257,7 +257,7 @@
                         Padding="10,4"
                         Margin="0,0,6,0">
                     <Button.Style>
-                        <Style TargetType="Button">
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Path=IsHybridView}" Value="True">
                                     <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
@@ -273,7 +273,7 @@
                         Padding="10,4"
                         Margin="0,0,6,0">
                     <Button.Style>
-                        <Style TargetType="Button">
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Path=IsTJView}" Value="True">
                                     <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
@@ -289,7 +289,7 @@
                         Padding="10,4"
                         Margin="0,0,6,0">
                     <Button.Style>
-                        <Style TargetType="Button">
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Path=IsExtrasView}" Value="True">
                                     <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
@@ -304,7 +304,7 @@
                 <Button Content="Search saves"
                         Padding="10,4">
                     <Button.Style>
-                        <Style TargetType="Button">
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Path=IsSearchView}" Value="True">
                                     <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />

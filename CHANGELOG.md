@@ -22,6 +22,7 @@ those lines into that version's section.
 ### Fixed
 - **Save Library arrow centered for real**: the arrow's centering shift was applied as a margin, which also resized the triangle — 7.5px wide leaning one way when closed, 10.5px leaning the other when open, so it never looked straight. The shift is now a render transform: same size in both states, visual center dead on.
 - **Updater renames the install folder**: updating in place left the folder named after the old version (a v1.0.4 folder holding 1.0.9). When the folder follows the release naming, the updater now renames it to the new version after the swap; folders you named yourself are never touched.
+- **White boxes themed**: the Search Saves filter dropdowns and the new Inventory layout buttons were rendering with plain white Windows chrome instead of the theme — their styles replaced the theme's templates instead of building on them. Every box now matches the theme again.
 
 ## [1.0.9] - 2026-12-03
 
