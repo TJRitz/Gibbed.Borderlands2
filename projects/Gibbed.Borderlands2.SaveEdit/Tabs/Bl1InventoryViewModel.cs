@@ -528,6 +528,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.ImportBank(save);
+            this.PickerLevel = save.Level;
             this.SelectedRow = this.Weapons.FirstOrDefault() ?? this.Items.FirstOrDefault();
             this.NotifyOfPropertyChange(nameof(IsEnhanced));
             this.RefreshCounts();
@@ -655,46 +656,298 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.RefreshCounts();
         }
 
-        public void AddWeapon()
+        // ---- Add Weapon / Add Item picker (1.4.0) ----
+        // The old buttons built a blank template from the first
+        // part in every pool. They now open the real picker:
+        // pick a type (or a unique by name), a manufacturer, a
+        // rarity and a level, and the gear is built legitimate
+        // from the manifest pools — every part stays changeable
+        // afterwards in the slot editors below.
+
+        private bool _IsPickerOpen;
+        private bool _PickerIsWeapon = true;
+        private Bl1PickerEntryRow _SelectedPickerEntryRow;
+        private Bl1PartEntry _SelectedPickerManufacturer;
+        private int _PickerQuality;
+        private int _PickerLevel = 1;
+        private string _PickerStatusText = string.Empty;
+        private List<Bl1PickerGroup> _PickerWeaponGroups;
+        private List<Bl1PickerGroup> _PickerItemGroups;
+
+        public bool IsPickerOpen
         {
-            var weapon = new Bl1Weapon();
-            for (var i = 0; i < weapon.Parts.Length; i++)
+            get { return this._IsPickerOpen; }
+
+            set
             {
-                weapon.Parts[i] = DefaultPart(Bl1Data.WeaponSlotNames[i], true);
+                if (this._IsPickerOpen == value)
+                {
+                    return;
+                }
+
+                this._IsPickerOpen = value;
+                this.NotifyOfPropertyChange(nameof(IsPickerOpen));
+            }
+        }
+
+        public bool PickerIsWeapon
+        {
+            get { return this._PickerIsWeapon; }
+
+            set
+            {
+                if (this._PickerIsWeapon == value)
+                {
+                    return;
+                }
+
+                this._PickerIsWeapon = value;
+                this.NotifyOfPropertyChange(nameof(PickerIsWeapon));
+                this.NotifyOfPropertyChange(nameof(PickerGroups));
+                this.NotifyOfPropertyChange(nameof(PickerManufacturers));
+                this.SelectDefaultPickerEntry();
+            }
+        }
+
+        public List<Bl1PickerGroup> PickerGroups
+        {
+            get { return this._PickerIsWeapon == true ? this.PickerWeaponGroups : this.PickerItemGroups; }
+        }
+
+        private List<Bl1PickerGroup> PickerWeaponGroups
+        {
+            get
+            {
+                if (this._PickerWeaponGroups == null)
+                {
+                    this._PickerWeaponGroups = BuildPickerGroups(Bl1PickerBuilder.GetWeaponEntries());
+                }
+
+                return this._PickerWeaponGroups;
+            }
+        }
+
+        private List<Bl1PickerGroup> PickerItemGroups
+        {
+            get
+            {
+                if (this._PickerItemGroups == null)
+                {
+                    this._PickerItemGroups = BuildPickerGroups(Bl1PickerBuilder.GetItemEntries());
+                }
+
+                return this._PickerItemGroups;
+            }
+        }
+
+        private static List<Bl1PickerGroup> BuildPickerGroups(List<Bl1PickerBuilder.PickerEntry> entries)
+        {
+            var groups = new List<Bl1PickerGroup>();
+            foreach (var entry in entries)
+            {
+                var group = groups.FirstOrDefault(g => g.Name == entry.Group);
+                if (group == null)
+                {
+                    group = new Bl1PickerGroup { Name = entry.Group };
+                    groups.Add(group);
+                }
+
+                group.Entries.Add(new Bl1PickerEntryRow(entry));
             }
 
-            weapon.Quality = 0;
-            weapon.LevelIndex = 0;
-            weapon.AmmoOrQuantity = 0;
-            weapon.EquipSlot = 0;
-            var row = new Bl1ObjectRow(weapon);
-            this.Weapons.Add(row);
-            this.SelectedRow = row;
-            this.RefreshCounts();
+            return groups;
+        }
+
+        public Bl1PickerEntryRow SelectedPickerEntryRow
+        {
+            get { return this._SelectedPickerEntryRow; }
+
+            set
+            {
+                if (this._SelectedPickerEntryRow == value)
+                {
+                    return;
+                }
+
+                if (this._SelectedPickerEntryRow != null)
+                {
+                    this._SelectedPickerEntryRow.IsSelected = false;
+                }
+
+                this._SelectedPickerEntryRow = value;
+                if (value != null)
+                {
+                    value.IsSelected = true;
+                }
+
+                this.NotifyOfPropertyChange(nameof(SelectedPickerEntryRow));
+                this.ApplyDefaultManufacturer();
+            }
+        }
+
+        public List<Bl1PartEntry> PickerManufacturers
+        {
+            get { return Bl1Data.PartsForSlot("Manufacturer", this._PickerIsWeapon); }
+        }
+
+        public Bl1PartEntry SelectedPickerManufacturer
+        {
+            get { return this._SelectedPickerManufacturer; }
+
+            set
+            {
+                if (this._SelectedPickerManufacturer == value)
+                {
+                    return;
+                }
+
+                this._SelectedPickerManufacturer = value;
+                this.NotifyOfPropertyChange(nameof(SelectedPickerManufacturer));
+            }
+        }
+
+        public string[] PickerQualities
+        {
+            get { return new[] { "White", "Green", "Blue", "Purple", "Orange", "Pearlescent" }; }
+        }
+
+        public int PickerQuality
+        {
+            get { return this._PickerQuality; }
+
+            set
+            {
+                if (this._PickerQuality == value)
+                {
+                    return;
+                }
+
+                this._PickerQuality = value;
+                this.NotifyOfPropertyChange(nameof(PickerQuality));
+            }
+        }
+
+        public int PickerLevel
+        {
+            get { return this._PickerLevel; }
+
+            set
+            {
+                if (this._PickerLevel == value)
+                {
+                    return;
+                }
+
+                this._PickerLevel = value;
+                this.NotifyOfPropertyChange(nameof(PickerLevel));
+            }
+        }
+
+        public string PickerStatusText
+        {
+            get { return this._PickerStatusText; }
+
+            set
+            {
+                if (this._PickerStatusText == value)
+                {
+                    return;
+                }
+
+                this._PickerStatusText = value;
+                this.NotifyOfPropertyChange(nameof(PickerStatusText));
+            }
+        }
+
+        private void SelectDefaultPickerEntry()
+        {
+            var first = this.PickerGroups.SelectMany(g => g.Entries).FirstOrDefault();
+            this.SelectedPickerEntryRow = first;
+        }
+
+        private void ApplyDefaultManufacturer()
+        {
+            var row = this._SelectedPickerEntryRow;
+            if (row == null)
+            {
+                return;
+            }
+
+            string manufacturerPath = null;
+            if (row.Entry.IsWeapon == true)
+            {
+                var family = row.Entry.TypePath.Split('.')[0];
+                const string prefix = "gd_weap_";
+                if (family.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    family = family.Substring(prefix.Length);
+                }
+
+                manufacturerPath = Bl1PickerBuilder.DefaultManufacturerForFamily(family, true);
+            }
+
+            var manufacturers = this.PickerManufacturers;
+            this.SelectedPickerManufacturer =
+                manufacturers.FirstOrDefault(m => m.Path == manufacturerPath) ??
+                manufacturers.FirstOrDefault();
+        }
+
+        public void AddWeapon()
+        {
+            this.PickerIsWeapon = true;
+            if (this._SelectedPickerEntryRow == null)
+            {
+                this.SelectDefaultPickerEntry();
+            }
+
+            this.IsPickerOpen = true;
+            this.PickerStatusText = "Pick a weapon type, then Add To Backpack.";
         }
 
         public void AddItem()
         {
-            var item = new Bl1Item();
-            for (var i = 0; i < item.Parts.Length; i++)
+            this.PickerIsWeapon = false;
+            if (this._SelectedPickerEntryRow == null || this._SelectedPickerEntryRow.Entry.IsWeapon == true)
             {
-                item.Parts[i] = DefaultPart(Bl1Data.ItemSlotNames[i], false);
+                this.SelectDefaultPickerEntry();
             }
 
-            item.Quality = 0;
-            item.LevelIndex = 0;
-            item.AmmoOrQuantity = 1;
-            item.EquipSlot = 0;
-            var row = new Bl1ObjectRow(item);
-            this.Items.Add(row);
-            this.SelectedRow = row;
-            this.RefreshCounts();
+            this.IsPickerOpen = true;
+            this.PickerStatusText = "Pick an item type, then Add To Backpack.";
         }
 
-        private static string DefaultPart(string slotName, bool isWeapon)
+        public void AddFromPicker()
         {
-            var pool = Bl1Data.PartsForSlot(slotName, isWeapon);
-            return pool.Count > 0 ? pool[0].Path : "None";
+            var row = this._SelectedPickerEntryRow;
+            var manufacturer = this._SelectedPickerManufacturer;
+            if (row == null || manufacturer == null)
+            {
+                this.PickerStatusText = "Pick a type and a manufacturer first.";
+                return;
+            }
+
+            if (row.Entry.IsWeapon == true)
+            {
+                var weapon = Bl1PickerBuilder.BuildWeapon(
+                    row.Entry, manufacturer.Path, this._PickerQuality, this._PickerLevel);
+                var weaponRow = new Bl1ObjectRow(weapon);
+                this.Weapons.Add(weaponRow);
+                this.SelectedRow = weaponRow;
+                this.PickerStatusText = "Added " + weaponRow.DisplayName + " to the backpack. " +
+                    "Every part can still be changed below.";
+            }
+            else
+            {
+                var item = Bl1PickerBuilder.BuildItem(
+                    row.Entry, manufacturer.Path, this._PickerQuality, this._PickerLevel);
+                var itemRow = new Bl1ObjectRow(item);
+                this.Items.Add(itemRow);
+                this.SelectedRow = itemRow;
+                this.PickerStatusText = "Added " + itemRow.DisplayName + " to the backpack. " +
+                    "Every part can still be changed below.";
+            }
+
+            this.RefreshCounts();
         }
 
         private void RefreshCounts()
@@ -988,6 +1241,50 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._SelectedPath = value;
                 this.NotifyOfPropertyChange(nameof(SelectedPath));
                 this._OnChanged(this._SlotIndex, value ?? "None");
+            }
+        }
+    }
+
+    internal class Bl1PickerGroup : PropertyChangedBase
+    {
+        public string Name { get; set; }
+        public List<Bl1PickerEntryRow> Entries { get; } = new List<Bl1PickerEntryRow>();
+    }
+
+    internal class Bl1PickerEntryRow : PropertyChangedBase
+    {
+        private bool _IsSelected;
+
+        public Bl1PickerEntryRow(Bl1PickerBuilder.PickerEntry entry)
+        {
+            this.Entry = entry;
+        }
+
+        public Bl1PickerBuilder.PickerEntry Entry { get; }
+
+        public string DisplayName
+        {
+            get { return this.Entry.DisplayName; }
+        }
+
+        public string Detail
+        {
+            get { return this.Entry.Detail; }
+        }
+
+        public bool IsSelected
+        {
+            get { return this._IsSelected; }
+
+            set
+            {
+                if (this._IsSelected == value)
+                {
+                    return;
+                }
+
+                this._IsSelected = value;
+                this.NotifyOfPropertyChange(nameof(IsSelected));
             }
         }
     }

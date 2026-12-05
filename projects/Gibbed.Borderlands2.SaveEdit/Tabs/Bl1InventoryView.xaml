@@ -17,6 +17,7 @@
     <Grid Margin="4">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="2*" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="3*" />
@@ -44,7 +45,73 @@
             </Button>
         </StackPanel>
 
-        <GroupBox Grid.Row="1" Grid.Column="0" Header="Weapons" Margin="0,0,4,0">
+
+        <!-- Added 2026-12-05 (TJRitz fork, 1.4.0): the real Add
+             Weapon / Add Item picker. Types and uniques build
+             legitimate gear from the manifest pools; every part
+             stays changeable in the slot editors below. -->
+        <Expander Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                  Header="Add Weapon Or Item"
+                  IsExpanded="{Binding Path=IsPickerOpen}"
+                  Margin="0,0,0,6">
+            <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="300" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Weapons" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center"
+                                cal:Message.Attach="AddWeapon()" />
+                        <Button Content="Items" Margin="6,0,0,0" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center"
+                                cal:Message.Attach="AddItem()" />
+                    </StackPanel>
+                    <ScrollViewer MaxHeight="260" Margin="0,6,0,0"
+                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Path=PickerGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Expander Header="{Binding Path=Name}" IsExpanded="False" Margin="0,2,0,0">
+                                        <ListBox ItemsSource="{Binding Path=Entries}"
+                                                 SelectedItem="{Binding Path=DataContext.SelectedPickerEntryRow, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                 Margin="0,4,0,0">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Margin="2">
+                                                        <TextBlock Text="{Binding Path=DisplayName}" FontWeight="Bold" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{Binding Path=Detail}" TextWrapping="Wrap" Foreground="{DynamicResource TjTextMuted}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </Expander>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="Manufacturer" Foreground="{DynamicResource TjTextMuted}" />
+                    <ComboBox Height="32" Margin="0,2,0,0"
+                              ItemsSource="{Binding Path=PickerManufacturers}"
+                              SelectedItem="{Binding Path=SelectedPickerManufacturer}"
+                              DisplayMemberPath="DisplayName" />
+                    <TextBlock Text="Rarity" Margin="0,8,0,0" Foreground="{DynamicResource TjTextMuted}" />
+                    <ComboBox Height="32" Margin="0,2,0,0"
+                              ItemsSource="{Binding Path=PickerQualities}"
+                              SelectedIndex="{Binding Path=PickerQuality}" />
+                    <TextBlock Text="Level Requirement" Margin="0,8,0,0" Foreground="{DynamicResource TjTextMuted}" />
+                    <xctk:IntegerUpDown Height="32" Margin="0,2,0,0" Minimum="0" Maximum="69"
+                                        Value="{Binding Path=PickerLevel}" />
+                    <Button Content="Add To Backpack" Margin="0,10,0,0" Height="32" Padding="6,3" FontSize="12"
+                            cal:Message.Attach="AddFromPicker()" />
+                    <TextBlock Text="{Binding Path=PickerStatusText}" Margin="0,6,0,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                </StackPanel>
+            </Grid>
+        </Expander>
+
+        <GroupBox Grid.Row="2" Grid.Column="0" Header="Weapons" Margin="0,0,4,0">
             <ListBox ItemsSource="{Binding Path=VisibleWeapons}"
                      SelectedItem="{Binding Path=SelectedWeaponRow}">
                 <ListBox.ItemTemplate>
@@ -59,7 +126,7 @@
             </ListBox>
         </GroupBox>
 
-        <GroupBox Grid.Row="1" Grid.Column="1" Header="Items" Margin="4,0,0,0">
+        <GroupBox Grid.Row="2" Grid.Column="1" Header="Items" Margin="4,0,0,0">
             <ListBox ItemsSource="{Binding Path=VisibleItems}"
                      SelectedItem="{Binding Path=SelectedItemRow}">
                 <ListBox.ItemTemplate>
@@ -78,7 +145,7 @@
         <!-- Added 2026-12-05 (TJRitz fork): Moxxi's Underdome bank.
              Codec byte-proven on game-written data; the in-game
              withdrawal test is the final proof. -->
-        <GroupBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Header="Bank (Moxxi's Underdome)" Margin="0,6,0,0">
+        <GroupBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Header="Bank (Moxxi's Underdome)" Margin="0,6,0,0">
             <StackPanel>
                 <TextBlock Text="{Binding Path=BankNoteText}" TextWrapping="Wrap" Foreground="{DynamicResource TjTextMuted}" />
                 <TextBlock Text="{Binding Path=BankCountsText}" Margin="0,4,0,0" Foreground="{DynamicResource TjText}" />
@@ -113,7 +180,7 @@
             </StackPanel>
         </GroupBox>
 
-        <ScrollViewer Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,6,0,0"
+        <ScrollViewer Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,6,0,0"
                       VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel>
             <TextBlock Text="{Binding Path=CountsText}" TextWrapping="Wrap" Margin="0,0,0,6" />
