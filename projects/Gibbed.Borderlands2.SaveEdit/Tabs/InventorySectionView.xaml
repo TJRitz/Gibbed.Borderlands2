@@ -91,24 +91,26 @@
                     <!-- Center stat card (Terry, 2026-12-04): the
                          middle gap carries the selected gear's
                          stats, following the last selection on
-                         either side. -->
-                    <Border Width="340"
+                         either side. Compact single-line rows —
+                         it does not need to be that long. -->
+                    <Border Width="320"
                             Margin="0,0,0,10"
-                            Padding="10"
+                            Padding="8"
                             Background="{DynamicResource TjSurface}"
                             BorderBrush="{DynamicResource TjBorder}"
                             BorderThickness="1"
                             CornerRadius="6">
                         <StackPanel>
                             <TextBlock Text="{Binding Path=CurrentStatTitle}"
-                                       FontSize="15"
+                                       FontSize="14"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjAccent}"
                                        TextWrapping="Wrap" />
                             <TextBlock Text="Select a weapon or item and its stats land here."
                                        Foreground="{DynamicResource TjTextMuted}"
                                        TextWrapping="Wrap"
-                                       Margin="0,6,0,0">
+                                       FontSize="12"
+                                       Margin="0,4,0,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed" />
@@ -120,39 +122,43 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                            <ScrollViewer MaxHeight="380"
+                            <ScrollViewer MaxHeight="300"
                                           VerticalScrollBarVisibility="Auto"
-                                          Margin="0,6,0,0">
+                                          Margin="0,4,0,0">
                                 <ItemsControl ItemsSource="{Binding Path=CurrentStatSlot.StatLines}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <StackPanel Margin="0,2">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Grid.Column="0"
-                                                               Text="{Binding Path=Label}"
-                                                               Foreground="{DynamicResource TjTextMuted}" />
-                                                    <TextBlock Grid.Column="1"
-                                                               Text="{Binding Path=Value}"
-                                                               FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource TjText}" />
-                                                </Grid>
-                                                <TextBlock Text="{Binding Path=Detail}"
+                                            <Grid Margin="0,1">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="118" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding Path=Label}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource TjTextMuted}" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Path=Value}"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TjText}" />
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{Binding Path=Detail}"
+                                                           FontSize="11"
                                                            Foreground="{DynamicResource TjTextMuted}"
                                                            TextWrapping="Wrap"
-                                                           FontSize="11" />
-                                            </StackPanel>
+                                                           Margin="8,0,0,0" />
+                                            </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </ScrollViewer>
                             <TextBlock Text="{Binding Path=CurrentStatSlot.StatNote}"
                                        Foreground="{DynamicResource TjTextMuted}"
+                                       FontSize="12"
                                        TextWrapping="Wrap"
-                                       Margin="0,6,0,0" />
+                                       Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
                     <Button Content="transfer to bank →"

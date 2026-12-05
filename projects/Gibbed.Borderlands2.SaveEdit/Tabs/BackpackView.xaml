@@ -69,6 +69,20 @@
              the theme dictionaries 2026-12-01); ToolBar.ToggleButtonStyleKey
              gives them the toolbar sizing (Height 40, centred) and the
              checked state shows the pressed face while a panel is open. -->
+        <!-- Compact toolbar buttons (Terry, 2026-12-04): smaller
+             padding so the whole toolbar fits on one row. -->
+        <Style TargetType="Button"
+               BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="7,4" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinHeight" Value="30" />
+        </Style>
+        <Style TargetType="{x:Type xctk:DropDownButton}"
+               BasedOn="{StaticResource {x:Type xctk:DropDownButton}}">
+            <Setter Property="Padding" Value="7,4" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Height" Value="30" />
+        </Style>
     </UserControl.Resources>
     <DockPanel Background="{DynamicResource TjBackground}">
         <WrapPanel Name="ButtonBar"
@@ -98,7 +112,7 @@
                 </Style>
             </WrapPanel.Resources>
 
-            <xctk:DropDownButton x:Name="NewWeaponDropDownButton" Height="40" Margin="0,0,4,4"
+            <xctk:DropDownButton x:Name="NewWeaponDropDownButton" Margin="0,0,4,4"
                                  IsEnabled="{Binding Path=HasWeaponPickerPackages}"
                                  IsOpen="{Binding Path=NewWeaponDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
@@ -150,7 +164,7 @@
                     <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconChevronDown}" Width="8" Height="5" VerticalAlignment="Center" Margin="2,0,0,0" Fill="{DynamicResource TjText}" />
                 </StackPanel>
             </ToggleButton>
-            <xctk:DropDownButton x:Name="NewItemDropDownButton" Height="40" Margin="0,0,4,4"
+            <xctk:DropDownButton x:Name="NewItemDropDownButton" Margin="0,0,4,4"
                                  IsEnabled="{Binding Path=HasDownloadablePackages}"
                                  IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
@@ -263,11 +277,11 @@
             </Button>
             <!-- Menus layout (Settings > action buttons): the nine
                  action buttons above collapse into two dropdowns. -->
-            <xctk:DropDownButton Height="40" Margin="0,0,4,4"
+            <xctk:DropDownButton Margin="0,0,4,4"
                                  Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource BooleanToVisibilityConverter1}}">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Gear" />
-                    <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconChevronDown}" Width="8" Height="5" VerticalAlignment="Center" Margin="2,0,0,0" Fill="{DynamicResource TjText}" />
+                    
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
                     <StackPanel>
@@ -290,11 +304,11 @@
                     </StackPanel>
                 </xctk:DropDownButton.DropDownContent>
             </xctk:DropDownButton>
-            <xctk:DropDownButton Height="40" Margin="0,0,4,4"
+            <xctk:DropDownButton Margin="0,0,4,4"
                                  Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource BooleanToVisibilityConverter1}}">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Slots" />
-                    <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconChevronDown}" Width="8" Height="5" VerticalAlignment="Center" Margin="2,0,0,0" Fill="{DynamicResource TjText}" />
+                    
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
                     <StackPanel>
@@ -799,7 +813,7 @@
                  type. SMGs also get the Hyperion/Dahl grip+stock
                  variants. Command parameters are
                  "type|preset[|variant]". -->
-            <xctk:DropDownButton x:Name="TJPresetsDropDownButton" Height="40" Margin="0,0,4,4"
+            <xctk:DropDownButton x:Name="TJPresetsDropDownButton" Margin="0,0,4,4"
                                  IsEnabled="{Binding Path=CanApplyTJPresets}"
                                  IsOpen="{Binding Path=TJPresetsDropDownIsOpen, Mode=TwoWay}"
                                  ToolTip="TJ's Presets for the guns you have selected or ticked, grouped by weapon type. Barrel, body and element are never touched.">
@@ -1204,7 +1218,7 @@
                                     <DataTemplate>
                                         <Grid Margin="0,2">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="170" />
+                                                <ColumnDefinition Width="150" />
                                                 <ColumnDefinition Width="130" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
