@@ -106,6 +106,10 @@
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— This page keeps the five most recent versions up front; everything older lives under Older Versions, each with its own dropdown. The full history is still here, it just rolls itself forward as new versions land." />
                     </TextBlock>
+                    <TextBlock Text="Type, Balance and Manufacturer say what they do" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The three rows above the parts explain themselves now, the same way part rows do. A Type row leads with its identity — crit damage, elemental bonuses, burst behavior — then its base traits like magazine size, fire rate and reload. A Manufacturer row carries the maker's signature traits, read from its own weapon types: Jakobs shows crit and projectile speed, Maliwan shows elemental damage and chance, and every maker notes how many maker-only part effects its name unlocks. A Balance row says its rarity grade, the gun it builds, and how many parts it rolls from across how many slots. Real numbers from the game data throughout — a row with no data says nothing rather than guessing." />
+                    </TextBlock>
                 </StackPanel>
             </Expander>
                         <Expander Header="What's new in v1.2.0" IsExpanded="False" Margin="0,4,0,4">
