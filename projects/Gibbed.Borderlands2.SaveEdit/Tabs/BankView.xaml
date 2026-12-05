@@ -196,7 +196,8 @@
                     <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconChevronDown}" Width="8" Height="5" VerticalAlignment="Center" Margin="2,0,0,0" Fill="{DynamicResource TjText}" />
                 </StackPanel>
             </ToggleButton>
-            <Button ToolTip="Paste BL2 codes from the clipboard (Ctrl+V)">
+            <Button ToolTip="Paste BL2 codes from the clipboard (Ctrl+V)"
+                    Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}">
                 <c:Message.Attach>PasteCode</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Paste Code" />
@@ -206,6 +207,7 @@
                  (after Paste Code) — the two toolbars match except
                  Add to Bank / Add to Backpack. -->
             <Button x:Name="OpenSelectedSlotInHybrid"
+                    Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
                     IsEnabled="{Binding Path=CanOpenSelectedSlotInHybrid}"
                     ToolTip="Open the selected weapon or item in the Hybrid editor, all its parts loaded, so you can mix them freely">
                 <StackPanel Orientation="Horizontal">
@@ -213,6 +215,7 @@
                 </StackPanel>
             </Button>
             <Button x:Name="OpenGearBrowser"
+                    Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
                     ToolTip="Browse every weapon and item with a live stat card and god-roll detector">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Browse Gear" />
@@ -226,42 +229,108 @@
                  UnbankTickedSlots, which moves the slots to the
                  backpack. The Ctrl keys and the right-click menu still
                  run the selected-slot methods. -->
-            <Button ToolTip="Copy the codes of the selected slots (or all ticked slots when only one is selected) — C with the list focused">
+            <Button ToolTip="Copy the codes of the selected slots (or all ticked slots when only one is selected) — C with the list focused"
+                    Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}">
                 <c:Message.Attach>CopyTickedSlotCodes</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Copy Code" />
                 </StackPanel>
             </Button>
             <Button x:Name="ExportInventory"
+                    Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
                     ToolTip="Export the backpack and bank to a .txt, .xml or .json file for mass editing or backup">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Export" />
                 </StackPanel>
             </Button>
             <Button x:Name="ImportInventory"
+                    Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
                     ToolTip="Import a .txt, .xml or .json inventory file — replace the current contents or add to them">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Import" />
                 </StackPanel>
             </Button>
             <Button x:Name="DuplicateTickedSlots"
+                    Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
                     ToolTip="Duplicate the selected slots (or all ticked slots when only one is selected) — D with the list focused">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Duplicate" />
                 </StackPanel>
             </Button>
             <Button x:Name="UnbankTickedSlots"
+                    Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
                     ToolTip="Move the selected slots to the backpack (or all ticked slots when only one is selected) — B with the list focused">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Add to Backpack" />
                 </StackPanel>
             </Button>
             <Button x:Name="DeleteTickedSlots"
+                    Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
                     ToolTip="Delete the selected slots (or all ticked slots when only one is selected) — Delete with the list focused">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Delete" />
                 </StackPanel>
             </Button>
+            <!-- Menus layout (Settings > action buttons): the nine
+                 action buttons above collapse into two dropdowns. -->
+            <xctk:DropDownButton Height="40" Margin="0,0,4,4"
+                                 Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Gear" />
+                    <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconChevronDown}" Width="8" Height="5" VerticalAlignment="Center" Margin="2,0,0,0" Fill="{DynamicResource TjText}" />
+                </StackPanel>
+                <xctk:DropDownButton.DropDownContent>
+                    <StackPanel>
+                        <Button ToolTip="Paste BL2 codes from the clipboard (Ctrl+V)">
+                            <c:Message.Attach>PasteCode</c:Message.Attach>
+                            <Label Content="Paste Code" />
+                        </Button>
+                        <Button ToolTip="Open the selected weapon or item in the Hybrid editor, all its parts loaded, so you can mix them freely">
+                            <c:Message.Attach>OpenSelectedSlotInHybrid</c:Message.Attach>
+                            <Label Content="Open in Hybrid Editor" />
+                        </Button>
+                        <Button ToolTip="Browse every weapon and item with a live stat card and god-roll detector">
+                            <c:Message.Attach>OpenGearBrowser</c:Message.Attach>
+                            <Label Content="Browse Gear" />
+                        </Button>
+                        <Button ToolTip="Copy the codes of the selected slots (or all ticked slots when only one is selected) — C with the list focused">
+                            <c:Message.Attach>CopyTickedSlotCodes</c:Message.Attach>
+                            <Label Content="Copy Code" />
+                        </Button>
+                    </StackPanel>
+                </xctk:DropDownButton.DropDownContent>
+            </xctk:DropDownButton>
+            <xctk:DropDownButton Height="40" Margin="0,0,4,4"
+                                 Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Slots" />
+                    <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconChevronDown}" Width="8" Height="5" VerticalAlignment="Center" Margin="2,0,0,0" Fill="{DynamicResource TjText}" />
+                </StackPanel>
+                <xctk:DropDownButton.DropDownContent>
+                    <StackPanel>
+                        <Button ToolTip="Export the backpack and bank to a .txt, .xml or .json file for mass editing or backup">
+                            <c:Message.Attach>ExportInventory</c:Message.Attach>
+                            <Label Content="Export" />
+                        </Button>
+                        <Button ToolTip="Import a .txt, .xml or .json inventory file — replace the current contents or add to them">
+                            <c:Message.Attach>ImportInventory</c:Message.Attach>
+                            <Label Content="Import" />
+                        </Button>
+                        <Button ToolTip="Duplicate the selected slots (or all ticked slots when only one is selected) — D with the list focused">
+                            <c:Message.Attach>DuplicateTickedSlots</c:Message.Attach>
+                            <Label Content="Duplicate" />
+                        </Button>
+                        <Button>
+                            <c:Message.Attach>UnbankTickedSlots</c:Message.Attach>
+                            <Label Content="Add to Backpack" />
+                        </Button>
+                        <Button ToolTip="Delete the selected slots (or all ticked slots when only one is selected) — Delete with the list focused">
+                            <c:Message.Attach>DeleteTickedSlots</c:Message.Attach>
+                            <Label Content="Delete" />
+                        </Button>
+                    </StackPanel>
+                </xctk:DropDownButton.DropDownContent>
+            </xctk:DropDownButton>
         </WrapPanel>
         <!-- Add All Weapons panel: StaysOpen=True, so picking a set,
              ticking types or opening the rarity dropdown never closes

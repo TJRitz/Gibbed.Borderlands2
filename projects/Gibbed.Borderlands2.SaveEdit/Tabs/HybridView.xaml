@@ -2040,6 +2040,41 @@
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
+
+                        <TextBlock Text="Stat Card"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjAccent}"
+                                   Margin="0,12,0,0" />
+                        <ItemsControl ItemsSource="{Binding Path=Weapon.StatLines}"
+                                      Margin="0,6,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="140" />
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Path=Label}"
+                                                   Foreground="{DynamicResource TjTextMuted}" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Path=Value}"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TjText}" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding Path=Detail}"
+                                                   Foreground="{DynamicResource TjTextMuted}"
+                                                   TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Path=Weapon.StatNote}"
+                                   Foreground="{DynamicResource TjTextMuted}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,6,0,0" />
                     </StackPanel>
                     <StackPanel Visibility="{Binding Path=IsItemMode, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <TextBlock Text="{Binding Path=Item.DisplayName}"
@@ -2253,6 +2288,41 @@
                                    Foreground="{DynamicResource TjText}"
                                    TextWrapping="Wrap" />
                     </Grid>
+
+                        <TextBlock Text="Stat Card"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjAccent}"
+                                   Margin="0,12,0,0" />
+                        <ItemsControl ItemsSource="{Binding Path=Item.StatLines}"
+                                      Margin="0,6,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="140" />
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Path=Label}"
+                                                   Foreground="{DynamicResource TjTextMuted}" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Path=Value}"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TjText}" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding Path=Detail}"
+                                                   Foreground="{DynamicResource TjTextMuted}"
+                                                   TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Path=Item.StatNote}"
+                                   Foreground="{DynamicResource TjTextMuted}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,6,0,0" />
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>

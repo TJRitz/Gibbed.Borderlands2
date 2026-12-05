@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -381,6 +381,22 @@
                                     Foreground="{DynamicResource TjText}" />
                     </StackPanel>
                     <TextBlock Text="dropdown is the section picker in the top bar. tabs brings back a row of section tabs instead - scroll sideways to see them all."
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <StackPanel Style="{StaticResource SettingsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Label Content="action buttons:"
+                               Width="110"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <ComboBox Width="180"
+                                  ItemsSource="{Binding Path=ActionLayoutOptions}"
+                                  SelectedItem="{Binding Path=ActionLayout, Mode=TwoWay}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <TextBlock Text="buttons shows every backpack/bank action as its own button. menus groups them into gear and slots dropdowns so the toolbar stays short."
                                Margin="0,2,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />

@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -261,6 +261,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Tabs",
         };
 
+        private static readonly string[] _ActionLayoutOptions = new[]
+        {
+            "Buttons",
+            "Menus",
+        };
+
         // The 15 brushes every theme defines, in the order the Settings
         // tab lists them. The Custom theme is these brushes with the
         // user's colours; its defaults are the Borderlands Orange values.
@@ -330,6 +336,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static string _CustomTitleFont = "Segoe UI";
         private static string _LastFolder = "";
         private static string _NavigationStyle = "Dropdown";
+        private static string _ActionLayout = "Buttons";
 
         // Added 2026-12-01 (v1.1): the Sync All cap. Chosen=false
         // means Sync All has never been set up, so its first click
@@ -406,6 +413,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             _CustomTitleFont = "Segoe UI";
             _LastFolder = "";
             _NavigationStyle = "Dropdown";
+            _ActionLayout = "Buttons";
             _SyncAllCapChosen = false;
             _SyncAllPlaythrough = "UVHM";
             _SyncAllOpLevel = 0;
@@ -568,6 +576,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                 }
 
+                if (root.TryGetValue("actionLayout", out value) == true &&
+                    value is JsonString)
+                {
+                    string layout = ((JsonString)value).Value;
+                    if (Array.IndexOf(_ActionLayoutOptions, layout) >= 0)
+                    {
+                        _ActionLayout = layout;
+                    }
+                }
+
                 if (root.TryGetValue("syncAllCapChosen", out value) == true &&
                     value is JsonBool)
                 {
@@ -669,6 +687,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 root.Add("customTitleFont", new JsonString(_CustomTitleFont));
                 root.Add("lastFolder", new JsonString(_LastFolder));
                 root.Add("navigationStyle", new JsonString(_NavigationStyle));
+                root.Add("actionLayout", new JsonString(_ActionLayout));
                 root.Add("syncAllCapChosen", new JsonBool(_SyncAllCapChosen));
                 root.Add("syncAllPlaythrough", new JsonString(_SyncAllPlaythrough));
                 root.Add("syncAllOpLevel", new JsonNumber(_SyncAllOpLevel));
@@ -2023,6 +2042,49 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 EnsureLoaded();
                 return _NavigationStyle != "Tabs";
+            }
+        }
+
+        public string[] ActionLayoutOptions
+        {
+            get { return _ActionLayoutOptions; }
+        }
+
+        // How the Backpack/Bank action buttons are laid out
+        // (Terry, 2026-12-04): every action as its own button, or
+        // grouped into two dropdown menus so the toolbar stays
+        // short. The New/Add All dropdowns are menus either way.
+        public string ActionLayout
+        {
+            get
+            {
+                EnsureLoaded();
+                return _ActionLayout;
+            }
+
+            set
+            {
+                EnsureLoaded();
+                if (value == null ||
+                    Array.IndexOf(_ActionLayoutOptions, value) < 0 ||
+                    _ActionLayout == value)
+                {
+                    return;
+                }
+
+                _ActionLayout = value;
+                this.NotifyOfPropertyChange(nameof(ActionLayout));
+                this.NotifyOfPropertyChange(nameof(IsActionMenus));
+                Save();
+            }
+        }
+
+        public bool IsActionMenus
+        {
+            get
+            {
+                EnsureLoaded();
+                return _ActionLayout == "Menus";
             }
         }
 

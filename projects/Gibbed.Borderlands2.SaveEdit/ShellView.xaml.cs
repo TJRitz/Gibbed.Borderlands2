@@ -46,6 +46,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             new Duration(TimeSpan.FromMilliseconds(180));
 
         private object _LastSectionContent;
+        private bool _CloseGuardHooked;
 
         public ShellView()
         {
@@ -72,14 +73,26 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Unsaved-changes guard (Terry, 2026-12-04): the
             // X button asks before throwing edits away. The
             // view model decides (save / discard / cancel);
-            // cancel here keeps the window open.
-            this.Closing += (sender, e) =>
+            // cancel keeps the window open. The shell is a
+            // UserControl inside the host window, so the hook
+            // goes on the window once the shell is loaded.
+            this.Loaded += (sender, e) =>
             {
-                if (this.DataContext is ShellViewModel shell &&
-                    shell.ConfirmDiscardChanges("closing") == false)
+                var window = Window.GetWindow(this);
+                if (window == null || this._CloseGuardHooked == true)
                 {
-                    e.Cancel = true;
+                    return;
                 }
+
+                this._CloseGuardHooked = true;
+                window.Closing += (windowSender, args) =>
+                {
+                    if (this.DataContext is ShellViewModel shell &&
+                        shell.ConfirmDiscardChanges("closing") == false)
+                    {
+                        args.Cancel = true;
+                    }
+                };
             };
 
             // Keep a one-line record if the section host ever

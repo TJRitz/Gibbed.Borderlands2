@@ -138,7 +138,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             new Dictionary<string, string>(StringComparer.Ordinal);
 
         private IEnumerable<string> _UniversalWeaponAssets;
+        private IEnumerable<string> _UniversalWeaponAssetsNoNames;
         private IEnumerable<string> _UniversalItemAssets;
+        private IEnumerable<string> _UniversalItemAssetsNoNames;
 
         internal static string AssetKindOf(string path)
         {
@@ -1372,6 +1374,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._UniversalWeaponAssets =
                 BaseWeaponViewModel.CreateAssetList(universal);
 
+            // Name parts (prefixes/titles) carry the weapon's name
+            // and no stats, so they only do something in the Prefix
+            // and Title fields. Every other dropdown's pool leaves
+            // them out instead of carrying hundreds of dead entries;
+            // the Prefix and Title dropdowns keep the full pool.
+            var universalNoNames = new HashSet<string>(universal);
+            universalNoNames.ExceptWith(nameParts);
+            this._UniversalWeaponAssetsNoNames =
+                BaseWeaponViewModel.CreateAssetList(universalNoNames);
+
             // Grouped views for the dropdowns: each long list is shown in
             // sections by its own key (see the assignments below) instead
             // of one flat wall. The source is sorted by (group order,
@@ -1381,51 +1393,51 @@ namespace Gibbed.Borderlands2.SaveEdit
             // themselves show in first-occurrence order.
             this._WeaponTypeGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalWeaponAssets, this.Weapon.WeaponType),
+                    this._UniversalWeaponAssetsNoNames, this.Weapon.WeaponType),
                 "Weapon Type", _WeaponAssetKinds);
             this._BalanceGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalWeaponAssets, this.Weapon.Balance),
+                    this._UniversalWeaponAssetsNoNames, this.Weapon.Balance),
                 "Balance", _WeaponAssetKinds);
             this._ManufacturerGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalWeaponAssets, this.Weapon.Manufacturer),
+                    this._UniversalWeaponAssetsNoNames, this.Weapon.Manufacturer),
                 "Manufacturer", _WeaponAssetKinds);
             this._BodyGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalWeaponAssets, this.Weapon.BodyPart),
+                    this._UniversalWeaponAssetsNoNames, this.Weapon.BodyPart),
                 "Body", _WeaponAssetKinds);
             this._GripGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalWeaponAssets, this.Weapon.GripPart),
+                    this._UniversalWeaponAssetsNoNames, this.Weapon.GripPart),
                 "Grip", _WeaponAssetKinds);
             this._BarrelGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalWeaponAssets, this.Weapon.BarrelPart),
+                    this._UniversalWeaponAssetsNoNames, this.Weapon.BarrelPart),
                 "Barrel", _WeaponAssetKinds);
             this._SightGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalWeaponAssets, this.Weapon.SightPart),
+                    this._UniversalWeaponAssetsNoNames, this.Weapon.SightPart),
                 "Sight", _WeaponAssetKinds);
             this._StockGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalWeaponAssets, this.Weapon.StockPart),
+                    this._UniversalWeaponAssetsNoNames, this.Weapon.StockPart),
                 "Stock", _WeaponAssetKinds);
             this._ElementalGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalWeaponAssets, this.Weapon.ElementalPart),
+                    this._UniversalWeaponAssetsNoNames, this.Weapon.ElementalPart),
                 "Elemental", _WeaponAssetKinds);
             this._Accessory1GroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalWeaponAssets, this.Weapon.Accessory1Part),
+                    this._UniversalWeaponAssetsNoNames, this.Weapon.Accessory1Part),
                 "Accessory", _WeaponAssetKinds);
             this._Accessory2GroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalWeaponAssets, this.Weapon.Accessory2Part),
+                    this._UniversalWeaponAssetsNoNames, this.Weapon.Accessory2Part),
                 "Accessory", _WeaponAssetKinds);
             this._MaterialGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalWeaponAssets, this.Weapon.MaterialPart),
+                    this._UniversalWeaponAssetsNoNames, this.Weapon.MaterialPart),
                 "Material", _WeaponAssetKinds);
             this._PrefixGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
@@ -1862,6 +1874,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._UniversalItemAssets =
                 BaseItemViewModel.CreateAssetList(universal);
 
+            // Same name-part rule as the weapon side: prefixes and
+            // titles name the item and carry no stats, so only the
+            // Prefix and Title dropdowns carry them.
+            var universalItemNoNames = new HashSet<string>(universal);
+            universalItemNoNames.ExceptWith(nameParts);
+            this._UniversalItemAssetsNoNames =
+                BaseItemViewModel.CreateAssetList(universalItemNoNames);
+
             // Grouped views for the dropdowns: the item list groups by
             // category (class mods split per Vault Hunter); the
             // balance list by the category of the item it covers;
@@ -1869,51 +1889,51 @@ namespace Gibbed.Borderlands2.SaveEdit
             // manufacturer; Prefix/Title by Prefix/Title.
             this._ItemTypeGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalItemAssets, this.Item.Item),
+                    this._UniversalItemAssetsNoNames, this.Item.Item),
                 "Item Type", _ItemAssetKinds);
             this._ItemBalanceGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalItemAssets, this.Item.Balance),
+                    this._UniversalItemAssetsNoNames, this.Item.Balance),
                 "Item Balance", _ItemAssetKinds);
             this._ItemManufacturerGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalItemAssets, this.Item.Manufacturer),
+                    this._UniversalItemAssetsNoNames, this.Item.Manufacturer),
                 "Manufacturer", _ItemAssetKinds);
             this._ItemAlphaGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalItemAssets, this.Item.AlphaPart),
+                    this._UniversalItemAssetsNoNames, this.Item.AlphaPart),
                 "Alpha", _ItemAssetKinds);
             this._ItemBetaGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalItemAssets, this.Item.BetaPart),
+                    this._UniversalItemAssetsNoNames, this.Item.BetaPart),
                 "Beta", _ItemAssetKinds);
             this._ItemGammaGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalItemAssets, this.Item.GammaPart),
+                    this._UniversalItemAssetsNoNames, this.Item.GammaPart),
                 "Gamma", _ItemAssetKinds);
             this._ItemDeltaGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalItemAssets, this.Item.DeltaPart),
+                    this._UniversalItemAssetsNoNames, this.Item.DeltaPart),
                 "Delta", _ItemAssetKinds);
             this._ItemEpsilonGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalItemAssets, this.Item.EpsilonPart),
+                    this._UniversalItemAssetsNoNames, this.Item.EpsilonPart),
                 "Epsilon", _ItemAssetKinds);
             this._ItemZetaGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalItemAssets, this.Item.ZetaPart),
+                    this._UniversalItemAssetsNoNames, this.Item.ZetaPart),
                 "Zeta", _ItemAssetKinds);
             this._ItemEtaGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalItemAssets, this.Item.EtaPart),
+                    this._UniversalItemAssetsNoNames, this.Item.EtaPart),
                 "Eta", _ItemAssetKinds);
             this._ItemThetaGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalItemAssets, this.Item.ThetaPart),
+                    this._UniversalItemAssetsNoNames, this.Item.ThetaPart),
                 "Theta", _ItemAssetKinds);
             this._ItemMaterialGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
-                    this._UniversalItemAssets, this.Item.MaterialPart),
+                    this._UniversalItemAssetsNoNames, this.Item.MaterialPart),
                 "Material", _ItemAssetKinds);
             this._ItemPrefixGroupedAssets = UniversalGroupedAssets(
                 SanityCheckerSettings.IncludeCurrentValue(
@@ -2693,27 +2713,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    // Dropdown group auto-expand: the native-kind group and
-    // any group small enough to read at a glance (a filtered
-    // search result) open expanded; the big unfiltered hybrid
-    // groups stay collapsed so the list opens short.
+    // Dropdown groups start closed (Terry, 2026-12-04): every
+    // dropdown opens as a short list of group headers and the
+    // user opens the group they want.
     public sealed class GroupAutoExpandConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            var group = value as CollectionViewGroup;
-            if (group == null)
-            {
-                return false;
-            }
-
-            var name = group.Name as string;
-            if (name != null && name.EndsWith("belongs here", StringComparison.Ordinal) == true)
-            {
-                return true;
-            }
-
-            return group.ItemCount <= 40;
+            return false;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

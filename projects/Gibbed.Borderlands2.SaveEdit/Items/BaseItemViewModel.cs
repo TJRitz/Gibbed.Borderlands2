@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -94,6 +94,68 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Item; }
         }
 
+        public System.Collections.ObjectModel.ObservableCollection<GearStatLine> StatLines { get; } =
+            new System.Collections.ObjectModel.ObservableCollection<GearStatLine>();
+
+        private string _StatNote = string.Empty;
+
+        public string StatNote
+        {
+            get { return this._StatNote; }
+            private set
+            {
+                if (this._StatNote == value)
+                {
+                    return;
+                }
+
+                this._StatNote = value;
+                this.NotifyOfPropertyChange(nameof(StatNote));
+            }
+        }
+
+        private void RefreshStats()
+        {
+            this.StatLines.Clear();
+            if (this._IsCustomUnknown == true)
+            {
+                this.StatNote = "Custom/modded item — no stat card for parts this editor doesn't know.";
+                return;
+            }
+
+            if (GameModules.Current.HasGearStats == false)
+            {
+                this.StatNote = "Stat cards for " + GameModules.Current.DisplayName +
+                    " are coming in a later update.";
+                return;
+            }
+
+            try
+            {
+                var cap = GameModules.Current.LevelCap;
+                var grade = this._Item.ManufacturerGradeIndex;
+                var level = grade < 1 ? 1 : (grade > cap ? cap : grade);
+                var overpower = grade > cap ? grade - cap : 0;
+                if (overpower > 10)
+                {
+                    overpower = 10;
+                }
+
+                var stats = GearStatEngine.ComputeItem(this._Item, level, overpower);
+                foreach (var line in stats.Lines)
+                {
+                    this.StatLines.Add(line);
+                }
+
+                this.StatNote = stats.Message ?? string.Empty;
+            }
+            catch (Exception)
+            {
+                this.StatLines.Clear();
+                this.StatNote = "Stats couldn't be computed for this item.";
+            }
+        }
+
         public BaseItemViewModel(BaseItem item)
         {
             this._Item = item ?? throw new ArgumentNullException(nameof(item));
@@ -163,6 +225,18 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             };
             SanityCheckerSettings.IsEnabledChanged += sanityHandler;
+
+            // Stat card (Terry, 2026-12-04): same live card as
+            // the weapon editor — what the selected item does,
+            // computed from its parts and level.
+            this.PropertyChanged += (sender, e) =>
+            {
+                if (e.PropertyName != nameof(StatNote))
+                {
+                    this.RefreshStats();
+                }
+            };
+            this.RefreshStats();
 
             this._FilteredItemAssets = CollectionViewSource.GetDefaultView(this.ItemAssets);
             this._FilteredItemAssets.Filter += this.FilterItem;
