@@ -150,7 +150,7 @@
                                 <DataTemplate DataType="gi:DownloadablePackageDefinition">
                                     <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewWeapon}"
                                             CommandParameter="{Binding Path=Id}">
-                                        <TextBlock Text="{Binding Path=DisplayName}" VerticalAlignment="Center"  TextWrapping="Wrap" MaxWidth="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=56}" />
+                                        <TextBlock Text="{Binding Path=DisplayName}" VerticalAlignment="Center"  TextWrapping="Wrap" />
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -202,7 +202,7 @@
                                 <DataTemplate DataType="gi:DownloadablePackageDefinition">
                                     <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewItem}"
                                             CommandParameter="{Binding Path=Id}">
-                                        <TextBlock Text="{Binding Path=DisplayName}" VerticalAlignment="Center"  TextWrapping="Wrap" MaxWidth="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=56}" />
+                                        <TextBlock Text="{Binding Path=DisplayName}" VerticalAlignment="Center"  TextWrapping="Wrap" />
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -547,7 +547,7 @@
                                                    VerticalAlignment="Center" />
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Path=DisplayName}"
-                                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" MaxWidth="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=56}" />
+                                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                                                 <TextBlock Text="{Binding Path=Detail}"
                                                            Foreground="{DynamicResource TjText}"
                                                            Opacity="0.7"
@@ -660,7 +660,7 @@
                                                    VerticalAlignment="Center" />
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Path=DisplayName}"
-                                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" MaxWidth="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=56}" />
+                                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                                                 <TextBlock Text="{Binding Path=Detail}"
                                                            Foreground="{DynamicResource TjText}"
                                                            Opacity="0.7"
@@ -1136,12 +1136,18 @@
                 </ListView.GroupStyle>
                 <ListView.ItemTemplate>
                     <DataTemplate>
-                        <StackPanel Orientation="Horizontal">
-                            <CheckBox IsChecked="{Binding Path=IsTicked, Mode=TwoWay}"
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Grid.Column="0" IsChecked="{Binding Path=IsTicked, Mode=TwoWay}"
                                       VerticalAlignment="Center"
                                       Margin="0,0,4,0"
                                       ToolTip="Tick to select this slot for bulk actions and targeted sync" />
-                            <TextBlock VerticalAlignment="Center"
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center"
                                        Margin="0,0,4,0">
                                 <Run Text="{Binding Path=Index, Mode=OneWay}" />
                                 <Run Text="." />
@@ -1153,13 +1159,13 @@
                                  unless the slot fails the sanity check
                                  and the Settings highlight toggle is on,
                                  so sane rows render exactly as before. -->
-                            <Path Style="{StaticResource TjBlackRarityIconStyle}"
+                            <Path Grid.Column="2" Style="{StaticResource TjBlackRarityIconStyle}"
                                   Data="{StaticResource TjIconWarning}"
                                   Margin="0,0,4,0" />
-                            <TextBlock Text="{Binding Path=DisplayName}"
+                            <TextBlock Grid.Column="3" Text="{Binding Path=DisplayName}"
                                        Style="{StaticResource TjBlackRarityNameStyle}"
-                                       VerticalAlignment="Center"  TextWrapping="Wrap" MaxWidth="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=56}" />
-                        </StackPanel>
+                                       VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>
                 <ListView.ContextMenu>
