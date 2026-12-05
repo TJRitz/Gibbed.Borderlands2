@@ -115,6 +115,7 @@
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
+                                   TextWrapping="Wrap"
                                            Foreground="{DynamicResource TjText}" />
                             </DataTemplate>
                         </gbx:MyComboBox.ItemTemplate>
@@ -172,6 +173,7 @@
                         <gbx:MyComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
+                                   TextWrapping="Wrap"
                                            Foreground="{DynamicResource TjText}" />
                             </DataTemplate>
                         </gbx:MyComboBox.ItemTemplate>
@@ -1005,6 +1007,7 @@
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
+                                   TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjText}" />
                         </DataTemplate>
                     </gbx:MyComboBox.ItemTemplate>
@@ -1062,6 +1065,7 @@
                     <gbx:MyComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
+                                   TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjText}" />
                         </DataTemplate>
                     </gbx:MyComboBox.ItemTemplate>

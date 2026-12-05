@@ -464,7 +464,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 return this._UseOverlayDetails == true
                     ? new GridLength(1, GridUnitType.Star)
-                    : new GridLength(0.75, GridUnitType.Star);
+                    : new GridLength(0.55, GridUnitType.Star);
             }
         }
 
