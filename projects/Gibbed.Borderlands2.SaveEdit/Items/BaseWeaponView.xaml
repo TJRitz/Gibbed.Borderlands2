@@ -119,7 +119,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="WeaponTypeComboBox"
+            <local:TjComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="WeaponTypeComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=WeaponType, Mode=TwoWay}"
                             ItemsSource="{Binding Path=WeaponTypeAssets}"
@@ -133,7 +133,7 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
-                <gbx:MyComboBox.GroupStyle>
+                <local:TjComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
                             <Style TargetType="{x:Type GroupItem}">
@@ -159,15 +159,15 @@
                             </Style>
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
-                </gbx:MyComboBox.GroupStyle>
-                <gbx:MyComboBox.ItemTemplate>
+                </local:TjComboBox.GroupStyle>
+                <local:TjComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
+                                   TextWrapping="Wrap"
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
-                </gbx:MyComboBox.ItemTemplate>
-            </gbx:MyComboBox>
+                </local:TjComboBox.ItemTemplate>
+            </local:TjComboBox>
         </DockPanel>
         <Label Grid.Row="3"
                Grid.Column="0"
@@ -189,7 +189,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="BalanceComboBox"
+            <local:TjComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="BalanceComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Balance, Mode=TwoWay}"
                             ItemsSource="{Binding Path=BalanceAssets}"
@@ -203,7 +203,7 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
-                <gbx:MyComboBox.GroupStyle>
+                <local:TjComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
                             <Style TargetType="{x:Type GroupItem}">
@@ -255,15 +255,15 @@
                             </Style>
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
-                </gbx:MyComboBox.GroupStyle>
-                <gbx:MyComboBox.ItemTemplate>
+                </local:TjComboBox.GroupStyle>
+                <local:TjComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
+                                   TextWrapping="Wrap"
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
-                </gbx:MyComboBox.ItemTemplate>
-            </gbx:MyComboBox>
+                </local:TjComboBox.ItemTemplate>
+            </local:TjComboBox>
         </DockPanel>
         <Label Grid.Row="4"
                Grid.Column="0"
@@ -276,7 +276,7 @@
                    Margin="2,0,0,0"
                    ToolTip="This manufacturer doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=ManufacturerNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
-            <gbx:MyComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="ManufacturerComboBox"
+            <local:TjComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="ManufacturerComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Manufacturer, Mode=TwoWay}"
                             ItemsSource="{Binding Path=ManufacturerAssets}"
@@ -291,13 +291,13 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
-                <gbx:MyComboBox.ItemTemplate>
+                <local:TjComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                     </DataTemplate>
-                </gbx:MyComboBox.ItemTemplate>
-            </gbx:MyComboBox>
+                </local:TjComboBox.ItemTemplate>
+            </local:TjComboBox>
         </DockPanel>
         <Label Grid.Row="5"
                Grid.Column="0"
@@ -332,7 +332,7 @@
                    Margin="2,0,0,0"
                    ToolTip="This body doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=BodyPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
-            <gbx:MyComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="BodyPartComboBox"
+            <local:TjComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="BodyPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=BodyPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=BodyPartAssets}"
@@ -346,7 +346,7 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
-                <gbx:MyComboBox.GroupStyle>
+                <local:TjComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
                             <Style TargetType="{x:Type GroupItem}">
@@ -372,14 +372,14 @@
                             </Style>
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
-                </gbx:MyComboBox.GroupStyle>
-                <gbx:MyComboBox.ItemTemplate>
+                </local:TjComboBox.GroupStyle>
+                <local:TjComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                     </DataTemplate>
-                </gbx:MyComboBox.ItemTemplate>
-            </gbx:MyComboBox>
+                </local:TjComboBox.ItemTemplate>
+            </local:TjComboBox>
         </DockPanel>
         <Label Grid.Row="7"
                Grid.Column="0"
@@ -392,7 +392,7 @@
                    Margin="2,0,0,0"
                    ToolTip="This grip doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=GripPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
-            <gbx:MyComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="GripPartComboBox"
+            <local:TjComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="GripPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=GripPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=GripPartAssets}"
@@ -406,7 +406,7 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
-                <gbx:MyComboBox.GroupStyle>
+                <local:TjComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
                             <Style TargetType="{x:Type GroupItem}">
@@ -432,14 +432,14 @@
                             </Style>
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
-                </gbx:MyComboBox.GroupStyle>
-                <gbx:MyComboBox.ItemTemplate>
+                </local:TjComboBox.GroupStyle>
+                <local:TjComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                     </DataTemplate>
-                </gbx:MyComboBox.ItemTemplate>
-            </gbx:MyComboBox>
+                </local:TjComboBox.ItemTemplate>
+            </local:TjComboBox>
         </DockPanel>
         <Label Grid.Row="8"
                Grid.Column="0"
@@ -461,7 +461,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="BarrelPartComboBox"
+            <local:TjComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="BarrelPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=BarrelPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=BarrelPartAssets}"
@@ -475,7 +475,7 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
-                <gbx:MyComboBox.GroupStyle>
+                <local:TjComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
                             <Style TargetType="{x:Type GroupItem}">
@@ -501,14 +501,14 @@
                             </Style>
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
-                </gbx:MyComboBox.GroupStyle>
-                <gbx:MyComboBox.ItemTemplate>
+                </local:TjComboBox.GroupStyle>
+                <local:TjComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                     </DataTemplate>
-                </gbx:MyComboBox.ItemTemplate>
-            </gbx:MyComboBox>
+                </local:TjComboBox.ItemTemplate>
+            </local:TjComboBox>
         </DockPanel>
         <Label Grid.Row="9"
                Grid.Column="0"
@@ -521,7 +521,7 @@
                    Margin="2,0,0,0"
                    ToolTip="This sight doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=SightPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
-            <gbx:MyComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="SightPartComboBox"
+            <local:TjComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="SightPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=SightPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=SightPartAssets}"
@@ -535,7 +535,7 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
-                <gbx:MyComboBox.GroupStyle>
+                <local:TjComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
                             <Style TargetType="{x:Type GroupItem}">
@@ -561,14 +561,14 @@
                             </Style>
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
-                </gbx:MyComboBox.GroupStyle>
-                <gbx:MyComboBox.ItemTemplate>
+                </local:TjComboBox.GroupStyle>
+                <local:TjComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                     </DataTemplate>
-                </gbx:MyComboBox.ItemTemplate>
-            </gbx:MyComboBox>
+                </local:TjComboBox.ItemTemplate>
+            </local:TjComboBox>
         </DockPanel>
         <Label Grid.Row="10"
                Grid.Column="0"
@@ -581,7 +581,7 @@
                    Margin="2,0,0,0"
                    ToolTip="This stock doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=StockPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
-            <gbx:MyComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="StockPartComboBox"
+            <local:TjComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="StockPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=StockPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=StockPartAssets}"
@@ -595,7 +595,7 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
-                <gbx:MyComboBox.GroupStyle>
+                <local:TjComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
                             <Style TargetType="{x:Type GroupItem}">
@@ -621,14 +621,14 @@
                             </Style>
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
-                </gbx:MyComboBox.GroupStyle>
-                <gbx:MyComboBox.ItemTemplate>
+                </local:TjComboBox.GroupStyle>
+                <local:TjComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                     </DataTemplate>
-                </gbx:MyComboBox.ItemTemplate>
-            </gbx:MyComboBox>
+                </local:TjComboBox.ItemTemplate>
+            </local:TjComboBox>
         </DockPanel>
         <Label Grid.Row="11"
                Grid.Column="0"
@@ -641,7 +641,7 @@
                    Margin="2,0,0,0"
                    ToolTip="This elemental part doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=ElementalPartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
-            <gbx:MyComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="ElementalPartComboBox"
+            <local:TjComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="ElementalPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=ElementalPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=ElementalPartAssets}"
@@ -655,7 +655,7 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
-                <gbx:MyComboBox.GroupStyle>
+                <local:TjComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
                             <Style TargetType="{x:Type GroupItem}">
@@ -681,14 +681,14 @@
                             </Style>
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
-                </gbx:MyComboBox.GroupStyle>
-                <gbx:MyComboBox.ItemTemplate>
+                </local:TjComboBox.GroupStyle>
+                <local:TjComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                     </DataTemplate>
-                </gbx:MyComboBox.ItemTemplate>
-            </gbx:MyComboBox>
+                </local:TjComboBox.ItemTemplate>
+            </local:TjComboBox>
         </DockPanel>
         <Label Grid.Row="12"
                Grid.Column="0"
@@ -701,7 +701,7 @@
                    Margin="2,0,0,0"
                    ToolTip="This accessory doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=Accessory1PartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
-            <gbx:MyComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="Accessory1PartComboBox"
+            <local:TjComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="Accessory1PartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Accessory1Part, Mode=TwoWay}"
                             ItemsSource="{Binding Path=Accessory1PartAssets}"
@@ -715,7 +715,7 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
-                <gbx:MyComboBox.GroupStyle>
+                <local:TjComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
                             <Style TargetType="{x:Type GroupItem}">
@@ -741,14 +741,14 @@
                             </Style>
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
-                </gbx:MyComboBox.GroupStyle>
-                <gbx:MyComboBox.ItemTemplate>
+                </local:TjComboBox.GroupStyle>
+                <local:TjComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                     </DataTemplate>
-                </gbx:MyComboBox.ItemTemplate>
-            </gbx:MyComboBox>
+                </local:TjComboBox.ItemTemplate>
+            </local:TjComboBox>
         </DockPanel>
         <Label Grid.Row="13"
                Grid.Column="0"
@@ -761,7 +761,7 @@
                    Margin="2,0,0,0"
                    ToolTip="This accessory doesn't match this weapon's balance. It isn't legal for this gun, and the game may remove it when you load in."
                    Visibility="{Binding Path=Accessory2PartNotInBalance, Converter={StaticResource BooleanToVisibilityConverter1}}" />
-            <gbx:MyComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="Accessory2PartComboBox"
+            <local:TjComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="Accessory2PartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=Accessory2Part, Mode=TwoWay}"
                             ItemsSource="{Binding Path=Accessory2PartAssets}"
@@ -775,7 +775,7 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
-                <gbx:MyComboBox.GroupStyle>
+                <local:TjComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
                             <Style TargetType="{x:Type GroupItem}">
@@ -801,14 +801,14 @@
                             </Style>
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
-                </gbx:MyComboBox.GroupStyle>
-                <gbx:MyComboBox.ItemTemplate>
+                </local:TjComboBox.GroupStyle>
+                <local:TjComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                     </DataTemplate>
-                </gbx:MyComboBox.ItemTemplate>
-            </gbx:MyComboBox>
+                </local:TjComboBox.ItemTemplate>
+            </local:TjComboBox>
         </DockPanel>
         <Label Grid.Row="14"
                Grid.Column="0"
@@ -830,7 +830,7 @@
                     </MultiBinding>
                 </Path.Visibility>
             </Path>
-            <gbx:MyComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="MaterialPartComboBox"
+            <local:TjComboBox ToolTip="{Binding Path=SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource PartDisplayNameWithDlcConverter}}" IsSynchronizedWithCurrentItem="False" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="{Binding Path=IsPartEditingEnabled}" x:Name="MaterialPartComboBox"
                             IsEditable="false"
                                             SelectedItem="{Binding Path=MaterialPart, Mode=TwoWay}"
                             ItemsSource="{Binding Path=MaterialPartAssets}"
@@ -844,7 +844,7 @@
                         </Binding.ValidationRules>
                     </Binding>
                 </ComboBox.Text>
-                <gbx:MyComboBox.GroupStyle>
+                <local:TjComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
                             <Style TargetType="{x:Type GroupItem}">
@@ -870,14 +870,14 @@
                             </Style>
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
-                </gbx:MyComboBox.GroupStyle>
-                <gbx:MyComboBox.ItemTemplate>
+                </local:TjComboBox.GroupStyle>
+                <local:TjComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                   Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                     </DataTemplate>
-                </gbx:MyComboBox.ItemTemplate>
-            </gbx:MyComboBox>
+                </local:TjComboBox.ItemTemplate>
+            </local:TjComboBox>
         </DockPanel>
         <Label Grid.Row="15"
                Grid.Column="0"

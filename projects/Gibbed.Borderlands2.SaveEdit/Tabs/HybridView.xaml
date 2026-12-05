@@ -105,7 +105,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Type:" />
-                    <gbx:MyComboBox Grid.Row="1"
+                    <local:TjComboBox Grid.Row="1"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -113,14 +113,14 @@
                                     ItemsSource="{Binding Path=WeaponTypeAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
+                                   TextWrapping="Wrap"
                                            Foreground="{DynamicResource TjText}" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                        <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -146,8 +146,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="1"
                                Grid.Column="1"
                                Text="hybrid"
@@ -163,7 +163,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Balance:" />
-                    <gbx:MyComboBox Grid.Row="2"
+                    <local:TjComboBox Grid.Row="2"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -171,14 +171,14 @@
                                     ItemsSource="{Binding Path=BalanceAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
+                                   TextWrapping="Wrap"
                                            Foreground="{DynamicResource TjText}" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                        <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -230,8 +230,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="2"
                                Grid.Column="1"
                                Text="hybrid"
@@ -247,7 +247,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Manufacturer:" />
-                    <gbx:MyComboBox Grid.Row="3"
+                    <local:TjComboBox Grid.Row="3"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -255,13 +255,13 @@
                                     ItemsSource="{Binding Path=ManufacturerAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                                            <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                                            <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -287,8 +287,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="3"
                                Grid.Column="1"
                                Text="hybrid"
@@ -316,7 +316,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Body:" />
-                    <gbx:MyComboBox Grid.Row="5"
+                    <local:TjComboBox Grid.Row="5"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -324,13 +324,13 @@
                                     ItemsSource="{Binding Path=BodyPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                        <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -356,8 +356,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="5"
                                Grid.Column="1"
                                Text="hybrid"
@@ -373,7 +373,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Grip:" />
-                    <gbx:MyComboBox Grid.Row="6"
+                    <local:TjComboBox Grid.Row="6"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -381,13 +381,13 @@
                                     ItemsSource="{Binding Path=GripPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                        <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -413,8 +413,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="6"
                                Grid.Column="1"
                                Text="hybrid"
@@ -430,7 +430,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Barrel:" />
-                    <gbx:MyComboBox Grid.Row="7"
+                    <local:TjComboBox Grid.Row="7"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -438,13 +438,13 @@
                                     ItemsSource="{Binding Path=BarrelPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                        <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -470,8 +470,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="7"
                                Grid.Column="1"
                                Text="hybrid"
@@ -487,7 +487,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Sight:" />
-                    <gbx:MyComboBox Grid.Row="8"
+                    <local:TjComboBox Grid.Row="8"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -495,13 +495,13 @@
                                     ItemsSource="{Binding Path=SightPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                        <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -527,8 +527,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="8"
                                Grid.Column="1"
                                Text="hybrid"
@@ -544,7 +544,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Stock:" />
-                    <gbx:MyComboBox Grid.Row="9"
+                    <local:TjComboBox Grid.Row="9"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -552,13 +552,13 @@
                                     ItemsSource="{Binding Path=StockPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                        <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -584,8 +584,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="9"
                                Grid.Column="1"
                                Text="hybrid"
@@ -601,7 +601,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Elemental:" />
-                    <gbx:MyComboBox Grid.Row="10"
+                    <local:TjComboBox Grid.Row="10"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -609,13 +609,13 @@
                                     ItemsSource="{Binding Path=ElementalPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                        <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -641,8 +641,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="10"
                                Grid.Column="1"
                                Text="hybrid"
@@ -658,7 +658,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Accessory 1:" />
-                    <gbx:MyComboBox Grid.Row="11"
+                    <local:TjComboBox Grid.Row="11"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -669,13 +669,13 @@
                         <ComboBox.Text>
                             <Binding Path="Weapon.Accessory1Part" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                        <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -701,8 +701,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="11"
                                Grid.Column="1"
                                Text="hybrid"
@@ -718,7 +718,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Accessory 2:" />
-                    <gbx:MyComboBox Grid.Row="12"
+                    <local:TjComboBox Grid.Row="12"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -729,13 +729,13 @@
                         <ComboBox.Text>
                             <Binding Path="Weapon.Accessory2Part" Mode="OneWay" Converter="{StaticResource PartDisplayNameConverter}" />
                         </ComboBox.Text>
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                        <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -761,8 +761,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="12"
                                Grid.Column="1"
                                Text="hybrid"
@@ -778,7 +778,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Material:" />
-                    <gbx:MyComboBox Grid.Row="13"
+                    <local:TjComboBox Grid.Row="13"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -786,13 +786,13 @@
                                     ItemsSource="{Binding Path=MaterialPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                        <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -818,8 +818,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="13"
                                Grid.Column="1"
                                Text="hybrid"
@@ -835,7 +835,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Prefix:" />
-                    <gbx:MyComboBox Grid.Row="14"
+                    <local:TjComboBox Grid.Row="14"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -843,13 +843,13 @@
                                     ItemsSource="{Binding Path=PrefixPartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                        <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -875,8 +875,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="14"
                                Grid.Column="1"
                                Text="hybrid"
@@ -892,7 +892,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Title:" />
-                    <gbx:MyComboBox Grid.Row="15"
+                    <local:TjComboBox Grid.Row="15"
                                     Grid.Column="1"
                                     Style="{StaticResource {x:Type ComboBox}}"
                                     IsEditable="false" IsTextSearchEnabled="false"
@@ -900,13 +900,13 @@
                                     ItemsSource="{Binding Path=TitlePartAssets}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
-                        <gbx:MyComboBox.ItemTemplate>
+                        <local:TjComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                             </DataTemplate>
-                        </gbx:MyComboBox.ItemTemplate>
-                        <gbx:MyComboBox.GroupStyle>
+                        </local:TjComboBox.ItemTemplate>
+                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -932,8 +932,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="15"
                                Grid.Column="1"
                                Text="hybrid"
@@ -997,7 +997,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Item:" />
-                <gbx:MyComboBox Grid.Row="1"
+                <local:TjComboBox Grid.Row="1"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1005,14 +1005,14 @@
                                 ItemsSource="{Binding Path=ItemTypeAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
+                                   TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjText}" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                    <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                    <local:TjComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -1038,8 +1038,8 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                    </gbx:MyComboBox.GroupStyle>
-                </gbx:MyComboBox>
+                    </local:TjComboBox.GroupStyle>
+                </local:TjComboBox>
                     <TextBlock Grid.Row="1"
                                Grid.Column="1"
                                Text="hybrid"
@@ -1055,7 +1055,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Balance:" />
-                <gbx:MyComboBox Grid.Row="2"
+                <local:TjComboBox Grid.Row="2"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1063,14 +1063,14 @@
                                 ItemsSource="{Binding Path=ItemBalanceAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
+                                   TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjText}" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                    <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                    <local:TjComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -1096,8 +1096,8 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                    </gbx:MyComboBox.GroupStyle>
-                </gbx:MyComboBox>
+                    </local:TjComboBox.GroupStyle>
+                </local:TjComboBox>
                     <TextBlock Grid.Row="2"
                                Grid.Column="1"
                                Text="hybrid"
@@ -1113,7 +1113,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Manufacturer:" />
-                <gbx:MyComboBox Grid.Row="3"
+                <local:TjComboBox Grid.Row="3"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1121,13 +1121,13 @@
                                 ItemsSource="{Binding Path=ItemManufacturerAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                                        <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                                        <local:TjComboBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.ContainerStyle>
                                     <Style TargetType="{x:Type GroupItem}">
@@ -1153,8 +1153,8 @@
                                     </Style>
                                 </GroupStyle.ContainerStyle>
                             </GroupStyle>
-                        </gbx:MyComboBox.GroupStyle>
-                    </gbx:MyComboBox>
+                        </local:TjComboBox.GroupStyle>
+                    </local:TjComboBox>
                     <TextBlock Grid.Row="3"
                                Grid.Column="1"
                                Text="hybrid"
@@ -1182,7 +1182,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Alpha:" />
-                <gbx:MyComboBox Grid.Row="5"
+                <local:TjComboBox Grid.Row="5"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1190,13 +1190,13 @@
                                 ItemsSource="{Binding Path=AlphaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                    <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                    <local:TjComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -1222,8 +1222,8 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                    </gbx:MyComboBox.GroupStyle>
-                </gbx:MyComboBox>
+                    </local:TjComboBox.GroupStyle>
+                </local:TjComboBox>
                     <TextBlock Grid.Row="5"
                                Grid.Column="1"
                                Text="hybrid"
@@ -1239,7 +1239,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Beta:" />
-                <gbx:MyComboBox Grid.Row="6"
+                <local:TjComboBox Grid.Row="6"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1247,13 +1247,13 @@
                                 ItemsSource="{Binding Path=BetaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                    <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                    <local:TjComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -1279,8 +1279,8 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                    </gbx:MyComboBox.GroupStyle>
-                </gbx:MyComboBox>
+                    </local:TjComboBox.GroupStyle>
+                </local:TjComboBox>
                     <TextBlock Grid.Row="6"
                                Grid.Column="1"
                                Text="hybrid"
@@ -1296,7 +1296,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Gamma:" />
-                <gbx:MyComboBox Grid.Row="7"
+                <local:TjComboBox Grid.Row="7"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1304,13 +1304,13 @@
                                 ItemsSource="{Binding Path=GammaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                    <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                    <local:TjComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -1336,8 +1336,8 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                    </gbx:MyComboBox.GroupStyle>
-                </gbx:MyComboBox>
+                    </local:TjComboBox.GroupStyle>
+                </local:TjComboBox>
                     <TextBlock Grid.Row="7"
                                Grid.Column="1"
                                Text="hybrid"
@@ -1353,7 +1353,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Delta:" />
-                <gbx:MyComboBox Grid.Row="8"
+                <local:TjComboBox Grid.Row="8"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1361,13 +1361,13 @@
                                 ItemsSource="{Binding Path=DeltaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                    <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                    <local:TjComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -1393,8 +1393,8 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                    </gbx:MyComboBox.GroupStyle>
-                </gbx:MyComboBox>
+                    </local:TjComboBox.GroupStyle>
+                </local:TjComboBox>
                     <TextBlock Grid.Row="8"
                                Grid.Column="1"
                                Text="hybrid"
@@ -1410,7 +1410,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Epsilon:" />
-                <gbx:MyComboBox Grid.Row="9"
+                <local:TjComboBox Grid.Row="9"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1418,13 +1418,13 @@
                                 ItemsSource="{Binding Path=EpsilonPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                    <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                    <local:TjComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -1450,8 +1450,8 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                    </gbx:MyComboBox.GroupStyle>
-                </gbx:MyComboBox>
+                    </local:TjComboBox.GroupStyle>
+                </local:TjComboBox>
                     <TextBlock Grid.Row="9"
                                Grid.Column="1"
                                Text="hybrid"
@@ -1467,7 +1467,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Zeta:" />
-                <gbx:MyComboBox Grid.Row="10"
+                <local:TjComboBox Grid.Row="10"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1475,13 +1475,13 @@
                                 ItemsSource="{Binding Path=ZetaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                    <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                    <local:TjComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -1507,8 +1507,8 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                    </gbx:MyComboBox.GroupStyle>
-                </gbx:MyComboBox>
+                    </local:TjComboBox.GroupStyle>
+                </local:TjComboBox>
                     <TextBlock Grid.Row="10"
                                Grid.Column="1"
                                Text="hybrid"
@@ -1524,7 +1524,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Eta:" />
-                <gbx:MyComboBox Grid.Row="11"
+                <local:TjComboBox Grid.Row="11"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1532,13 +1532,13 @@
                                 ItemsSource="{Binding Path=EtaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                    <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                    <local:TjComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -1564,8 +1564,8 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                    </gbx:MyComboBox.GroupStyle>
-                </gbx:MyComboBox>
+                    </local:TjComboBox.GroupStyle>
+                </local:TjComboBox>
                     <TextBlock Grid.Row="11"
                                Grid.Column="1"
                                Text="hybrid"
@@ -1581,7 +1581,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Theta:" />
-                <gbx:MyComboBox Grid.Row="12"
+                <local:TjComboBox Grid.Row="12"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1589,13 +1589,13 @@
                                 ItemsSource="{Binding Path=ThetaPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                    <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                    <local:TjComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -1621,8 +1621,8 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                    </gbx:MyComboBox.GroupStyle>
-                </gbx:MyComboBox>
+                    </local:TjComboBox.GroupStyle>
+                </local:TjComboBox>
                     <TextBlock Grid.Row="12"
                                Grid.Column="1"
                                Text="hybrid"
@@ -1638,7 +1638,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Material:" />
-                <gbx:MyComboBox Grid.Row="13"
+                <local:TjComboBox Grid.Row="13"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1646,13 +1646,13 @@
                                 ItemsSource="{Binding Path=ItemMaterialPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                    <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                    <local:TjComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -1678,8 +1678,8 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                    </gbx:MyComboBox.GroupStyle>
-                </gbx:MyComboBox>
+                    </local:TjComboBox.GroupStyle>
+                </local:TjComboBox>
                     <TextBlock Grid.Row="13"
                                Grid.Column="1"
                                Text="hybrid"
@@ -1695,7 +1695,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Prefix:" />
-                <gbx:MyComboBox Grid.Row="14"
+                <local:TjComboBox Grid.Row="14"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1703,13 +1703,13 @@
                                 ItemsSource="{Binding Path=ItemPrefixPartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                    <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                    <local:TjComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -1735,8 +1735,8 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                    </gbx:MyComboBox.GroupStyle>
-                </gbx:MyComboBox>
+                    </local:TjComboBox.GroupStyle>
+                </local:TjComboBox>
                     <TextBlock Grid.Row="14"
                                Grid.Column="1"
                                Text="hybrid"
@@ -1752,7 +1752,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Title:" />
-                <gbx:MyComboBox Grid.Row="15"
+                <local:TjComboBox Grid.Row="15"
                                 Grid.Column="1"
                                 Style="{StaticResource {x:Type ComboBox}}"
                                 IsEditable="false" IsTextSearchEnabled="false"
@@ -1760,13 +1760,13 @@
                                 ItemsSource="{Binding Path=ItemTitlePartAssets}"
                                 Background="{DynamicResource TjControlBackground}"
                                 Foreground="{DynamicResource TjText}">
-                    <gbx:MyComboBox.ItemTemplate>
+                    <local:TjComboBox.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameConverter}}"
-                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}" />
+                                       Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
                         </DataTemplate>
-                    </gbx:MyComboBox.ItemTemplate>
-                    <gbx:MyComboBox.GroupStyle>
+                    </local:TjComboBox.ItemTemplate>
+                    <local:TjComboBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.ContainerStyle>
                                 <Style TargetType="{x:Type GroupItem}">
@@ -1792,8 +1792,8 @@
                                 </Style>
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
-                    </gbx:MyComboBox.GroupStyle>
-                </gbx:MyComboBox>
+                    </local:TjComboBox.GroupStyle>
+                </local:TjComboBox>
                     <TextBlock Grid.Row="15"
                                Grid.Column="1"
                                Text="hybrid"

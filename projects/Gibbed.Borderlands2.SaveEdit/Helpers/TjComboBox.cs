@@ -1,0 +1,50 @@
+// Added 2026-12-05 (TJRitz fork): combo box whose selection-box
+// content is clamped to the box width in code. Long part text
+// (name + effects) wraps inside the closed dropdown instead of
+// running under the chevron and clipping. A XAML width binding
+// on the item template did not take effect on the selection box
+// (field failure, Dec 4 2026), so the clamp lives here where it
+// cannot fail silently: the presenter stretches and its MaxWidth
+// tracks the combo's actual width minus the chevron zone.
+// Lives in SaveEdit (not the Gearbox submodule) so the change
+// ships with Terry's repo.
+
+using System.Windows;
+using System.Windows.Controls;
+using Gibbed.Gearbox.WPF;
+
+namespace Gibbed.Borderlands2.SaveEdit
+{
+    public class TjComboBox : MyComboBox
+    {
+        private ContentPresenter _ContentSite;
+
+        public override void OnApplyTemplate()
+        {
+            base.OnApplyTemplate();
+            this._ContentSite = this.GetTemplateChild("ContentSite") as ContentPresenter;
+            if (this._ContentSite != null)
+            {
+                this._ContentSite.HorizontalAlignment = HorizontalAlignment.Stretch;
+                this.ClampContentSite();
+            }
+        }
+
+        protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+        {
+            base.OnRenderSizeChanged(sizeInfo);
+            this.ClampContentSite();
+        }
+
+        private void ClampContentSite()
+        {
+            if (this._ContentSite == null)
+            {
+                return;
+            }
+
+            double maxWidth = this.ActualWidth - 36;
+            this._ContentSite.MaxWidth = maxWidth > 0 ? maxWidth : 0;
+        }
+    }
+}
