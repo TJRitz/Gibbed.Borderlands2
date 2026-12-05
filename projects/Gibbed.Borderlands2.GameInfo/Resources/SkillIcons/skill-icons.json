@@ -1,0 +1,3571 @@
+{
+"bl1": {
+"gd_Skills2_Brick.Action.A_Berserk": {
+"x": 0,
+"y": 0,
+"w": 250,
+"h": 72,
+"name": "Berserk"
+},
+"gd_Skills2_Brick.Blaster.CastIron": {
+"x": 252,
+"y": 0,
+"w": 70,
+"h": 68,
+"name": "Cast Iron"
+},
+"gd_Skills2_Brick.Blaster.Liquidate": {
+"x": 324,
+"y": 0,
+"w": 70,
+"h": 68,
+"name": "Liquidate"
+},
+"gd_Skills2_Brick.Blaster.MasterBlaster": {
+"x": 396,
+"y": 0,
+"w": 68,
+"h": 73,
+"name": "Master Blaster"
+},
+"gd_Skills2_Brick.Blaster.RapidReload": {
+"x": 466,
+"y": 0,
+"w": 70,
+"h": 67,
+"name": "Rapid Reload"
+},
+"gd_Skills2_Brick.Blaster.Revenge": {
+"x": 538,
+"y": 0,
+"w": 69,
+"h": 73,
+"name": "Revenge"
+},
+"gd_Skills2_Brick.Blaster.WideLoad": {
+"x": 609,
+"y": 0,
+"w": 70,
+"h": 67,
+"name": "Wide Load"
+},
+"gd_Skills2_Brick.Brawler.BloodSport": {
+"x": 681,
+"y": 0,
+"w": 70,
+"h": 67,
+"name": "Blood Sport"
+},
+"gd_Skills2_Brick.Brawler.EndlessRage": {
+"x": 753,
+"y": 0,
+"w": 71,
+"h": 67,
+"name": "Endless Rage"
+},
+"gd_Skills2_Brick.Brawler.HeavyHanded": {
+"x": 826,
+"y": 0,
+"w": 69,
+"h": 73,
+"name": "Heavy Handed"
+},
+"gd_Skills2_Brick.Brawler.IronFist": {
+"x": 897,
+"y": 0,
+"w": 70,
+"h": 67,
+"name": "Iron Fist"
+},
+"gd_Skills2_Brick.Brawler.PrizeFighter": {
+"x": 0,
+"y": 75,
+"w": 70,
+"h": 68,
+"name": "Prize Fighter"
+},
+"gd_Skills2_Brick.Brawler.ShortFuse": {
+"x": 72,
+"y": 75,
+"w": 70,
+"h": 68,
+"name": "Short Fuse"
+},
+"gd_Skills2_Brick.Brawler.StingLikeaBee": {
+"x": 144,
+"y": 75,
+"w": 70,
+"h": 68,
+"name": "Sting Like a Bee"
+},
+"gd_Skills2_Brick.Tank.Bash": {
+"x": 216,
+"y": 75,
+"w": 70,
+"h": 67,
+"name": "Bash"
+},
+"gd_Skills2_Brick.Tank.Diehard": {
+"x": 288,
+"y": 75,
+"w": 71,
+"h": 68,
+"name": "Diehard"
+},
+"gd_Skills2_Brick.Tank.Endowed": {
+"x": 361,
+"y": 75,
+"w": 70,
+"h": 67,
+"name": "Endowed"
+},
+"gd_Skills2_Brick.Tank.Hardened": {
+"x": 433,
+"y": 75,
+"w": 70,
+"h": 67,
+"name": "Hardened"
+},
+"gd_Skills2_Brick.Tank.Juggernaut": {
+"x": 505,
+"y": 75,
+"w": 69,
+"h": 73,
+"name": "Juggernaut"
+},
+"gd_Skills2_Brick.Tank.PayBack": {
+"x": 576,
+"y": 75,
+"w": 70,
+"h": 68,
+"name": "Pay Back"
+},
+"gd_Skills2_Brick.Tank.Safeguard": {
+"x": 648,
+"y": 75,
+"w": 71,
+"h": 67,
+"name": "Safeguard"
+},
+"gd_Skills2_Brick.Tank.Unbreakable": {
+"x": 721,
+"y": 75,
+"w": 71,
+"h": 67,
+"name": "Unbreakable"
+},
+"gd_Skills2_Lilith.Action.A_PhaseWalk": {
+"x": 0,
+"y": 150,
+"w": 250,
+"h": 72,
+"name": "Phasewalk"
+},
+"gd_Skills2_Lilith.Assassin.Blackout": {
+"x": 252,
+"y": 150,
+"w": 69,
+"h": 73,
+"name": "Blackout"
+},
+"gd_Skills2_Lilith.Assassin.Enforcer": {
+"x": 323,
+"y": 150,
+"w": 69,
+"h": 73,
+"name": "Enforcer"
+},
+"gd_Skills2_Lilith.Assassin.HighVelocity": {
+"x": 394,
+"y": 150,
+"w": 70,
+"h": 68,
+"name": "High Velocity"
+},
+"gd_Skills2_Lilith.Assassin.HitAndRun": {
+"x": 466,
+"y": 150,
+"w": 70,
+"h": 67,
+"name": "Hit & Run"
+},
+"gd_Skills2_Lilith.Assassin.PhaseStrike": {
+"x": 538,
+"y": 150,
+"w": 71,
+"h": 67,
+"name": "Phase Strike"
+},
+"gd_Skills2_Lilith.Assassin.SilentResolve": {
+"x": 611,
+"y": 150,
+"w": 71,
+"h": 67,
+"name": "Silent Resolve"
+},
+"gd_Skills2_Lilith.Assassin.Slayer": {
+"x": 684,
+"y": 150,
+"w": 71,
+"h": 67,
+"name": "Slayer"
+},
+"gd_Skills2_Lilith.Controller.Diva": {
+"x": 757,
+"y": 150,
+"w": 71,
+"h": 67,
+"name": "Diva"
+},
+"gd_Skills2_Lilith.Controller.DramaticEntrance": {
+"x": 830,
+"y": 150,
+"w": 70,
+"h": 67,
+"name": "Dramatic Entrance"
+},
+"gd_Skills2_Lilith.Controller.GirlPower": {
+"x": 902,
+"y": 150,
+"w": 69,
+"h": 74,
+"name": "Girl Power"
+},
+"gd_Skills2_Lilith.Controller.HardToGet": {
+"x": 0,
+"y": 226,
+"w": 70,
+"h": 68,
+"name": "Hard To Get"
+},
+"gd_Skills2_Lilith.Controller.InnerGlow": {
+"x": 72,
+"y": 226,
+"w": 70,
+"h": 67,
+"name": "Inner Glow"
+},
+"gd_Skills2_Lilith.Controller.MindGames": {
+"x": 144,
+"y": 226,
+"w": 70,
+"h": 67,
+"name": "Mind Games"
+},
+"gd_Skills2_Lilith.Controller.Striking": {
+"x": 216,
+"y": 226,
+"w": 70,
+"h": 67,
+"name": "Striking"
+},
+"gd_Skills2_Lilith.Elemental.Intuition": {
+"x": 288,
+"y": 226,
+"w": 73,
+"h": 72,
+"name": "Intuition"
+},
+"gd_Skills2_Lilith.Elemental.Phoenix": {
+"x": 363,
+"y": 226,
+"w": 68,
+"h": 73,
+"name": "Phoenix"
+},
+"gd_Skills2_Lilith.Elemental.Quicksilver": {
+"x": 433,
+"y": 226,
+"w": 70,
+"h": 68,
+"name": "Quicksilver"
+},
+"gd_Skills2_Lilith.Elemental.Radiance": {
+"x": 505,
+"y": 226,
+"w": 70,
+"h": 67,
+"name": "Radiance"
+},
+"gd_Skills2_Lilith.Elemental.Resilience": {
+"x": 577,
+"y": 226,
+"w": 70,
+"h": 67,
+"name": "Resilience"
+},
+"gd_Skills2_Lilith.Elemental.Venom": {
+"x": 649,
+"y": 226,
+"w": 70,
+"h": 68,
+"name": "Venom"
+},
+"gd_Skills2_Lilith.Elemental.spark": {
+"x": 721,
+"y": 226,
+"w": 70,
+"h": 67,
+"name": "Spark"
+},
+"gd_skills2_Mordecai.Action.A_LaunchBloodwing": {
+"x": 0,
+"y": 301,
+"w": 250,
+"h": 72,
+"name": "Bloodwing"
+},
+"gd_skills2_Mordecai.Gunslinger.Deadly": {
+"x": 252,
+"y": 301,
+"w": 71,
+"h": 67,
+"name": "Deadly"
+},
+"gd_skills2_Mordecai.Gunslinger.HairTrigger": {
+"x": 325,
+"y": 301,
+"w": 70,
+"h": 68,
+"name": "Hair Trigger"
+},
+"gd_skills2_Mordecai.Gunslinger.LethalStrike": {
+"x": 397,
+"y": 301,
+"w": 70,
+"h": 67,
+"name": "Lethal Strike"
+},
+"gd_skills2_Mordecai.Gunslinger.Predator": {
+"x": 469,
+"y": 301,
+"w": 70,
+"h": 68,
+"name": "Predator"
+},
+"gd_skills2_Mordecai.Gunslinger.Relentless": {
+"x": 541,
+"y": 301,
+"w": 68,
+"h": 73,
+"name": "Relentless"
+},
+"gd_skills2_Mordecai.Gunslinger.RiotousRemedy": {
+"x": 611,
+"y": 301,
+"w": 69,
+"h": 74,
+"name": "Riotous Remedy"
+},
+"gd_skills2_Mordecai.Rogue.AerialImpact": {
+"x": 682,
+"y": 301,
+"w": 70,
+"h": 68,
+"name": "Aerial Impact"
+},
+"gd_skills2_Mordecai.Rogue.BirdOfPrey": {
+"x": 754,
+"y": 301,
+"w": 71,
+"h": 67,
+"name": "Bird of Prey"
+},
+"gd_skills2_Mordecai.Rogue.FastHands": {
+"x": 827,
+"y": 301,
+"w": 70,
+"h": 67,
+"name": "Fast Hands"
+},
+"gd_skills2_Mordecai.Rogue.OutForBlood": {
+"x": 899,
+"y": 301,
+"w": 70,
+"h": 67,
+"name": "Out For Blood"
+},
+"gd_skills2_Mordecai.Rogue.Ransack": {
+"x": 0,
+"y": 377,
+"w": 69,
+"h": 74,
+"name": "Ransack"
+},
+"gd_skills2_Mordecai.Rogue.SwiftStrike": {
+"x": 71,
+"y": 377,
+"w": 71,
+"h": 67,
+"name": "Swift Strike"
+},
+"gd_skills2_Mordecai.Rogue.Swipe": {
+"x": 144,
+"y": 377,
+"w": 70,
+"h": 67,
+"name": "Swipe"
+},
+"gd_skills2_Mordecai.Sniper.Caliber": {
+"x": 216,
+"y": 377,
+"w": 71,
+"h": 67,
+"name": "Caliber"
+},
+"gd_skills2_Mordecai.Sniper.CarrionCall": {
+"x": 289,
+"y": 377,
+"w": 70,
+"h": 68,
+"name": "Carrion Call"
+},
+"gd_skills2_Mordecai.Sniper.Focus": {
+"x": 361,
+"y": 377,
+"w": 70,
+"h": 67,
+"name": "Focus"
+},
+"gd_skills2_Mordecai.Sniper.Killer": {
+"x": 433,
+"y": 377,
+"w": 69,
+"h": 73,
+"name": "Killer"
+},
+"gd_skills2_Mordecai.Sniper.Loaded": {
+"x": 504,
+"y": 377,
+"w": 70,
+"h": 68,
+"name": "Loaded"
+},
+"gd_skills2_Mordecai.Sniper.Smirk": {
+"x": 576,
+"y": 377,
+"w": 70,
+"h": 67,
+"name": "Smirk"
+},
+"gd_skills2_Mordecai.Sniper.Trespass": {
+"x": 648,
+"y": 377,
+"w": 70,
+"h": 67,
+"name": "Trespass"
+},
+"gd_skills2_Mordecai.z_DELETEDELETE.z_DELETEDELETE": {
+"x": 720,
+"y": 377,
+"w": 70,
+"h": 67,
+"name": "Gun Crazy"
+},
+"gd_skills2_Roland.Action.A_DeployScorpio": {
+"x": 0,
+"y": 453,
+"w": 250,
+"h": 72,
+"name": "Scorpio Turret"
+},
+"gd_skills2_Roland.Infantry.Assault": {
+"x": 252,
+"y": 453,
+"w": 70,
+"h": 68,
+"name": "Assault"
+},
+"gd_skills2_Roland.Infantry.GuidedMissile": {
+"x": 324,
+"y": 453,
+"w": 70,
+"h": 67,
+"name": "Guided Missile"
+},
+"gd_skills2_Roland.Infantry.MetalStorm": {
+"x": 396,
+"y": 453,
+"w": 69,
+"h": 74,
+"name": "Metal Storm"
+},
+"gd_skills2_Roland.Infantry.Refire": {
+"x": 467,
+"y": 453,
+"w": 70,
+"h": 68,
+"name": "Refire"
+},
+"gd_skills2_Roland.Infantry.Scattershot": {
+"x": 539,
+"y": 453,
+"w": 70,
+"h": 67,
+"name": "Scattershot"
+},
+"gd_skills2_Roland.Infantry.Sentry": {
+"x": 611,
+"y": 453,
+"w": 70,
+"h": 67,
+"name": "Sentry"
+},
+"gd_skills2_Roland.Medic.AidStation": {
+"x": 683,
+"y": 453,
+"w": 71,
+"h": 67,
+"name": "Aid Station"
+},
+"gd_skills2_Roland.Medic.Cauterize": {
+"x": 756,
+"y": 453,
+"w": 70,
+"h": 67,
+"name": "Cauterize"
+},
+"gd_skills2_Roland.Medic.Fitness": {
+"x": 828,
+"y": 453,
+"w": 70,
+"h": 67,
+"name": "Fitness"
+},
+"gd_skills2_Roland.Medic.Grit": {
+"x": 900,
+"y": 453,
+"w": 70,
+"h": 68,
+"name": "Grit"
+},
+"gd_skills2_Roland.Medic.Overload": {
+"x": 0,
+"y": 529,
+"w": 70,
+"h": 67,
+"name": "Overload"
+},
+"gd_skills2_Roland.Medic.Revive": {
+"x": 72,
+"y": 529,
+"w": 70,
+"h": 68,
+"name": "Revive"
+},
+"gd_skills2_Roland.Medic.Stat": {
+"x": 144,
+"y": 529,
+"w": 69,
+"h": 73,
+"name": "Stat"
+},
+"gd_skills2_Roland.Support.Barrage": {
+"x": 215,
+"y": 529,
+"w": 70,
+"h": 67,
+"name": "Barrage"
+},
+"gd_skills2_Roland.Support.Defense": {
+"x": 287,
+"y": 529,
+"w": 70,
+"h": 67,
+"name": "Defense"
+},
+"gd_skills2_Roland.Support.Grenadier": {
+"x": 359,
+"y": 529,
+"w": 68,
+"h": 73,
+"name": "Grenadier"
+},
+"gd_skills2_Roland.Support.Impact": {
+"x": 429,
+"y": 529,
+"w": 70,
+"h": 67,
+"name": "Impact"
+},
+"gd_skills2_Roland.Support.QuickCharge": {
+"x": 501,
+"y": 529,
+"w": 68,
+"h": 73,
+"name": "Quick Charge"
+},
+"gd_skills2_Roland.Support.Stockpile": {
+"x": 571,
+"y": 529,
+"w": 70,
+"h": 67,
+"name": "Stockpile"
+},
+"gd_skills2_Roland.Support.SupplyDrop": {
+"x": 643,
+"y": 529,
+"w": 71,
+"h": 67,
+"name": "Supply Drop"
+},
+"gd_skills2_Roland.Support.deploy": {
+"x": 716,
+"y": 529,
+"w": 70,
+"h": 68,
+"name": "Deploy"
+}
+},
+"bl2": {
+"GD_Assassin_Skills.ActionSkill.Skill_Deception": {
+"x": 0,
+"y": 0,
+"w": 354,
+"h": 124,
+"name": "Decepti0n"
+},
+"GD_Assassin_Skills.Bloodshed.Backstab": {
+"x": 356,
+"y": 0,
+"w": 52,
+"h": 53,
+"name": "Backstab"
+},
+"GD_Assassin_Skills.Bloodshed.BeLikeWater": {
+"x": 410,
+"y": 0,
+"w": 52,
+"h": 53,
+"name": "Be Like Water"
+},
+"GD_Assassin_Skills.Bloodshed.Execute": {
+"x": 464,
+"y": 0,
+"w": 52,
+"h": 53,
+"name": "Execute"
+},
+"GD_Assassin_Skills.Bloodshed.F0ll0wthr0ugh": {
+"x": 518,
+"y": 0,
+"w": 55,
+"h": 63,
+"name": "F0ll0wthr0ugh"
+},
+"GD_Assassin_Skills.Bloodshed.Grim": {
+"x": 575,
+"y": 0,
+"w": 55,
+"h": 63,
+"name": "Grim"
+},
+"GD_Assassin_Skills.Bloodshed.Ir0nHand": {
+"x": 632,
+"y": 0,
+"w": 52,
+"h": 53,
+"name": "Ir0n Hand"
+},
+"GD_Assassin_Skills.Bloodshed.KillingBl0w": {
+"x": 686,
+"y": 0,
+"w": 52,
+"h": 53,
+"name": "Killing Bl0w"
+},
+"GD_Assassin_Skills.Bloodshed.LikeTheWind": {
+"x": 740,
+"y": 0,
+"w": 52,
+"h": 53,
+"name": "Like the Wind"
+},
+"GD_Assassin_Skills.Bloodshed.ManyMustFall": {
+"x": 794,
+"y": 0,
+"w": 52,
+"h": 53,
+"name": "Many Must Fall"
+},
+"GD_Assassin_Skills.Bloodshed.Resurgence": {
+"x": 848,
+"y": 0,
+"w": 52,
+"h": 53,
+"name": "Resurgence"
+},
+"GD_Assassin_Skills.Cunning.Ambush": {
+"x": 902,
+"y": 0,
+"w": 52,
+"h": 53,
+"name": "Ambush"
+},
+"GD_Assassin_Skills.Cunning.C0unterStrike": {
+"x": 956,
+"y": 0,
+"w": 52,
+"h": 53,
+"name": "C0unter Strike"
+},
+"GD_Assassin_Skills.Cunning.DeathBl0ss0m": {
+"x": 0,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "Death Bl0ss0m"
+},
+"GD_Assassin_Skills.Cunning.Deathmark": {
+"x": 54,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "Death Mark"
+},
+"GD_Assassin_Skills.Cunning.FastHands": {
+"x": 108,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "Fast Hands"
+},
+"GD_Assassin_Skills.Cunning.Fearless": {
+"x": 162,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "Fearless"
+},
+"GD_Assassin_Skills.Cunning.Innervate": {
+"x": 216,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "Innervate"
+},
+"GD_Assassin_Skills.Cunning.RisingSh0t": {
+"x": 270,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "Rising Sh0t"
+},
+"GD_Assassin_Skills.Cunning.Tw0Fang": {
+"x": 324,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "Tw0 Fang"
+},
+"GD_Assassin_Skills.Cunning.Unf0rseen": {
+"x": 378,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "Unf0rseen"
+},
+"GD_Assassin_Skills.Sniping.0neSh0t0neKill": {
+"x": 432,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "0ne Sh0t 0ne Kill"
+},
+"GD_Assassin_Skills.Sniping.0ptics": {
+"x": 486,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "0ptics"
+},
+"GD_Assassin_Skills.Sniping.At0neWithTheGun": {
+"x": 540,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "At 0ne with the Gun"
+},
+"GD_Assassin_Skills.Sniping.B0re": {
+"x": 594,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "B0re"
+},
+"GD_Assassin_Skills.Sniping.CriticalAscensi0n": {
+"x": 648,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "Critical Ascensi0n"
+},
+"GD_Assassin_Skills.Sniping.Headsh0t": {
+"x": 702,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "Headsh0t"
+},
+"GD_Assassin_Skills.Sniping.KillC0nfirmed": {
+"x": 756,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "Kill C0nfirmed"
+},
+"GD_Assassin_Skills.Sniping.Killer": {
+"x": 810,
+"y": 126,
+"w": 55,
+"h": 63,
+"name": "Killer"
+},
+"GD_Assassin_Skills.Sniping.Precisi0n": {
+"x": 867,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "Precisi0n"
+},
+"GD_Assassin_Skills.Sniping.Vel0city": {
+"x": 921,
+"y": 126,
+"w": 52,
+"h": 53,
+"name": "Vel0city"
+},
+"GD_Lilac_SkillsBase.ActionSkill.Skill_Psycho": {
+"x": 0,
+"y": 191,
+"w": 260,
+"h": 97,
+"name": "Buzz Axe Rampage"
+},
+"GD_Lilac_Skills_Bloodlust.Skills.BloodBath": {
+"x": 262,
+"y": 191,
+"w": 53,
+"h": 54,
+"name": "Blood Bath"
+},
+"GD_Lilac_Skills_Bloodlust.Skills.BloodEuphoria": {
+"x": 317,
+"y": 191,
+"w": 56,
+"h": 54,
+"name": "Bloody Revival"
+},
+"GD_Lilac_Skills_Bloodlust.Skills.BloodOverdrive": {
+"x": 375,
+"y": 191,
+"w": 55,
+"h": 63,
+"name": "Blood Overdrive"
+},
+"GD_Lilac_Skills_Bloodlust.Skills.BloodTrance": {
+"x": 432,
+"y": 191,
+"w": 54,
+"h": 54,
+"name": "Blood Trance"
+},
+"GD_Lilac_Skills_Bloodlust.Skills.BloodfilledGuns": {
+"x": 488,
+"y": 191,
+"w": 52,
+"h": 54,
+"name": "Blood-Filled Guns"
+},
+"GD_Lilac_Skills_Bloodlust.Skills.Bloodsplosion": {
+"x": 542,
+"y": 191,
+"w": 52,
+"h": 54,
+"name": "Bloodsplosion"
+},
+"GD_Lilac_Skills_Bloodlust.Skills.BloodyTwitch": {
+"x": 596,
+"y": 191,
+"w": 56,
+"h": 63,
+"name": "Blood Twitch"
+},
+"GD_Lilac_Skills_Bloodlust.Skills.BoilingBlood": {
+"x": 654,
+"y": 191,
+"w": 56,
+"h": 55,
+"name": "Boiling Blood"
+},
+"GD_Lilac_Skills_Bloodlust.Skills.BuzzAxeBombadier": {
+"x": 712,
+"y": 191,
+"w": 55,
+"h": 53,
+"name": "Buzz Axe Bombardier"
+},
+"GD_Lilac_Skills_Bloodlust.Skills.FuelTheBlood": {
+"x": 769,
+"y": 191,
+"w": 55,
+"h": 63,
+"name": "Fuel the Blood"
+},
+"GD_Lilac_Skills_Bloodlust.Skills.NervousBlood": {
+"x": 826,
+"y": 191,
+"w": 55,
+"h": 63,
+"name": "Nervous Blood"
+},
+"GD_Lilac_Skills_Bloodlust.Skills.TasteOfBlood": {
+"x": 883,
+"y": 191,
+"w": 54,
+"h": 54,
+"name": "Taste of Blood"
+},
+"GD_Lilac_Skills_Hellborn.Skills.BurnBabyBurn": {
+"x": 939,
+"y": 191,
+"w": 52,
+"h": 53,
+"name": "Burn, Baby, Burn"
+},
+"GD_Lilac_Skills_Hellborn.Skills.DelusionalDamage": {
+"x": 0,
+"y": 290,
+"w": 55,
+"h": 56,
+"name": "Delusional Damage"
+},
+"GD_Lilac_Skills_Hellborn.Skills.ElementalElation": {
+"x": 57,
+"y": 290,
+"w": 55,
+"h": 53,
+"name": "Elemental Elation"
+},
+"GD_Lilac_Skills_Hellborn.Skills.ElementalEmpathy": {
+"x": 114,
+"y": 290,
+"w": 53,
+"h": 55,
+"name": "Elemental Empathy"
+},
+"GD_Lilac_Skills_Hellborn.Skills.FireFiend": {
+"x": 169,
+"y": 290,
+"w": 52,
+"h": 56,
+"name": "Fire Fiend"
+},
+"GD_Lilac_Skills_Hellborn.Skills.FlameFlare": {
+"x": 223,
+"y": 290,
+"w": 52,
+"h": 53,
+"name": "Flame Flare"
+},
+"GD_Lilac_Skills_Hellborn.Skills.FuelTheFire": {
+"x": 277,
+"y": 290,
+"w": 56,
+"h": 63,
+"name": "Fuel the Fire"
+},
+"GD_Lilac_Skills_Hellborn.Skills.HellfireHalitosis": {
+"x": 335,
+"y": 290,
+"w": 53,
+"h": 53,
+"name": "Hellfire Halitosis"
+},
+"GD_Lilac_Skills_Hellborn.Skills.NumbedNerves": {
+"x": 390,
+"y": 290,
+"w": 52,
+"h": 54,
+"name": "Numbed Nerves"
+},
+"GD_Lilac_Skills_Hellborn.Skills.PainIsPower": {
+"x": 444,
+"y": 290,
+"w": 53,
+"h": 54,
+"name": "Pain is Power"
+},
+"GD_Lilac_Skills_Hellborn.Skills.RavingRetribution": {
+"x": 499,
+"y": 290,
+"w": 52,
+"h": 54,
+"name": "Raving Retribution"
+},
+"GD_Lilac_Skills_Mania.Skills.EmbraceThePain": {
+"x": 553,
+"y": 290,
+"w": 54,
+"h": 54,
+"name": "Embrace the Pain"
+},
+"GD_Lilac_Skills_Mania.Skills.EmptyRage": {
+"x": 609,
+"y": 290,
+"w": 56,
+"h": 53,
+"name": "Empty the Rage"
+},
+"GD_Lilac_Skills_Mania.Skills.FeedTheMeat": {
+"x": 667,
+"y": 290,
+"w": 54,
+"h": 53,
+"name": "Feed the Meat"
+},
+"GD_Lilac_Skills_Mania.Skills.FuelTheRampage": {
+"x": 723,
+"y": 290,
+"w": 55,
+"h": 55,
+"name": "Fuel the Rampage"
+},
+"GD_Lilac_Skills_Mania.Skills.LightTheFuse": {
+"x": 780,
+"y": 290,
+"w": 53,
+"h": 54,
+"name": "Light the Fuse"
+},
+"GD_Lilac_Skills_Mania.Skills.PullThePin": {
+"x": 835,
+"y": 290,
+"w": 56,
+"h": 53,
+"name": "Pull the Pin"
+},
+"GD_Lilac_Skills_Mania.Skills.RedeemTheSoul": {
+"x": 893,
+"y": 290,
+"w": 52,
+"h": 55,
+"name": "Redeem the Soul"
+},
+"GD_Lilac_Skills_Mania.Skills.ReleaseTheBeast": {
+"x": 947,
+"y": 290,
+"w": 52,
+"h": 53,
+"name": "Release the Beast"
+},
+"GD_Lilac_Skills_Mania.Skills.SaltTheWound": {
+"x": 0,
+"y": 355,
+"w": 54,
+"h": 54,
+"name": "Salt the Wound"
+},
+"GD_Lilac_Skills_Mania.Skills.SilenceTheVoices": {
+"x": 56,
+"y": 355,
+"w": 53,
+"h": 54,
+"name": "Silence the Voices"
+},
+"GD_Lilac_Skills_Mania.Skills.StripTheFlesh": {
+"x": 111,
+"y": 355,
+"w": 54,
+"h": 56,
+"name": "Strip the Flesh"
+},
+"GD_Lilac_Skills_Mania.Skills.ThrillOfTheKill": {
+"x": 167,
+"y": 355,
+"w": 52,
+"h": 53,
+"name": "Thrill of the Kill"
+},
+"GD_Mercenary_Skills.ActionSkill.Skill_Gunzerking": {
+"x": 221,
+"y": 355,
+"w": 354,
+"h": 125,
+"name": "Gunzerking"
+},
+"GD_Mercenary_Skills.Brawn.AintGotTimeToBleed": {
+"x": 577,
+"y": 355,
+"w": 52,
+"h": 53,
+"name": "Ain't Got Time to Bleed"
+},
+"GD_Mercenary_Skills.Brawn.Asbestos": {
+"x": 631,
+"y": 355,
+"w": 52,
+"h": 53,
+"name": "Asbestos"
+},
+"GD_Mercenary_Skills.Brawn.BusThatCantSlowDown": {
+"x": 685,
+"y": 355,
+"w": 52,
+"h": 53,
+"name": "Bus That Can't Slow Down"
+},
+"GD_Mercenary_Skills.Brawn.ComeAtMeBro": {
+"x": 739,
+"y": 355,
+"w": 52,
+"h": 53,
+"name": "Come At Me Bro"
+},
+"GD_Mercenary_Skills.Brawn.Diehard": {
+"x": 793,
+"y": 355,
+"w": 52,
+"h": 53,
+"name": "Hard to Kill"
+},
+"GD_Mercenary_Skills.Brawn.FistfulOfHurt": {
+"x": 847,
+"y": 355,
+"w": 52,
+"h": 53,
+"name": "Fistful of Hurt"
+},
+"GD_Mercenary_Skills.Brawn.ImTheJuggernaut": {
+"x": 901,
+"y": 355,
+"w": 55,
+"h": 63,
+"name": "I'm the Juggernaut"
+},
+"GD_Mercenary_Skills.Brawn.Incite": {
+"x": 958,
+"y": 355,
+"w": 52,
+"h": 53,
+"name": "Incite"
+},
+"GD_Mercenary_Skills.Brawn.JustGotReal": {
+"x": 0,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "Just Got Real"
+},
+"GD_Mercenary_Skills.Brawn.OutOfBubblegum": {
+"x": 54,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "Out of Bubblegum"
+},
+"GD_Mercenary_Skills.Brawn.SexualTyrannosaurus": {
+"x": 108,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "Sexual Tyrannosaurus"
+},
+"GD_Mercenary_Skills.Gun_Lust.AllIneedIsOne": {
+"x": 162,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "All I Need is One"
+},
+"GD_Mercenary_Skills.Gun_Lust.AutoLoader": {
+"x": 216,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "Auto-Loader"
+},
+"GD_Mercenary_Skills.Gun_Lust.DivergentLikness": {
+"x": 270,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "Divergent Likeness"
+},
+"GD_Mercenary_Skills.Gun_Lust.DownNotOut": {
+"x": 324,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "Down Not Out"
+},
+"GD_Mercenary_Skills.Gun_Lust.ImYourHuckleberry": {
+"x": 378,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "I'm Your Huckleberry"
+},
+"GD_Mercenary_Skills.Gun_Lust.KeepItPipingHot": {
+"x": 432,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "Keep It Piping Hot"
+},
+"GD_Mercenary_Skills.Gun_Lust.LayWaste": {
+"x": 486,
+"y": 482,
+"w": 55,
+"h": 63,
+"name": "Lay Waste"
+},
+"GD_Mercenary_Skills.Gun_Lust.LockedandLoaded": {
+"x": 543,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "Locked and Loaded"
+},
+"GD_Mercenary_Skills.Gun_Lust.MoneyShot": {
+"x": 597,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "Money Shot"
+},
+"GD_Mercenary_Skills.Gun_Lust.NoKillLikeOverkill": {
+"x": 651,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "No Kill Like Overkill"
+},
+"GD_Mercenary_Skills.Gun_Lust.QuickDraw": {
+"x": 705,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "Quick Draw"
+},
+"GD_Mercenary_Skills.Rampage.5Shotsor6": {
+"x": 759,
+"y": 482,
+"w": 55,
+"h": 63,
+"name": "5 Shots or 6"
+},
+"GD_Mercenary_Skills.Rampage.AllInTheReflexes": {
+"x": 816,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "All in the Reflexes"
+},
+"GD_Mercenary_Skills.Rampage.DoubleYourFun": {
+"x": 870,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "Double Your Fun"
+},
+"GD_Mercenary_Skills.Rampage.FilledtotheBrim": {
+"x": 924,
+"y": 482,
+"w": 52,
+"h": 53,
+"name": "Filled to the Brim"
+},
+"GD_Mercenary_Skills.Rampage.GetSome": {
+"x": 0,
+"y": 547,
+"w": 52,
+"h": 53,
+"name": "Get Some"
+},
+"GD_Mercenary_Skills.Rampage.ImReadyAlready": {
+"x": 54,
+"y": 547,
+"w": 52,
+"h": 53,
+"name": "I'm Ready Already"
+},
+"GD_Mercenary_Skills.Rampage.Inconceivable": {
+"x": 108,
+"y": 547,
+"w": 52,
+"h": 53,
+"name": "Inconceivable"
+},
+"GD_Mercenary_Skills.Rampage.KeepFiring": {
+"x": 162,
+"y": 547,
+"w": 52,
+"h": 53,
+"name": "Keep Firing..."
+},
+"GD_Mercenary_Skills.Rampage.LastLonger": {
+"x": 216,
+"y": 547,
+"w": 52,
+"h": 53,
+"name": "Last Longer"
+},
+"GD_Mercenary_Skills.Rampage.SteadyAsSheGoes": {
+"x": 270,
+"y": 547,
+"w": 52,
+"h": 53,
+"name": "Steady as She Goes"
+},
+"GD_Mercenary_Skills.Rampage.YippeeKiYay": {
+"x": 324,
+"y": 547,
+"w": 52,
+"h": 53,
+"name": "Yippee Ki Yay"
+},
+"GD_Siren_Skills.Cataclysm.Backdraft": {
+"x": 378,
+"y": 547,
+"w": 83,
+"h": 80,
+"name": "Backdraft"
+},
+"GD_Siren_Skills.Cataclysm.BlightPhoenix": {
+"x": 463,
+"y": 547,
+"w": 86,
+"h": 92,
+"name": "Blight Phoenix"
+},
+"GD_Siren_Skills.Cataclysm.ChainReaction": {
+"x": 551,
+"y": 547,
+"w": 79,
+"h": 82,
+"name": "Chain Reaction"
+},
+"GD_Siren_Skills.Cataclysm.CloudKill": {
+"x": 632,
+"y": 547,
+"w": 81,
+"h": 81,
+"name": "Cloud Kill"
+},
+"GD_Siren_Skills.Cataclysm.Flicker": {
+"x": 715,
+"y": 547,
+"w": 80,
+"h": 81,
+"name": "Flicker"
+},
+"GD_Siren_Skills.Cataclysm.Foresight": {
+"x": 797,
+"y": 547,
+"w": 81,
+"h": 82,
+"name": "Foresight"
+},
+"GD_Siren_Skills.Cataclysm.Helios": {
+"x": 880,
+"y": 547,
+"w": 81,
+"h": 82,
+"name": "Helios"
+},
+"GD_Siren_Skills.Cataclysm.Immolate": {
+"x": 0,
+"y": 641,
+"w": 82,
+"h": 82,
+"name": "Immolate"
+},
+"GD_Siren_Skills.Cataclysm.Reaper": {
+"x": 84,
+"y": 641,
+"w": 81,
+"h": 83,
+"name": "Reaper"
+},
+"GD_Siren_Skills.Cataclysm.Ruin": {
+"x": 167,
+"y": 641,
+"w": 79,
+"h": 81,
+"name": "Ruin"
+},
+"GD_Siren_Skills.Harmony.Elated": {
+"x": 248,
+"y": 641,
+"w": 80,
+"h": 82,
+"name": "Elated"
+},
+"GD_Siren_Skills.Harmony.LifeTap": {
+"x": 330,
+"y": 641,
+"w": 80,
+"h": 82,
+"name": "Life Tap"
+},
+"GD_Siren_Skills.Harmony.MindsEye": {
+"x": 412,
+"y": 641,
+"w": 81,
+"h": 83,
+"name": "Mind's Eye"
+},
+"GD_Siren_Skills.Harmony.Recompense": {
+"x": 495,
+"y": 641,
+"w": 81,
+"h": 85,
+"name": "Recompense"
+},
+"GD_Siren_Skills.Harmony.Res": {
+"x": 578,
+"y": 641,
+"w": 80,
+"h": 82,
+"name": "Res"
+},
+"GD_Siren_Skills.Harmony.Restoration": {
+"x": 660,
+"y": 641,
+"w": 82,
+"h": 82,
+"name": "Restoration"
+},
+"GD_Siren_Skills.Harmony.Scorn": {
+"x": 744,
+"y": 641,
+"w": 82,
+"h": 81,
+"name": "Scorn"
+},
+"GD_Siren_Skills.Harmony.Sustenance": {
+"x": 828,
+"y": 641,
+"w": 83,
+"h": 81,
+"name": "Sustenance"
+},
+"GD_Siren_Skills.Harmony.SweetRelease": {
+"x": 913,
+"y": 641,
+"w": 84,
+"h": 82,
+"name": "Sweet Release"
+},
+"GD_Siren_Skills.Harmony.Wreck": {
+"x": 0,
+"y": 728,
+"w": 80,
+"h": 83,
+"name": "Wreck"
+},
+"GD_Siren_Skills.Motion.Accelerate": {
+"x": 82,
+"y": 728,
+"w": 78,
+"h": 80,
+"name": "Accelerate"
+},
+"GD_Siren_Skills.Motion.Converge": {
+"x": 162,
+"y": 728,
+"w": 82,
+"h": 84,
+"name": "Converge"
+},
+"GD_Siren_Skills.Motion.Fleet": {
+"x": 246,
+"y": 728,
+"w": 79,
+"h": 81,
+"name": "Fleet"
+},
+"GD_Siren_Skills.Motion.Inertia": {
+"x": 327,
+"y": 728,
+"w": 85,
+"h": 90,
+"name": "Inertia"
+},
+"GD_Siren_Skills.Motion.KineticReflection": {
+"x": 414,
+"y": 728,
+"w": 83,
+"h": 91,
+"name": "Kinetic Reflection"
+},
+"GD_Siren_Skills.Motion.Quicken": {
+"x": 499,
+"y": 728,
+"w": 80,
+"h": 82,
+"name": "Quicken"
+},
+"GD_Siren_Skills.Motion.SubSequence": {
+"x": 581,
+"y": 728,
+"w": 80,
+"h": 82,
+"name": "Sub-Sequence"
+},
+"GD_Siren_Skills.Motion.Suspension": {
+"x": 663,
+"y": 728,
+"w": 76,
+"h": 79,
+"name": "Suspension"
+},
+"GD_Siren_Skills.Motion.ThoughtLock": {
+"x": 741,
+"y": 728,
+"w": 82,
+"h": 82,
+"name": "Thoughtlock"
+},
+"GD_Siren_Skills.Motion.Ward": {
+"x": 825,
+"y": 728,
+"w": 80,
+"h": 80,
+"name": "Ward"
+},
+"GD_Siren_Skills.Phaselock.Skill_Phaselock": {
+"x": 0,
+"y": 821,
+"w": 217,
+"h": 72,
+"name": "Phaselock"
+},
+"GD_Soldier_Skills.ActionSkill.Skill_SabreTurret": {
+"x": 219,
+"y": 821,
+"w": 213,
+"h": 75,
+"name": "Sabre Turret"
+},
+"GD_Soldier_Skills.Guerrilla.Able": {
+"x": 434,
+"y": 821,
+"w": 54,
+"h": 54,
+"name": "Able"
+},
+"GD_Soldier_Skills.Guerrilla.CrisisManagement": {
+"x": 490,
+"y": 821,
+"w": 52,
+"h": 53,
+"name": "Crisis Management"
+},
+"GD_Soldier_Skills.Guerrilla.DoubleUp": {
+"x": 544,
+"y": 821,
+"w": 52,
+"h": 53,
+"name": "Double Up"
+},
+"GD_Soldier_Skills.Guerrilla.Grenadier": {
+"x": 598,
+"y": 821,
+"w": 52,
+"h": 53,
+"name": "Grenadier"
+},
+"GD_Soldier_Skills.Guerrilla.LaserSight": {
+"x": 652,
+"y": 821,
+"w": 52,
+"h": 53,
+"name": "Laser Sight"
+},
+"GD_Soldier_Skills.Guerrilla.Onslaught": {
+"x": 706,
+"y": 821,
+"w": 55,
+"h": 61,
+"name": "Onslaught"
+},
+"GD_Soldier_Skills.Guerrilla.Ready": {
+"x": 763,
+"y": 821,
+"w": 52,
+"h": 53,
+"name": "Ready"
+},
+"GD_Soldier_Skills.Guerrilla.ScorchedEarth": {
+"x": 817,
+"y": 821,
+"w": 52,
+"h": 53,
+"name": "Scorched Earth"
+},
+"GD_Soldier_Skills.Guerrilla.Sentry": {
+"x": 871,
+"y": 821,
+"w": 54,
+"h": 54,
+"name": "Sentry"
+},
+"GD_Soldier_Skills.Guerrilla.Willing": {
+"x": 927,
+"y": 821,
+"w": 52,
+"h": 53,
+"name": "Willing"
+},
+"GD_Soldier_Skills.Gunpowder.Battlefront": {
+"x": 0,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Battlefront"
+},
+"GD_Soldier_Skills.Gunpowder.DoOrDie": {
+"x": 54,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Do or Die"
+},
+"GD_Soldier_Skills.Gunpowder.DutyCalls": {
+"x": 108,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Duty Calls"
+},
+"GD_Soldier_Skills.Gunpowder.Expertise": {
+"x": 162,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Expertise"
+},
+"GD_Soldier_Skills.Gunpowder.Impact": {
+"x": 216,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Impact"
+},
+"GD_Soldier_Skills.Gunpowder.LongbowTurret": {
+"x": 270,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Longbow Turret"
+},
+"GD_Soldier_Skills.Gunpowder.MetalStorm": {
+"x": 324,
+"y": 898,
+"w": 55,
+"h": 61,
+"name": "Metal Storm"
+},
+"GD_Soldier_Skills.Gunpowder.Nuke": {
+"x": 381,
+"y": 898,
+"w": 54,
+"h": 54,
+"name": "Nuke"
+},
+"GD_Soldier_Skills.Gunpowder.Overload": {
+"x": 437,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Overload"
+},
+"GD_Soldier_Skills.Gunpowder.Ranger": {
+"x": 491,
+"y": 898,
+"w": 52,
+"h": 52,
+"name": "Ranger"
+},
+"GD_Soldier_Skills.Gunpowder.Steady": {
+"x": 545,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Steady"
+},
+"GD_Soldier_Skills.Survival.Forbearance": {
+"x": 599,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Forbearance"
+},
+"GD_Soldier_Skills.Survival.Gemini": {
+"x": 653,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Gemini"
+},
+"GD_Soldier_Skills.Survival.Grit": {
+"x": 707,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Grit"
+},
+"GD_Soldier_Skills.Survival.Healthy": {
+"x": 761,
+"y": 898,
+"w": 52,
+"h": 54,
+"name": "Healthy"
+},
+"GD_Soldier_Skills.Survival.LastDitchEffort": {
+"x": 815,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Last Ditch Effort"
+},
+"GD_Soldier_Skills.Survival.MagLock": {
+"x": 869,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Mag-Lock"
+},
+"GD_Soldier_Skills.Survival.PhalanxShield": {
+"x": 923,
+"y": 898,
+"w": 52,
+"h": 53,
+"name": "Phalanx Shield"
+},
+"GD_Soldier_Skills.Survival.Preparation": {
+"x": 0,
+"y": 961,
+"w": 52,
+"h": 53,
+"name": "Preparation"
+},
+"GD_Soldier_Skills.Survival.Pressure": {
+"x": 54,
+"y": 961,
+"w": 52,
+"h": 53,
+"name": "Pressure"
+},
+"GD_Soldier_Skills.Survival.QuickCharge": {
+"x": 108,
+"y": 961,
+"w": 56,
+"h": 61,
+"name": "Quick Charge"
+},
+"GD_Soldier_Skills.Survival.Resourceful": {
+"x": 166,
+"y": 961,
+"w": 52,
+"h": 53,
+"name": "Resourceful"
+},
+"GD_Tulip_Mechromancer_Skills.Action.Skill_DeathTrap": {
+"x": 220,
+"y": 961,
+"w": 217,
+"h": 81,
+"name": "Deathtrap"
+},
+"GD_Tulip_Mechromancer_Skills.BestFriendsForever.20PercentCooler": {
+"x": 439,
+"y": 961,
+"w": 52,
+"h": 53,
+"name": "20% Cooler"
+},
+"GD_Tulip_Mechromancer_Skills.BestFriendsForever.BuckUp": {
+"x": 493,
+"y": 961,
+"w": 52,
+"h": 53,
+"name": "Buck Up"
+},
+"GD_Tulip_Mechromancer_Skills.BestFriendsForever.CloseEnough": {
+"x": 547,
+"y": 961,
+"w": 52,
+"h": 53,
+"name": "Close Enough"
+},
+"GD_Tulip_Mechromancer_Skills.BestFriendsForever.CookingUpTrouble": {
+"x": 601,
+"y": 961,
+"w": 52,
+"h": 53,
+"name": "Cooking Up Trouble"
+},
+"GD_Tulip_Mechromancer_Skills.BestFriendsForever.ExplosiveClap": {
+"x": 655,
+"y": 961,
+"w": 52,
+"h": 53,
+"name": "Explosive Clap"
+},
+"GD_Tulip_Mechromancer_Skills.BestFriendsForever.FancyMathematics": {
+"x": 709,
+"y": 961,
+"w": 52,
+"h": 53,
+"name": "Fancy Mathematics"
+},
+"GD_Tulip_Mechromancer_Skills.BestFriendsForever.MadeOfSternerStuff": {
+"x": 763,
+"y": 961,
+"w": 52,
+"h": 53,
+"name": "Made of Sterner Stuff"
+},
+"GD_Tulip_Mechromancer_Skills.BestFriendsForever.PotentAsAPony": {
+"x": 817,
+"y": 961,
+"w": 52,
+"h": 53,
+"name": "Potent as a Pony"
+},
+"GD_Tulip_Mechromancer_Skills.BestFriendsForever.SharingIsCaring": {
+"x": 871,
+"y": 961,
+"w": 52,
+"h": 53,
+"name": "Sharing is Caring"
+},
+"GD_Tulip_Mechromancer_Skills.BestFriendsForever.TheBetterHalf": {
+"x": 925,
+"y": 961,
+"w": 52,
+"h": 53,
+"name": "The Better Half"
+},
+"GD_Tulip_Mechromancer_Skills.BestFriendsForever.UnstoppableForce": {
+"x": 0,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Unstoppable Force"
+},
+"GD_Tulip_Mechromancer_Skills.BestFriendsForever.UpshotRobot": {
+"x": 54,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Upshot Robot"
+},
+"GD_Tulip_Mechromancer_Skills.EmbraceChaos.Anarchy": {
+"x": 108,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Anarchy"
+},
+"GD_Tulip_Mechromancer_Skills.EmbraceChaos.AnnoyedAndroid": {
+"x": 162,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Annoyed Android"
+},
+"GD_Tulip_Mechromancer_Skills.EmbraceChaos.BloodSoakedShields": {
+"x": 216,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Blood Soaked Shields"
+},
+"GD_Tulip_Mechromancer_Skills.EmbraceChaos.DeathFromAbove": {
+"x": 270,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Death From Above"
+},
+"GD_Tulip_Mechromancer_Skills.EmbraceChaos.Discord": {
+"x": 324,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Discord"
+},
+"GD_Tulip_Mechromancer_Skills.EmbraceChaos.PreshrunkCyberpunk": {
+"x": 378,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Preshrunk Cyberpunk"
+},
+"GD_Tulip_Mechromancer_Skills.EmbraceChaos.RationalAnarchist": {
+"x": 432,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Rational Anarchist"
+},
+"GD_Tulip_Mechromancer_Skills.EmbraceChaos.RobotRampage": {
+"x": 486,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Robot Rampage"
+},
+"GD_Tulip_Mechromancer_Skills.EmbraceChaos.SmallerLighterFaster": {
+"x": 540,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Smaller, Lighter, Faster"
+},
+"GD_Tulip_Mechromancer_Skills.EmbraceChaos.TheNthDegree": {
+"x": 594,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "The Nth Degree"
+},
+"GD_Tulip_Mechromancer_Skills.EmbraceChaos.TypecastIconoclast": {
+"x": 648,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Typecast Iconoclast"
+},
+"GD_Tulip_Mechromancer_Skills.EmbraceChaos.WithClaws": {
+"x": 702,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "With Claws"
+},
+"GD_Tulip_Mechromancer_Skills.LittleBigTrouble.ElectricalBurn": {
+"x": 756,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Electrical Burn"
+},
+"GD_Tulip_Mechromancer_Skills.LittleBigTrouble.EvilEnchantress": {
+"x": 810,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Evil Enchantress"
+},
+"GD_Tulip_Mechromancer_Skills.LittleBigTrouble.InterspersedOutburst": {
+"x": 864,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Interspersed Outburst"
+},
+"GD_Tulip_Mechromancer_Skills.LittleBigTrouble.MakeItSparkle": {
+"x": 918,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "Make it Sparkle"
+},
+"GD_Tulip_Mechromancer_Skills.LittleBigTrouble.MorePep": {
+"x": 972,
+"y": 1044,
+"w": 52,
+"h": 53,
+"name": "More Pep"
+},
+"GD_Tulip_Mechromancer_Skills.LittleBigTrouble.Myelin": {
+"x": 0,
+"y": 1099,
+"w": 52,
+"h": 53,
+"name": "Myelin"
+},
+"GD_Tulip_Mechromancer_Skills.LittleBigTrouble.OneTwoBoom": {
+"x": 54,
+"y": 1099,
+"w": 52,
+"h": 53,
+"name": "One Two Boom"
+},
+"GD_Tulip_Mechromancer_Skills.LittleBigTrouble.ShockAndAAAGGGHHH": {
+"x": 108,
+"y": 1099,
+"w": 52,
+"h": 53,
+"name": "Shock and \"AAAGGGGHHH!\""
+},
+"GD_Tulip_Mechromancer_Skills.LittleBigTrouble.ShockStorm": {
+"x": 162,
+"y": 1099,
+"w": 52,
+"h": 53,
+"name": "Shock Storm"
+},
+"GD_Tulip_Mechromancer_Skills.LittleBigTrouble.StrengthOfFiveGorillas": {
+"x": 216,
+"y": 1099,
+"w": 52,
+"h": 53,
+"name": "Strength of Five Gorillas"
+},
+"GD_Tulip_Mechromancer_Skills.LittleBigTrouble.TheStare": {
+"x": 270,
+"y": 1099,
+"w": 52,
+"h": 53,
+"name": "The Stare"
+},
+"GD_Tulip_Mechromancer_Skills.LittleBigTrouble.WiresDontTalk": {
+"x": 324,
+"y": 1099,
+"w": 52,
+"h": 53,
+"name": "Wires Don't Talk"
+}
+},
+"tps": {
+"Crocus_Baroness_ActionSkill.ActionSkill.Skill_ColdAsIce": {
+"x": 0,
+"y": 0,
+"w": 200,
+"h": 73,
+"name": "Cold as Ice"
+},
+"Crocus_Baroness_ColdMoney.Skills.Avalanche": {
+"x": 202,
+"y": 0,
+"w": 53,
+"h": 53,
+"name": "Avalanche"
+},
+"Crocus_Baroness_ColdMoney.Skills.BitterRiposte": {
+"x": 257,
+"y": 0,
+"w": 53,
+"h": 53,
+"name": "Bitter Riposte"
+},
+"Crocus_Baroness_ColdMoney.Skills.ColdAdvance": {
+"x": 312,
+"y": 0,
+"w": 53,
+"h": 53,
+"name": "Cold Advance"
+},
+"Crocus_Baroness_ColdMoney.Skills.FragmentRain": {
+"x": 367,
+"y": 0,
+"w": 53,
+"h": 53,
+"name": "Fragment Rain"
+},
+"Crocus_Baroness_ColdMoney.Skills.FrigidTouch": {
+"x": 422,
+"y": 0,
+"w": 53,
+"h": 54,
+"name": "Frigid Touch"
+},
+"Crocus_Baroness_ColdMoney.Skills.Frostbite": {
+"x": 477,
+"y": 0,
+"w": 53,
+"h": 53,
+"name": "Frostbite"
+},
+"Crocus_Baroness_ColdMoney.Skills.PolarVortex": {
+"x": 532,
+"y": 0,
+"w": 54,
+"h": 54,
+"name": "Polar Vortex"
+},
+"Crocus_Baroness_ColdMoney.Skills.ShortSummer": {
+"x": 588,
+"y": 0,
+"w": 53,
+"h": 53,
+"name": "Short Summer"
+},
+"Crocus_Baroness_ColdMoney.Skills.Whiteout": {
+"x": 643,
+"y": 0,
+"w": 53,
+"h": 53,
+"name": "Whiteout"
+},
+"Crocus_Baroness_ColdMoney.Skills.WintersFury": {
+"x": 698,
+"y": 0,
+"w": 53,
+"h": 54,
+"name": "Winter's Fury"
+},
+"Crocus_Baroness_ColdMoney.Skills.WintersVeil": {
+"x": 753,
+"y": 0,
+"w": 61,
+"h": 61,
+"name": "Winter's Veil"
+},
+"Crocus_Baroness_ColdMoney.Skills.Wintertide": {
+"x": 816,
+"y": 0,
+"w": 53,
+"h": 54,
+"name": "Wintertide"
+},
+"Crocus_Baroness_Huntress.Skills.CullingTheHerd": {
+"x": 871,
+"y": 0,
+"w": 54,
+"h": 54,
+"name": "Culling the Herd"
+},
+"Crocus_Baroness_Huntress.Skills.CustomLoads": {
+"x": 927,
+"y": 0,
+"w": 56,
+"h": 54,
+"name": "Custom Loads"
+},
+"Crocus_Baroness_Huntress.Skills.INeverMiss": {
+"x": 0,
+"y": 75,
+"w": 54,
+"h": 54,
+"name": "I Never Miss"
+},
+"Crocus_Baroness_Huntress.Skills.LargeCalibur": {
+"x": 56,
+"y": 75,
+"w": 54,
+"h": 54,
+"name": "Large Caliber"
+},
+"Crocus_Baroness_Huntress.Skills.LongRangeKiller": {
+"x": 112,
+"y": 75,
+"w": 54,
+"h": 54,
+"name": "Long-Range Killer"
+},
+"Crocus_Baroness_Huntress.Skills.MagicBullet": {
+"x": 168,
+"y": 75,
+"w": 54,
+"h": 54,
+"name": "Magic Bullet"
+},
+"Crocus_Baroness_Huntress.Skills.Markswoman": {
+"x": 224,
+"y": 75,
+"w": 53,
+"h": 53,
+"name": "Markswoman"
+},
+"Crocus_Baroness_Huntress.Skills.OnlyTheBest": {
+"x": 279,
+"y": 75,
+"w": 53,
+"h": 54,
+"name": "Only the Best"
+},
+"Crocus_Baroness_Huntress.Skills.PrudentPrudence": {
+"x": 334,
+"y": 75,
+"w": 53,
+"h": 54,
+"name": "Prudent Prudence"
+},
+"Crocus_Baroness_Huntress.Skills.SilverLining": {
+"x": 389,
+"y": 75,
+"w": 53,
+"h": 53,
+"name": "Silver Lining"
+},
+"Crocus_Baroness_Huntress.Skills.WaitForIt": {
+"x": 444,
+"y": 75,
+"w": 61,
+"h": 61,
+"name": "Wait for It..."
+},
+"Crocus_Baroness_Huntress.Skills.WarningShot": {
+"x": 507,
+"y": 75,
+"w": 53,
+"h": 54,
+"name": "Warning Shot"
+},
+"Crocus_Baroness_Servant.Skills.ABackhandToRemember": {
+"x": 562,
+"y": 75,
+"w": 53,
+"h": 53,
+"name": "A Backhand to Remember"
+},
+"Crocus_Baroness_Servant.Skills.AllGloryToTheMaster": {
+"x": 617,
+"y": 75,
+"w": 53,
+"h": 53,
+"name": "All Glory to the Master"
+},
+"Crocus_Baroness_Servant.Skills.ContractualObligations": {
+"x": 672,
+"y": 75,
+"w": 53,
+"h": 53,
+"name": "Contractual Obligations"
+},
+"Crocus_Baroness_Servant.Skills.Duchess": {
+"x": 727,
+"y": 75,
+"w": 53,
+"h": 53,
+"name": "Duchess"
+},
+"Crocus_Baroness_Servant.Skills.ExcellentShotMadam": {
+"x": 782,
+"y": 75,
+"w": 61,
+"h": 61,
+"name": "Excellent Shot, Madam"
+},
+"Crocus_Baroness_Servant.Skills.KeepYourChinUp": {
+"x": 845,
+"y": 75,
+"w": 53,
+"h": 54,
+"name": "Keep Your Chin Up"
+},
+"Crocus_Baroness_Servant.Skills.NextToCleanliness": {
+"x": 900,
+"y": 75,
+"w": 53,
+"h": 54,
+"name": "Next to Cleanliness"
+},
+"Crocus_Baroness_Servant.Skills.Podsnappery": {
+"x": 955,
+"y": 75,
+"w": 53,
+"h": 53,
+"name": "Podsnappery"
+},
+"Crocus_Baroness_Servant.Skills.ProtectYourAssets": {
+"x": 0,
+"y": 138,
+"w": 53,
+"h": 53,
+"name": "Protect Your Assets"
+},
+"Crocus_Baroness_Servant.Skills.QualityNotQuantity": {
+"x": 55,
+"y": 138,
+"w": 54,
+"h": 54,
+"name": "Quality Not Quantity"
+},
+"Crocus_Baroness_Servant.Skills.SaveTheQueen": {
+"x": 111,
+"y": 138,
+"w": 53,
+"h": 54,
+"name": "Save the Queen"
+},
+"Crocus_Baroness_Servant.Skills.Valet": {
+"x": 166,
+"y": 138,
+"w": 54,
+"h": 54,
+"name": "Valet"
+},
+"Crocus_Baroness_Servant.Skills.YouFirst": {
+"x": 222,
+"y": 138,
+"w": 53,
+"h": 53,
+"name": "You First"
+},
+"GD_Enforcer_Skills.ActionSkill.Skill_AirPower": {
+"x": 277,
+"y": 138,
+"w": 250,
+"h": 84,
+"name": "Wolf and Saint"
+},
+"GD_Enforcer_Skills.CyberCommando.DeathFromAbove": {
+"x": 529,
+"y": 138,
+"w": 54,
+"h": 51,
+"name": "Meteor Slam"
+},
+"GD_Enforcer_Skills.CyberCommando.DivertPower": {
+"x": 585,
+"y": 138,
+"w": 52,
+"h": 52,
+"name": "Divert Power"
+},
+"GD_Enforcer_Skills.CyberCommando.EmergencyResponse": {
+"x": 639,
+"y": 138,
+"w": 52,
+"h": 52,
+"name": "Emergency Response"
+},
+"GD_Enforcer_Skills.CyberCommando.FirsttoFight": {
+"x": 693,
+"y": 138,
+"w": 52,
+"h": 52,
+"name": "First to Fight"
+},
+"GD_Enforcer_Skills.CyberCommando.HyZ33TargetingScope": {
+"x": 747,
+"y": 138,
+"w": 55,
+"h": 47,
+"name": "Targeting Scope"
+},
+"GD_Enforcer_Skills.CyberCommando.LezerFighter": {
+"x": 804,
+"y": 138,
+"w": 52,
+"h": 51,
+"name": "Laser Focus"
+},
+"GD_Enforcer_Skills.CyberCommando.ManandMachine": {
+"x": 858,
+"y": 138,
+"w": 52,
+"h": 52,
+"name": "Man and Machine"
+},
+"GD_Enforcer_Skills.CyberCommando.PowerFist": {
+"x": 912,
+"y": 138,
+"w": 61,
+"h": 63,
+"name": "Power Fist"
+},
+"GD_Enforcer_Skills.CyberCommando.ShockAbsorbers": {
+"x": 0,
+"y": 224,
+"w": 53,
+"h": 54,
+"name": "Shock Absorbers"
+},
+"GD_Enforcer_Skills.CyberCommando.VengeanceCannon": {
+"x": 55,
+"y": 224,
+"w": 61,
+"h": 63,
+"name": "Vengeance Cannon"
+},
+"GD_Enforcer_Skills.CyberCommando.WelcomeToTheGunShow": {
+"x": 118,
+"y": 224,
+"w": 52,
+"h": 53,
+"name": "Welcome to the Gun Show"
+},
+"GD_Enforcer_Skills.Dreadnought.AuxillaryTanks": {
+"x": 172,
+"y": 224,
+"w": 50,
+"h": 51,
+"name": "Auxiliary Tanks"
+},
+"GD_Enforcer_Skills.Dreadnought.Energize": {
+"x": 224,
+"y": 224,
+"w": 50,
+"h": 53,
+"name": "Energize"
+},
+"GD_Enforcer_Skills.Dreadnought.Fortify": {
+"x": 276,
+"y": 224,
+"w": 51,
+"h": 50,
+"name": "Fortify"
+},
+"GD_Enforcer_Skills.Dreadnought.HardToKill": {
+"x": 329,
+"y": 224,
+"w": 50,
+"h": 50,
+"name": "Hard to Kill"
+},
+"GD_Enforcer_Skills.Dreadnought.HazmatContainmentSystems": {
+"x": 381,
+"y": 224,
+"w": 50,
+"h": 51,
+"name": "Hazmat Containment System"
+},
+"GD_Enforcer_Skills.Dreadnought.Heatsinks": {
+"x": 433,
+"y": 224,
+"w": 56,
+"h": 54,
+"name": "Heatsinks"
+},
+"GD_Enforcer_Skills.Dreadnought.KineticArmor": {
+"x": 491,
+"y": 224,
+"w": 51,
+"h": 51,
+"name": "Kinetic Armor"
+},
+"GD_Enforcer_Skills.Dreadnought.Overcharge": {
+"x": 544,
+"y": 224,
+"w": 50,
+"h": 51,
+"name": "Overcharge"
+},
+"GD_Enforcer_Skills.Dreadnought.RapidReinforcement": {
+"x": 596,
+"y": 224,
+"w": 48,
+"h": 52,
+"name": "Rapid Reinforcement"
+},
+"GD_Enforcer_Skills.Dreadnought.TerminationProtocols": {
+"x": 646,
+"y": 224,
+"w": 61,
+"h": 63,
+"name": "Termination Protocols"
+},
+"GD_Enforcer_Skills.Dreadnought.ZeroHour": {
+"x": 709,
+"y": 224,
+"w": 51,
+"h": 49,
+"name": "Zero Hour"
+},
+"GD_Enforcer_Skills.HunterKiller.Afterburner": {
+"x": 762,
+"y": 224,
+"w": 50,
+"h": 50,
+"name": "Afterburner"
+},
+"GD_Enforcer_Skills.HunterKiller.ColdWar": {
+"x": 814,
+"y": 224,
+"w": 50,
+"h": 50,
+"name": "Cold War"
+},
+"GD_Enforcer_Skills.HunterKiller.Escalation": {
+"x": 866,
+"y": 224,
+"w": 50,
+"h": 52,
+"name": "Escalation"
+},
+"GD_Enforcer_Skills.HunterKiller.FireSupport": {
+"x": 918,
+"y": 224,
+"w": 50,
+"h": 50,
+"name": "Fire Support"
+},
+"GD_Enforcer_Skills.HunterKiller.KillSwitch": {
+"x": 970,
+"y": 224,
+"w": 52,
+"h": 53,
+"name": "Kill Switch"
+},
+"GD_Enforcer_Skills.HunterKiller.LaserGuided": {
+"x": 0,
+"y": 289,
+"w": 52,
+"h": 51,
+"name": "Laser Guided"
+},
+"GD_Enforcer_Skills.HunterKiller.OmegaStrike": {
+"x": 54,
+"y": 289,
+"w": 52,
+"h": 54,
+"name": "Omega Strike"
+},
+"GD_Enforcer_Skills.HunterKiller.RollingThunder": {
+"x": 108,
+"y": 289,
+"w": 50,
+"h": 52,
+"name": "Rolling Thunder"
+},
+"GD_Enforcer_Skills.HunterKiller.Scramble": {
+"x": 160,
+"y": 289,
+"w": 51,
+"h": 51,
+"name": "Scramble"
+},
+"GD_Enforcer_Skills.HunterKiller.Suppression": {
+"x": 213,
+"y": 289,
+"w": 53,
+"h": 54,
+"name": "Suppression"
+},
+"GD_Enforcer_Skills.HunterKiller.VenomBolts": {
+"x": 268,
+"y": 289,
+"w": 51,
+"h": 51,
+"name": "Venom Bolts"
+},
+"GD_Gladiator_Skills.ActionSkill.Skill_Gladiator": {
+"x": 321,
+"y": 289,
+"w": 217,
+"h": 76,
+"name": "Kinetic Aspis"
+},
+"GD_Gladiator_Skills.CeraunicStorm.Conduit_V2": {
+"x": 540,
+"y": 289,
+"w": 52,
+"h": 53,
+"name": "Conduit"
+},
+"GD_Gladiator_Skills.CeraunicStorm.ElementalBarrage": {
+"x": 594,
+"y": 289,
+"w": 52,
+"h": 53,
+"name": "Elemental Barrage"
+},
+"GD_Gladiator_Skills.CeraunicStorm.FlashFreeze": {
+"x": 648,
+"y": 289,
+"w": 52,
+"h": 53,
+"name": "Flash Freeze"
+},
+"GD_Gladiator_Skills.CeraunicStorm.GatheringTempest": {
+"x": 702,
+"y": 289,
+"w": 53,
+"h": 53,
+"name": "Gathering Tempest"
+},
+"GD_Gladiator_Skills.CeraunicStorm.HadesShackles": {
+"x": 757,
+"y": 289,
+"w": 52,
+"h": 53,
+"name": "Hades' Shackles"
+},
+"GD_Gladiator_Skills.CeraunicStorm.Maelstrom": {
+"x": 811,
+"y": 289,
+"w": 53,
+"h": 54,
+"name": "Maelstrom"
+},
+"GD_Gladiator_Skills.CeraunicStorm.Overload": {
+"x": 866,
+"y": 289,
+"w": 52,
+"h": 53,
+"name": "Overload"
+},
+"GD_Gladiator_Skills.CeraunicStorm.Smite_V2": {
+"x": 920,
+"y": 289,
+"w": 52,
+"h": 53,
+"name": "Smite"
+},
+"GD_Gladiator_Skills.CeraunicStorm.StormWeaving": {
+"x": 0,
+"y": 367,
+"w": 52,
+"h": 53,
+"name": "Storm Weaving"
+},
+"GD_Gladiator_Skills.CeraunicStorm.Superconductor": {
+"x": 54,
+"y": 367,
+"w": 52,
+"h": 53,
+"name": "Superconductor"
+},
+"GD_Gladiator_Skills.CeraunicStorm.Unrelenting": {
+"x": 108,
+"y": 367,
+"w": 52,
+"h": 54,
+"name": "Unrelenting"
+},
+"GD_Gladiator_Skills.CeraunicStorm.ZeusRage": {
+"x": 162,
+"y": 367,
+"w": 52,
+"h": 53,
+"name": "Zeus' Rage"
+},
+"GD_Gladiator_Skills.Phalanx.Clear": {
+"x": 216,
+"y": 367,
+"w": 55,
+"h": 55,
+"name": "Clear!"
+},
+"GD_Gladiator_Skills.Phalanx.Ephodos": {
+"x": 273,
+"y": 367,
+"w": 55,
+"h": 55,
+"name": "Ephodos"
+},
+"GD_Gladiator_Skills.Phalanx.HoldTheLine": {
+"x": 330,
+"y": 367,
+"w": 55,
+"h": 55,
+"name": "Hold the Line"
+},
+"GD_Gladiator_Skills.Phalanx.Invictus": {
+"x": 387,
+"y": 367,
+"w": 52,
+"h": 53,
+"name": "Invictus"
+},
+"GD_Gladiator_Skills.Phalanx.PrepareForGlory": {
+"x": 441,
+"y": 367,
+"w": 52,
+"h": 55,
+"name": "Prepare for Glory"
+},
+"GD_Gladiator_Skills.Phalanx.PrismaticAegis": {
+"x": 495,
+"y": 367,
+"w": 52,
+"h": 53,
+"name": "Prismatic Aegis"
+},
+"GD_Gladiator_Skills.Phalanx.ReturningFire": {
+"x": 549,
+"y": 367,
+"w": 55,
+"h": 55,
+"name": "Return Fire"
+},
+"GD_Gladiator_Skills.Phalanx.Stalwart": {
+"x": 606,
+"y": 367,
+"w": 55,
+"h": 55,
+"name": "Stalwart"
+},
+"GD_Gladiator_Skills.Phalanx.UnitedFront": {
+"x": 663,
+"y": 367,
+"w": 53,
+"h": 53,
+"name": "United Front"
+},
+"GD_Gladiator_Skills.Phalanx.User": {
+"x": 718,
+"y": 367,
+"w": 55,
+"h": 54,
+"name": "Wrath of the Goddess"
+},
+"GD_Gladiator_Skills.Phalanx.Vanguard": {
+"x": 775,
+"y": 367,
+"w": 53,
+"h": 55,
+"name": "Vanguard"
+},
+"GD_Gladiator_Skills.Xiphos.BladeSurge": {
+"x": 830,
+"y": 367,
+"w": 54,
+"h": 54,
+"name": "Blood Rush"
+},
+"GD_Gladiator_Skills.Xiphos.Bloodlust": {
+"x": 886,
+"y": 367,
+"w": 53,
+"h": 54,
+"name": "Bloodlust"
+},
+"GD_Gladiator_Skills.Xiphos.ClarityOfPurpose": {
+"x": 941,
+"y": 367,
+"w": 52,
+"h": 53,
+"name": "Clarity of Purpose"
+},
+"GD_Gladiator_Skills.Xiphos.Epicenter": {
+"x": 0,
+"y": 424,
+"w": 52,
+"h": 53,
+"name": "Epicenter"
+},
+"GD_Gladiator_Skills.Xiphos.FinalVictory": {
+"x": 54,
+"y": 424,
+"w": 53,
+"h": 54,
+"name": "Omega-Senshu"
+},
+"GD_Gladiator_Skills.Xiphos.FuryOfTheArena": {
+"x": 109,
+"y": 424,
+"w": 53,
+"h": 54,
+"name": "Fury of the Arena"
+},
+"GD_Gladiator_Skills.Xiphos.Gun-kata": {
+"x": 164,
+"y": 424,
+"w": 52,
+"h": 53,
+"name": "Gun Kata"
+},
+"GD_Gladiator_Skills.Xiphos.Mercurial": {
+"x": 218,
+"y": 424,
+"w": 55,
+"h": 60,
+"name": "Mercurial"
+},
+"GD_Gladiator_Skills.Xiphos.Rend": {
+"x": 275,
+"y": 424,
+"w": 53,
+"h": 54,
+"name": "Rend"
+},
+"GD_Gladiator_Skills.Xiphos.Tear": {
+"x": 330,
+"y": 424,
+"w": 53,
+"h": 54,
+"name": "Tear"
+},
+"GD_Gladiator_Skills.Xiphos.YouveGotRedonYou": {
+"x": 385,
+"y": 424,
+"w": 52,
+"h": 53,
+"name": "You've Got Red on You"
+},
+"GD_Lawbringer_Skills.ActionSkill.Skill_Showdown": {
+"x": 439,
+"y": 424,
+"w": 217,
+"h": 85,
+"name": "Showdown"
+},
+"GD_Lawbringer_Skills.FanTheHammer.BottledCourage": {
+"x": 658,
+"y": 424,
+"w": 61,
+"h": 63,
+"name": "Bottled Courage"
+},
+"GD_Lawbringer_Skills.FanTheHammer.FasterNYou": {
+"x": 721,
+"y": 424,
+"w": 61,
+"h": 63,
+"name": "Faster 'n You"
+},
+"GD_Lawbringer_Skills.FanTheHammer.Gunslinger": {
+"x": 784,
+"y": 424,
+"w": 61,
+"h": 63,
+"name": "Gunslinger"
+},
+"GD_Lawbringer_Skills.FanTheHammer.HellsCominWithMe": {
+"x": 847,
+"y": 424,
+"w": 61,
+"h": 63,
+"name": "Hell's Comin' With Me!"
+},
+"GD_Lawbringer_Skills.FanTheHammer.HighNoon": {
+"x": 910,
+"y": 424,
+"w": 61,
+"h": 63,
+"name": "High Noon"
+},
+"GD_Lawbringer_Skills.FanTheHammer.MagnificentSix": {
+"x": 0,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "Magnificent Six"
+},
+"GD_Lawbringer_Skills.FanTheHammer.OneForEachOfYa": {
+"x": 63,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "One for Each of Ya"
+},
+"GD_Lawbringer_Skills.FanTheHammer.Pickpocket": {
+"x": 126,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "Pickpocket"
+},
+"GD_Lawbringer_Skills.FanTheHammer.Ruthless": {
+"x": 189,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "Ruthless"
+},
+"GD_Lawbringer_Skills.FanTheHammer.SaddleUp": {
+"x": 252,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "Saddle Up"
+},
+"GD_Lawbringer_Skills.FanTheHammer.ShortFused": {
+"x": 315,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "Short Fused"
+},
+"GD_Lawbringer_Skills.Order.BloodOfTheGuilty": {
+"x": 378,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "Blood of the Guilty"
+},
+"GD_Lawbringer_Skills.Order.Discipline": {
+"x": 441,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "Discipline"
+},
+"GD_Lawbringer_Skills.Order.DueProcess": {
+"x": 504,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "Due Process"
+},
+"GD_Lawbringer_Skills.Order.Jurisdiction": {
+"x": 567,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "Jurisdiction"
+},
+"GD_Lawbringer_Skills.Order.LAW": {
+"x": 630,
+"y": 511,
+"w": 52,
+"h": 53,
+"name": "Law"
+},
+"GD_Lawbringer_Skills.Order.NoPainNoGain": {
+"x": 684,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "No Pain, No Gain"
+},
+"GD_Lawbringer_Skills.Order.Order": {
+"x": 747,
+"y": 511,
+"w": 52,
+"h": 53,
+"name": "Order"
+},
+"GD_Lawbringer_Skills.Order.RarinToGo": {
+"x": 801,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "Rarin' to Go"
+},
+"GD_Lawbringer_Skills.Order.RoughRider": {
+"x": 864,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "Rough Rider"
+},
+"GD_Lawbringer_Skills.Order.TheThirdDegree": {
+"x": 927,
+"y": 511,
+"w": 61,
+"h": 63,
+"name": "The Third Degree"
+},
+"GD_Lawbringer_Skills.Order.ThunderCrackdown": {
+"x": 0,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Thunder Crackdown"
+},
+"GD_Lawbringer_Skills.Order.Wanted": {
+"x": 63,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Wanted"
+},
+"GD_Lawbringer_Skills.Riflewoman.BonaFideGrit": {
+"x": 126,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Bona Fide Grit"
+},
+"GD_Lawbringer_Skills.Riflewoman.CrackShot": {
+"x": 189,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Crack Shot"
+},
+"GD_Lawbringer_Skills.Riflewoman.FistfulOfBullets": {
+"x": 252,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Fistful of Bullets"
+},
+"GD_Lawbringer_Skills.Riflewoman.HotLead": {
+"x": 315,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Hot Lead"
+},
+"GD_Lawbringer_Skills.Riflewoman.Impatience": {
+"x": 378,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Impatience"
+},
+"GD_Lawbringer_Skills.Riflewoman.QuickShot": {
+"x": 441,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Quick Shot"
+},
+"GD_Lawbringer_Skills.Riflewoman.SnapShot": {
+"x": 504,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Snap Shot"
+},
+"GD_Lawbringer_Skills.Riflewoman.TheUnforgiven": {
+"x": 567,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "The Unforgiven"
+},
+"GD_Lawbringer_Skills.Riflewoman.Tombstone": {
+"x": 630,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Tombstone"
+},
+"GD_Lawbringer_Skills.Riflewoman.TrickShot": {
+"x": 693,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Trick Shot"
+},
+"GD_Lawbringer_Skills.Riflewoman.Unchained": {
+"x": 756,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Unchained"
+},
+"GD_Prototype_Skills.Boomtrap.CoincidentalCombustion": {
+"x": 819,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Coincidental Combustion"
+},
+"GD_Prototype_Skills.Boomtrap.DropTheHammer": {
+"x": 882,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Drop the Hammer"
+},
+"GD_Prototype_Skills.Boomtrap.HyperionPunch": {
+"x": 945,
+"y": 576,
+"w": 61,
+"h": 63,
+"name": "Hyperion Punch"
+},
+"GD_Prototype_Skills.Boomtrap.IAmRubberYouAreGlue": {
+"x": 0,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "I Am Rubber, You Are Glue"
+},
+"GD_Prototype_Skills.Boomtrap.KillBot": {
+"x": 63,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "Killbot"
+},
+"GD_Prototype_Skills.Boomtrap.LivinNearTheEdge": {
+"x": 126,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "Livin' Near the Edge"
+},
+"GD_Prototype_Skills.Boomtrap.LoadNSplode": {
+"x": 189,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "Load 'n' Splode"
+},
+"GD_Prototype_Skills.Boomtrap.OneLastThing": {
+"x": 252,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "One Last Thing"
+},
+"GD_Prototype_Skills.Boomtrap.Repulsive": {
+"x": 315,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "Repulsive"
+},
+"GD_Prototype_Skills.Boomtrap.SecondWindByTediore": {
+"x": 378,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "Second Wind (by Tediore)"
+},
+"GD_Prototype_Skills.Boomtrap.StartWithABang": {
+"x": 441,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "Start With a Bang"
+},
+"GD_Prototype_Skills.Fragmented.AllTheGuns": {
+"x": 504,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "All the Guns"
+},
+"GD_Prototype_Skills.Fragmented.BlueShell": {
+"x": 567,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "Blue Shell"
+},
+"GD_Prototype_Skills.Fragmented.CryogenicExhaustManifold": {
+"x": 630,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "Cryogenic Exhaust Manifold"
+},
+"GD_Prototype_Skills.Fragmented.DeathMachine": {
+"x": 693,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "Death Machine"
+},
+"GD_Prototype_Skills.Fragmented.ElementOfSurprise": {
+"x": 756,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "Element of Surprise"
+},
+"GD_Prototype_Skills.Fragmented.FloatLikeABee": {
+"x": 819,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "Float like a Bee"
+},
+"GD_Prototype_Skills.Fragmented.FuzzyLogic": {
+"x": 882,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "Fuzzy Logic"
+},
+"GD_Prototype_Skills.Fragmented.GrenadeVent": {
+"x": 945,
+"y": 641,
+"w": 61,
+"h": 63,
+"name": "Grenade Vent"
+},
+"GD_Prototype_Skills.Fragmented.RainbowCoolant": {
+"x": 0,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "Rainbow Coolant"
+},
+"GD_Prototype_Skills.Fragmented.RopeADerp": {
+"x": 63,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "Rope-a-Derp"
+},
+"GD_Prototype_Skills.Fragmented.SafetyFirst": {
+"x": 126,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "Safety First"
+},
+"GD_Prototype_Skills.Fragmented.SurprisedStabalize": {
+"x": 189,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "Surprised? Stabilize!"
+},
+"GD_Prototype_Skills.Fragmented.Tripleclocked": {
+"x": 252,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "Tripleclocked"
+},
+"GD_Prototype_Skills.ILoveYouGuys.AllTheThingsAreAwesome": {
+"x": 315,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "All the Things are Awesome!"
+},
+"GD_Prototype_Skills.ILoveYouGuys.BestBuds4Life": {
+"x": 378,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "Best Buds 4 Life"
+},
+"GD_Prototype_Skills.ILoveYouGuys.HighFivesGuys": {
+"x": 441,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "HIGH FIVES GUYS"
+},
+"GD_Prototype_Skills.ILoveYouGuys.ItsATrapCard": {
+"x": 504,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "It's a Trap... Card"
+},
+"GD_Prototype_Skills.ILoveYouGuys.KickHimWhileHesDown": {
+"x": 567,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "Kick Him While He's Down"
+},
+"GD_Prototype_Skills.ILoveYouGuys.KickHimWhileHesUp": {
+"x": 630,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "Kick Him While He's Up"
+},
+"GD_Prototype_Skills.ILoveYouGuys.ManiacalLaughter": {
+"x": 693,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "Maniacal Laughter"
+},
+"GD_Prototype_Skills.ILoveYouGuys.OrganizedGunsAreHappyGuns": {
+"x": 756,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "Organized Guns are Happy Guns"
+},
+"GD_Prototype_Skills.ILoveYouGuys.PainSimulatorIsPainful": {
+"x": 819,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "Pain Simulator is Painful"
+},
+"GD_Prototype_Skills.ILoveYouGuys.ThroughThickAndThin": {
+"x": 882,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "Through Thick and Thin"
+},
+"GD_Prototype_Skills.ILoveYouGuys.WaxOffWaxOn": {
+"x": 945,
+"y": 706,
+"w": 61,
+"h": 63,
+"name": "Wax Off, Wax On"
+},
+"GD_Prototype_Skills.ILoveYouGuys.YoureGOINGTOLOVEME": {
+"x": 0,
+"y": 771,
+"w": 61,
+"h": 63,
+"name": "You're... GOING TO LOVE ME!!"
+},
+"GD_Prototype_Skills_GBX.ActionSkill.Skill_VaultHunterEXE": {
+"x": 63,
+"y": 771,
+"w": 192,
+"h": 84,
+"name": "VaultHunter.EXE"
+},
+"Quince_Doppel_FreeEnterprise.Skills.AbsoluteAdvantage": {
+"x": 257,
+"y": 771,
+"w": 53,
+"h": 53,
+"name": "Absolute Advantage"
+},
+"Quince_Doppel_FreeEnterprise.Skills.CompanyMan": {
+"x": 312,
+"y": 771,
+"w": 54,
+"h": 54,
+"name": "Company Man"
+},
+"Quince_Doppel_FreeEnterprise.Skills.CompoundInterest": {
+"x": 368,
+"y": 771,
+"w": 61,
+"h": 63,
+"name": "Compound Interest"
+},
+"Quince_Doppel_FreeEnterprise.Skills.HighFrequencyTrading": {
+"x": 431,
+"y": 771,
+"w": 54,
+"h": 55,
+"name": "High Frequency Trading"
+},
+"Quince_Doppel_FreeEnterprise.Skills.Incentives": {
+"x": 487,
+"y": 771,
+"w": 55,
+"h": 57,
+"name": "Incentives"
+},
+"Quince_Doppel_FreeEnterprise.Skills.LaserSurplus": {
+"x": 544,
+"y": 771,
+"w": 53,
+"h": 54,
+"name": "Laser Surplus"
+},
+"Quince_Doppel_FreeEnterprise.Skills.MarginalBenefit": {
+"x": 599,
+"y": 771,
+"w": 54,
+"h": 57,
+"name": "Marginal Benefits"
+},
+"Quince_Doppel_FreeEnterprise.Skills.Merger": {
+"x": 655,
+"y": 771,
+"w": 55,
+"h": 56,
+"name": "Merger"
+},
+"Quince_Doppel_FreeEnterprise.Skills.MoneyIsPower": {
+"x": 712,
+"y": 771,
+"w": 53,
+"h": 57,
+"name": "Money Is Power"
+},
+"Quince_Doppel_FreeEnterprise.Skills.SponsoredBy": {
+"x": 767,
+"y": 771,
+"w": 55,
+"h": 56,
+"name": "Sponsored By..."
+},
+"Quince_Doppel_FreeEnterprise.Skills.SupplyAndDemand": {
+"x": 824,
+"y": 771,
+"w": 55,
+"h": 55,
+"name": "Supply and Demand"
+},
+"Quince_Doppel_FreeEnterprise.Skills.TaxationofTradeRoutes": {
+"x": 881,
+"y": 771,
+"w": 53,
+"h": 54,
+"name": "Taxation of Trade Routes"
+},
+"Quince_Doppel_GreaterGood.Skills.Accountability": {
+"x": 936,
+"y": 771,
+"w": 53,
+"h": 53,
+"name": "Accountability"
+},
+"Quince_Doppel_GreaterGood.Skills.Believe": {
+"x": 0,
+"y": 857,
+"w": 55,
+"h": 55,
+"name": "Believe"
+},
+"Quince_Doppel_GreaterGood.Skills.Collaborate": {
+"x": 57,
+"y": 857,
+"w": 55,
+"h": 53,
+"name": "Collaborate"
+},
+"Quince_Doppel_GreaterGood.Skills.Commitment": {
+"x": 114,
+"y": 857,
+"w": 54,
+"h": 56,
+"name": "Commitment"
+},
+"Quince_Doppel_GreaterGood.Skills.Delegation": {
+"x": 170,
+"y": 857,
+"w": 55,
+"h": 54,
+"name": "Delegation"
+},
+"Quince_Doppel_GreaterGood.Skills.Diversify": {
+"x": 227,
+"y": 857,
+"w": 55,
+"h": 54,
+"name": "Diversify"
+},
+"Quince_Doppel_GreaterGood.Skills.Integrity": {
+"x": 284,
+"y": 857,
+"w": 55,
+"h": 57,
+"name": "Integrity"
+},
+"Quince_Doppel_GreaterGood.Skills.Leadership": {
+"x": 341,
+"y": 857,
+"w": 53,
+"h": 54,
+"name": "Leadership"
+},
+"Quince_Doppel_GreaterGood.Skills.Optimism": {
+"x": 396,
+"y": 857,
+"w": 53,
+"h": 53,
+"name": "Optimism"
+},
+"Quince_Doppel_GreaterGood.Skills.Potential": {
+"x": 451,
+"y": 857,
+"w": 53,
+"h": 54,
+"name": "Potential"
+},
+"Quince_Doppel_GreaterGood.Skills.Synergy": {
+"x": 506,
+"y": 857,
+"w": 53,
+"h": 57,
+"name": "Synergy"
+},
+"Quince_Doppel_GreaterGood.Skills.Teamwork": {
+"x": 561,
+"y": 857,
+"w": 55,
+"h": 54,
+"name": "Teamwork"
+},
+"Quince_Doppel_GreaterGood.Skills.Winning": {
+"x": 618,
+"y": 857,
+"w": 54,
+"h": 55,
+"name": "Winning"
+},
+"Quince_Doppel_Hero.Skills.BestFootForward": {
+"x": 674,
+"y": 857,
+"w": 53,
+"h": 54,
+"name": "Best Foot Forward"
+},
+"Quince_Doppel_Hero.Skills.Bolster": {
+"x": 729,
+"y": 857,
+"w": 54,
+"h": 54,
+"name": "Bolster"
+},
+"Quince_Doppel_Hero.Skills.HeroPose": {
+"x": 785,
+"y": 857,
+"w": 55,
+"h": 54,
+"name": "Hero Pose"
+},
+"Quince_Doppel_Hero.Skills.Inspire": {
+"x": 842,
+"y": 857,
+"w": 55,
+"h": 57,
+"name": "Inspire"
+},
+"Quince_Doppel_Hero.Skills.JacksCache": {
+"x": 899,
+"y": 857,
+"w": 53,
+"h": 54,
+"name": "Jack's Cache"
+},
+"Quince_Doppel_Hero.Skills.JustCompensation": {
+"x": 954,
+"y": 857,
+"w": 55,
+"h": 54,
+"name": "Just Compensation"
+},
+"Quince_Doppel_Hero.Skills.LeanOnMe": {
+"x": 0,
+"y": 916,
+"w": 55,
+"h": 57,
+"name": "Lean on Me"
+},
+"Quince_Doppel_Hero.Skills.OnMyMark": {
+"x": 57,
+"y": 916,
+"w": 61,
+"h": 63,
+"name": "On My Mark"
+},
+"Quince_Doppel_Hero.Skills.Persistence": {
+"x": 120,
+"y": 916,
+"w": 61,
+"h": 63,
+"name": "Persistence"
+},
+"Quince_Doppel_Hero.Skills.PromotetheRanks": {
+"x": 183,
+"y": 916,
+"w": 55,
+"h": 56,
+"name": "Promote the Ranks"
+},
+"Quince_Doppel_Hero.Skills.Resolute": {
+"x": 240,
+"y": 916,
+"w": 55,
+"h": 56,
+"name": "Resolute"
+},
+"Quince_Doppel_Hero.Skills.TakeTheirFreedom": {
+"x": 297,
+"y": 916,
+"w": 55,
+"h": 55,
+"name": "Take Their Freedom"
+},
+"Quince_Doppel_Hero.Skills.YouHaveMyShield": {
+"x": 354,
+"y": 916,
+"w": 54,
+"h": 54,
+"name": "You Have My Shield"
+},
+"Quince_Doppel_Skills.ActionSkill.Skill_SummonDigiJack": {
+"x": 410,
+"y": 916,
+"w": 225,
+"h": 92,
+"name": "Expendable Assets"
+},
+"Quince_Doppel_Streaming.ActionSkill.Skill_Doppelganging": {
+"x": 637,
+"y": 916,
+"w": 225,
+"h": 92,
+"name": "Expendable Assets"
+}
+}
+}

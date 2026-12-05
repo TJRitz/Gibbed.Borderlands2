@@ -106,6 +106,10 @@
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— Add Weapon and Add Item open a picker instead of building a blank gun from the first part in every pool. Pick a type — revolvers, SMGs, launchers, Eridian guns, shields, class mods, grenade mods, artifacts — or pick a unique by name (the Serpens, the Nemesis, the rest of the pearlescents and uniques), choose the manufacturer, rarity and level, and the gear is built legitimate from the game's part tables: family-matched body and barrel, the right grade. Every part stays changeable afterwards in the slot editors, same as always." />
                     </TextBlock>
+                    <TextBlock Text="Real skill pictures" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Every skill tile shows the skill's actual in-game icon now — all 509 across Borderlands 1, Borderlands 2 and The Pre-Sequel, action skills included. A modded skill the editor doesn't know shows no picture rather than a wrong one." />
+                    </TextBlock>
                     <TextBlock Text="Snappier lists" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— Part effect text is worked out once and remembered, instead of being rebuilt every time a list draws. Big dropdowns open faster and scrolling stays smooth." />

@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.Bl1ProgressView"
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.Bl1ProgressView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -67,6 +67,17 @@
                         ToolTip="{Binding Path=ToolTipText}">
                     <cal:Message.Attach>[Event Click] = [Action AddSkillPoint($dataContext)]; [Event MouseEnter] = [Action ShowSkillDetail($dataContext)]</cal:Message.Attach>
                     <StackPanel>
+                        <Image Source="{Binding Path=Icon}" Height="40" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,2">
+                            <Image.Style>
+                                <Style TargetType="{x:Type Image}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Path=Icon}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
                         <TextBlock Text="{Binding Path=DisplayName}"
                                    TextWrapping="Wrap"
                                    TextAlignment="Center"

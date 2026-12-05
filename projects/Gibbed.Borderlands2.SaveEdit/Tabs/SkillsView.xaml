@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -94,6 +94,17 @@
                         MouseEnter="SkillTile_MouseEnter"
                         MouseRightButtonUp="SkillTile_RightClick">
                     <StackPanel>
+                        <Image Source="{Binding Path=Icon}" Height="40" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,2">
+                            <Image.Style>
+                                <Style TargetType="{x:Type Image}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Path=Icon}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
                         <TextBlock Text="{Binding Path=DisplayName}"
                                    TextWrapping="Wrap"
                                    TextAlignment="Center"

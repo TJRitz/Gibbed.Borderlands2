@@ -1153,6 +1153,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Info.Name; }
         }
 
+        public System.Windows.Media.ImageSource Icon
+        {
+            get { return SkillIcons.GetIcon(this._Info.Asset); }
+        }
+
         public int Points
         {
             get { return this._Points; }

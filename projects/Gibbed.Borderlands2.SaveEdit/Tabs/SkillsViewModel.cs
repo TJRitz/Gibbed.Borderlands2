@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -1503,6 +1503,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         public string Code
         {
             get { return this.Data.Skill; }
+        }
+
+        // Real in-game skill icon (Dec 5 2026); null for
+        // modded skills the icon set does not know.
+        public System.Windows.Media.ImageSource Icon
+        {
+            get { return SkillIcons.GetIcon(this.Code); }
         }
 
         public string DisplayName { get; private set; }
