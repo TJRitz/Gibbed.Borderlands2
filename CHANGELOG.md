@@ -18,6 +18,7 @@ those lines into that version's section.
 - **A real Add Weapon / Add Item picker for Borderlands 1**: Add Weapon and Add Item open a picker instead of building a blank gun from the first part in every pool. Pick a type — revolvers, SMGs, launchers, Eridian guns, shields, class mods, grenade mods, artifacts — or pick a unique by name (the Serpens, the Nemesis, the rest of the pearlescents and uniques), choose the manufacturer, rarity and level, and the gear is built legitimate from the game's part tables: family-matched body and barrel, the right grade, sample-verified parts where the game itself uses them. Every part stays changeable afterwards in the slot editors, same as always.
 
 ### Fixed
+- **Dropdowns open downward**: lists near the bottom of the window (Prefix and Title in the Hybrid builder) used to flip upward when their tall lists did not fit below. Dropdown height is capped now, so every list opens downward and scrolls inside itself.
 - **Borderlands 1 challenge records read correctly**: the old reader split each challenge record as a two-byte id plus a type byte, which mislabeled every challenge (Shots Fired read as "1621"). Records now split the game's way — byte id, short, value — so names, levels and values all line up, and untouched saves still write back byte-for-byte identical.
 
 ## [1.3.0] - 2026-12-05

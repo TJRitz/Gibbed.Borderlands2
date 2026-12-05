@@ -19,6 +19,18 @@ namespace Gibbed.Borderlands2.SaveEdit
     {
         private ContentPresenter _ContentSite;
 
+        static TjComboBox()
+        {
+            // Terry, Dec 5 2026: dropdowns near the bottom of the window
+            // (Prefix/Title in the Hybrid builder) flipped upward because
+            // their tall lists did not fit below. Cap the popup height so
+            // lists open downward and scroll inside themselves. Applied to
+            // every ComboBox in the app, not just this subclass.
+            ComboBox.MaxDropDownHeightProperty.OverrideMetadata(
+                typeof(ComboBox),
+                new FrameworkPropertyMetadata(300.0));
+        }
+
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
