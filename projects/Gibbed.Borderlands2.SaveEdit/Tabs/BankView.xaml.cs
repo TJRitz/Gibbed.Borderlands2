@@ -48,8 +48,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Loaded runs after the view is safely hosted.
             this.Loaded += this.OnViewLoaded;
             this.Unloaded += this.OnViewUnloaded;
-
-        };
         }
 
         private BankViewModel ViewModel
