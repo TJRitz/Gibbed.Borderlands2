@@ -85,6 +85,7 @@
                      the main toolbar matches the panel toolbars. -->
                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                     <Setter Property="Height" Value="32" />
+                    <Setter Property="MinWidth" Value="110" />
                     <Setter Property="Padding" Value="6,3" />
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="VerticalAlignment" Value="Center" />
@@ -202,7 +203,7 @@
             <ComboBox x:Name="SectionPicker"
                       SelectedIndex="{Binding Path=SelectedSectionIndex, Mode=OneWay}"
                       SelectionChanged="OnSectionPickerSelectionChanged"
-                      Width="180"
+                      Width="200"
                       Margin="8,0,0,0"
                       VerticalAlignment="Center"
                       Focusable="False"
@@ -237,7 +238,7 @@
                  stretch is set here directly. -->
             <ComboBox x:Name="InventoryViewPicker"
                       SelectedIndex="{Binding Path=InventoryViewIndex, Mode=TwoWay}"
-                      Width="170"
+                      Width="200"
                       Margin="8,2,0,2"
                       VerticalAlignment="Stretch"
                       Focusable="False"
@@ -274,7 +275,7 @@
             <ComboBox x:Name="GamePicker"
                       SelectedIndex="{Binding Path=GameIndex, Mode=TwoWay}"
                       IsEnabled="{Binding Path=IsGameSwitcherEnabled}"
-                      Width="150"
+                      Width="200"
                       Margin="8,0,0,0"
                       VerticalAlignment="Center"
                       Focusable="False"
@@ -551,7 +552,7 @@
                            Text="{Binding Path=ProfilePath, TargetNullValue='choose profile bin here'}" />
                 <Button>
                     <c:Message.Attach>[Event Click] = [Action ReadProfile]</c:Message.Attach>
-                    <TextBlock Text="browse" VerticalAlignment="Center" />
+                    <TextBlock Text="Browse" VerticalAlignment="Center" />
                 </Button>
             </StackPanel>
             <!-- Save Library sidebar (2026-12-02): the sliding
@@ -717,7 +718,7 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
                         <StackPanel>
-                            <TextBlock Text="no save open yet"
+                            <TextBlock Text="No Save Open Yet"
                                        FontSize="18"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjAccent}" />
@@ -744,7 +745,7 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
                         <StackPanel>
-                            <TextBlock Text="no profile open yet"
+                            <TextBlock Text="No Profile Open Yet"
                                        FontSize="18"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjAccent}" />

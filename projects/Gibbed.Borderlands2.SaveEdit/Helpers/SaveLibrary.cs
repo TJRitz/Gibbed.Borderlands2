@@ -1,4 +1,4 @@
-/* Borderlands 2 Save Editor -- TJRitz fork addition (2026-12-02).
+﻿/* Borderlands 2 Save Editor -- TJRitz fork addition (2026-12-02).
  *
  * Save Library: discovery, describing and grouping behind the
  * save library sidebar.
@@ -861,6 +861,24 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // folders still cover the usual installs.
             }
             return folders;
+        }
+
+        // Every .sav under a folder, searched through its
+        // subfolders (2026-12-05, Terry's Search Saves report:
+        // BL2/TPS saves live one level down in SaveData\<SteamID>,
+        // and a flat listing of SaveData found none). A folder
+        // that cannot be listed is skipped, never fatal.
+        public static List<string> CollectSaveFiles(string folder)
+        {
+            var found = new List<string>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrEmpty(folder) == false &&
+                Directory.Exists(folder) == true)
+            {
+                AddFolderFiles(folder, recursive: true, found, seen);
+            }
+            found.Sort(StringComparer.OrdinalIgnoreCase);
+            return found;
         }
 
         private static List<string> SafeSubdirectories(string folder)

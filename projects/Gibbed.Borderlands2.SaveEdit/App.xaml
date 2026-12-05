@@ -57,7 +57,9 @@
             <Style x:Key="TjUpDownBaseStyle"
                    TargetType="{x:Type Control}">
                 <Setter Property="Background"
-                        Value="{DynamicResource TjButtonBackground}" />
+                        Value="{DynamicResource TjControlBackground}" />
+                <Setter Property="MinHeight"
+                        Value="32" />
                 <Setter Property="Foreground"
                         Value="{DynamicResource TjText}" />
                 <Setter Property="BorderBrush"

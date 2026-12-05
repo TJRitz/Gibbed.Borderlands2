@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Borderlands 2 Save Editor - TJRitz fork addition (2026-11-29).
  *
  * Black market tab: Black Market upgrades (SDUs) bought from Crazy Earl.
@@ -50,27 +50,27 @@
         <TextBlock Margin="3"
                    TextWrapping="Wrap"
                    FontWeight="Bold"
-                   Text="black market upgrades — the number of upgrades bought from crazy earl's black market. each one raises the max for that ammo pool, your backpack, or your bank." />
+                   Text="Black market upgrades — the number of upgrades bought from crazy earl's black market. each one raises the max for that ammo pool, your backpack, or your bank." />
         <TextBlock Margin="3"
                    TextWrapping="Wrap"
-                   Text="ammo rows also show how much ammo you hold right now — type any amount, even past the max. the safe max is the most a pool can hold without the game zeroing it out; past that the row warns you but never stops you. amounts above your current max get trimmed back on load unless the upgrades support them — the safe max button raises both together." />
+                   Text="Ammo rows also show how much ammo you hold right now — type any amount, even past the max. the safe max is the most a pool can hold without the game zeroing it out; past that the row warns you but never stops you. amounts above your current max get trimmed back on load unless the upgrades support them — the safe max button raises both together." />
         <TextBlock Margin="3"
                    TextWrapping="Wrap"
-                   Text="the bank's slot cap (maxbankslots) lives in the raw tab." />
+                   Text="The bank's slot cap (maxbankslots) lives in the raw tab." />
         <StackPanel Orientation="Horizontal">
             <Button Margin="3"
-                    Content="max all"
-                    ToolTip="buy every black market upgrade to the most the game sells">
+                    Content="Max All"
+                    ToolTip="Buy every black market upgrade to the most the game sells">
                 <cal:Message.Attach>[Event Click] = [Action DoMaxAll]</cal:Message.Attach>
             </Button>
             <Button Margin="3"
-                    Content="fill all ammo"
-                    ToolTip="set every ammo pool (grenades included) to the max its current upgrades allow — amounts already above the max are left alone">
+                    Content="Fill All Ammo"
+                    ToolTip="Set every ammo pool (grenades included) to the max its current upgrades allow — amounts already above the max are left alone">
                 <cal:Message.Attach>[Event Click] = [Action DoFillAmmo]</cal:Message.Attach>
             </Button>
             <Button Margin="3"
-                    Content="safe max all"
-                    ToolTip="put every ammo pool at its safe max: the most upgrades and ammo it can hold without the game zeroing it out">
+                    Content="Safe Max All"
+                    ToolTip="Put every ammo pool at its safe max: the most upgrades and ammo it can hold without the game zeroing it out">
                 <cal:Message.Attach>[Event Click] = [Action DoSafeMaxAll]</cal:Message.Attach>
             </Button>
         </StackPanel>
@@ -90,13 +90,13 @@
                        Width="80"
                        TextAlignment="Center"
                        Foreground="{DynamicResource TjTextMuted}"
-                       Text="upgrades" />
+                       Text="Upgrades" />
             <TextBlock Grid.Column="2"
                        Margin="6,0"
                        Width="140"
                        TextAlignment="Center"
                        Foreground="{DynamicResource TjTextMuted}"
-                       Text="ammo held" />
+                       Text="Ammo Held" />
         </Grid>
         <ItemsControl ItemsSource="{Binding Path=Upgrades}">
             <ItemsControl.ItemTemplate>
@@ -134,8 +134,8 @@
                                     Foreground="{DynamicResource TjText}" />
                         <Button Grid.Column="3"
                                 Margin="3,0"
-                                Content="safe max"
-                                ToolTip="raise this pool's upgrades and ammo to its safe max — the most it can hold without the game zeroing it out"
+                                Content="Safe Max"
+                                ToolTip="Raise this pool's upgrades and ammo to its safe max — the most it can hold without the game zeroing it out"
                                 Visibility="{Binding Path=ShowSafeMaxButton, Converter={StaticResource BooleanToVisibilityConverter1}}">
                             <cal:Message.Attach>[Event Click] = [Action DoSafeMax]</cal:Message.Attach>
                         </Button>
@@ -152,7 +152,7 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <Expander Header="currency"
+        <Expander Header="Currency"
                   IsExpanded="True"
                   Margin="0,10,0,0">
             <StackPanel>
@@ -175,8 +175,8 @@
                                         Foreground="{DynamicResource TjText}" />
                     <Button Grid.Column="2"
                             Margin="3,0"
-                            Content="max"
-                            ToolTip="set credits to the stock cap (99,999,999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
+                            Content="Max"
+                            ToolTip="Set credits to the stock cap (99,999,999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
                         <cal:Message.Attach>[Event Click] = [Action DoMaxCredits]</cal:Message.Attach>
                     </Button>
                 </Grid>
@@ -199,8 +199,8 @@
                                         Foreground="{DynamicResource TjText}" />
                     <Button Grid.Column="2"
                             Margin="3,0"
-                            Content="max"
-                            ToolTip="set to the stock cap (500) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
+                            Content="Max"
+                            ToolTip="Set to the stock cap (500) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
                         <cal:Message.Attach>[Event Click] = [Action DoMaxEridium]</cal:Message.Attach>
                     </Button>
                 </Grid>
@@ -224,8 +224,8 @@
                                         Foreground="{DynamicResource TjText}" />
                     <Button Grid.Column="2"
                             Margin="3,0"
-                            Content="max"
-                            ToolTip="set seraph crystals to the stock cap (999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
+                            Content="Max"
+                            ToolTip="Set seraph crystals to the stock cap (999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
                         <cal:Message.Attach>[Event Click] = [Action DoMaxSeraph]</cal:Message.Attach>
                     </Button>
                 </Grid>
@@ -249,14 +249,14 @@
                                         Foreground="{DynamicResource TjText}" />
                     <Button Grid.Column="2"
                             Margin="3,0"
-                            Content="max"
-                            ToolTip="set torgue tokens to the stock cap (999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
+                            Content="Max"
+                            ToolTip="Set torgue tokens to the stock cap (999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
                         <cal:Message.Attach>[Event Click] = [Action DoMaxTorgue]</cal:Message.Attach>
                     </Button>
                 </Grid>
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
-                           Text="amounts above the stock caps are allowed — the game trims them back on load unless the currency-cap Game Patch (Settings) is applied. Golden Keys live in profile.bin — those are in the Profile tab." />
+                           Text="Amounts above the stock caps are allowed — the game trims them back on load unless the currency-cap Game Patch (Settings) is applied. Golden Keys live in profile.bin — those are in the Profile tab." />
             </StackPanel>
         </Expander>
     </StackPanel>

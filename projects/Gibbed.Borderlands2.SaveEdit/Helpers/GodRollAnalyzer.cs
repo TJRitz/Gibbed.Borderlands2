@@ -1,4 +1,4 @@
-// Added 2026-12-01: god-roll detector for the weapon browser
+﻿// Added 2026-12-01: god-roll detector for the weapon browser
 // (TJ Ritz's fork, zlib). Rules (TJ-tunable, documented in
 // docs/gear-stat-data.md): every legal part in every slot of the
 // gun's balance is tried; the score is the stat engine's
@@ -504,22 +504,22 @@ namespace Gibbed.Borderlands2.SaveEdit
             switch (family)
             {
                 case "Pistols":
-                    typeKey = "pistol";
+                    typeKey = "Pistol";
                     break;
                 case "SMGs":
-                    typeKey = "smg";
+                    typeKey = "SMG";
                     break;
                 case "Shotguns":
-                    typeKey = "shotgun";
+                    typeKey = "Shotgun";
                     break;
                 case "Sniper Rifles":
-                    typeKey = "sniper";
+                    typeKey = "Sniper";
                     break;
                 case "Assault Rifles":
-                    typeKey = "assault rifle";
+                    typeKey = "Assault Rifle";
                     break;
                 case "Launchers":
-                    typeKey = "rocket launcher";
+                    typeKey = "Rocket Launcher";
                     break;
                 default:
                     return null;
@@ -537,16 +537,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                 string current;
                 switch (kv.Key)
                 {
-                    case "grip":
+                    case "Grip":
                         current = weapon.GripPart;
                         break;
-                    case "sight":
+                    case "Sight":
                         current = weapon.SightPart;
                         break;
-                    case "stock":
+                    case "Stock":
                         current = weapon.StockPart;
                         break;
-                    case "accessory #1":
+                    case "Accessory #1":
                         current = weapon.Accessory1Part;
                         break;
                     default:

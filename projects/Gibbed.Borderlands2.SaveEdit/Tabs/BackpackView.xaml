@@ -109,6 +109,7 @@
                      sits low in its button. -->
                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                     <Setter Property="Height" Value="32" />
+                    <Setter Property="MinWidth" Value="110" />
                     <Setter Property="Padding" Value="6,3" />
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="VerticalAlignment" Value="Center" />
@@ -724,6 +725,7 @@
                      sits low in its button. -->
                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                     <Setter Property="Height" Value="32" />
+                    <Setter Property="MinWidth" Value="110" />
                     <Setter Property="Padding" Value="6,3" />
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="VerticalAlignment" Value="Center" />
@@ -751,7 +753,7 @@
                 </Style>
             </WrapPanel.Resources>
 
-            <TextBlock Text="sync parts:"
+            <TextBlock Text="Sync Parts:"
                        VerticalAlignment="Center"
                        Margin="0,0,4,4" />
             <ComboBox Width="150" Height="32"
@@ -759,7 +761,7 @@
                       Style="{StaticResource {x:Type ComboBox}}"
                       ItemsSource="{Binding Path=SyncPartsKinds}"
                       SelectedItem="{Binding Path=SelectedSyncPartsKind, Mode=TwoWay}"
-                      ToolTip="sync weapons or items"
+                      ToolTip="Sync Weapons or Items"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
             <ComboBox Width="150" Height="32"
@@ -767,7 +769,7 @@
                       Style="{StaticResource {x:Type ComboBox}}"
                       ItemsSource="{Binding Path=SyncPartsTypes}"
                       SelectedItem="{Binding Path=SelectedSyncPartsType, Mode=TwoWay}"
-                      ToolTip="which type to sync"
+                      ToolTip="Which Type to Sync"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
             <ComboBox Width="150" Height="32"
@@ -775,7 +777,7 @@
                       Style="{StaticResource {x:Type ComboBox}}"
                       ItemsSource="{Binding Path=SyncPartsAspects}"
                       SelectedItem="{Binding Path=SelectedSyncPartsAspect, Mode=TwoWay}"
-                      ToolTip="which part to copy (the list depends on weapons or items above)"
+                      ToolTip="Which part to copy (the list depends on weapons or items above)"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
             <Button x:Name="SyncPartsFromSelectedSlot"
@@ -973,9 +975,9 @@
             <CheckBox Margin="12,0,0,0"
                       VerticalAlignment="Center"
                       Foreground="{DynamicResource TjText}"
-                      Content="disable sanity checker (keep modded parts as-is)"
+                      Content="Disable Sanity Checker (Keep Modded Parts As-Is)"
                       IsChecked="{Binding Path=DisableSanityChecker, Mode=TwoWay}"
-                      ToolTip="turn the sanity checker off so modded parts are kept as-is for saves and codes opened or pasted afterwards" />
+                      ToolTip="Turn the sanity checker off so modded parts are kept as-is for saves and codes opened or pasted afterwards" />
         </WrapPanel>
         <Grid>
             <Grid.ColumnDefinitions>

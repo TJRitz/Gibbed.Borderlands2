@@ -1,4 +1,4 @@
-// Added 2026-11-30: "Add TJ's Presets" (TJ Ritz's fork of Gibbed's
+﻿// Added 2026-11-30: "Add TJ's Presets" (TJ Ritz's fork of Gibbed's
 // Borderlands 2 Save Editor, zlib license, see LICENSE.txt). Shared by
 // the Backpack and Bank tabs: the button next to Sync Parts applies
 // Terry's Perfect parts to every weapon of the selected sync type.
@@ -74,17 +74,17 @@ namespace Gibbed.Borderlands2.SaveEdit
     internal static class TJPerfect
     {
         // The sync dropdown's lowercase aspect strings, in the order
-        // "all parts" applies them.
+        // "All Parts" applies them.
         private static readonly string[] _OrderedAspects = new[]
         {
-            "sight",
-            "grip",
-            "stock",
-            "accessory #1",
+            "Sight",
+            "Grip",
+            "Stock",
+            "Accessory #1",
             // Phase 1: The Pre-Sequel's second accessory slot
             // (Piercing Rounds). BL2 tables never list it, so BL2
             // presets are unchanged.
-            "accessory #2",
+            "Accessory #2",
         };
 
         // Phase 1 (unified editor): TJ's Perfect for The Pre-Sequel
@@ -98,69 +98,69 @@ namespace Gibbed.Borderlands2.SaveEdit
         private const string _PiercingRounds =
             "GD_Weap_Accessories.Moonstone.Moonstone_Attachment_PiercingRounds";
 
-        // Preset tables: sync weapon-type string ("shotgun", "pistol",
-        // "smg", "sniper", "assault rifle", "rocket launcher") ->
+        // Preset tables: sync weapon-type string ("Shotgun", "Pistol",
+        // "SMG", "Sniper", "Assault Rifle", "Rocket Launcher") ->
         // aspect -> candidate part paths in priority order. The first
         // candidate present in the gun's own balance pool wins.
         private static readonly Dictionary<string, Dictionary<string, string[]>> _Preset1 =
             new Dictionary<string, Dictionary<string, string[]>>
         {
             {
-                "pistol",
+                "Pistol",
                 new Dictionary<string, string[]>
                 {
-                    { "sight", new[] { "GD_Weap_Pistol.Sight.Pistol_Sight_Maliwan" } },
-                    { "grip", new[] { "GD_Weap_Pistol.Grip.Pistol_Grip_Jakobs" } },
-                    { "accessory #1", new[] { "GD_Weap_Pistol.Accessory.Pistol_Accessory_Tech_2_Damage" } },
+                    { "Sight", new[] { "GD_Weap_Pistol.Sight.Pistol_Sight_Maliwan" } },
+                    { "Grip", new[] { "GD_Weap_Pistol.Grip.Pistol_Grip_Jakobs" } },
+                    { "Accessory #1", new[] { "GD_Weap_Pistol.Accessory.Pistol_Accessory_Tech_2_Damage" } },
                 }
             },
             {
-                "smg",
+                "SMG",
                 new Dictionary<string, string[]>
                 {
-                    { "sight", new[] { "GD_Weap_SMG.Sight.SMG_Sight_Maliwan" } },
-                    { "grip", new[] { "GD_Weap_SMG.Grip.SMG_Grip_Dahl" } },
-                    { "stock", new[] { "GD_Weap_SMG.Stock.SMG_Stock_Dahl" } },
-                    { "accessory #1", new[] { "GD_Weap_SMG.Accessory.SMG_Accessory_Body2_Damage" } },
+                    { "Sight", new[] { "GD_Weap_SMG.Sight.SMG_Sight_Maliwan" } },
+                    { "Grip", new[] { "GD_Weap_SMG.Grip.SMG_Grip_Dahl" } },
+                    { "Stock", new[] { "GD_Weap_SMG.Stock.SMG_Stock_Dahl" } },
+                    { "Accessory #1", new[] { "GD_Weap_SMG.Accessory.SMG_Accessory_Body2_Damage" } },
                 }
             },
             {
-                "sniper",
+                "Sniper",
                 new Dictionary<string, string[]>
                 {
-                    { "sight", new[] { "GD_Weap_SniperRifles.Sight.Sniper_Sight_Maliwan", "GD_Anemone_Weap_SniperRifles.Sight.Sniper_Sight_Maliwan" } },
-                    { "grip", new[] { "GD_Weap_SniperRifles.Grip.SR_Grip_Jakobs", "GD_Anemone_Weap_SniperRifles.Grip.SR_Grip_Jakobs" } },
-                    { "stock", new[] { "GD_Weap_SniperRifles.Stock.SR_Stock_Dahl", "GD_Anemone_Weap_SniperRifles.Stock.SR_Stock_Dahl" } },
-                    { "accessory #1", new[] { "GD_Weap_SniperRifles.Accessory.Sniper_Accessory_Mount3_Damage" } },
+                    { "Sight", new[] { "GD_Weap_SniperRifles.Sight.Sniper_Sight_Maliwan", "GD_Anemone_Weap_SniperRifles.Sight.Sniper_Sight_Maliwan" } },
+                    { "Grip", new[] { "GD_Weap_SniperRifles.Grip.SR_Grip_Jakobs", "GD_Anemone_Weap_SniperRifles.Grip.SR_Grip_Jakobs" } },
+                    { "Stock", new[] { "GD_Weap_SniperRifles.Stock.SR_Stock_Dahl", "GD_Anemone_Weap_SniperRifles.Stock.SR_Stock_Dahl" } },
+                    { "Accessory #1", new[] { "GD_Weap_SniperRifles.Accessory.Sniper_Accessory_Mount3_Damage" } },
                 }
             },
             {
-                "assault rifle",
+                "Assault Rifle",
                 new Dictionary<string, string[]>
                 {
-                    { "sight", new[] { "GD_Weap_AssaultRifle.Sight.AR_Sight_Vladof" } },
-                    { "grip", new[] { "GD_Weap_AssaultRifle.Grip.AR_Grip_Jakobs" } },
-                    { "stock", new[] { "GD_Weap_AssaultRifle.Stock.AR_Stock_Dahl" } },
-                    { "accessory #1", new[] { "GD_Weap_AssaultRifle.Accessory.AR_Accessory_BanditClamp_Damage" } },
+                    { "Sight", new[] { "GD_Weap_AssaultRifle.Sight.AR_Sight_Vladof" } },
+                    { "Grip", new[] { "GD_Weap_AssaultRifle.Grip.AR_Grip_Jakobs" } },
+                    { "Stock", new[] { "GD_Weap_AssaultRifle.Stock.AR_Stock_Dahl" } },
+                    { "Accessory #1", new[] { "GD_Weap_AssaultRifle.Accessory.AR_Accessory_BanditClamp_Damage" } },
                 }
             },
             {
-                "shotgun",
+                "Shotgun",
                 new Dictionary<string, string[]>
                 {
-                    { "sight", new[] { "GD_Weap_Shotgun.Sight.SG_Sight_Torgue" } },
-                    { "grip", new[] { "GD_Weap_Shotgun.Grip.SG_Grip_Jakobs" } },
-                    { "stock", new[] { "GD_Weap_Shotgun.Stock.SG_Stock_Hyperion" } },
-                    { "accessory #1", new[] { "GD_Weap_Shotgun.Accessory.SG_Accessory_VerticalGrip" } },
+                    { "Sight", new[] { "GD_Weap_Shotgun.Sight.SG_Sight_Torgue" } },
+                    { "Grip", new[] { "GD_Weap_Shotgun.Grip.SG_Grip_Jakobs" } },
+                    { "Stock", new[] { "GD_Weap_Shotgun.Stock.SG_Stock_Hyperion" } },
+                    { "Accessory #1", new[] { "GD_Weap_Shotgun.Accessory.SG_Accessory_VerticalGrip" } },
                 }
             },
             {
-                "rocket launcher",
+                "Rocket Launcher",
                 new Dictionary<string, string[]>
                 {
-                    { "sight", new[] { "GD_Weap_Launchers.Sight.RL_Sight_Torgue" } },
-                    { "grip", new[] { "GD_Weap_Launchers.Grip.L_Grip_Torgue" } },
-                    { "accessory #1", new[] { "GD_Weap_Launchers.Accessory.RL_Accessory_TipCover_Damage" } },
+                    { "Sight", new[] { "GD_Weap_Launchers.Sight.RL_Sight_Torgue" } },
+                    { "Grip", new[] { "GD_Weap_Launchers.Grip.L_Grip_Torgue" } },
+                    { "Accessory #1", new[] { "GD_Weap_Launchers.Accessory.RL_Accessory_TipCover_Damage" } },
                 }
             },
         };
@@ -172,61 +172,61 @@ namespace Gibbed.Borderlands2.SaveEdit
             new Dictionary<string, Dictionary<string, string[]>>
         {
             {
-                "pistol",
+                "Pistol",
                 new Dictionary<string, string[]>
                 {
-                    { "sight", new[] { "GD_Weap_Pistol.Sight.Pistol_Sight_Maliwan" } },
-                    { "grip", new[] { "GD_Weap_Pistol.Grip.Pistol_Grip_Jakobs" } },
-                    { "accessory #1", new[] { "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double" } },
+                    { "Sight", new[] { "GD_Weap_Pistol.Sight.Pistol_Sight_Maliwan" } },
+                    { "Grip", new[] { "GD_Weap_Pistol.Grip.Pistol_Grip_Jakobs" } },
+                    { "Accessory #1", new[] { "GD_Weap_Pistol.Accessory.Pistol_Accessory_Laser_Double" } },
                 }
             },
             {
-                "smg",
+                "SMG",
                 new Dictionary<string, string[]>
                 {
-                    { "sight", new[] { "GD_Weap_SMG.Sight.SMG_Sight_Maliwan" } },
-                    { "grip", new[] { "GD_Weap_SMG.Grip.SMG_Grip_Dahl" } },
-                    { "stock", new[] { "GD_Weap_SMG.Stock.SMG_Stock_Dahl" } },
-                    { "accessory #1", new[] { "GD_Weap_SMG.Accessory.SMG_Accessory_Body3_Accelerated" } },
+                    { "Sight", new[] { "GD_Weap_SMG.Sight.SMG_Sight_Maliwan" } },
+                    { "Grip", new[] { "GD_Weap_SMG.Grip.SMG_Grip_Dahl" } },
+                    { "Stock", new[] { "GD_Weap_SMG.Stock.SMG_Stock_Dahl" } },
+                    { "Accessory #1", new[] { "GD_Weap_SMG.Accessory.SMG_Accessory_Body3_Accelerated" } },
                 }
             },
             {
-                "sniper",
+                "Sniper",
                 new Dictionary<string, string[]>
                 {
-                    { "sight", new[] { "GD_Weap_SniperRifles.Sight.Sniper_Sight_Maliwan", "GD_Anemone_Weap_SniperRifles.Sight.Sniper_Sight_Maliwan" } },
-                    { "grip", new[] { "GD_Weap_SniperRifles.Grip.SR_Grip_Jakobs", "GD_Anemone_Weap_SniperRifles.Grip.SR_Grip_Jakobs" } },
-                    { "stock", new[] { "GD_Weap_SniperRifles.Stock.SR_Stock_Dahl", "GD_Anemone_Weap_SniperRifles.Stock.SR_Stock_Dahl" } },
-                    { "accessory #1", new[] { "GD_Weap_SniperRifles.Accessory.Sniper_Accessory_Bipod2_Critical" } },
+                    { "Sight", new[] { "GD_Weap_SniperRifles.Sight.Sniper_Sight_Maliwan", "GD_Anemone_Weap_SniperRifles.Sight.Sniper_Sight_Maliwan" } },
+                    { "Grip", new[] { "GD_Weap_SniperRifles.Grip.SR_Grip_Jakobs", "GD_Anemone_Weap_SniperRifles.Grip.SR_Grip_Jakobs" } },
+                    { "Stock", new[] { "GD_Weap_SniperRifles.Stock.SR_Stock_Dahl", "GD_Anemone_Weap_SniperRifles.Stock.SR_Stock_Dahl" } },
+                    { "Accessory #1", new[] { "GD_Weap_SniperRifles.Accessory.Sniper_Accessory_Bipod2_Critical" } },
                 }
             },
             {
-                "assault rifle",
+                "Assault Rifle",
                 new Dictionary<string, string[]>
                 {
-                    { "sight", new[] { "GD_Weap_AssaultRifle.Sight.AR_Sight_Vladof" } },
-                    { "grip", new[] { "GD_Weap_AssaultRifle.Grip.AR_Grip_Jakobs" } },
-                    { "stock", new[] { "GD_Weap_AssaultRifle.Stock.AR_Stock_Dahl" } },
-                    { "accessory #1", new[] { "GD_Weap_AssaultRifle.Accessory.AR_Accessory_BanditClamp_Wild" } },
+                    { "Sight", new[] { "GD_Weap_AssaultRifle.Sight.AR_Sight_Vladof" } },
+                    { "Grip", new[] { "GD_Weap_AssaultRifle.Grip.AR_Grip_Jakobs" } },
+                    { "Stock", new[] { "GD_Weap_AssaultRifle.Stock.AR_Stock_Dahl" } },
+                    { "Accessory #1", new[] { "GD_Weap_AssaultRifle.Accessory.AR_Accessory_BanditClamp_Wild" } },
                 }
             },
             {
-                "shotgun",
+                "Shotgun",
                 new Dictionary<string, string[]>
                 {
-                    { "sight", new[] { "GD_Weap_Shotgun.Sight.SG_Sight_Torgue" } },
-                    { "grip", new[] { "GD_Weap_Shotgun.Grip.SG_Grip_Jakobs" } },
-                    { "stock", new[] { "GD_Weap_Shotgun.Stock.SG_Stock_Hyperion" } },
-                    { "accessory #1", new[] { "GD_Weap_Shotgun.Accessory.SG_Accessory_VerticalGrip" } },
+                    { "Sight", new[] { "GD_Weap_Shotgun.Sight.SG_Sight_Torgue" } },
+                    { "Grip", new[] { "GD_Weap_Shotgun.Grip.SG_Grip_Jakobs" } },
+                    { "Stock", new[] { "GD_Weap_Shotgun.Stock.SG_Stock_Hyperion" } },
+                    { "Accessory #1", new[] { "GD_Weap_Shotgun.Accessory.SG_Accessory_VerticalGrip" } },
                 }
             },
             {
-                "rocket launcher",
+                "Rocket Launcher",
                 new Dictionary<string, string[]>
                 {
-                    { "sight", new[] { "GD_Weap_Launchers.Sight.RL_Sight_Torgue" } },
-                    { "grip", new[] { "GD_Weap_Launchers.Grip.L_Grip_Torgue" } },
-                    { "accessory #1", new[] { "GD_Weap_Launchers.Accessory.RL_Accessory_TipCover_Damage" } },
+                    { "Sight", new[] { "GD_Weap_Launchers.Sight.RL_Sight_Torgue" } },
+                    { "Grip", new[] { "GD_Weap_Launchers.Grip.L_Grip_Torgue" } },
+                    { "Accessory #1", new[] { "GD_Weap_Launchers.Accessory.RL_Accessory_TipCover_Damage" } },
                 }
             },
         };
@@ -238,16 +238,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             foreach (var kv in source)
             {
                 var parts = new Dictionary<string, string[]>(kv.Value);
-                parts["accessory #2"] = new[] { _PiercingRounds };
+                parts["Accessory #2"] = new[] { _PiercingRounds };
                 table[kv.Key] = parts;
             }
 
-            table["laser"] = new Dictionary<string, string[]>
+            table["Laser"] = new Dictionary<string, string[]>
             {
-                { "sight", new[] { "GD_Cork_Weap_Lasers.Sight.Laser_Sight_Maliwan" } },
-                { "grip", new[] { "GD_Cork_Weap_Lasers.FrontGrip.Laser_FrontGrip_Dahl" } },
-                { "stock", new[] { "GD_Cork_Weap_Lasers.Stock.Laser_Stock_Dahl" } },
-                { "accessory #2", new[] { _PiercingRounds } },
+                { "Sight", new[] { "GD_Cork_Weap_Lasers.Sight.Laser_Sight_Maliwan" } },
+                { "Grip", new[] { "GD_Cork_Weap_Lasers.FrontGrip.Laser_FrontGrip_Dahl" } },
+                { "Stock", new[] { "GD_Cork_Weap_Lasers.Stock.Laser_Stock_Dahl" } },
+                { "Accessory #2", new[] { _PiercingRounds } },
             };
             return table;
         }
@@ -275,7 +275,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // The aspects a sync-dropdown choice actually applies, in
-        // order: "all parts" expands to every aspect the preset covers
+        // order: "All Parts" expands to every aspect the preset covers
         // for this type; a single aspect comes back only when the
         // preset covers it. Anything else (barrel, body, elemental,
         // material, prefix, title, game stage, level, accessory #2)
@@ -289,7 +289,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 return new string[0];
             }
-            if (aspect == "all parts")
+            if (aspect == "All Parts")
             {
                 var list = new List<string>();
                 foreach (var ordered in _OrderedAspects)
@@ -366,8 +366,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Applies the whole Perfect preset for one weapon type to one
         // gun — the TJ's Picks page calls this, working gun by gun
         // across both tabs, where ApplyPreset's bulk form doesn't fit.
-        // weaponType is the lowercase sync word ("pistol", "smg",
-        // "sniper", "assault rifle", "shotgun", "rocket launcher");
+        // weaponType is the lowercase sync word ("Pistol", "SMG",
+        // "Sniper", "Assault Rifle", "Shotgun", "Rocket Launcher");
         // preset is 1 or 2 (the two accessory variants). Barrel, body,
         // element, manufacturer and grade are never touched.
         public static void ApplyPerfect(
@@ -409,7 +409,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             return ApplyPerfectCore(
                 weapon,
-                "smg",
+                "SMG",
                 preset,
                 new[] { "GD_Weap_SMG.Grip.SMG_Grip_" + grip },
                 new[] { "GD_Weap_SMG.Stock.SMG_Stock_" + stock },
@@ -425,17 +425,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             out int skippedParts)
         {
             var parts = GetPresetParts(weaponType, preset);
-            var aspects = AspectsFor(weaponType, "all parts", preset);
+            var aspects = AspectsFor(weaponType, "All Parts", preset);
             skippedParts = 0;
             int changed = 0;
             foreach (var aspect in aspects)
             {
                 string[] candidates;
-                if (aspect == "grip" && gripOverride != null)
+                if (aspect == "Grip" && gripOverride != null)
                 {
                     candidates = gripOverride;
                 }
-                else if (aspect == "stock" && stockOverride != null)
+                else if (aspect == "Stock" && stockOverride != null)
                 {
                     candidates = stockOverride;
                 }
@@ -467,23 +467,23 @@ namespace Gibbed.Borderlands2.SaveEdit
             string current = null;
             switch (aspect)
             {
-                case "sight":
+                case "Sight":
                     pool = target.SightPartAssets.Cast<string>();
                     current = target.SightPart;
                     break;
-                case "grip":
+                case "Grip":
                     pool = target.GripPartAssets.Cast<string>();
                     current = target.GripPart;
                     break;
-                case "stock":
+                case "Stock":
                     pool = target.StockPartAssets.Cast<string>();
                     current = target.StockPart;
                     break;
-                case "accessory #1":
+                case "Accessory #1":
                     pool = target.Accessory1PartAssets.Cast<string>();
                     current = target.Accessory1Part;
                     break;
-                case "accessory #2":
+                case "Accessory #2":
                     pool = target.Accessory2PartAssets.Cast<string>();
                     current = target.Accessory2Part;
                     break;
@@ -507,19 +507,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 switch (aspect)
                 {
-                    case "sight":
+                    case "Sight":
                         target.SightPart = candidate;
                         break;
-                    case "grip":
+                    case "Grip":
                         target.GripPart = candidate;
                         break;
-                    case "stock":
+                    case "Stock":
                         target.StockPart = candidate;
                         break;
-                    case "accessory #1":
+                    case "Accessory #1":
                         target.Accessory1Part = candidate;
                         break;
-                    case "accessory #2":
+                    case "Accessory #2":
                         target.Accessory2Part = candidate;
                         break;
                 }

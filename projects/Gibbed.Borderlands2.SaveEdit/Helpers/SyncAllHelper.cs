@@ -1,10 +1,10 @@
-// Added 2026-12-01 (TJRitz fork, v1.1): the shared logic behind
+﻿// Added 2026-12-01 (TJRitz fork, v1.1): the shared logic behind
 // Sync All and the per-type TJ's Presets menu, used by both the
 // Backpack and Bank tabs so the two tabs can never drift apart.
 //
 // Sync All raises every weapon and item in the tab to the saved cap
 // (SettingsViewModel.CurrentSyncAllCapLevel: Normal 30, TVHM 50,
-// UVHM 80 + OP level, OP10 max). It reuses the Sync Parts "level"
+// UVHM 80 + OP level, OP10 max). It reuses the Sync Parts "Level"
 // rule — the level is ManufacturerGradeIndex + GameStage, set
 // together — and it NEVER syncs gear down: anything already at or
 // above the cap is left exactly as it is.
@@ -108,7 +108,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Applies one preset-menu entry to the scoped weapons.
         // parameter: "type|preset" or "type|preset|variant", where
-        // type is a sync type ("pistol", "smg", ...) or "all" (each
+        // type is a sync type ("Pistol", "SMG", ...) or "all" (each
         // gun by its own type), preset is 1 or 2, and variant is an
         // SMG grip/stock code (HH, DD, DH, HD). matchedGuns counts
         // scoped guns the entry applies to; changedGuns/changedParts
@@ -167,7 +167,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 matchedGuns++;
                 int skipped;
                 int changed;
-                if (type == "smg" && string.IsNullOrEmpty(variant) == false)
+                if (type == "SMG" && string.IsNullOrEmpty(variant) == false)
                 {
                     changed = TJPerfect.ApplySmgVariantCounted(
                         weapon,
@@ -210,19 +210,19 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             switch (syncType)
             {
-                case "pistol":
+                case "Pistol":
                     return "pistols";
-                case "smg":
+                case "SMG":
                     return "SMGs";
-                case "sniper":
+                case "Sniper":
                     return "sniper rifles";
-                case "assault rifle":
+                case "Assault Rifle":
                     return "assault rifles";
-                case "shotgun":
+                case "Shotgun":
                     return "shotguns";
-                case "rocket launcher":
+                case "Rocket Launcher":
                     return "rocket launchers";
-                case "laser":
+                case "Laser":
                     return "lasers";
                 default:
                     return "weapons";
