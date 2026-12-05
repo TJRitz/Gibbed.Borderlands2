@@ -1,4 +1,4 @@
-<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.ErrorLogView"
+﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.ErrorLogView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -19,6 +19,16 @@
             <Button x:Name="RefreshLog"
                     Content="Refresh"
                     Padding="10,4" />
+            <Button x:Name="ClearLog"
+                    Content="Clear log"
+                    Padding="10,4"
+                    Margin="4,0,0,0"
+                    ToolTip="Wipe this session's log so a problem can be reproduced into a clean one. Archived logs from earlier sessions are kept for a week." />
+            <TextBlock Text="A fresh log starts every time the editor opens; earlier sessions are archived beside it for a week."
+                       VerticalAlignment="Center"
+                       Margin="8,0,0,0"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       TextWrapping="Wrap" />
             <TextBlock Text="{Binding Path=LogLocation}"
                        VerticalAlignment="Center"
                        Margin="8,0,0,0"

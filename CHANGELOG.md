@@ -28,6 +28,7 @@ those lines into that version's section.
 - **Part dropdowns in the editor show effects too**: the Backpack/Bank part combos were using the name-only display while only the Type and Balance combos appended effects — every part row now says what the part does, shields included.
 - **Hybrid builder tidied**: prefixes and titles carry a gun's name and no stats, so they no longer pad every part dropdown with hundreds of dead entries — they live in the Prefix and Title dropdowns where they work. Dropdown groups also start closed now, so every list opens short.
 - **Skill caps corrected**: Rational Anarchist is a 1-point unlock (it showed 1/5), Laser Sight takes 5 ranks (it capped at 1), and Krieg's Bloody Revival was displaying under the wrong name.
+- **A fresh error log every launch**: the error log no longer piles up forever. Each time the editor opens, the previous session's log is archived beside the new one (kept for a week, then pruned) and the live log starts clean with a session header — so a log sent for help shows the session that actually broke. The Error Log tab also got a Clear log button for reproducing a problem into a clean log without relaunching.
 
 ## [1.1.2] - 2026-12-04
 

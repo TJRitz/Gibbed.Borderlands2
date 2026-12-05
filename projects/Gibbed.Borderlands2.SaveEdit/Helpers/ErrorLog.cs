@@ -80,6 +80,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 _Setup = true;
 
+                // Fresh log every launch (Terry, Dec 4 2026): the
+                // previous session's log is archived beside the new
+                // one and kept for a week, so a log someone sends
+                // for help holds only the session that broke.
+                RotateLog();
+
                 AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
 
                 if (Application.Current != null)
@@ -132,6 +138,125 @@ namespace Gibbed.Borderlands2.SaveEdit
             catch
             {
                 // Logging must never break startup.
+            }
+        }
+
+        /// <summary>
+        /// How long archived session logs are kept before they are
+        /// pruned: one week.
+        /// </summary>
+        private static readonly TimeSpan ArchiveRetention = TimeSpan.FromDays(7);
+
+        /// <summary>
+        /// Archives the previous session's log (if it has anything
+        /// in it) as error-log-yyyy-MM-dd_HHmmss.txt beside the
+        /// live log, prunes archives older than a week, and
+        /// starts the new log with a session header. Never throws.
+        /// </summary>
+        public static void RotateLog()
+        {
+            lock (_Lock)
+            {
+                try
+                {
+                    var logPath = LogPath;
+                    var logDir = Path.GetDirectoryName(logPath);
+                    if (string.IsNullOrEmpty(logDir) == false)
+                    {
+                        Directory.CreateDirectory(logDir);
+                    }
+
+                    if (File.Exists(logPath) == true &&
+                        new FileInfo(logPath).Length > 0)
+                    {
+                        var archivePath = Path.Combine(
+                            logDir,
+                            string.Format(
+                                "error-log-{0}.txt",
+                                DateTime.Now.ToString("yyyy-MM-dd_HHmmss")));
+                        if (File.Exists(archivePath) == false)
+                        {
+                            File.Move(logPath, archivePath);
+                        }
+                    }
+
+                    PruneArchives(logDir);
+
+                    File.AppendAllText(
+                        logPath,
+                        string.Format(
+                            "[{0}] SESSION - TJ Ritz's Borderlands Save Editor v{1} started{2}",
+                            DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                            AppInfo.CurrentVersion,
+                            Environment.NewLine));
+                }
+                catch
+                {
+                    // Logging must never break startup.
+                }
+            }
+        }
+
+        private static void PruneArchives(string logDir)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(logDir) == true ||
+                    Directory.Exists(logDir) == false)
+                {
+                    return;
+                }
+
+                var cutoff = DateTime.Now - ArchiveRetention;
+                foreach (var file in Directory.GetFiles(logDir, "error-log-*.txt"))
+                {
+                    try
+                    {
+                        if (File.GetLastWriteTime(file) < cutoff)
+                        {
+                            File.Delete(file);
+                        }
+                    }
+                    catch
+                    {
+                    }
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        /// <summary>
+        /// Clears the live log mid-session (the Error Log tab's
+        /// Clear button): the file restarts from a cleared marker
+        /// so a bug can be reproduced into a clean log without
+        /// relaunching. Archives are untouched. Never throws.
+        /// </summary>
+        public static void Clear()
+        {
+            lock (_Lock)
+            {
+                try
+                {
+                    var logPath = LogPath;
+                    var logDir = Path.GetDirectoryName(logPath);
+                    if (string.IsNullOrEmpty(logDir) == false)
+                    {
+                        Directory.CreateDirectory(logDir);
+                    }
+
+                    File.WriteAllText(
+                        logPath,
+                        string.Format(
+                            "[{0}] SESSION - log cleared by hand; TJ Ritz's Borderlands Save Editor v{1}{2}",
+                            DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                            AppInfo.CurrentVersion,
+                            Environment.NewLine));
+                }
+                catch
+                {
+                }
             }
         }
 
