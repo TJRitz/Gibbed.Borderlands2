@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -80,10 +80,31 @@
             </Grid.ColumnDefinitions>
             <ToolBar Name="ButtonBar"
                      Grid.Column="0">
+            <ToolBar.Resources>
+                <!-- One button uniform everywhere (Terry, Dec 4 2026):
+                     the main toolbar matches the panel toolbars. -->
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="Height" Value="32" />
+                    <Setter Property="Padding" Value="8,3" />
+                    <Setter Property="FontSize" Value="12" />
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                </Style>
+                <Style TargetType="{x:Type xctk:DropDownButton}" BasedOn="{StaticResource {x:Type xctk:DropDownButton}}">
+                    <Setter Property="Height" Value="32" />
+                    <Setter Property="Padding" Value="8,3" />
+                    <Setter Property="FontSize" Value="12" />
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                </Style>
+                <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                    <Setter Property="Height" Value="32" />
+                    <Setter Property="FontSize" Value="12" />
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                </Style>
+            </ToolBar.Resources>
             <Button>
                 <c:Message.Attach>[Event Click] = [Action NewSave]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="New" />
+                    <TextBlock Text="New" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ToolTip>New (Ctrl+N)</Button.ToolTip>
             </Button>
@@ -96,7 +117,7 @@
                             <DataTemplate DataType="gi:PlayerClassDefinition">
                                 <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewSaveFromPlayerClass}"
                                         CommandParameter="{Binding}">
-                                    <Label Content="{Binding Path=Name}" />
+                                    <TextBlock Text="{Binding Path=Name}" VerticalAlignment="Center" />
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -109,21 +130,21 @@
             <Button>
                 <c:Message.Attach>[Event Click] = [Action ReadSave]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Open Save" />
+                    <TextBlock Text="Open Save" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ToolTip>Open Save (Ctrl+O)</Button.ToolTip>
             </Button>
             <Button>
                 <c:Message.Attach>[Event Click] = [Action ReadProfile]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Open Profile" />
+                    <TextBlock Text="Open Profile" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ToolTip>Open profile.bin (Badass Rank / Tokens)</Button.ToolTip>
             </Button>
             <Button IsEnabled="{Binding Path=CanWriteSave}">
                 <c:Message.Attach>[Event Click] = [Action WriteSave]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Save" />
+                    <TextBlock Text="Save" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ToolTip>Save (Ctrl+S)</Button.ToolTip>
             </Button>
@@ -137,7 +158,7 @@
             <Button IsEnabled="{Binding Path=CanWriteSaveAs}">
                 <c:Message.Attach>[Event Click] = [Action WriteSaveAs]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Save As" />
+                    <TextBlock Text="Save As" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ToolTip>Save As (Ctrl+Shift+S)</Button.ToolTip>
             </Button>
@@ -148,14 +169,14 @@
             <Button IsEnabled="{Binding Path=CanWriteSave}">
                 <c:Message.Attach>[Event Click] = [Action WriteSaveToNewSlot]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Save to New Slot" />
+                    <TextBlock Text="Save to New Slot" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ToolTip>Save to the next free slot and remove the old one</Button.ToolTip>
             </Button>
             <Button IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
                 <c:Message.Attach>[Event Click] = [Action WriteProfile]</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Save Profile" />
+                    <TextBlock Text="Save Profile" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ToolTip>Save profile.bin</Button.ToolTip>
             </Button>
@@ -528,7 +549,7 @@
                            Text="{Binding Path=ProfilePath, TargetNullValue='choose profile bin here'}" />
                 <Button>
                     <c:Message.Attach>[Event Click] = [Action ReadProfile]</c:Message.Attach>
-                    <Label Content="browse" />
+                    <TextBlock Text="browse" VerticalAlignment="Center" />
                 </Button>
             </StackPanel>
             <!-- Save Library sidebar (2026-12-02): the sliding
@@ -705,7 +726,7 @@
                                        Margin="0,8,0,14" />
                             <Button HorizontalAlignment="Left">
                                 <c:Message.Attach>[Event Click] = [Action ReadSave]</c:Message.Attach>
-                                <Label Content="Open Save" />
+                                <TextBlock Text="Open Save" VerticalAlignment="Center" />
                             </Button>
                         </StackPanel>
                     </Border>
@@ -732,7 +753,7 @@
                                        Margin="0,8,0,14" />
                             <Button HorizontalAlignment="Left">
                                 <c:Message.Attach>[Event Click] = [Action ReadProfile]</c:Message.Attach>
-                                <Label Content="Open Profile" />
+                                <TextBlock Text="Open Profile" VerticalAlignment="Center" />
                             </Button>
                         </StackPanel>
                     </Border>

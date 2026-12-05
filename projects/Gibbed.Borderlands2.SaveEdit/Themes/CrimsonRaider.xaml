@@ -556,18 +556,18 @@
                                                 Background="{DynamicResource TjAccentDark}"
                                                 CornerRadius="6"
                                                 Opacity="0" />
-                                        <StackPanel Orientation="Horizontal"
-                                                    HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center"
-                                                    Margin="{TemplateBinding Padding}">
+                                        <Grid VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}">
                                             <ContentPresenter Content="{TemplateBinding Content}"
                                                             ContentTemplate="{TemplateBinding ContentTemplate}"
                                                             VerticalAlignment="Center"
                                                             HorizontalAlignment="Center"
+                                                            Margin="0,0,16,0"
                                                             RecognizesAccessKey="True" />
                                             <Grid x:Name="arrowGlyph"
                                                   IsHitTestVisible="False"
-                                                  Margin="6,0,0,0"
+                                                  HorizontalAlignment="Right"
+                                                  Margin="0,0,2,0"
                                                   VerticalAlignment="Center">
                                                 <Path x:Name="Arrow"
                                                       Width="7"
@@ -575,7 +575,7 @@
                                                       Data="M 0,1 C0,1 0,0 0,0 0,0 3,0 3,0 3,0 3,1 3,1 3,1 4,1 4,1 4,1 4,0 4,0 4,0 7,0 7,0 7,0 7,1 7,1 7,1 6,1 6,1 6,1 6,2 6,2 6,2 5,2 5,2 5,2 5,3 5,3 5,3 4,3 4,3 4,3 4,4 4,4 4,4 3,4 3,4 3,4 3,3 3,3 3,3 2,3 2,3 2,3 2,2 2,2 2,2 1,2 1,2 1,2 1,1 1,1 1,1 0,1 0,1 z"
                                                       Fill="{TemplateBinding Foreground}" />
                                             </Grid>
-                                        </StackPanel>
+                                        </Grid>
                                     </Grid>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver"
