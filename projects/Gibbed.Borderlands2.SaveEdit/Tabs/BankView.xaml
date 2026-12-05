@@ -73,15 +73,21 @@
              padding so the whole toolbar fits on one row. -->
         <Style TargetType="Button"
                BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Padding" Value="7,4" />
+            <Setter Property="Padding" Value="6,3" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="MinHeight" Value="28" />
+        </Style>
+        <Style TargetType="ComboBox"
+               BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="Padding" Value="6,3" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinHeight" Value="28" />
         </Style>
         <Style TargetType="{x:Type xctk:DropDownButton}"
                BasedOn="{StaticResource {x:Type xctk:DropDownButton}}">
-            <Setter Property="Padding" Value="7,4" />
+            <Setter Property="Padding" Value="6,3" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Height" Value="30" />
+            <Setter Property="Height" Value="28" />
         </Style>
     </UserControl.Resources>
     <DockPanel Background="{DynamicResource TjBackground}">

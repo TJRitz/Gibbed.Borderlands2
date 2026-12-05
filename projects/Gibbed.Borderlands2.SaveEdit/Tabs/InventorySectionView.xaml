@@ -93,7 +93,7 @@
                          stats, following the last selection on
                          either side. Compact single-line rows —
                          it does not need to be that long. -->
-                    <Border Width="320"
+                    <Border Width="300"
                             Margin="0,0,0,10"
                             Padding="8"
                             Background="{DynamicResource TjSurface}"
@@ -130,7 +130,7 @@
                                         <DataTemplate>
                                             <Grid Margin="0,1">
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="118" />
+                                                    <ColumnDefinition Width="104" />
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
