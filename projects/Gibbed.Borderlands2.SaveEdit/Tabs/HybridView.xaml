@@ -2422,8 +2422,42 @@
         <StackPanel Grid.Row="2"
                     Grid.Column="0"
                     Grid.ColumnSpan="2"
-                    Orientation="Horizontal"
                     Margin="0,8,0,0">
+            <!-- Saved builds (Terry, 2026-12-04): name the build,
+                 keep it, load it back any time. -->
+            <StackPanel Orientation="Horizontal"
+                        Margin="0,0,0,8">
+                <TextBlock Text="Saved builds:"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TjTextMuted}"
+                           Margin="0,0,8,0" />
+                <TextBox Width="220"
+                         Text="{Binding Path=NewBuildName, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="name for this build (blank uses the gear's name)"
+                         Background="{DynamicResource TjControlBackground}"
+                         Foreground="{DynamicResource TjText}"
+                         Margin="0,0,8,0" />
+                <Button x:Name="SaveBuild"
+                        Content="Save Build"
+                        Margin="0,0,16,0"
+                        ToolTip="save the current build under that name" />
+                <ComboBox Width="240"
+                          ItemsSource="{Binding Path=SavedBuilds}"
+                          SelectedItem="{Binding Path=SelectedBuild, Mode=TwoWay}"
+                          DisplayMemberPath="Name"
+                          ToolTip="your saved builds for this game"
+                          Background="{DynamicResource TjControlBackground}"
+                          Foreground="{DynamicResource TjText}"
+                          Margin="0,0,8,0" />
+                <Button x:Name="LoadBuild"
+                        Content="Load Build"
+                        Margin="0,0,8,0"
+                        ToolTip="put the selected saved build back in the builder" />
+                <Button x:Name="DeleteBuild"
+                        Content="Delete Build"
+                        ToolTip="remove the selected saved build" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
             <Button x:Name="AddToBackpack"
                     Content="Add to Backpack"
                     Margin="0,0,8,0"
@@ -2443,6 +2477,7 @@
                     Content="Open in Pending Mission Rewards"
                     Margin="8,0,0,0"
                     ToolTip="Stage this build on the pending mission rewards screen and jump there — attach it to any mission, on any mode, without the backpack round trip" />
+            </StackPanel>
         </StackPanel>
     </Grid>
 </UserControl>

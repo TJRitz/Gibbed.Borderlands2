@@ -7,6 +7,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.ComponentModel.Composition;
 using System.Globalization;
@@ -213,6 +214,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 this.NotifyOfPropertyChange(string.Empty);
             };
+
+            this.EnsureBuildsLoaded();
         }
 
         [Import(typeof(BackpackViewModel))]
@@ -1346,6 +1349,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             this._AssetsBuilt = true;
 
+            // The saved-builds list follows the active game.
+            this.EnsureBuildsLoaded();
+
             // Weapon types: every type any balance belongs to.
             this._WeaponTypeAssets = SanityCheckerSettings.IncludeCurrentValue(
                 BaseWeaponViewModel.CreateAssetList(InfoManager.WeaponBalance.Items
@@ -2157,6 +2163,254 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             InventorySectionViewModel.Current?.DoShowExtras();
+        }
+
+        // Saved builds (Terry, 2026-12-04): name a build, keep
+        // it, load it back any time. A build is stored as its
+        // item code (the same BL2(/BLOZ( code Copy Code makes),
+        // one line per build in hybrid-builds.txt under the
+        // editor's data folder, tagged with its game so BL2
+        // builds never show up in the Pre-Sequel and the other
+        // way around.
+        public class HybridBuild
+        {
+            public string Name { get; set; }
+            public string Code { get; set; }
+            public string Game { get; set; }
+            public bool IsWeapon { get; set; }
+        }
+
+        private readonly System.Collections.Generic.List<HybridBuild> _AllBuilds =
+            new System.Collections.Generic.List<HybridBuild>();
+        private bool _BuildsLoaded;
+        private string _BuildsGame;
+        private HybridBuild _SelectedBuild;
+        private string _NewBuildName = string.Empty;
+
+        public ObservableCollection<HybridBuild> SavedBuilds { get; } =
+            new ObservableCollection<HybridBuild>();
+
+        public HybridBuild SelectedBuild
+        {
+            get { return this._SelectedBuild; }
+            set
+            {
+                if (this._SelectedBuild != value)
+                {
+                    this._SelectedBuild = value;
+                    this.NotifyOfPropertyChange(nameof(SelectedBuild));
+                }
+            }
+        }
+
+        public string NewBuildName
+        {
+            get { return this._NewBuildName; }
+            set
+            {
+                if (this._NewBuildName != value)
+                {
+                    this._NewBuildName = value;
+                    this.NotifyOfPropertyChange(nameof(NewBuildName));
+                }
+            }
+        }
+
+        private static string CurrentGameTag
+        {
+            get
+            {
+                return GameInfo.InfoManager.CurrentGame ==
+                       GameInfo.GameKind.PreSequel
+                    ? "TPS"
+                    : "BL2";
+            }
+        }
+
+        private static string BuildsFilePath
+        {
+            get
+            {
+                var folder = AppPaths.AppDataFolder;
+                return folder == null
+                    ? null
+                    : System.IO.Path.Combine(folder, "hybrid-builds.txt");
+            }
+        }
+
+        private void EnsureBuildsLoaded()
+        {
+            if (this._BuildsLoaded == true && this._BuildsGame == CurrentGameTag)
+            {
+                return;
+            }
+
+            this._BuildsLoaded = true;
+            this._BuildsGame = CurrentGameTag;
+            this._AllBuilds.Clear();
+            try
+            {
+                var path = BuildsFilePath;
+                if (path != null && System.IO.File.Exists(path) == true)
+                {
+                    foreach (var line in System.IO.File.ReadAllLines(path))
+                    {
+                        var fields = line.Split('\t');
+                        if (fields.Length != 4)
+                        {
+                            continue;
+                        }
+
+                        this._AllBuilds.Add(new HybridBuild
+                        {
+                            Name = fields[0],
+                            Game = fields[1],
+                            IsWeapon = fields[2] == "W",
+                            Code = fields[3],
+                        });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ErrorLog.Log("Saved hybrid builds could not be read.", ex);
+            }
+
+            this.SavedBuilds.Clear();
+            foreach (var build in this._AllBuilds.Where(b => b.Game == CurrentGameTag))
+            {
+                this.SavedBuilds.Add(build);
+            }
+
+            this.SelectedBuild = this.SavedBuilds.FirstOrDefault();
+        }
+
+        private void PersistBuilds()
+        {
+            try
+            {
+                var path = BuildsFilePath;
+                if (path == null)
+                {
+                    return;
+                }
+
+                var lines = this._AllBuilds.Select(b => string.Join("\t",
+                    b.Name, b.Game, b.IsWeapon == true ? "W" : "I", b.Code));
+                System.IO.File.WriteAllLines(path, lines);
+            }
+            catch (Exception ex)
+            {
+                ErrorLog.Log("Saved hybrid builds could not be written.", ex);
+            }
+        }
+
+        public void SaveBuild()
+        {
+            this.EnsureBuildsLoaded();
+
+            var name = (this._NewBuildName ?? string.Empty)
+                .Replace("\t", " ").Replace("\r", " ").Replace("\n", " ").Trim();
+            if (name.Length == 0)
+            {
+                name = this.IsItemMode == true
+                    ? this._ItemViewModel.DisplayName
+                    : this._WeaponViewModel.DisplayName;
+            }
+
+            var code = this.IsItemMode == true
+                ? BackpackViewModel.EncodeSlotToCode(this._Item)
+                : BackpackViewModel.EncodeSlotToCode(this._Weapon);
+
+            var existing = this._AllBuilds.FirstOrDefault(b =>
+                b.Game == CurrentGameTag &&
+                string.Equals(b.Name, name, StringComparison.OrdinalIgnoreCase) == true);
+            if (existing != null)
+            {
+                existing.Code = code;
+                existing.IsWeapon = this.IsItemMode == false;
+                this.SelectedBuild = existing;
+            }
+            else
+            {
+                var build = new HybridBuild
+                {
+                    Name = name,
+                    Code = code,
+                    Game = CurrentGameTag,
+                    IsWeapon = this.IsItemMode == false,
+                };
+                this._AllBuilds.Add(build);
+                this.SavedBuilds.Add(build);
+                this.SelectedBuild = build;
+            }
+
+            this.PersistBuilds();
+            this.NewBuildName = string.Empty;
+        }
+
+        public void LoadBuild()
+        {
+            this.EnsureBuildsLoaded();
+            var build = this._SelectedBuild;
+            if (build == null)
+            {
+                return;
+            }
+
+            try
+            {
+                var code = build.Code.Trim();
+                var open = code.IndexOf('(');
+                var close = code.LastIndexOf(')');
+                if (open >= 0 && close > open)
+                {
+                    code = code.Substring(open + 1, close - open - 1);
+                }
+
+                var data = Convert.FromBase64String(code);
+                var packable = BackpackDataHelper.Decode(data, Platform.PC);
+                if (packable is BackpackWeapon weapon)
+                {
+                    this.LoadWeapon(weapon);
+                }
+                else if (packable is BackpackItem item)
+                {
+                    this.LoadItem(item);
+                }
+                else
+                {
+                    MessageBox.Show(
+                        "that saved build could not be read back.",
+                        "load build",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
+            }
+            catch (Exception ex)
+            {
+                ErrorLog.Log("Loading a saved hybrid build failed.", ex);
+                MessageBox.Show(
+                    "that saved build could not be read back.",
+                    "load build",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+
+        public void DeleteBuild()
+        {
+            this.EnsureBuildsLoaded();
+            var build = this._SelectedBuild;
+            if (build == null)
+            {
+                return;
+            }
+
+            this._AllBuilds.Remove(build);
+            this.SavedBuilds.Remove(build);
+            this.SelectedBuild = this.SavedBuilds.FirstOrDefault();
+            this.PersistBuilds();
         }
 
         // True while the user is typing in a text field. The only
