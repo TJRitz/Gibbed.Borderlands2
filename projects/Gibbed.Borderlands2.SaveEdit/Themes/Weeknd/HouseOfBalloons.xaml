@@ -632,12 +632,11 @@
                                           HorizontalAlignment="Left"
                                           VerticalAlignment="Center"
                                           RecognizesAccessKey="True" />
-                        <Popup x:Name="PART_Popup"
+                        <Popup x:Name="PART_Popup" StaysOpen="False"
                                Grid.ColumnSpan="2"
                                HorizontalOffset="1"
                                VerticalOffset="1"
                                AllowsTransparency="True"
-                               StaysOpen="False"
                                Placement="Bottom"
                                Focusable="False"
                                IsOpen="{Binding IsChecked, ElementName=PART_DropDownButton}">
@@ -2518,4 +2517,71 @@
     <Style x:Key="{x:Static ToolBar.TextBoxStyleKey}"
            TargetType="{x:Type TextBox}"
            BasedOn="{StaticResource {x:Type TextBox}}" />
+
+    <!-- DataGrid wears the uniform too (Terry, Dec 5 2026): the BL1
+         ammo-pool grid rendered default white on dark themes. -->
+    <Style TargetType="{x:Type DataGrid}">
+        <Setter Property="Background"
+                Value="{DynamicResource TjControlBackground}" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="RowBackground"
+                Value="{DynamicResource TjControlBackground}" />
+        <Setter Property="AlternatingRowBackground"
+                Value="{DynamicResource TjSurface}" />
+        <Setter Property="HorizontalGridLinesBrush"
+                Value="{DynamicResource TjBorder}" />
+        <Setter Property="VerticalGridLinesBrush"
+                Value="{DynamicResource TjBorder}" />
+        <Setter Property="HeadersVisibility"
+                Value="Column" />
+    </Style>
+    <Style TargetType="{x:Type DataGridColumnHeader}">
+        <Setter Property="Background"
+                Value="{DynamicResource TjSurface}" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="0,0,1,1" />
+        <Setter Property="Padding"
+                Value="8,4" />
+        <Setter Property="FontWeight"
+                Value="SemiBold" />
+    </Style>
+    <Style TargetType="{x:Type DataGridCell}">
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource TjText}" />
+        <Setter Property="BorderThickness"
+                Value="0" />
+        <Setter Property="Padding"
+                Value="8,3" />
+        <Style.Triggers>
+            <Trigger Property="IsSelected"
+                     Value="True">
+                <Setter Property="Background"
+                        Value="{DynamicResource TjAccentDark}" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TjText}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="{x:Type DataGridRow}">
+        <Setter Property="Foreground"
+                Value="{DynamicResource TjText}" />
+        <Style.Triggers>
+            <Trigger Property="IsSelected"
+                     Value="True">
+                <Setter Property="Background"
+                        Value="{DynamicResource TjAccentDark}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
 </ResourceDictionary>
