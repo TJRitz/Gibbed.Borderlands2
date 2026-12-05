@@ -8,6 +8,18 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-04
+
+### Added
+- **Every part says what it does**: part rows in Backpack, Bank and the Hybrid builder now carry the part's real effects in plain percentages — "+18% damage, fire rate +22%, reload time −25%" — for Borderlands 2 and the Pre-Sequel, weapons and items both. Grade effects are resolved through the game's own grade tables (a fire-rate grip reads as the fire rate you actually feel, not a raw interval number), shield batteries and capacitors read out their capacity/recharge/resistance grades, and shield specials are named for what they are: roid melee damage, nova damage and size, spike, amp, booster, absorb, reflect. Pre-Sequel rows use TPS's own scaling, lasers and glitch parts included, and Bandit reads as Scav. A part with no stat data says nothing rather than guessing.
+- **Skills say what they do**: hover any skill and the readout under the trees tells you what it does and what each rank gives you, like the game's own skill screen — all 421 skills across Borderlands 2 and the Pre-Sequel, action skills with their durations and cooldowns included. The skill tiles got prettier too: rank pips (●●●○○), the grade, and a one-line effect summary on every tile, so a tree reads at a glance. The action skill card carries its full description.
+- **The full Pre-Sequel theme pack**: 39 themes built around the Pre-Sequel's own places and people — Serenity's Waste, Triton Flats, Crisis Scar, the Eye of Helios, the Claptastic Voyage set, the six hunters, Scav, Glitch, and the cast from Janey Springs to Zarpedon — under their own Pre-Sequel category in the theme picker. The original four (Elpis, Helios, Concordia, Veins of Helios) finally show in the picker too; they were built but never listed. Every palette is contrast-checked, solid colors only, and every box matches its theme.
+- **Text Mods**: a new Settings card for BLCMM-style text mods. Add .txt mod files to a per-game library, tick the ones you want (order matters — later mods win where two set the same thing), and deploy merges them into TJMods.txt beside the game exe, backing up any file it replaces and verifying the merge before it reports success. The card shows whether the in-game console is on for that game, and the in-game step is one command at the title screen: exec TJMods.txt.
+- **Both Borderlands 1 save homes, listed separately**: the Settings "your files" card now shows the original 2009 GOTY saves folder and the GOTY Enhanced saves folder as their own rows, each pointing at whichever level (plain or Binaries) actually holds your saves — the two editions keep separate save paths even though they share a framework.
+
+### Fixed
+- **Skill caps corrected**: Rational Anarchist is a 1-point unlock (it showed 1/5), Laser Sight takes 5 ranks (it capped at 1), and Krieg's Bloody Revival was displaying under the wrong name.
+
 ## [1.1.1] - 2026-12-04
 
 ### Fixed

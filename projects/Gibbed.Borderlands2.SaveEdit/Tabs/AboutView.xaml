@@ -84,7 +84,19 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-                        <Expander Header="What's new in v1.1.1" IsExpanded="True" Margin="0,4,0,4">
+                        <Expander Header="What's new in v1.2.0" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="Every part and skill says what it does" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Part rows in Backpack, Bank and the Hybrid builder now carry the part's real effects in plain percentages for Borderlands 2 and the Pre-Sequel, weapons and items both: grade effects resolved through the game's own grade tables, shield batteries and capacitors reading out their capacity/recharge/resistance grades, shield specials named for what they are (roid melee, nova damage and size, spike, amp, booster, absorb, reflect), TPS rows on TPS scaling with Bandit reading as Scav. Skills got the same treatment: hover any skill and the readout tells you what it does and what each rank gives you — all 421 skills, action skills with durations and cooldowns — and the tiles now show rank pips and a one-line effect summary so a tree reads at a glance. Rational Anarchist is a 1-point unlock again, Laser Sight takes its real 5 ranks, and Bloody Revival has its right name back." />
+                    </TextBlock>
+                    <TextBlock Text="Pre-Sequel themes and Text Mods" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The full Pre-Sequel theme pack: 39 themes around TPS's own places and people (Serenity's Waste to the Eye of Helios, the Claptastic Voyage set, the six hunters, Scav, Glitch, Janey Springs to Zarpedon) under their own Pre-Sequel category, with the original Elpis, Helios, Concordia and Veins of Helios finally listed too — every palette contrast-checked. And a Text Mods card in Settings: keep a per-game library of BLCMM-style .txt mods, tick the ones you want in order, and deploy merges them into TJMods.txt beside the game exe with a backup and a verify; in game it's one console command, exec TJMods.txt. The Settings files card also lists both Borderlands 1 save homes separately now, original and Enhanced, each pointing at the level that actually holds your saves." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
+                        <Expander Header="What's new in v1.1.1" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Enhanced BL1 saves in the library" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
