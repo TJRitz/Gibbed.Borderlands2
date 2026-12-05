@@ -149,18 +149,10 @@
                 <gbx:MyComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
+                                   TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
                 </gbx:MyComboBox.ItemTemplate>
-                <gbx:MyComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
-                                   Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
-                                   Foreground="{DynamicResource TjText}" />
-                    </DataTemplate>
-                </gbx:MyComboBox.SelectionBoxItemTemplate>
                 <gbx:MyComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -227,18 +219,10 @@
                 <gbx:MyComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
+                                   TextWrapping="Wrap" Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
                 </gbx:MyComboBox.ItemTemplate>
-                <gbx:MyComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
-                                   Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
-                                   Foreground="{DynamicResource TjText}" />
-                    </DataTemplate>
-                </gbx:MyComboBox.SelectionBoxItemTemplate>
                 <gbx:MyComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -299,14 +283,6 @@
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
                 </gbx:MyComboBox.ItemTemplate>
-                <gbx:MyComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
-                                   Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
-                                   Foreground="{DynamicResource TjText}" />
-                    </DataTemplate>
-                </gbx:MyComboBox.SelectionBoxItemTemplate>
             </gbx:MyComboBox>
         </DockPanel>
         <Label Grid.Row="6"
@@ -362,14 +338,6 @@
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
                 </gbx:MyComboBox.ItemTemplate>
-                <gbx:MyComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
-                                   Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
-                                   Foreground="{DynamicResource TjText}" />
-                    </DataTemplate>
-                </gbx:MyComboBox.SelectionBoxItemTemplate>
                 <gbx:MyComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -439,14 +407,6 @@
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
                 </gbx:MyComboBox.ItemTemplate>
-                <gbx:MyComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
-                                   Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
-                                   Foreground="{DynamicResource TjText}" />
-                    </DataTemplate>
-                </gbx:MyComboBox.SelectionBoxItemTemplate>
                 <gbx:MyComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -516,14 +476,6 @@
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
                 </gbx:MyComboBox.ItemTemplate>
-                <gbx:MyComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
-                                   Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
-                                   Foreground="{DynamicResource TjText}" />
-                    </DataTemplate>
-                </gbx:MyComboBox.SelectionBoxItemTemplate>
                 <gbx:MyComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -593,14 +545,6 @@
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
                 </gbx:MyComboBox.ItemTemplate>
-                <gbx:MyComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
-                                   Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
-                                   Foreground="{DynamicResource TjText}" />
-                    </DataTemplate>
-                </gbx:MyComboBox.SelectionBoxItemTemplate>
                 <gbx:MyComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -670,14 +614,6 @@
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
                 </gbx:MyComboBox.ItemTemplate>
-                <gbx:MyComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
-                                   Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
-                                   Foreground="{DynamicResource TjText}" />
-                    </DataTemplate>
-                </gbx:MyComboBox.SelectionBoxItemTemplate>
                 <gbx:MyComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -747,14 +683,6 @@
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
                 </gbx:MyComboBox.ItemTemplate>
-                <gbx:MyComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
-                                   Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
-                                   Foreground="{DynamicResource TjText}" />
-                    </DataTemplate>
-                </gbx:MyComboBox.SelectionBoxItemTemplate>
                 <gbx:MyComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -824,14 +752,6 @@
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
                 </gbx:MyComboBox.ItemTemplate>
-                <gbx:MyComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
-                                   Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
-                                   Foreground="{DynamicResource TjText}" />
-                    </DataTemplate>
-                </gbx:MyComboBox.SelectionBoxItemTemplate>
                 <gbx:MyComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -901,14 +821,6 @@
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
                 </gbx:MyComboBox.ItemTemplate>
-                <gbx:MyComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
-                                   Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
-                                   Foreground="{DynamicResource TjText}" />
-                    </DataTemplate>
-                </gbx:MyComboBox.SelectionBoxItemTemplate>
                 <gbx:MyComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -978,14 +890,6 @@
                                    Foreground="{DynamicResource TjText}" />
                     </DataTemplate>
                 </gbx:MyComboBox.ItemTemplate>
-                <gbx:MyComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Path=., Converter={StaticResource PartDisplayNameWithDlcConverter}}"
-                                   TextWrapping="Wrap"
-                                   Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=36}"
-                                   Foreground="{DynamicResource TjText}" />
-                    </DataTemplate>
-                </gbx:MyComboBox.SelectionBoxItemTemplate>
                 <gbx:MyComboBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
