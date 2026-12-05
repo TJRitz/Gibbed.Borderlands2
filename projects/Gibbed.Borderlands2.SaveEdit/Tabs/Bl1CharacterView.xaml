@@ -74,7 +74,7 @@
             <xctk:IntegerUpDown Grid.Row="4" Grid.Column="1" Minimum="0"
                                 Value="{Binding Path=Head, UpdateSourceTrigger=PropertyChanged}" />
             <CheckBox Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="2"
-                      Content="Playthrough 1 finished"
+                      Content="Playthrough 1 Finished"
                       IsChecked="{Binding Path=FinishedPlaythrough1}"
                       VerticalAlignment="Center" />
 

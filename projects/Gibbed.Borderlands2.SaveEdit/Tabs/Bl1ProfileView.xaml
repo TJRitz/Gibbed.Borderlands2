@@ -20,14 +20,14 @@
                 <TextBlock Text="{Binding Path=ProfileStatus}" TextWrapping="Wrap" Margin="0,0,0,6" />
                 <TextBlock Text="{Binding Path=ProfilePath}" TextWrapping="Wrap" Margin="0,0,0,6" />
                 <StackPanel Orientation="Horizontal">
-                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Open BL1 profile.bin">
+                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Open BL1 Profile.bin">
                         <cal:Message.Attach>[Event Click] = [Action OpenBl1Profile]</cal:Message.Attach>
                     </Button>
                     <Label Content="Golden Keys" Margin="14,0,0,0" />
                     <xctk:IntegerUpDown Width="100" Minimum="0"
                                         Value="{Binding Path=GoldenKeys, UpdateSourceTrigger=PropertyChanged}"
                                         IsEnabled="{Binding Path=CanEditKeys}" />
-                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Save profile" Margin="8,0,0,0"
+                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Save Profile" Margin="8,0,0,0"
                             IsEnabled="{Binding Path=CanEditKeys}">
                         <cal:Message.Attach>[Event Click] = [Action SaveBl1Profile]</cal:Message.Attach>
                     </Button>

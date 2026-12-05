@@ -1,4 +1,4 @@
-<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.TJRecommendationsView"
+﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.TJRecommendationsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:cal="http://www.caliburnproject.org"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -331,7 +331,7 @@
                                            Foreground="{DynamicResource TjWarning}"
                                            Margin="0,0,0,6"
                                            Text="{Binding Path=StatusLabel, Mode=OneWay}" />
-                                <Button Content="Apply to selected weapon"
+                                <Button Content="Apply to Selected Weapon"
                                         HorizontalAlignment="Left"
                                         Padding="10,4"
                                         ToolTip="Swap this preset's part(s) onto the gun selected in the Backpack tab. The gun must be this preset's base weapon — anything else is refused with an explanation, and nothing changes."
@@ -356,7 +356,7 @@
                 <Run Text="TJ's pick: Kiss Land." />
             </TextBlock>
             <Button x:Name="ApplyTheme"
-                    Content="Apply theme"
+                    Content="Apply Theme"
                     HorizontalAlignment="Left"
                     Margin="0,6,0,0"
                     Padding="10,4"
@@ -388,7 +388,7 @@
                 <Run Text="— Navigation: dropdown" />
             </TextBlock>
             <Button x:Name="ApplySettings"
-                    Content="Apply settings"
+                    Content="Apply Settings"
                     HorizontalAlignment="Left"
                     Margin="0,6,0,0"
                     Padding="10,4"

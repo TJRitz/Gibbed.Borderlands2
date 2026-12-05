@@ -29,13 +29,13 @@
                               SelectedItem="{Binding Path=SelectedQuestList.CurrentQuest}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,6,0,6">
-                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Complete quest">
+                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Complete Quest">
                         <cal:Message.Attach>[Event Click] = [Action CompleteSelectedQuest]</cal:Message.Attach>
                     </Button>
-                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Reset quest" Margin="6,0,0,0">
+                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Reset Quest" Margin="6,0,0,0">
                         <cal:Message.Attach>[Event Click] = [Action ResetSelectedQuest]</cal:Message.Attach>
                     </Button>
-                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Complete all in playthrough" Margin="6,0,0,0">
+                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Complete All in Playthrough" Margin="6,0,0,0">
                         <cal:Message.Attach>[Event Click] = [Action CompleteAllQuests]</cal:Message.Attach>
                     </Button>
                 </StackPanel>
@@ -119,13 +119,13 @@
                 <StackPanel Orientation="Horizontal">
                     <TextBox Width="260"
                              Text="{Binding Path=NewLocation, UpdateSourceTrigger=PropertyChanged}" />
-                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Add location" Margin="6,0,0,0">
+                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Add Location" Margin="6,0,0,0">
                         <cal:Message.Attach>[Event Click] = [Action AddLocation]</cal:Message.Attach>
                     </Button>
                 </StackPanel>
                 <ListBox ItemsSource="{Binding Path=Locations}" MaxHeight="180" Margin="0,6,0,0"
                          x:Name="LocationList" />
-                <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Remove selected location" Margin="0,6,0,0" HorizontalAlignment="Left">
+                <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Remove Selected Location" Margin="0,6,0,0" HorizontalAlignment="Left">
                     <cal:Message.Attach>[Event Click] = [Action RemoveLocation(LocationList.SelectedItem)]</cal:Message.Attach>
                 </Button>
             </StackPanel>

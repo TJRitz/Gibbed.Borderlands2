@@ -20,7 +20,7 @@
                     Content="Refresh"
                     Padding="10,4" />
             <Button x:Name="ClearLog"
-                    Content="Clear log"
+                    Content="Clear Log"
                     Padding="10,4"
                     Margin="4,0,0,0"
                     ToolTip="Wipe this session's log so a problem can be reproduced into a clean one. Archived logs from earlier sessions are kept for a week." />

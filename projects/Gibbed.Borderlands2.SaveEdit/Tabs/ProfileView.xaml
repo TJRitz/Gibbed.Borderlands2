@@ -234,7 +234,7 @@
                 </ItemsControl>
                 <StackPanel Orientation="Horizontal"
                             Margin="3,6,3,3">
-                    <Button Content="Reset Badass bonuses"
+                    <Button Content="Reset Badass Bonuses"
                             Padding="8,2,8,2"
                             IsEnabled="{Binding Path=HasBonusStats}"
                             ToolTip="Zeroes every bonus stat and refunds the spent tokens to Badass Tokens, like the game's Quick Change respec but free.">
