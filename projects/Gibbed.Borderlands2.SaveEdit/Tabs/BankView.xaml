@@ -75,19 +75,19 @@
                BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Padding" Value="6,3" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style TargetType="ComboBox"
                BasedOn="{StaticResource {x:Type ComboBox}}">
             <Setter Property="Padding" Value="6,3" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style TargetType="{x:Type xctk:DropDownButton}"
                BasedOn="{StaticResource {x:Type xctk:DropDownButton}}">
             <Setter Property="Padding" Value="6,3" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Height" Value="28" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
     </UserControl.Resources>
     <DockPanel Background="{DynamicResource TjBackground}">
@@ -118,7 +118,7 @@
                 </Style>
             </WrapPanel.Resources>
 
-            <xctk:DropDownButton x:Name="NewWeaponDropDownButton" Margin="0,0,4,4"
+            <xctk:DropDownButton Height="32" x:Name="NewWeaponDropDownButton" Margin="0,0,4,4"
                                  IsEnabled="{Binding Path=HasWeaponPickerPackages}"
                                  IsOpen="{Binding Path=NewWeaponDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
@@ -170,7 +170,7 @@
                     <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconChevronDown}" Width="8" Height="5" VerticalAlignment="Center" Margin="2,0,0,0" Fill="{DynamicResource TjText}" />
                 </StackPanel>
             </ToggleButton>
-            <xctk:DropDownButton x:Name="NewItemDropDownButton" Margin="0,0,4,4"
+            <xctk:DropDownButton Height="32" x:Name="NewItemDropDownButton" Margin="0,0,4,4"
                                  IsEnabled="{Binding Path=HasDownloadablePackages}"
                                  IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
@@ -294,7 +294,7 @@
             </Button>
             <!-- Menus layout (Settings > action buttons): the nine
                  action buttons above collapse into two dropdowns. -->
-            <xctk:DropDownButton Margin="0,0,4,4"
+            <xctk:DropDownButton Height="32" Margin="0,0,4,4"
                                  Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource BooleanToVisibilityConverter1}}">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Gear" />
@@ -321,7 +321,7 @@
                     </StackPanel>
                 </xctk:DropDownButton.DropDownContent>
             </xctk:DropDownButton>
-            <xctk:DropDownButton Margin="0,0,4,4"
+            <xctk:DropDownButton Height="32" Margin="0,0,4,4"
                                  Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource BooleanToVisibilityConverter1}}">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Slots" />
@@ -729,7 +729,7 @@
 
             <Label Content="sync parts:"
                    VerticalAlignment="Center" />
-            <ComboBox Width="80" Height="40"
+            <ComboBox Width="80" Height="32"
                       VerticalAlignment="Center"
                       Style="{StaticResource {x:Type ComboBox}}"
                       ItemsSource="{Binding Path=SyncPartsKinds}"
@@ -737,7 +737,7 @@
                       ToolTip="sync weapons or items"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
-            <ComboBox Width="130" Height="40"
+            <ComboBox Width="130" Height="32"
                       VerticalAlignment="Center"
                       Style="{StaticResource {x:Type ComboBox}}"
                       ItemsSource="{Binding Path=SyncPartsTypes}"
@@ -745,7 +745,7 @@
                       ToolTip="which type to sync"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
-            <ComboBox Width="120" Height="40"
+            <ComboBox Width="120" Height="32"
                       VerticalAlignment="Center"
                       Style="{StaticResource {x:Type ComboBox}}"
                       ItemsSource="{Binding Path=SyncPartsAspects}"
@@ -754,7 +754,7 @@
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
             <Button x:Name="SyncPartsFromSelectedSlot"
-                    Height="40"
+                    Height="32"
                     ToolTip="Copy the selected part from the first ticked slot to all other ticked slots of the same kind and type (or to all slots of that kind and type if none are ticked)">
                 <StackPanel Orientation="Horizontal">
                     <Label Content="Sync Parts" />
@@ -766,7 +766,7 @@
                  + OP slider). The first-ever left click opens the
                  menu too, because no cap is saved yet. -->
             <Button x:Name="SyncAllButton"
-                    Height="40"
+                    Height="32"
                     Click="SyncAll_Click"
                     ToolTip="Sync All: raise every weapon and item in the bank to the cap you pick (never syncs gear down). Click to pick the cap every time: Normal, TVHM or UVHM plus an OP level, max 80 OP10 — then Sync now.">
                 <StackPanel Orientation="Horizontal">
@@ -829,7 +829,7 @@
                  type. SMGs also get the Hyperion/Dahl grip+stock
                  variants. Command parameters are
                  "type|preset[|variant]". -->
-            <xctk:DropDownButton x:Name="TJPresetsDropDownButton" Margin="0,0,4,4"
+            <xctk:DropDownButton Height="32" x:Name="TJPresetsDropDownButton" Margin="0,0,4,4"
                                  IsEnabled="{Binding Path=CanApplyTJPresets}"
                                  IsOpen="{Binding Path=TJPresetsDropDownIsOpen, Mode=TwoWay}"
                                  ToolTip="TJ's Presets for the guns you have selected or ticked, grouped by weapon type. Barrel, body and element are never touched.">
