@@ -49,5 +49,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         // itself is computed by the same balance-warning logic that
         // drives the warning icons in the detail views.
         bool FailsSanityCheck { get; }
+
+        // Live stat card for this slot (Terry, 2026-12-04): the
+        // computed stats the Backpack/Bank/Hybrid stat cards bind
+        // to. Base slots compute them from parts + level; custom
+        // preserved slots report an empty card with a note.
+        System.Collections.ObjectModel.ObservableCollection<GearStatLine> StatLines { get; }
+        string StatNote { get; }
     }
 }

@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -42,11 +42,152 @@ namespace Gibbed.Borderlands2.SaveEdit
     [Export(typeof(InventorySectionViewModel))]
     internal class InventorySectionViewModel : PropertyChangedBase
     {
+        // The live section instance, for views that need its
+        // layout state (the Backpack/Bank stat-card footers hide
+        // in the combined view, where the center card carries
+        // the stats instead).
+        public static InventorySectionViewModel Current { get; private set; }
+
+        public InventorySectionViewModel()
+        {
+            Current = this;
+        }
+
+        private BackpackViewModel _Backpack;
+        private BankViewModel _Bank;
+
         [Import(typeof(BackpackViewModel))]
-        public BackpackViewModel Backpack { get; set; }
+        public BackpackViewModel Backpack
+        {
+            get { return this._Backpack; }
+            set
+            {
+                this._Backpack = value;
+                if (value != null)
+                {
+                    value.PropertyChanged += (sender, e) =>
+                    {
+                        if (e.PropertyName == nameof(BackpackViewModel.SelectedSlot))
+                        {
+                            this.OnSelectionChanged(true);
+                        }
+                    };
+                }
+
+                this.NotifyOfPropertyChange(nameof(Backpack));
+            }
+        }
 
         [Import(typeof(BankViewModel))]
-        public BankViewModel Bank { get; set; }
+        public BankViewModel Bank
+        {
+            get { return this._Bank; }
+            set
+            {
+                this._Bank = value;
+                if (value != null)
+                {
+                    value.PropertyChanged += (sender, e) =>
+                    {
+                        if (e.PropertyName == nameof(BankViewModel.SelectedSlot))
+                        {
+                            this.OnSelectionChanged(false);
+                        }
+                    };
+                }
+
+                this.NotifyOfPropertyChange(nameof(Bank));
+            }
+        }
+
+        // Center stat card (Terry, 2026-12-04): in the combined
+        // Backpack + Bank view, one card in the middle gap shows
+        // the stats of whichever gear was selected last, on
+        // either side.
+        private IBaseSlotViewModel _CurrentStatSlot;
+        private bool _CurrentStatFromBackpack;
+
+        public IBaseSlotViewModel CurrentStatSlot
+        {
+            get { return this._CurrentStatSlot; }
+            private set
+            {
+                if (this._CurrentStatSlot == value)
+                {
+                    return;
+                }
+
+                var oldSlot = this._CurrentStatSlot as System.ComponentModel.INotifyPropertyChanged;
+                if (oldSlot != null)
+                {
+                    oldSlot.PropertyChanged -= this.OnCurrentStatSlotChanged;
+                }
+
+                this._CurrentStatSlot = value;
+
+                var newSlot = value as System.ComponentModel.INotifyPropertyChanged;
+                if (newSlot != null)
+                {
+                    newSlot.PropertyChanged += this.OnCurrentStatSlotChanged;
+                }
+
+                this.NotifyOfPropertyChange(nameof(CurrentStatSlot));
+                this.NotifyOfPropertyChange(nameof(CurrentStatTitle));
+                this.NotifyOfPropertyChange(nameof(HasCurrentStat));
+            }
+        }
+
+        public bool HasCurrentStat
+        {
+            get { return this._CurrentStatSlot != null; }
+        }
+
+        public string CurrentStatTitle
+        {
+            get
+            {
+                if (this._CurrentStatSlot == null)
+                {
+                    return "Stat Card";
+                }
+
+                return this._CurrentStatSlot.DisplayName + " · " +
+                    (this._CurrentStatFromBackpack == true ? "Backpack" : "Bank");
+            }
+        }
+
+        private void OnCurrentStatSlotChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            // Part edits can rename the gear; keep the card
+            // header honest.
+            this.NotifyOfPropertyChange(nameof(CurrentStatTitle));
+        }
+
+        private void OnSelectionChanged(bool fromBackpack)
+        {
+            var slot = fromBackpack == true
+                ? this._Backpack?.SelectedSlot as IBaseSlotViewModel
+                : this._Bank?.SelectedSlot;
+            if (slot != null)
+            {
+                this._CurrentStatFromBackpack = fromBackpack;
+                this.CurrentStatSlot = slot;
+                this.NotifyOfPropertyChange(nameof(CurrentStatTitle));
+                return;
+            }
+
+            // Selection cleared on that side: fall back to the
+            // other side's selection, if it has one.
+            if (this._CurrentStatFromBackpack == fromBackpack)
+            {
+                var other = fromBackpack == true
+                    ? this._Bank?.SelectedSlot
+                    : this._Backpack?.SelectedSlot as IBaseSlotViewModel;
+                this._CurrentStatFromBackpack = fromBackpack == false;
+                this.CurrentStatSlot = other;
+                this.NotifyOfPropertyChange(nameof(CurrentStatTitle));
+            }
+        }
 
         [Import(typeof(HybridViewModel))]
         public HybridViewModel Hybrid { get; set; }

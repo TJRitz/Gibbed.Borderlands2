@@ -1,13 +1,22 @@
-<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.InventoryExtrasView"
+﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.InventoryExtrasView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
              mc:Ignorable="d"
              d:DesignHeight="500"
              d:DesignWidth="500">
+    <UserControl.Resources>
+        <CollectionViewSource x:Key="MissionGroups"
+                              Source="{Binding Path=MissionRows}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+    </UserControl.Resources>
     <d:DesignerProperties.DesignStyle>
         <Style TargetType="UserControl">
             <Setter Property="Background"
@@ -31,12 +40,78 @@
                       SelectedIndex="{Binding Path=SelectedPlaythroughIndex, Mode=TwoWay}"
                       Background="{DynamicResource TjControlBackground}"
                       Foreground="{DynamicResource TjText}" />
-            <ComboBox Grid.Column="1"
-                      ItemsSource="{Binding Path=MissionNames}"
-                      SelectedItem="{Binding Path=SelectedMission, Mode=TwoWay}"
-                      Background="{DynamicResource TjControlBackground}"
-                      Foreground="{DynamicResource TjText}" />
+            <TextBlock Grid.Column="1"
+                       Text="every mission in the game — pick any of them, on any mode. Attaching marks it complete with the reward owed, even if the character never started it."
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       VerticalAlignment="Center" />
         </Grid>
+
+        <ListBox ItemsSource="{Binding Source={StaticResource MissionGroups}}"
+                 SelectedItem="{Binding Path=SelectedMissionRow, Mode=TwoWay}"
+                 Height="240"
+                 Margin="0,6,0,0"
+                 Background="{DynamicResource TjControlBackground}"
+                 Foreground="{DynamicResource TjText}">
+            <ListBox.GroupStyle>
+                <GroupStyle>
+                    <GroupStyle.HeaderTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Path=Name}"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TjAccent}"
+                                       Margin="2,8,0,2" />
+                        </DataTemplate>
+                    </GroupStyle.HeaderTemplate>
+                </GroupStyle>
+            </ListBox.GroupStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding Path=Name}"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding Path=StatusText}"
+                                   Foreground="{DynamicResource TjTextMuted}"
+                                   Margin="10,0,0,0" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Border Margin="0,8,0,0"
+                Padding="10"
+                Background="{DynamicResource TjSurface}"
+                BorderBrush="{DynamicResource TjBorder}"
+                BorderThickness="1"
+                CornerRadius="6">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Path=HasStagedHybrid}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding Path=StagedHybridText}"
+                           Foreground="{DynamicResource TjText}"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0" />
+                <Button Content="attach staged hybrid"
+                        Padding="10,4">
+                    <c:Message.Attach>[Event Click] = [Action DoAttachStagedHybrid]</c:Message.Attach>
+                </Button>
+            </StackPanel>
+        </Border>
 
         <StackPanel Orientation="Horizontal"
                     Margin="0,6,0,0">

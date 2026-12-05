@@ -1164,11 +1164,78 @@
                 </GridSplitter.Style>
             </GridSplitter>
             <Grid Grid.Column="2">
+                <DockPanel>
+                <!-- Stat card footer (Terry, 2026-12-04): always
+                     visible under the editor on the single
+                     Backpack/Bank screens; in the combined view
+                     the center card carries it instead. -->
+                <Border DockPanel.Dock="Bottom"
+                        Margin="4,4,4,4"
+                        Padding="10"
+                        Background="{DynamicResource TjSurface}"
+                        BorderBrush="{DynamicResource TjBorder}"
+                        BorderThickness="1"
+                        CornerRadius="6">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Source={x:Static local:InventorySectionViewModel.Current}, Path=IsBothView}" Value="False">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Path=SelectedSlot}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel>
+                        <TextBlock FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjAccent}">
+                            <Run Text="Stat Card — " />
+                            <Run Text="{Binding Path=SelectedSlot.DisplayName, Mode=OneWay}" />
+                        </TextBlock>
+                        <ScrollViewer MaxHeight="220"
+                                      VerticalScrollBarVisibility="Auto"
+                                      Margin="0,6,0,0">
+                            <ItemsControl ItemsSource="{Binding Path=SelectedSlot.StatLines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="170" />
+                                                <ColumnDefinition Width="130" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding Path=Label}"
+                                                       Foreground="{DynamicResource TjTextMuted}" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Path=Value}"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TjText}" />
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding Path=Detail}"
+                                                       Foreground="{DynamicResource TjTextMuted}"
+                                                       TextWrapping="Wrap" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock Text="{Binding Path=SelectedSlot.StatNote}"
+                                   Foreground="{DynamicResource TjTextMuted}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
                 <ScrollViewer Padding="4"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalScrollBarVisibility="Auto">
                     <ContentControl x:Name="SelectedSlot" />
                 </ScrollViewer>
+                </DockPanel>
                 <TextBlock Text="Select an item to see and edit its parts."
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"

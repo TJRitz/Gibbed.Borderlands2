@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -723,6 +723,83 @@ namespace Gibbed.Borderlands2.SaveEdit
         // mark a mission complete with rewards owed. The edit goes
         // through the row copy so ExportData writes it back instead
         // of stomping it.
+        // Every mission in the game, grouped the way the
+        // Missions tab groups them (story, side missions, each
+        // DLC). The pending-rewards screen lists from this so
+        // any mission can carry a reward, started or not
+        // (Terry, 2026-12-04).
+        public List<MissionCatalogEntry> GetMissionCatalog()
+        {
+            return ActiveMissions
+                .Select(kv => new MissionCatalogEntry
+                {
+                    Code = kv.Key,
+                    Name = kv.Value.Name,
+                    Number = kv.Value.Number,
+                    IsFromDLC = kv.Value.IsFromDLC,
+                    DLCPackageId = kv.Value.DLCPackageId,
+                    Group = GetGroupName(kv.Key, kv.Value.IsFromDLC, kv.Value.DLCPackageId),
+                    GroupOrder = GetGroupOrder(kv.Key, kv.Value.IsFromDLC),
+                })
+                .OrderBy(x => x.GroupOrder)
+                .ThenBy(x => x.Group)
+                .ThenBy(x => x.Number)
+                .ThenBy(x => x.Name)
+                .ToList();
+        }
+
+        public class MissionCatalogEntry
+        {
+            public string Code { get; set; }
+            public string Name { get; set; }
+            public int Number { get; set; }
+            public bool IsFromDLC { get; set; }
+            public int DLCPackageId { get; set; }
+            public string Group { get; set; }
+            public int GroupOrder { get; set; }
+        }
+
+        // Put a mission into the state the game grants pending
+        // rewards from (Complete + NeedsRewards), adding it to
+        // the playthrough first when the character has never
+        // started it. Returns false only when the playthrough
+        // or mission is unknown.
+        public bool EnsureMissionRewardOwed(int playthroughIndex, string missionPath)
+        {
+            var playthrough = this._Playthroughs.FirstOrDefault(p => p.Index == playthroughIndex);
+            if (playthrough == null)
+            {
+                return false;
+            }
+
+            var row = playthrough.Missions.FirstOrDefault(m => m.Code == missionPath);
+            if (row == null)
+            {
+                MissionInfo info;
+                if (TryGetInfo(missionPath, out info) == false)
+                {
+                    return false;
+                }
+
+                if (playthrough.AddMission(missionPath, info, MissionStatus.Complete) == false)
+                {
+                    return false;
+                }
+
+                row = playthrough.Missions.FirstOrDefault(m => m.Code == missionPath);
+                if (row == null)
+                {
+                    return false;
+                }
+            }
+
+            row.Data.Status = MissionStatus.Complete;
+            row.Data.NeedsRewards = true;
+            playthrough.RebuildGroupsPublic();
+            this.RebuildMissingMissions();
+            return true;
+        }
+
         public bool MarkMissionRewardOwed(int playthroughIndex, string missionPath)
         {
             var playthrough = this._Playthroughs.FirstOrDefault(p => p.Index == playthroughIndex);

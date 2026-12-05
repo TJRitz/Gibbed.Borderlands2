@@ -1,4 +1,4 @@
-// New file added 2026-12-02 (TJRitz fork): Safe Load row for a
+﻿// New file added 2026-12-02 (TJRitz fork): Safe Load row for a
 // backpack/bank slot whose serial this editor cannot decode
 // because it references custom/modded content (e.g. an Arcania
 // weapon from an SDK mod: its balance/part indexes point past
@@ -24,6 +24,14 @@ namespace Gibbed.Borderlands2.SaveEdit
 {
     internal class CustomPreservedSlotViewModel : PropertyChangedBase, IBackpackSlotViewModel, IBaseSlotViewModel, ICustomUnknownSlot
     {
+        public System.Collections.ObjectModel.ObservableCollection<GearStatLine> StatLines { get; } =
+            new System.Collections.ObjectModel.ObservableCollection<GearStatLine>();
+
+        public string StatNote
+        {
+            get { return "Custom/modded gear — kept exactly as stored, no stat card."; }
+        }
+
         private readonly PackedWeaponData _PackedWeaponData;
         private readonly PackedItemData _PackedItemData;
         private readonly BankSlot _BankSlot;

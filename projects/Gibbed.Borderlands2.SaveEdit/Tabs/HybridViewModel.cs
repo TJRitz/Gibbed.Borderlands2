@@ -237,6 +237,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        [Import(typeof(InventoryExtrasViewModel))]
+        public InventoryExtrasViewModel Extras { get; set; }
+
         [Import(typeof(ShellViewModel))]
         public ShellViewModel Shell
         {
@@ -357,6 +360,54 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return ShortPartName(this.Weapon.TitlePart); }
         }
 
+        // What each picked part does, for the preview panel
+        // (Terry, 2026-12-04): the part rows say their effects
+        // in plain percentages, same describer as the dropdowns.
+        public string BodyPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Weapon.BodyPart); }
+        }
+
+        public string GripPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Weapon.GripPart); }
+        }
+
+        public string BarrelPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Weapon.BarrelPart); }
+        }
+
+        public string SightPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Weapon.SightPart); }
+        }
+
+        public string StockPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Weapon.StockPart); }
+        }
+
+        public string ElementalPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Weapon.ElementalPart); }
+        }
+
+        public string Accessory1PartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Weapon.Accessory1Part); }
+        }
+
+        public string Accessory2PartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Weapon.Accessory2Part); }
+        }
+
+        public string MaterialPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Weapon.MaterialPart); }
+        }
+
         // Friendly name for a picked part (the preview uses this, so
         // it shows "Dahl Assault Rifle" instead of the asset path).
         // Null or "None" stays the "—" the preview has always shown.
@@ -440,6 +491,51 @@ namespace Gibbed.Borderlands2.SaveEdit
         public string ItemTitlePartName
         {
             get { return ShortPartName(this.Item.TitlePart); }
+        }
+
+        public string AlphaPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Item.AlphaPart); }
+        }
+
+        public string BetaPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Item.BetaPart); }
+        }
+
+        public string GammaPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Item.GammaPart); }
+        }
+
+        public string DeltaPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Item.DeltaPart); }
+        }
+
+        public string EpsilonPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Item.EpsilonPart); }
+        }
+
+        public string ZetaPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Item.ZetaPart); }
+        }
+
+        public string EtaPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Item.EtaPart); }
+        }
+
+        public string ThetaPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Item.ThetaPart); }
+        }
+
+        public string ItemMaterialPartEffects
+        {
+            get { return GearStatEngine.DescribePartEffects(this.Item.MaterialPart); }
         }
         #endregion
 
@@ -2034,6 +2130,33 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.Shell.SaveNow();
+        }
+
+        // Straight from the builder to a mission's pending
+        // rewards (Terry, 2026-12-04): stage this build on the
+        // pending-rewards screen and jump there — no backpack
+        // round trip. The build stays in the builder too.
+        public void DoOpenInPendingRewards()
+        {
+            if (this.Extras == null || this.Shell == null || this.Shell.SaveFile == null)
+            {
+                return;
+            }
+
+            if (this.IsItemMode == true)
+            {
+                this.Extras.StageHybridReward(
+                    (IBackpackSlot)this._Item.Clone(),
+                    this._ItemViewModel.DisplayName);
+            }
+            else
+            {
+                this.Extras.StageHybridReward(
+                    (IBackpackSlot)this._Weapon.Clone(),
+                    this._WeaponViewModel.DisplayName);
+            }
+
+            InventorySectionViewModel.Current?.DoShowExtras();
         }
 
         // True while the user is typing in a text field. The only

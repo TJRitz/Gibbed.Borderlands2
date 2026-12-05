@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -52,8 +52,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         private string _SlotDataText = string.Empty;
         private string _StatusText = string.Empty;
         private int _SelectedPlaythroughIndex;
-        private string _SelectedMission;
+        private PendingMissionRow _SelectedMissionRow;
         private PendingRewardRow _SelectedReward;
+        private IBackpackSlot _StagedHybridSlot;
+        private string _StagedHybridName;
 
         private WillowTwoPlayerSaveGame _SaveGame;
         private Platform _Platform;
@@ -70,8 +72,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         public ObservableCollection<string> PlaythroughNames { get; } =
             new ObservableCollection<string>();
 
-        public ObservableCollection<string> MissionNames { get; } =
-            new ObservableCollection<string>();
+        // Every mission in the game (Terry, 2026-12-04): any
+        // mission can carry a pending reward, on any
+        // playthrough the save has — started, finished, or
+        // never touched. Rows carry their DLC group and the
+        // mission's current state on the chosen playthrough.
+        public ObservableCollection<PendingMissionRow> MissionRows { get; } =
+            new ObservableCollection<PendingMissionRow>();
 
         public ObservableCollection<PendingRewardRow> RewardRows { get; } =
             new ObservableCollection<PendingRewardRow>();
@@ -142,16 +149,61 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public string SelectedMission
+        public PendingMissionRow SelectedMissionRow
         {
-            get { return this._SelectedMission; }
+            get { return this._SelectedMissionRow; }
             set
             {
-                if (this._SelectedMission != value)
+                if (this._SelectedMissionRow != value)
                 {
-                    this._SelectedMission = value;
-                    this.NotifyOfPropertyChange(nameof(SelectedMission));
+                    this._SelectedMissionRow = value;
+                    this.NotifyOfPropertyChange(nameof(SelectedMissionRow));
                 }
+            }
+        }
+
+        // A hybrid build staged from the Hybrid editor: pick a
+        // mission and attach it straight in, no backpack round
+        // trip. Stays staged after attaching so the same build
+        // can go on another mission or mode.
+        public bool HasStagedHybrid
+        {
+            get { return this._StagedHybridSlot != null; }
+        }
+
+        public string StagedHybridText
+        {
+            get
+            {
+                return this._StagedHybridSlot == null
+                    ? string.Empty
+                    : "hybrid build staged: " + this._StagedHybridName +
+                      " — pick a mission above and attach it.";
+            }
+        }
+
+        public void StageHybridReward(IBackpackSlot slot, string displayName)
+        {
+            this._StagedHybridSlot = slot;
+            this._StagedHybridName = displayName;
+            this.NotifyOfPropertyChange(nameof(HasStagedHybrid));
+            this.NotifyOfPropertyChange(nameof(StagedHybridText));
+            this.StatusText = "hybrid build staged. Pick a playthrough and a mission, then attach it.";
+        }
+
+        public void DoAttachStagedHybrid()
+        {
+            if (this._StagedHybridSlot == null)
+            {
+                this.StatusText = "no hybrid build staged — build one in the Hybrid editor first.";
+                return;
+            }
+
+            var serial = BackpackDataHelper.Encode(this._StagedHybridSlot, this._Platform);
+            var isWeapon = this._StagedHybridSlot is BackpackWeapon;
+            if (this.AttachSerial(serial, isWeapon, this._StagedHybridName) == true)
+            {
+                this.StatusText += " The build stays staged — attach it to another mission or mode, or stage a different one.";
             }
         }
 
@@ -369,7 +421,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool AttachSerial(byte[] serial, bool isWeapon, string displayName)
         {
             if (this._SaveGame == null ||
-                this.SelectedMission == null ||
+                this.SelectedMissionRow == null ||
                 this.SelectedPlaythroughIndex < 0 ||
                 this.SelectedPlaythroughIndex >= this._SaveGame.MissionPlaythroughs.Count)
             {
@@ -377,14 +429,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return false;
             }
 
-            var missionPath = this.SelectedMission.Split('—')[0].Trim();
+            var missionPath = this.SelectedMissionRow.Code;
             var playthrough = this._SaveGame.MissionPlaythroughs[this.SelectedPlaythroughIndex];
-            var missionData = playthrough.MissionData.FirstOrDefault(m => m.Mission == missionPath);
-            if (missionData == null)
-            {
-                this.StatusText = "that mission is not on this playthrough yet — pick one from the list.";
-                return false;
-            }
 
             var entry = playthrough.PendingMissionRewards.FirstOrDefault(p => p.Mission == missionPath);
             if (entry == null)
@@ -392,8 +438,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 entry = new PendingMissionRewards
                 {
                     Mission = missionPath,
-                    IsFromDLC = missionData.IsFromDLC,
-                    DLCPackageId = missionData.DLCPackageId,
+                    IsFromDLC = this.SelectedMissionRow.IsFromDLC,
+                    DLCPackageId = this.SelectedMissionRow.DLCPackageId,
                 };
                 playthrough.PendingMissionRewards.Add(entry);
             }
@@ -415,39 +461,74 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             // The state the game grants from: mission complete with
-            // rewards still owed. Marked through the Missions tab's
-            // row copy so its export writes the state back.
+            // rewards still owed — added to the playthrough first
+            // when the character never started it. Marked through
+            // the Missions tab's row copy so its export writes the
+            // state back.
             if (this.Mission == null ||
-                this.Mission.MarkMissionRewardOwed(this.SelectedPlaythroughIndex, missionPath) == false)
+                this.Mission.EnsureMissionRewardOwed(this.SelectedPlaythroughIndex, missionPath) == false)
             {
+                var missionData = playthrough.MissionData.FirstOrDefault(m => m.Mission == missionPath);
+                if (missionData == null)
+                {
+                    missionData = new MissionData
+                    {
+                        Mission = missionPath,
+                        IsFromDLC = this.SelectedMissionRow.IsFromDLC,
+                        DLCPackageId = this.SelectedMissionRow.DLCPackageId,
+                    };
+                    playthrough.MissionData.Add(missionData);
+                }
+
                 missionData.Status = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.MissionStatus.Complete;
                 missionData.NeedsRewards = true;
             }
 
             this.StatusText = string.Format(
                 "{0} is now a pending reward on {1}. Save, load the save in game, and claim the mission's reward — the game hands the item over itself.",
-                displayName, missionPath);
+                displayName, this.SelectedMissionRow.Name);
             this.RefreshRewards();
+            this.RefreshMissions();
             return true;
         }
 
         private void RefreshMissions()
         {
-            this.MissionNames.Clear();
+            var keepCode = this._SelectedMissionRow?.Code;
+            this.MissionRows.Clear();
+            this._SelectedMissionRow = null;
             if (this._SaveGame == null ||
                 this.SelectedPlaythroughIndex < 0 ||
-                this.SelectedPlaythroughIndex >= this._SaveGame.MissionPlaythroughs.Count)
+                this.SelectedPlaythroughIndex >= this._SaveGame.MissionPlaythroughs.Count ||
+                this.Mission == null)
             {
+                this.NotifyOfPropertyChange(nameof(SelectedMissionRow));
                 return;
             }
 
             var playthrough = this._SaveGame.MissionPlaythroughs[this.SelectedPlaythroughIndex];
-            foreach (var mission in playthrough.MissionData.OrderBy(m => m.Mission))
+            foreach (var entry in this.Mission.GetMissionCatalog())
             {
-                this.MissionNames.Add(string.Format("{0} — {1}", mission.Mission, mission.Status));
+                var data = playthrough.MissionData.FirstOrDefault(m => m.Mission == entry.Code);
+                var status = data == null
+                    ? "not started"
+                    : data.NeedsRewards == true
+                        ? "complete — reward owed"
+                        : data.Status.ToString().ToLowerInvariant();
+                this.MissionRows.Add(new PendingMissionRow
+                {
+                    Code = entry.Code,
+                    Name = entry.Name,
+                    Group = entry.Group,
+                    IsFromDLC = entry.IsFromDLC,
+                    DLCPackageId = entry.DLCPackageId,
+                    StatusText = status,
+                });
             }
 
-            this.SelectedMission = this.MissionNames.FirstOrDefault();
+            this._SelectedMissionRow = this.MissionRows.FirstOrDefault(r => r.Code == keepCode) ??
+                this.MissionRows.FirstOrDefault();
+            this.NotifyOfPropertyChange(nameof(SelectedMissionRow));
         }
 
         public void RefreshRewardsForTest()
@@ -507,6 +588,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "item mementos on record: {0} weapons, {1} items (the game's pickup history). Clearing them is cosmetic.",
                 this._SaveGame.WeaponMementos.Count,
                 this._SaveGame.ItemMementos.Count);
+        }
+
+        internal class PendingMissionRow
+        {
+            public string Code { get; set; }
+            public string Name { get; set; }
+            public string Group { get; set; }
+            public bool IsFromDLC { get; set; }
+            public int DLCPackageId { get; set; }
+            public string StatusText { get; set; }
         }
 
         internal class PendingRewardRow
