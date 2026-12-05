@@ -1481,8 +1481,89 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._SelectedSyncPartsAspect = value;
                 this.NotifyOfPropertyChange(nameof(SelectedSyncPartsAspect));
+                this.NotifyOfPropertyChange(nameof(SyncPartsScopeLabel));
                 this.NotifyOfPropertyChange(nameof(CanApplyTJPresets));
             }
+        }
+
+        // Unified bar (2026-12-05, Terry): left-click Sync Parts
+        // executes with the configured scope; right-click opens
+        // the configure popup (kind/type/aspect + scope). The
+        // scope only matters when the aspect is "All Parts":
+        // "Ask" keeps the old Everything-or-Main-Parts prompt,
+        // the other two answer it up front so one click syncs.
+        private string _SyncPartsScopeMode = "Ask";
+
+        public void SyncPartsScope(string scope)
+        {
+            if (scope != "Ask" && scope != "Everything" && scope != "Main Parts")
+            {
+                return;
+            }
+
+            this._SyncPartsScopeMode = scope;
+            this.NotifyOfPropertyChange(nameof(SyncScopeAsk));
+            this.NotifyOfPropertyChange(nameof(SyncScopeEverything));
+            this.NotifyOfPropertyChange(nameof(SyncScopeMainParts));
+            this.NotifyOfPropertyChange(nameof(SyncPartsScopeLabel));
+        }
+
+        public bool SyncScopeAsk
+        {
+            get { return this._SyncPartsScopeMode == "Ask"; }
+            set { if (value == true) { this.SyncPartsScope("Ask"); } }
+        }
+
+        public bool SyncScopeEverything
+        {
+            get { return this._SyncPartsScopeMode == "Everything"; }
+            set { if (value == true) { this.SyncPartsScope("Everything"); } }
+        }
+
+        public bool SyncScopeMainParts
+        {
+            get { return this._SyncPartsScopeMode == "Main Parts"; }
+            set { if (value == true) { this.SyncPartsScope("Main Parts"); } }
+        }
+
+        public string SyncPartsScopeLabel
+        {
+            get
+            {
+                return this.SelectedSyncPartsAspect == "All Parts"
+                    ? "All Parts · " + this._SyncPartsScopeMode
+                    : this.SelectedSyncPartsAspect;
+            }
+        }
+
+        // Resolves the All Parts scope for one sync run: the
+        // configured mode answers directly; "Ask" prompts.
+        // Returns null when the user cancels the prompt.
+        private bool? ResolveAllPartsScope(string kind, string type, string sourceName)
+        {
+            if (this._SyncPartsScopeMode == "Everything")
+            {
+                return true;
+            }
+
+            if (this._SyncPartsScopeMode == "Main Parts")
+            {
+                return false;
+            }
+
+            return AskAllPartsScope(kind, type, sourceName);
+        }
+
+        // Unified bar: one transfer action name for both panels
+        // (the bar binds to whichever panel is active).
+        public void TransferTickedSlots()
+        {
+            this.BankTickedSlots();
+        }
+
+        public string TransferLabel
+        {
+            get { return "Add to Bank"; }
         }
 
         // Modified 2026-11-29: the ticked slots, in the order they were ticked.
@@ -3301,7 +3382,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var syncedAspect = this.SelectedSyncPartsAspect;
             if (this.SelectedSyncPartsAspect == "All Parts" && targets.Count > 0)
             {
-                var scope = AskAllPartsScope("Weapon", selectedType, source.DisplayName);
+                var scope = this.ResolveAllPartsScope("Weapon", selectedType, source.DisplayName);
                 if (scope == null)
                 {
                     return;
@@ -3439,7 +3520,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var syncedAspect = this.SelectedSyncPartsAspect;
             if (this.SelectedSyncPartsAspect == "All Parts" && targets.Count > 0)
             {
-                var scope = AskAllPartsScope("Item", selectedType, source.DisplayName);
+                var scope = this.ResolveAllPartsScope("Item", selectedType, source.DisplayName);
                 if (scope == null)
                 {
                     return;

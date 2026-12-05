@@ -1,9 +1,11 @@
 ﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.InventorySectionView"
+             x:Name="SectionRoot"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              mc:Ignorable="d"
              d:DesignHeight="500"
              d:DesignWidth="500">
@@ -46,6 +48,380 @@
                     </Style>
                 </TextBlock.Style>
             </TextBlock>
+
+            <!-- Unified eight-button bar (2026-12-05, Terry): one bar
+                 over both panels — New Weapon, New Item, Gear, Slots,
+                 Sync Parts, Sync All, TJ's Presets, Disable Sanity
+                 Checker. It acts on the active panel (the side last
+                 clicked or selected in, highlighted below). Left-click
+                 is the primary action; right-click configures: New
+                 opens its Add All panel, Sync Parts opens its
+                 kind/type/aspect/scope popup. The bar binds to
+                 ActivePanelVm — Backpack and Bank share property
+                 names, so one bar serves both. -->
+            <Border Margin="0,0,0,6"
+                    Padding="4,4,4,0"
+                    CornerRadius="6"
+                    BorderThickness="1"
+                    Background="{DynamicResource TjSurface}"
+                    BorderBrush="{DynamicResource TjBorder}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding Path=IsLayoutA}" Value="True" />
+                                    <Condition Binding="{Binding Path=IsListsView}" Value="False" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding Path=IsLayoutC}" Value="True" />
+                                    <Condition Binding="{Binding Path=IsToolOpen}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <TextBlock Margin="2,0,0,4"
+                               Foreground="{DynamicResource TjTextMuted}">
+                        <Run Text="Acting on: " />
+                        <Run Text="{Binding Path=ActivePanelName, Mode=OneWay}" FontWeight="Bold" />
+                        <Run Text=" — click a panel to switch. Right-click New for Add All, right-click Sync Parts to configure it." />
+                    </TextBlock>
+                    <WrapPanel Name="UnifiedBar"
+                               DataContext="{Binding Path=ActivePanelVm}">
+                        <WrapPanel.Resources>
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                <Setter Property="Height" Value="32" />
+                                <Setter Property="MinWidth" Value="110" />
+                                <Setter Property="Padding" Value="6,3" />
+                                <Setter Property="FontSize" Value="12" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="Margin" Value="0,0,4,4" />
+                            </Style>
+                            <Style TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+                                <Setter Property="Height" Value="32" />
+                                <Setter Property="Padding" Value="6,3" />
+                                <Setter Property="FontSize" Value="12" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="Margin" Value="0,0,4,4" />
+                            </Style>
+                            <Style TargetType="{x:Type xctk:DropDownButton}" BasedOn="{StaticResource {x:Type xctk:DropDownButton}}">
+                                <Setter Property="MinWidth" Value="150" />
+                                <Setter Property="Padding" Value="6,3" />
+                                <Setter Property="FontSize" Value="12" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="Margin" Value="0,0,4,4" />
+                            </Style>
+                        </WrapPanel.Resources>
+                        <xctk:DropDownButton Height="32" x:Name="BarNewWeapon"
+                                             IsEnabled="{Binding Path=HasWeaponPickerPackages}"
+                                             IsOpen="{Binding Path=NewWeaponDropDownIsOpen, Mode=TwoWay}"
+                                             PreviewMouseRightButtonDown="OnBarNewWeaponRightClick"
+                                             ToolTip="Left-click: pick a weapon set. Right-click: Add All Weapons panel">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="New Weapon" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <xctk:DropDownButton.DropDownContent>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Path=WeaponPickerPackages}"
+                                      Width="Auto"
+                                      Height="Auto">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="gi:DownloadablePackageDefinition">
+                                    <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewWeapon}"
+                                            CommandParameter="{Binding Path=Id}">
+                                        <TextBlock Text="{Binding Path=DisplayName}" VerticalAlignment="Center"  TextWrapping="Wrap" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <!-- Added 2026-12-01: community modded weapons. -->
+                        <Button Command="{Binding Path=NewWeapon}"
+                                CommandParameter="{Binding Path=CustomItemsSetId}">
+                            <TextBlock Text="Custom Items (modded)" VerticalAlignment="Center" />
+                        </Button>
+                    </StackPanel>
+                </xctk:DropDownButton.DropDownContent>
+                        </xctk:DropDownButton>
+                        <xctk:DropDownButton Height="32" x:Name="BarNewItem"
+                                             IsEnabled="{Binding Path=HasDownloadablePackages}"
+                                             IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}"
+                                             PreviewMouseRightButtonDown="OnBarNewItemRightClick"
+                                             ToolTip="Left-click: pick an item set. Right-click: Add All Items panel">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="New Item" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <xctk:DropDownButton.DropDownContent>
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Path=DownloadablePackages}"
+                                      Width="Auto"
+                                      Height="Auto">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="gi:DownloadablePackageDefinition">
+                                    <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewItem}"
+                                            CommandParameter="{Binding Path=Id}">
+                                        <TextBlock Text="{Binding Path=DisplayName}" VerticalAlignment="Center"  TextWrapping="Wrap" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <!-- Added 2026-12-01: community modded items. -->
+                        <Button Command="{Binding Path=NewItem}"
+                                CommandParameter="{Binding Path=CustomItemsSetId}">
+                            <TextBlock Text="Custom Items (modded)" VerticalAlignment="Center" />
+                        </Button>
+                    </StackPanel>
+                </xctk:DropDownButton.DropDownContent>
+                        </xctk:DropDownButton>
+                        <xctk:DropDownButton Height="32" x:Name="BarGear">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Gear" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <xctk:DropDownButton.DropDownContent>
+                                <StackPanel>
+                                    <Button ToolTip="Paste BL2 codes from the clipboard (Ctrl+V)">
+                                        <c:Message.Attach>PasteCode</c:Message.Attach>
+                                        <TextBlock Text="Paste Code" VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button ToolTip="Open the selected weapon or item in the Hybrid editor, all its parts loaded, so you can mix them freely">
+                                        <c:Message.Attach>OpenSelectedSlotInHybrid</c:Message.Attach>
+                                        <TextBlock Text="Open in Hybrid Editor" VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button ToolTip="Browse every weapon and item with a live stat card and god-roll detector">
+                                        <c:Message.Attach>OpenGearBrowser</c:Message.Attach>
+                                        <TextBlock Text="Browse Gear" VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button ToolTip="Copy the codes of the selected slots (or all ticked slots when only one is selected) — C with the list focused">
+                                        <c:Message.Attach>CopyTickedSlotCodes</c:Message.Attach>
+                                        <TextBlock Text="Copy Code" VerticalAlignment="Center" />
+                                    </Button>
+                                </StackPanel>
+                            </xctk:DropDownButton.DropDownContent>
+                        </xctk:DropDownButton>
+                        <xctk:DropDownButton Height="32" x:Name="BarSlots">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Slots" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <xctk:DropDownButton.DropDownContent>
+                                <StackPanel>
+                                    <Button ToolTip="Export the backpack and bank to a .txt, .xml or .json file for mass editing or backup">
+                                        <c:Message.Attach>ExportInventory</c:Message.Attach>
+                                        <TextBlock Text="Export" VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button ToolTip="Import a .txt, .xml or .json inventory file — replace the current contents or add to them">
+                                        <c:Message.Attach>ImportInventory</c:Message.Attach>
+                                        <TextBlock Text="Import" VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button ToolTip="Duplicate the selected slots (or all ticked slots when only one is selected) — D with the list focused">
+                                        <c:Message.Attach>DuplicateTickedSlots</c:Message.Attach>
+                                        <TextBlock Text="Duplicate" VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button ToolTip="Move the selected slots to the other panel (or all ticked slots when only one is selected) — B with the list focused">
+                                        <c:Message.Attach>TransferTickedSlots</c:Message.Attach>
+                                        <TextBlock Text="{Binding Path=TransferLabel}" VerticalAlignment="Center" />
+                                    </Button>
+                                    <Button ToolTip="Delete the selected slots (or all ticked slots when only one is selected) — Delete with the list focused">
+                                        <c:Message.Attach>DeleteTickedSlots</c:Message.Attach>
+                                        <TextBlock Text="Delete" VerticalAlignment="Center" />
+                                    </Button>
+                                </StackPanel>
+                            </xctk:DropDownButton.DropDownContent>
+                        </xctk:DropDownButton>
+                        <Button x:Name="BarSyncParts"
+                                Height="32"
+                                PreviewMouseRightButtonDown="OnBarSyncPartsRightClick"
+                                ToolTip="{Binding Path=SyncPartsScopeLabel, StringFormat='Sync Parts ({0}): left-click syncs with this setup, right-click configures kind, type, part and scope'}">
+                            <c:Message.Attach>SyncPartsFromSelectedSlot</c:Message.Attach>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Sync Parts" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BarSyncAll"
+                                Height="32"
+                                Click="OnBarSyncAllClick"
+                                ToolTip="Sync All: raise every weapon and item here to the cap you pick (never syncs gear down). Click to pick the cap every time: Normal, TVHM or UVHM plus an OP level, max 80 OP10 — then Sync now.">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Sync All" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button.ContextMenu>
+                    <ContextMenu x:Name="SyncAllMenu"
+                                 Placement="Bottom">
+                        <MenuItem IsEnabled="False">
+                            <MenuItem.Header>
+                                <TextBlock Text="{Binding Path=SyncAllCapLabel, StringFormat='Cap: {0}'}" />
+                            </MenuItem.Header>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="Normal (level 30)"
+                                  IsCheckable="True"
+                                  StaysOpenOnClick="True"
+                                  IsChecked="{Binding Path=SyncAllPlaythroughNormal, Mode=TwoWay}" />
+                        <MenuItem Header="TVHM (level 50)"
+                                  IsCheckable="True"
+                                  StaysOpenOnClick="True"
+                                  IsChecked="{Binding Path=SyncAllPlaythroughTvhm, Mode=TwoWay}" />
+                        <MenuItem Header="{Binding Path=SyncAllUvhmHeader}"
+                                  IsCheckable="True"
+                                  StaysOpenOnClick="True"
+                                  IsChecked="{Binding Path=SyncAllPlaythroughUvhm, Mode=TwoWay}" />
+                        <MenuItem StaysOpenOnClick="True"
+                                  Visibility="{Binding Path=SyncAllSupportsOverpower, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                            <MenuItem.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="OP level:"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0" />
+                                    <Slider Width="140"
+                                            Minimum="0"
+                                            Maximum="10"
+                                            TickFrequency="1"
+                                            IsSnapToTickEnabled="True"
+                                            VerticalAlignment="Center"
+                                            IsEnabled="{Binding Path=IsSyncAllUvhm}"
+                                            Value="{Binding Path=SyncAllOpLevelValue, Mode=TwoWay}" />
+                                    <TextBlock Text="{Binding Path=SyncAllOpLevelValue, StringFormat='OP{0:0}'}"
+                                               VerticalAlignment="Center"
+                                               Margin="8,0,0,0" />
+                                </StackPanel>
+                            </MenuItem.Header>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="Sync now"
+                                  c:Message.Attach="SyncAllNow" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+                        </Button>
+                        <xctk:DropDownButton Height="32" x:Name="BarTJPresets"
+                                             IsEnabled="{Binding Path=CanApplyTJPresets}"
+                                             IsOpen="{Binding Path=TJPresetsDropDownIsOpen, Mode=TwoWay}"
+                                             ToolTip="TJ's Presets for the guns you have selected or ticked, grouped by weapon type. Barrel, body and element are never touched.">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="TJ's Presets" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <xctk:DropDownButton.DropDownContent>
+                    <ScrollViewer MaxHeight="440"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="Selected guns (each by its own type)"
+                                       FontWeight="Bold"
+                                       Margin="4,4,4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}"
+                                    CommandParameter="all|1"
+                                    ToolTip="Preset 1 on every selected gun: damage pistols/SMGs/snipers/ARs/launchers, vertical-grip shotguns">
+                                <TextBlock Text="Preset 1 — all selected" VerticalAlignment="Center" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}"
+                                    CommandParameter="all|2"
+                                    ToolTip="Preset 2 on every selected gun: binary pistols, flying SMGs, crit snipers, wild ARs, vertical-grip shotguns, damage launchers">
+                                <TextBlock Text="Preset 2 — all selected" VerticalAlignment="Center" />
+                            </Button>
+                            <Separator Margin="4" />
+                            <TextBlock Text="Pistols — Maliwan sight, Jakobs grip"
+                                       FontWeight="Bold"
+                                       Margin="4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="pistol|1">
+                                <TextBlock Text="Preset 1 — damage" VerticalAlignment="Center" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="pistol|2">
+                                <TextBlock Text="Preset 2 — binary" VerticalAlignment="Center" />
+                            </Button>
+                            <Separator Margin="4" />
+                            <TextBlock Text="SMGs — Maliwan sight"
+                                       FontWeight="Bold"
+                                       Margin="4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|1"
+                                    ToolTip="Dahl grip, Dahl stock, damage accessory">
+                                <TextBlock Text="Preset 1 — damage (Dahl/Dahl)" VerticalAlignment="Center" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|2"
+                                    ToolTip="Dahl grip, Dahl stock, flying accessory">
+                                <TextBlock Text="Preset 2 — flying (Dahl/Dahl)" VerticalAlignment="Center" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|1|HH"
+                                    ToolTip="Hyperion grip, Hyperion stock, damage accessory">
+                                <TextBlock Text="HH — Hyperion/Hyperion (damage)" VerticalAlignment="Center" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|1|DH"
+                                    ToolTip="Dahl grip, Hyperion stock, damage accessory">
+                                <TextBlock Text="DH — Dahl/Hyperion (damage)" VerticalAlignment="Center" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|1|HD"
+                                    ToolTip="Hyperion grip, Dahl stock, damage accessory">
+                                <TextBlock Text="HD — Hyperion/Dahl (damage)" VerticalAlignment="Center" />
+                            </Button>
+                            <Separator Margin="4" />
+                            <TextBlock Text="Sniper Rifles — Maliwan sight, Jakobs grip, Dahl stock"
+                                       FontWeight="Bold"
+                                       Margin="4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="sniper|1">
+                                <TextBlock Text="Preset 1 — damage" VerticalAlignment="Center" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="sniper|2">
+                                <TextBlock Text="Preset 2 — crit" VerticalAlignment="Center" />
+                            </Button>
+                            <Separator Margin="4" />
+                            <TextBlock Text="Assault Rifles — Vladof sight, Jakobs grip, Dahl stock"
+                                       FontWeight="Bold"
+                                       Margin="4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="assault rifle|1">
+                                <TextBlock Text="Preset 1 — damage" VerticalAlignment="Center" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="assault rifle|2">
+                                <TextBlock Text="Preset 2 — wild" VerticalAlignment="Center" />
+                            </Button>
+                            <Separator Margin="4" />
+                            <TextBlock Text="Shotguns — Torgue sight, Jakobs grip, Hyperion stock"
+                                       FontWeight="Bold"
+                                       Margin="4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="shotgun|1">
+                                <TextBlock Text="Preset 1 — vertical grip" VerticalAlignment="Center" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="shotgun|2">
+                                <TextBlock Text="Preset 2 — vertical grip" VerticalAlignment="Center" />
+                            </Button>
+                            <Separator Margin="4" />
+                            <TextBlock Text="Rocket Launchers — all Torgue"
+                                       FontWeight="Bold"
+                                       Margin="4,2" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="rocket launcher|1">
+                                <TextBlock Text="Preset 1 — damage" VerticalAlignment="Center" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="rocket launcher|2">
+                                <TextBlock Text="Preset 2 — damage" VerticalAlignment="Center" />
+                            </Button>
+                            <Separator Margin="4"
+                                       Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}" />
+                            <TextBlock Text="Lasers — Maliwan sight, Dahl grip + stock, Piercing Rounds"
+                                       FontWeight="Bold"
+                                       Margin="4,2"
+                                       Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}" />
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="laser|1"
+                                    Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                                <TextBlock Text="Preset 1 — Piercing Rounds" VerticalAlignment="Center" />
+                            </Button>
+                            <Button Command="{Binding ApplyPresetMenu}" CommandParameter="laser|2"
+                                    Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                                <TextBlock Text="Preset 2 — Piercing Rounds" VerticalAlignment="Center" />
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
+                </xctk:DropDownButton.DropDownContent>
+                        </xctk:DropDownButton>
+                        <ToggleButton x:Name="BarSanityToggle"
+                                      IsChecked="{Binding Path=DisableSanityChecker, Mode=TwoWay}"
+                                      ToolTip="Turn the sanity checker off so modded parts are kept as-is for saves and codes opened or pasted afterwards">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Disable Sanity Checker" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
         </StackPanel>
 
         <!-- ============ Layout A: view picker ============ -->
@@ -74,8 +450,19 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="{Binding Path=BankColumnWidth}" />
                 </Grid.ColumnDefinitions>
-                <ContentControl x:Name="ABackpackHost"
-                                Grid.Column="0" />
+                <Border Grid.Column="0" BorderThickness="2" CornerRadius="6" Padding="2">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Path=ActivePanelIsBank}" Value="False">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <ContentControl x:Name="ABackpackHost" />
+                        </Border>
                 <StackPanel Grid.Column="1"
                             VerticalAlignment="Center"
                             Margin="6,0,6,0">
@@ -109,8 +496,19 @@
                         <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
                     </Button>
                 </StackPanel>
-                <ContentControl x:Name="ABankHost"
-                                Grid.Column="2" />
+                <Border Grid.Column="2" BorderThickness="2" CornerRadius="6" Padding="2">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Path=ActivePanelIsBank}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <ContentControl x:Name="ABankHost" />
+                        </Border>
             </Grid>
             <ScrollViewer VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
@@ -183,8 +581,19 @@
                 <Expander Header="Backpack"
                           IsExpanded="{Binding Path=BackpackPanelExpanded, Mode=TwoWay}"
                           Margin="0,2,0,2">
-                    <ContentControl x:Name="BBackpackHost"
-                                    Height="480" />
+                    <Border Height="480" BorderThickness="2" CornerRadius="6" Padding="2">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Path=ActivePanelIsBank}" Value="False">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <ContentControl x:Name="BBackpackHost" />
+                        </Border>
                 </Expander>
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Center"
@@ -196,7 +605,7 @@
                             ToolTip="Move the ticked backpack items (or the selected one) into the bank">
                         <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
                     </Button>
-                    <Button Content="↑ transfer to backpack"
+                    <Button Content="↑ Transfer to Backpack"
                             Padding="10,6"
                             ToolTip="Move the ticked bank items (or the selected one) into the backpack">
                         <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
@@ -205,8 +614,19 @@
                 <Expander Header="Bank"
                           IsExpanded="{Binding Path=BankPanelExpanded, Mode=TwoWay}"
                           Margin="0,2,0,2">
-                    <ContentControl x:Name="BBankHost"
-                                    Height="480" />
+                    <Border Height="480" BorderThickness="2" CornerRadius="6" Padding="2">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Path=ActivePanelIsBank}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <ContentControl x:Name="BBankHost" />
+                        </Border>
                 </Expander>
                 <Expander Header="Hybrid — build custom items"
                           IsExpanded="False"
@@ -263,7 +683,7 @@
                     </Button.Style>
                     <c:Message.Attach>[Event Click] = [Action DoShowLists]</c:Message.Attach>
                 </Button>
-                <Button Content="Hybrid — build custom items"
+                <Button Content="Hybrid — Build Custom Items"
                         Padding="10,4"
                         Margin="0,0,6,0">
                     <Button.Style>
@@ -295,7 +715,7 @@
                     </Button.Style>
                     <c:Message.Attach>[Event Click] = [Action DoShowTJ]</c:Message.Attach>
                 </Button>
-                <Button Content="Pending mission rewards"
+                <Button Content="Pending Mission Rewards"
                         Padding="10,4"
                         Margin="0,0,6,0">
                     <Button.Style>
@@ -311,7 +731,7 @@
                     </Button.Style>
                     <c:Message.Attach>[Event Click] = [Action DoShowExtras]</c:Message.Attach>
                 </Button>
-                <Button Content="Search saves"
+                <Button Content="Search Saves"
                         Padding="10,4">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -343,8 +763,19 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <ContentControl x:Name="CBackpackHost"
-                                    Grid.Column="0" />
+                    <Border Grid.Column="0" BorderThickness="2" CornerRadius="6" Padding="2">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Path=ActivePanelIsBank}" Value="False">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <ContentControl x:Name="CBackpackHost" />
+                        </Border>
                     <StackPanel Grid.Column="1"
                                 VerticalAlignment="Center"
                                 Margin="6,0,6,0">
@@ -354,14 +785,25 @@
                                 ToolTip="Move the ticked backpack items (or the selected one) into the bank">
                             <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
                         </Button>
-                        <Button Content="← transfer to backpack"
+                        <Button Content="← Transfer to Backpack"
                                 Padding="10,6"
                                 ToolTip="Move the ticked bank items (or the selected one) into the backpack">
                             <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
                         </Button>
                     </StackPanel>
-                    <ContentControl x:Name="CBankHost"
-                                    Grid.Column="2" />
+                    <Border Grid.Column="2" BorderThickness="2" CornerRadius="6" Padding="2">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Path=ActivePanelIsBank}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <ContentControl x:Name="CBankHost" />
+                        </Border>
                     <Border Grid.Column="0"
                             HorizontalAlignment="Right"
                             Width="540"
@@ -387,7 +829,7 @@
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource TjText}"
                                            VerticalAlignment="Center" />
-                                <Button Content="✕ close"
+                                <Button Content="✕ Close"
                                         HorizontalAlignment="Right"
                                         Padding="8,2">
                                     <c:Message.Attach>[Event Click] = [Action DoCloseBackpackDetails]</c:Message.Attach>
@@ -424,7 +866,7 @@
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource TjText}"
                                            VerticalAlignment="Center" />
-                                <Button Content="✕ close"
+                                <Button Content="✕ Close"
                                         HorizontalAlignment="Right"
                                         Padding="8,2">
                                     <c:Message.Attach>[Event Click] = [Action DoCloseBankDetails]</c:Message.Attach>
@@ -491,5 +933,389 @@
                 </ScrollViewer>
             </Grid>
         </Grid>
+
+<Popup Grid.Row="0" DataContext="{Binding Path=ActivePanelVm}" PlacementTarget="{Binding ElementName=BarNewWeapon}"
+               Placement="Bottom"
+               StaysOpen="True"
+               IsOpen="{Binding Path=AddAllDropDownIsOpen, Mode=TwoWay}">
+            <Border x:Name="AddAllWeaponsPanel" Background="{DynamicResource TjSurface}"
+                    BorderBrush="{DynamicResource TjBorder}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8">
+                <StackPanel Width="320">
+                    <TextBlock Text="Set" Foreground="{DynamicResource TjText}" Margin="0,0,0,2" />
+                    <ComboBox Style="{DynamicResource {x:Type ComboBox}}"
+                              ItemsSource="{Binding Path=WeaponPickerPackages}"
+                              DisplayMemberPath="DisplayName"
+                              SelectedValuePath="Id"
+                              SelectedValue="{Binding Path=AddAllSetId, Mode=TwoWay}" />
+                    <TextBlock Text="Types" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <CheckBox Content="All" IsChecked="{Binding Path=AddAllAllTypes, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <UniformGrid Columns="2">
+                        <CheckBox Content="Pistols" IsChecked="{Binding Path=AddAllPistols, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Assault Rifles" IsChecked="{Binding Path=AddAllAssaultRifles, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Shotguns" IsChecked="{Binding Path=AddAllShotguns, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="SMGs" IsChecked="{Binding Path=AddAllSmgs, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Sniper Rifles" IsChecked="{Binding Path=AddAllSniperRifles, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Launchers" IsChecked="{Binding Path=AddAllLaunchers, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Lasers" IsChecked="{Binding Path=AddAllLasers, Mode=TwoWay}" Foreground="{DynamicResource TjText}" Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}" />
+                    </UniformGrid>
+                    <TextBlock Text="Rarity" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <ComboBox Style="{DynamicResource {x:Type ComboBox}}"
+                              ItemsSource="{Binding Path=AddAllRarities}"
+                              SelectedItem="{Binding Path=AddAllRarity, Mode=TwoWay}" />
+                    <TextBlock Text="Parts" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <RadioButton Content="Normal" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPresetNormal, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="TJ's Preset 1" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset1, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="TJ's Preset 2" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset2, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="{Binding Path=AddAllMatchingText}" Foreground="{DynamicResource TjText}" Margin="0,8,0,4" />
+                    <Button Command="{Binding Path=AddAll}"
+                            IsEnabled="{Binding Path=CanAddAll}">
+                        <TextBlock Text="{Binding Path=AddAllButtonText}" VerticalAlignment="Center" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Popup>
+<Popup Grid.Row="0" DataContext="{Binding Path=ActivePanelVm}" PlacementTarget="{Binding ElementName=BarNewItem}"
+               Placement="Bottom"
+               StaysOpen="True"
+               IsOpen="{Binding Path=AddAllItemsDropDownIsOpen, Mode=TwoWay}">
+            <Border x:Name="AddAllItemsPanel" Background="{DynamicResource TjSurface}"
+                    BorderBrush="{DynamicResource TjBorder}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8">
+                <StackPanel Width="320">
+                    <TextBlock Text="Set" Foreground="{DynamicResource TjText}" Margin="0,0,0,2" />
+                    <ComboBox Style="{DynamicResource {x:Type ComboBox}}"
+                              ItemsSource="{Binding Path=DownloadablePackages}"
+                              DisplayMemberPath="DisplayName"
+                              SelectedValuePath="Id"
+                              SelectedValue="{Binding Path=AddAllItemsSetId, Mode=TwoWay}" />
+                    <TextBlock Text="Categories" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <CheckBox Content="All" IsChecked="{Binding Path=AddAllItemsAllCategories, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <UniformGrid Columns="2">
+                        <CheckBox Content="{Binding Path=AddAllItemsClass1Label}" IsChecked="{Binding Path=AddAllItemsAxton, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="{Binding Path=AddAllItemsClass2Label}" IsChecked="{Binding Path=AddAllItemsMaya, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="{Binding Path=AddAllItemsClass3Label}" IsChecked="{Binding Path=AddAllItemsSalvador, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="{Binding Path=AddAllItemsClass4Label}" IsChecked="{Binding Path=AddAllItemsZer0, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="{Binding Path=AddAllItemsClass5Label}" IsChecked="{Binding Path=AddAllItemsGaige, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="{Binding Path=AddAllItemsClass6Label}" IsChecked="{Binding Path=AddAllItemsKrieg, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="{Binding Path=AddAllItemsRelicsLabel}" IsChecked="{Binding Path=AddAllItemsRelics, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Shields" IsChecked="{Binding Path=AddAllItemsShields, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Grenade Mods" IsChecked="{Binding Path=AddAllItemsGrenadeMods, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Usable Items" IsChecked="{Binding Path=AddAllItemsUsableItems, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Customizations" IsChecked="{Binding Path=AddAllItemsCustomizations, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Mission Items" IsChecked="{Binding Path=AddAllItemsMissionItems, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                        <CheckBox Content="Other" IsChecked="{Binding Path=AddAllItemsOther, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    </UniformGrid>
+                    <TextBlock Text="{Binding Path=AddAllItemsMatchingText}" Foreground="{DynamicResource TjText}" Margin="0,8,0,4" />
+                    <Button Command="{Binding Path=AddAllItems}"
+                            IsEnabled="{Binding Path=CanAddAllItems}">
+                        <TextBlock Text="{Binding Path=AddAllItemsButtonText}" VerticalAlignment="Center" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Popup>
+<Popup Grid.Row="0" DataContext="{Binding Path=ActivePanelVm}" PlacementTarget="{Binding ElementName=BarNewWeapon}"
+               Placement="Bottom"
+               StaysOpen="False"
+               IsOpen="{Binding Path=NewWeaponPickerIsOpen, Mode=TwoWay}">
+            <Border Background="{DynamicResource TjSurface}"
+                    BorderBrush="{DynamicResource TjBorder}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8"
+                    MinWidth="320"
+                    MaxWidth="480">
+                <StackPanel>
+                    <TextBlock Text="{Binding Path=NewWeaponPickerSetName, StringFormat='Weapons — {0}'}"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}"
+                               Margin="0,0,0,6" />
+                    <ScrollViewer MaxHeight="420"
+                                  VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Path=NewWeaponPickerEntries}">
+                            <ItemsControl.GroupStyle>
+                                <!-- Top level: weapon family. Every group
+                                     starts collapsed; click to expand. -->
+                                <GroupStyle>
+                                    <GroupStyle.ContainerStyle>
+                                        <Style TargetType="{x:Type GroupItem}">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate>
+                                                        <Expander IsExpanded="False">
+                                                            <Expander.Header>
+                                                                <TextBlock FontSize="15"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{DynamicResource TjText}">
+                                                                    <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                    <Run Text=" (" />
+                                                                    <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                    <Run Text=")" />
+                                                                </TextBlock>
+                                                            </Expander.Header>
+                                                            <ItemsPresenter />
+                                                        </Expander>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </GroupStyle.ContainerStyle>
+                                </GroupStyle>
+                                <!-- Second level: rarity inside the family. -->
+                                <GroupStyle>
+                                    <GroupStyle.ContainerStyle>
+                                        <Style TargetType="{x:Type GroupItem}">
+                                            <Setter Property="Margin" Value="12,0,0,0" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate>
+                                                        <Expander IsExpanded="False">
+                                                            <Expander.Header>
+                                                                <TextBlock FontSize="13"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{DynamicResource TjText}">
+                                                                    <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                    <Run Text=" (" />
+                                                                    <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                    <Run Text=")" />
+                                                                </TextBlock>
+                                                            </Expander.Header>
+                                                            <ItemsPresenter />
+                                                        </Expander>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </GroupStyle.ContainerStyle>
+                                </GroupStyle>
+                            </ItemsControl.GroupStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.PickNewWeapon}"
+                                            CommandParameter="{Binding}"
+                                            HorizontalContentAlignment="Left"
+                                            Margin="0,1"
+                                            Padding="6,3">
+                                        <StackPanel Orientation="Horizontal">
+                                            <!-- Community screenshot thumbnail (Custom Items rows only; empty otherwise). -->
+                                            <Image Source="{Binding Path=ScreenshotPath}"
+                                                   MaxWidth="96"
+                                                   MaxHeight="54"
+                                                   Margin="0,0,6,0"
+                                                   VerticalAlignment="Center" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Path=DisplayName}"
+                                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Path=Detail}"
+                                                           Foreground="{DynamicResource TjText}"
+                                                           Opacity="0.7"
+                                                           FontSize="11"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Path=Note}"
+                                                           Foreground="{DynamicResource TjWarning}"
+                                                           FontSize="11"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <!-- Added 2026-12-01: Custom Items footer — where the
+                         community catalog comes from, and how to add to it. -->
+                    <StackPanel Margin="0,6,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="{x:Type StackPanel}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Path=IsCustomWeaponPicker}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="Modded gear made by the community. Community items load from the Borderlands2-Custom-Items repo (offline shows the built-in catalog). Hybrids belong in the Bank — the game deletes them from the backpack on load."
+                                   Foreground="{DynamicResource TjText}"
+                                   Opacity="0.8"
+                                   FontSize="11"
+                                   TextWrapping="Wrap" />
+                        <Button HorizontalAlignment="Left"
+                                Margin="0,4,0,0"
+                                Padding="6,3">
+                            <c:Message.Attach>SubmitCustomItem</c:Message.Attach>
+                            <TextBlock Text="Submit your item →" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Popup>
+<Popup Grid.Row="0" DataContext="{Binding Path=ActivePanelVm}" PlacementTarget="{Binding ElementName=BarNewItem}"
+               Placement="Bottom"
+               StaysOpen="False"
+               IsOpen="{Binding Path=NewItemPickerIsOpen, Mode=TwoWay}">
+            <Border Background="{DynamicResource TjSurface}"
+                    BorderBrush="{DynamicResource TjBorder}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8"
+                    MinWidth="320"
+                    MaxWidth="480">
+                <StackPanel>
+                    <TextBlock Text="{Binding Path=NewItemPickerSetName, StringFormat='Items — {0}'}"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}"
+                               Margin="0,0,0,6" />
+                    <ScrollViewer MaxHeight="420"
+                                  VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Path=NewItemPickerEntries}">
+                            <ItemsControl.GroupStyle>
+                                <!-- One level: item category. Every group
+                                     starts collapsed; click to expand. -->
+                                <GroupStyle>
+                                    <GroupStyle.ContainerStyle>
+                                        <Style TargetType="{x:Type GroupItem}">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate>
+                                                        <Expander IsExpanded="False">
+                                                            <Expander.Header>
+                                                                <TextBlock FontSize="15"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{DynamicResource TjText}">
+                                                                    <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                                    <Run Text=" (" />
+                                                                    <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                                    <Run Text=")" />
+                                                                </TextBlock>
+                                                            </Expander.Header>
+                                                            <ItemsPresenter />
+                                                        </Expander>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </GroupStyle.ContainerStyle>
+                                </GroupStyle>
+                            </ItemsControl.GroupStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.PickNewItem}"
+                                            CommandParameter="{Binding}"
+                                            HorizontalContentAlignment="Left"
+                                            Margin="0,1"
+                                            Padding="6,3">
+                                        <StackPanel Orientation="Horizontal">
+                                            <!-- Community screenshot thumbnail (Custom Items rows only; empty otherwise). -->
+                                            <Image Source="{Binding Path=ScreenshotPath}"
+                                                   MaxWidth="96"
+                                                   MaxHeight="54"
+                                                   Margin="0,0,6,0"
+                                                   VerticalAlignment="Center" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Path=DisplayName}"
+                                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Path=Detail}"
+                                                           Foreground="{DynamicResource TjText}"
+                                                           Opacity="0.7"
+                                                           FontSize="11"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Path=Note}"
+                                                           Foreground="{DynamicResource TjWarning}"
+                                                           FontSize="11"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <!-- Added 2026-12-01: Custom Items footer. -->
+                    <StackPanel Margin="0,6,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="{x:Type StackPanel}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Path=IsCustomItemPicker}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="Modded gear made by the community. Community items load from the Borderlands2-Custom-Items repo (offline shows the built-in catalog). Hybrids belong in the Bank — the game deletes them from the backpack on load."
+                                   Foreground="{DynamicResource TjText}"
+                                   Opacity="0.8"
+                                   FontSize="11"
+                                   TextWrapping="Wrap" />
+                        <Button HorizontalAlignment="Left"
+                                Margin="0,4,0,0"
+                                Padding="6,3">
+                            <c:Message.Attach>SubmitCustomItem</c:Message.Attach>
+                            <TextBlock Text="Submit your item →" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- Sync Parts configure popup (right-click the bar button):
+             kind, type, part, and the All Parts scope. StaysOpen so
+             picking never snaps it shut; an outside click closes it
+             (code-behind). -->
+        <Popup Grid.Row="0" DataContext="{Binding Path=ActivePanelVm}"
+               PlacementTarget="{Binding ElementName=BarSyncParts}"
+               Placement="Bottom"
+               StaysOpen="True"
+               IsOpen="{Binding DataContext.SyncConfigIsOpen, ElementName=SectionRoot, Mode=TwoWay}">
+            <Border x:Name="SyncConfigPanel"
+                    Background="{DynamicResource TjSurface}"
+                    BorderBrush="{DynamicResource TjBorder}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8">
+                <StackPanel Width="320">
+                    <TextBlock Text="Sync Parts Setup" FontWeight="Bold" Foreground="{DynamicResource TjText}" Margin="0,0,0,6" />
+                    <TextBlock Text="Kind" Foreground="{DynamicResource TjText}" Margin="0,0,0,2" />
+                    <ComboBox Width="150" Height="32"
+                              Style="{StaticResource {x:Type ComboBox}}"
+                              ItemsSource="{Binding Path=SyncPartsKinds}"
+                              SelectedItem="{Binding Path=SelectedSyncPartsKind, Mode=TwoWay}"
+                              ToolTip="Sync Weapons or Items"
+                              Background="{DynamicResource TjControlBackground}"
+                              Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="Type" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <ComboBox Width="150" Height="32"
+                              Style="{StaticResource {x:Type ComboBox}}"
+                              ItemsSource="{Binding Path=SyncPartsTypes}"
+                              SelectedItem="{Binding Path=SelectedSyncPartsType, Mode=TwoWay}"
+                              ToolTip="Which Type to Sync"
+                              Background="{DynamicResource TjControlBackground}"
+                              Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="Part" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <ComboBox Width="150" Height="32"
+                              Style="{StaticResource {x:Type ComboBox}}"
+                              ItemsSource="{Binding Path=SyncPartsAspects}"
+                              SelectedItem="{Binding Path=SelectedSyncPartsAspect, Mode=TwoWay}"
+                              ToolTip="Which part to copy (the list depends on weapons or items above)"
+                              Background="{DynamicResource TjControlBackground}"
+                              Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="All Parts Scope" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <RadioButton Content="Ask Each Time" GroupName="SyncScope" IsChecked="{Binding Path=SyncScopeAsk, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="Copy Everything (Identity + Body)" GroupName="SyncScope" IsChecked="{Binding Path=SyncScopeEverything, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="Main Parts Only (Target Keeps Its Gun)" GroupName="SyncScope" IsChecked="{Binding Path=SyncScopeMainParts, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="{Binding Path=SyncPartsScopeLabel, StringFormat='Left-click Sync Parts now runs: {0}'}"
+                               Foreground="{DynamicResource TjTextMuted}" TextWrapping="Wrap" Margin="0,8,0,4" />
+                    <Button Height="32">
+                        <c:Message.Attach>SyncPartsFromSelectedSlot</c:Message.Attach>
+                        <TextBlock Text="Sync Now" VerticalAlignment="Center" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Popup>
     </Grid>
 </UserControl>

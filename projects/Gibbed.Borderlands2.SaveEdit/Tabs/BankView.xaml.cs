@@ -49,13 +49,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.Loaded += this.OnViewLoaded;
             this.Unloaded += this.OnViewUnloaded;
 
-            // The Sync All cap menu lives outside the visual tree, so
-            // hand it the view model explicitly; its bindings (cap
-            // label, playthrough checks, OP slider) need it.
-            this.DataContextChanged += (sender, e) =>
-            {
-                this.SyncAllMenu.DataContext = this.DataContext;
-            };
+        };
         }
 
         private BankViewModel ViewModel
@@ -190,25 +184,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // Sync All left-click, wired explicitly (the name-based
-        // convention plus a bound ContextMenu.IsOpen left the
-        // button dead in build #203). The view model syncs right
-        // away when a cap is saved; on the first-ever click it
-        // asks for the cap menu instead, opened here directly.
-        // Right-click opens the same menu natively.
-        private void SyncAll_Click(object sender, RoutedEventArgs e)
-        {
-            var viewModel = this.DataContext as BankViewModel;
-            if (viewModel == null)
-            {
-                return;
-            }
+        // Sync All moved to the unified bar (2026-12-05): the
+        // section view opens the cap menu on click (SyncAll()
+        // always asks for the cap — Terry's rule).
 
-            if (viewModel.SyncAll() == true)
-            {
-                this.SyncAllMenu.PlacementTarget = this.SyncAllButton;
-                this.SyncAllMenu.IsOpen = true;
-            }
-        }
     }
 }

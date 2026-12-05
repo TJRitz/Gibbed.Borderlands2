@@ -75,6 +75,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 this.NotifyOfPropertyChange(nameof(Backpack));
+                this.NotifyOfPropertyChange(nameof(ActivePanelVm));
             }
         }
 
@@ -97,6 +98,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 this.NotifyOfPropertyChange(nameof(Bank));
+                this.NotifyOfPropertyChange(nameof(ActivePanelVm));
             }
         }
 
@@ -165,6 +167,10 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void OnSelectionChanged(bool fromBackpack)
         {
+            // Selecting gear on a side makes that side the active
+            // panel for the unified bar (2026-12-05).
+            this.SetActivePanel(fromBackpack == false);
+
             var slot = fromBackpack == true
                 ? this._Backpack?.SelectedSlot as IBaseSlotViewModel
                 : this._Bank?.SelectedSlot;
@@ -200,6 +206,72 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         [Import(typeof(InventoryExtrasViewModel))]
         public InventoryExtrasViewModel Extras { get; set; }
+
+        // ---- Unified bar (2026-12-05, Terry) ----
+        // One eight-button bar over both panels: New Weapon, New
+        // Item, Gear, Slots, Sync Parts, Sync All, TJ's Presets,
+        // Disable Sanity Checker. The bar acts on the active
+        // panel — the side last clicked or selected in — and the
+        // active panel wears the highlight. The bar binds to
+        // ActivePanelVm; the Backpack and Bank view models share
+        // property names, so one bar serves both. Left-click is
+        // the primary action, right-click configures (Add All
+        // for New, kind/type/aspect/scope for Sync Parts).
+
+        private bool _ActivePanelIsBank;
+
+        public bool ActivePanelIsBank
+        {
+            get { return this._ActivePanelIsBank; }
+            private set
+            {
+                if (this._ActivePanelIsBank != value)
+                {
+                    this._ActivePanelIsBank = value;
+                    this.NotifyOfPropertyChange(nameof(ActivePanelIsBank));
+                    this.NotifyOfPropertyChange(nameof(ActivePanelVm));
+                    this.NotifyOfPropertyChange(nameof(ActivePanelName));
+                }
+            }
+        }
+
+        public object ActivePanelVm
+        {
+            get
+            {
+                return this._ActivePanelIsBank == true
+                    ? (object)this._Bank
+                    : this._Backpack;
+            }
+        }
+
+        public string ActivePanelName
+        {
+            get { return this._ActivePanelIsBank == true ? "Bank" : "Backpack"; }
+        }
+
+        public void SetActivePanel(bool isBank)
+        {
+            this.ActivePanelIsBank = isBank;
+        }
+
+        // The Sync Parts configure popup (right-click). The Add
+        // All popups ride on the panel view models' own open
+        // flags, like before.
+        private bool _SyncConfigIsOpen;
+
+        public bool SyncConfigIsOpen
+        {
+            get { return this._SyncConfigIsOpen; }
+            set
+            {
+                if (this._SyncConfigIsOpen != value)
+                {
+                    this._SyncConfigIsOpen = value;
+                    this.NotifyOfPropertyChange(nameof(SyncConfigIsOpen));
+                }
+            }
+        }
 
         // Transfer buttons act on the ticked (or selected) items,
         // through the same bulk paths the old tabs used.
@@ -301,6 +373,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.NotifyOfPropertyChange(nameof(BankColumnWidth));
                     this.NotifyOfPropertyChange(nameof(ShowIntro));
                     this.NotifyOfPropertyChange(nameof(IsToolOpen));
+                    // Single-panel views pin the active panel to
+                    // the side on screen.
+                    if (this._ViewIndex == ViewBank)
+                    {
+                        this.SetActivePanel(true);
+                    }
+                    else if (this._ViewIndex == ViewBackpack)
+                    {
+                        this.SetActivePanel(false);
+                    }
                 }
             }
         }

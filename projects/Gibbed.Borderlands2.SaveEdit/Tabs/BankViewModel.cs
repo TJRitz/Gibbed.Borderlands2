@@ -139,6 +139,36 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Game Stage",
         };
 
+        // "Main Parts" (unified bar scope, 2026-12-05): every
+        // weapon part except the body, and no identity change —
+        // prefix and title stay out too, so the target keeps its
+        // own name. Mirrors the Backpack lists.
+        private static readonly string[] _SyncWeaponMainParts = new[]
+        {
+            "Grip",
+            "Barrel",
+            "Sight",
+            "Stock",
+            "Elemental",
+            "Accessory #1",
+            "Accessory #2",
+            "Material",
+            "Game Stage",
+        };
+
+        private static readonly string[] _SyncItemMainParts = new[]
+        {
+            "alpha",
+            "beta",
+            "gamma",
+            "delta",
+            "epsilon",
+            "zeta",
+            "eta",
+            "theta",
+            "Material",
+        };
+
         // Item parts. "All Parts" is the first entry; it copies the whole
         // item (identity plus these parts) the same way as weapons.
         private static readonly string[] _SyncItemAspects = new[]
@@ -1471,8 +1501,108 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 this._SelectedSyncPartsAspect = value;
                 this.NotifyOfPropertyChange(nameof(SelectedSyncPartsAspect));
+                this.NotifyOfPropertyChange(nameof(SyncPartsScopeLabel));
                 this.NotifyOfPropertyChange(nameof(CanApplyTJPresets));
             }
+        }
+
+        // Unified bar (2026-12-05, Terry): left-click Sync Parts
+        // executes with the configured scope; right-click opens
+        // the configure popup (kind/type/aspect + scope). The
+        // bank historically synced "All Parts" as Everything
+        // without asking, so Everything is its default scope.
+        private string _SyncPartsScopeMode = "Everything";
+
+        public void SyncPartsScope(string scope)
+        {
+            if (scope != "Ask" && scope != "Everything" && scope != "Main Parts")
+            {
+                return;
+            }
+
+            this._SyncPartsScopeMode = scope;
+            this.NotifyOfPropertyChange(nameof(SyncScopeAsk));
+            this.NotifyOfPropertyChange(nameof(SyncScopeEverything));
+            this.NotifyOfPropertyChange(nameof(SyncScopeMainParts));
+            this.NotifyOfPropertyChange(nameof(SyncPartsScopeLabel));
+        }
+
+        public bool SyncScopeAsk
+        {
+            get { return this._SyncPartsScopeMode == "Ask"; }
+            set { if (value == true) { this.SyncPartsScope("Ask"); } }
+        }
+
+        public bool SyncScopeEverything
+        {
+            get { return this._SyncPartsScopeMode == "Everything"; }
+            set { if (value == true) { this.SyncPartsScope("Everything"); } }
+        }
+
+        public bool SyncScopeMainParts
+        {
+            get { return this._SyncPartsScopeMode == "Main Parts"; }
+            set { if (value == true) { this.SyncPartsScope("Main Parts"); } }
+        }
+
+        public string SyncPartsScopeLabel
+        {
+            get
+            {
+                return this.SelectedSyncPartsAspect == "All Parts"
+                    ? "All Parts · " + this._SyncPartsScopeMode
+                    : this.SelectedSyncPartsAspect;
+            }
+        }
+
+        // Resolves the All Parts scope for one sync run: the
+        // configured mode answers directly; "Ask" prompts.
+        // Returns null when the user cancels the prompt.
+        private bool? ResolveAllPartsScope(string kind, string type, string sourceName)
+        {
+            if (this._SyncPartsScopeMode == "Everything")
+            {
+                return true;
+            }
+
+            if (this._SyncPartsScopeMode == "Main Parts")
+            {
+                return false;
+            }
+
+            var result = MessageBox.Show(
+                string.Format(
+                    "copy everything from '{0}' or just the main parts?\n\n" +
+                    "yes = everything (the whole {1}, body and all)\n" +
+                    "no = main parts only (grip, barrel, sight, stock, elemental, accessories, material, game stage)",
+                    sourceName,
+                    type),
+                "sync parts",
+                MessageBoxButton.YesNoCancel,
+                MessageBoxImage.Question);
+            if (result == MessageBoxResult.Yes)
+            {
+                return true;
+            }
+
+            if (result == MessageBoxResult.No)
+            {
+                return false;
+            }
+
+            return null;
+        }
+
+        // Unified bar: one transfer action name for both panels
+        // (the bar binds to whichever panel is active).
+        public void TransferTickedSlots()
+        {
+            this.UnbankTickedSlots();
+        }
+
+        public string TransferLabel
+        {
+            get { return "Add to Backpack"; }
         }
 
         // Modified 2026-11-29: the ticked slots, in the order they were ticked.
@@ -3184,17 +3314,31 @@ namespace Gibbed.Borderlands2.SaveEdit
             var skippedCustom = targets.Count(vm => vm.IsCustomUnknown == true);
             targets = targets.Where(vm => vm.IsCustomUnknown == false).ToList();
 
-            // "All Parts" copies the whole weapon (v5 behaviour): the
-            // identity plus every part, body included. Any other choice
-            // copies just that one part, and the target keeps its own gun.
+            // "All Parts" follows the configured scope (unified
+            // bar): Everything copies the identity plus every
+            // part, body included; Main Parts copies just the
+            // parts and the target keeps its own gun. Any other
+            // aspect copies just that one part.
+            var copyEverything = true;
+            if (this.SelectedSyncPartsAspect == "All Parts" && targets.Count > 0)
+            {
+                var scope = this.ResolveAllPartsScope("Weapon", selectedType, source.DisplayName);
+                if (scope == null)
+                {
+                    return;
+                }
+
+                copyEverything = scope.Value;
+            }
+
             var aspects = this.SelectedSyncPartsAspect == "All Parts"
-                ? _SyncWeaponAllParts
+                ? (copyEverything ? _SyncWeaponAllParts : _SyncWeaponMainParts)
                 : new[] { this.SelectedSyncPartsAspect };
 
             var synced = 0;
             foreach (var target in targets)
             {
-                if (this.SelectedSyncPartsAspect == "All Parts")
+                if (this.SelectedSyncPartsAspect == "All Parts" && copyEverything)
                 {
                     // Balance first: the type must land on a balance that accepts it.
                     target.Balance = source.Balance;
@@ -3303,17 +3447,30 @@ namespace Gibbed.Borderlands2.SaveEdit
             var skippedCustom = targets.Count(vm => vm.IsCustomUnknown == true);
             targets = targets.Where(vm => vm.IsCustomUnknown == false).ToList();
 
-            // "All Parts" copies the whole item (v5 behaviour): the
-            // identity plus every part. Any other choice copies just
-            // that one part, and the target keeps its own item.
+            // "All Parts" follows the configured scope (unified
+            // bar): Everything copies the identity plus every
+            // part; Main Parts copies alpha through material and
+            // the target keeps its own item and name.
+            var copyEverything = true;
+            if (this.SelectedSyncPartsAspect == "All Parts" && targets.Count > 0)
+            {
+                var scope = this.ResolveAllPartsScope("Item", selectedType, source.DisplayName);
+                if (scope == null)
+                {
+                    return;
+                }
+
+                copyEverything = scope.Value;
+            }
+
             var aspects = this.SelectedSyncPartsAspect == "All Parts"
-                ? _SyncItemAspects.Skip(1)
+                ? (copyEverything ? _SyncItemAspects.Skip(1).ToArray() : _SyncItemMainParts)
                 : new[] { this.SelectedSyncPartsAspect };
 
             var synced = 0;
             foreach (var target in targets)
             {
-                if (this.SelectedSyncPartsAspect == "All Parts")
+                if (this.SelectedSyncPartsAspect == "All Parts" && copyEverything)
                 {
                     target.Item = source.Item;
                     target.Balance = source.Balance;

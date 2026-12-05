@@ -141,6 +141,149 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             this.WireDragDrop(backpackHost, isBackpack: true);
             this.WireDragDrop(bankHost, isBackpack: false);
+            this.WirePanelActivation(backpackHost, isBank: false);
+            this.WirePanelActivation(bankHost, isBank: true);
+        }
+
+        // Unified bar (2026-12-05): clicking anywhere in a panel
+        // makes it the active panel the bar acts on. Selection
+        // changes do the same through the view model.
+        private readonly HashSet<ContentControl> _WiredHosts = new HashSet<ContentControl>();
+
+        private void WirePanelActivation(ContentControl host, bool isBank)
+        {
+            if (this._WiredHosts.Contains(host) == true)
+            {
+                return;
+            }
+            this._WiredHosts.Add(host);
+
+            host.PreviewMouseDown += (s, e) =>
+            {
+                var model = this.DataContext as InventorySectionViewModel;
+                model?.SetActivePanel(isBank);
+            };
+        }
+
+        // Right-click New Weapon: Add All Weapons panel for the
+        // active panel (left-click keeps the set picker).
+        private void OnBarNewWeaponRightClick(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = true;
+            this.BarNewWeapon.IsOpen = false;
+            var model = this.DataContext as InventorySectionViewModel;
+            if (model?.Backpack != null && model.ActivePanelIsBank == false)
+            {
+                model.Backpack.AddAllDropDownIsOpen = true;
+            }
+            else if (model?.Bank != null)
+            {
+                model.Bank.AddAllDropDownIsOpen = true;
+            }
+        }
+
+        // Right-click New Item: Add All Items panel.
+        private void OnBarNewItemRightClick(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = true;
+            this.BarNewItem.IsOpen = false;
+            var model = this.DataContext as InventorySectionViewModel;
+            if (model?.Backpack != null && model.ActivePanelIsBank == false)
+            {
+                model.Backpack.AddAllItemsDropDownIsOpen = true;
+            }
+            else if (model?.Bank != null)
+            {
+                model.Bank.AddAllItemsDropDownIsOpen = true;
+            }
+        }
+
+        // Right-click Sync Parts: the configure popup (kind,
+        // type, part, scope). Left-click executes via the
+        // Caliburn action on the button.
+        private void OnBarSyncPartsRightClick(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = true;
+            var model = this.DataContext as InventorySectionViewModel;
+            if (model != null)
+            {
+                model.SyncConfigIsOpen = true;
+            }
+        }
+
+        // Sync All: the click opens the cap menu (same as the old
+        // panel buttons — the cap is picked every time).
+        private void OnBarSyncAllClick(object sender, RoutedEventArgs e)
+        {
+            var button = sender as Button;
+            if (button?.ContextMenu != null)
+            {
+                // The cap menu lives outside the visual tree, so
+                // hand it the active panel's view model explicitly
+                // (its bindings need it).
+                button.ContextMenu.DataContext = button.DataContext;
+                button.ContextMenu.PlacementTarget = button;
+                button.ContextMenu.IsOpen = true;
+            }
+        }
+
+        // Outside-click close for the StaysOpen bar popups (Add
+        // All x2, Sync config): a click that lands outside the
+        // open panels and outside the bar closes them. Clicks
+        // inside a panel (including its combo popups, which live
+        // in their own popup roots) keep it open — combo popup
+        // clicks tunnel through the window, not this control,
+        // so they never reach here as inside clicks; the combo
+        // check below covers the combo itself.
+        protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
+        {
+            base.OnPreviewMouseDown(e);
+
+            var model = this.DataContext as InventorySectionViewModel;
+            if (model == null)
+            {
+                return;
+            }
+
+            var source = e.OriginalSource as DependencyObject;
+            if (source == null ||
+                this.IsInside(source, this.AddAllWeaponsPanel) ||
+                this.IsInside(source, this.AddAllItemsPanel) ||
+                this.IsInside(source, this.SyncConfigPanel) ||
+                this.IsInside(source, this.UnifiedBar))
+            {
+                return;
+            }
+
+            if (model.Backpack != null)
+            {
+                model.Backpack.AddAllDropDownIsOpen = false;
+                model.Backpack.AddAllItemsDropDownIsOpen = false;
+            }
+            if (model.Bank != null)
+            {
+                model.Bank.AddAllDropDownIsOpen = false;
+                model.Bank.AddAllItemsDropDownIsOpen = false;
+            }
+            model.SyncConfigIsOpen = false;
+        }
+
+        private bool IsInside(DependencyObject source, DependencyObject root)
+        {
+            var current = source;
+            while (current != null)
+            {
+                if (current == root)
+                {
+                    return true;
+                }
+
+                current = current is Visual || current is Visual3D
+                    ? VisualTreeHelper.GetParent(current)
+                    : LogicalTreeHelper.GetParent(current);
+            }
+
+            return false;
         }
 
         private void WireDragDrop(ContentControl host, bool isBackpack)
