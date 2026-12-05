@@ -7,7 +7,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     {
         private readonly TextModEntry _Entry;
 
-        public TextModEditorWindow(TextModEntry entry)
+        internal TextModEditorWindow(TextModEntry entry)
         {
             this.InitializeComponent();
             this._Entry = entry;
@@ -26,7 +26,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // The re-parsed entry after a successful save/revert.
-        public TextModEntry UpdatedEntry { get; private set; }
+        internal TextModEntry UpdatedEntry { get; private set; }
 
         private void RefreshRevertVisibility()
         {
