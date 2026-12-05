@@ -42,6 +42,25 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
         public string Effects { get; set; }
         public string Manufacturer { get; set; }
         public bool SampleVerified { get; set; }
+        // Parsed numeric attribute modifiers (leading number
+        // of each prop), kept for the stat card's combined
+        // totals. Null when the part carries none.
+        public Dictionary<string, double> Modifiers { get; set; }
+        // The part's Description prop — BL1 red text lives
+        // here on title/prefix parts.
+        public string Description { get; set; }
+        // Class-mod skill text (SkillName/SkillDescription),
+        // combined for the stat card.
+        public string SkillText { get; set; }
+    }
+
+    // One row of the BL1 stat card. Properties, not fields —
+    // the card binds these and WPF ignores fields.
+    public sealed class Bl1StatLine
+    {
+        public string Label { get; set; }
+        public string Value { get; set; }
+        public string Detail { get; set; }
     }
 
     public static class Bl1Data
@@ -309,6 +328,19 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
                         };
                         entry.Slot = CanonicalSlot((string)obj["slot"], entry.Path, entry.Kind);
                         entry.Effects = DescribeEffects(obj["props"] as JObject, entry.Slot);
+                        entry.Modifiers = ParseModifiers(obj["props"] as JObject);
+                        var props = obj["props"] as JObject;
+                        if (props != null)
+                        {
+                            entry.Description = (string)props["Description"];
+                            var skillName = (string)props["SkillName"];
+                            var skillDesc = (string)props["SkillDescription"];
+                            entry.SkillText = string.IsNullOrEmpty(skillName) == true
+                                ? skillDesc
+                                : string.IsNullOrEmpty(skillDesc) == true
+                                    ? skillName
+                                    : skillName + " — " + skillDesc;
+                        }
 
                         // Picker rows bind the part name directly; a
                         // table entry without one rendered as a
@@ -556,6 +588,308 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
             }
 
             return string.Join(", ", effects.ToArray());
+        }
+
+        private static Dictionary<string, double> ParseModifiers(JObject props)
+        {
+            if (props == null)
+            {
+                return null;
+            }
+
+            Dictionary<string, double> modifiers = null;
+            foreach (var property in props.Properties())
+            {
+                double value;
+                if (TryProp(props, property.Name, out value) == true)
+                {
+                    if (modifiers == null)
+                    {
+                        modifiers = new Dictionary<string, double>();
+                    }
+
+                    modifiers[property.Name] = value;
+                }
+            }
+
+            return modifiers;
+        }
+
+        // Modifier keys that are bookkeeping, not stats:
+        // rarity feeds the rarity color, cash values feed
+        // price, part numbers feed naming. Material grade
+        // curves ("Pangolin(0)" etc.) are lookup tables, not
+        // modifiers — showing them raw would mislead.
+        private static bool IsBookkeepingKey(string key)
+        {
+            switch (key)
+            {
+                case "Rarity":
+                case "BaseRarity":
+                case "CashValueModifier":
+                case "BaseCashValueModifier":
+                case "PartNumberAddend":
+                    return true;
+                default:
+                    return key.IndexOf('(') >= 0;
+            }
+        }
+
+        // The BL1 stat card (Terry, 2026-12-04): every part's
+        // modifiers combined into one readout. Borderlands 1
+        // keeps base stats in the weapon type definitions,
+        // which the manifest tables do not carry — so the
+        // card honestly totals what the PARTS add (the same
+        // numbers the picker rows describe, summed) instead
+        // of inventing final card numbers. Summing follows
+        // DescribeEffects' per-attribute handling so a part
+        // row and the card never disagree about direction.
+        public static List<Bl1StatLine> StatCardFor(string[] partPaths, bool isWeapon)
+        {
+            EnsureLoaded();
+            var totals = new Dictionary<string, double>();
+            var descriptions = new List<string>();
+            var skillTexts = new List<string>();
+            var unknown = 0;
+            if (partPaths != null)
+            {
+                foreach (var path in partPaths)
+                {
+                    if (IsNone(path) == true)
+                    {
+                        continue;
+                    }
+
+                    var entry = Lookup(path);
+                    if (entry == null)
+                    {
+                        unknown++;
+                        continue;
+                    }
+
+                    if (entry.Modifiers != null)
+                    {
+                        foreach (var pair in entry.Modifiers)
+                        {
+                            if (IsBookkeepingKey(pair.Key) == true)
+                            {
+                                continue;
+                            }
+
+                            double current;
+                            totals.TryGetValue(pair.Key, out current);
+                            totals[pair.Key] = current + pair.Value;
+                        }
+                    }
+
+                    if (string.IsNullOrEmpty(entry.Description) == false &&
+                        descriptions.Contains(entry.Description) == false)
+                    {
+                        descriptions.Add(entry.Description);
+                    }
+
+                    if (string.IsNullOrEmpty(entry.SkillText) == false &&
+                        skillTexts.Contains(entry.SkillText) == false)
+                    {
+                        skillTexts.Add(entry.SkillText);
+                    }
+                }
+            }
+
+            var lines = new List<Bl1StatLine>();
+            var handled = new HashSet<string>();
+
+            double Sum(params string[] keys)
+            {
+                var sum = 0.0;
+                foreach (var key in keys)
+                {
+                    handled.Add(key);
+                    double value;
+                    if (totals.TryGetValue(key, out value) == true)
+                    {
+                        sum += value;
+                    }
+                }
+
+                return sum;
+            }
+
+            void PercentLine(string label, double value, string detail)
+            {
+                if (value != 0)
+                {
+                    lines.Add(new Bl1StatLine
+                    {
+                        Label = label,
+                        Value = Percent(value),
+                        Detail = detail,
+                    });
+                }
+            }
+
+            void RateLine(string label, double value, string faster, string slower)
+            {
+                if (value != 0)
+                {
+                    var pct = (int)Math.Round(Math.Abs(value) * 100);
+                    lines.Add(new Bl1StatLine
+                    {
+                        Label = label,
+                        Value = pct + "% " + (value < 0 ? faster : slower),
+                        Detail = "combined from parts",
+                    });
+                }
+            }
+
+            void CountLine(string label, double value, string suffix)
+            {
+                var count = (int)Math.Round(value);
+                if (count != 0)
+                {
+                    lines.Add(new Bl1StatLine
+                    {
+                        Label = label,
+                        Value = (count > 0 ? "+" : string.Empty) + count + suffix,
+                        Detail = "combined from parts",
+                    });
+                }
+            }
+
+            if (isWeapon == true)
+            {
+                PercentLine("Damage", Sum("WeaponDamage"), "combined from parts");
+                RateLine("Fire Rate", Sum("WeaponFireRate", "FireRate"), "faster", "slower");
+                CountLine("Projectiles", Sum("WeaponProjectiles", "ProjectilesPerShot"), " per shot");
+                CountLine("Burst", Sum("WeaponBurstCount"), " per burst");
+                RateLine("Accuracy", Sum("MinAccuracy", "MaxAccuracy"), "tighter", "looser");
+                RateLine("Spread", Sum("WeaponSpread", "Spread"), "tighter", "wider");
+                RateLine(
+                    "Spread per shot",
+                    Sum("WeaponPerShotAccuracyImpulse", "PerShotAccuracyImpulse", "CardWeaponPerShotAccuracyImpulse"),
+                    "tighter", "wider");
+                RateLine("Zoom accuracy", Sum("ZoomMinAccuracy", "ZoomMaxAccuracy", "ZoomAccuracyImpuse"), "tighter", "looser");
+                RateLine("Reload", Sum("WeaponReloadSpeed", "ReloadTime"), "faster", "slower");
+
+                var clip = Sum("WeaponClipSize", "ClipSize");
+                if (Math.Abs(clip) >= 1)
+                {
+                    CountLine("Magazine", clip, string.Empty);
+                }
+                else
+                {
+                    PercentLine("Magazine", clip, "combined from parts");
+                }
+
+                PercentLine("Crit bonus", Sum("WeaponCritBonus"), "combined from parts");
+
+                var tech = 0.0;
+                double techValue;
+                handled.Add("TechLevelIncrease");
+                if (totals.TryGetValue("TechLevelIncrease", out techValue) == true &&
+                    Math.Abs(techValue) < 100)
+                {
+                    tech = techValue;
+                }
+
+                CountLine("Tech level", tech, string.Empty);
+                CountLine("Ammo per shot", Sum("ShotCost"), string.Empty);
+
+                var knockback = Sum("WeaponKnockback");
+                if (knockback != 0)
+                {
+                    lines.Add(new Bl1StatLine
+                    {
+                        Label = "Knockback",
+                        Value = knockback > 0 ? "more" : "less",
+                        Detail = "combined from parts",
+                    });
+                }
+
+                var regen = Sum("IdleAccuracyRegenRate");
+                if (regen != 0)
+                {
+                    lines.Add(new Bl1StatLine
+                    {
+                        Label = "Accuracy recovery",
+                        Value = regen > 0 ? "faster" : "slower",
+                        Detail = "combined from parts",
+                    });
+                }
+            }
+
+            // Anything numeric the named lines did not cover
+            // (elemental chances, regen rates, item modifiers)
+            // still shows, under its own name — no modifier
+            // hides just because the card has no special case
+            // for it.
+            var rest = new List<string>(totals.Keys);
+            rest.Sort(StringComparer.OrdinalIgnoreCase);
+            foreach (var key in rest)
+            {
+                if (handled.Contains(key) == true)
+                {
+                    continue;
+                }
+
+                var value = totals[key];
+                if (value == 0)
+                {
+                    continue;
+                }
+
+                lines.Add(new Bl1StatLine
+                {
+                    Label = PrettifyPath(key),
+                    Value = Math.Abs(value) >= 1 && value == Math.Round(value)
+                        ? (value > 0 ? "+" : string.Empty) +
+                          ((int)Math.Round(value)).ToString(System.Globalization.CultureInfo.InvariantCulture)
+                        : Percent(value),
+                    Detail = "combined from parts",
+                });
+            }
+
+            foreach (var description in descriptions)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Red text",
+                    Value = description,
+                    Detail = null,
+                });
+            }
+
+            foreach (var skillText in skillTexts)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Skill boost",
+                    Value = skillText,
+                    Detail = null,
+                });
+            }
+
+            if (lines.Count == 0)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Part modifiers",
+                    Value = "none in tables",
+                    Detail = "These parts carry no numeric modifiers the tables know.",
+                });
+            }
+
+            if (unknown > 0)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Not in tables",
+                    Value = unknown + (unknown == 1 ? " part" : " parts"),
+                    Detail = "Custom or modded parts are kept as-is; their effects are not in the tables.",
+                });
+            }
+
+            return lines;
         }
 
         // Prop values arrive as "0.110000" or

@@ -69,6 +69,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.Loaded += this.OnShellLoaded;
             this.PreviewKeyDown += this.OnShellPreviewKeyDown;
 
+            // Unsaved-changes guard (Terry, 2026-12-04): the
+            // X button asks before throwing edits away. The
+            // view model decides (save / discard / cancel);
+            // cancel here keeps the window open.
+            this.Closing += (sender, e) =>
+            {
+                if (this.DataContext is ShellViewModel shell &&
+                    shell.ConfirmDiscardChanges("closing") == false)
+                {
+                    e.Cancel = true;
+                }
+            };
+
             // Keep a one-line record if the section host ever
             // flips enablement unexpectedly (the 2026-12-04
             // launch freeze hunt left this behind on purpose:

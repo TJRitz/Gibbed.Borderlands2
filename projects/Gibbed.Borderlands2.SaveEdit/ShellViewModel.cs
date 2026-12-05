@@ -705,6 +705,216 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.RefreshActiveSectionView();
+            this._SavedBaselineHash = null;
+        }
+
+        // ---- Unsaved-changes guard (Terry, 2026-12-04) ----
+        // Closing the window, opening another save, starting
+        // a new one or switching games used to throw edits
+        // away silently. The guard hashes the exact bytes a
+        // save would write: the baseline is captured when a
+        // save opens and after every successful write, so
+        // "dirty" means precisely "saving would change the
+        // file" — no edit-tracking across hundreds of
+        // setters, and a save that was opened and untouched
+        // never prompts.
+        private string _SavedBaselineHash;
+
+        private static string HashBytes(byte[] bytes)
+        {
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                return Convert.ToBase64String(sha.ComputeHash(bytes));
+            }
+        }
+
+        private byte[] SerializeCurrentSaveBytes()
+        {
+            if (this._Bl1SaveGame != null)
+            {
+                return this.SerializeBl1Bytes();
+            }
+
+            if (this.SaveFile != null)
+            {
+                return this.SerializeSaveBytes(this.SaveFile);
+            }
+
+            return null;
+        }
+
+        private void CaptureSaveBaseline()
+        {
+            try
+            {
+                var bytes = this.SerializeCurrentSaveBytes();
+                this._SavedBaselineHash = bytes == null ? null : HashBytes(bytes);
+            }
+            catch
+            {
+                // No baseline, no prompt: a save whose state
+                // cannot serialize at open time must not nag
+                // on every close. Saving itself still surfaces
+                // the real error.
+                this._SavedBaselineHash = null;
+            }
+        }
+
+        public bool IsSaveDirty
+        {
+            get
+            {
+                if (this._SavedBaselineHash == null)
+                {
+                    return false;
+                }
+
+                try
+                {
+                    var bytes = this.SerializeCurrentSaveBytes();
+                    return bytes != null && HashBytes(bytes) != this._SavedBaselineHash;
+                }
+                catch
+                {
+                    // State that no longer serializes is a
+                    // change worth asking about; the Yes path
+                    // surfaces the actual error.
+                    return true;
+                }
+            }
+        }
+
+        // True when the caller may proceed (nothing to lose,
+        // changes discarded, or changes saved). False means
+        // the user cancelled or the save failed — the caller
+        // must stop what it was doing.
+        public bool ConfirmDiscardChanges(string action)
+        {
+            if (this.IsSaveDirty == false)
+            {
+                return true;
+            }
+
+            var path = this._Bl1SaveGame != null ? this._Bl1SavePath : this.SavePath;
+            var name = string.IsNullOrEmpty(path) == true
+                ? "this save"
+                : Path.GetFileName(path);
+            var result = MessageBox.Show(
+                "You have unsaved changes to " + name + ".\n\nSave them before " + action + "?",
+                "Unsaved changes",
+                MessageBoxButton.YesNoCancel,
+                MessageBoxImage.Question);
+            if (result == MessageBoxResult.Cancel)
+            {
+                return false;
+            }
+
+            if (result == MessageBoxResult.No)
+            {
+                return true;
+            }
+
+            return this.SaveCurrentSaveSync();
+        }
+
+        // The Save button's write, synchronously, for the
+        // guard's Yes path. The user already said yes to
+        // saving, so no second overwrite confirm — the
+        // running-game trap and the platform-conversion
+        // guard still apply, exactly as on a normal save.
+        private bool SaveCurrentSaveSync()
+        {
+            try
+            {
+                if (this._Bl1SaveGame != null)
+                {
+                    var path = this._Bl1SavePath;
+                    if (string.IsNullOrEmpty(path) == true)
+                    {
+                        path = this.PickSavePathSync();
+                        if (path == null)
+                        {
+                            return false;
+                        }
+                    }
+
+                    if (GameRunningCheck.IsGameExeRunning(
+                            Path.GetFileNameWithoutExtension(
+                                GameModules.Current.ExeFileName)) == true &&
+                        MessageBox.Show(
+                            GameRunningCheck.SaveWarning(
+                                GameModules.Current.DisplayName, path),
+                            GameModules.Current.DisplayName + " is running",
+                            MessageBoxButton.YesNo,
+                            MessageBoxImage.Warning,
+                            MessageBoxResult.No) != MessageBoxResult.Yes)
+                    {
+                        return false;
+                    }
+
+                    this.WriteBl1Save(path);
+                    this.Bl1SavePath = path;
+                    return true;
+                }
+
+                if (this.SaveFile != null)
+                {
+                    var path = this.SavePath;
+                    if (string.IsNullOrEmpty(path) == true)
+                    {
+                        path = this.PickSavePathSync();
+                        if (path == null)
+                        {
+                            return false;
+                        }
+                    }
+
+                    if (GameRunningCheck.IsGameExeRunning(
+                            Path.GetFileNameWithoutExtension(
+                                GameModules.Current.ExeFileName)) == true &&
+                        MessageBox.Show(
+                            GameRunningCheck.SaveWarning(
+                                GameModules.Current.DisplayName, path),
+                            GameModules.Current.DisplayName + " is running",
+                            MessageBoxButton.YesNo,
+                            MessageBoxImage.Warning,
+                            MessageBoxResult.No) != MessageBoxResult.Yes)
+                    {
+                        return false;
+                    }
+
+                    if (this.ConfirmPlatformConversion(this.SaveFile) == false)
+                    {
+                        return false;
+                    }
+
+                    this.WriteSave(path, this.SaveFile);
+                    this.SavePath = path;
+                    return true;
+                }
+
+                return true;
+            }
+            catch (Exception e)
+            {
+                MessageBox.Show(
+                    $"An exception was thrown (press Ctrl+C to copy):\n\n{e}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                return false;
+            }
+        }
+
+        private string PickSavePathSync()
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "Borderlands saves (*.sav)|*.sav|All files (*.*)|*.*",
+                DefaultExt = ".sav",
+                AddExtension = true,
+            };
+            return dialog.ShowDialog() == true ? dialog.FileName : null;
         }
 
         // Phase 1 (unified editor): the active game. Opening a save
@@ -757,15 +967,12 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 if (this._SaveFile != null || this._Bl1SaveGame != null)
                 {
-                    var targetName = GameModules.For(kind).DisplayName;
-                    var result = MessageBox.Show(
-                        "Switching to " + targetName + " will close the open save. " +
-                        "Any unsaved changes will be lost.\n\nSwitch games?",
-                        "Switch game",
-                        MessageBoxButton.YesNo,
-                        MessageBoxImage.Question,
-                        MessageBoxResult.No);
-                    if (result != MessageBoxResult.Yes)
+                    // Switching closes the open save. With
+                    // unsaved changes the guard offers
+                    // save/discard/cancel; a clean save just
+                    // closes (the old always-ask prompt fired
+                    // even when nothing was edited).
+                    if (this.ConfirmDiscardChanges("switching games") == false)
                     {
                         // Snap the picker back to the game still open.
                         this.NotifyOfPropertyChange(nameof(GameIndex));
@@ -1395,6 +1602,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._Bl1ProfileSection.ImportData(bl1Save);
                 this.Bl1SavePath = null;
                 this.Bl1SaveGame = bl1Save;
+                this.CaptureSaveBaseline();
                 this.RefreshActiveSectionView();
                 this.NotifyOfPropertyChange(nameof(ActiveSectionView));
                 this.MaybeSwitchToGeneral();
@@ -1445,10 +1653,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.SavePath = null;
             this.SaveFile = saveFile;
             this.MaybeSwitchToGeneral();
+            this.CaptureSaveBaseline();
         }
 
         public IEnumerable<IResult> NewSave()
         {
+            if (this.ConfirmDiscardChanges("starting a new save") == false)
+            {
+                yield break;
+            }
+
             yield return new DelegateResult(
                 () =>
                 {
@@ -1719,6 +1933,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         // identically.
         public IEnumerable<IResult> OpenSaveFromPath(string fileName, Platform platform)
         {
+            // Opening replaces whatever is open; unsaved
+            // changes get their save/discard/cancel first.
+            if (this.ConfirmDiscardChanges("opening another save") == false)
+            {
+                yield break;
+            }
+
             SaveFile saveFile = null;
 
             yield return new DelegateResult(
@@ -1772,6 +1993,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         this.SavePath = fileName;
                         this.SaveFile = saveFile;
                         this.MaybeSwitchToGeneral();
+                        this.CaptureSaveBaseline();
                     }
                     catch (Exception)
                     {
@@ -1800,6 +2022,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 saveFile.SaveGame.IsBadassModeSaveGame == true)
             {
                 saveFile.SaveGame.IsBadassModeSaveGame = false;
+                // The editor cleared Badass Mode itself; that
+                // is not a user edit, so the baseline moves
+                // with it instead of prompting on close.
+                this.CaptureSaveBaseline();
                 yield return
                     new MyMessageBox(
                         "Your save file was set as 'Badass Mode', and this has now been cleared.\n\n" +
@@ -1958,6 +2184,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.SavePath = savePath;
                     this.SaveFile = saveFile;
                     this.MaybeSwitchToGeneral();
+                    // Reloaded state is the disk state again:
+                    // the unsaved-changes baseline resets.
+                    this.CaptureSaveBaseline();
                     reloaded = true;
                 })
                 .Rescue<DllNotFoundException>().Execute(
@@ -2077,6 +2306,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 this.Bl1SavePath = fileName;
                 this.Bl1SaveGame = bl1Save;
+                this.CaptureSaveBaseline();
                 this.RefreshActiveSectionView();
                 this.NotifyOfPropertyChange(nameof(ActiveSectionView));
                 this.MaybeSwitchToGeneral();
@@ -2096,16 +2326,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._Bl1ProfileSection.ExportData(this._Bl1SaveGame);
         }
 
-        private void WriteBl1Save(string savePath)
+        private byte[] SerializeBl1Bytes()
         {
             this.ExportBl1Save();
-
-            byte[] bytes;
             using (var stream = new MemoryStream())
             {
                 FileFormats.WillowOneSave.Bl1SaveFile.Serialize(stream, this._Bl1SaveGame);
-                bytes = stream.ToArray();
+                return stream.ToArray();
             }
+        }
+
+        private void WriteBl1Save(string savePath)
+        {
+            var bytes = this.SerializeBl1Bytes();
 
             // Verify before touching the file: the written bytes
             // must strict-parse back, or nothing is written.
@@ -2115,6 +2348,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             File.WriteAllBytes(savePath, bytes);
+            this._SavedBaselineHash = HashBytes(bytes);
         }
 
         private IEnumerable<IResult> WriteBl1SaveFlow(string savePath, bool isSaveAs)
@@ -2923,7 +3157,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                        MessageBoxResult.No) == MessageBoxResult.Yes;
         }
 
-        private void WriteSave(string savePath, SaveFile saveFile, bool warnSteamCloud = true)
+        // The exact bytes a save would write right now: every
+        // tab exported, blacklisted gear dropped, expansion
+        // data folded in and back out around the serialize.
+        // WriteSave writes these; the unsaved-changes check
+        // hashes them, so "dirty" means precisely "saving
+        // would change the file".
+        private byte[] SerializeSaveBytes(SaveFile saveFile)
         {
             this.ExportAll(saveFile, out var platform);
 
@@ -2945,13 +3185,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                     Blacklisting.IsBlacklistedBalance(wd.Balance) == true);
             }
 
-            // Added 2026-11-30 (TJRitz fork): serialize into memory
-            // FIRST, then write the bytes to disk in one go. The old
-            // code did File.Create(savePath) and serialized straight
-            // into it, so if Serialize threw halfway the save was left
-            // truncated on disk. Buffering means a failed serialize
-            // leaves the old file untouched.
-            byte[] writtenBytes;
             using (var buffer = new MemoryStream())
             {
                 FileFormats.SaveExpansion.AddExpansionSavedataToUnloadableItemData(
@@ -2961,8 +3194,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 FileFormats.SaveExpansion
                            .ExtractExpansionSavedataFromUnloadableItemData(
                                saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
-                writtenBytes = buffer.ToArray();
+                return buffer.ToArray();
             }
+        }
+
+        private void WriteSave(string savePath, SaveFile saveFile, bool warnSteamCloud = true)
+        {
+            // Added 2026-11-30 (TJRitz fork): serialize into memory
+            // FIRST, then write the bytes to disk in one go. The old
+            // code did File.Create(savePath) and serialized straight
+            // into it, so if Serialize threw halfway the save was left
+            // truncated on disk. Buffering means a failed serialize
+            // leaves the old file untouched.
+            var writtenBytes = this.SerializeSaveBytes(saveFile);
+            var platform = saveFile.Platform;
 
             // Write through the verified temp-file path: the bytes
             // must pass SaveFile.VerifySerialized (SHA1 + block
@@ -2977,6 +3222,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 writtenBytes,
                 bytes => SaveFile.VerifySerialized(bytes, platform),
                 "Save");
+
+            // The file on disk now matches the editor state:
+            // the unsaved-changes baseline moves with it.
+            this._SavedBaselineHash = HashBytes(writtenBytes);
 
             // The save on disk just changed: its Save Library
             // row re-reads (level/gear may have moved).

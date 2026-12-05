@@ -135,6 +135,39 @@
                     </StackPanel>
                 </StackPanel>
             </GroupBox>
+
+            <GroupBox Header="Stat Card" Margin="0,6,0,0">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Path=StatLines}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding Path=Label}"
+                                               Foreground="{DynamicResource TjTextMuted}" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Path=Value}"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding Path=Detail}"
+                                               Foreground="{DynamicResource TjTextMuted}"
+                                               TextWrapping="Wrap" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding Path=StatCardNote}"
+                               Foreground="{DynamicResource TjTextMuted}"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,0" />
+                </StackPanel>
+            </GroupBox>
         </StackPanel>
     </Grid>
 </UserControl>

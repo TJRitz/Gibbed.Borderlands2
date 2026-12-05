@@ -314,6 +314,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 entry.CharacterClass = GameInfo.Bl1.Bl1Data.ClassDisplayName(save.PlayerClass);
                 entry.Level = save.Level;
                 entry.PlatformName = save.IsEnhanced == true ? "GOTY Enhanced" : "Original GOTY";
+                // The two editions keep separate save homes and
+                // separate libraries in game, so the library
+                // groups them separately too (Terry, 2026-12-04:
+                // "separate the saves detection between the
+                // game of the year edition and the original").
+                entry.GameName = "Borderlands 1 — " + entry.PlatformName;
                 entry.PlaythroughText = save.FinishedPlaythrough1 != 0
                     ? "Playthrough 2 unlocked"
                     : "Playthrough 1";
@@ -1044,6 +1050,48 @@ namespace Gibbed.Borderlands2.SaveEdit
                     .ToList();
                 if (inGame.Count == 0)
                 {
+                    continue;
+                }
+
+                // Borderlands 1's two editions are separate
+                // games in every way that matters to saves
+                // (separate folders, separate formats), so
+                // they get separate groups instead of one
+                // lumped "Borderlands 1" pile.
+                if (module.Kind == GameKind.Borderlands1)
+                {
+                    foreach (var edition in new[] { "Original GOTY", "GOTY Enhanced" })
+                    {
+                        var inEdition = inGame
+                            .Where(e => e.PlatformName == edition)
+                            .ToList();
+                        if (inEdition.Count == 0)
+                        {
+                            continue;
+                        }
+
+                        inEdition.Sort(CompareEntries);
+                        groups.Add(new SaveLibraryGroup()
+                        {
+                            GameName = "Borderlands 1 — " + edition,
+                            Entries = inEdition,
+                        });
+                    }
+
+                    var unknownEdition = inGame
+                        .Where(e => e.PlatformName != "Original GOTY" &&
+                                    e.PlatformName != "GOTY Enhanced")
+                        .ToList();
+                    if (unknownEdition.Count > 0)
+                    {
+                        unknownEdition.Sort(CompareEntries);
+                        groups.Add(new SaveLibraryGroup()
+                        {
+                            GameName = module.DisplayName,
+                            Entries = unknownEdition,
+                        });
+                    }
+
                     continue;
                 }
 

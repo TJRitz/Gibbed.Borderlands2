@@ -34,6 +34,88 @@ namespace Gibbed.Borderlands2.SaveEdit
         public ObservableCollection<Bl1SlotEditor> SlotEditors { get; } =
             new ObservableCollection<Bl1SlotEditor>();
 
+        // BL1 stat card (Terry, 2026-12-04): the selected
+        // weapon/item's part modifiers combined into one
+        // readout, refreshed on selection and on every part,
+        // quality or level change.
+        public ObservableCollection<GearStatLine> StatLines { get; } =
+            new ObservableCollection<GearStatLine>();
+
+        private string _StatCardNote = string.Empty;
+
+        public string StatCardNote
+        {
+            get { return this._StatCardNote; }
+            private set
+            {
+                this._StatCardNote = value;
+                this.NotifyOfPropertyChange(nameof(StatCardNote));
+            }
+        }
+
+        private Bl1ObjectRow _StatCardRow;
+
+        private void RefreshStatCard()
+        {
+            if (this._StatCardRow != null)
+            {
+                this._StatCardRow.PropertyChanged -= this.OnStatCardRowChanged;
+                this._StatCardRow = null;
+            }
+
+            this.StatLines.Clear();
+            var row = this._SelectedRow;
+            if (row == null)
+            {
+                this.StatCardNote = "Select a weapon or item to see its stat card.";
+                return;
+            }
+
+            this._StatCardRow = row;
+            row.PropertyChanged += this.OnStatCardRowChanged;
+
+            var obj = row.Object;
+            this.StatLines.Add(new GearStatLine
+            {
+                Label = "Level requirement",
+                Value = obj.LevelRequirement > 0 ? "Level " + obj.LevelRequirement : "None",
+                Detail = "from the level index",
+            });
+            this.StatLines.Add(new GearStatLine
+            {
+                Label = "Quality",
+                Value = obj.Quality.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                Detail = "drives the rarity color in game",
+            });
+
+            var parts = row.IsWeapon == true
+                ? ((Bl1Weapon)obj).Parts
+                : ((Bl1Item)obj).Parts;
+            foreach (var line in Bl1Data.StatCardFor(parts, row.IsWeapon))
+            {
+                this.StatLines.Add(new GearStatLine
+                {
+                    Label = line.Label,
+                    Value = line.Value,
+                    Detail = line.Detail,
+                });
+            }
+
+            this.StatCardNote =
+                "Combined part modifiers. Borderlands 1 keeps base stats in the weapon type, " +
+                "so these totals are what the parts add — the in-game card starts from the type's base numbers.";
+        }
+
+        private void OnStatCardRowChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            // Quality/level edits change the card's first two
+            // lines. A full rebuild is cheap and keeps every
+            // line honest; RefreshStatCard re-subscribes
+            // itself, and rebuilding raises no row changes, so
+            // this cannot recurse.
+            this.RefreshStatCard();
+        }
+
         // The weapons and items lists each bind their OWN
         // selection property. Binding both lists TwoWay to one
         // shared SelectedRow ping-pongs: the list that does not
@@ -117,6 +199,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(SelectedIsWeapon));
             this.NotifyOfPropertyChange(nameof(AmmoLabel));
             this.RebuildSlotEditors();
+            this.RefreshStatCard();
         }
 
         public bool HasSelection
@@ -261,6 +344,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             this._SelectedRow.Refresh();
             this.NotifyOfPropertyChange(nameof(SelectedTitle));
+            this.RefreshStatCard();
         }
 
         public void DuplicateSelected()

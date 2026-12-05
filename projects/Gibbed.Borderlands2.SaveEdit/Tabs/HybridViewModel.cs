@@ -2759,7 +2759,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return path;
             }
 
-            return HybridViewModel.FriendlyPartName(path);
+            // Part rows say what the part does (Terry,
+            // 2026-12-04: the Backpack part dropdowns showed
+            // bare names — the effects append lived only in
+            // the WithDlc converter, which the Type/Balance
+            // combos use; the part combos use this one).
+            var display = HybridViewModel.FriendlyPartName(path);
+            var effects = GearStatEngine.DescribePartEffects(path);
+            if (string.IsNullOrEmpty(effects) == false)
+            {
+                display += " — " + effects;
+            }
+
+            return display;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
