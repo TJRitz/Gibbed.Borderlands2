@@ -336,7 +336,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static string _CustomTitleFont = "Segoe UI";
         private static string _LastFolder = "";
         private static string _NavigationStyle = "Dropdown";
-        private static string _ActionLayout = "Buttons";
+        private static string _ActionLayout = "Menus";
 
         // Added 2026-12-01 (v1.1): the Sync All cap. Chosen=false
         // means Sync All has never been set up, so its first click
@@ -413,7 +413,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             _CustomTitleFont = "Segoe UI";
             _LastFolder = "";
             _NavigationStyle = "Dropdown";
-            _ActionLayout = "Buttons";
+            _ActionLayout = "Menus";
             _SyncAllCapChosen = false;
             _SyncAllPlaythrough = "UVHM";
             _SyncAllOpLevel = 0;
