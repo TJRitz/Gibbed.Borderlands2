@@ -934,9 +934,13 @@ namespace Gibbed.Borderlands2.SaveEdit
 
     internal sealed class GearStatLine
     {
-        public string Label;
-        public string Value;
-        public string Detail;
+        // Properties, not fields: WPF bindings only see
+        // properties, so field-backed lines rendered as a
+        // blank Stat Card (found 2026-12-04 on Terry's
+        // screenshot — same bug class as the BL1 pickers).
+        public string Label { get; set; }
+        public string Value { get; set; }
+        public string Detail { get; set; }
     }
 
     internal sealed class GearStatResult

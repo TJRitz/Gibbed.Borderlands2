@@ -21,12 +21,14 @@ namespace Gibbed.Borderlands2.SaveEdit
 {
     internal sealed class TextModEntry
     {
-        public string FileName;
-        public string FilePath;
-        public string DisplayName;
-        public int CommandCount;
-        public int CategoryCount;
-        public bool Enabled;
+        // Properties, not fields — the Settings card binds
+        // these, and WPF bindings ignore fields.
+        public string FileName { get; set; }
+        public string FilePath { get; set; }
+        public string DisplayName { get; set; }
+        public int CommandCount { get; set; }
+        public int CategoryCount { get; set; }
+        public bool Enabled { get; set; }
     }
 
     internal static class TextMods
