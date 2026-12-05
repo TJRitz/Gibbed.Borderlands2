@@ -473,6 +473,7 @@ namespace Gibbed.Borderlands2.FileFormats.WillowOneSave
                     section.BankFlag = reader.ReadByte();
                     section.BankSize = reader.ReadInt32();
                     section.BankEntryCount = reader.ReadInt32();
+                    section.BankEntries = TryReadBankEntries(reader, section.BankEntryCount, end, enhanced);
                 }
                 else if (section.Id == Bl1DlcSection.FlagsSectionId)
                 {
@@ -528,7 +529,18 @@ namespace Gibbed.Borderlands2.FileFormats.WillowOneSave
                 {
                     body.WriteByte(section.BankFlag);
                     body.WriteInt32(section.BankSize);
-                    body.WriteInt32(section.BankEntryCount);
+                    if (section.BankEntries != null)
+                    {
+                        body.WriteInt32(section.BankEntries.Count);
+                        foreach (var entry in section.BankEntries)
+                        {
+                            WriteBankEntry(body, entry, enhanced);
+                        }
+                    }
+                    else
+                    {
+                        body.WriteInt32(section.BankEntryCount);
+                    }
                 }
                 else if (section.Id == Bl1DlcSection.FlagsSectionId)
                 {
@@ -557,7 +569,10 @@ namespace Gibbed.Borderlands2.FileFormats.WillowOneSave
                     }
                 }
 
-                body.WriteBytes(section.Remainder ?? new byte[0]);
+                if (section.Id != Bl1DlcSection.BankSectionId || section.BankEntries == null)
+                {
+                    body.WriteBytes(section.Remainder ?? new byte[0]);
+                }
                 var bodyBytes = body.ToArray();
                 block.WriteUInt32(section.Id);
                 block.WriteInt32(bodyBytes.Length);
@@ -567,6 +582,201 @@ namespace Gibbed.Borderlands2.FileFormats.WillowOneSave
             var blockBytes = block.ToArray();
             writer.WriteInt32(blockBytes.Length);
             writer.WriteBytes(blockBytes);
+        }
+
+        // Strict bank entry parse. Any deviation returns null
+        // and the caller keeps the raw section bytes, so an
+        // unrecognized bank layout can never corrupt a save.
+        private static List<Bl1BankEntry> TryReadBankEntries(Reader reader, int count, int end, bool enhanced)
+        {
+            var start = reader.Position;
+            try
+            {
+                if (count < 0 || count > 10000)
+                {
+                    return null;
+                }
+
+                var entries = new List<Bl1BankEntry>();
+                for (var i = 0; i < count; i++)
+                {
+                    entries.Add(ReadBankEntry(reader, enhanced));
+                }
+
+                if (reader.Position != end)
+                {
+                    reader.Position = start;
+                    return null;
+                }
+
+                return entries;
+            }
+            catch (Exception)
+            {
+                reader.Position = start;
+                return null;
+            }
+        }
+
+        private static Bl1BankEntry ReadBankEntry(Reader reader, bool enhanced)
+        {
+            var entry = new Bl1BankEntry { TypeId = reader.ReadByte() };
+            int slotCount;
+            if (entry.TypeId == Bl1BankEntry.WeaponTypeId)
+            {
+                slotCount = 14;
+            }
+            else if (entry.TypeId == Bl1BankEntry.ItemTypeId)
+            {
+                slotCount = 9;
+            }
+            else
+            {
+                throw new SaveFormatException("Borderlands 1 bank entry has unknown type");
+            }
+
+            entry.Parts = new string[slotCount];
+            for (var slot = 0; slot < slotCount; slot++)
+            {
+                entry.Parts[slot] = ReadBankPartSlot(reader);
+                if (slot == 2)
+                {
+                    var packed = reader.ReadUInt32();
+                    entry.Quality = (int)(packed & 0xFFFF);
+                    entry.LevelIndex = (int)(packed >> 16);
+                }
+            }
+
+            for (var i = 0; i < 8; i++)
+            {
+                if (reader.ReadByte() != 0)
+                {
+                    throw new SaveFormatException("Borderlands 1 bank footer padding is not zero");
+                }
+            }
+
+            entry.EquipSlot = reader.ReadByte();
+            entry.Marker = reader.ReadByte();
+            if (enhanced == true)
+            {
+                entry.Junk = reader.ReadByte();
+                entry.Locked = reader.ReadByte();
+            }
+
+            entry.Quantity = entry.IsWeapon ? reader.ReadInt32() : reader.ReadByte();
+            return entry;
+        }
+
+        private static string ReadBankPartSlot(Reader reader)
+        {
+            var mask = reader.ReadByte();
+            if (mask == 0)
+            {
+                for (var i = 0; i < 24; i++)
+                {
+                    if (reader.ReadByte() != 0)
+                    {
+                        throw new SaveFormatException("Borderlands 1 bank empty slot is not zero-filled");
+                    }
+                }
+
+                return "None";
+            }
+
+            if (mask != 0x20)
+            {
+                throw new SaveFormatException("Borderlands 1 bank part slot has unknown mask");
+            }
+
+            var paddingWords = 0;
+            while (reader.PeekUInt32() == 0)
+            {
+                reader.ReadUInt32();
+                paddingWords++;
+                if (paddingWords > 5)
+                {
+                    throw new SaveFormatException("Borderlands 1 bank part slot padding is too long");
+                }
+            }
+
+            var componentCount = 6 - paddingWords;
+            var components = new string[componentCount];
+            for (var i = 0; i < componentCount; i++)
+            {
+                components[i] = reader.ReadString();
+                if (string.IsNullOrEmpty(components[i]) == true)
+                {
+                    throw new SaveFormatException("Borderlands 1 bank part component is empty");
+                }
+            }
+
+            return string.Join(".", components);
+        }
+
+        private static void WriteBankEntry(Writer writer, Bl1BankEntry entry, bool enhanced)
+        {
+            writer.WriteByte((byte)entry.TypeId);
+            for (var slot = 0; slot < entry.Parts.Length; slot++)
+            {
+                WriteBankPartSlot(writer, entry.Parts[slot]);
+                if (slot == 2)
+                {
+                    writer.WriteUInt32((uint)((entry.Quality & 0xFFFF) | ((entry.LevelIndex & 0xFFFF) << 16)));
+                }
+            }
+
+            for (var i = 0; i < 8; i++)
+            {
+                writer.WriteByte(0);
+            }
+
+            writer.WriteByte((byte)entry.EquipSlot);
+            writer.WriteByte((byte)entry.Marker);
+            if (enhanced == true)
+            {
+                writer.WriteByte((byte)entry.Junk);
+                writer.WriteByte((byte)entry.Locked);
+            }
+
+            if (entry.IsWeapon)
+            {
+                writer.WriteInt32(entry.Quantity);
+            }
+            else
+            {
+                writer.WriteByte((byte)entry.Quantity);
+            }
+        }
+
+        private static void WriteBankPartSlot(Writer writer, string part)
+        {
+            if (string.IsNullOrEmpty(part) == true || part == "None")
+            {
+                writer.WriteByte(0);
+                for (var i = 0; i < 24; i++)
+                {
+                    writer.WriteByte(0);
+                }
+
+                return;
+            }
+
+            var components = part.Split('.');
+            if (components.Length < 1 || components.Length > 6)
+            {
+                throw new SaveFormatException("Borderlands 1 bank part path has too many components: " + part);
+            }
+
+            writer.WriteByte(0x20);
+            for (var i = 0; i < 6 - components.Length; i++)
+            {
+                writer.WriteUInt32(0);
+            }
+
+            foreach (var component in components)
+            {
+                writer.WriteString(component);
+            }
         }
 
         private static Bl1Weapon ReadWeapon(Reader reader, bool enhanced)
@@ -729,6 +939,14 @@ namespace Gibbed.Borderlands2.FileFormats.WillowOneSave
             public uint ReadUInt32()
             {
                 return (uint)this.ReadInt32();
+            }
+
+            public uint PeekUInt32()
+            {
+                var position = this.Position;
+                var value = this.ReadUInt32();
+                this.Position = position;
+                return value;
             }
 
             public float ReadSingle()
