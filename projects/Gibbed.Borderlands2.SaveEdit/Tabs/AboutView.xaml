@@ -56,7 +56,7 @@
                        Foreground="{DynamicResource TjTextMuted}"
                        Margin="0,2,0,0" />
             <Button x:Name="CheckForUpdates"
-                    Content="Check for updates"
+                    Content="Check for Updates"
                     HorizontalAlignment="Left"
                     Margin="0,6,0,0"
                     Padding="10,4" />
@@ -65,7 +65,7 @@
                        Foreground="{DynamicResource TjText}"
                        Margin="0,6,0,0" />
             <Button x:Name="UpdateNow"
-                    Content="Update now"
+                    Content="Update Now"
                     HorizontalAlignment="Left"
                     Margin="0,6,0,0"
                     Padding="10,4"
@@ -84,7 +84,31 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-                        <Expander Header="What's new in v1.2.0" IsExpanded="True" Margin="0,4,0,4">
+                        <Expander Header="What's new in v1.3.0" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="Safety first, same as always" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Everything in this version keeps the same safety rules: saves are verified by re-reading before they're written, game patches back your exe up before touching it, text mod deploys back up what they replace, and SDK settings saves keep a .tjbak of the previous file. Nothing here writes without a way back." />
+                    </TextBlock>
+                    <TextBlock Text="One bar for Backpack and Bank" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Backpack and Bank share one eight-button bar now: New Weapon, New Item, Gear, Slots, Sync Parts, Sync All, TJ's Presets, and Disable Sanity Checker. The bar acts on the side you last clicked — the active side is highlighted, and the bar says which side it's acting on. Left-click does the main job, right-click configures: right-click New Weapon or New Item for the Add All boxes, right-click Sync Parts to pick the kind, type, and part (or the whole scope — ask me, everything, or main parts). Sync All still asks for its cap every time, like always. Every dropdown in the editor now closes when you click outside it, and the data grids follow your theme instead of showing white. Opening a save also refreshes the Inventory screen properly now — no more stale lists after a fresh open. And New goes straight to the class list; the random-class pick is gone." />
+                    </TextBlock>
+                    <TextBlock Text="Mods get their own section" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Game Patches and Text Mods moved out of Settings into a new Mods section, with the in-game console status right at the top where you can see it. Settings is editor-only again. Text Mods learned real BLCMM categories: pick a mod and tick its categories — deploy merges only what you ticked, pick-one categories keep one part on at a time like BLCMM, commands the file itself switched off stay off, and exec/say lines always deploy exactly like BLCMM does it. Plain comment-headed mods get categories from their headers. There's a built-in editor now too: it backs the file up before saving and re-reads the mod after, so your ticks refresh from the new text. And SDK Mods is new: the editor reads the bl-sdk mods in your game's sdk_mods folder and edits their settings — checkboxes, sliders, choices, keybinds — merging your changes into each mod's settings file without touching anything it can't read from the mod's code, with raw JSON editing as the fallback. Close the game before saving SDK settings; the game rewrites them while it runs." />
+                    </TextBlock>
+                    <TextBlock Text="The Borderlands 1 bank opens" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Moxxi's Underdome bank is editable now: see what's banked, move gear between the bank and your backpack, delete bank entries, and set the bank size (sizes off the game's 12-to-42 ladder warn but still save). The bank format was proven byte-for-byte on real game-written banks from both editions before this shipped. If a save's bank can't be read cleanly, its contents ride along untouched instead of being guessed at. The BL1 inventory screen also scrolls properly now instead of squeezing its editors." />
+                    </TextBlock>
+                    <TextBlock Text="Patch notes, tidied" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— This page keeps the five most recent versions up front; everything older lives under Older Versions, each with its own dropdown. The full history is still here, it just rolls itself forward as new versions land." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
+                        <Expander Header="What's new in v1.2.0" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Every part and skill says what it does" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
@@ -128,6 +152,8 @@
                     </TextBlock>
                 </StackPanel>
             </Expander>
+                        <Expander Header="Older Versions" IsExpanded="False" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
                         <Expander Header="What's new in v1.0.18" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Now with an installer" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
@@ -658,6 +684,8 @@
                 </TextBlock>
                 </StackPanel>
             </Expander>
+                </StackPanel>
+            </Expander>
         </StackPanel>
         <!-- Console guides (2026-12-02, console P0 pack): how to get
              saves off each console and back. The editor edits the
@@ -734,11 +762,11 @@
                    Foreground="{DynamicResource TjText}">
             <Run Text="Coming next" FontWeight="Bold" FontSize="15" />
             <LineBreak />
-            <Run Text="— Borderlands 1 bank editing: bank contents unlock once a save with banked items proves the entry format (deposit gear in the Moxxi Underdome bank in-game). BL1 stat cards follow after that." />
+            <Run Text="— Borderlands 1 gets the full Borderlands 2 treatment next: named missions with an add list, skill trees laid out like the game, named challenges, and a legitimate gear picker — one editor, learned once, every game." />
             <LineBreak />
             <Run Text="— Borderlands 3 and Tiny Tina's Wonderlands: the implementation map is done and verified against real saves — keys, ranks, Mayhem and Chaos first, then backpacks, skills and missions." />
             <LineBreak />
-            <Run Text="— Full Pre-Sequel theme pack, and Text Mods phase 2." />
+            <Run Text="— BL1 stat card finals once the calibration numbers are read off a real gun in game." />
             <LineBreak />
             <Run Text="— Custom presets in Settings: define your own part presets for weapons and items and apply them with a preset button." />
             <LineBreak />
