@@ -138,7 +138,7 @@
                                  IsEnabled="{Binding Path=HasWeaponPickerPackages}"
                                  IsOpen="{Binding Path=NewWeaponDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="New Weapon" />
+                    <TextBlock Text="New Weapon" VerticalAlignment="Center" />
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
                     <StackPanel>
@@ -149,7 +149,7 @@
                                 <DataTemplate DataType="gi:DownloadablePackageDefinition">
                                     <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewWeapon}"
                                             CommandParameter="{Binding Path=Id}">
-                                        <Label Content="{Binding Path=DisplayName}" />
+                                        <TextBlock Text="{Binding Path=DisplayName}" VerticalAlignment="Center" />
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -157,7 +157,7 @@
                         <!-- Added 2026-12-01: community modded weapons. -->
                         <Button Command="{Binding Path=NewWeapon}"
                                 CommandParameter="{Binding Path=CustomItemsSetId}">
-                            <Label Content="Custom Items (modded)" />
+                            <TextBlock Text="Custom Items (modded)" VerticalAlignment="Center" />
                         </Button>
                     </StackPanel>
                 </xctk:DropDownButton.DropDownContent>
@@ -182,7 +182,7 @@
                           IsEnabled="{Binding Path=HasWeaponPickerPackages}"
                           IsChecked="{Binding Path=AddAllDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Add All Weapons" />
+                    <TextBlock Text="Add All Weapons" VerticalAlignment="Center" />
                     <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconChevronDown}" Width="8" Height="5" VerticalAlignment="Center" Margin="2,0,0,0" Fill="{DynamicResource TjText}" />
                 </StackPanel>
             </ToggleButton>
@@ -190,7 +190,7 @@
                                  IsEnabled="{Binding Path=HasDownloadablePackages}"
                                  IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="New Item" />
+                    <TextBlock Text="New Item" VerticalAlignment="Center" />
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
                     <StackPanel>
@@ -201,7 +201,7 @@
                                 <DataTemplate DataType="gi:DownloadablePackageDefinition">
                                     <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewItem}"
                                             CommandParameter="{Binding Path=Id}">
-                                        <Label Content="{Binding Path=DisplayName}" />
+                                        <TextBlock Text="{Binding Path=DisplayName}" VerticalAlignment="Center" />
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -209,7 +209,7 @@
                         <!-- Added 2026-12-01: community modded items. -->
                         <Button Command="{Binding Path=NewItem}"
                                 CommandParameter="{Binding Path=CustomItemsSetId}">
-                            <Label Content="Custom Items (modded)" />
+                            <TextBlock Text="Custom Items (modded)" VerticalAlignment="Center" />
                         </Button>
                     </StackPanel>
                 </xctk:DropDownButton.DropDownContent>
@@ -229,7 +229,7 @@
                           IsEnabled="{Binding Path=HasDownloadablePackages}"
                           IsChecked="{Binding Path=AddAllItemsDropDownIsOpen, Mode=TwoWay}">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Add All Items" />
+                    <TextBlock Text="Add All Items" VerticalAlignment="Center" />
                     <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconChevronDown}" Width="8" Height="5" VerticalAlignment="Center" Margin="2,0,0,0" Fill="{DynamicResource TjText}" />
                 </StackPanel>
             </ToggleButton>
@@ -237,7 +237,7 @@
                     Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}">
                 <c:Message.Attach>PasteCode</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Paste Code" />
+                    <TextBlock Text="Paste Code" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
             <!-- Moved 2026-11-30: same spot as the Backpack toolbar
@@ -248,14 +248,14 @@
                     IsEnabled="{Binding Path=CanOpenSelectedSlotInHybrid}"
                     ToolTip="Open the selected weapon or item in the Hybrid editor, all its parts loaded, so you can mix them freely">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Open in Hybrid Editor" />
+                    <TextBlock Text="Open in Hybrid Editor" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
             <Button x:Name="OpenGearBrowser"
                     Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
                     ToolTip="Browse every weapon and item with a live stat card and god-roll detector">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Browse Gear" />
+                    <TextBlock Text="Browse Gear" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
             <!-- Added 2026-11-30 (Terry): the Bank gets the same action
@@ -270,42 +270,42 @@
                     Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}">
                 <c:Message.Attach>CopyTickedSlotCodes</c:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Copy Code" />
+                    <TextBlock Text="Copy Code" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
             <Button x:Name="ExportInventory"
                     Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
                     ToolTip="Export the backpack and bank to a .txt, .xml or .json file for mass editing or backup">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Export" />
+                    <TextBlock Text="Export" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
             <Button x:Name="ImportInventory"
                     Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
                     ToolTip="Import a .txt, .xml or .json inventory file — replace the current contents or add to them">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Import" />
+                    <TextBlock Text="Import" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
             <Button x:Name="DuplicateTickedSlots"
                     Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
                     ToolTip="Duplicate the selected slots (or all ticked slots when only one is selected) — D with the list focused">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Duplicate" />
+                    <TextBlock Text="Duplicate" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
             <Button x:Name="UnbankTickedSlots"
                     Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
                     ToolTip="Move the selected slots to the backpack (or all ticked slots when only one is selected) — B with the list focused">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Add to Backpack" />
+                    <TextBlock Text="Add to Backpack" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
             <Button x:Name="DeleteTickedSlots"
                     Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource InverseBooleanToVisibilityConverter1}}"
                     ToolTip="Delete the selected slots (or all ticked slots when only one is selected) — Delete with the list focused">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Delete" />
+                    <TextBlock Text="Delete" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
             <!-- Menus layout (Settings > action buttons): the nine
@@ -313,26 +313,26 @@
             <xctk:DropDownButton Height="32" Margin="0,0,4,4"
                                  Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource BooleanToVisibilityConverter1}}">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Gear" />
+                    <TextBlock Text="Gear" VerticalAlignment="Center" />
                     
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
                     <StackPanel>
                         <Button ToolTip="Paste BL2 codes from the clipboard (Ctrl+V)">
                             <c:Message.Attach>PasteCode</c:Message.Attach>
-                            <Label Content="Paste Code" />
+                            <TextBlock Text="Paste Code" VerticalAlignment="Center" />
                         </Button>
                         <Button ToolTip="Open the selected weapon or item in the Hybrid editor, all its parts loaded, so you can mix them freely">
                             <c:Message.Attach>OpenSelectedSlotInHybrid</c:Message.Attach>
-                            <Label Content="Open in Hybrid Editor" />
+                            <TextBlock Text="Open in Hybrid Editor" VerticalAlignment="Center" />
                         </Button>
                         <Button ToolTip="Browse every weapon and item with a live stat card and god-roll detector">
                             <c:Message.Attach>OpenGearBrowser</c:Message.Attach>
-                            <Label Content="Browse Gear" />
+                            <TextBlock Text="Browse Gear" VerticalAlignment="Center" />
                         </Button>
                         <Button ToolTip="Copy the codes of the selected slots (or all ticked slots when only one is selected) — C with the list focused">
                             <c:Message.Attach>CopyTickedSlotCodes</c:Message.Attach>
-                            <Label Content="Copy Code" />
+                            <TextBlock Text="Copy Code" VerticalAlignment="Center" />
                         </Button>
                     </StackPanel>
                 </xctk:DropDownButton.DropDownContent>
@@ -340,30 +340,30 @@
             <xctk:DropDownButton Height="32" Margin="0,0,4,4"
                                  Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=IsActionMenus, Converter={StaticResource BooleanToVisibilityConverter1}}">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Slots" />
+                    <TextBlock Text="Slots" VerticalAlignment="Center" />
                     
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
                     <StackPanel>
                         <Button ToolTip="Export the backpack and bank to a .txt, .xml or .json file for mass editing or backup">
                             <c:Message.Attach>ExportInventory</c:Message.Attach>
-                            <Label Content="Export" />
+                            <TextBlock Text="Export" VerticalAlignment="Center" />
                         </Button>
                         <Button ToolTip="Import a .txt, .xml or .json inventory file — replace the current contents or add to them">
                             <c:Message.Attach>ImportInventory</c:Message.Attach>
-                            <Label Content="Import" />
+                            <TextBlock Text="Import" VerticalAlignment="Center" />
                         </Button>
                         <Button ToolTip="Duplicate the selected slots (or all ticked slots when only one is selected) — D with the list focused">
                             <c:Message.Attach>DuplicateTickedSlots</c:Message.Attach>
-                            <Label Content="Duplicate" />
+                            <TextBlock Text="Duplicate" VerticalAlignment="Center" />
                         </Button>
                         <Button>
                             <c:Message.Attach>UnbankTickedSlots</c:Message.Attach>
-                            <Label Content="Add to Backpack" />
+                            <TextBlock Text="Add to Backpack" VerticalAlignment="Center" />
                         </Button>
                         <Button ToolTip="Delete the selected slots (or all ticked slots when only one is selected) — Delete with the list focused">
                             <c:Message.Attach>DeleteTickedSlots</c:Message.Attach>
-                            <Label Content="Delete" />
+                            <TextBlock Text="Delete" VerticalAlignment="Center" />
                         </Button>
                     </StackPanel>
                 </xctk:DropDownButton.DropDownContent>
@@ -412,7 +412,7 @@
                     <TextBlock Text="{Binding Path=AddAllMatchingText}" Foreground="{DynamicResource TjText}" Margin="0,8,0,4" />
                     <Button Command="{Binding Path=AddAll}"
                             IsEnabled="{Binding Path=CanAddAll}">
-                        <Label Content="{Binding Path=AddAllButtonText}" />
+                        <TextBlock Text="{Binding Path=AddAllButtonText}" VerticalAlignment="Center" />
                     </Button>
                 </StackPanel>
             </Border>
@@ -457,7 +457,7 @@
                     <TextBlock Text="{Binding Path=AddAllItemsMatchingText}" Foreground="{DynamicResource TjText}" Margin="0,8,0,4" />
                     <Button Command="{Binding Path=AddAllItems}"
                             IsEnabled="{Binding Path=CanAddAllItems}">
-                        <Label Content="{Binding Path=AddAllItemsButtonText}" />
+                        <TextBlock Text="{Binding Path=AddAllItemsButtonText}" VerticalAlignment="Center" />
                     </Button>
                 </StackPanel>
             </Border>
@@ -759,8 +759,9 @@
                 </Style>
             </WrapPanel.Resources>
 
-            <Label Content="sync parts:"
-                   VerticalAlignment="Center" />
+            <TextBlock Text="sync parts:"
+                       VerticalAlignment="Center"
+                       Margin="0,0,4,4" />
             <ComboBox Width="80" Height="32"
                       VerticalAlignment="Center"
                       Style="{StaticResource {x:Type ComboBox}}"
@@ -789,7 +790,7 @@
                     Height="32"
                     ToolTip="Copy the selected part from the first ticked slot to all other ticked slots of the same kind and type (or to all slots of that kind and type if none are ticked)">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Sync Parts" />
+                    <TextBlock Text="Sync Parts" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
             <!-- v1.1: Sync All. Left-click syncs every weapon and
@@ -802,7 +803,7 @@
                     Click="SyncAll_Click"
                     ToolTip="Sync All: raise every weapon and item in the bank to the cap you pick (never syncs gear down). Click to pick the cap every time: Normal, TVHM or UVHM plus an OP level, max 80 OP10 — then Sync now.">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Sync All" />
+                    <TextBlock Text="Sync All" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ContextMenu>
                     <ContextMenu x:Name="SyncAllMenu"
@@ -866,7 +867,7 @@
                                  IsOpen="{Binding Path=TJPresetsDropDownIsOpen, Mode=TwoWay}"
                                  ToolTip="TJ's Presets for the guns you have selected or ticked, grouped by weapon type. Barrel, body and element are never touched.">
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="TJ's Presets" />
+                    <TextBlock Text="TJ's Presets" VerticalAlignment="Center" />
                 </StackPanel>
                 <xctk:DropDownButton.DropDownContent>
                     <ScrollViewer MaxHeight="440"
@@ -878,22 +879,22 @@
                             <Button Command="{Binding ApplyPresetMenu}"
                                     CommandParameter="all|1"
                                     ToolTip="Preset 1 on every selected gun: damage pistols/SMGs/snipers/ARs/launchers, vertical-grip shotguns">
-                                <Label Content="Preset 1 — all selected" />
+                                <TextBlock Text="Preset 1 — all selected" VerticalAlignment="Center" />
                             </Button>
                             <Button Command="{Binding ApplyPresetMenu}"
                                     CommandParameter="all|2"
                                     ToolTip="Preset 2 on every selected gun: binary pistols, flying SMGs, crit snipers, wild ARs, vertical-grip shotguns, damage launchers">
-                                <Label Content="Preset 2 — all selected" />
+                                <TextBlock Text="Preset 2 — all selected" VerticalAlignment="Center" />
                             </Button>
                             <Separator Margin="4" />
                             <TextBlock Text="Pistols — Maliwan sight, Jakobs grip"
                                        FontWeight="Bold"
                                        Margin="4,2" />
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="pistol|1">
-                                <Label Content="Preset 1 — damage" />
+                                <TextBlock Text="Preset 1 — damage" VerticalAlignment="Center" />
                             </Button>
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="pistol|2">
-                                <Label Content="Preset 2 — binary" />
+                                <TextBlock Text="Preset 2 — binary" VerticalAlignment="Center" />
                             </Button>
                             <Separator Margin="4" />
                             <TextBlock Text="SMGs — Maliwan sight"
@@ -901,63 +902,63 @@
                                        Margin="4,2" />
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|1"
                                     ToolTip="Dahl grip, Dahl stock, damage accessory">
-                                <Label Content="Preset 1 — damage (Dahl/Dahl)" />
+                                <TextBlock Text="Preset 1 — damage (Dahl/Dahl)" VerticalAlignment="Center" />
                             </Button>
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|2"
                                     ToolTip="Dahl grip, Dahl stock, flying accessory">
-                                <Label Content="Preset 2 — flying (Dahl/Dahl)" />
+                                <TextBlock Text="Preset 2 — flying (Dahl/Dahl)" VerticalAlignment="Center" />
                             </Button>
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|1|HH"
                                     ToolTip="Hyperion grip, Hyperion stock, damage accessory">
-                                <Label Content="HH — Hyperion/Hyperion (damage)" />
+                                <TextBlock Text="HH — Hyperion/Hyperion (damage)" VerticalAlignment="Center" />
                             </Button>
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|1|DH"
                                     ToolTip="Dahl grip, Hyperion stock, damage accessory">
-                                <Label Content="DH — Dahl/Hyperion (damage)" />
+                                <TextBlock Text="DH — Dahl/Hyperion (damage)" VerticalAlignment="Center" />
                             </Button>
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="smg|1|HD"
                                     ToolTip="Hyperion grip, Dahl stock, damage accessory">
-                                <Label Content="HD — Hyperion/Dahl (damage)" />
+                                <TextBlock Text="HD — Hyperion/Dahl (damage)" VerticalAlignment="Center" />
                             </Button>
                             <Separator Margin="4" />
                             <TextBlock Text="Sniper Rifles — Maliwan sight, Jakobs grip, Dahl stock"
                                        FontWeight="Bold"
                                        Margin="4,2" />
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="sniper|1">
-                                <Label Content="Preset 1 — damage" />
+                                <TextBlock Text="Preset 1 — damage" VerticalAlignment="Center" />
                             </Button>
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="sniper|2">
-                                <Label Content="Preset 2 — crit" />
+                                <TextBlock Text="Preset 2 — crit" VerticalAlignment="Center" />
                             </Button>
                             <Separator Margin="4" />
                             <TextBlock Text="Assault Rifles — Vladof sight, Jakobs grip, Dahl stock"
                                        FontWeight="Bold"
                                        Margin="4,2" />
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="assault rifle|1">
-                                <Label Content="Preset 1 — damage" />
+                                <TextBlock Text="Preset 1 — damage" VerticalAlignment="Center" />
                             </Button>
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="assault rifle|2">
-                                <Label Content="Preset 2 — wild" />
+                                <TextBlock Text="Preset 2 — wild" VerticalAlignment="Center" />
                             </Button>
                             <Separator Margin="4" />
                             <TextBlock Text="Shotguns — Torgue sight, Jakobs grip, Hyperion stock"
                                        FontWeight="Bold"
                                        Margin="4,2" />
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="shotgun|1">
-                                <Label Content="Preset 1 — vertical grip" />
+                                <TextBlock Text="Preset 1 — vertical grip" VerticalAlignment="Center" />
                             </Button>
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="shotgun|2">
-                                <Label Content="Preset 2 — vertical grip" />
+                                <TextBlock Text="Preset 2 — vertical grip" VerticalAlignment="Center" />
                             </Button>
                             <Separator Margin="4" />
                             <TextBlock Text="Rocket Launchers — all Torgue"
                                        FontWeight="Bold"
                                        Margin="4,2" />
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="rocket launcher|1">
-                                <Label Content="Preset 1 — damage" />
+                                <TextBlock Text="Preset 1 — damage" VerticalAlignment="Center" />
                             </Button>
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="rocket launcher|2">
-                                <Label Content="Preset 2 — damage" />
+                                <TextBlock Text="Preset 2 — damage" VerticalAlignment="Center" />
                             </Button>
                             <Separator Margin="4"
                                        Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}" />
@@ -967,11 +968,11 @@
                                        Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}" />
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="laser|1"
                                     Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}">
-                                <Label Content="Preset 1 — Piercing Rounds" />
+                                <TextBlock Text="Preset 1 — Piercing Rounds" VerticalAlignment="Center" />
                             </Button>
                             <Button Command="{Binding ApplyPresetMenu}" CommandParameter="laser|2"
                                     Visibility="{Binding Path=IsPreSequel, Converter={StaticResource BooleanToVisibilityConverter1}}">
-                                <Label Content="Preset 2 — Piercing Rounds" />
+                                <TextBlock Text="Preset 2 — Piercing Rounds" VerticalAlignment="Center" />
                             </Button>
                         </StackPanel>
                     </ScrollViewer>
