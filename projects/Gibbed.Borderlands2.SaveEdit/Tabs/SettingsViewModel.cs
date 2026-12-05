@@ -364,6 +364,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Normal",
             "TVHM",
             "UVHM",
+            "UVHM72",
             "Custom",
         };
 
@@ -1112,6 +1113,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                         return 50;
                     case "Custom":
                         return Math.Max(1, Math.Min(90, _SyncAllCustomLevel));
+                    case "UVHM72":
+                        // Pre-Lilith-DLC cap: level 72 + OP8 = 80.
+                        return 80;
                     default:
                         return 80 + Math.Max(0, Math.Min(10, _SyncAllOpLevel));
                 }
@@ -1124,6 +1128,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 EnsureLoaded();
+                if (_SyncAllPlaythrough == "UVHM72")
+                {
+                    return "UVHM 72 OP8 (level 80)";
+                }
+
                 if (_SyncAllPlaythrough == "UVHM")
                 {
                     return _SyncAllOpLevel > 0

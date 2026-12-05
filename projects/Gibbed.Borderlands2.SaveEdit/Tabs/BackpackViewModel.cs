@@ -610,6 +610,22 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        public bool SyncAllPlaythroughUvhm72
+        {
+            get { return SettingsViewModel.CurrentSyncAllPlaythrough == "UVHM72"; }
+            set
+            {
+                if (value == true)
+                {
+                    this.SetSyncAllPlaythrough("UVHM72");
+                }
+                else
+                {
+                    this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughUvhm72));
+                }
+            }
+        }
+
         public bool SyncAllPlaythroughCustom
         {
             get { return SettingsViewModel.CurrentSyncAllPlaythrough == "Custom"; }
@@ -621,7 +637,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 else
                 {
-                    this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughCustom));
+                    this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughUvhm72));
+            this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughCustom));
                 }
             }
         }
@@ -715,6 +732,24 @@ namespace Gibbed.Borderlands2.SaveEdit
                 SettingsViewModel.CurrentSyncAllOpLevel,
                 SettingsViewModel.CurrentSyncAllCustomLevel);
             this.NotifySyncAllCapChanged();
+        }
+
+        // Terry, Dec 5 2026: the level choice applies
+        // everywhere gear is built — Sync All, Add All, the
+        // New Weapon/Item pickers and the Gear Browser all
+        // build at the chosen level (grade + game stage).
+        private void ApplyChosenLevel(BaseWeaponViewModel weapon)
+        {
+            int level = SettingsViewModel.CurrentSyncAllCapLevel;
+            weapon.ManufacturerGradeIndex = level;
+            weapon.GameStage = level;
+        }
+
+        private void ApplyChosenLevel(BaseItemViewModel item)
+        {
+            int level = SettingsViewModel.CurrentSyncAllCapLevel;
+            item.ManufacturerGradeIndex = level;
+            item.GameStage = level;
         }
 
         private void NotifySyncAllCapChanged()
@@ -1935,6 +1970,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             weapon.UniqueId = this.GetFreshUniqueId();
             var viewModel = new BackpackWeaponViewModel(new BackpackWeapon(weapon));
+            this.ApplyChosenLevel(viewModel);
             this.Slots.Add(viewModel);
             this.SelectedSlot = viewModel;
             this.NewWeaponPickerIsOpen = false;
@@ -2000,6 +2036,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             item.UniqueId = this.GetFreshUniqueId();
             var viewModel = new BackpackItemViewModel(new BackpackItem(item));
+            this.ApplyChosenLevel(viewModel);
             this.Slots.Add(viewModel);
             this.SelectedSlot = viewModel;
             this.NewItemPickerIsOpen = false;
@@ -2025,6 +2062,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             weapon.UniqueId = this.GetFreshUniqueId();
             var viewModel = new BackpackWeaponViewModel(new BackpackWeapon(weapon));
+            this.ApplyChosenLevel(viewModel);
             this.Slots.Add(viewModel);
             this.SelectedSlot = viewModel;
         }
@@ -2033,6 +2071,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             item.UniqueId = this.GetFreshUniqueId();
             var viewModel = new BackpackItemViewModel(new BackpackItem(item));
+            this.ApplyChosenLevel(viewModel);
             this.Slots.Add(viewModel);
             this.SelectedSlot = viewModel;
         }
@@ -2177,6 +2216,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 weapon.UniqueId = this.GetFreshUniqueId();
                 var viewModel = new BackpackWeaponViewModel(new BackpackWeapon(weapon));
+                this.ApplyChosenLevel(viewModel);
                 if (this._AddAllPreset != 0)
                 {
                     var type = GetWeaponSyncType(viewModel);
@@ -2383,6 +2423,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 item.UniqueId = this.GetFreshUniqueId();
                 var viewModel = new BackpackItemViewModel(new BackpackItem(item));
+                this.ApplyChosenLevel(viewModel);
                 this.Slots.Add(viewModel);
                 if (firstAdded == null)
                 {

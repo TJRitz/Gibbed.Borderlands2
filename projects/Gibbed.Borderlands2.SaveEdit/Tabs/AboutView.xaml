@@ -106,6 +106,10 @@
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— Add Weapon and Add Item open a picker instead of building a blank gun from the first part in every pool. Pick a type — revolvers, SMGs, launchers, Eridian guns, shields, class mods, grenade mods, artifacts — or pick a unique by name (the Serpens, the Nemesis, the rest of the pearlescents and uniques), choose the manufacturer, rarity and level, and the gear is built legitimate from the game's part tables: family-matched body and barrel, the right grade. Every part stays changeable afterwards in the slot editors, same as always." />
                     </TextBlock>
+                    <TextBlock Text="The level choice is everywhere" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Everywhere gear is built now carries the same level choice: Normal, TVHM, UVHM with its OP slider, UVHM 72 OP8 for players without the Lilith DLC, or Custom on a slider. Sync All, Add All Weapons, Add All Items, the New Weapon and Item pickers and the Gear Browser all build at the level you picked, and the choice is remembered." />
+                    </TextBlock>
                     <TextBlock Text="Sync All reaches any level" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— The Sync All cap picker kept Normal, TVHM and UVHM with its OP slider, and gained a Custom choice with a level slider of its own: sync every gun to level 47, or any level in the game. It is a choice every time, never forced." />

@@ -269,6 +269,11 @@
                                   IsCheckable="True"
                                   StaysOpenOnClick="True"
                                   IsChecked="{Binding Path=SyncAllPlaythroughUvhm, Mode=TwoWay}" />
+                        <MenuItem Header="UVHM 72 OP8 (no Lilith DLC)"
+                                  IsCheckable="True"
+                                  StaysOpenOnClick="True"
+                                  IsChecked="{Binding Path=SyncAllPlaythroughUvhm72, Mode=TwoWay}"
+                                  Visibility="{Binding Path=SyncAllSupportsOverpower, Converter={StaticResource BooleanToVisibilityConverter1}}" />
                         <MenuItem Header="{Binding Path=SyncAllCustomLevelValue, StringFormat='Custom (level {0:0})'}"
                                   IsCheckable="True"
                                   StaysOpenOnClick="True"
@@ -993,7 +998,23 @@
                     <RadioButton Content="Normal" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPresetNormal, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                     <RadioButton Content="TJ's Preset 1" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset1, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                     <RadioButton Content="TJ's Preset 2" GroupName="AddAllPreset" IsChecked="{Binding Path=AddAllPreset2, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
-                    <TextBlock Text="{Binding Path=AddAllMatchingText}" Foreground="{DynamicResource TjText}" Margin="0,8,0,4" />
+                    <TextBlock Text="Level" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <RadioButton Content="Normal (level 30)" GroupName="AddAllLevel" IsChecked="{Binding Path=SyncAllPlaythroughNormal, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="TVHM (level 50)" GroupName="AddAllLevel" IsChecked="{Binding Path=SyncAllPlaythroughTvhm, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="{Binding Path=SyncAllUvhmHeader}" GroupName="AddAllLevel" IsChecked="{Binding Path=SyncAllPlaythroughUvhm, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <StackPanel Orientation="Horizontal" Margin="20,2,0,2" Visibility="{Binding Path=SyncAllSupportsOverpower, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                        <TextBlock Text="OP level:" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="0,0,8,0" />
+                        <Slider Width="140" Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" IsEnabled="{Binding Path=IsSyncAllUvhm}" Value="{Binding Path=SyncAllOpLevelValue, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding Path=SyncAllOpLevelValue, StringFormat='OP{0:0}'}" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <RadioButton Content="UVHM 72 OP8 (no Lilith DLC)" GroupName="AddAllLevel" IsChecked="{Binding Path=SyncAllPlaythroughUvhm72, Mode=TwoWay}" Foreground="{DynamicResource TjText}" Visibility="{Binding Path=SyncAllSupportsOverpower, Converter={StaticResource BooleanToVisibilityConverter1}}" />
+                    <RadioButton Content="{Binding Path=SyncAllCustomLevelValue, StringFormat='Custom (level {0:0})'}" GroupName="AddAllLevel" IsChecked="{Binding Path=SyncAllPlaythroughCustom, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <StackPanel Orientation="Horizontal" Margin="20,2,0,2">
+                        <TextBlock Text="Level:" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="0,0,8,0" />
+                        <Slider Width="140" Minimum="1" Maximum="{Binding Path=SyncAllCustomLevelMax}" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" IsEnabled="{Binding Path=IsSyncAllCustom}" Value="{Binding Path=SyncAllCustomLevelValue, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding Path=SyncAllCustomLevelValue, StringFormat='{}{0:0}'}" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="8,0,0,0" />
+                    </StackPanel>
+                                        <TextBlock Text="{Binding Path=AddAllMatchingText}" Foreground="{DynamicResource TjText}" Margin="0,8,0,4" />
                     <Button Command="{Binding Path=AddAll}"
                             IsEnabled="{Binding Path=CanAddAll}">
                         <TextBlock Text="{Binding Path=AddAllButtonText}" VerticalAlignment="Center" />
@@ -1034,7 +1055,23 @@
                         <CheckBox Content="Mission Items" IsChecked="{Binding Path=AddAllItemsMissionItems, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                         <CheckBox Content="Other" IsChecked="{Binding Path=AddAllItemsOther, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
                     </UniformGrid>
-                    <TextBlock Text="{Binding Path=AddAllItemsMatchingText}" Foreground="{DynamicResource TjText}" Margin="0,8,0,4" />
+                    <TextBlock Text="Level" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <RadioButton Content="Normal (level 30)" GroupName="AddAllItemsLevel" IsChecked="{Binding Path=SyncAllPlaythroughNormal, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="TVHM (level 50)" GroupName="AddAllItemsLevel" IsChecked="{Binding Path=SyncAllPlaythroughTvhm, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="{Binding Path=SyncAllUvhmHeader}" GroupName="AddAllItemsLevel" IsChecked="{Binding Path=SyncAllPlaythroughUvhm, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <StackPanel Orientation="Horizontal" Margin="20,2,0,2" Visibility="{Binding Path=SyncAllSupportsOverpower, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                        <TextBlock Text="OP level:" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="0,0,8,0" />
+                        <Slider Width="140" Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" IsEnabled="{Binding Path=IsSyncAllUvhm}" Value="{Binding Path=SyncAllOpLevelValue, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding Path=SyncAllOpLevelValue, StringFormat='OP{0:0}'}" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <RadioButton Content="UVHM 72 OP8 (no Lilith DLC)" GroupName="AddAllItemsLevel" IsChecked="{Binding Path=SyncAllPlaythroughUvhm72, Mode=TwoWay}" Foreground="{DynamicResource TjText}" Visibility="{Binding Path=SyncAllSupportsOverpower, Converter={StaticResource BooleanToVisibilityConverter1}}" />
+                    <RadioButton Content="{Binding Path=SyncAllCustomLevelValue, StringFormat='Custom (level {0:0})'}" GroupName="AddAllItemsLevel" IsChecked="{Binding Path=SyncAllPlaythroughCustom, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <StackPanel Orientation="Horizontal" Margin="20,2,0,2">
+                        <TextBlock Text="Level:" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="0,0,8,0" />
+                        <Slider Width="140" Minimum="1" Maximum="{Binding Path=SyncAllCustomLevelMax}" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" IsEnabled="{Binding Path=IsSyncAllCustom}" Value="{Binding Path=SyncAllCustomLevelValue, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding Path=SyncAllCustomLevelValue, StringFormat='{}{0:0}'}" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="8,0,0,0" />
+                    </StackPanel>
+                                        <TextBlock Text="{Binding Path=AddAllItemsMatchingText}" Foreground="{DynamicResource TjText}" Margin="0,8,0,4" />
                     <Button Command="{Binding Path=AddAllItems}"
                             IsEnabled="{Binding Path=CanAddAllItems}">
                         <TextBlock Text="{Binding Path=AddAllItemsButtonText}" VerticalAlignment="Center" />
@@ -1058,7 +1095,23 @@
                                FontWeight="Bold"
                                Foreground="{DynamicResource TjText}"
                                Margin="0,0,0,6" />
-                    <ScrollViewer MaxHeight="420"
+                    <TextBlock Text="Level" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <RadioButton Content="Normal (level 30)" GroupName="NewWeaponLevel" IsChecked="{Binding Path=SyncAllPlaythroughNormal, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="TVHM (level 50)" GroupName="NewWeaponLevel" IsChecked="{Binding Path=SyncAllPlaythroughTvhm, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="{Binding Path=SyncAllUvhmHeader}" GroupName="NewWeaponLevel" IsChecked="{Binding Path=SyncAllPlaythroughUvhm, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <StackPanel Orientation="Horizontal" Margin="20,2,0,2" Visibility="{Binding Path=SyncAllSupportsOverpower, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                        <TextBlock Text="OP level:" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="0,0,8,0" />
+                        <Slider Width="140" Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" IsEnabled="{Binding Path=IsSyncAllUvhm}" Value="{Binding Path=SyncAllOpLevelValue, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding Path=SyncAllOpLevelValue, StringFormat='OP{0:0}'}" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <RadioButton Content="UVHM 72 OP8 (no Lilith DLC)" GroupName="NewWeaponLevel" IsChecked="{Binding Path=SyncAllPlaythroughUvhm72, Mode=TwoWay}" Foreground="{DynamicResource TjText}" Visibility="{Binding Path=SyncAllSupportsOverpower, Converter={StaticResource BooleanToVisibilityConverter1}}" />
+                    <RadioButton Content="{Binding Path=SyncAllCustomLevelValue, StringFormat='Custom (level {0:0})'}" GroupName="NewWeaponLevel" IsChecked="{Binding Path=SyncAllPlaythroughCustom, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <StackPanel Orientation="Horizontal" Margin="20,2,0,2">
+                        <TextBlock Text="Level:" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="0,0,8,0" />
+                        <Slider Width="140" Minimum="1" Maximum="{Binding Path=SyncAllCustomLevelMax}" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" IsEnabled="{Binding Path=IsSyncAllCustom}" Value="{Binding Path=SyncAllCustomLevelValue, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding Path=SyncAllCustomLevelValue, StringFormat='{}{0:0}'}" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="8,0,0,0" />
+                    </StackPanel>
+                                        <ScrollViewer MaxHeight="420"
                                   VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding Path=NewWeaponPickerEntries}">
                             <ItemsControl.GroupStyle>
@@ -1194,7 +1247,23 @@
                                FontWeight="Bold"
                                Foreground="{DynamicResource TjText}"
                                Margin="0,0,0,6" />
-                    <ScrollViewer MaxHeight="420"
+                    <TextBlock Text="Level" Foreground="{DynamicResource TjText}" Margin="0,8,0,2" />
+                    <RadioButton Content="Normal (level 30)" GroupName="NewItemLevel" IsChecked="{Binding Path=SyncAllPlaythroughNormal, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="TVHM (level 50)" GroupName="NewItemLevel" IsChecked="{Binding Path=SyncAllPlaythroughTvhm, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <RadioButton Content="{Binding Path=SyncAllUvhmHeader}" GroupName="NewItemLevel" IsChecked="{Binding Path=SyncAllPlaythroughUvhm, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <StackPanel Orientation="Horizontal" Margin="20,2,0,2" Visibility="{Binding Path=SyncAllSupportsOverpower, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                        <TextBlock Text="OP level:" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="0,0,8,0" />
+                        <Slider Width="140" Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" IsEnabled="{Binding Path=IsSyncAllUvhm}" Value="{Binding Path=SyncAllOpLevelValue, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding Path=SyncAllOpLevelValue, StringFormat='OP{0:0}'}" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <RadioButton Content="UVHM 72 OP8 (no Lilith DLC)" GroupName="NewItemLevel" IsChecked="{Binding Path=SyncAllPlaythroughUvhm72, Mode=TwoWay}" Foreground="{DynamicResource TjText}" Visibility="{Binding Path=SyncAllSupportsOverpower, Converter={StaticResource BooleanToVisibilityConverter1}}" />
+                    <RadioButton Content="{Binding Path=SyncAllCustomLevelValue, StringFormat='Custom (level {0:0})'}" GroupName="NewItemLevel" IsChecked="{Binding Path=SyncAllPlaythroughCustom, Mode=TwoWay}" Foreground="{DynamicResource TjText}" />
+                    <StackPanel Orientation="Horizontal" Margin="20,2,0,2">
+                        <TextBlock Text="Level:" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="0,0,8,0" />
+                        <Slider Width="140" Minimum="1" Maximum="{Binding Path=SyncAllCustomLevelMax}" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" IsEnabled="{Binding Path=IsSyncAllCustom}" Value="{Binding Path=SyncAllCustomLevelValue, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding Path=SyncAllCustomLevelValue, StringFormat='{}{0:0}'}" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" Margin="8,0,0,0" />
+                    </StackPanel>
+                                        <ScrollViewer MaxHeight="420"
                                   VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding Path=NewItemPickerEntries}">
                             <ItemsControl.GroupStyle>
