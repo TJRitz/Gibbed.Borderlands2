@@ -17,8 +17,9 @@
     <Grid Margin="4">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
+            <RowDefinition Height="2*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="3*" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
@@ -29,10 +30,10 @@
             <TextBlock Text="Filter" VerticalAlignment="Center" Foreground="{DynamicResource TjTextMuted}" />
             <TextBox Width="220" Height="32" Margin="6,0,0,0" VerticalAlignment="Center"
                      Text="{Binding Path=FilterText, UpdateSourceTrigger=PropertyChanged}" />
-            <Button Margin="10,0,0,0" Content="Add weapon" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center">
+            <Button Margin="10,0,0,0" Content="Add Weapon" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center">
                 <cal:Message.Attach>[Event Click] = [Action AddWeapon]</cal:Message.Attach>
             </Button>
-            <Button Margin="6,0,0,0" Content="Add item" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center">
+            <Button Margin="6,0,0,0" Content="Add Item" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center">
                 <cal:Message.Attach>[Event Click] = [Action AddItem]</cal:Message.Attach>
             </Button>
             <Button Margin="6,0,0,0" Content="Duplicate" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center">
@@ -73,7 +74,48 @@
             </ListBox>
         </GroupBox>
 
-        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,6,0,0">
+
+        <!-- Added 2026-12-05 (TJRitz fork): Moxxi's Underdome bank.
+             Codec byte-proven on game-written data; the in-game
+             withdrawal test is the final proof. -->
+        <GroupBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Header="Bank (Moxxi's Underdome)" Margin="0,6,0,0">
+            <StackPanel>
+                <TextBlock Text="{Binding Path=BankNoteText}" TextWrapping="Wrap" Foreground="{DynamicResource TjTextMuted}" />
+                <TextBlock Text="{Binding Path=BankCountsText}" Margin="0,4,0,0" Foreground="{DynamicResource TjText}" />
+                <ListBox ItemsSource="{Binding Path=BankRows}"
+                         SelectedItem="{Binding Path=SelectedBankRow}"
+                         MaxHeight="150"
+                         Margin="0,4,0,0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="2">
+                                <TextBlock Text="{Binding Path=DisplayName}" FontWeight="Bold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Path=DetailText}" TextWrapping="Wrap" Foreground="{DynamicResource TjTextMuted}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <Button Content="Move To Bank" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center"
+                            IsEnabled="{Binding Path=HasSelection}"
+                            cal:Message.Attach="MoveSelectedToBank()" />
+                    <Button Content="Move To Backpack" Margin="6,0,0,0" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center"
+                            IsEnabled="{Binding Path=HasBankSelection}"
+                            cal:Message.Attach="MoveSelectedFromBank()" />
+                    <Button Content="Delete Bank Entry" Margin="6,0,0,0" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center"
+                            IsEnabled="{Binding Path=HasBankSelection}"
+                            cal:Message.Attach="DeleteBankSelected()" />
+                    <TextBlock Text="Bank Size" Margin="14,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" />
+                    <xctk:IntegerUpDown Value="{Binding Path=BankSize}" Width="90" Height="32" Margin="6,0,0,0"
+                                        Minimum="0" Maximum="100000" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="{Binding Path=BankSizeWarningText}" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TjText}" />
+            </StackPanel>
+        </GroupBox>
+
+        <ScrollViewer Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,6,0,0"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
             <TextBlock Text="{Binding Path=CountsText}" TextWrapping="Wrap" Margin="0,0,0,6" />
             <GroupBox Header="{Binding Path=SelectedTitle}">
                 <StackPanel>
@@ -118,7 +160,7 @@
                         <TextBlock Grid.Column="0" Text="Quality" VerticalAlignment="Center" Foreground="{DynamicResource TjTextMuted}" />
                         <xctk:IntegerUpDown Grid.Column="1" Minimum="0" Maximum="5"
                                             Value="{Binding Path=SelectedRow.Quality, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Grid.Column="2" Text="Level index" VerticalAlignment="Center" Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Grid.Column="2" Text="Level Index" VerticalAlignment="Center" Foreground="{DynamicResource TjTextMuted}" />
                         <xctk:IntegerUpDown Grid.Column="3" Minimum="0" Maximum="99"
                                             Value="{Binding Path=SelectedRow.LevelIndex, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Grid.Column="4" Text="{Binding Path=AmmoLabel}" VerticalAlignment="Center" Foreground="{DynamicResource TjTextMuted}" />
@@ -130,7 +172,7 @@
                     </Grid>
 
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                        <TextBlock Text="Equip slot (0 = backpack)" VerticalAlignment="Center" Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Text="Equip Slot (0 = Backpack)" VerticalAlignment="Center" Foreground="{DynamicResource TjTextMuted}" />
                         <xctk:IntegerUpDown Width="80" Minimum="0" Maximum="4"
                                             Value="{Binding Path=SelectedRow.EquipSlot, UpdateSourceTrigger=PropertyChanged}" />
                         <CheckBox Content="Junk" Margin="16,0,0,0" VerticalAlignment="Center"
@@ -178,5 +220,6 @@
                 </StackPanel>
             </GroupBox>
         </StackPanel>
+        </ScrollViewer>
     </Grid>
 </UserControl>

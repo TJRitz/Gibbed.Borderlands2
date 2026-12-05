@@ -1,4 +1,4 @@
-// Borderlands 1 Inventory panel (BL1 phase 1): weapons and
+﻿// Borderlands 1 Inventory panel (BL1 phase 1): weapons and
 // items with full part editing against the manifest tables.
 // Part pools cross weapon types in BL1 (sample-proven), so
 // pickers list the whole slot pool; the object's current part
@@ -30,6 +30,16 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public ObservableCollection<Bl1ObjectRow> Items { get; } =
             new ObservableCollection<Bl1ObjectRow>();
+
+        // Moxxi's Underdome bank (2026-12-05): codec byte-proven
+        // on game-written data from both editions; Terry's
+        // in-game withdrawal test is the final proof.
+        public ObservableCollection<Bl1BankRow> BankRows { get; } =
+            new ObservableCollection<Bl1BankRow>();
+
+        private Bl1BankRow _SelectedBankRow;
+        private bool _BankAvailable;
+        private int _BankSize;
 
         public ObservableCollection<Bl1SlotEditor> SlotEditors { get; } =
             new ObservableCollection<Bl1SlotEditor>();
@@ -91,6 +101,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var parts = row.IsWeapon == true
                 ? ((Bl1Weapon)obj).Parts
                 : ((Bl1Item)obj).Parts;
+
             foreach (var line in Bl1Data.StatCardFor(parts, row.IsWeapon))
             {
                 this.StatLines.Add(new GearStatLine
@@ -102,8 +113,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.StatCardNote =
-                "Combined part modifiers. Borderlands 1 keeps base stats in the weapon type, " +
-                "so these totals are what the parts add — the in-game card starts from the type's base numbers.";
+                "Combined part modifiers. Borderlands 1 keeps base stats in the weapon type, so finals need one in-game card reading to calibrate.";
         }
 
         private void OnStatCardRowChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -259,6 +269,249 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this.Items.Where(r => r.Matches(this._FilterText)); }
         }
 
+
+        public Bl1BankRow SelectedBankRow
+        {
+            get { return this._SelectedBankRow; }
+
+            set
+            {
+                if (this._SelectedBankRow == value)
+                {
+                    return;
+                }
+
+                this._SelectedBankRow = value;
+                this.NotifyOfPropertyChange(nameof(SelectedBankRow));
+                this.NotifyOfPropertyChange(nameof(HasBankSelection));
+            }
+        }
+
+        public bool HasBankSelection
+        {
+            get { return this._SelectedBankRow != null; }
+        }
+
+        public bool BankAvailable
+        {
+            get { return this._BankAvailable; }
+        }
+
+        public string BankNoteText
+        {
+            get
+            {
+                if (this._Save == null)
+                {
+                    return "Open a Borderlands 1 save to see its bank.";
+                }
+
+                return this._BankAvailable == true
+                    ? "Moxxi's Underdome bank. Move gear between the bank and the backpack, or delete bank entries. Size grows by 3 per SDU in game (12 up to 42); other sizes warn but still save."
+                    : "This save's bank could not be read strictly, so its bank contents ride along untouched — nothing here can change them.";
+            }
+        }
+
+        public int BankSize
+        {
+            get { return this._BankSize; }
+
+            set
+            {
+                if (this._BankSize == value)
+                {
+                    return;
+                }
+
+                this._BankSize = value;
+                this.NotifyOfPropertyChange(nameof(BankSize));
+                this.NotifyOfPropertyChange(nameof(BankSizeWarningText));
+            }
+        }
+
+        public string BankSizeWarningText
+        {
+            get
+            {
+                if (this._BankAvailable == false)
+                {
+                    return string.Empty;
+                }
+
+                var warnings = new System.Collections.Generic.List<string>();
+                var onLadder = this._BankSize >= 12 && this._BankSize <= 42 && (this._BankSize - 12) % 3 == 0;
+                if (onLadder == false)
+                {
+                    warnings.Add("Bank size " + this._BankSize + " is off the game's ladder (12, 15, ... 42). It will save, but the game may clamp it.");
+                }
+
+                if (this.BankRows.Count > this._BankSize)
+                {
+                    warnings.Add("The bank holds " + this.BankRows.Count + " entries but its size is " + this._BankSize + " — the game may hide or drop the overflow.");
+                }
+
+                return string.Join(" ", warnings.ToArray());
+            }
+        }
+
+        public string BankCountsText
+        {
+            get
+            {
+                if (this._BankAvailable == false)
+                {
+                    return string.Empty;
+                }
+
+                var weapons = 0;
+                foreach (var row in this.BankRows)
+                {
+                    if (row.IsWeapon == true)
+                    {
+                        weapons++;
+                    }
+                }
+
+                return this.BankRows.Count + " in bank (" + weapons + " weapons, " +
+                       (this.BankRows.Count - weapons) + " items) · size " + this._BankSize;
+            }
+        }
+
+        public void MoveSelectedToBank()
+        {
+            if (this._SelectedRow == null || this._BankAvailable == false)
+            {
+                return;
+            }
+
+            var entry = this._SelectedRow.IsWeapon == true
+                ? Bl1BankEntry.FromWeapon((Bl1Weapon)this._SelectedRow.Object)
+                : Bl1BankEntry.FromItem((Bl1Item)this._SelectedRow.Object);
+            var row = new Bl1BankRow(entry);
+            this.BankRows.Add(row);
+            if (this._SelectedRow.IsWeapon == true)
+            {
+                this.Weapons.Remove(this._SelectedRow);
+            }
+            else
+            {
+                this.Items.Remove(this._SelectedRow);
+            }
+
+            this.SelectedRow = this.Weapons.FirstOrDefault() ?? this.Items.FirstOrDefault();
+            this.SelectedBankRow = row;
+            this.RefreshBankNotes();
+            this.RefreshCounts();
+        }
+
+        public void MoveSelectedFromBank()
+        {
+            if (this._SelectedBankRow == null)
+            {
+                return;
+            }
+
+            var entry = this._SelectedBankRow.Entry;
+            Bl1ObjectRow row;
+            if (entry.IsWeapon == true)
+            {
+                row = new Bl1ObjectRow(entry.ToWeapon());
+                this.Weapons.Add(row);
+            }
+            else
+            {
+                row = new Bl1ObjectRow(entry.ToItem());
+                this.Items.Add(row);
+            }
+
+            this.BankRows.Remove(this._SelectedBankRow);
+            this.SelectedBankRow = this.BankRows.FirstOrDefault();
+            this.SelectedRow = row;
+            this.RefreshBankNotes();
+            this.RefreshCounts();
+        }
+
+        public void DeleteBankSelected()
+        {
+            if (this._SelectedBankRow == null)
+            {
+                return;
+            }
+
+            this.BankRows.Remove(this._SelectedBankRow);
+            this.SelectedBankRow = this.BankRows.FirstOrDefault();
+            this.RefreshBankNotes();
+        }
+
+        private void RefreshBankNotes()
+        {
+            this.NotifyOfPropertyChange(nameof(BankNoteText));
+            this.NotifyOfPropertyChange(nameof(BankSizeWarningText));
+            this.NotifyOfPropertyChange(nameof(BankCountsText));
+        }
+
+        private void ImportBank(Bl1SaveGame save)
+        {
+            this.BankRows.Clear();
+            this._SelectedBankRow = null;
+            this._BankAvailable = false;
+            this._BankSize = 0;
+            foreach (var section in save.DlcSections)
+            {
+                if (section.Id != Bl1DlcSection.BankSectionId)
+                {
+                    continue;
+                }
+
+                this._BankSize = section.BankSize;
+                if (section.BankEntries != null)
+                {
+                    this._BankAvailable = true;
+                    foreach (var entry in section.BankEntries)
+                    {
+                        this.BankRows.Add(new Bl1BankRow(entry));
+                    }
+                }
+
+                break;
+            }
+
+            this._SelectedBankRow = this.BankRows.FirstOrDefault();
+            this.NotifyOfPropertyChange(nameof(BankAvailable));
+            this.NotifyOfPropertyChange(nameof(BankSize));
+            this.NotifyOfPropertyChange(nameof(SelectedBankRow));
+            this.NotifyOfPropertyChange(nameof(HasBankSelection));
+            this.RefreshBankNotes();
+        }
+
+        private void ExportBank(Bl1SaveGame save)
+        {
+            if (this._BankAvailable == false)
+            {
+                // Unreadable bank: leave the section's raw bytes
+                // exactly as loaded.
+                return;
+            }
+
+            foreach (var section in save.DlcSections)
+            {
+                if (section.Id != Bl1DlcSection.BankSectionId)
+                {
+                    continue;
+                }
+
+                section.BankSize = this._BankSize;
+                section.BankEntries = new System.Collections.Generic.List<Bl1BankEntry>();
+                foreach (var row in this.BankRows)
+                {
+                    section.BankEntries.Add(row.Entry);
+                }
+
+                section.BankEntryCount = section.BankEntries.Count;
+                break;
+            }
+        }
+
         public void ImportData(Bl1SaveGame save)
         {
             this._Save = save;
@@ -274,6 +527,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.Items.Add(new Bl1ObjectRow(item));
             }
 
+            this.ImportBank(save);
             this.SelectedRow = this.Weapons.FirstOrDefault() ?? this.Items.FirstOrDefault();
             this.NotifyOfPropertyChange(nameof(IsEnhanced));
             this.RefreshCounts();
@@ -292,6 +546,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 save.Items.Add((Bl1Item)row.Object);
             }
+
+            this.ExportBank(save);
         }
 
         public void ClearData()
@@ -299,6 +555,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._Save = null;
             this.Weapons.Clear();
             this.Items.Clear();
+            this.BankRows.Clear();
+            this._SelectedBankRow = null;
+            this._BankAvailable = false;
+            this._BankSize = 0;
+            this.NotifyOfPropertyChange(nameof(BankAvailable));
+            this.NotifyOfPropertyChange(nameof(BankSize));
+            this.NotifyOfPropertyChange(nameof(SelectedBankRow));
+            this.NotifyOfPropertyChange(nameof(HasBankSelection));
+            this.RefreshBankNotes();
             this.SlotEditors.Clear();
             this.SelectedRow = null;
             this.CountsText = string.Empty;
@@ -452,6 +717,59 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.CountsText = text;
+        }
+    }
+
+
+    internal class Bl1BankRow : PropertyChangedBase
+    {
+        public Bl1BankRow(Bl1BankEntry entry)
+        {
+            this.Entry = entry;
+        }
+
+        public Bl1BankEntry Entry { get; }
+
+        public bool IsWeapon
+        {
+            get { return this.Entry.IsWeapon; }
+        }
+
+        public string DisplayName
+        {
+            get
+            {
+                if (this.Entry.IsWeapon == true)
+                {
+                    var weapon = this.Entry.ToWeapon();
+                    return Bl1Data.ObjectDisplayName(weapon.Prefix, weapon.Title, weapon.Type);
+                }
+
+                var item = this.Entry.ToItem();
+                return Bl1Data.ObjectDisplayName(item.Prefix, item.Title, item.Type);
+            }
+        }
+
+        public string DetailText
+        {
+            get
+            {
+                var requirement = this.Entry.LevelRequirement;
+                var level = requirement > 0 ? "Lv " + requirement : "no level req";
+                var kind = this.Entry.IsWeapon == true ? "weapon" : "item";
+                var flags = string.Empty;
+                if (this.Entry.Junk != 0)
+                {
+                    flags += " · junk";
+                }
+
+                if (this.Entry.Locked != 0)
+                {
+                    flags += " · favorite";
+                }
+
+                return kind + " · " + level + " · quality " + this.Entry.Quality + flags;
+            }
         }
     }
 
