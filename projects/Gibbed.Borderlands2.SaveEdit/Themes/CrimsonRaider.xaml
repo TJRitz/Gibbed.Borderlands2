@@ -558,16 +558,21 @@
                                                 Opacity="0" />
                                         <Grid VerticalAlignment="Center"
                                               Margin="{TemplateBinding Padding}">
+                                            <!-- One button layout everywhere
+                                                 (Terry, Dec 4 2026): text left at
+                                                 the same inset as a combo box,
+                                                 chevron at the same right-edge
+                                                 spot (margin 10, glyph 7). -->
                                             <ContentPresenter Content="{TemplateBinding Content}"
                                                             ContentTemplate="{TemplateBinding ContentTemplate}"
                                                             VerticalAlignment="Center"
-                                                            HorizontalAlignment="Center"
-                                                            Margin="0,0,16,0"
+                                                            HorizontalAlignment="Left"
+                                                            Margin="0,0,17,0"
                                                             RecognizesAccessKey="True" />
                                             <Grid x:Name="arrowGlyph"
                                                   IsHitTestVisible="False"
                                                   HorizontalAlignment="Right"
-                                                  Margin="0,0,2,0"
+                                                  Margin="0,0,10,0"
                                                   VerticalAlignment="Center">
                                                 <Path x:Name="Arrow"
                                                       Width="7"

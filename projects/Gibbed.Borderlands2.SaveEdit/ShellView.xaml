@@ -85,13 +85,13 @@
                      the main toolbar matches the panel toolbars. -->
                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                     <Setter Property="Height" Value="32" />
-                    <Setter Property="Padding" Value="8,3" />
+                    <Setter Property="Padding" Value="6,3" />
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
                 <Style TargetType="{x:Type xctk:DropDownButton}" BasedOn="{StaticResource {x:Type xctk:DropDownButton}}">
                     <Setter Property="Height" Value="32" />
-                    <Setter Property="Padding" Value="8,3" />
+                    <Setter Property="Padding" Value="6,3" />
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
@@ -101,15 +101,15 @@
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
             </ToolBar.Resources>
-            <Button>
-                <c:Message.Attach>[Event Click] = [Action NewSave]</c:Message.Attach>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="New" VerticalAlignment="Center" />
-                </StackPanel>
-                <Button.ToolTip>New (Ctrl+N)</Button.ToolTip>
-            </Button>
             <xctk:DropDownButton>
+                <TextBlock Text="New" VerticalAlignment="Center" />
+                <xctk:DropDownButton.ToolTip>New (Ctrl+N)</xctk:DropDownButton.ToolTip>
                 <xctk:DropDownButton.DropDownContent>
+                    <StackPanel>
+                        <Button>
+                            <c:Message.Attach>[Event Click] = [Action NewSave]</c:Message.Attach>
+                            <TextBlock Text="New save" VerticalAlignment="Center" />
+                        </Button>
                     <ItemsControl ItemsSource="{Binding Path=PlayerClasses}"
                                   Width="Auto"
                                   Height="Auto">
@@ -122,6 +122,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    </StackPanel>
                 </xctk:DropDownButton.DropDownContent>
             </xctk:DropDownButton>
             <!-- Added 2026-11-29: profile.bin open/save (Badass Rank /
