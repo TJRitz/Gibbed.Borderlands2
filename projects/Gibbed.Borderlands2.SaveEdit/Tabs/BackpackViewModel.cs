@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -610,6 +610,58 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        public bool SyncAllPlaythroughCustom
+        {
+            get { return SettingsViewModel.CurrentSyncAllPlaythrough == "Custom"; }
+            set
+            {
+                if (value == true)
+                {
+                    this.SetSyncAllPlaythrough("Custom");
+                }
+                else
+                {
+                    this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughCustom));
+                }
+            }
+        }
+
+        public bool IsSyncAllCustom
+        {
+            get { return SettingsViewModel.CurrentSyncAllPlaythrough == "Custom"; }
+        }
+
+        // Terry, Dec 5 2026: Sync All should reach every level,
+        // not just the playthrough caps — the Custom choice
+        // carries its own level slider.
+        public double SyncAllCustomLevelValue
+        {
+            get { return SettingsViewModel.CurrentSyncAllCustomLevel; }
+            set
+            {
+                int level = Math.Max(1, Math.Min(90, (int)Math.Round(value)));
+                if (level != SettingsViewModel.CurrentSyncAllCustomLevel ||
+                    SettingsViewModel.CurrentSyncAllCapChosen == false)
+                {
+                    SettingsViewModel.SetSyncAllCap(
+                        SettingsViewModel.CurrentSyncAllPlaythrough,
+                        SettingsViewModel.CurrentSyncAllOpLevel,
+                        level);
+                    this.NotifySyncAllCapChanged();
+                }
+            }
+        }
+
+        public double SyncAllCustomLevelMax
+        {
+            get
+            {
+                return GameModules.Current.SupportsOverpower == true
+                    ? GameModules.Current.LevelCap + 10
+                    : GameModules.Current.LevelCap;
+            }
+        }
+
         public bool IsSyncAllUvhm
         {
             get { return SettingsViewModel.CurrentSyncAllPlaythrough == "UVHM"; }
@@ -649,7 +701,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     SettingsViewModel.SetSyncAllCap(
                         SettingsViewModel.CurrentSyncAllPlaythrough,
-                        opLevel);
+                        opLevel,
+                        SettingsViewModel.CurrentSyncAllCustomLevel);
                     this.NotifySyncAllCapChanged();
                 }
             }
@@ -659,7 +712,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             SettingsViewModel.SetSyncAllCap(
                 playthrough,
-                SettingsViewModel.CurrentSyncAllOpLevel);
+                SettingsViewModel.CurrentSyncAllOpLevel,
+                SettingsViewModel.CurrentSyncAllCustomLevel);
             this.NotifySyncAllCapChanged();
         }
 
@@ -669,6 +723,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughNormal));
             this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughTvhm));
             this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughUvhm));
+            this.NotifyOfPropertyChange(nameof(SyncAllPlaythroughCustom));
+            this.NotifyOfPropertyChange(nameof(IsSyncAllCustom));
+            this.NotifyOfPropertyChange(nameof(SyncAllCustomLevelValue));
+            this.NotifyOfPropertyChange(nameof(SyncAllCustomLevelMax));
             this.NotifyOfPropertyChange(nameof(IsSyncAllUvhm));
             this.NotifyOfPropertyChange(nameof(SyncAllOpLevelValue));
             this.NotifyOfPropertyChange(nameof(SyncAllSupportsOverpower));
@@ -3219,7 +3277,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             SettingsViewModel.SetSyncAllCap(
                 SettingsViewModel.CurrentSyncAllPlaythrough,
-                SettingsViewModel.CurrentSyncAllOpLevel);
+                SettingsViewModel.CurrentSyncAllOpLevel,
+                SettingsViewModel.CurrentSyncAllCustomLevel);
             this.NotifySyncAllCapChanged();
             this.DoSyncAll();
         }

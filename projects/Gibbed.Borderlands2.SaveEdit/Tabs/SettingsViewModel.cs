@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -339,6 +339,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // the max, never higher.
         private static bool _SyncAllCapChosen = false;
         private static string _SyncAllPlaythrough = "UVHM";
+        private static int _SyncAllCustomLevel = 50; // Terry, Dec 5 2026: any level is a choice
         private static int _SyncAllOpLevel = 0;
 
         // Added 2026-12-01 (Game Patches): where Borderlands2.exe
@@ -363,6 +364,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Normal",
             "TVHM",
             "UVHM",
+            "Custom",
         };
 
         public static SettingsViewModel Current { get; private set; }
@@ -410,6 +412,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             _NavigationStyle = "Dropdown";
             _SyncAllCapChosen = false;
             _SyncAllPlaythrough = "UVHM";
+            _SyncAllCustomLevel = 50;
             _SyncAllOpLevel = 0;
             _Borderlands2ExePath = "";
 
@@ -593,6 +596,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                     _SyncAllOpLevel = Math.Max(0, Math.Min(10, opLevel));
                 }
 
+                if (root.TryGetValue("syncAllCustomLevel", out value) == true &&
+                    value is JsonNumber)
+                {
+                    int customLevel = (int)((JsonNumber)value).Value;
+                    _SyncAllCustomLevel = Math.Max(1, Math.Min(90, customLevel));
+                }
+
                 if (root.TryGetValue("borderlands2ExePath", out value) == true &&
                     value is JsonString)
                 {
@@ -674,6 +684,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 root.Add("syncAllCapChosen", new JsonBool(_SyncAllCapChosen));
                 root.Add("syncAllPlaythrough", new JsonString(_SyncAllPlaythrough));
                 root.Add("syncAllOpLevel", new JsonNumber(_SyncAllOpLevel));
+                root.Add("syncAllCustomLevel", new JsonNumber(_SyncAllCustomLevel));
                 root.Add("borderlands2ExePath", new JsonString(_Borderlands2ExePath));
                 root.Add("preSequelExePath", new JsonString(_PreSequelExePath));
                 root.Add("saveLibraryOpen", new JsonBool(_SaveLibraryOpen));
@@ -1077,6 +1088,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        public static int CurrentSyncAllCustomLevel
+        {
+            get
+            {
+                EnsureLoaded();
+                return _SyncAllCustomLevel;
+            }
+        }
+
         // The gear level Sync All raises gear to: Normal 30, TVHM
         // 50, UVHM 80 + OP level. OP10 (90) is the ceiling.
         public static int CurrentSyncAllCapLevel
@@ -1090,6 +1110,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                         return 30;
                     case "TVHM":
                         return 50;
+                    case "Custom":
+                        return Math.Max(1, Math.Min(90, _SyncAllCustomLevel));
                     default:
                         return 80 + Math.Max(0, Math.Min(10, _SyncAllOpLevel));
                 }
@@ -1116,7 +1138,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public static void SetSyncAllCap(string playthrough, int opLevel)
+        public static void SetSyncAllCap(string playthrough, int opLevel, int customLevel = 50)
         {
             EnsureLoaded();
             if (Array.IndexOf(_SyncAllPlaythroughOptions, playthrough) < 0)
@@ -1125,9 +1147,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             opLevel = Math.Max(0, Math.Min(10, opLevel));
+            customLevel = Math.Max(1, Math.Min(90, customLevel));
             if (_SyncAllCapChosen == true &&
                 _SyncAllPlaythrough == playthrough &&
-                _SyncAllOpLevel == opLevel)
+                _SyncAllOpLevel == opLevel &&
+                _SyncAllCustomLevel == customLevel)
             {
                 return;
             }
@@ -1135,6 +1159,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             _SyncAllCapChosen = true;
             _SyncAllPlaythrough = playthrough;
             _SyncAllOpLevel = opLevel;
+            _SyncAllCustomLevel = customLevel;
             Save();
         }
 

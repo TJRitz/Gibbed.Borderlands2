@@ -106,6 +106,10 @@
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— Add Weapon and Add Item open a picker instead of building a blank gun from the first part in every pool. Pick a type — revolvers, SMGs, launchers, Eridian guns, shields, class mods, grenade mods, artifacts — or pick a unique by name (the Serpens, the Nemesis, the rest of the pearlescents and uniques), choose the manufacturer, rarity and level, and the gear is built legitimate from the game's part tables: family-matched body and barrel, the right grade. Every part stays changeable afterwards in the slot editors, same as always." />
                     </TextBlock>
+                    <TextBlock Text="Sync All reaches any level" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The Sync All cap picker kept Normal, TVHM and UVHM with its OP slider, and gained a Custom choice with a level slider of its own: sync every gun to level 47, or any level in the game. It is a choice every time, never forced." />
+                    </TextBlock>
                     <TextBlock Text="Sync All raises every level" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— Gear carries two level numbers, Manufacturer Grade and Game Stage, and Sync All used to check only the grade — a gun at cap on grade but behind on game stage got skipped. Both numbers rise to the cap now, each on its own, and still nothing is ever synced down." />

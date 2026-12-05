@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.InventorySectionView"
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.InventorySectionView"
              x:Name="SectionRoot"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -244,7 +244,7 @@
                         <Button x:Name="BarSyncAll"
                                 Height="32"
                                 Click="OnBarSyncAllClick"
-                                ToolTip="Sync All: raise every weapon and item here to the cap you pick (never syncs gear down). Click to pick the cap every time: Normal, TVHM or UVHM plus an OP level, max 80 OP10 — then Sync now.">
+                                ToolTip="Sync All: raise every weapon and item here to the level you pick (never syncs gear down). Click to pick every time: Normal, TVHM, UVHM plus an OP level — or Custom, any level on the slider — then Sync now.">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="Sync All" VerticalAlignment="Center" />
                             </StackPanel>
@@ -269,6 +269,30 @@
                                   IsCheckable="True"
                                   StaysOpenOnClick="True"
                                   IsChecked="{Binding Path=SyncAllPlaythroughUvhm, Mode=TwoWay}" />
+                        <MenuItem Header="{Binding Path=SyncAllCustomLevelValue, StringFormat='Custom (level {0:0})'}"
+                                  IsCheckable="True"
+                                  StaysOpenOnClick="True"
+                                  IsChecked="{Binding Path=SyncAllPlaythroughCustom, Mode=TwoWay}" />
+                        <MenuItem StaysOpenOnClick="True">
+                            <MenuItem.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Level:"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0" />
+                                    <Slider Width="140"
+                                            Minimum="1"
+                                            Maximum="{Binding Path=SyncAllCustomLevelMax}"
+                                            TickFrequency="1"
+                                            IsSnapToTickEnabled="True"
+                                            VerticalAlignment="Center"
+                                            IsEnabled="{Binding Path=IsSyncAllCustom}"
+                                            Value="{Binding Path=SyncAllCustomLevelValue, Mode=TwoWay}" />
+                                    <TextBlock Text="{Binding Path=SyncAllCustomLevelValue, StringFormat='{}{0:0}'}"
+                                               VerticalAlignment="Center"
+                                               Margin="8,0,0,0" />
+                                </StackPanel>
+                            </MenuItem.Header>
+                        </MenuItem>
                         <MenuItem StaysOpenOnClick="True"
                                   Visibility="{Binding Path=SyncAllSupportsOverpower, Converter={StaticResource BooleanToVisibilityConverter1}}">
                             <MenuItem.Header>
