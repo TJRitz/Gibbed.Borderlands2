@@ -1,4 +1,4 @@
-// Added 2026-12-01: gear stat engine for the weapon/item browser
+﻿// Added 2026-12-01: gear stat engine for the weapon/item browser
 // (TJ Ritz's fork of Gibbed's Borderlands 2 Save Editor, zlib
 // license, see LICENSE.txt). Loads the segregated GearStats.json
 // embedded in the GameInfo assembly (numbers derived from
@@ -848,11 +848,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
+    // Properties, not fields: WPF bindings (the Stat Card's
+    // Label/Value/Detail) only bind to properties — as fields
+    // the card computed fine and displayed nothing.
     internal sealed class GearStatLine
     {
-        public string Label;
-        public string Value;
-        public string Detail;
+        public string Label { get; set; }
+        public string Value { get; set; }
+        public string Detail { get; set; }
     }
 
     internal sealed class GearStatResult

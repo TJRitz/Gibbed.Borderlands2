@@ -8,6 +8,11 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-04
+
+### Fixed
+- **The Gear Browser stat card renders again**: the card was blank — it computed every stat correctly and displayed nothing, because the card's line objects used fields where the UI binding needs properties. One small fix, shipped on its own so the stat card works for everyone now instead of waiting on the next big version.
+
 ## [1.1.1] - 2026-12-04
 
 ### Fixed
