@@ -152,10 +152,15 @@ namespace Gibbed.Borderlands2.FileFormats.WillowOneSave
         public string Title { get { return this.Parts[8]; } set { this.Parts[8] = value; } }
     }
 
+    // One challenge record: Byte Id + Int16 Static + Int32
+    // Value (7 bytes). The split matters: a record the old
+    // short+byte read called "1621" is challenge 85 ("Shots
+    // Fired") variant 6. Static distinguishes the variant
+    // records that share one challenge id.
     public class Bl1Challenge
     {
-        public short Id;
-        public byte Type;
+        public byte Id;
+        public short Static;
         public int Value;
     }
 

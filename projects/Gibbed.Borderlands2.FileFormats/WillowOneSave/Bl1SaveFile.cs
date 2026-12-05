@@ -135,8 +135,8 @@ namespace Gibbed.Borderlands2.FileFormats.WillowOneSave
             {
                 save.Challenges.Add(new Bl1Challenge
                 {
-                    Id = challengeReader.ReadInt16(),
-                    Type = challengeReader.ReadByte(),
+                    Id = challengeReader.ReadByte(),
+                    Static = challengeReader.ReadInt16(),
                     Value = challengeReader.ReadInt32(),
                 });
             }
@@ -343,8 +343,8 @@ namespace Gibbed.Borderlands2.FileFormats.WillowOneSave
             writer.WriteInt16((short)save.Challenges.Count);
             foreach (var challenge in save.Challenges)
             {
-                writer.WriteInt16(challenge.Id);
-                writer.WriteByte(challenge.Type);
+                writer.WriteByte(challenge.Id);
+                writer.WriteInt16(challenge.Static);
                 writer.WriteInt32(challenge.Value);
             }
 

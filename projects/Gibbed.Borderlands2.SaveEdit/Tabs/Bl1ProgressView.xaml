@@ -14,6 +14,79 @@
                     Value="#121212" />
         </Style>
     </d:DesignerProperties.DesignStyle>
+    <UserControl.Resources>
+        <Style x:Key="Bl1SkillTileStyle"
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Margin"
+                    Value="2" />
+            <Setter Property="Padding"
+                    Value="4" />
+            <Setter Property="MinHeight"
+                    Value="58" />
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Stretch" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Path=IsMaxed}"
+                             Value="True">
+                    <Setter Property="Background"
+                            Value="{DynamicResource TjAccent}" />
+                    <Setter Property="Foreground"
+                            Value="{DynamicResource TjAccentText}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Path=HasPoints}"
+                             Value="False">
+                    <Setter Property="Opacity"
+                            Value="0.6" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Bl1RemovePointStyle"
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Height"
+                    Value="32" />
+            <Setter Property="Width"
+                    Value="32" />
+            <Setter Property="MinHeight"
+                    Value="32" />
+            <Setter Property="Margin"
+                    Value="2,0,2,4" />
+            <Setter Property="Padding"
+                    Value="0" />
+            <Setter Property="FontSize"
+                    Value="12" />
+            <Setter Property="Opacity"
+                    Value="0.7" />
+            <Setter Property="ToolTip"
+                    Value="Remove a point" />
+        </Style>
+        <DataTemplate x:Key="Bl1SkillTileTemplate">
+            <StackPanel>
+                <Button Style="{StaticResource Bl1SkillTileStyle}"
+                        ToolTip="{Binding Path=ToolTipText}">
+                    <cal:Message.Attach>[Event Click] = [Action AddSkillPoint($dataContext)]; [Event MouseEnter] = [Action ShowSkillDetail($dataContext)]</cal:Message.Attach>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Path=DisplayName}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   FontWeight="Bold"
+                                   FontSize="12" />
+                        <TextBlock TextAlignment="Center"
+                                   FontSize="11">
+                            <Run Text="{Binding Path=PipsText, Mode=OneWay}" />
+                            <Run Text=" " />
+                            <Run Text="{Binding Path=GradeText, Mode=OneWay}" FontWeight="Bold" />
+                        </TextBlock>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Bl1RemovePointStyle}"
+                        Content="−">
+                    <cal:Message.Attach>[Event Click] = [Action RemoveSkillPoint($dataContext)]</cal:Message.Attach>
+                </Button>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
     <StackPanel Margin="4">
         <Expander Header="Missions" IsExpanded="True" Margin="0,2,0,2">
             <StackPanel>
@@ -23,29 +96,23 @@
                               ItemsSource="{Binding Path=QuestLists}"
                               DisplayMemberPath="DisplayName"
                               SelectedItem="{Binding Path=SelectedQuestList}" />
-                    <Label Content="Current quest" Margin="12,0,0,0" />
+                    <Label Content="Current Quest" Margin="12,0,0,0" />
                     <ComboBox Height="32" Width="300"
                               ItemsSource="{Binding Path=SelectedQuestList.QuestNames}"
                               SelectedItem="{Binding Path=SelectedQuestList.CurrentQuest}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,6,0,6">
-                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Complete Quest">
-                        <cal:Message.Attach>[Event Click] = [Action CompleteSelectedQuest]</cal:Message.Attach>
-                    </Button>
-                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Reset Quest" Margin="6,0,0,0">
-                        <cal:Message.Attach>[Event Click] = [Action ResetSelectedQuest]</cal:Message.Attach>
-                    </Button>
-                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Complete All in Playthrough" Margin="6,0,0,0">
-                        <cal:Message.Attach>[Event Click] = [Action CompleteAllQuests]</cal:Message.Attach>
-                    </Button>
+                    <Label Content="Search Missions" />
+                    <TextBox Width="220" Height="32" VerticalContentAlignment="Center"
+                             Text="{Binding Path=QuestFilter, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <ListBox Grid.Column="0" Margin="0,0,4,0" MaxHeight="300"
-                             ItemsSource="{Binding Path=SelectedQuestList.Quests}"
+                    <ListBox Grid.Column="0" Margin="0,0,4,0" MaxHeight="320"
+                             ItemsSource="{Binding Path=VisibleQuests}"
                              SelectedItem="{Binding Path=SelectedQuest}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
@@ -57,43 +124,178 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <StackPanel Grid.Column="1" Margin="4,0,0,0">
-                        <TextBlock Text="{Binding Path=SelectedQuest.DisplayName}" FontWeight="Bold" />
-                        <StackPanel Orientation="Horizontal" Margin="0,4,0,4">
-                            <Label Content="Progress (4 = complete)" />
-                            <xctk:IntegerUpDown Width="80" Minimum="0" Maximum="4"
-                                                Value="{Binding Path=SelectedQuest.Progress, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding Path=SelectedQuest.DisplayName}" FontWeight="Bold" FontSize="14" />
+                        <TextBlock Text="{Binding Path=SelectedQuest.DetailText}" TextWrapping="Wrap" Opacity="0.85" />
+                        <TextBlock Text="{Binding Path=SelectedQuest.SummaryText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <ScrollViewer MaxHeight="90" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
+                            <TextBlock Text="{Binding Path=SelectedQuest.DescriptionText}" TextWrapping="Wrap" Opacity="0.85" />
+                        </ScrollViewer>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Set Active">
+                                <cal:Message.Attach>[Event Click] = [Action ActivateSelectedQuest]</cal:Message.Attach>
+                            </Button>
+                            <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Complete Quest" Margin="6,0,0,0">
+                                <cal:Message.Attach>[Event Click] = [Action CompleteSelectedQuest]</cal:Message.Attach>
+                            </Button>
+                            <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Reset Quest" Margin="6,0,0,0">
+                                <cal:Message.Attach>[Event Click] = [Action ResetSelectedQuest]</cal:Message.Attach>
+                            </Button>
+                            <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Complete All in Playthrough" Margin="6,0,0,0">
+                                <cal:Message.Attach>[Event Click] = [Action CompleteAllQuests]</cal:Message.Attach>
+                            </Button>
                         </StackPanel>
-                        <TextBlock Text="Objectives" FontWeight="Bold" Margin="0,4,0,2" />
-                        <DataGrid ItemsSource="{Binding Path=SelectedQuest.Objectives}"
-                                  AutoGenerateColumns="False"
-                                  CanUserAddRows="False"
-                                  CanUserDeleteRows="False"
-                                  HeadersVisibility="Column"
-                                  MaxHeight="200">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Objective"
-                                                    Binding="{Binding Path=Description}"
-                                                    IsReadOnly="True"
-                                                    Width="*" />
-                                <DataGridTextColumn Header="Progress"
-                                                    Binding="{Binding Path=Progress, UpdateSourceTrigger=PropertyChanged}"
-                                                    Width="90" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        <TextBlock Text="Objectives" FontWeight="Bold" Margin="0,8,0,2" />
+                        <TextBlock Text="{Binding Path=SelectedQuest.ObjectivesEmptyText}" TextWrapping="Wrap" Opacity="0.85">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Path=SelectedQuest.HasObjectives}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <ItemsControl ItemsSource="{Binding Path=SelectedQuest.Objectives}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2,0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="36" />
+                                            <ColumnDefinition Width="36" />
+                                            <ColumnDefinition Width="86" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Path=Description}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Path=ProgressText}" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                        <Button Grid.Column="2" Height="32" Padding="0" FontSize="12" Content="−" ToolTip="One less">
+                                            <cal:Message.Attach>[Event Click] = [Action Decrement]</cal:Message.Attach>
+                                        </Button>
+                                        <Button Grid.Column="3" Height="32" Padding="0" FontSize="12" Content="+" ToolTip="One more" Margin="2,0,0,0">
+                                            <cal:Message.Attach>[Event Click] = [Action Increment]</cal:Message.Attach>
+                                        </Button>
+                                        <Button Grid.Column="4" Height="32" Padding="6,3" FontSize="12" Content="Complete" Margin="4,0,0,0">
+                                            <cal:Message.Attach>[Event Click] = [Action CompleteObjective]</cal:Message.Attach>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
                 </Grid>
+                <Expander Header="Add Mission" IsExpanded="False" Margin="0,8,0,2">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,6">
+                            <Label Content="Search Catalog" />
+                            <TextBox Width="220" Height="32" VerticalContentAlignment="Center"
+                                     Text="{Binding Path=CatalogFilter, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ScrollViewer Grid.Column="0" Margin="0,0,4,0" MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Path=CatalogGroups}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Expander Header="{Binding Path=Name}" IsExpanded="False" Margin="0,2,0,2">
+                                                <ListBox ItemsSource="{Binding Path=Quests}"
+                                                         SelectedItem="{Binding Path=DataContext.SelectedCatalogQuest, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                         DisplayMemberPath="DisplayName" />
+                                            </Expander>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                <TextBlock Text="{Binding Path=SelectedCatalogQuest.DisplayName}" FontWeight="Bold" FontSize="14" />
+                                <TextBlock Text="{Binding Path=SelectedCatalogQuest.DetailText}" TextWrapping="Wrap" Opacity="0.85" />
+                                <TextBlock Text="{Binding Path=SelectedCatalogQuest.SummaryText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                <ScrollViewer MaxHeight="80" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
+                                    <TextBlock Text="{Binding Path=SelectedCatalogQuest.DescriptionText}" TextWrapping="Wrap" Opacity="0.85" />
+                                </ScrollViewer>
+                                <TextBlock Text="Objectives" FontWeight="Bold" Margin="0,6,0,2" />
+                                <TextBlock Text="{Binding Path=SelectedCatalogQuest.ObjectivesText}" TextWrapping="Wrap" />
+                                <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Add Mission To Playthrough" Margin="0,8,0,0" HorizontalAlignment="Left">
+                                    <cal:Message.Attach>[Event Click] = [Action AddSelectedMission]</cal:Message.Attach>
+                                </Button>
+                                <TextBlock Text="{Binding Path=MissionStatusText}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Expander>
             </StackPanel>
         </Expander>
 
         <Expander Header="Skills" IsExpanded="False" Margin="0,2,0,2">
             <StackPanel>
-                <TextBlock Text="{Binding Path=SkillsText}" TextWrapping="Wrap" Margin="0,0,0,4" />
-                <DataGrid ItemsSource="{Binding Path=Skills}"
+                <TextBlock Text="{Binding Path=CharacterSkillsName}" FontWeight="Bold" FontSize="14" Margin="0,2,0,4" />
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Unspent Points" />
+                    <xctk:IntegerUpDown Width="80" Minimum="0" Maximum="9999"
+                                        Value="{Binding Path=UnspentPoints, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Respec (Return All Points)" Margin="8,0,0,0">
+                        <cal:Message.Attach>[Event Click] = [Action RespecSkills]</cal:Message.Attach>
+                    </Button>
+                </StackPanel>
+                <TextBlock Text="{Binding Path=SkillsText}" TextWrapping="Wrap" Margin="0,4,0,4" />
+                <TextBlock Text="Click a skill to add a point; the − button under it takes one back. Tier requirements are warnings only — nothing is blocked." TextWrapping="Wrap" Opacity="0.85" Margin="0,0,0,4" />
+                <ContentControl Content="{Binding Path=ActionSkillTile}"
+                                ContentTemplate="{StaticResource Bl1SkillTileTemplate}"
+                                Width="220" HorizontalAlignment="Center" />
+                <ItemsControl ItemsSource="{Binding Path=SkillTrees}" Margin="0,6,0,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="4,0,4,0">
+                                <TextBlock Text="{Binding Path=Name}" FontWeight="Bold" FontSize="13" TextAlignment="Center" Margin="0,0,0,4" />
+                                <ItemsControl ItemsSource="{Binding Path=Tiers}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,0,0,6">
+                                                <TextBlock Text="{Binding Path=HeaderText}" FontSize="11" Opacity="0.85" TextAlignment="Center" />
+                                                <TextBlock Text="{Binding Path=WarningText}" FontSize="10" TextWrapping="Wrap" TextAlignment="Center" />
+                                                <ItemsControl ItemsSource="{Binding Path=Skills}"
+                                                              ItemTemplate="{StaticResource Bl1SkillTileTemplate}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <UniformGrid Columns="2" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="Elemental Artifacts" FontWeight="Bold" Margin="0,8,0,2" />
+                <TextBlock Text="Artifact levels ride the save's skill entries; the equipped artifact is the one the game marked in use." TextWrapping="Wrap" Opacity="0.85" Margin="0,0,0,4" />
+                <ItemsControl ItemsSource="{Binding Path=ArtifactTiles}"
+                              ItemTemplate="{StaticResource Bl1SkillTileTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <TextBlock Text="{Binding Path=SelectedSkillText}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                <TextBlock Text="Proficiencies And Internal Skills" FontWeight="Bold" Margin="0,10,0,2" />
+                <DataGrid ItemsSource="{Binding Path=OtherSkills}"
                           AutoGenerateColumns="False"
                           CanUserAddRows="False"
                           CanUserDeleteRows="False"
                           HeadersVisibility="Column"
-                          MaxHeight="280">
+                          MaxHeight="220">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Skill"
                                             Binding="{Binding Path=DisplayName}"
@@ -102,7 +304,7 @@
                         <DataGridTextColumn Header="Kind"
                                             Binding="{Binding Path=KindText}"
                                             IsReadOnly="True"
-                                            Width="110" />
+                                            Width="130" />
                         <DataGridTextColumn Header="Level"
                                             Binding="{Binding Path=Level, UpdateSourceTrigger=PropertyChanged}"
                                             Width="90" />
@@ -114,10 +316,10 @@
             </StackPanel>
         </Expander>
 
-        <Expander Header="Fast travel — visited locations" IsExpanded="False" Margin="0,2,0,2">
+        <Expander Header="Fast Travel — Visited Locations" IsExpanded="False" Margin="0,2,0,2">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <TextBox Width="260"
+                    <TextBox Width="260" Height="32" VerticalContentAlignment="Center"
                              Text="{Binding Path=NewLocation, UpdateSourceTrigger=PropertyChanged}" />
                     <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Add Location" Margin="6,0,0,0">
                         <cal:Message.Attach>[Event Click] = [Action AddLocation]</cal:Message.Attach>
@@ -134,25 +336,58 @@
         <Expander Header="Challenges" IsExpanded="False" Margin="0,2,0,2">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Filter by id" />
-                    <TextBox Width="160"
+                    <Label Content="Filter By Name Or Id" />
+                    <TextBox Width="200" Height="32" VerticalContentAlignment="Center"
                              Text="{Binding Path=ChallengeFilter, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <Label Content="Add Challenge" />
+                    <ComboBox Height="32" Width="260"
+                              ItemsSource="{Binding Path=ChallengeGroups}"
+                              DisplayMemberPath="Name"
+                              SelectedItem="{Binding Path=SelectedChallengeGroup}" />
+                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Add" Margin="6,0,0,0">
+                        <cal:Message.Attach>[Event Click] = [Action AddChallenge]</cal:Message.Attach>
+                    </Button>
+                </StackPanel>
+                <TextBlock Text="{Binding Path=ChallengeStatusText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                <TextBlock Text="12 Days of Pandora tracks twelve sub-counts across other challenges, so it has no record of its own here. Counters without a name in the game data show as Challenge &lt;id&gt;." TextWrapping="Wrap" Opacity="0.85" Margin="0,4,0,0" />
                 <DataGrid ItemsSource="{Binding Path=VisibleChallenges}"
                           AutoGenerateColumns="False"
                           CanUserAddRows="False"
                           CanUserDeleteRows="False"
                           HeadersVisibility="Column"
-                          MaxHeight="260"
+                          MaxHeight="300"
                           Margin="0,6,0,0">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Challenge id"
-                                            Binding="{Binding Path=Id}"
+                        <DataGridTextColumn Header="Challenge"
+                                            Binding="{Binding Path=DisplayName}"
                                             IsReadOnly="True"
-                                            Width="140" />
+                                            Width="180" />
+                        <DataGridTextColumn Header="Level"
+                                            Binding="{Binding Path=LevelText}"
+                                            IsReadOnly="True"
+                                            Width="*" />
                         <DataGridTextColumn Header="Value"
                                             Binding="{Binding Path=Value, UpdateSourceTrigger=PropertyChanged}"
-                                            Width="140" />
+                                            Width="110" />
+                        <DataGridTemplateColumn Header="Max" Width="90">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Height="32" Padding="6,3" FontSize="12" Content="Complete">
+                                        <cal:Message.Attach>[Event Click] = [Action CompleteChallenge($dataContext)]</cal:Message.Attach>
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Id"
+                                            Binding="{Binding Path=Id}"
+                                            IsReadOnly="True"
+                                            Width="60" />
+                        <DataGridTextColumn Header="Static"
+                                            Binding="{Binding Path=Static}"
+                                            IsReadOnly="True"
+                                            Width="70" />
                     </DataGrid.Columns>
                 </DataGrid>
             </StackPanel>

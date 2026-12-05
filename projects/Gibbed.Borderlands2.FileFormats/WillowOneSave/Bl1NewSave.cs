@@ -16,29 +16,63 @@ namespace Gibbed.Borderlands2.FileFormats.WillowOneSave
 {
     public static class Bl1NewSave
     {
-        private static readonly short[] ChallengeIds =
+        // The fresh challenge table as (Id, Static) pairs
+        // under the corrected Byte Id + Int16 Static split.
+        // These are the same 191 records the old short+byte
+        // table wrote (old "1621" = Id 85, Static 262), so a
+        // fresh save's bytes are unchanged by the split fix.
+        private static readonly short[][] ChallengeRecords =
         {
-            1621, 1622, 1623, 1624, 1625, 1626, 1627, 1629, 1630, 1679,
-            1680, 1681, 1682, 1683, 1684, 1685, 1686, 1687, 1688, 1689,
-            1690, 1691, 1692, 1631, 1632, 1633, 1634, 1635, 1636, 1637,
-            1638, 1639, 1640, 1641, 1740, 1642, 1643, 1644, 1645, 1646,
-            1714, 1647, 1648, 1649, 1650, 1651, 1652, 1653, 1654, 1655,
-            1656, 1657, 1658, 1675, 1676, 1693, 1694, 1695, 1696, 1702,
-            1659, 1660, 1661, 1662, 1663, 1664, 1665, 1666, 1667, 1668,
-            1669, 1670, 1671, 1672, 1673, 1674, 1677, 1678, 1697, 1698,
-            1699, 1700, 1701, 1703, 1704, 1705, 1706, 1707, 1708, 1709,
-            1710, 1711, 1712, 1713, 1719, 1715, 1716, 1717, 1720, 1721,
-            1722, 1723, 1724, 1725, 1726, 1727, 1728, 1729, 1730, 1731,
-            1732, 1733, 1734, 1735, 1739, 1736, 1737, 1738, 1741, 1742,
-            1743, 1744, 1745, 1746, 1747, 1748, 1749, 1750, 1751, 1752,
-            1753, 1754, 1755, 1756, 1757, 1758, 1759, 1760, 1761, 1762,
-            1763, 1764, 1765, 1766, 1767, 1768, 1769, 1770, 1771, 1772,
-            1773, 1774, 1775, 1776, 1777, 1778, 1779, 1780, 1781, 1782,
-            1783, 1784, 1785, 1786, 1787, 1788, 1789, 1790, 1791, 1792,
-            1793, 1794, 1795, 1796, 1797, 1798, 1799, 1800, 1801, 1802,
-            1803, 1804, 1805, 1806, 1807, 1808, 1809, 1810, 1811, 1812,
-            1813,
+            new short[] {85, 262}, new short[] {86, 262}, new short[] {87, 262}, new short[] {88, 262}, new short[] {89, 262}, new short[] {90, 262},
+            new short[] {91, 262}, new short[] {93, 262}, new short[] {94, 262}, new short[] {143, 262}, new short[] {144, 262}, new short[] {145, 262},
+            new short[] {146, 262}, new short[] {147, 262}, new short[] {148, 262}, new short[] {149, 262}, new short[] {150, 262}, new short[] {151, 262},
+            new short[] {152, 262}, new short[] {153, 262}, new short[] {154, 262}, new short[] {155, 262}, new short[] {156, 262}, new short[] {95, 262},
+            new short[] {96, 262}, new short[] {97, 262}, new short[] {98, 262}, new short[] {99, 262}, new short[] {100, 262}, new short[] {101, 262},
+            new short[] {102, 262}, new short[] {103, 262}, new short[] {104, 262}, new short[] {105, 262}, new short[] {204, 262}, new short[] {106, 262},
+            new short[] {107, 262}, new short[] {108, 262}, new short[] {109, 262}, new short[] {110, 262}, new short[] {178, 262}, new short[] {111, 262},
+            new short[] {112, 262}, new short[] {113, 262}, new short[] {114, 262}, new short[] {115, 262}, new short[] {116, 262}, new short[] {117, 262},
+            new short[] {118, 262}, new short[] {119, 262}, new short[] {120, 262}, new short[] {121, 262}, new short[] {122, 262}, new short[] {139, 262},
+            new short[] {140, 262}, new short[] {157, 262}, new short[] {158, 262}, new short[] {159, 262}, new short[] {160, 262}, new short[] {166, 262},
+            new short[] {123, 262}, new short[] {124, 262}, new short[] {125, 262}, new short[] {126, 262}, new short[] {127, 262}, new short[] {128, 262},
+            new short[] {129, 262}, new short[] {130, 262}, new short[] {131, 262}, new short[] {132, 262}, new short[] {133, 262}, new short[] {134, 262},
+            new short[] {135, 262}, new short[] {136, 262}, new short[] {137, 262}, new short[] {138, 262}, new short[] {141, 262}, new short[] {142, 262},
+            new short[] {161, 262}, new short[] {162, 262}, new short[] {163, 262}, new short[] {164, 262}, new short[] {165, 262}, new short[] {167, 262},
+            new short[] {168, 262}, new short[] {169, 262}, new short[] {170, 262}, new short[] {171, 262}, new short[] {172, 262}, new short[] {173, 262},
+            new short[] {174, 262}, new short[] {175, 262}, new short[] {176, 262}, new short[] {177, 262}, new short[] {183, 262}, new short[] {179, 262},
+            new short[] {180, 262}, new short[] {181, 262}, new short[] {184, 262}, new short[] {185, 262}, new short[] {186, 262}, new short[] {187, 262},
+            new short[] {188, 262}, new short[] {189, 262}, new short[] {190, 262}, new short[] {191, 262}, new short[] {192, 262}, new short[] {193, 262},
+            new short[] {194, 262}, new short[] {195, 262}, new short[] {196, 262}, new short[] {197, 262}, new short[] {198, 262}, new short[] {199, 262},
+            new short[] {203, 262}, new short[] {200, 262}, new short[] {201, 262}, new short[] {202, 262}, new short[] {205, 262}, new short[] {206, 262},
+            new short[] {207, 262}, new short[] {208, 262}, new short[] {209, 262}, new short[] {210, 262}, new short[] {211, 262}, new short[] {212, 262},
+            new short[] {213, 262}, new short[] {214, 262}, new short[] {215, 262}, new short[] {216, 262}, new short[] {217, 262}, new short[] {218, 262},
+            new short[] {219, 262}, new short[] {220, 262}, new short[] {221, 262}, new short[] {222, 262}, new short[] {223, 262}, new short[] {224, 262},
+            new short[] {225, 262}, new short[] {226, 262}, new short[] {227, 262}, new short[] {228, 262}, new short[] {229, 262}, new short[] {230, 262},
+            new short[] {231, 262}, new short[] {232, 262}, new short[] {233, 262}, new short[] {234, 262}, new short[] {235, 262}, new short[] {236, 262},
+            new short[] {237, 262}, new short[] {238, 262}, new short[] {239, 262}, new short[] {240, 262}, new short[] {241, 262}, new short[] {242, 262},
+            new short[] {243, 262}, new short[] {244, 262}, new short[] {245, 262}, new short[] {246, 262}, new short[] {247, 262}, new short[] {248, 262},
+            new short[] {249, 262}, new short[] {250, 262}, new short[] {251, 262}, new short[] {252, 262}, new short[] {253, 262}, new short[] {254, 262},
+            new short[] {255, 262}, new short[] {0, 263}, new short[] {1, 263}, new short[] {2, 263}, new short[] {3, 263}, new short[] {4, 263},
+            new short[] {5, 1287}, new short[] {6, 1287}, new short[] {7, 1287}, new short[] {8, 1287}, new short[] {9, 1287}, new short[] {10, 1287},
+            new short[] {11, 1287}, new short[] {12, 1287}, new short[] {13, 1287}, new short[] {14, 1287}, new short[] {15, 1287}, new short[] {16, 1287},
+            new short[] {17, 1287}, new short[] {18, 1287}, new short[] {19, 263}, new short[] {20, 263}, new short[] {21, 263},
         };
+
+        // The Static a fresh save carries for one challenge id
+        // (262 for ids the fresh table does not list). Used when
+        // the editor adds a challenge record the save lacks, so
+        // the new record matches the game's own table.
+        public static short FreshChallengeStatic(int id)
+        {
+            foreach (var record in ChallengeRecords)
+            {
+                if (record[0] == id)
+                {
+                    return record[1];
+                }
+            }
+
+            return 262;
+        }
 
         public static Bl1SaveGame Create(string classPath)
         {
@@ -84,12 +118,12 @@ namespace Gibbed.Borderlands2.FileFormats.WillowOneSave
             save.Weapons.Add(TorgueRepeater());
 
             save.ChallengeBlockId = 3;
-            foreach (var id in ChallengeIds)
+            foreach (var record in ChallengeRecords)
             {
                 save.Challenges.Add(new Bl1Challenge
                 {
-                    Id = id,
-                    Type = id >= 1797 && id <= 1810 ? (byte)5 : (byte)1,
+                    Id = (byte)record[0],
+                    Static = record[1],
                     Value = 0,
                 });
             }
