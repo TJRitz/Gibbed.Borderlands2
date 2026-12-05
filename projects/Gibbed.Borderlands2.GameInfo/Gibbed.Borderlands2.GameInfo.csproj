@@ -22,6 +22,9 @@
     <EmbeddedResource Include="Resources\Bl1\manufacturers.json" />
     <EmbeddedResource Include="Resources\Bl1\stock-and-custom-weapons.json" />
     <EmbeddedResource Include="Resources\Bl1\other-parts.json" />
+    <EmbeddedResource Include="Resources\Bl1\quests.json" />
+    <EmbeddedResource Include="Resources\Bl1\challenges.json" />
+    <EmbeddedResource Include="Resources\Bl1\skill-trees.json" />
     <EmbeddedResource Include="Resources\Dumps\Asset Library Manager.json" />
     <EmbeddedResource Include="Resources\Dumps\Customizations.json" />
     <EmbeddedResource Include="Resources\Dumps\Downloadable Contents.json" />

@@ -1,0 +1,724 @@
+[
+ {
+  "id": "X",
+  "group": "12 Days of Pandora",
+  "description": "Master the technology of Pandora",
+  "levels": [
+   {
+    "label": "Assault Rifle kills",
+    "threshold": 12
+   },
+   {
+    "label": "Pistol kills",
+    "threshold": 11
+   },
+   {
+    "label": "Shotgun kills",
+    "threshold": 10
+   },
+   {
+    "label": "SMG kills",
+    "threshold": 9
+   },
+   {
+    "label": "Sniper Rifle kills",
+    "threshold": 8
+   },
+   {
+    "label": "Melle kills",
+    "threshold": 7
+   },
+   {
+    "label": "Critical hit kills",
+    "threshold": 6
+   },
+   {
+    "label": "Explosive kills",
+    "threshold": 5
+   },
+   {
+    "label": "Shock kills",
+    "threshold": 4
+   },
+   {
+    "label": "Incendiary kills",
+    "threshold": 3
+   },
+   {
+    "label": "Faces melted",
+    "threshold": 2
+   },
+   {
+    "label": "Grenade kills",
+    "threshold": 1
+   }
+  ]
+ },
+ {
+  "id": "120",
+  "group": "Human Kills",
+  "description": "Kill x Human enemies",
+  "levels": [
+   {
+    "label": "Headhunter",
+    "threshold": 50
+   },
+   {
+    "label": "Not Really a People Person",
+    "threshold": 250
+   },
+   {
+    "label": "Misanthrope",
+    "threshold": 1000
+   },
+   {
+    "label": "War Criminal",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "110",
+  "group": "Critical Hit Kills",
+  "description": "Kill x enemies with Critical Hits",
+  "levels": [
+   {
+    "label": "Lucky Shot!",
+    "threshold": 100
+   },
+   {
+    "label": "Crack Shot",
+    "threshold": 250
+   },
+   {
+    "label": "Don't You Ever Miss?",
+    "threshold": 1000
+   },
+   {
+    "label": "Brain Surgeon",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "178",
+  "group": "Kills in succession",
+  "description": "Kill x enemies in succession with no more than 7 seconds between each kill",
+  "levels": [
+   {
+    "label": "Relentless",
+    "threshold": 5
+   },
+   {
+    "label": "Chain Killer",
+    "threshold": 10
+   },
+   {
+    "label": "Killing Spree",
+    "threshold": 15
+   },
+   {
+    "label": "Conveyor of Death",
+    "threshold": 25
+   }
+  ]
+ },
+ {
+  "id": "166",
+  "group": "Action Skill Kills",
+  "description": "Kill x enemies using your Action Skill",
+  "levels": [
+   {
+    "label": "Action Hero",
+    "threshold": 50
+   },
+   {
+    "label": "Beware! Mad Skills!",
+    "threshold": 250
+   },
+   {
+    "label": "Why do you even carry a gun?",
+    "threshold": 1000
+   },
+   {
+    "label": "Your Kung Fu is Best",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "95",
+  "group": "Kills",
+  "description": "Kill x enemies",
+  "levels": [
+   {
+    "label": "Seasoned Killer",
+    "threshold": 500
+   },
+   {
+    "label": "Numb to the Voices",
+    "threshold": 1000
+   },
+   {
+    "label": "Terror of Pandora",
+    "threshold": 4000
+   },
+   {
+    "label": "I am become Death...",
+    "threshold": 10000
+   }
+  ]
+ },
+ {
+  "id": "161",
+  "group": "Earned money",
+  "description": "Earn x Dollars",
+  "levels": [
+   {
+    "label": "Pocket Change",
+    "threshold": 10000
+   },
+   {
+    "label": "Money. It buys Happiness",
+    "threshold": 250000
+   },
+   {
+    "label": "The Rich get Richer",
+    "threshold": 1000000
+   },
+   {
+    "label": "How Much For The Planet?",
+    "threshold": 9999999
+   }
+  ]
+ },
+ {
+  "id": "123",
+  "group": "Duels won",
+  "description": "Win x Duels",
+  "levels": [
+   {
+    "label": "Duelist",
+    "threshold": 10
+   },
+   {
+    "label": "Smack Down!",
+    "threshold": 50
+   },
+   {
+    "label": "Bragging Rights",
+    "threshold": 250
+   },
+   {
+    "label": "Invincible",
+    "threshold": 1000
+   }
+  ]
+ },
+ {
+  "id": "96",
+  "group": "Skag Kills",
+  "description": "Kill x Skags",
+  "levels": [
+   {
+    "label": "Skag Slayer",
+    "threshold": 50
+   },
+   {
+    "label": "SIT! STAY! PLAY DEAD!",
+    "threshold": 250
+   },
+   {
+    "label": "I hate dogs",
+    "threshold": 1000
+   },
+   {
+    "label": "You Are The Skagpocalypse",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "119",
+  "group": "Spiderant Kills",
+  "description": "Kill x Spiderants",
+  "levels": [
+   {
+    "label": "Spiderant Slayer",
+    "threshold": 50
+   },
+   {
+    "label": "Bug Crusher",
+    "threshold": 250
+   },
+   {
+    "label": "I hate bugs",
+    "threshold": 1000
+   },
+   {
+    "label": "The Exterminator",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "121",
+  "group": "Rakk Kills",
+  "description": "Kill x Rakk",
+  "levels": [
+   {
+    "label": "Rakk Slayer",
+    "threshold": 50
+   },
+   {
+    "label": "If it flies, it dies",
+    "threshold": 250
+   },
+   {
+    "label": "Rakk Flak",
+    "threshold": 1000
+   },
+   {
+    "label": "If I can't fly, no one flies",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "157",
+  "group": "Guardian Kills",
+  "description": "Kill x Guardian",
+  "levels": [
+   {
+    "label": "What is that thing?",
+    "threshold": 50
+   },
+   {
+    "label": "The Vault is mine",
+    "threshold": 250
+   },
+   {
+    "label": "Xenophobe",
+    "threshold": 1000
+   },
+   {
+    "label": "Dominant species",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "101",
+  "group": "Rifle Kills",
+  "description": "Get x kills with Combat Rifles",
+  "levels": [
+   {
+    "label": "Spray and Prey",
+    "threshold": 50
+   },
+   {
+    "label": "Size matters",
+    "threshold": 250
+   },
+   {
+    "label": "Make Chunks",
+    "threshold": 1000
+   },
+   {
+    "label": "One Man Army",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "97",
+  "group": "Pistol Kills",
+  "description": "Get x kills with Pistols",
+  "levels": [
+   {
+    "label": "Draw!",
+    "threshold": 50
+   },
+   {
+    "label": "Size doesn't matter",
+    "threshold": 250
+   },
+   {
+    "label": "No one's laughing now",
+    "threshold": 1000
+   },
+   {
+    "label": "Pistolero",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "98",
+  "group": "Shotgun Kills",
+  "description": "Get x kills with Shotguns",
+  "levels": [
+   {
+    "label": "Get off my lawn!",
+    "threshold": 50
+   },
+   {
+    "label": "Taste the red mist",
+    "threshold": 250
+   },
+   {
+    "label": "Instant Autopsy",
+    "threshold": 1000
+   },
+   {
+    "label": "Buckshot Legend",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "102",
+  "group": "Launcher Kills",
+  "description": "Get x kills with Launchers",
+  "levels": [
+   {
+    "label": "Boom",
+    "threshold": 50
+   },
+   {
+    "label": "BOOM",
+    "threshold": 250
+   },
+   {
+    "label": "KaBOOM!",
+    "threshold": 1000
+   },
+   {
+    "label": "KA BOOOOOOOM!!!!",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "99",
+  "group": "SMG Kills",
+  "description": "Get x kills with SMGs",
+  "levels": [
+   {
+    "label": "Rat a Tat!",
+    "threshold": 50
+   },
+   {
+    "label": "So many little holes...",
+    "threshold": 250
+   },
+   {
+    "label": "Bullet Hose",
+    "threshold": 1000
+   },
+   {
+    "label": "Human Tsunami",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "100",
+  "group": "Sniper Kills",
+  "description": "Get x kills with Sniper Rifles",
+  "levels": [
+   {
+    "label": "One Shot, One Kill",
+    "threshold": 50
+   },
+   {
+    "label": "I'll wait back here...",
+    "threshold": 250
+   },
+   {
+    "label": "Brain Ventilator",
+    "threshold": 1000
+   },
+   {
+    "label": "Finger of God",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "114",
+  "group": "Melee Kills",
+  "description": "Get x kills with Melee",
+  "levels": [
+   {
+    "label": "Punchy",
+    "threshold": 50
+   },
+   {
+    "label": "Brawler",
+    "threshold": 250
+   },
+   {
+    "label": "Boxer",
+    "threshold": 1000
+   },
+   {
+    "label": "Heavyweight Champion",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "107",
+  "group": "Fire Kills",
+  "description": "Get x kills with Incendiary attacks",
+  "levels": [
+   {
+    "label": "Hot! Too Hot!",
+    "threshold": 25
+   },
+   {
+    "label": "Toasty!",
+    "threshold": 250
+   },
+   {
+    "label": "Plays with matches",
+    "threshold": 1000
+   },
+   {
+    "label": "Pyromaniac",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "108",
+  "group": "Shock Kills",
+  "description": "Get x kills with Shock attacks",
+  "levels": [
+   {
+    "label": "Zap!",
+    "threshold": 25
+   },
+   {
+    "label": "Nikola is a friend of mine",
+    "threshold": 250
+   },
+   {
+    "label": "Puts forks in sockets",
+    "threshold": 1000
+   },
+   {
+    "label": "Shocker",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "106",
+  "group": "Corrosive Kills",
+  "description": "Get x kills with Corrosive attacks",
+  "levels": [
+   {
+    "label": "Chemistry Rocks!",
+    "threshold": 25
+   },
+   {
+    "label": "Why is the floor all gooey?",
+    "threshold": 250
+   },
+   {
+    "label": "Mixes household chemicals",
+    "threshold": 1000
+   },
+   {
+    "label": "Chemist",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "109",
+  "group": "Explosive Kills",
+  "description": "Get x kills with Explosive attacks",
+  "levels": [
+   {
+    "label": "Boom goes the Dynamite!",
+    "threshold": 25
+   },
+   {
+    "label": "Too bad about the Tinnitus",
+    "threshold": 250
+   },
+   {
+    "label": "Crosses border for fireworks",
+    "threshold": 1000
+   },
+   {
+    "label": "Demolitionist",
+    "threshold": 2500
+   }
+  ]
+ },
+ {
+  "id": "104",
+  "group": "Vehicle Kills",
+  "description": "Kill x Enemies with a vehicle",
+  "levels": [
+   {
+    "label": "Road Rage",
+    "threshold": 25
+   },
+   {
+    "label": "Vehicular Manslaughter",
+    "threshold": 150
+   },
+   {
+    "label": "School bus Driver",
+    "threshold": 500
+   },
+   {
+    "label": "Hell on Wheels",
+    "threshold": 1000
+   }
+  ]
+ },
+ {
+  "id": "134",
+  "group": "Lootables Opened",
+  "description": "Open x Lootable objects",
+  "levels": [
+   {
+    "label": "What's in here?",
+    "threshold": 50
+   },
+   {
+    "label": "Scavenger",
+    "threshold": 250
+   },
+   {
+    "label": "Wilderness Survivor",
+    "threshold": 1000
+   },
+   {
+    "label": "No stone unturned",
+    "threshold": 5000
+   }
+  ]
+ },
+ {
+  "id": "133",
+  "group": "Chests Opened",
+  "description": "Open x Chests",
+  "levels": [
+   {
+    "label": "Ooo! Shiney!",
+    "threshold": 5
+   },
+   {
+    "label": "Treasure Hunter",
+    "threshold": 25
+   },
+   {
+    "label": "Swag Master",
+    "threshold": 100
+   },
+   {
+    "label": "Envy of Pirates",
+    "threshold": 500
+   }
+  ]
+ },
+ {
+  "id": "142",
+  "group": "Sold Items",
+  "description": "Sell x Items",
+  "levels": [
+   {
+    "label": "How much for the gun?",
+    "threshold": 50
+   },
+   {
+    "label": "Gun runner",
+    "threshold": 100
+   },
+   {
+    "label": "Arms dealer",
+    "threshold": 400
+   },
+   {
+    "label": "Merchant of Death",
+    "threshold": 1200
+   }
+  ]
+ },
+ {
+  "id": "141",
+  "group": "Bought Items",
+  "description": "Buy x Items",
+  "levels": [
+   {
+    "label": "Impulse buyer",
+    "threshold": 5
+   },
+   {
+    "label": "Good Consumer",
+    "threshold": 50
+   },
+   {
+    "label": "I want it all!",
+    "threshold": 200
+   },
+   {
+    "label": "Self contained economy",
+    "threshold": 500
+   }
+  ]
+ },
+ {
+  "id": "85",
+  "group": "Shots Fired",
+  "description": "Shoot x Times",
+  "levels": [
+   {
+    "label": "Lots of shots",
+    "threshold": 2000
+   },
+   {
+    "label": "Keep firing",
+    "threshold": 10000
+   },
+   {
+    "label": "Who made that man a gunner?",
+    "threshold": 25000
+   },
+   {
+    "label": "I fired every bullet ever",
+    "threshold": 100000
+   }
+  ]
+ },
+ {
+  "id": "162",
+  "group": "Vehicle Hang Time",
+  "description": "Get x seconds of vehicle hang time",
+  "levels": [
+   {
+    "label": "Hang time",
+    "threshold": 2000
+   },
+   {
+    "label": "Airborne",
+    "threshold": 3000
+   },
+   {
+    "label": "This is not a flight simultor",
+    "threshold": 4000
+   },
+   {
+    "label": "Orbit Achieved",
+    "threshold": 5000
+   }
+  ]
+ }
+]

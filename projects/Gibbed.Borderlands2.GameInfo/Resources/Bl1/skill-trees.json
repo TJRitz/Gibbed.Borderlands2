@@ -1,0 +1,982 @@
+{
+ "Mordecai": {
+  "actionSkill": {
+   "name": "Bloodwing",
+   "asset": "gd_skills2_Mordecai.Action.A_LaunchBloodwing",
+   "description": "Gain the ability to send your pet Bloodwing out to attack an enemy and then return.",
+   "maxPoints": 1
+  },
+  "trees": [
+   {
+    "name": "Sniper",
+    "tiers": [
+     {
+      "tier": 1,
+      "requiredPointsInTree": 0,
+      "skills": [
+       {
+        "name": "Focus",
+        "asset": "gd_skills2_Mordecai.Sniper.Focus",
+        "description": "Increases accuracy with all weapon types.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Caliber",
+        "asset": "gd_skills2_Mordecai.Sniper.Caliber",
+        "description": "Increases damage with Sniper Rifles.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 2,
+      "requiredPointsInTree": 5,
+      "skills": [
+       {
+        "name": "Smirk",
+        "asset": "gd_skills2_Mordecai.Sniper.Smirk",
+        "description": "All players on your team (including you) gain additional experience when you kill an enemy with a Critical Hit.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Killer",
+        "asset": "gd_skills2_Mordecai.Sniper.Killer",
+        "description": "Killing an enemy increases your Damage and Reload Speed with all guns for a few seconds.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 3,
+      "requiredPointsInTree": 10,
+      "skills": [
+       {
+        "name": "Loaded",
+        "asset": "gd_skills2_Mordecai.Sniper.Loaded",
+        "description": "Increases Magazine Capacity with Sniper Rifles.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Carrion Call",
+        "asset": "gd_skills2_Mordecai.Sniper.CarrionCall",
+        "description": "Shooting an enemy with a Sniper Rifle reduces the cooldown of your Bloodwing.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 4,
+      "requiredPointsInTree": 15,
+      "skills": [
+       {
+        "name": "Trespass",
+        "asset": "gd_skills2_Mordecai.Sniper.Trespass",
+        "description": "Your bullets have a chance to ignore shields.  Also slightly increases Bullet Damage.",
+        "maxPoints": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Rogue",
+    "tiers": [
+     {
+      "tier": 1,
+      "requiredPointsInTree": 0,
+      "skills": [
+       {
+        "name": "Swift Strike",
+        "asset": "gd_skills2_Mordecai.Rogue.SwiftStrike",
+        "description": "Increases Bloodwing Damage and movement speed.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Swipe",
+        "asset": "gd_skills2_Mordecai.Rogue.Swipe",
+        "description": "The Bloodwing causes enemies to drop additional money, ammo, and healing items when it attacks.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 2,
+      "requiredPointsInTree": 5,
+      "skills": [
+       {
+        "name": "Fast Hands",
+        "asset": "gd_skills2_Mordecai.Rogue.FastHands",
+        "description": "Increases Reload Speed with all weapon types.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Out For Blood",
+        "asset": "gd_skills2_Mordecai.Rogue.OutForBlood",
+        "description": "When your Bloodwing strikes an enemy you gain health based on the amount of damage done.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 3,
+      "requiredPointsInTree": 10,
+      "skills": [
+       {
+        "name": "Aerial Impact",
+        "asset": "gd_skills2_Mordecai.Rogue.AerialImpact",
+        "description": "Attacks from your Bloodwing can Daze enemies, reducing their movement speed and accuracy.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Ransack",
+        "asset": "gd_skills2_Mordecai.Rogue.Ransack",
+        "description": "Killling an enemy increases the amount of loot you get from other enemies killed for a few seconds.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 4,
+      "requiredPointsInTree": 15,
+      "skills": [
+       {
+        "name": "Bird of Prey",
+        "asset": "gd_skills2_Mordecai.Rogue.BirdOfPrey",
+        "description": "Increases the number of targets the Bloodwing can attack before returning.",
+        "maxPoints": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Gunslinger",
+    "tiers": [
+     {
+      "tier": 1,
+      "requiredPointsInTree": 0,
+      "skills": [
+       {
+        "name": "Deadly",
+        "asset": "gd_skills2_Mordecai.Gunslinger.Deadly",
+        "description": "Increases Critical Hit damage.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Gun Crazy",
+        "asset": "gd_skills2_Mordecai.z_DELETEDELETE.z_DELETEDELETE",
+        "description": "Pistols fire extra bullets with each shot",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 2,
+      "requiredPointsInTree": 5,
+      "skills": [
+       {
+        "name": "Lethal Strike",
+        "asset": "gd_skills2_Mordecai.Gunslinger.LethalStrike",
+        "description": "Increases melee damage.  Also, every melee attack has a 35% chance to be a Lethal Strike and deal extremely high damage.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Riotous Remedy",
+        "asset": "gd_skills2_Mordecai.Gunslinger.RiotousRemedy",
+        "description": "Killing an enemy gives you chaotic health regeneration for a few seconds.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 3,
+      "requiredPointsInTree": 10,
+      "skills": [
+       {
+        "name": "Predator",
+        "asset": "gd_skills2_Mordecai.Gunslinger.Predator",
+        "description": "Decreases the cooldown of your pet Bloodwing.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Hair Trigger",
+        "asset": "gd_skills2_Mordecai.Gunslinger.HairTrigger",
+        "description": "Increases Fire Rate and Magazine Size with pistols.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 4,
+      "requiredPointsInTree": 15,
+      "skills": [
+       {
+        "name": "Relentless",
+        "asset": "gd_skills2_Mordecai.Gunslinger.Relentless",
+        "description": "Killing an enemy increases your fire rate and gives every bullet fired a 25% chance to be a Killer Shot and deal additional damage.  This effect lasts a few seconds.",
+        "maxPoints": 5
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "elementalArtifacts": [
+   {
+    "name": "Acid Wing",
+    "asset": "gd_skills2_Mordecai.ActionElemental.AcidWing",
+    "description": "The Bloodwing deals Corrosive Damage"
+   },
+   {
+    "name": "Explosive Wing",
+    "asset": "gd_skills2_Mordecai.ActionElemental.ExplosiveWing",
+    "description": "The Bloodwing deals Explosive damage"
+   },
+   {
+    "name": "Fire Wing",
+    "asset": "gd_skills2_Mordecai.ActionElemental.FireWing",
+    "description": "The Bloodwing deals Incendiary damage"
+   },
+   {
+    "name": "Shock Wing",
+    "asset": "gd_skills2_Mordecai.ActionElemental.ShockWing",
+    "description": "The Bloodwing deals Shock damage"
+   }
+  ]
+ },
+ "Brick": {
+  "actionSkill": {
+   "name": "Berserk",
+   "asset": "gd_Skills2_Brick.Action.A_Berserk",
+   "description": "Gain the ability to go Berserk.  While Berserk, <StringAliasMap:Action.Fire> and <StringAliasMap:Action.Aim> throw punches.  Also, you gain resistance to all damage and you regenerate health while Berserking.",
+   "maxPoints": 1
+  },
+  "trees": [
+   {
+    "name": "Brawler",
+    "tiers": [
+     {
+      "tier": 1,
+      "requiredPointsInTree": 0,
+      "skills": [
+       {
+        "name": "Iron Fist",
+        "asset": "gd_Skills2_Brick.Brawler.IronFist",
+        "description": "Increases the melee damage you deal.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Endless Rage",
+        "asset": "gd_Skills2_Brick.Brawler.EndlessRage",
+        "description": "Increases the duration of Berserk.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 2,
+      "requiredPointsInTree": 5,
+      "skills": [
+       {
+        "name": "Sting Like a Bee",
+        "asset": "gd_Skills2_Brick.Brawler.StingLikeaBee",
+        "description": "Punching while Berserk causes you to dash forward and slug your enemies.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Heavy Handed",
+        "asset": "gd_Skills2_Brick.Brawler.HeavyHanded",
+        "description": "Killing an enemy greatly increases your melee damage for a few seconds.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 3,
+      "requiredPointsInTree": 10,
+      "skills": [
+       {
+        "name": "Prize Fighter",
+        "asset": "gd_Skills2_Brick.Brawler.PrizeFighter",
+        "description": "While Berserk is active your melee attacks have a chance to spawn cash prizes.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Short Fuse",
+        "asset": "gd_Skills2_Brick.Brawler.ShortFuse",
+        "description": "Decreases the Cooldown of Berserk.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 4,
+      "requiredPointsInTree": 15,
+      "skills": [
+       {
+        "name": "Blood Sport",
+        "asset": "gd_Skills2_Brick.Brawler.BloodSport",
+        "description": "Killing an enemy while Berserk is active regenerates some of your health.",
+        "maxPoints": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Tank",
+    "tiers": [
+     {
+      "tier": 1,
+      "requiredPointsInTree": 0,
+      "skills": [
+       {
+        "name": "Hardened",
+        "asset": "gd_Skills2_Brick.Tank.Hardened",
+        "description": "Increases your maximum health.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Safeguard",
+        "asset": "gd_Skills2_Brick.Tank.Safeguard",
+        "description": "Increases the strength of your shield.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 2,
+      "requiredPointsInTree": 5,
+      "skills": [
+       {
+        "name": "Bash",
+        "asset": "gd_Skills2_Brick.Tank.Bash",
+        "description": "Gives your melee attacks a chance to Daze enemies, slowing them and reducing their accuracy.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Juggernaut",
+        "asset": "gd_Skills2_Brick.Tank.Juggernaut",
+        "description": "Killing an enemy gives you resistance to all damage for a few seconds.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 3,
+      "requiredPointsInTree": 10,
+      "skills": [
+       {
+        "name": "Pay Back",
+        "asset": "gd_Skills2_Brick.Tank.PayBack",
+        "description": "After your shields become depleted you gain a damage bonus for 10 seconds.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Diehard",
+        "asset": "gd_Skills2_Brick.Tank.Diehard",
+        "description": "Increases the amount of health you regain when you are revived by a friend or by Second Wind.  Also increases the amount of time you have before you die when you are Crippled.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 4,
+      "requiredPointsInTree": 15,
+      "skills": [
+       {
+        "name": "Unbreakable",
+        "asset": "gd_Skills2_Brick.Tank.Unbreakable",
+        "description": "When your shield is depleted you gain 5 seconds of powerful shield regeneration.",
+        "maxPoints": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Blaster",
+    "tiers": [
+     {
+      "tier": 1,
+      "requiredPointsInTree": 0,
+      "skills": [
+       {
+        "name": "Endowed",
+        "asset": "gd_Skills2_Brick.Tank.Endowed",
+        "description": "Increases the Explosive Damage you deal.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Rapid Reload",
+        "asset": "gd_Skills2_Brick.Blaster.RapidReload",
+        "description": "Increases your Reload Speed and reduces Recoil with all weapons.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 2,
+      "requiredPointsInTree": 5,
+      "skills": [
+       {
+        "name": "Revenge",
+        "asset": "gd_Skills2_Brick.Blaster.Revenge",
+        "description": "Killing an enemy increases your damage with all weapons for a few seconds.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Wide Load",
+        "asset": "gd_Skills2_Brick.Blaster.WideLoad",
+        "description": "Increases the number of Rockets your Rocket Launcher can hold in its magazine.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 3,
+      "requiredPointsInTree": 10,
+      "skills": [
+       {
+        "name": "Liquidate",
+        "asset": "gd_Skills2_Brick.Blaster.Liquidate",
+        "description": "Dealing Explosive Damage to an enemy reduces the cooldown of Berserk.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Cast Iron",
+        "asset": "gd_Skills2_Brick.Blaster.CastIron",
+        "description": "Increases your resistance to Explosive Damage.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 4,
+      "requiredPointsInTree": 15,
+      "skills": [
+       {
+        "name": "Master Blaster",
+        "asset": "gd_Skills2_Brick.Blaster.MasterBlaster",
+        "description": "Killing an enemy increases your Fire Rate with all weapons and causes you to regenerate rockets for a few seconds.",
+        "maxPoints": 5
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "elementalArtifacts": [
+   {
+    "name": "Corrosive Punch",
+    "asset": "gd_Skills2_Brick.ActionElemental.CorrosivePunch",
+    "description": "Brick's punch deals Corrosive Damage"
+   },
+   {
+    "name": "Explosive Punch",
+    "asset": "gd_Skills2_Brick.ActionElemental.ExplosivePunch",
+    "description": "Brick's punch deals Explosive Damage"
+   },
+   {
+    "name": "Incendiary Punch",
+    "asset": "gd_Skills2_Brick.ActionElemental.IncendiaryPunch",
+    "description": "Brick's punch deals Incendiary Damage"
+   },
+   {
+    "name": "Shocking Punch",
+    "asset": "gd_Skills2_Brick.ActionElemental.ShockingPunch",
+    "description": "Brick's punch deals Shocking Damage"
+   }
+  ]
+ },
+ "Lilith": {
+  "actionSkill": {
+   "name": "Phasewalk",
+   "asset": "gd_Skills2_Lilith.Action.A_PhaseWalk",
+   "description": "Gain the ability to turn invisible and move incredibly fast.  Upon entering and leaving Phasewalk you create a Phase Blast that damages nearby enemies.  You can Melee attack to end Phasewalk early.",
+   "maxPoints": 1
+  },
+  "trees": [
+   {
+    "name": "Controller",
+    "tiers": [
+     {
+      "tier": 1,
+      "requiredPointsInTree": 0,
+      "skills": [
+       {
+        "name": "Diva",
+        "asset": "gd_Skills2_Lilith.Controller.Diva",
+        "description": "Increases the Capacity of your shield.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Striking",
+        "asset": "gd_Skills2_Lilith.Controller.Striking",
+        "description": "Your melee attacks can Daze enemies, reducing their movement speed and accuracy.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 2,
+      "requiredPointsInTree": 5,
+      "skills": [
+       {
+        "name": "Inner Glow",
+        "asset": "gd_Skills2_Lilith.Controller.InnerGlow",
+        "description": "While Phasewalking you regenerate Health.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Dramatic Entrance",
+        "asset": "gd_Skills2_Lilith.Controller.DramaticEntrance",
+        "description": "Your Phase Blast can Daze enemies, reducing their movement speed and accuracy.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 3,
+      "requiredPointsInTree": 10,
+      "skills": [
+       {
+        "name": "Hard To Get",
+        "asset": "gd_Skills2_Lilith.Controller.HardToGet",
+        "description": "Decreases the Cooldown of Phasewalk.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Girl Power",
+        "asset": "gd_Skills2_Lilith.Controller.GirlPower",
+        "description": "Killing an enemy causes your Shield to quickly regenerate for a few seconds.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 4,
+      "requiredPointsInTree": 15,
+      "skills": [
+       {
+        "name": "Mind Games",
+        "asset": "gd_Skills2_Lilith.Controller.MindGames",
+        "description": "Each bullet you fire has a chance to Daze enemies, reducing their movement speed and accuracy.",
+        "maxPoints": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Elemental",
+    "tiers": [
+     {
+      "tier": 1,
+      "requiredPointsInTree": 0,
+      "skills": [
+       {
+        "name": "Quicksilver",
+        "asset": "gd_Skills2_Lilith.Elemental.Quicksilver",
+        "description": "Increases your Fire Rate with all weapons.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Spark",
+        "asset": "gd_Skills2_Lilith.Elemental.spark",
+        "description": "Increases your chance of causing Elemental Effects with Elemental Weapons.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 2,
+      "requiredPointsInTree": 5,
+      "skills": [
+       {
+        "name": "Resilience",
+        "asset": "gd_Skills2_Lilith.Elemental.Resilience",
+        "description": "Increases your resistance to Fire, Shock, Corrosive, and Explosive Damage.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Radiance",
+        "asset": "gd_Skills2_Lilith.Elemental.Radiance",
+        "description": "You deal Shock Damage to nearby enemies while Phasewalking.  Damage is based on your Level and the Skill's Level.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 3,
+      "requiredPointsInTree": 10,
+      "skills": [
+       {
+        "name": "Venom",
+        "asset": "gd_Skills2_Lilith.Elemental.Venom",
+        "description": "Adds Corrosive Damage to your melee attacks.  Also, your melee attacks have a chance to Corrode enemies, causing additional damage over time.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Intuition",
+        "asset": "gd_Skills2_Lilith.Elemental.Intuition",
+        "description": "Killing an enemy increases your movement speed and the experience you and your team earn for a few seconds.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 4,
+      "requiredPointsInTree": 15,
+      "skills": [
+       {
+        "name": "Phoenix",
+        "asset": "gd_Skills2_Lilith.Elemental.Phoenix",
+        "description": "Killing an enemy causes you to deal Fire Damage to nearby enemies and makes your shots not always cost ammo for a few seconds.  The Fire Damage increases with your Level.",
+        "maxPoints": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Assassin",
+    "tiers": [
+     {
+      "tier": 1,
+      "requiredPointsInTree": 0,
+      "skills": [
+       {
+        "name": "Slayer",
+        "asset": "gd_Skills2_Lilith.Assassin.Slayer",
+        "description": "Increases your Critical Hit Damage.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Silent Resolve",
+        "asset": "gd_Skills2_Lilith.Assassin.SilentResolve",
+        "description": "Increases your resistance to damage for a few seconds after Phasewalking.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 2,
+      "requiredPointsInTree": 5,
+      "skills": [
+       {
+        "name": "Enforcer",
+        "asset": "gd_Skills2_Lilith.Assassin.Enforcer",
+        "description": "Killing an enemy increases your accuracy and Bullet Damage for a few seconds.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Hit & Run",
+        "asset": "gd_Skills2_Lilith.Assassin.HitAndRun",
+        "description": "Gain increased melee damage and Phasewalk duration.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 3,
+      "requiredPointsInTree": 10,
+      "skills": [
+       {
+        "name": "High Velocity",
+        "asset": "gd_Skills2_Lilith.Assassin.HighVelocity",
+        "description": "Increases Bullet Damage and Velocity.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Blackout",
+        "asset": "gd_Skills2_Lilith.Assassin.Blackout",
+        "description": "Killing an enemy reduces the cooldown of Phasewalk.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 4,
+      "requiredPointsInTree": 15,
+      "skills": [
+       {
+        "name": "Phase Strike",
+        "asset": "gd_Skills2_Lilith.Assassin.PhaseStrike",
+        "description": "Using a melee attack while Phasewalking deals additional damage.",
+        "maxPoints": 5
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "elementalArtifacts": [
+   {
+    "name": "Corrosive Return",
+    "asset": "gd_Skills2_Lilith.ActionElemental.CorrosiveReturn",
+    "description": "ACTION ELEMENTAL SKILL: Causes a corrosive explosion entrance/exit when Phasewalking"
+   },
+   {
+    "name": "Explosive Return",
+    "asset": "gd_Skills2_Lilith.ActionElemental.ExplosiveReturn",
+    "description": "ACTION ELEMENTAL SKILL: Causes an explosive entrance/exit when Phasewalking"
+   },
+   {
+    "name": "Incendiary Return",
+    "asset": "gd_Skills2_Lilith.ActionElemental.IncendiaryReturn",
+    "description": "ACTION ELEMENTAL SKILL: Causes an incindiary explosion entrance/exit when Phasewalking"
+   },
+   {
+    "name": "Shocking Return",
+    "asset": "gd_Skills2_Lilith.ActionElemental.ShockingReturn",
+    "description": "ACTION ELEMENTAL SKILL: Causes a shock explosion entrance/exit when Phasewalking"
+   }
+  ]
+ },
+ "Roland": {
+  "actionSkill": {
+   "name": "Scorpio Turret",
+   "asset": "gd_skills2_Roland.Action.A_DeployScorpio",
+   "description": "Gain the ability to deploy a Scorpio Turret that automatically fires at enemies.  The Scorpio Turret also has shields that can be used as cover.",
+   "maxPoints": 1
+  },
+  "trees": [
+   {
+    "name": "Infantry",
+    "tiers": [
+     {
+      "tier": 1,
+      "requiredPointsInTree": 0,
+      "skills": [
+       {
+        "name": "Impact",
+        "asset": "gd_skills2_Roland.Support.Impact",
+        "description": "Increases Bullet Damage with all weapon types.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Sentry",
+        "asset": "gd_skills2_Roland.Infantry.Sentry",
+        "description": "Increases Scorpio Turret damage.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 2,
+      "requiredPointsInTree": 5,
+      "skills": [
+       {
+        "name": "Scattershot",
+        "asset": "gd_skills2_Roland.Infantry.Scattershot",
+        "description": "Increases shotgun damage and spread.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Metal Storm",
+        "asset": "gd_skills2_Roland.Infantry.MetalStorm",
+        "description": "Killing an enemy increases your Fire Rate and reduces Recoil for a few seconds.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 3,
+      "requiredPointsInTree": 10,
+      "skills": [
+       {
+        "name": "Refire",
+        "asset": "gd_skills2_Roland.Infantry.Refire",
+        "description": "Shooting an enemy reduces the Cooldown of your Scorpio Turret.  This effect can only occur every 2 seconds.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Assault",
+        "asset": "gd_skills2_Roland.Infantry.Assault",
+        "description": "Increases Magazine Size and reduces Recoil with Combat Rifles.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 4,
+      "requiredPointsInTree": 15,
+      "skills": [
+       {
+        "name": "Guided Missile",
+        "asset": "gd_skills2_Roland.Infantry.GuidedMissile",
+        "description": "Your Scorpio Turret launches guided missiles in addition to using its regular gun.",
+        "maxPoints": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Support",
+    "tiers": [
+     {
+      "tier": 1,
+      "requiredPointsInTree": 0,
+      "skills": [
+       {
+        "name": "Defense",
+        "asset": "gd_skills2_Roland.Support.Defense",
+        "description": "Increases how quickly your shields recharge.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Stockpile",
+        "asset": "gd_skills2_Roland.Support.Stockpile",
+        "description": "Players near the Scorpio Turret regenerate ammo for the weapon currently in their hands.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 2,
+      "requiredPointsInTree": 5,
+      "skills": [
+       {
+        "name": "Quick Charge",
+        "asset": "gd_skills2_Roland.Support.QuickCharge",
+        "description": "Killing an enemy causes your shields to quickly regenerate for a few seconds.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Barrage",
+        "asset": "gd_skills2_Roland.Support.Barrage",
+        "description": "Increases the number of shots your Scorpio Turret fires in each burst.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 3,
+      "requiredPointsInTree": 10,
+      "skills": [
+       {
+        "name": "Grenadier",
+        "asset": "gd_skills2_Roland.Support.Grenadier",
+        "description": "Killing an enemy increases your grenade damage and causes you to regenerate grenades for a few seconds.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Deploy",
+        "asset": "gd_skills2_Roland.Support.deploy",
+        "description": "Reduces the cooldown for your Scorpio Turret.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 4,
+      "requiredPointsInTree": 15,
+      "skills": [
+       {
+        "name": "Supply Drop",
+        "asset": "gd_skills2_Roland.Support.SupplyDrop",
+        "description": "The Scorpio Turret periodically fires out supply pickups to resupply players.",
+        "maxPoints": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Medic",
+    "tiers": [
+     {
+      "tier": 1,
+      "requiredPointsInTree": 0,
+      "skills": [
+       {
+        "name": "Fitness",
+        "asset": "gd_skills2_Roland.Medic.Fitness",
+        "description": "Increases your Maximum Health.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Aid Station",
+        "asset": "gd_skills2_Roland.Medic.AidStation",
+        "description": "Allies near the Scorpio Turret regenerate health.  ",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 2,
+      "requiredPointsInTree": 5,
+      "skills": [
+       {
+        "name": "Overload",
+        "asset": "gd_skills2_Roland.Medic.Overload",
+        "description": "Increases magazine capacity with all weapon types.  ",
+        "maxPoints": 5
+       },
+       {
+        "name": "Cauterize",
+        "asset": "gd_skills2_Roland.Medic.Cauterize",
+        "description": "Shooting team members heals them.  This effect also works with grenades and rockets.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 3,
+      "requiredPointsInTree": 10,
+      "skills": [
+       {
+        "name": "Revive",
+        "asset": "gd_skills2_Roland.Medic.Revive",
+        "description": "The Scorpio Turret has a chance to instantly revive nearby crippled friends when deployed.",
+        "maxPoints": 5
+       },
+       {
+        "name": "Grit",
+        "asset": "gd_skills2_Roland.Medic.Grit",
+        "description": "Increases your resistance to Bullet Damage.",
+        "maxPoints": 5
+       }
+      ]
+     },
+     {
+      "tier": 4,
+      "requiredPointsInTree": 15,
+      "skills": [
+       {
+        "name": "Stat",
+        "asset": "gd_skills2_Roland.Medic.Stat",
+        "description": "Killing an enemy increases health regeneration for you and nearby friends for a few seconds.",
+        "maxPoints": 5
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "elementalArtifacts": [
+   {
+    "name": "Corrosive Bolt",
+    "asset": "gd_skills2_Roland.ActionElemental.Scorpio_CorrosiveBolt",
+    "description": "The Scorpio deals corrosive damage"
+   },
+   {
+    "name": "Explosive Bolt",
+    "asset": "gd_skills2_Roland.ActionElemental.Scorpio_ExplosiveBolt",
+    "description": "The Scorpio deals Explosive Damage"
+   },
+   {
+    "name": "Fire Bolt",
+    "asset": "gd_skills2_Roland.ActionElemental.Scorpio_FireBolt",
+    "description": "The Scorpio deals Fire Damage"
+   },
+   {
+    "name": "Shock Bolt",
+    "asset": "gd_skills2_Roland.ActionElemental.Scorpio_ShockBolt",
+    "description": "The Scorpio deals shock damage"
+   }
+  ]
+ }
+}

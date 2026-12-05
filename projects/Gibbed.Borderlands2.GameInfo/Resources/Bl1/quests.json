@@ -1,0 +1,4357 @@
+[
+ {
+  "asset": "Z2_Missions.Missions.M_ClaptrapRescueLanceBunker",
+  "name": "Claptrap Rescue: Crimson Fastness",
+  "group": "Borderlands",
+  "giver": "Claptrap",
+  "summary": "Find a repair kit and return to the Claptrap robot.",
+  "description": "You've discovered another defunct Claptrap robot. Could there be an unused repair kit somewhere out here?",
+  "turnIn": "Thank you kindly, stranger! The Crimson Lance have no tolerance for perfectly innocent robots, such as yours truly, who wander into other people's bunkers and then get lost through no fault of their own. Here's a small gift to show my undying gratitude.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Repair Kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z2_Missions.Missions.M_ClaptrapRescueSanctuary",
+  "name": "Claptrap Rescue: The Salt Flats",
+  "group": "Borderlands",
+  "giver": "Claptrap",
+  "summary": "Find a repair kit and return to the Claptrap robot.",
+  "description": "You've discovered another defunct Claptrap robot. Could there be an unused repair kit somewhere out in this desolate place?",
+  "turnIn": "It was horrible! I don't know what happened, exactly, but I was caught in the crossfire! You definitely want to have the best possible gear if you're going to venture into this battleground. Here, you might find this useful.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Repair Kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z2_Missions.Missions.M_FindEcho",
+  "name": "Find the ECHO Command Console",
+  "group": "Borderlands",
+  "giver": "Patricia Tannis",
+  "summary": "Find the ECHO command console.",
+  "description": "It's probably impossible to take back the Vault Key or open the Vault now. Let's focus on something else instead. Let's bring the ECHO system back on-line. The Lance locked it down, but I know how we can bring it back, since I pretty much invented it. I wrote some instructions on the back of this paper towel. Find the ECHO command console, and follow my instructions.",
+  "turnIn": "This appears to be the ECHO command console that Tannis described. If you manage to read her rambling scrawl, you should be able to reactivate the system.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "ECHO console found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z2_Missions.Missions.M_FindSteele",
+  "name": "Find Steele",
+  "group": "Borderlands",
+  "giver": "Patricia Tannis",
+  "summary": "Find Steele and take back the Vault Key.",
+  "description": "I know where the Vault is, and so does Steele. She took my Vault Key. You know, the one you worked so hard to get for me? Well, she took it. That albino bitch is going to open the Vault unless you can somehow find her and beat her to it. I'm marking a waypoint at the location of the Vault. I don't have to tell you what to do, do I?",
+  "turnIn": "You've fallen into an ambush set by the Crimson Lance. Steele anticipated your pursuit and took measures to ensure you couldn't interfere.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Steele found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z2_Missions.Missions.M_FindTheVault",
+  "name": "Destroy The Destroyer",
+  "group": "Borderlands",
+  "giver": "Guardian Angel",
+  "summary": "Defeat the Destroyer.",
+  "description": "Do you feel that I betrayed you? Do not. I am possessed of a sight that allows me to look forward and backward along the timeline, and the release of this creature was inevitable. There was only one chance for this dimension's continued existence. A hero. Someone who was at the right place, at the right time, and strong enough to push back. I have given you the unique opportunity to defend the existence of all that you know. Go! Fight! Be that hero! I will help you however I can.",
+  "turnIn": "You did it! You won. I'm sorry I couldn't warn you, but for you to be here, it couldn't have unfolded any other way. You were brilliant, and your actions will not go unrewarded.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Destroyer defeated:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z2_Missions.Missions.M_ReactivateEcho",
+  "name": "Reactivate the ECHO Comm System",
+  "group": "Borderlands",
+  "giver": "Patricia Tannis",
+  "summary": "Reactivate Transmitter Consoles.",
+  "description": "The notes Tannis gave you are rambling and disjointed, and appear to be written in the form of an argument with either an invisible cellmate or a rat. However, she also mentions reactivating three network transmitter consoles in three separate buildings, then returning to this main control console.",
+  "turnIn": "Success! The ECHO communication network is back on-line.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Transmitter Console activated:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z2_Missions.Missions.M_RecoverLostData_3",
+  "name": "Hidden Journal: Rust Commons East",
+  "group": "Borderlands",
+  "giver": "Middle Of Nowhere Bounty Board",
+  "summary": "Download 5 Log Entries from Data Recorders in Rust Commons East.",
+  "description": "This is Patricia Tannis, calling for anyone with two brain cells to rub together. I hid five of my Data Recorders in Rust Commons East, but now I've decided I want them back. Listen to each one, and your ECHO device will record them. Once you have all five recordings, upload them to the bounty board.",
+  "turnIn": "Thank you for returning my journal recordings. I know that you listened to them, so now I ask that you apply blunt force trauma to your head until you forget what you heard. Those journals are private and personal.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Journal Day 578:",
+    "target": 1
+   },
+   {
+    "text": "Journal Day 616:",
+    "target": 1
+   },
+   {
+    "text": "Journal Day 653:",
+    "target": 1
+   },
+   {
+    "text": "Journal Day 684:",
+    "target": 1
+   },
+   {
+    "text": "Journal Day 718:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z2_Missions.Missions.M_ReturnKey",
+  "name": "Bring The Vault Key To Tannis",
+  "group": "Borderlands",
+  "giver": "Patricia Tannis",
+  "summary": "Grab the Vault Key and return to Tannis at her Rust Commons dig site.",
+  "description": "The Vault Key won't work again for another two hundred years, so it is now effectively useless. Tannis has volunteered to become the caretaker of the key, and may even pay well for it.",
+  "turnIn": "Thank you for bringing this to me. This cash sum should cover the hardships you've endured, and ensure your continued silence. The key won't work again for hundreds of years, but I must keep it from falling into the wrong hands. In the meantime, I will continue my research. It appears that there is more to be learned from the Eridians than weaponry and spaceships.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Vault Key:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z2_Missions.Missions.M_SpeakToTannis",
+  "name": "Talk to Tannis",
+  "group": "Borderlands",
+  "giver": "Patricia Tannis",
+  "summary": "Talk to Tannis inside the Crimson Fastness.",
+  "description": "You continue to be adequate. I can tell the ECHO system is back online because you can hear me, and I can hear you. But, even though we can hear each other, I want you to come back here and talk to me in person. I need to tinker with your ECHO device a bit.",
+  "turnIn": "Those useless Lance don't realize I'm helping you. If they had any sense, they'd have killed all of us long ago. That Steele woman is too intent on opening the Vault, though. Her ambition will be the death of her. Well, if you don't kill her first. You like killing people, right?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Tannis talked to:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z2_Missions.Missions.M_unknown",
+  "name": "Get Some Answers",
+  "group": "Borderlands",
+  "giver": "Patricia Tannis",
+  "summary": "Find Tannis, wherever she may be.",
+  "description": "Tannis has betrayed you. Who knows what motivates that babbling bitch, but it's a sure bet she's fled her dig site. It's time to take back your Vault key and get some answers. First, you'll need to figure out where she's hiding.",
+  "turnIn": "I see you either received my message or came here on some other errand. The Lance locked me in here and shut down the ECHO, but they left my communicator with me. That was really stupid of them. You probably hate me, but I didn't intend to betray you. Steele wanted the key and wanted you gone. Sending you after Baron Flynt was her idea, and it seemed like something you'd enjoy, so I went along with it. Now I'm trapped here, and she's taken the Vault Key.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Tannis found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_ABugProblem",
+  "name": "A Bug Problem",
+  "group": "Borderlands",
+  "giver": "Middle Of Nowhere Bounty Board",
+  "summary": "Collect sulphur samples and kill Helob and Widowmaker.",
+  "description": "Given the plant growth I've observed outside of New Haven, I suspect there is a component in the sulfur springs which acts as fertilizer for Pandora's native flora. To test my theory, I need samples both from The Retching Seeps and The Fetid Cauldron. I'd do it myself, but each location is guarded by a nasty spiderant! Eliminate these nuisances, and I'll be able to conduct further tests without the need for assistance.",
+  "turnIn": "Excellent work! I will begin testing these samples right away. Perhaps this study will eventually lead to profitable agriculture on Pandora! Here is your reward for helping an old chemist with his bug problem.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Retching Seeps sample:",
+    "target": 1
+   },
+   {
+    "text": "Widowmaker killed:",
+    "target": 1
+   },
+   {
+    "text": "Fetid Cauldron sample:",
+    "target": 1
+   },
+   {
+    "text": "Helob killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_AltarEgo",
+  "name": "Altar Ego: Burning Heresy",
+  "group": "Borderlands",
+  "giver": "Middle Of Nowhere Bounty Board",
+  "summary": "Burn the scriptures at bandit chapels.",
+  "description": "We need to put an end to this new 'religion' the bandits are creating, before they gain a following and all hell breaks loose. I can't help but wonder what started the whole thing, but I'm paying you to end it. I want you to destroy the scriptures that they preach at each of their altars.",
+  "turnIn": "I should've known, we've only made them angrier and more zealous. Fortunately, I've got new information that'll put an end to these charlatans.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "1st scripture burnt:",
+    "target": 1
+   },
+   {
+    "text": "2nd scripture burnt:",
+    "target": 1
+   },
+   {
+    "text": "3rd scripture burnt:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_AnotherLittleSuprise",
+  "name": "Another Piece Of The Puzzle",
+  "group": "Borderlands",
+  "giver": "Guardian Angel",
+  "summary": "Recover another Vault Key Piece from the Trash Coast.",
+  "description": "The Guardian Angel spoke cryptically of a challenge that awaits in the Trash Coast, and Tannis thinks another piece of the Vault Key can be found there. Given the way things have worked out so far, you're probably going to need to overcome this mysterious challenge before you'll be able to obtain the third fragment of the Vault Key and return it to Tannis.",
+  "turnIn": "This is the third piece of the Vault Key that you've brought me. We almost have the complete set now.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Challenge overcome:",
+    "target": 1
+   },
+   {
+    "text": "Vault Key Piece:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_AssassinateJack",
+  "name": "Jack's Other Eye",
+  "group": "Borderlands",
+  "giver": "Helena Pierce",
+  "summary": "Kill One-Eyed Jack, and bring back his eye as proof.",
+  "description": "What did you and Marcus do?  One-Eyed Jack is madder than hell, and my sources tell me he's going to take it out on New Haven.  Our only chance is to kill him before he strikes.  This is your fault.  You fix it.",
+  "turnIn": "That's Jack's eye, alright. I know I was upset with you, but you have taken responsiblity for your actions and fixed the situation.  Thank you.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Jack's Other Eye:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_BaitResearch",
+  "name": "Bait And Switch",
+  "group": "Borderlands",
+  "giver": "Middle Of Nowhere Bounty Board",
+  "summary": "Collect a Queen Spiderant Abdomen and swap it for the bandits'.",
+  "description": "Attempts at human habitation along the Trash Coast have always failed, because spiderants overwhelm anyone who tries to live there. The bandits managed it, though, by placing a Queen Spiderant Abdomen in the middle of their camp. I want you to take an abdomen from a rival Queen, then replace the bandits' with that one. Let's see if the spiderants will do our dirty work for us.",
+  "turnIn": "Wow! That was even more successful than I'd hoped! I don't know if that's an easier way to keep the bandits under control, but it's sure as hell more fun! Here's your reward for a job well done.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Queen Abdomen:",
+    "target": 1
+   },
+   {
+    "text": "Abdomen swapped:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_BanditTreasureThree",
+  "name": "Bandit Treasure: Three Corpses, Three Keys",
+  "group": "Borderlands",
+  "giver": "Dead Bandit",
+  "summary": "Search Old Haven for keys and a locked strongbox.",
+  "description": "One of the bandits is breathing his last few, ragged breaths. He opens his hand, holding what appears to be a strongbox key. He wheezes, 'Find brothers... two more... keys... Lance get nothin' He coughs and then lies still.",
+  "turnIn": "The three keys open the strongbox. Inside, you find some sort of map. The map marks a location in the Dahl Headland. Perhaps something is hidden there?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "1st Bandit Key:",
+    "target": 1
+   },
+   {
+    "text": "2nd Bandit Key:",
+    "target": 1
+   },
+   {
+    "text": "3rd Bandit Key:",
+    "target": 1
+   },
+   {
+    "text": "Strongbox found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_BanditTreasureXMarks",
+  "name": "Bandit Treasure: X Marks The Spot",
+  "group": "Borderlands",
+  "giver": "Dead Bandit",
+  "summary": "Go to the Dahl Headland and recover the bandit treasure.",
+  "description": "The ragged map in the strongbox marks a location in the Dahl Headland. The bandit's dying wish was that his treasure not fall into the hands of the Crimson Lance. You feel duty-bound to grant the man's final request by taking it for yourself.",
+  "turnIn": "You've discovered a strongbox like the one in Old Haven. It opens using the same three keys. Inside are various personal mementos from the brothers' childhood, which should fetch a decent price in New Haven. There is also a kick-ass gun.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Stash found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_BridgesDamnTrespassers",
+  "name": "Get Off My Lawn!",
+  "group": "Borderlands",
+  "giver": "Crazy Earl",
+  "summary": "Kill bandits and spiderants.",
+  "description": "You want a favor from me? Well, pick my nose and I'll pick yours, as the saying goes. I got trespassers crawlin' all over my property here. They got their eye on my treasure. You get out there and start exterminatin' interlopers. Then we'll see about whatever it was you wanted.",
+  "turnIn": "What the hell do you want?! You better not be taking any of my stuff. You killed all the trespassers? I have no idea what you're talking about. I don't see any trespassers.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bandits killed:",
+    "target": 25
+   },
+   {
+    "text": "Spiderants killed:",
+    "target": 3
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_BridgesGetABeer",
+  "name": "Hair Of The Dog",
+  "group": "Borderlands",
+  "giver": "Crazy Earl",
+  "summary": "Collect Bottles Of Booze from the bandits at Treacher's Landing.",
+  "description": "One more thing. I'm all outta booze. You wanna get my alien whatsit? You're gonna go pick up a new supply from the bandits out at Treacher's Landing. They brew a mean moonshine out there. Don't know what's in it, but who cares? Those bandits don't part with it willingly, of course. That's why you're going, and not me!",
+  "turnIn": "Thanks for the booze! Now, about that alien whatever-the-hell. Funny story. Krom heard about it and stopped by about a year ago. Gave me an offer I couldn't refuse. Why do you think I barricaded myself in here? I don't know why he wanted it, but I wasn't about to argue. That's the last I saw of it.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bottle Of Booze:",
+    "target": 24
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_ClaptrapRescueCanyon",
+  "name": "Claptrap Rescue: Krom's Canyon",
+  "group": "Borderlands",
+  "giver": "Claptrap",
+  "summary": "Find the repair kit and repair this Claptrap.",
+  "description": "You've discovered a defunct Claptrap here. It looks like the bandits were pretty rough on him. Perhaps there is a repair kit nearby?",
+  "turnIn": "Thank you most effusively for you kindness and generosity! I am not worthy to lick your boots. Not that I have a tongue. Anyway, I have this trifling trinket, which you may find useful in your travels.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Repair kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_ClaptrapRescueNewHaven",
+  "name": "Claptrap Rescue: New Haven",
+  "group": "Borderlands",
+  "giver": "Claptrap",
+  "summary": "Find the repair kit and repair this Claptrap.",
+  "description": "You've discovered another malfunctioning Claptrap robot. You noticed that there were some discarded Claptraps rusting on the scrap heaps around town. Perhaps some spare parts could be salvaged from those?",
+  "turnIn": "Thank you, stranger! What a beautiful, wonderful day this is turning out to be! How can I possibly express my appreciation? I know-- take this! I think you'll like it!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Repair kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_ClaptrapRescueOldHaven",
+  "name": "Claptrap Rescue: Old Haven",
+  "group": "Borderlands",
+  "giver": "Claptrap",
+  "summary": "Find the repair kit and repair this Claptrap.",
+  "description": "You've discovered another defunct Claptrap robot. Could there be an unused repair kit somewhere in this town?",
+  "turnIn": "Funny, how just when you think life can't possibly get any worse it suddenly does. I think you ought to know I'm feeling very depressed. A guy finally gets a break from all the shooting and raping. Oh yes, these are desperate men. Just when he's having a rest, you come along and repair him. I suppose you want a reward for exposing me to more of this torturous existence.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Repair Kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_ClaptrapRescueScrapyard",
+  "name": "Claptrap Rescue: Scrapyard",
+  "group": "Borderlands",
+  "giver": "Claptrap",
+  "summary": "Find the repair kit and repair this Claptrap.",
+  "description": "You've discovered another defunct Claptrap robot. Could there be an unused repair kit somewhere in this scrap heap?",
+  "turnIn": "Thank you, kind stranger! Now that I am repaired, I can go about my usual duties with aplomb and enthusiasm! Please take this as a token of my gratitude!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Repair Kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_ClaptrapRescueTrashCave",
+  "name": "Claptrap Rescue: Tetanus Warren",
+  "group": "Borderlands",
+  "giver": "Claptrap",
+  "summary": "Find the repair kit and repair this Claptrap.",
+  "description": "You've discovered another defunct Claptrap robot. Could there be an unused repair kit somewhere in here?",
+  "turnIn": "Thank you kindly, stranger! The trash collapsed and I fell into this cave. Thanks to you, I think I can find my way back home now. Here's a little something to express my gratitude.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Repair Kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_ClaptrapRescueTrashCoast",
+  "name": "Claptrap Rescue: Trash Coast",
+  "group": "Borderlands",
+  "giver": "Claptrap",
+  "summary": "Find the repair kit and repair this Claptrap.",
+  "description": "You've discovered another defunct Claptrap robot. Could there be an unused repair kit somewhere out here?",
+  "turnIn": "Thank you kindly, stranger! I got lost out here and eventually the salt in the air rusted me to pieces. Thanks to you, I think I can find my way back home now. Here's a little something to express my gratitude.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Repair Kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_EarlBanditOutpostDestroyed",
+  "name": "Today's Lesson: High Explosives",
+  "group": "Borderlands",
+  "giver": "Crazy Earl",
+  "summary": "Collect Earl's C-Charges, then plant them and set them off.",
+  "description": "Those bandit assholes stole my C-Charges! The explosives must be around their camp somewhere. You're gonna teach them a lesson. They want my C-Charges? Fine. We'll shove 'em up their asses and set 'em off. You steal Earl's stuff, you get blasted to hell.",
+  "turnIn": "Hah! Taught those bandits a lesson for sure! Looks like you got a little singed, yourself. Oh, that's right! I had those charges and timers set for remote detonation! I could've done it from here, with the push of a button, but I totally forgot! That's friggin' hilarious!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "C-Charge:",
+    "target": 1
+   },
+   {
+    "text": "C-Charge placed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_EarlsBestFriend",
+  "name": "Earl's Best Friend",
+  "group": "Borderlands",
+  "giver": "Crazy Earl",
+  "summary": "Rescue Earl's best friend, held by the bandits on the Trash Coast.",
+  "description": "My best friend! The bandits took 'im out to the Trash Coast! You gotta save 'im! I'll do anything, just don't let them kill 'im!",
+  "turnIn": "Skrappy! You came home! Who's a good boy? Skrappy's a good boy! Did those mean bandits scare you? Thanks for setting him free. He's really a lap skag, and those bandits wouldn't even know how to clean up his little Skrappy-doos. Would they. No, they wouldn't!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Earl's best friend freed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_FinalArtifact",
+  "name": "The Final Piece",
+  "group": "Borderlands",
+  "giver": "Patricia Tannis",
+  "summary": "Take back the final piece of the Vault Key from Baron Flynt.",
+  "description": "The little Claptrap doorman is freed, so you should now be able to enter the Salt Flats. Talk to the Claptrap once he's at the gate. It is time to go after Baron Flynt, who punched my dog and stole a piece of the Vault Key. Did I mention he lives on a giant digging machine in the Salt Flats? He calls himself the leader of all the bandits. You'd like him, I think.",
+  "turnIn": "Tannis lied. Baron Flynt did not have a piece of the Vault Key.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bandit patrols destroyed:",
+    "target": 4
+   },
+   {
+    "text": "Thor infiltrated:",
+    "target": 1
+   },
+   {
+    "text": "Baron Flynt killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_FindEarl",
+  "name": "Meet 'Crazy' Earl",
+  "group": "Borderlands",
+  "giver": "Patricia Tannis",
+  "summary": "Go to the Scrapyard and blow up an entrance to meet Crazy Earl.",
+  "description": "Have you met the bearded turtle yet? Crazy Earl? He hides from me, in his Scrapyard to the south. Any time I want to see him, I have to blow a hole in his junk pile. Anyway, he has a piece of the Vault key, along with most of my underwear. The details of that transaction are unimportant, just get that artifact back.",
+  "turnIn": "Oh, so now that Tannis bitch wants that alien hunk o' junk, eh? And you're her little helper? Bah! And they call ME 'crazy'! What have you done for me, besides blow a hole in my back fence?! Tell me that!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Path cleared:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_FirepowerMunitions",
+  "name": "Firepower: Market Correction",
+  "group": "Borderlands",
+  "giver": "Marcus Kincaid",
+  "summary": "Destroy the ammo dumps.",
+  "description": "I believe that One-Eyed Jack is storing a recent ammo shipment in his warehouse. We can't have that! When there's too much supply, there's no demand. Prices go down, and nobody profits. So, I want you to go to the warehouse and trigger a little 'market correction' by destroying the ammo dumps. You'll need explosives or elemental weapons, which are, of course, available at any of my stores for a reasonable price!",
+  "turnIn": "You destroyed the ammo dumps! Good work, my friend! You're proving to be an extremly effective partner, and I'm so glad you weren't blasted into soup! Now, if only we knew exactly which corporation has decided to cut me out of my profits!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Ammo Dumps destroyed:",
+    "target": 6
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_FirepowerPlans",
+  "name": "Firepower: All Sales Are Final",
+  "group": "Borderlands",
+  "giver": "Marcus Kincaid",
+  "summary": "Search for information about the bandit weapon supplier.",
+  "description": "I have an amazing opportunity for you, my friend, where both of us stand to profit. You see, the bandits are better equipped than most of the locals! They are a large, untapped market, but they have no demand for my goods! I need someone like you to find out who is supplying them. Go to their hideout and search for a sales invoice or something. I'll pay you a fair price for the information.",
+  "turnIn": "As I suspected, One-Eyed Jack and his men have been receiving weapon shipments. This invoice is encoded, but it looks like one of the manufacturers decided to cut out the middle man and sell direct. I'm that middle man, and I won't tolerate it! Those faceless corporations don't care about the work I do to scratch out a living here. We must stop them somehow!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Weapon Shipment Invoice:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_FirepowerWeapons",
+  "name": "Firepower: Plight Of The Middle Man",
+  "group": "Borderlands",
+  "giver": "Marcus Kincaid",
+  "summary": "Destroy Weapon Caches and find evidence.",
+  "description": "I need to know who exactly is supplying the bandits. The invoice you found was a good start, but we need more. I'm sure you can find some of the original shipping crates, and that will provide the evidence we need. While you're at it, destroy One-Eyed Jack's weapon caches. There is too much of my competitor's product out there! We'll show them what happens when they try to cut out the middle man!",
+  "turnIn": "So, it was Torgue who was delivering weapons to Pandora behind my back! I'll be sure to give them a stern talking-to about about their business practices.  As for the bandits, hopefully they know to buy from me from now on. Thank you, my friend! It's been a pleasure doing business with you!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Caches destroyed:",
+    "target": 6
+   },
+   {
+    "text": "Evidence found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_GreenCrystalHarvest",
+  "name": "Corrosive Crystal Harvest",
+  "group": "Borderlands",
+  "giver": "New Haven Bounty Board",
+  "summary": "Harvest Corrosive Crystals in the Tetanus Warren.",
+  "description": "Corrosive Elemental Artifacts allow you to customize your skills with the power of acid. The key component for such an artifact is the Corrosive Crystal. I can fashion an artifact for you, but you'll need to provide the crystals. Go to the Tetanus Warren and shoot the Crystal Clusters to break them apart. Watch out for the bandits that have taken over the cave.",
+  "turnIn": "These crystals are perfect! Here's the artifact I promised. Enjoy your corrosive new ability!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Corrosive Crystals:",
+    "target": 50
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_GreenThumb",
+  "name": "Green Thumb",
+  "group": "Borderlands",
+  "giver": "Stance Von Kofsky",
+  "summary": "Find a valve somewhere, then use it to turn off the water pump.",
+  "description": "The flowers around here may look pretty, but they're actually a pretty destructive force, and they grow just about anywhere there's water. So, you can probably understand why a broken water pipe is such a problem. Please fix it, before the flowers run me out of my home! Find a valve somewhere, then use it to turn off the water pump.",
+  "turnIn": "Those flowers will die off in no time. Thanks for helping out. I was never much of a plumber.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Valve:",
+    "target": 1
+   },
+   {
+    "text": "Water pump turned off:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_GunboatSabotage",
+  "name": "I've Got A Sinking Feeling...",
+  "group": "Borderlands",
+  "giver": "Scooter",
+  "summary": "Sink the Righteous Man, Great Vengeance, and Furious Anger.",
+  "description": "The bandits have a new weapon. They've built three gunboats, and they're using them to stage raids along the entire coastline. It's got to stop. I'm putting up a bounty for anyone who'll go to Treacher's Landing and sink those things.",
+  "turnIn": "Great, that should put an end to the coastline raids. Those bandits are resourceful bastards, aren't they? Turn your back for a second and they'll think of some other new way to kill you.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Righteous Man sunk:",
+    "target": 1
+   },
+   {
+    "text": "Great Vengeance sunk:",
+    "target": 1
+   },
+   {
+    "text": "Furious Anger sunk:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_HeathensGodlessMonsters",
+  "name": "Altar Ego: Godless Monsters",
+  "group": "Borderlands",
+  "giver": "Middle Of Nowhere Bounty Board",
+  "summary": "Go to the Trashy Knoll, find Slither, and kill it.",
+  "description": "After looking at those pamphlets you collected, I'm fairly certain there's something interesting out there. Their crude drawings show stick figures gathered around some kind of monster named 'Slither'. Maybe if you kill their 'god', they'll abandon this whole religious scheme?",
+  "turnIn": "This so-called 'Slither' is dead, so hopefully all of this bandit zealotry will die down. Thank you for helping in this matter.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Slither killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_HeathensInvestigate",
+  "name": "Altar Ego: The New Religion",
+  "group": "Borderlands",
+  "giver": "Middle Of Nowhere Bounty Board",
+  "summary": "Collect pamphlets from the bandits at Old Lynne Abbey.",
+  "description": "You know Old Lynne Abbey, up on the Overlook? That place has been abandoned since we pulled out of Old Haven, but some bandits recently took the place over, and are now proselytizing and handing out pamphlets to anyone who'll listen. I doubt those nut jobs have really found religion. We need to grab some of those pamplets and find out what they're up to.",
+  "turnIn": "Judging by the chicken scratches on the pamphlets, these bandits are about as literate as three-year-olds. Nevertheless, they are total zealots. Something's going on, and we need to take action before they gain a following.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Pamphlets:",
+    "target": 6
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_JaynisBrotherLove",
+  "name": "Jaynistown: A Brother's Love",
+  "group": "Borderlands",
+  "giver": "Taylor Kobb",
+  "summary": "Kill Jaynis Kobb in Jaynistown",
+  "description": "My brother Jaynis is the leader of Jaynistown, and he's turned the place into a hive of scum and villainy. It wasn't always that way. Good people used to live in that town, but his thugs chased them all away. When I protested, he exiled me, his own brother! It ain't right, and the people of that town deserve better. Jaynis needs to be 'removed' from office. Violently.",
+  "turnIn": "Thank you. You understand why a man can't kill his own brother. But, bounty hunters are another matter. At any rate, this is the beginning of a new era! Soon Jaynistown will be known as Taylortown!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Jaynis Kobb killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_JaynisCleaningUp",
+  "name": "Jaynistown: Cleaning Up Your Mess",
+  "group": "Borderlands",
+  "giver": "Helena Pierce",
+  "summary": "Kill Taylor Kobb, then talk to his Claptrap.",
+  "description": "An idiot Vault Hunter follows the direction of an insane archeologist, and the result is disaster. Jaynis was no angel, but under Taylor's rule, Jaynistown is a greater threat than ever. You caused this mess, so you can clean it up by killing Taylor Kobb. If reaching the Trash Coast is so blasted important, his hacked Claptrap should allow you to pass once he's dead.",
+  "turnIn": "With Taylor Kobb dead, his hacked Claptrap should have reverted to his original programming. He should be willing to open the passage to the Trash Coast now.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Taylor Kobb killed:",
+    "target": 1
+   },
+   {
+    "text": "Claptrap talked to:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_JaynisGettingWhatsComing",
+  "name": "Jaynistown: Getting What's Coming To You",
+  "group": "Borderlands",
+  "giver": "Erik Franks",
+  "summary": "Find the container outside of New Haven.",
+  "description": "You've done a great service for our cause. Taylor has asked that I give you a reward worthy of your service! A little ways outside of New Haven is a container. I'll mark it for you. Go out there and you'll find your reward waiting for you.",
+  "turnIn": "You've found the container which is supposed to hold your payment. It's time to see just how much Taylor Kobb appreciates your services.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Container found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_JaynisSecretRendezvous",
+  "name": "Jaynistown: Secret Rendezvous",
+  "group": "Borderlands",
+  "giver": "Patricia Tannis",
+  "summary": "Cross the drawbridges and talk to Taylor Kobb, outside of Jaynistown.",
+  "description": "I'm reading traces of Eridian artifact activity out at the Trash Coast, so we're going there next. It's across the drawbridges, so talk to one of the Claptraps there. Pierce has already given you the necessary credentials. It's a little shady, but I've arranged for a meeting with a bandit named Taylor Kobb. The bandits of Jaynistown control access to the Trash Coast, but he says he can get us in.",
+  "turnIn": "I heard you want to get into the Trash Coast. I can get you in there, but you're gonna do a favor for me, first. I've got a special job, one that I'd like to keep on the down-low, if you know what I mean. It'd be best for everyone if Helena Pierce never hears about this.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Claptrap talked to:",
+    "target": 1
+   },
+   {
+    "text": "Taylor Kobb found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_JaynisSpreadTheWord",
+  "name": "Jaynistown: Spread The Word",
+  "group": "Borderlands",
+  "giver": "Taylor Kobb",
+  "summary": "Speak with Erik Franks in New Haven.",
+  "description": "You've removed my brother from power. The next step is to gather my supporters. My right-hand man is a fellow named Erik Franks. You'll find him in New Haven, keeping an eye on that Pierce bitch. Report to him, and he'll spread the word. Once we've gotten the word out, we'll clean the remaining trash out of Jaynistown. I mean, Taylortown!",
+  "turnIn": "We never thought we'd see this day, the day when Jaynistown was liberated from the tyranny of Jaynis Kobb. Long live Taylor Kobb! I'll inform the rest of the men.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Erik Franks found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_JaynisUnintendedConseq",
+  "name": "Jaynistown: Unintended Consequences",
+  "group": "Borderlands",
+  "giver": "Erik Franks",
+  "summary": "Report to Helena Pierce In New Haven.",
+  "description": "Something is fishy here. You'd better go talk to Helena Pierce. Your liberation of Jaynistown may have had unintended consequences.",
+  "turnIn": "You have something to report? What have you done?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Report to Helena Pierce:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_KingWeeWee",
+  "name": "King Tossing",
+  "group": "Borderlands",
+  "giver": "New Haven Bounty Board",
+  "summary": "Go to Tetanus Warren and kill King Wee Wee.",
+  "description": "The Tetanus Warren is a series of interconnected hollows under loose piles of rusting scrap metal. As if that weren't dangerous enough, one of the biggest threats to New Haven makes his home there. King Wee Wee is angry, drunken, and surrounded by a legion of followers. I'm offering a fat reward for someone to end his terrible reign.",
+  "turnIn": "Tetanus Warren will no longer suffer under the oppressive rule of King Wee Wee, thanks to you! The threat to New Haven is ended. Here is your payment, with our thanks.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "King Wee Wee killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_Miscommunication_FindParts",
+  "name": "Middle Of Nowhere No More: Fuses? Really?",
+  "group": "Borderlands",
+  "giver": "Hudson Johns",
+  "summary": "Collect fuses and return to Hudson Johns.",
+  "description": "The bounty board is missing a fuse, of all things.  Who uses fuses these days, anyhow?  That's the problem, really. They're hard to come by, seeing as most people have thrown 'em all out.  Not like Marcus sells 'em; can't kill anyone with one.  Even if you find one, it probably won't work.  If you find three, there ought to be one in the bunch that will work.  I'd sure appreciate it if you could find some and bring 'em to me.",
+  "turnIn": "Nice going.  These aren't easy to find.  I'll have a look and see if any of them are still good.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bounty Board Fuses:",
+    "target": 3
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_Miscommunication_Investigate",
+  "name": "Middle Of Nowhere No More: Investigate",
+  "group": "Borderlands",
+  "giver": "Helena Pierce",
+  "summary": "Find the Middle of Nowhere bounty board and Mr. Johns.",
+  "description": "A once popular fuel depot in the Rust Commons was abandoned a while ago. People have taken to calling it the 'Middle of Nowhere.' There was a Bounty Board out there, but it doesn't work anymore. Go take a look at the board and see if you can find its custodian, Mr. Johns. If you were to get the board working again, you might find several jobs left over from before the malfunction.",
+  "turnIn": "What's that? Oh, Miss Helena sent ya! Yeah, that bounty board hasn't worked in along time.  Sure wish it did. Help bring back some traffic to the area.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bounty Board investigated:",
+    "target": 1
+   },
+   {
+    "text": "Mr. Johns found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_Miscommunication_ReturnToHelena",
+  "name": "Middle Of Nowhere No More: Scoot On Back",
+  "group": "Borderlands",
+  "giver": "Hudson Johns",
+  "summary": "Return to Helena with the good news.",
+  "description": "Thanks for helpin' me get the board back up and runnin'.  Be sure to check it for jobs. Next time you're in New Haven, you ought to ask Miss Helena or that loser Scooter to come out and pay me a visit. I'd sure like to see them again.",
+  "turnIn": "You helped Mr. Johns get the board working again? That's great news. I simply must pay the man a visit, if I ever get the chance.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Helena talked to:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_Miscommunication_SmallFavor",
+  "name": "Middle Of Nowhere No More: Small Favor",
+  "group": "Borderlands",
+  "giver": "Hudson Johns",
+  "summary": "Kill off the spiderants for Hudson Johns.",
+  "description": "While I get these fuses assembled and working for the bounty board, I need a small favor. Some spiderants are causing a ruckus near by. Exterminate the bugs and when you're done I should have the fuse ready for the bounty board. You scratch my back...ya, know what I mean?",
+  "turnIn": "Nice work.  Will be a while before those buggers bother me again.  Fuses are ready and the board is up and working again.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Spiderants killed:",
+    "target": 5
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_NewHavenDefenses",
+  "name": "Dumpster Diving For Great Justice",
+  "group": "Borderlands",
+  "giver": "Erik Franks",
+  "summary": "Search dumpsters around New Haven to recover Erik's, uh, valuables.",
+  "description": "You seem like someone who can keep a secret. You see, my wife can be quick to anger, and we had, uh, a disagreement. In her rage, she took something of great value to me and threw it away. Go check the dumpsters outside of town. I think you'll know what you're looking for when you find it. I know it's asking a lot, but keep this just between you and me, okay? I'll make it worth your while.",
+  "turnIn": "Thanks, man! I'm trusting you to keep this under your hat, right? Here, I'll pay you well to keep this a secret. Don't worry that the money's a little damp, I just washed my hands.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Erik's valuables:",
+    "target": 6
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_NewHavenGenerators",
+  "name": "Power To The People",
+  "group": "Borderlands",
+  "giver": "Helena Pierce",
+  "summary": "Turn on generators around New Haven.",
+  "description": "You've got some nerve, Vault Hunter, strutting into New Haven like the world owes you something. Well, I've got news for you. You pull your own weight here, or you die. Before I lift one finger to help you on your mad quest for the Vault, you're going to do something for me. The last electrical storm blew out New Haven's power grid. Scooter tells me the equipment is fixed now, but someone needs to go reactivate all the generators. That's where you come in.",
+  "turnIn": "So, you're not afraid to get your hands dirty with a little real work now and then. I'm glad to see that you're good for something other than slaughtering bandits.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Scooter's power on:",
+    "target": 1
+   },
+   {
+    "text": "West Gate power on:",
+    "target": 1
+   },
+   {
+    "text": "Tenement power on:",
+    "target": 1
+   },
+   {
+    "text": "Rooftop power on:",
+    "target": 1
+   },
+   {
+    "text": "North Gate power on:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_OldHaven_Investigate",
+  "name": "Smoke Signals: Investigate Old Haven",
+  "group": "Borderlands",
+  "giver": "Helena Pierce",
+  "summary": "Infiltrate Old Haven and investigate the smoke signals.",
+  "description": "Now that the bridges are open, we've noticed four columns of smoke rising from Old Haven. We believe these are bandit distress calls, since they don't have free access to ECHOnet. It could be a trap, but we can't risk ignoring a problem that's worse than the bandits themselves. I'm offering a reward to anyone who will scout Old Haven and find out what's going on.",
+  "turnIn": "The smoke columns were, in fact, distress calls. The Crimson Lance have routed every bandit in Old Haven, and are now using the signal to lure more bandits into their trap. Unfortunately, they make no distinction between you and the bandits!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Investigate Old Haven:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_OldHaven_Smoked",
+  "name": "Smoke Signals: Shut Them Down",
+  "group": "Borderlands",
+  "giver": "Helena Pierce",
+  "summary": "Shut down the four smoke signals in Old Haven, then return to Helena Pierce.",
+  "description": "Steele has made good on her earlier threats. The Crimson Lance now consider you as much an enemy as any bandit. If they're going to be killing indiscriminately, you need to defuse their little trap before New Haven residents get hurt. Fight your way through Old Haven and put out their smoke signals. I'll reward you well once the job is done.",
+  "turnIn": "Thank you, here's the reward I promised. By the way, I contacted Steele. Without mentioning your name, I told her there was an attack on 'New Haven residents.' She tells me her men were acting on their own. My ass. I know she wants to turn New Haven into another Lance fiefdom, just like Sanctuary. We'll see about that.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Apartment District:",
+    "target": 1
+   },
+   {
+    "text": "Canal District:",
+    "target": 1
+   },
+   {
+    "text": "Junkyard:",
+    "target": 1
+   },
+   {
+    "text": "Rooftops:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_ReachTheSaltFlats",
+  "name": "Not Without My Claptrap",
+  "group": "Borderlands",
+  "giver": "Patricia Tannis",
+  "summary": "Rescue Claptrap in Old Haven.",
+  "description": "Once our Vault Key is completed, it will lead us to the location of the Vault. There's just one more piece, and my sources tell me that Baron Flynt has it. He lives on a giant digging machine in the Salt Flats. Wait. The gate to the Salt Flats won't open unless you find the silly little Claptrap doorman. My sources tell me he's trapped inside Old Haven, so maybe you'd better go and get him out of there, first. Otherwise, I'll be stuck here with you.",
+  "turnIn": "Thank you, stranger! I would sing a song about your heroism, but I'm pretty sure the Crimson Lance would hear me and kill us both. They really hate music. So, I'll just see you later at the gate to the Salt Flats! Bye now!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Claptrap freed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_RecoverLostData_2",
+  "name": "Hidden Journal: Rust Commons West",
+  "group": "Borderlands",
+  "giver": "New Haven Bounty Board",
+  "summary": "Download 5 Journal Entries from Data Recorders in Rust Commons West.",
+  "description": "This is Patricia Tannis, calling for anyone with two brain cells to rub together. I hid five of my Data Recorders in Rust Commons West, but now I've decided I want them back. Listen to each one, and your ECHO device will record them. Once you have all five recordings, upload them to the bounty board.",
+  "turnIn": "Thank you for returning my journal recordings. I know that you listened to them, so now I ask that you apply blunt force trauma to your head until you forget what you heard. Those journals are private and personal.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Journal Day 224:",
+    "target": 1
+   },
+   {
+    "text": "Journal Day 321:",
+    "target": 1
+   },
+   {
+    "text": "Journal Day 457:",
+    "target": 1
+   },
+   {
+    "text": "Journal Day 481:",
+    "target": 1
+   },
+   {
+    "text": "Journal Day 493:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_RefugeeMissingPersons",
+  "name": "Missing Persons",
+  "group": "Borderlands",
+  "giver": "New Haven Bounty Board",
+  "summary": "Search for evidence of Shawn Stokely's fate around New Haven.",
+  "description": "Is anyone out there willing to help me? I'm trying to find my cousin, Shawn Stokely, and his son Jed. They both live here in New Haven, but they haven't been home or responded to my calls for weeks. Jed was a troubled young man and I think he may have run away again. Shawn must've gone after him, and now I'm fearing the worst. Anyone, please, search around New Haven and find out what happened to my cousin.",
+  "turnIn": "This corpse matches the description of Shawn Stokely. The word 'Reaver' was carved into his forehead with a knife. The man died clutching a note in his hand. The note reads 'Father, I've joined Krom's army. Don't try to come after me. They've given me a better life than you ever did, and a new name. They call me Reaver.'",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Shawn Stokely found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_RelightTheBeacons",
+  "name": "Relight The Beacons",
+  "group": "Borderlands",
+  "giver": "Helena Pierce",
+  "summary": "Reactivate both beacon towers.",
+  "description": "While Dahl still maintained a strong presence on Pandora, they operated two interplanetary beacons, used by interstellar craft for navigation and communication. Recently, bandits have taken up residence around the beacon stations, shutting them down in the process. Somebody needs to get out there and clean the bandit infestation out of those stations, and reactivate the beacons.",
+  "turnIn": "Here's your payment for services rendered. Now that those beacons are active again, hopefully somebody other than Atlas Corp. can access the interplanetary communications network. Getting back in touch with the neighboring systems should do wonders for the local economy.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "North Ridge beacon activated:",
+    "target": 1
+   },
+   {
+    "text": "Overlook beacon activated:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_Scavenger4",
+  "name": "Scavenger: Submachine Gun",
+  "group": "Borderlands",
+  "giver": "New Haven Bounty Board",
+  "summary": "Find all of the submachine gun parts.",
+  "description": "There are components to a submachine gun scattered around. If you find all of these components, I can reassemble the weapon for you. Bring me the Body, Magazine, Sight, and Barrel.",
+  "turnIn": "Great! Here is your submachine gun, good as new.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "SMG Body:",
+    "target": 1
+   },
+   {
+    "text": "SMG Magazine:",
+    "target": 1
+   },
+   {
+    "text": "SMG Sight:",
+    "target": 1
+   },
+   {
+    "text": "SMG Barrel:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_Scavenger5",
+  "name": "Scavenger: Shotgun",
+  "group": "Borderlands",
+  "giver": "Middle Of Nowhere Bounty Board",
+  "summary": "Find all of the shotgun parts.",
+  "description": "There are components to a shotgun scattered around. If you find all of these components, I can reassemble the weapon for you. Bring me the Body, Magazine, Stock, and Barrel.",
+  "turnIn": "Great! Here is your shotgun, good as new.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Shotgun Body:",
+    "target": 1
+   },
+   {
+    "text": "Shotgun Magazine:",
+    "target": 1
+   },
+   {
+    "text": "Shotgun Stock:",
+    "target": 1
+   },
+   {
+    "text": "Shotgun Barrel:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_ScootersUsedCarParts",
+  "name": "Scooter's Used Car Parts",
+  "group": "Borderlands",
+  "giver": "Scooter",
+  "summary": "Collect all the vehicle parts and return to Scooter.",
+  "description": "Scooter here. Somebody's been really hard on the Runners lately, and we're not going to see a shipment of replacement parts anytime soon. There are probably plenty of spare parts we could salvage out in the Commons. Take this list and return with the parts, and I'll pay you for 'em.",
+  "turnIn": "Thanks, man. With these parts I should be able to keep the Runners running. Somebody's been abusing them like rental cars. You wouldn't happen to know anything about that, would you?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Front fender:",
+    "target": 2
+   },
+   {
+    "text": "Rear fender:",
+    "target": 2
+   },
+   {
+    "text": "Fuel cell:",
+    "target": 2
+   },
+   {
+    "text": "Rusty Engine:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_SeekTannis",
+  "name": "Seek Out Tannis",
+  "group": "Borderlands",
+  "giver": "Helena Pierce",
+  "summary": "Talk to Tannis at her dig site.",
+  "description": "If you insist on continuing your mad pursuit of the Vault, you should visit Patricia Tannis.  I spoke with her about you, and she seemed eager to meet you. If you hurry, you might find her out at her dig site. Talk to Claptrap along the way, and he'll open the gate for you.",
+  "turnIn": "Incredible! With your brain, and all the hurdles that implies, you have correctly identified a piece of the Vault Key. I want you to leave this with me, so that I may run some tests. I had one of these, once. Now, it is in the hands of Crazy Earl, along with many of my unmentionables. Do you like bugs?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Claptrap talked to:",
+    "target": 1
+   },
+   {
+    "text": "Tannis found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_SkrappyNeedsFood",
+  "name": "Earl Needs Food...Badly",
+  "group": "Borderlands",
+  "giver": "Crazy Earl",
+  "summary": "Collect cans of skag meat from Krom's Canyon, then return to Earl.",
+  "description": "Hey, if you've got nothing better to do with your time, you can go get me some dinner. I'm talkin' about the best food on Pandora, canned skag meat! Only problem is, Krom likes it, too, and he hijacked my entire supply! Make yourself useful! Go on out to Krom's Canyon and hijack it back.",
+  "turnIn": "With an almost feral look in his eye, Earl snatches the cans of food. He wrestles one of them open, grabs a spoon, and begins eating the contents cold. It's obvious that he's forgotten you were ever here.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Canned skag meat:",
+    "target": 10
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_SlaughterMeatAndGreet",
+  "name": "Circle Of Slaughter: Meat and Greet",
+  "group": "Borderlands",
+  "giver": "Middle Of Nowhere Bounty Board",
+  "summary": "Talk to Chuck Durden.",
+  "description": "Think you've got what it takes to be a gladiator? Forget those puny Circle Of Death events my weakling brother puts on, this is where you'll find the REAL action! Talk to Chuck Durden, if you think you got what it takes.",
+  "turnIn": "You think you can hold your own on the arena floor? Come and talk to me any time you want to enter the fray and make a name for yourself. Put on a good show, and you'll be well rewarded.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Chuck Durden met:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_SlaughterWave1",
+  "name": "Circle Of Slaughter: Round 1",
+  "group": "Borderlands",
+  "giver": "Chuck Durden",
+  "summary": "It's kill or be killed!",
+  "description": "All you gotta do is survive. All my pets have to do is tear you in half. See you soon, in one piece or maybe two.",
+  "turnIn": "Bah! You looked like my candy-ass brother out there. But I'm talking to you, so I owe you. Now scram.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Round survived:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_SlaughterWave2",
+  "name": "Circle Of Slaughter: Round 2",
+  "group": "Borderlands",
+  "giver": "Chuck Durden",
+  "summary": "It's kill or be killed!",
+  "description": "Back for more?I'm gonna get 'em real riled up before I let 'em out this time.They're just gonna wanna kill the first person they see. I'd hate to be that guy.Oh wait, that's you.",
+  "turnIn": "Next time I'm gonna light the stick on fire before I poke 'em. I got to get me better stock if they can't take out a lay-about like you. Here's your cash.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Round survived:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_SlaughterWave3",
+  "name": "Circle Of Slaughter: Final Round",
+  "group": "Borderlands",
+  "giver": "Chuck Durden",
+  "summary": "It's kill or be killed!",
+  "description": "This is it. You survive this time, I might actually respect you. I'm betting heavily against you, course I know what's coming and it ain't gonna be pretty.",
+  "turnIn": "I underestimated you stranger. I like your style. Course, can't let you fight anymore. Going through my pets too quickly. Here are your winnings. See you 'round.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Round survived:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_SquatterHouseHunting",
+  "name": "House Hunting",
+  "group": "Borderlands",
+  "giver": "Middle Of Nowhere Bounty Board",
+  "summary": "Go to the Trash Coast and kill Bleeder.",
+  "description": "I live in New Haven, but I can't stand having a woman in charge anymore. So, I found a nice bit o' waterfront property out in the Trash Coast. Trouble is, there's a bunch o' them scythid whatever-the-hells hanging around outside, including a really tough one I called Bleeder. Kill them scythids, especially Bleeder, and I'll be able to get the hell away from this place.",
+  "turnIn": "Cleared out my new digs, eh? Thank you, stranger! I'm out o' this cesspit. To hell with these New Haven liberals and their 'woman in charge.'",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bleeder killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_ThirdFragment",
+  "name": "The Next Piece",
+  "group": "Borderlands",
+  "giver": "Crazy Earl",
+  "summary": "Get Krom's piece of the Vault Key and return to Tannis.",
+  "description": "You want my alien doo-dad? It was stolen from me by one tough-ass bandit, a bastard by the name of Krom. If you're stupid enough to take him on, you'll find him to the northeast, in Krom's Canyon. Just follow the river north and past Flood Lock. If you get it back from him, you and that Tannis woman do whatever you want with it. I'm done with it.",
+  "turnIn": "This artifact fits together with the one you brought me earlier, like puzzle pieces. I've seen other Eridian artifacts that worked like this. Apparently, those aliens really liked puzzles. Once all of the pieces are brought together, the object activates. You should find more pieces like this one, so we can put them together. Together.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Krom killed:",
+    "target": 1
+   },
+   {
+    "text": "Vault Key Piece:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_TurnOnTheStank",
+  "name": "Up To Our Ears",
+  "group": "Borderlands",
+  "giver": "Scooter",
+  "summary": "Destroy the blockage in 2 pipes at the Rust Commons Sump Station.",
+  "description": "Man!  You wouldn't believe the crap I have to put up with.  And when I say crap I mean honest to goodness crap!  Seems as though bandits overran the Rust Commons Sump Station and killed the personnel. Now the dang pipes are clogged! With all that slurry trickling through tons of vermin-infested, rusting metal, it gets saturated with very unpleasant debris, if you know what I mean. We need it fixed immediately, or we'll be up to our ears in who-knows-what.",
+  "turnIn": "Now you know what I mean when I have to deal with crap.  That ought to be alright for now. Thank you. Now I just need to figure out how I'm ever going to bribe somebody to work there again.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Pipe 1 clear:",
+    "target": 1
+   },
+   {
+    "text": "Pipe 2 clear:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z1_Missions.Missions.M_WantedFreshFish",
+  "name": "Wanted: Fresh Fish",
+  "group": "Borderlands",
+  "giver": "New Haven Bounty Board",
+  "summary": "Throw grenades into the water around Treacher's Landing, and pick up the fish that float to the surface. Bring them back to the New Haven bounty board.",
+  "description": "Fish are a rarity in the sludge you find around the Rust Commons, but they're out there and I'm willing to pay for them. There's no bait, lures, or nets that can catch the bastards, though. Your best bet is to go to the docks at Treacher's Landing and drop a grenade into the water. Grab whatever fish float to the surface, and watch out for the bandits.",
+  "turnIn": "There'll be gumbo on the dinner table tonight! Thank you for getting these for me. Here's the payment we agreed to.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Fresh Fish:",
+    "target": 20
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_AccessStores",
+  "name": "The Doctor Is In",
+  "group": "Borderlands",
+  "giver": "Dr. Zed",
+  "summary": "Open Building 03 in Fyrestone, and meet Dr. Zed.",
+  "description": "I thought I was a goner that time!  Damn bandits won't leave us alone. Had to lock the place up tight, and now the damn door won't open. Blasted circuits are on the fritz again.  Give it a go from the switch out there, would ya?",
+  "turnIn": "Thanks fer openin' her up again. Name's Zed. They still call me 'doctor', even though they don't let me cut on folks anymore. I keep the med vendors 'round here up and runnin'.  From the vendors you can buy all the healin' you could ever want from a real doc.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Building 03 open:",
+    "target": 1
+   },
+   {
+    "text": "Dr. Zed talked to:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_BackToZed",
+  "name": "Return To Zed",
+  "group": "Borderlands",
+  "giver": "Scooter",
+  "summary": "Let Zed know the Catch-A-Ride is fixed.",
+  "description": "Head on back to Zed. Let him know you fixed the Catch-A-Ride and opened up the main road. He'll be happy to hear it. Squeeze him a little and I'm sure he'll cough up a little somethin' for your trouble. If he don't, tell him Scooter's gonna come out there and kick his quack ass.",
+  "turnIn": "Some of the locals heard you opened that barricade and hightailed it for New Haven. I wish them the best of luck, but the area is still crawlin' with bandits. Sledge is still out there, and just between you and me, I ain't goin' nowhere until I know for sure I won't end up danglin' from a pike.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Dr. Zed talked to:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_BanditPresence1",
+  "name": "Why Are They Here?",
+  "group": "Borderlands",
+  "giver": "Fyrestone Bounty Board",
+  "summary": "Find two more data recorders in Skag Gully.",
+  "description": "You've discovered a beat-up data recorder dropped by the bandits. The data is too garbled to be of any use, but there may be other recorders like this in Skag Gully. Search for additional evidence, and take any you find back to the bounty board in Fyrestone.",
+  "turnIn": "Using data from the three recorders, you've managed to reconstruct a message. 'You slugs wanna join Sledge's tribe? Fine. Set up a camp in Skag Gully. I want those Fyrestoners pissing their pants.' It sounds like this 'Sledge' is the real threat.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "1st Data Recorder:",
+    "target": 1
+   },
+   {
+    "text": "2nd Data Recorder:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_BloodOnTheTires",
+  "name": "Get A Little Blood On The Tires",
+  "group": "Borderlands",
+  "giver": "Fyrestone Bounty Board",
+  "summary": "Roadkill enemies with the Runner vehicle.",
+  "description": "Scooter's lettin' you drive his Runners, huh? You know what's fun? Roadkillin'. Runnin' over every living thing that's stupid enough to wander in front of your grille. I bet you're squeamish, though. I bet good money you haven't got the guts to go roadkillin' yourself.",
+  "turnIn": "Haha! That was worth every penny. Be careful, though. Scooter has no sense of humor. He revoked my Catch-A-Ride permit after I brought back one too many blood-soaked Runners.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Roadkill:",
+    "target": 10
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_BountyBoard",
+  "name": "Job Hunting",
+  "group": "Borderlands",
+  "giver": "Dr. Zed",
+  "summary": "Check the bounty board in Fyrestone for your next job.",
+  "description": "I think you're gonna make a real stir here on Pandora. If you're lookin' for more work, go check the bounty board and see what's available.",
+  "turnIn": "You've found the bounty board. On it are posted jobs and missions that you can complete for rewards and payment. Come back and check the board occasionally, because new jobs are being posted all the time.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bounty Board checked:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_BuyGrenades",
+  "name": "Got Grenades?",
+  "group": "Borderlands",
+  "giver": "T.K. Baha",
+  "summary": "Buy at least one grenade, then return to T.K. Baha.",
+  "description": "Good news! I just heard Marcus reopened his weapon vendor in Fyrestone! Before you go after Nine-Toes, you gotta get yourself some grenades. I'm so happy you killed them skags that I'd just hand you some, but I don't have any left after my last fishin' trip. So, head over to Fyrestone and buy some grenades. Then come on back.",
+  "turnIn": "Got a grenade or two? Great! That'll come in handy. Now you're ready to go to Skag Gully and shove one of 'em up Nine-Toes' ass!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Grenade purchased:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_BuyShield",
+  "name": "Keep Your Insides Inside",
+  "group": "Borderlands",
+  "giver": "Dr. Zed",
+  "summary": "Buy a shield from the med vendor.",
+  "description": "If you're planning to venture farther outside of Fyrestone, you're gonna need a shield. A shield forms an invisible barrier around you that absorbs incoming damage and keeps it from reaching you. It so happens that I've got them for sale in the med vendor here.",
+  "turnIn": "That ought to do it. Remember that shields aren't invincible. Damage weakens them, and once they're used up, you'll start getting hurt again. If you can avoid taking damage for a few seconds, the shield will recharge back to full power. Anyway, I've decided you're ready to start looking for Nine-Toes.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Shield purchased:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_CircleMeatAndGreet",
+  "name": "Circle Of Death: Meat And Greet",
+  "group": "Borderlands",
+  "giver": "Fyrestone Bounty Board",
+  "summary": "Talk to Rade Zayben.",
+  "description": "Think you've got what it takes to be a gladiator? Enter the arena and put your life on the line for the amusement of our spectators and gamblers! Direct all enquiries to Rade Zayben, director of events.",
+  "turnIn": "Ah, fresh meat. Here's how it works.  You survive, you get paid.  Simple as that.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Rade Zayben met:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_CircleOfDeath01",
+  "name": "Circle Of Death: Round 1",
+  "group": "Borderlands",
+  "giver": "Rade Zayben",
+  "summary": "It's kill or be killed!",
+  "description": "Get in there.  You live, you get paid.  You die, I get paid a lot more.  Either way, I win.  Oh, and if you're gonna die, at least try to put on a good show. Scream and spurt blood a lot, the crowd loves that.",
+  "turnIn": "You call that skill?  I saw a lot of luck in there.  Crowd seemed to enjoy it for some reason though.  Here's your cut.  You want another go, you let me know.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Round survived:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_CircleOfDeath02",
+  "name": "Circle Of Death: Round 2",
+  "group": "Borderlands",
+  "giver": "Rade Zayben",
+  "summary": "It's kill or be killed!",
+  "description": "Back for more, eh? It's gonna be tougher this time. I don't expect a punk like you to last very long, but you understand the sequel has to up the ante.",
+  "turnIn": "Not bad.  Not as good as I was back in my day, but we can't all be superstars.  Well, I'm talking to you, so I guess I gotta pay you.  If you've got another round in you, you know where to find me.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Round survived:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_CircleOfDeath03",
+  "name": "Circle Of Death: Final Round",
+  "group": "Borderlands",
+  "giver": "Rade Zayben",
+  "summary": "It's kill or be killed!",
+  "description": "No one has gone three rounds in the circle that ain't skag food right now.  You got the smell of skag food.",
+  "turnIn": "You kidding me?  No one should have survived that.  The crowd ain't looking for a hero.  They're looking to see someone die.  Take your money and beat it.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Round survived:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_ClaptrapRescueLostCave",
+  "name": "Claptrap Rescue: The Lost Cave",
+  "group": "Borderlands",
+  "giver": "Claptrap",
+  "summary": "Find the Repair Kit and repair this Claptrap.",
+  "description": "You've discovered yet another defunct Claptrap here. Doubtless, he wandered in here and was destroyed by the inhabitants of the cave. Perhaps there is a Repair Kit nearby?",
+  "turnIn": "Thank you, kind traveler! I can now return to my assigned duties. By the way, I found this. You look like you could use one of these!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Repair Kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_ClaptrapRescueSafehouse",
+  "name": "Claptrap Rescue: Safe House",
+  "group": "Borderlands",
+  "giver": "Claptrap",
+  "summary": "Find the Repair Kit and repair this Claptrap.",
+  "description": "You've discovered a defunct Claptrap here. It looks like the bandits were pretty rough on him. Perhaps there is a Repair Kit nearby?",
+  "turnIn": "Thank you, kind traveler! I can now return to my appointed tasks. By the way, I found this while sweeping out the storage bins. You look like you could use one of these!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Repair Kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_ExterminateSkag",
+  "name": "Nine-Toes: T.K.'s Food",
+  "group": "Borderlands",
+  "giver": "T.K. Baha",
+  "summary": "Recover the stolen food items and return to T.K. Baha.",
+  "description": "I did hear it! Damned skags gettin' into my food! Damn them all to hell! You! Whoever you are, I want you to go kill those rat-bastards! They just stole half my food stores! Go get my food back, then we'll talk after I ain't so pissed off.",
+  "turnIn": "Whoo! I enjoyed listening to that. Skag corpses hittin' the ground is like music to my ears. Brought my food back, did ya? Thank you, stranger. So, you're lookin' for Nine-Toes' hideout? It's over in Skag Gully. Seein' as you helped me with my skag problem, I'm happy to help you with your Nine-Toes problem!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Stolen Food:",
+    "target": 4
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_FixHealthVending",
+  "name": "Fix'er Upper",
+  "group": "Borderlands",
+  "giver": "Dr. Zed",
+  "summary": "Obtain a Power Coupling, repair the med vendor, and buy a shield.",
+  "description": "If you're gonna head out of town, you need a shield. A shield forms an invisible barrier around you that absorbs damage. Normally, you'd buy one from the med vendor here, but this one took a bullet during the bandit raid. Fortunately, it just needs a new Power Coupling, and it so happens there's an old vendor we can use for parts. It's right outside of town, down the road east. Go grab the part, install it into the med vendor, and buy yourself a shield.",
+  "turnIn": "See? You don't need a PhD to do my job. I guess people just feel more comfortable with my honest face and bedside manner. Feel free to sell your items at the med vendor and buy some First Aid Kits for later.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Power Coupling:",
+    "target": 1
+   },
+   {
+    "text": "Med Vendor repaired:",
+    "target": 1
+   },
+   {
+    "text": "Shield purchased:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_FixVSS",
+  "name": "Bone Head's Theft",
+  "group": "Borderlands",
+  "giver": "Scooter",
+  "summary": "Get the Digistruct Module from Bone Head.",
+  "description": "Damned if the Catch-A-Ride station ain't totally busted. Diagnostics report the primary Digistruct Module is missing. Without it, that station won't do diddly. I'd hit up Bone Head and his gang. They got a camp just down the road a bit, tucked away next to Fyrestone. I bet those sons of bitches took it. Get the Digistruct Module back from them and reinstall it into this station.",
+  "turnIn": "See? It drops right in there. Any monkey can do it. Listen, thanks for savin' me all that trouble. I'm gonna set you up with an all-access Runner account. It'll keep you in a vehicle until my gratitude wears thin.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bone Head killed:",
+    "target": 1
+   },
+   {
+    "text": "Digistruct Module:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_GatherSeeds",
+  "name": "By The Seeds Of Your Pants",
+  "group": "Borderlands",
+  "giver": "T.K. Baha",
+  "summary": "Gather Bladeflower Seeds and return to T.K. Baha.",
+  "description": "I'll only survive the winter if I can plant my crops soon enough, but I'm out of Bladeflower Seeds. I haven't been able to restock since I closed up Skag Gully. I used to get my seeds from the caves in there while I was hunting skag. Their vomit must make for amazing fertilizer.  Blasted smelly piss mongers apparently are good for something. If you're willing to risk your life and personal hygiene to give a blind man a hand, I'll reward you.",
+  "turnIn": "I can't believe you waded through skag infested, vomit encrusted caves just so I won't starve in the coming season. That's right neighborly of you, and I want you to have this. Even better, come back in a few months, and I'll cook you some of my famous Bladeflower Stew!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bladeflower Seeds:",
+    "target": 8
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_GetMyLegBack",
+  "name": "T.K.'s Life And Limb",
+  "group": "Borderlands",
+  "giver": "T.K. Baha",
+  "summary": "Kill Scar in Skag Gully and return T.K. Baha's Prosthetic Leg.",
+  "description": "I used to be a go-getter like you...till a skag named Scar bit my leg off. I stabbed him through the eye, but it didn't kill him! I had another go after Dr. Zed whipped up a replacement leg, but Scar got that one, too! Pulled the thing clean off, and I was barely able to drag myself home. Say, you mind getting my leg back from Scar?  If you kill him while you're at it, I got a special gift for you!",
+  "turnIn": "Well I'll be the demon spawn of rakk's second cousin!  That's my old leg, all right. Whoo-ee! Didn't account for the stench, but I think I can make it work. Scar got what he deserved? Great! I surely appreciate you bringing this back to me. Thank you kindly.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Scar killed:",
+    "target": 1
+   },
+   {
+    "text": "T.K. Baha's Leg:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_HarvestCrystals_Electrical",
+  "name": "Shock Crystal Harvest",
+  "group": "Borderlands",
+  "giver": "Fyrestone Bounty Board",
+  "summary": "Harvest Shock Crystals in the Lost Cave.",
+  "description": "Shock Elemental Artifacts allow you to customize your skills with the power of lightning. The key component for such an artifact is the Shock Crystal. I can fashion an artifact for you, but you'll need to provide the crystals. Go to the Lost Cave and shoot the Crystal Clusters to break them apart. Watch out for the bandits that have taken over the cave.",
+  "turnIn": "These crystals are perfect! Here's the artifact I promised. Enjoy your shocking new ability!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Shock Crystals:",
+    "target": 50
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_IntroStateSaver",
+  "name": "Fresh Off The Bus",
+  "group": "Borderlands",
+  "giver": "Guardian Angel",
+  "summary": "Follow Claptrap into Fyrestone.",
+  "description": "A mysterious, disembodied woman spoke to you and told you to follow this little robot into town. That seems like the best course of action, for now.",
+  "turnIn": "You followed Claptrap into Fyrestone, and soon found yourself in a firefight with the local bandits. If you can find a survivor, maybe he'll be able to help you on your way to finding the Vault.",
+  "cut": false,
+  "objectives": []
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_InvestigateVSS",
+  "name": "Catch-A-Ride",
+  "group": "Borderlands",
+  "giver": "Scooter",
+  "summary": "Find and use the Catch-A-Ride Station outside of Fyrestone.",
+  "description": "Hey, this here's Scooter. If there's anyone out around Fyrestone, I'd sure appreciate you givin' the Catch-A-Ride a try. It's just south of town and it ain't seen activity for months. I doubt it even works anymore, what with Nine-Toes and Sledge and all the other bandits on the rise.",
+  "turnIn": "Hey, stranger, pleased to meet ya. My name's Scooter. I run the Catch-A-Ride stations and maintain the Runners. Looks like I was right, this station is on the fritz. Lemme run the diagnostics program and see what's up.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Catch-A-Ride used:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_JumpTheGap",
+  "name": "The Piss Wash Hurdle",
+  "group": "Borderlands",
+  "giver": "Scooter",
+  "summary": "Jump over Piss Wash gully and open the bandits' gate.",
+  "description": "Y'all got one last hurdle to escape Fyrestone. Sledge's bandits put up a gate across the main road. The controls are on the far side. To reach them controls, ya need get yourself a Runner from that there Catch-A-Ride, then drive up the ramp and jump the gully we call 'Piss Wash.'  Once you're over, attack 'em from behind and open that gate!",
+  "turnIn": "Sledge has been doin' everything he can to stop the travel between Fyrestone and New Haven. Now there's one less obstacle, at least. Folks can come and go the easy way.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Runner driven:",
+    "target": 1
+   },
+   {
+    "text": "Piss Wash jumped:",
+    "target": 1
+   },
+   {
+    "text": "Gate switch found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_KillBandits",
+  "name": "Blinding Nine-Toes",
+  "group": "Borderlands",
+  "giver": "Dr. Zed",
+  "summary": "Kill bandits and return to Dr. Zed.",
+  "description": "Nine-Toes placed a few men at a small outpost outside of town, across the road and west. Those men report every move we make, so our next move should be to make them dead.",
+  "turnIn": "Well done, friend. Here's the bounty for those guys.  By the time Nine-Toes realizes we've taken out his eyes, we'll already be making our next move.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bandits killed:",
+    "target": 8
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_KillSkags_Zed",
+  "name": "Skags At The Gate",
+  "group": "Borderlands",
+  "giver": "Dr. Zed",
+  "summary": "Kill skags and return to Dr. Zed.",
+  "description": "Outside of Fyrestone, just past the gate and across the road, you'll find several skag dens. A skag is a vicious four-legged creature, and they'll eat anything, including you. I wanna know if you can handle yourself in a fight against some of these beasts, so head on out there and kill some of 'em for me. If you're still in one piece, then c'mon back.",
+  "turnIn": "I guess those skags didn't give you much trouble, eh? You clearly know how to handle a gun. That's good, real good. You're gonna need it, 'cause I've got somethin' else for you to help me with.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Skags killed:",
+    "target": 5
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_KillSledge1",
+  "name": "Sledge: To The Safe House",
+  "group": "Borderlands",
+  "giver": "Shep Sanders",
+  "summary": "Obtain the Mine Gate Key and take it to Headstone Mine.",
+  "description": "The note you found suggests that the Mine Gate Key can be found at Sledge's Safe House, to the north.",
+  "turnIn": "When the grisly 'key' is placed on the thumbprint scanner, the gate unlocks. Now that you can enter Headstone Mine, it's time to take the fight to Sledge.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Mine Gate Key:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_KillSledge2",
+  "name": "Sledge: Battle For The Badlands",
+  "group": "Borderlands",
+  "giver": "Shep Sanders",
+  "summary": "Kill Sledge and take his Eridian Artifact.",
+  "description": "It's time to push the attack! Infiltrate Headstone Mine and kill Sledge. If you get the chance, grab that Eridian Artifact of his. As Dr. Zed put it, nobody wants another bandit to find it and start another blood-fuelled crusade for the Vault. If you manage to come out of this fight alive, head on back to Zed and let him know what happened.",
+  "turnIn": "I hardly believe you managed to take down Sledge! I'll put in the word to Helena, and I'm sure if I tell her your story, she'll give you the clearance you need to enter the Dahl Headlands.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Sledge killed:",
+    "target": 1
+   },
+   {
+    "text": "Eridian Artifact:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_MeetAl",
+  "name": "Nine-Toes: Meet T.K. Baha",
+  "group": "Borderlands",
+  "giver": "Dr. Zed",
+  "summary": "Talk to T.K. Baha at T.K.'s Claim.",
+  "description": "There's a reward for the death of Nine-Toes, but he's elusive. We don't really know where his hideout is. Talk to T.K. Baha at his farm south of Fyrestone. He's blind as a bat, but no one knows the area better than he does. Maybe he can help.",
+  "turnIn": "Who's there?! Oh, new kid in town, eh? The name's T.K. Baha. Wait! I think I heard somethin'...",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "T.K. Baha met:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_MeetShep",
+  "name": "Sledge: Meet Shep",
+  "group": "Borderlands",
+  "giver": "Dr. Zed",
+  "summary": "Talk to Shep Sanders near the crossroads.",
+  "description": "I think you're ready to go after Sledge now. You'll probably find him in the old Headstone Mine, but you can't just waltz in there. The place is locked down tight. If there's any way to get inside, Shep Sanders knows it. He was a foreman for Dahl until they pulled out and left him here. You'll find him near the crossroads, keeping an eye on the bandits.",
+  "turnIn": "Hello, friend. The name's Shep Sanders. I oversee the operation of Zephyr Substain and Headstone Mine. Well, that's what I did before Dahl pulled out and the bandits moved in.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Shep Sanders met:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_MissingTools",
+  "name": "Is T.K. O.K.?",
+  "group": "Borderlands",
+  "giver": "Scooter",
+  "summary": "Check on T.K. Baha for Scooter.",
+  "description": "I just got a call from my good buddy, T.K. Baha. You met him, right? Blind as a bat in heat, and twice as looney. He'll watch your back in a fight, though. Just make sure you yell a lot so's he knows where you're standin'. Anyway, he called me, but he didn't say nothin'. That coot never calls unless he's got a reason, y'know? Would you go check on him? Make sure a skag didn't eat his other leg or somethin'.",
+  "turnIn": "T.K.'s dead?! Man, that asshole never returned those tools he borrowed, neither! Well, thanks for checkin' on him. Here's some money for your trouble, and by 'trouble', I mean you're gonna be in charge of the funeral. It sure as hell ain't gonna be me! Me and the boys'll raise our glasses in his name tonight.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "T.K. checked on:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_MoeMarley",
+  "name": "The Legend Of Moe and Marley",
+  "group": "Borderlands",
+  "giver": "Fyrestone Bounty Board",
+  "summary": "Kill Moe and Marley.",
+  "description": "Rumors speak of Moe and Marley, two of the toughest skags to ever walk Pandora. I want their skulls mounted on my wall, but I'm too busy to go track them down myself. Instead, I'm offering to pay anyone to find them and take them down.",
+  "turnIn": "The rumors were true?! Outstanding! By accepting this payment, you agree that I get to take all credit for killing these monsters. The ladies of Sanctuary will be so impressed!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Moe killed:",
+    "target": 1
+   },
+   {
+    "text": "Marley killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_Mothrak",
+  "name": "Like A Moth To Flame",
+  "group": "Borderlands",
+  "giver": "New Haven Bounty Board",
+  "summary": "Light the torches and kill Mothrakk.",
+  "description": "Over in the Arid Badlands, just east of Shine Gravel Processor, people have been disappearing in the night. Some say they're being carried away by a monster rakk, one the locals call 'Mothrakk.' She seems to be attracted to fire, and that's how we're going to lure her out. Light the three torches I've set up, and when she shows up, you take her down!",
+  "turnIn": "Well done! That was the most amazing battle I've ever seen! Man against monster! There were a couple times when I thought you were a goner, but you pulled it off! Enjoy your reward!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "1st Torch lit:",
+    "target": 1
+   },
+   {
+    "text": "2nd Torch lit:",
+    "target": 1
+   },
+   {
+    "text": "3rd Torch lit:",
+    "target": 1
+   },
+   {
+    "text": "Mothrakk killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_NineToesGetReward",
+  "name": "Nine-Toes: Time To Collect",
+  "group": "Borderlands",
+  "giver": "T.K. Baha",
+  "summary": "Go to Dr. Zed in Fyrestone and collect your reward.",
+  "description": "Good job killin' Nine-Toes, but I sure as hell ain't gonna pay you for it. You'll want to go back to Zed in Fyrestone. He oughta have a big ol' payday for you, seein' as you did his dirty work and saved his ass.",
+  "turnIn": "You did Fyrestone a great service by eliminating Nine-Toes, and this reward is well-deserved. Unfortunately, he was just a cog in the machine. The real problem is his boss, Sledge.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Returned to Zed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_OpenGatetoSkag",
+  "name": "Nine-Toes: Take Him Down",
+  "group": "Borderlands",
+  "giver": "T.K. Baha",
+  "summary": "Destroy the barricade, enter Skag Gully, and kill Nine-Toes.",
+  "description": "Nine-Toes is in Skag Gully, but I barricaded the nearest entrance when the skags started actin' up. I rigged it with explosives, just in case I ever wanted to get back in. 'Always plan ahead,' I say! Once you're in, look for my wife's grave. It so happens that I stashed one of her favorite guns behind the grave marker. Use it to kill Nine-Toes. She would've wanted it that way.",
+  "turnIn": "Huh? Who's there?! Oh, it's you again. So you actually pulled it off! Nine-Toes is dead. That'll piss off his boss Sledge for sure. Oh, if only my wife were here now. If only I could remember her name. So lonely...",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Barricade destroyed:",
+    "target": 1
+   },
+   {
+    "text": "Gun stash found:",
+    "target": 1
+   },
+   {
+    "text": "Nine-Toes killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_OwedMoneyDebt",
+  "name": "Product Recall",
+  "group": "Borderlands",
+  "giver": "Fyrestone Bounty Board",
+  "summary": "Collect Bruce's Boxes Of Cigars near Titan's End.",
+  "description": "In the journal, Bruce described a scam where he gathered local plant leaves, rolled them into cigars, then sold them to bandits while claiming they were prized offworld tobacco. With the money, he'd hoped to marry his fiancee and take her away from Pandora. Apparently, his first customer immediately died of massive internal bleeding, and the bandits forced Bruce to use his own product as payback. You'd better round up these cigars before some kid gets hold of one and smokes it in a back alley. The journal mentions that Bruce's customers were primarily the bandits around Titan's End.",
+  "turnIn": "Bruce is dead? That idiot! We could've made a life together here, somehow. Instead, he threw it all away on a stupid scam! Oh well, it's not like there aren't plenty of available men around. I'll get by. Thank goodness you took those poisonous cigars off the market!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Box Of Cigars:",
+    "target": 3
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_OwedMoneyInvestigate",
+  "name": "Find Bruce McClane",
+  "group": "Borderlands",
+  "giver": "Fyrestone Bounty Board",
+  "summary": "Find Bruce McClane.",
+  "description": "Can anyone help me? I haven't heard from my fiancee in weeks. His name is Bruce McClane, and he lives in a shack out near Zephyr Substation. Last I saw him, he was bragging about how rich he was about to become, and how he was gonna buy us a flight off this planet. Whatever he was up to, I bet it got him into trouble. Please, someone, find my fiancee.",
+  "turnIn": "Bruce McClane is dead, just as his fiancee feared. You found a handwritten journal on his corpse. Perhaps it will shed some light on how he met his end.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bruce McClane found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_RakkDebris",
+  "name": "What Hit The Fan",
+  "group": "Borderlands",
+  "giver": "Shep Sanders",
+  "summary": "Shoot the rakk droppings off of the wind turbine in Howling Defile.",
+  "description": "All of the wind turbines are functioning, except for the one in Howling Defile. For some reason, the rakk always flock over that one, so the whole thing is covered in rakk droppings. The turbine blades won't even turn! I'm offering a cash reward to anyone who goes out and shoots all that crap off.",
+  "turnIn": "The Howling Defile wind turbine is spinning again, thanks to you. Here's your reward.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Droppings removed:",
+    "target": 6
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_RakkMenace",
+  "name": "Get The Flock Outta Here",
+  "group": "Borderlands",
+  "giver": "Shep Sanders",
+  "summary": "Kill rakk, then return to Shep Sanders.",
+  "description": "There's a flock of rakk that keep flying around the wind turbines at Zephyr Substation. The bandits may have control of the turbines for now, but I plan to take them back, and in the meantime, I don't need rakk flying into the blades and damaging the equipment. So, I'm willing to pay you to eliminate the entire flock of rakk.",
+  "turnIn": "Nice shooting! Hopefully, there won't be any further damage to the turbines.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Rakk killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_RecoverLostData_1",
+  "name": "Hidden Journal: The Arid Badlands",
+  "group": "Borderlands",
+  "giver": "Fyrestone Bounty Board",
+  "summary": "Download 5 Log Entries from Data Recorders in the Arid Badlands.",
+  "description": "This is Patricia Tannis, calling for anyone with two brain cells to rub together. I hid five of my Data Recorders in the Arid Badlands, but now I've decided I want them back. Listen to each one, and your ECHO device will record them. Once you have all five recordings, upload them to the bounty board.",
+  "turnIn": "Thank you for returning my journal recordings. I know that you listened to them, so now I ask that you apply blunt force trauma to your head until you forget what you heard. Those journals are private and personal.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Journal Day 1:",
+    "target": 1
+   },
+   {
+    "text": "Journal Day 43:",
+    "target": 1
+   },
+   {
+    "text": "Journal Day 76:",
+    "target": 1
+   },
+   {
+    "text": "Journal Day 119:",
+    "target": 1
+   },
+   {
+    "text": "Journal Day 172:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_RefugeeTwoWrongs",
+  "name": "Two Wrongs Make A Right",
+  "group": "Borderlands",
+  "giver": "New Haven Bounty Board",
+  "summary": "Eliminate Reaver and report back to New Haven.",
+  "description": "Shawn's cousin will be devastated to hear about this. It seems that this 'Reaver' character needs to be taught a little respect for his elders. If he joined Krom's men, he'll probably be found in Krom's Canyon. Find him, and mete out some old fashioned discipline. Then, return to New Haven and report what happened.",
+  "turnIn": "Jed joined the bandits, took the name 'Reaver', then murdered his own father? Then you killed Jed? Well, that's a lot more horrible than I'd imagined. I'm in shock, I think. Here's your payment, with a little extra for going above and beyond what I asked for. I guess it's all for the best, but please, never contact me again.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Reaver killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_RepairClapTrap_02",
+  "name": "Claptrap Rescue",
+  "group": "Borderlands",
+  "giver": "Claptrap",
+  "summary": "Perform a diagnostic on Claptrap, then find the Repair Kit and repair him.",
+  "description": "Claptrap has been shot by the bandits, but the damage looks minor. Perform a quick diagnostic, then see if you can find a Repair Kit somewhere in Fyrestone. You might be able to revive him.",
+  "turnIn": "Once you've tightened a few screws, replaced some burnt wiring, and judiciously applied a little duct tape, Claptrap is rolling once again.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Diagnostic performed:",
+    "target": 1
+   },
+   {
+    "text": "Repair Kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_Saboteur",
+  "name": "Schemin' That Sabotage",
+  "group": "Borderlands",
+  "giver": "Fyrestone Bounty Board",
+  "summary": "Infiltrate the Headstone Mine, place the fuses, and use the detonator.",
+  "description": "This here's a job for anyone who thinks they got a pair that clank. Everyone knows how the bandits overran Headstone Mine. They've been sellin' iridium on the black market. I don't know who's buyin' it, but screw 'em. Anything fundin' bandits needs to stop. I tried blowing the emergency valves on the main line, but they chased me out before the job was done. I need someone to get in there, finish connecting the fuses, then blow them up. Any takers?",
+  "turnIn": "Great work! Without a steady flow of cash, those bandit bastards won't be able to afford their weapons much longer. Maybe that'll keep 'em off my back and outta Fyrestone.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Fuse A placed:",
+    "target": 1
+   },
+   {
+    "text": "Fuse B placed:",
+    "target": 1
+   },
+   {
+    "text": "Fuse C placed:",
+    "target": 1
+   },
+   {
+    "text": "Pipeline Destroyed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_Scavenger1",
+  "name": "Scavenger: Combat Rifle",
+  "group": "Borderlands",
+  "giver": "Fyrestone Bounty Board",
+  "summary": "Find all of the combat rifle parts.",
+  "description": "I was working on a custom rifle.  I didn't want the bandits to get a hold of my design so I dismantled it and scattered the components around. If you find all of these components, I can reassemble the weapon for you. Bring me the Body, Stock, Sight, and Barrel.",
+  "turnIn": "She's a beauty, isn't she?  I'm just glad those bandits didn't get a hold of it.  Why don't you hang on to it.  A nice new combat rifle could come in handy, right?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Combat Rifle Body:",
+    "target": 1
+   },
+   {
+    "text": "Combat Rifle Stock:",
+    "target": 1
+   },
+   {
+    "text": "Combat Rifle Sight:",
+    "target": 1
+   },
+   {
+    "text": "Combat Rifle Barrel:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_Scavenger2",
+  "name": "Scavenger: Sniper Rifle",
+  "group": "Borderlands",
+  "giver": "Fyrestone Bounty Board",
+  "summary": "Find all of the sniper rifle parts.",
+  "description": "I used to hunt skags from the east ridge near the mine.  I was working on a new sniper rifle so I could really take 'em down.  I never quite finished and had to stash the parts around so the bandits wouldn't find 'em.  If you retrieve the pieces its all yours.  I need the Stock, Body, Sight, and Barrel.",
+  "turnIn": "You found 'em!  Here you go.  Its ready for action.  Enjoy!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Sniper Rifle Body:",
+    "target": 1
+   },
+   {
+    "text": "Sniper Rifle Stock:",
+    "target": 1
+   },
+   {
+    "text": "Sniper Rifle Sight:",
+    "target": 1
+   },
+   {
+    "text": "Sniper Rifle Barrel:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_SubstationKey",
+  "name": "Sledge: The Mine Key",
+  "group": "Borderlands",
+  "giver": "Shep Sanders",
+  "summary": "Go to Zephyr Substation and get the Mine Key.",
+  "description": "You want to kick Sledge out of Headstone Mine, huh? Good for you. I think you're crazy, but I'll give you a hand. You need the key. Last I checked, there was one down in the Zephyr Substation office. Of course, the bandits aren't going to make it easy for you.",
+  "turnIn": "Instead of a key, you've found a note that was left in its place. Years of accumulated dust suggest that the key won't be returned anytime soon. You'll need to look for it elsewhere.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Mine Gate Key:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_TheSkulls",
+  "name": "Insult To Injury",
+  "group": "Borderlands",
+  "giver": "Fyrestone Bounty Board",
+  "summary": "Remove the human skulls from the pikes at Titan's End.",
+  "description": "The bandits took over my dig site in the Arid Badlands. Members of my team attempted to defend themselves, but they were failures and now the bandits have hung up their skulls like trophies. This is unsanitary and inappropriate for an archeological dig site. I will pay someone to go to Titan's End and remove their skulls from the pikes.",
+  "turnIn": "Have the bandits stopped displaying skulls as trophies? Good. The last replacement team I hired immediately quit in fear. It's good to know that my next team won't be aware of the danger, and will continue to do their work for me.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Skulls removed:",
+    "target": 10
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_TKHasMoreWork",
+  "name": "T.K. Has More Work",
+  "group": "Borderlands",
+  "giver": "T.K. Baha",
+  "summary": "Go see T.K. Baha.",
+  "description": "Hey, stranger! If you're still alive, I've got some more work for you! Come see me and I'll fill you in.",
+  "turnIn": "Glad you could stop by! I don't get hardly any visitors since my wife died. I think you're actually my best friend! Well, friend, I've got another job for someone with your talents.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "T.K. Baha visited:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_TravelToNH",
+  "name": "Leaving Fyrestone",
+  "group": "Borderlands",
+  "giver": "Dr. Zed",
+  "summary": "Travel to the Dahl Headland and speak with Ernest Whitting.",
+  "description": "Pierce agreed to bump up your clearance level. She wants you to go to New Haven and meet with her. So, drive west to the Dahl Headland gate, and speak with the Claptrap robot there. He'll let you through. When you get past the gate, talk with Ernest Whitting on the other side. He knows the Headland better than anyone, and can bring you up to speed.",
+  "turnIn": "You showed up just in the nick of time. The bandits have regrouped behind some character named Mad Mel. He's apparently got it in for whoever kacked Sledge. Would that be you?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Claptrap talked to:",
+    "target": 1
+   },
+   {
+    "text": "Ernest found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "Z0_Missions.Missions.M_WindTurbine_Activate",
+  "name": "Braking Wind",
+  "group": "Borderlands",
+  "giver": "Shep Sanders",
+  "summary": "Release the emergency Turbine Brakes at Zephyr Substation.",
+  "description": "During one of their first raids, the bandits took over Zephyr Substation and set the emergency brakes on all the wind turbines. They tried to ransom the region's power supply, but Helena Pierce refused to negotiate. We've been running off generator power ever since. Since you're on some sort of anti-bandit crusade anyway, why not release those brakes and turn the power back on? There'll be a reward for your trouble.",
+  "turnIn": "The power grid's back online, such as it is. Now, I need you to go activate all the air conditioners. Just kidding! Dahl seized those right about the same time they built the turbines. Some sort of 'green' initiative, I guess. Crazy, if you ask me.There's nothing green on this entire planet!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Turbine Brake A released:",
+    "target": 1
+   },
+   {
+    "text": "Turbine Brake B released:",
+    "target": 1
+   },
+   {
+    "text": "Turbine Brake C released:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "I2_Missions.Missions.M_Scavenger6",
+  "name": "Scavenger: Machine Gun",
+  "group": "Borderlands",
+  "giver": "Middle Of Nowhere Bounty Board",
+  "summary": "Find all of the machine gun parts.",
+  "description": "There are components to machine gun scattered around. If you find all of these components, I can reassemble the weapon for you. Bring me the Body, Magazine, Stock, and Barrel.",
+  "turnIn": "I was able to assemble those parts into a complete weapon. Here's your new machine gun. Enjoy!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Machine Gun Body:",
+    "target": 1
+   },
+   {
+    "text": "Machine Gun Magazine:",
+    "target": 1
+   },
+   {
+    "text": "Machine Gun Stock:",
+    "target": 1
+   },
+   {
+    "text": "Machine Gun Barrel:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "I1_Missions.Missions.M_AbandonedDig",
+  "name": "Ghosts Of The Vault",
+  "group": "Borderlands",
+  "giver": "Lucky's Bounty Board",
+  "summary": "Visit the Haunted Excavation and recover the Elemental Artifact.",
+  "description": "This is Tannis. I was digging in the Dahl Headland, and came very close to uncovering an Elemental Artifact, most likely from the Vault. I was forced to abandon the dig when my brain-dead team quit. They said they saw ghosts, or Bigfoot, or something. If you're someone who isn't a superstitious dolt, I invite you to recover the artifact for yourself. Here's the freight lift code so you can access the site.",
+  "turnIn": "You have discovered the Elemental Artifact which Tannis spoke of. She won't mind if you keep it for yourself, right?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Elemental Artifact found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "I1_Missions.Missions.M_Assassinate_SkagZilla",
+  "name": "Big Game Hunter",
+  "group": "Borderlands",
+  "giver": "Ernest Whitting",
+  "summary": "Get some bait, place it outside the cave, then kill Skagzilla.",
+  "description": "See all the giant bones? Dug them up myself. I thought these creatures were extinct until, down at Wellspring Bluff, I came across a skag bigger than any I had ever seen! Its diet of cesium cactus, Runner fuel, and of course, human flesh, seems to have endowed it with incredible mutations. Truly, Skagzilla is a marvel of adaptation and survival. So, I want you to acquire some bait, lure it out, and kill it!",
+  "turnIn": "Magnificent show! I'm going to have him stuffed and mounted in my den!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Skagzilla Bait:",
+    "target": 1
+   },
+   {
+    "text": "Bait placed:",
+    "target": 1
+   },
+   {
+    "text": "Skagzilla killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "I1_Missions.Missions.M_BanditConvoy01",
+  "name": "Road Warriors: Hot Shots",
+  "group": "Borderlands",
+  "giver": "Lucky Zaford",
+  "summary": "Eliminate Bandit Runner Patrols.",
+  "description": "Mad Mel has blocked the road to New Haven, and he spends most of his time terrorizing the southern part of the Headland. He hardly ever comes up here. If you want him to face you, you'll need to get his attention first. What says 'I'm going to kick your ass' better than killing a bunch of his men and destroying a lot of his hardware?",
+  "turnIn": "This is a great start. Every bandit Runner you destroy weakens Mad Mel that much more.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Runner Patrols destroyed:",
+    "target": 8
+   }
+  ]
+ },
+ {
+  "asset": "I1_Missions.Missions.M_BanditConvoy03",
+  "name": "Road Warriors: Bandit Apocalypse",
+  "group": "Borderlands",
+  "giver": "Lucky Zaford",
+  "summary": "Kill Mad Mel, then talk to Claptrap to be allowed into New Haven.",
+  "description": "You've decimated the bandit fleet in this area, and Mad Mel must respond or his men will take it as a sign of weakness. Seek him out in the Dahl Headland and end him. Be careful. He is a lethal weapon in any vehicle. After he's dead, you can continue on your way to New Haven. Talk to the Claptrap at the gate.",
+  "turnIn": "Finally, payback against that Mad Mel! It's great to see someone with a brave heart willing to go out there and live dangerously. Well done! With Mad Mel no longer a concern, I will happily open the gate to New Haven for you.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Mad Mel killed:",
+    "target": 1
+   },
+   {
+    "text": "Claptrap talked to:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "I1_Missions.Missions.M_FuelSupply",
+  "name": "Fuel Feud",
+  "group": "Borderlands",
+  "giver": "Lucky's Bounty Board",
+  "summary": "Destroy the Bandit Fuel Tanks.",
+  "description": "The worst part about living out here isn't the frequent skag attacks, it's the traffic. And by traffic, I mean those bandit bastards that think they have a right to shoot anything that moves. Hit 'em where it hurts. Destroy their fuel tanks so we can ride free!",
+  "turnIn": "That oughta slow 'em down!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Fuel Tanks destroyed:",
+    "target": 3
+   }
+  ]
+ },
+ {
+  "asset": "I1_Missions.Missions.M_OpeningTheRaceTrack",
+  "name": "Death Race Pandora",
+  "group": "Borderlands",
+  "giver": "Lucky's Bounty Board",
+  "summary": "Kill the Scythid Crawlers at the racetrack.",
+  "description": "There's an old race track in the Dahl Headland, called the Ludicrous Speedway. It was great in its day, but it's been abandoned since the corporations pulled out. I'm thinking of reopening the place, but there's a catch. It's been overrun with vermin. I need someone to go out there and kill all the bugs.",
+  "turnIn": "I should be able to get the track back open for business now, thanks to you. Hope this paycheck covers it.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Scythid killed:",
+    "target": 50
+   }
+  ]
+ },
+ {
+  "asset": "I1_Missions.Missions.M_Powerlines",
+  "name": "Powering The Fast Travel Network",
+  "group": "Borderlands",
+  "giver": "Lucky Zaford",
+  "summary": "Throw the Fast Travel breakers and flip the master switch.",
+  "description": "I wanna to get back to Ernest, but I can't face another bandit. Fast Travel would be okay, but it's been offline around here for ages. Mad Mel blocks Scooter from coming to fix it. If Fast Travel were working, we could instantly teleport to any New-U station we've ever visited, even the one next to Ernest's Emporium. Will you fix it, please? You just gotta climb the poles and throw the breakers, then hit the master switch over at the station. Easy, right?",
+  "turnIn": "Great, the Fast Travel system is back online! I'll pop on over to Ernest later. Hmm, don't you have a Fast Travel pass? I've got a spare, you can have that one. Now you can use Fast Travel! It lets you teleport to any New-U station you've visited before. Anyways, I'm feelin' a little better now. Wanna rid the Headlands of Mad Mel?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Breakers thrown:",
+    "target": 2
+   },
+   {
+    "text": "Master switch flipped:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "I1_Missions.Missions.M_RepairGasPipes",
+  "name": "Well There's Your Problem Right There",
+  "group": "Borderlands",
+  "giver": "Lucky's Bounty Board",
+  "summary": "Close all Fuel Pipe Valves around the Lucky's Last Chance.",
+  "description": "What with all the gunfights going on around here, my fuel pipes have got more holes than Swiss cheese. I think the system is salvageable, I just need somebody to close a few valves for me. I'd do it myself, but I'm afraid there'd soon be holes in me, too!",
+  "turnIn": "Thanks, it looks like my fuel station is all set to open for business. Now I've just got to fill out some paperwork for Helena Pierce. She's pretty adamant about her damned fire safety codes.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Valves closed:",
+    "target": 3
+   }
+  ]
+ },
+ {
+  "asset": "I1_Missions.Missions.M_RoadBlocks",
+  "name": "Getting Lucky",
+  "group": "Borderlands",
+  "giver": "Ernest Whitting",
+  "summary": "Rescue Lucky Zaford at the Last Chance Waterin' Hole.",
+  "description": "You showed up at just the right time! Bandits decided to lay siege to the Last Chance Waterin' Hole to the south, and my friend Lucky is trapped inside! He called me for help just before you showed up. I wasn't sure what to do, but you're here now. Please, go help my friend!",
+  "turnIn": "Thanks, man. You really saved my bacon there. We really need to do something about these bandits. They're like drunk, pissed off hornets now that Sledge is dead.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bandits killed:",
+    "target": 15
+   },
+   {
+    "text": "Lucky rescued:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "I1_Missions.Missions.M_Scavenger3",
+  "name": "Scavenger: Revolver",
+  "group": "Borderlands",
+  "giver": "Lucky's Bounty Board",
+  "summary": "Find all of the revolver parts.",
+  "description": "There are components to a revolver scattered around. If you find all of these components, I can reassemble the weapon for you. Bring me the Body, Cylinder, Sight, and Barrel.",
+  "turnIn": "Great! Here is your revolver, good as new.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Revolver Body:",
+    "target": 1
+   },
+   {
+    "text": "Revolver Cylinder:",
+    "target": 1
+   },
+   {
+    "text": "Revolver Sight:",
+    "target": 1
+   },
+   {
+    "text": "Revolver Barrel:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc2_missions.Missions.M_ClearArenas",
+  "name": "Prove Yourself.",
+  "group": "Mad Moxxi's Underdome Riot",
+  "giver": "The Underdome Bounty Board",
+  "summary": "Complete 5 rounds in each coliseum.",
+  "description": "In order to access the longer tournaments, you'll need to prove yourself by completing 5 rounds in each coliseum.",
+  "turnIn": "You've proven yourself... at least a little bit.  Now that you've gotten through round 5, step behind the curtain and see if you can get to round 20!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Hell-burbia beat:",
+    "target": 1
+   },
+   {
+    "text": "The Angelic Ruins beat:",
+    "target": 1
+   },
+   {
+    "text": "The Gully beat:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.MainMissions.M_dlc1_DefendTown",
+  "name": "Welcoming Committee",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Claptrap",
+  "summary": "Recalibrate the defense turrets",
+  "description": "Claptrap has informed you of the nearby zombie infestation. The town is normally kept safe by three defensive turrets, but they don't yet recognize zombies as a threat. Your only hope to restore any semblance of security to the area is to recalibrate the town's defensive batteries.",
+  "turnIn": "The turrets seem to be holding off the zombies. The town should be safe.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Turret 1 calibrated:",
+    "target": 1
+   },
+   {
+    "text": "Turret 2 calibrated:",
+    "target": 1
+   },
+   {
+    "text": "Turret 3 calibrated:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.MainMissions.M_dlc1_KillNed",
+  "name": "Night of the Living Ned",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Jakobs ECHO",
+  "summary": "Assassinate Dr. Ned for the Jakobs Corporation.",
+  "description": "Ned is in the mill.  There is nothing in your way.  Kill him.",
+  "turnIn": "That was easy.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Dr. Ned killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.MainMissions.M_dlc1_KillZombieNed",
+  "name": "Ned's undead, baby, Ned's undead",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Jakobs ECHO",
+  "summary": "Kill Dr. Ned... again.",
+  "description": "Dr. Ned has turned himself into a zombie.  Kill him again!",
+  "turnIn": "That was hard.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Dr. Ned killed... again:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.MainMissions.M_dlc1_LowerBridge",
+  "name": "A Bridge Too Ned",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Jakobs Claptrap",
+  "summary": "Lower the bridge near the mill so you can reach Dr. Ned.",
+  "description": "Jakobs has hired you to take care of Dr. Ned once and for all.  You can find him hidden deep in the Jakobs lumber mill, but the zombie-impeding bridge near the mill needs to be lowered first.",
+  "turnIn": "Now that the bridge is down you can proceed to the mill to find Dr. Ned.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Lowered Bridge:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.MainMissions.M_dlc1_MeetNed",
+  "name": "House of the Ned",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Dr. Ned",
+  "summary": "Find and contact Dr. Ned in the bayou.",
+  "description": "There is a note on the door to Dr. Ned's office. The fine print reads:  'Screw this. I'm not hanging around here to get killed. I can protect myself better at home. If any fool finds this, I'm at my place in the bayou. Good luck reaching me, though. Just stay away. It's safer if you don't try to get to me.'",
+  "turnIn": "Dr. Ned made a terrible mistake and he needs your help to fix it.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Dr. Ned contacted:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.MainMissions.M_dlc1_NedLab",
+  "name": "Secrets and Mysteries",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Ned's Claptrap",
+  "summary": "Find Ned's original lab to see if he is who he says he is.",
+  "description": "Someone hacked into Claptrap and left you a cryptic message.  You were told that Dr. Ned is not to be trusted, and you can find Dr. Ned's old laboratory by taking a boat off the island.  Find Ned's lab and use the secret knock to enter.",
+  "turnIn": "Dr. Ned is behind the zombies. Imagine that.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Boat found:",
+    "target": 1
+   },
+   {
+    "text": "Lab opened:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.MainMissions.M_dlc1_NedsNote",
+  "name": "Is The Doctor In?",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Claptrap",
+  "summary": "Find Dr. Ned.",
+  "description": "Claptrap has told you that there is a doctor who could use your help to stop the zombies.  Find Dr. Ned's office down at the docks and figure out what's going on.",
+  "turnIn": "Dr. Ned is nowhere to be seen, but there is a note on the door...",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Gate opened:",
+    "target": 1
+   },
+   {
+    "text": "Office found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.MainMissions.M_dlc1_ReturnToIsland",
+  "name": "Hitching A Ride",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Jakobs ECHO",
+  "summary": "Go back to the island and meet the Jakobs representative",
+  "description": "You told Jakobs what Ned's been up to.  They have hired you to take care of Ned, but first you need to return to Jakobs Cove.  Send a signal to Jakobs so they can send you a ride back to the island.  Once you get back to the island, find the Jakobs representative in town.",
+  "turnIn": "A claptrap from Jakobs is awaiting your arrival. It appears he has more information for you.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Signal sent:",
+    "target": 1
+   },
+   {
+    "text": "Survived:",
+    "target": 1
+   },
+   {
+    "text": "Take a ride:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.MainMissions.M_dlc1_TellJakobs",
+  "name": "Jakobs Fodder",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Ned ECHO",
+  "summary": "Collect evidence and notify Jakobs of Dr. Ned's experiments",
+  "description": "Dr. Ned seems to be behind the zombies.  You decide to contact Jakobs so that he doesn't get away with it, but first you feel you better have more evidence to ensure they believe you. Surely they'll send troops or some other help, right?  You'll need to find a satellite communications array in order to send the ECHOS to them.",
+  "turnIn": "You sent word to Jakobs and they have already responded.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "ECHO 1 taken:",
+    "target": 1
+   },
+   {
+    "text": "ECHO 2 taken:",
+    "target": 1
+   },
+   {
+    "text": "Comm array located:",
+    "target": 1
+   },
+   {
+    "text": "ECHO sent:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.MainMissions.M_dlc1_Wereskag",
+  "name": "There May Be Some Side Effects...",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Dr. Ned",
+  "summary": "Find the antidote sample for Dr. Ned.",
+  "description": "Ned was testing a skag-based antidote to the zombie plague. The skags are immune to the illness, so Ned believes his antidote could be effective. Bring the antidote sample to the Claptrap in town so Ned can continue his research.",
+  "turnIn": "Claptrap was hacked!  Investigate the story about Dr. Ned.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Spooky entrance found:",
+    "target": 1
+   },
+   {
+    "text": "Antidote recovered:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_BountyHunterLogs_Mill",
+  "name": "Here We Go Again",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Jakobs Cove bounty board",
+  "summary": "Find out what happened to the others who came to stop the zombies.",
+  "description": "To whomever discovers the circumstances of Jackie O'Callahan's death: HR has informed me that there were four others like yourself who were hired to deal with the issue. These employees also seem to have run into some difficulties.  Try to determine what happened to them.",
+  "turnIn": "Well, at least we can clear those items from our accounts payable.  Let's hope that you don't meet a similar grisly demise - but if you do, could you try to get word to us in your last moments so that we can handle the resulting paperwork? That would be great.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Moron found:",
+    "target": 1
+   },
+   {
+    "text": "Newb found:",
+    "target": 1
+   },
+   {
+    "text": "Wuss found:",
+    "target": 1
+   },
+   {
+    "text": "Chump found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_BountyHunterLogs_priest",
+  "name": "Leave It To The Professionals",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Jakobs Cove bounty board",
+  "summary": "Find some information about what happened to the 'zealot.'",
+  "description": "To whomever is still alive: When the zombie issue first arose, there was a lone zealot among the work force who demanded a chance to destroy the 'evil' that had befallen our mill. The board decided that it couldn't hurt to have someone out there trying to stop the problem while employees were being lost. The Jakobs Corporation has not heard from him since that time.  There is a moderate monetary reward for determining the outcome of his endeavors.",
+  "turnIn": "In hindsight, it was probably against our better judgment to let him make such an attempt, but his passion and outside-the-box thinking convinced us.  Unfortunately, he was not the last person hired to handle our situation.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Clue found:",
+    "target": 1
+   },
+   {
+    "text": "Zealot found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_Eggs",
+  "name": "Eggcellent Opportunity!",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Jakobs Cove bounty board",
+  "summary": "Get Markus a shipment of corpse eater eggs.",
+  "description": "Markus here.  Would you believe it?  I found a market for rotten, stinky undead bird eggs.  Some crazy bandits in the east think they are some sort of delicacy.  As I like to say, there is always opportunity!  I hear the crusty corpse eaters like to nest on coastline.  If you get me a shipment of eggs, I'll pay you handsomely.",
+  "turnIn": "Be sure to seal the box really tight.  I don't want to have to smell those things.  Enjoy your payment.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Eggs:",
+    "target": 25
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_FindZombieTK",
+  "name": "TK Lives!",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "TK Baha's Leg",
+  "summary": "Find TK Baha",
+  "description": "TK Baha's prosthetic leg!  TK Baha must be nearby.  Find him!",
+  "turnIn": "TK Baha lives...sort of.  The poor guy has been turned into a zombie and all he can talk about is brains.  Maybe you can ease his pain.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "TK found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_FixJakobsVending",
+  "name": "Upsale",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Jakobs Cove bounty board",
+  "summary": "Find a power coupling and repair the Jakobs vending machine.",
+  "description": "To anyone attempting to survive in Jakobs Cove: There is a Jakobs company vending machine in town that could help you deal with Dr. Ned.  It may need a new power coupling, but if you're able to repair the machine, you can gain access to its inventory - something which could help you survive.  Remember, if it just needs to be dead, it needs to be a Jakobs.  These zombies need to be dead.",
+  "turnIn": "Excellent work.  If you survive, you should consider applying to Jakobs as a maintenance engineer.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Power coupling:",
+    "target": 1
+   },
+   {
+    "text": "Coupling installed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_FrankenBill",
+  "name": "It's Alive!",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Jakobs Cove bounty board",
+  "summary": "Uncover what happened to Frank Igorski and deliver his severance.",
+  "description": "To any employee of the Jakobs Corporation: We at Hyper-Temps, a division of Hyperion Industrial, offer an invitation to whomever can determine the whereabouts of the contractor we sent to work with the Jakobs company physician.  Frank Igorski has not reported to his agent for over a month. As a direct result of this behaviour, Frank has been terminated.  We now have a severance package that needs to be delivered to him. Please find information about his new situation and deliver the package.",
+  "turnIn": "Thank you for reporting the circumstances of his untimely demise and reanimation.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Info found:",
+    "target": 1
+   },
+   {
+    "text": "Severance delivered:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_LogCollection",
+  "name": "Missing: Hank Reiss",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Jakobs Cove bounty board",
+  "summary": "Investigate the disappearance of Hank Reiss.",
+  "description": "I have not heard from my husband, Hank, for weeks.  He worked down at the Jakobs mill.  I fear the worst; I must know what happened to him.  Please send me any news that you can.  I am offering a reward for anyone who can find him.",
+  "turnIn": "Thank you... Hearing his voice again is a cold comfort, but one I will have to accept to move on.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "ECHO #1 found:",
+    "target": 1
+   },
+   {
+    "text": "ECHO #2 found:",
+    "target": 1
+   },
+   {
+    "text": "ECHO #3 found:",
+    "target": 1
+   },
+   {
+    "text": "ECHO #4 found:",
+    "target": 1
+   },
+   {
+    "text": "ECHO #5 found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_PumpkinHead",
+  "name": "Pumpkinhead",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Jakobs Cove Bounty Board",
+  "summary": "Find and kill the mythical Pumpkinhead",
+  "description": "Patricia Tannis here.  There have always been legends of a mysterious and elusive creature out at Jakobs Cove.  Some people call him Pumpkinhead.  Pretty spooky, huh?  I just call him Bob. As a scientist with a bit of a crackpot reputation, this story captivates me.  I would love a first-hand account of the creature.  Of course, the best way to prove something like this exists - which will then vindicate a so-called 'obsession with such a frivolous pursuit' - is a body.  So while a really blurry picture or an ECHO with some unidentifiable sounds on it would be nice, a corpse would be better. It's said to roam the swamps but only comes out when people carve creepy faces into pumpkins and put candles in them.  Doesn't make sense to me, but I never was any good at cooking.",
+  "turnIn": "You left the body to rot in the swamp?!  What good will that do me?  Amateurs...",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Jack-o-lantern 1 lit:",
+    "target": 1
+   },
+   {
+    "text": "Jack-o-lantern 2 lit:",
+    "target": 1
+   },
+   {
+    "text": "Corpse found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_RepairClaptrap",
+  "name": "Claptrap Rescue: The Lumber Yard",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Claptrap",
+  "summary": "Find the Repair Kit and repair this Claptrap.",
+  "description": "You've discovered a defunct Claptrap here.  Perhaps there is a Repair Kit nearby?",
+  "turnIn": "Thank you, kind traveler! I can now return to my assigned duties. By the way, I found this SDU. You look like you could use one of these!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Repair Kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_TKBrains1",
+  "name": "Brains",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Zombie TK Baha",
+  "summary": "Get TK some brains to eat.",
+  "description": "TK seems to be in dire need of a brain to munch on.",
+  "turnIn": "You gave him a few brains.  He appears to be coughing up an item...",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Brains:",
+    "target": 10
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_TKBrains2",
+  "name": "Braaains",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Zombie TK Baha",
+  "summary": "Get TK some brains to eat.",
+  "description": "TK is still hungry for brains.  Get him some more.",
+  "turnIn": "You gave him more brains.  He appears to be coughing up an item...",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Braaains:",
+    "target": 25
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_TKBrains3",
+  "name": "Braaaaains",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Zombie TK Baha",
+  "summary": "Get TK a bunch of brains to eat.",
+  "description": "TK's hunger seems to be growing.  Find him more brains.",
+  "turnIn": "You gave him a bunch of brains.  He appears to be coughing up an item...",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Braaaaains:",
+    "target": 50
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_TKBrains4",
+  "name": "Braaaaaaaaaaaains",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Zombie TK Baha",
+  "summary": "Get TK a boatload of brains to eat.",
+  "description": "TK still needs brains.  Apparently a lot of them.",
+  "turnIn": "You gave him a bunch of brains.  He appears to be coughing up an item...",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Braaaaaaaaaaaains:",
+    "target": 100
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_TKBrains5",
+  "name": "Braaaaaaaaaaaaaaaaains",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Zombie TK Baha",
+  "summary": "Get TK a metric butt-ton of brains to eat.",
+  "description": "Holy crap. This time you are going to come back with enough.  Find him more brains.",
+  "turnIn": "You gave him a butt-ton of brains.  He appears to be coughing up an item...!  Hopefully he is finally satiated, and you've cleared his stomach of loot.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Braaaaaaaaaaaaaaaaains:",
+    "target": 250
+   }
+  ]
+ },
+ {
+  "asset": "dlc1_missions.SideMissions.M_dlc1_WereskagPack",
+  "name": "The Pack",
+  "group": "The Zombie Island of Dr. Ned",
+  "giver": "Jakobs Cove bounty board",
+  "summary": "Find and kill the members of the pack.",
+  "description": "Dr. Ned here.  Seems like my antidote from skag blood didn't quite have the intended results.  You're lucky you survived your encounter with the so called Wereskag.  I wish I could say he was the only one, but the other test subjects seem to have formed a pack and are terrorizing the coastline by the old hospital. You should really take care of them to avoid the spread of that disease as well.  Man, sometimes I wonder if maybe I should have been a villain instead of an NPC.",
+  "turnIn": "Thanks for that.  At least now the wereskags won't kill all the zombies...and become a bigger problem.  Yeah.  That's what I meant.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Whiskey Wesley killed:",
+    "target": 1
+   },
+   {
+    "text": "Bigfoot killed:",
+    "target": 1
+   },
+   {
+    "text": "RedJack killed:",
+    "target": 1
+   },
+   {
+    "text": "Jackie O'Callahan:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_CircleMissions.MainMissions.M_dlc3_Circle_Wave1",
+  "name": "Circle of Duty: Cadet",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Circle Director",
+  "summary": "Survive the round.",
+  "description": "A new recruit! Excellent. When you are ready to fight. Enter center of the red Crimson Lance logo notify the squad you are ready. This first round weeds out the real weaklings. Let's see how you do.",
+  "turnIn": "Not bad. A bit of a greenhorn, but you show potential.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Survive round:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_CircleMissions.MainMissions.M_dlc3_Circle_Wave2",
+  "name": "Circle of Duty: Private",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Circle Director",
+  "summary": "Survive the round.",
+  "description": "Ready for the next challenge? Things should be a bit tougher. Head on into the center ring when you are ready. Good luck.",
+  "turnIn": "Good job! You might have what it takes to be part of the glory of the Lance!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Survive round:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_CircleMissions.MainMissions.M_dlc3_Circle_Wave3",
+  "name": "Circle of Duty: Corporal",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Circle Director",
+  "summary": "Survive the round.",
+  "description": "You're moving up the ranks. Time to really put youto the test. When you are ready, enter the center of the red Crimson Lance logo. I hope you've been training.",
+  "turnIn": "You've definitely caught the eye of the Lance higher-ups. Keep up the good work.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Survive round:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_CircleMissions.MainMissions.M_dlc3_Circle_Wave4",
+  "name": "Circle of Duty: Sergeant",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Circle Director",
+  "summary": "Survive the round",
+  "description": "You ready to try the sergeant level, eh? Well don't stand there looking at me, get going!",
+  "turnIn": "This is it recruit. Only one more and you are in.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Survive round:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_CircleMissions.MainMissions.M_dlc3_Circle_Wave5",
+  "name": "Circle of Duty: Medal of Duty",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Circle Director",
+  "summary": "Survive the round",
+  "description": "This is it. The final challenge to prove your honor and worthiness to be one of the Crimson Lance.",
+  "turnIn": "Well, you did a great job, but it has just come to our attention that you recently murdered our General. Therefore I must decline your request to join the Crimson Lance.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Survive round:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_CircleMissions.MainMissions.M_dlc3_CircleMeet",
+  "name": "Circle of Duty: New Recruit",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Circle Director",
+  "summary": "Meet the Circle of Duty Director, Zach.",
+  "description": "The Crimson Lance is looking for local Pandorans to add to their ranks. You need only survive the Circle of Duty to join! They are also looking for new recruits to join them. If you think you are ready to join the elite ranks, stop on by!",
+  "turnIn": "Excellent! Are you ready to test your worth in the Circle of Duty?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Meet Zach:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_ActivateBridge",
+  "name": "Bridging the Gap",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Athena",
+  "summary": "Activate the energy bridge to reach the armory",
+  "description": "You have the code to the armory and the detonator to ensure its destruction.  Unfortunately the armory is on the far side of a crevasse.  You need to activate the energy bridge that the Crimson Lance has built to get across.",
+  "turnIn": "The armory is now ripe for the taking.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Activate bridge:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_BuildCar",
+  "name": "Greasemonkey",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Scooter",
+  "summary": "Install the parts to  complete the new vehicle",
+  "description": "The Crimson Lance has injured Scooter's hand so he is unable to install the new parts on the vehicle.  He has asked you to help by installing them.",
+  "turnIn": "Looks like you got yourself a sweet new ride.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Install supercharger:",
+    "target": 1
+   },
+   {
+    "text": "Install nitrous:",
+    "target": 1
+   },
+   {
+    "text": "Install exhaust:",
+    "target": 1
+   },
+   {
+    "text": "Upload specs:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_DestroyDepot",
+  "name": "Armory Assault",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Athena",
+  "summary": "Enter and destroy the Atlas armory.",
+  "description": "You have the code to get into the weapons depot.  The code is Blue, Yellow, Cyan, Orange.  BYCO, remember?  Once inside the depot you need to expose the munitions to ensure their destruction.  Be careful, don't expect Knoxx to take this lying down though.",
+  "turnIn": "You've done it!  With their stockpile either destroyed or in your backpack, hopefully Atlas will finally leave you and Pandora alone.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Enter code:",
+    "target": 1
+   },
+   {
+    "text": "Expose munitions:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_FindCodeBunker",
+  "name": "Code Breaker: Analysis",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Athena",
+  "summary": "Search the Atlas facility for information on the most recent code.",
+  "description": "Athena's plan is to blow up the giant armory that Atlas is amassing in the Deep Fathoms.  She believes that its destruction could alter Atlas's plans for Pandora and convince them to leave the planet alone.  Your mission is to acquire the secret access code to the armory.",
+  "turnIn": "You've got a lead on the code.  Looks like it's time to find the World's Largest Bullet.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Find info:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_FindCodeEarl",
+  "name": "Code Breaker: Time is Bullets",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Lance ECHO",
+  "summary": "Find the World's Largest Bullet and obtain the code.",
+  "description": "One of the Crimson Lance soldiers thinks he lost the access code at the 'World's Largest Bullet'.  If you can get there first, you may be able to find it before he does.",
+  "turnIn": "You've managed to acquire the code to the munitions armory.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Find code:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_GetCarParts",
+  "name": "Boost the Monster",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Scooter",
+  "summary": "Collect the necessary parts to complete the new vehicle",
+  "description": "Scooter has informed you that you won't be able to reach Moxxi unless you have a vehicle.  Scooter has been working on a new set of wheels but needs you to grab the last few parts needed to finish the boost system.  Search T-Bone Junction for the needed parts.",
+  "turnIn": "You've found all the parts for Scooter's new car.  Sounds like he wants help installing them now.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Supercharger:",
+    "target": 1
+   },
+   {
+    "text": "Nitrous tank:",
+    "target": 1
+   },
+   {
+    "text": "Exhaust pipe:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_GetDetonator",
+  "name": "Athena Set Up Us The Bomb",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Athena",
+  "summary": "Get the detonator from the Athena.",
+  "description": "You have the access code to the armory.  You now need to meet with Athena to see if she's built the detonator that will activate the bombs in the weapons depot.",
+  "turnIn": "Code:  Check.  Detonator: Check.  Armory here I come.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Detonator acquired:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_GetLoot",
+  "name": "Loot Larceny",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Athena",
+  "summary": "Steal weapons from Atlas.",
+  "description": "Time is short.  The armory is going to blow in a few minutes.  Grab as much gear as you can!",
+  "turnIn": "That was fun!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Start countdown:",
+    "target": 1
+   },
+   {
+    "text": "Steal loot:",
+    "target": 1
+   },
+   {
+    "text": "Boom!:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_MeetInformant",
+  "name": "Rendezvous",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Athena",
+  "summary": "Meet Athena in T-Bone Junction.",
+  "description": "Athena is free.  She has asked you to rendezvous with her at Scooter's garage in T-Bone Junction.",
+  "turnIn": "Athena has a plan.  Time to take the battle to the Lance.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Return to T-Bone Junction:",
+    "target": 1
+   },
+   {
+    "text": "Meet with Athena:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_MeetMoxxi",
+  "name": "You've Got Moxxi: Moxxi's Red Light",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Scooter",
+  "summary": "Meet with Moxxi to find the informant.",
+  "description": "With the raodblock taken care of your route is clear.  It's time to head out to Moxxi's Red Light to find the mysterious informant who can help you deal with Atlas and the Crimson Lance.",
+  "turnIn": "Moxxi says that Mr. Shank has kidnapped your contact.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Meet Moxxi:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_MeetScooter",
+  "name": "Scooter?  But I Don't Even Know Her.",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Atlas informant",
+  "summary": "Find Scooter to learn more about the mysterious informant, Athena.",
+  "description": "A mysterious ally has contacted you and is looking for your help.  There is a price on your head and you'll need to deal with Atlas to get rid of it.   The informant, Athena, has told you to find Scooter in T-Bone Junction.  He knows where to find her.",
+  "turnIn": "It sounds like this 'Athena' is in hiding at Moxxi's place.  Whoever that is...",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Find Scooter:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_PrisonInfiltrate",
+  "name": "Prison Break: Over the Wall",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Moxxi",
+  "summary": "Find a way into Lockdown Palace",
+  "description": "It is now time to put your stunt driving skills to the test. Moxxi has instructed you to find an outcropping near the prison that is your ticket in. From there, the route into the prison should become apparent.",
+  "turnIn": "You've contacted Moxxi to let her know you are inside Lockdown Palace's walls. She'll have further instructions once you are inside.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Outcropping found:",
+    "target": 1
+   },
+   {
+    "text": "Prison entered:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_PrisonMrShank",
+  "name": "Prison Break: Try Not to Get Shanked",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Moxxi",
+  "summary": "Kill Mr. Shank and rescue Athena.",
+  "description": "Now that you are inside, you need to find Mr. Shank, the so-called warden of Lockdown Palace.  He has a Personal Teleporter Device that belongs to Athena.  You need to recover the PTD from him in order to rescue her.  If you can get the device from him, all you'll have to do is find Athena.",
+  "turnIn": "Athena is free.  Now it's your turn to get out of here alive.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Kill Mr. Shank:",
+    "target": 1
+   },
+   {
+    "text": "Acquire teleporter:",
+    "target": 1
+   },
+   {
+    "text": "Find Athena:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_Roadblocks1",
+  "name": "You've Got Moxxi: Roadblock",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Scooter",
+  "summary": "Clear the Crimson Lance roadblock.",
+  "description": "Now that you've got some wheels, head out to Moxxi's and find the informant who can help you deal with Atlas.  The Crimson Lance has set up checkpoints along the highway to control travel in the region.  You need to open the road in order to be able to reach Moxxi and find Athena.",
+  "turnIn": "The roadblock is down. You should now be able to reach Moxxi.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Clear Roadblock:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_Roadblocks2",
+  "name": "Prison Break: Road Warrior",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Moxxi",
+  "summary": "Clear the roadblocks between you and Lockdown Palace.",
+  "description": "You need to infiltrate Lockdown Palace, an old prison that is now a town run by the former inmates. Their leader, Mr. Shank, has kidnapped Athena with plans to turn her in to the Crimson Lance for the substantial reward money. You need to infiltrate the prison and rescue her. The highway has Crimson Lance roadblocks that need to be removed.",
+  "turnIn": "With the roadblocks down, it's time to find Lockdown Palace.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Removed South roadblock:",
+    "target": 1
+   },
+   {
+    "text": "Removed North roadblock:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_MainMissions.MainMissions.M_dlc3_StuntShow",
+  "name": "Jumping Through Hoops",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Moxxi",
+  "summary": "Complete the stunts on Moxxi's stunt course",
+  "description": "Moxxi has informed you that your contact, Athena, has been kidnapped by Mr. Shank and brought to Lockdown Palace.  Moxxi knows a way in but says you'll have to do some fancy driving.  She insists that you prove to her that you are up to the challenge before she'll give you any more details.",
+  "turnIn": "Your driving skills are up to the challenge.  Lockdown Palace awaits.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Complete Hoop Jump:",
+    "target": 1
+   },
+   {
+    "text": "Complete Bus Hurdle:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_BigBrother",
+  "name": "Big Crimson Brother is Watching",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Bounty Board",
+  "summary": "Eliminate Crimson Lance Security Cameras.",
+  "description": "Helena Pearce here.  The Crimson Lance have installed security cameras to spy on the local population at T-Bone junction. This is in direct violation of Atlas's charter on Pandora.  Please destroy the cameras to ensure the privacy of the citizens.",
+  "turnIn": "T-Bone Junction thanks you!  Please take this as a token of our appreciation.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Camera 1:",
+    "target": 1
+   },
+   {
+    "text": "Camera 2:",
+    "target": 1
+   },
+   {
+    "text": "Camera 3:",
+    "target": 1
+   },
+   {
+    "text": "Camera 4:",
+    "target": 1
+   },
+   {
+    "text": "Camera 5:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_ClaptrapRescue",
+  "name": "Claptrap Rescue: Lockdown Palace",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Claptrap",
+  "summary": "Release Claptrap.",
+  "description": "You've discovered a Claptrap robot that has been immobilized.  Find a Claptrap repair kit to release him.",
+  "turnIn": "Thank you, stranger! Take this! I think you'll like it!  Oh!  I've got something else for you.  Follow me!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Repair kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_CPaws01",
+  "name": "Road Rage",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Bounty Board",
+  "summary": "Eliminate bandit vehicles.",
+  "description": "The Crimson Lance is entirely capable of handling your security needs!  We merely ask that, should you be driving around the area and run into bandits breaking the off-road driving laws, you please feel free to destroy them.  We are more than willing to reward the happy populace for doing our jobs for us.",
+  "turnIn": "Thank you citizen.  Your efforts are ensuring a brighter future for Pandora!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bandit patrols:",
+    "target": 10
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_Digistruct",
+  "name": "OMG APC",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Scooter",
+  "summary": "Find a Lancer Digistruct Module.",
+  "description": "Have you seen those Lancer APCs them d-bags are driving around!  I need to get me one!  If you can find me a Lancer Digistruct Module, I can upload it into the Catch-A-Ride! system.  How'd you like to get yer hands on one-a them?",
+  "turnIn": "Shit and meatballs!  You pulled it off!  I wish mine were as brass as yours man!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Found Digistruct Module:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_Drifter",
+  "name": "Drifter Lifter",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Bounty Board",
+  "summary": "Kill Skyscraper",
+  "description": "Locals have seen a larger drifter out there and dubbed him Skyscraper. He's a real menace.  See if you can take him down.",
+  "turnIn": "Skyscraper has been demolished!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Skyscraper killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_Drones",
+  "name": "Big Crimson Brother is Watching",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Bounty Board",
+  "summary": "Eliminate Crimson Lance Security Cameras.",
+  "description": "Helena Pearce here.  The Crimson Lance have installed security cameras to spy on the local population at T-Bone Junction. This is in direct violation of Atlas's charter on Pandora.  Please destroy the cameras to ensure the privacy of the citizens.",
+  "turnIn": "T-Bone Junction thanks you!  Please take this as a token of our appreciation.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Drones Destroyed:",
+    "target": 5
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_DryWell",
+  "name": "Purple Juice!",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Thirsty the Midget",
+  "summary": "Restore the flow of purple juice to the midgets.",
+  "description": "You've found a midget in distress.  Through his ranting and mumbling you've managed to figure out that some bandits have cut off the midgets supply of 'purple juice' and they are starting to die of thirst.  Maybe you should help them.",
+  "turnIn": "He seems to be much happier now that the flow of Purple Juice has been restored.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Restore Brandybuck pump:",
+    "target": 1
+   },
+   {
+    "text": "Restore Took pump:",
+    "target": 1
+   },
+   {
+    "text": "Restore Gamgee pump:",
+    "target": 1
+   },
+   {
+    "text": "Restore Underhill pump:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_GetLoot02",
+  "name": "Super-Marcus Sweep",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Marcus",
+  "summary": "Grab loot!",
+  "description": "Marcus is allowing you to have another run through the old Lance armory.  However, his rules are the same.  You only have a short time before being kicked out...by him killing you.",
+  "turnIn": "Did you have a good haul?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Countdown started:",
+    "target": 1
+   },
+   {
+    "text": "Steal loot:",
+    "target": 1
+   },
+   {
+    "text": "Boom!:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_GetLoot03",
+  "name": "It's Like Christmas!",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Marcus",
+  "summary": "Grab as much loot as you can!",
+  "description": "Marcus is allowing you to have another run through the old Lance armory.  However, his rules are the same.  You only have a short time before being kicked out...by him killing you.",
+  "turnIn": "Hopefully the third time was the charm.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Countdown started:",
+    "target": 1
+   },
+   {
+    "text": "Steal loot:",
+    "target": 1
+   },
+   {
+    "text": "Boom!:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_Gondola",
+  "name": "Bugged",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Bounty Board",
+  "summary": "Bug the communications dish near the Atlas armory.",
+  "description": "Citizens of Pandora.  The fine people of the Dahl corporation would like to invite you to help us help you deal with your Atlas problem.  There is an Atlas communications tower near their new facility.  There is a nice reward for anyone who can place the provided listening device onto the tower.",
+  "turnIn": "Thank you!  The Dahl corporation hopes you enjoy our free gift.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Find lever:",
+    "target": 1
+   },
+   {
+    "text": "Activate gondola:",
+    "target": 1
+   },
+   {
+    "text": "Place bug:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_Graffiti",
+  "name": "Stain Removal",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Moxxi",
+  "summary": "Remove the graffiti about Moxxi.",
+  "description": "The bandits in the region have painting the most awful things about me all around the area.  Most of them are untrue.  Do you mind finding them and removing them for me?",
+  "turnIn": "Thanks, Sugah.  You're a real peach.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Erase graffiti #1:",
+    "target": 1
+   },
+   {
+    "text": "Erase graffiti #2:",
+    "target": 1
+   },
+   {
+    "text": "Erase graffiti #3:",
+    "target": 1
+   },
+   {
+    "text": "Erase graffiti #4:",
+    "target": 1
+   },
+   {
+    "text": "Erase graffiti #5:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_Hitman",
+  "name": "Wanted: Dead!",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Agent 01",
+  "summary": "Survive the Omega ambushes by killing their leaders.",
+  "description": "Atlas has a huge price on your head and has ordered their most elite units, the Omega Assassins, to find and kill you.  Athena has warned you that there will be four more teams.  You don't know where or when they'll strike, but you know they're coming.  Survive.",
+  "turnIn": "Dear Atlas, is that all you got?  Signed, the vault hunters.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Survive Hera's squad:",
+    "target": 1
+   },
+   {
+    "text": "Survive Minerva's squad:",
+    "target": 1
+   },
+   {
+    "text": "Survive Ceresia's squad:",
+    "target": 1
+   },
+   {
+    "text": "Survive Helicon's squad:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_KillStuff01",
+  "name": "Mop Up",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Marcus",
+  "summary": "Thin the ranks of Crimson Lance.",
+  "description": "Hello!  Have I got an opportunity for you!  I managed to get my hands on that Atlas armory for a song.  I guess I have you to thank for that, eh?  I've fixed it up good as new and you wouldn't believe how much I was able to salvage.  I am in a giving mood right now and would be willing to give you a 'shopping spree' if you do some work for me.  Here's the deal.  If you could eliminate some of the remaining Crimson Lance then I could be sure they won't try to take it back from me.",
+  "turnIn": "That many, huh?  Not bad. Not bad.  I think that is worth a crack at my new warehouse.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Kill Badass Lance:",
+    "target": 1
+   },
+   {
+    "text": "Kill Pyro Lance:",
+    "target": 1
+   },
+   {
+    "text": "Kill Chemical Lance:",
+    "target": 1
+   },
+   {
+    "text": "Kill Shock Lance:",
+    "target": 1
+   },
+   {
+    "text": "Kill Jetpack Lance:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_KillStuff02",
+  "name": "Local Trouble",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Marcus",
+  "summary": "Do Marcus's dirty work.",
+  "description": "It has come to my attention that Lockdown Palace has a bit of a leadership problem.  I'd like to increase my, eh, influence there.  Ex-cons are actually very hard workers, and you can pay them in cigarettes!  I'd like you to go to Lockdown Palace and, eh, do some business for me.  Let them know what Marcus is willing to do to, I mean, for them.  And those little guys running around out there are really making it difficult to get to my vending machines.  A few less of them and their filthy skags wouldn't hurt either.  What?  Is that a bit too unethical for you?  I'll make it worth your while.  How about another run through my warehouse.  All the guns you can carry!  What do you say?",
+  "turnIn": "A dirty bit of business, but I appreciate it.  Enjoy your guns!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Kill Prisoners:",
+    "target": 50
+   },
+   {
+    "text": "Kill Midgets:",
+    "target": 100
+   },
+   {
+    "text": "Kill Skags:",
+    "target": 25
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_KnoxxECHOCollection",
+  "name": "Knoxxed Out",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Athena",
+  "summary": "Find communications from General Knoxx.",
+  "description": "The more information we have about what my former employers are up to the better.  See if you can find some of General Knoxx's communications to the Admiral of the fleet.  He has a bad habit of leaving them laying around after he has transmitted them.",
+  "turnIn": "Sounds like he's having some issues with central command.  Excellent.  That gives us an advantage.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Find ECHO #1:",
+    "target": 1
+   },
+   {
+    "text": "Find ECHO #2:",
+    "target": 1
+   },
+   {
+    "text": "Find ECHO #3:",
+    "target": 1
+   },
+   {
+    "text": "Find ECHO #4:",
+    "target": 1
+   },
+   {
+    "text": "Find ECHO #5:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_LanceCommander01",
+  "name": "This Bitch is Payback",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Athena",
+  "summary": "Kill the Crimson Lance Lieutenants",
+  "description": "While I was part of the Crimson Lance there were two particularly troublesome Lieutenants.  Their names were Kyros and Typhon.  They were two of the most cruel and demeaning officers in the army.  I had many an incident with them and I would have killed them had there not been that regulation about assassinating fellow officers, but thankfully that is not an issue any more.  If you find them while you are out, you may do the honors.",
+  "turnIn": "Trust me.  The galaxy is a better place with those two finally discharged from the Crimson Lance.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Kill Kyros:",
+    "target": 1
+   },
+   {
+    "text": "Kill Typhon:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_LanceCommander02",
+  "name": "This Bitch is Payback, pt. 2",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Athena",
+  "summary": "Kill Commander Ajax",
+  "description": "I've just learned that Commander Ajax is in the area.  He made Kyros and Typhon look like kittens.  He could also make problems for us.  I strongly urge you to find him and eliminate him.",
+  "turnIn": "Excellent.  Good work.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Kill Ajax:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_LoopDeLoop",
+  "name": "Thrown for a Loop",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Moxxi",
+  "summary": "Perform a loop the loop",
+  "description": "I've been thinking about starting a vehicle stunt show.  I've got an idea for some tricks, but what I really need is a loop the loop.  There's a loop out across the crevasse that some bandits built a long time ago, goodness knows why.  Everyone's been telling me that it can't be done and I should give up on the idea, but I think you can prove 'em wrong.",
+  "turnIn": "Ha!  I told those wusses that it could be done.  Thanks for proving me right.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Loop the loop:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_Motorhead",
+  "name": "Little People, Big Experiments",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Thirsty the Midget",
+  "summary": "Investigate the rumors of midget experiments.",
+  "description": "You've learned from Thirsty that the midgets in the area used to run with Sledge before someone killed him.  They revered him greatly and took his body to their best scientists.  Something went wrong with their attempts to revive and improve him, and he is now on the loose, rampaging through the region.  The bandits in the region have dubbed him 'Motorhead'.  The midgets would like your help to finally put him out of his misery.",
+  "turnIn": "Now poor Sledge is finally at peace.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Rumor investigated:",
+    "target": 1
+   },
+   {
+    "text": "Motorhead killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_Power",
+  "name": "Power Leech",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Bounty Board",
+  "summary": "Restore full power to Lockdown Palace.",
+  "description": "Hey.  This is Mr. Shank.  Lockdown Palace has a problem.  If any a you panty waists on the outside want to make a few bucks here's the sitch.  Those bastards in the bandit camps on the overpass are syphoning off our power.  We're getting constant brownouts in here.  It's cruel and unusal punishment.  No one messes with Mr. Shank.  I want all my power back.  We've got most of it rigged up to destoy the tower they are using to steal from us but there are a few last details we need help with.  Explosives, etc. Do this for me and I won't kill you the next time I see you...probably.",
+  "turnIn": "That was a fine bit of killin' you musta done to help us with that.  We appreciate it, but I don't ever want to see your face at the Palace!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bomb found:",
+    "target": 1
+   },
+   {
+    "text": "Charge placed:",
+    "target": 1
+   },
+   {
+    "text": "Powerline destroyed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_PowerCores",
+  "name": "Core Collection",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Marcus",
+  "summary": "Collect Lance energy cores for Marcus",
+  "description": "Hello!  With the Crimson Lance in the area there is a great opportunity for us.  Their armor has these special energy cores inside them.  A top secret piece of Atlas technology.  Torgue, Maliwan, and Hyperion are always on the lookout for them.  If you bring some to me there is a lot of dough in it for you.",
+  "turnIn": "Excellent!  And in three varieties too!  Oh, you always do such great work for me.  Here is your cut.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Power cores:",
+    "target": 50
+   },
+   {
+    "text": "Speed cores:",
+    "target": 25
+   },
+   {
+    "text": "Shock cores:",
+    "target": 100
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_RoadKill01",
+  "name": "Support Local 101!",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Bounty Board",
+  "summary": "Create some roadkill for the Roadkill Shovellers Union.",
+  "description": "From: Roadkill Shovellers Union of Pandora, Local 101  To: Drivers of the Parched Fathoms.  Since the Crimson Lance has arrived and stopped travel on the highways we have hit hard times.  Please help us by running over something, anything, so we can clean it up.",
+  "turnIn": "Thank you.  We can get back on the job!",
+  "cut": true,
+  "objectives": [
+   {
+    "text": "Roadkill:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_RoadKill02",
+  "name": "Local 101 needs your help!",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Bounty Board",
+  "summary": "Create some roadkill for the Roadkill Shovellers Union.",
+  "description": "From: Roadkill Shovellers Union of Pandora, Local 101  To: Drivers of the Parched Fathoms.  We appreciate the few donations we have obtained but there are still a lot of hardworking psychos in local 101 who could use your help.  Please help us by running over something, anything, so we can clean it up.",
+  "turnIn": "Your donations make a difference.  -Roadkill Shovellers Union of Pandora, Local 101",
+  "cut": true,
+  "objectives": [
+   {
+    "text": "Roadkill:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_RoadKill03",
+  "name": "The Shovellers Union Needs You!",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Bounty Board",
+  "summary": "Run over more stuff for those poor Union workers.",
+  "description": "From: Roadkill Shovellers Union of Pandora, Local 101  To: Drivers of the Parched Fathoms.  Our donations have been increasing recently and your support is appreciated.  If we could just get a few more hours of your time it can translate to many, many hours of work for our members.  You have no idea how long it takes to scrape up all of those gibs.",
+  "turnIn": "Thanks for killin' all that stuff.  We are almost back on our feet.",
+  "cut": true,
+  "objectives": [
+   {
+    "text": "Roadkill:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_RoadKill04",
+  "name": "Our Goals are in Sight!",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Bounty Board",
+  "summary": "Smash more stuff with your car.  It's for the good of Pandora!",
+  "description": "From: Roadkill Shovellers Union of Pandora, Local 101  To: Drivers of the Parched Fathoms.  The outpouring of support for us has been overwhelming.  We can't thank you enough.  With one more push we can be back on our feet, but we need your help to reach our goal.",
+  "turnIn": "A tremendous effort on your part has provided for the livelihood of tens of families on Pandora.  Thank you!",
+  "cut": true,
+  "objectives": [
+   {
+    "text": "Roadkill:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_Treasure",
+  "name": "Lost Lewts",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Radar device",
+  "summary": "Use a Lancer to find the hidden supply stashes.",
+  "description": "You found a strange device which appears to be a special radar for the Lancer.  The manual reads: 'When installed this transponder detector allows the driver to find Atlas supply stashes that were deem irretrievable at the end of the first occupation.  The transponder pulse will appear on the radar when you are near a stash.  The brighter the pulse the closer you are.  A green crosshair appears in the radar when you are directly on top of the stash.  At this point someone must jump out and dig up the stash.  If the entire radar is green you have already retrieved that hidden stash.'",
+  "turnIn": "Wow!  You found all of those old Atlas stashes!  People have been looking for those for years.  Anything you'd like to sell?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Stash 1:",
+    "target": 1
+   },
+   {
+    "text": "Stash 2:",
+    "target": 1
+   },
+   {
+    "text": "Stash 3:",
+    "target": 1
+   },
+   {
+    "text": "Stash 4:",
+    "target": 1
+   },
+   {
+    "text": "Stash 5:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "dlc3_SideMissions.SideMissions.M_dlc3_UberBoss",
+  "name": "You. Will. Die.",
+  "group": "The Secret Armory of General Knoxx",
+  "giver": "Bounty Board",
+  "summary": "Find Crawmerax.  Kill him...if you can.",
+  "description": "There is an ancient tale in these parts of a massive beast that used to roam the sea.  This is way back when there was water and everything.  The tales have been passed down from generation to generation.  His name was Crawmerax.  They said he was invincible.  Why am I telling you all of this?  Since you blew up that Lance depot there have been tremors in the Deep Fathoms.  Some say that Crawmerax is out there.  That you reawakened him from hibernation.  It would be one hell of a story if it were true, and whoever killed him would become a legend!",
+  "turnIn": "Holy crap. You did it?  For real?  I was just making up a story.  I didn't think he was really out there.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Kill Crawmerax:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_SS_Canyon_Missions.SideMissions.M_side_dlc4_OldSpicy",
+  "name": "Old Spicy",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Marcus",
+  "summary": "Collect skag musk and rakk hive ambergris in Scorched Snake Canyon for Marcus.",
+  "description": "Marcus knows what women like: musky odor! Go to Scorched Snake Canyon and find him 5 skag musk glands and some rakk hive ambergris so he can brew up a truly potent cologne.",
+  "turnIn": "That's all you need for a powerful aroma.  Guaranteed to always work on 60% of the ladies, at least half of the time.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Skag musk glands:",
+    "target": 5
+   },
+   {
+    "text": "Rakk hive ambergris:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Tartarus_Stat_Missions.SideMissions.M_side_dlc4_OneUpmanPipp",
+  "name": "One-UpmanPipp",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Hyperion Tourist Information Board",
+  "summary": "Find some garbage and stuff it in Hostel Sal's food chute.",
+  "description": "That slimy puke Sal has gone too far! Pipp, owner and hotelier of the far nicer Pipp Inn Spa, wants revenge.  Shoving garbage in Hostel Sal's food delivery chute should level the playing field in the resort wars.",
+  "turnIn": "You've secretly replaced the food at the Hostel Sal cafeteria with dark, sparkling garbage... can their customers tell the difference?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Garbage:",
+    "target": 1
+   },
+   {
+    "text": "Garbage placed in chute:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_SS_Canyon_Missions.MainMissions.M_DLC4_TripWIRED_dummy",
+  "name": "OTCT, Phase Three: TripWIRED",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Blake",
+  "summary": "Find the warehouse in Scorched Snake Canyon and return the WIRED device to Blake.",
+  "description": "The enigmatically named wireless WIRED device is the key to shutting down the Claptrap Revolution once and for all. Lower the bridge, storm Scorched Snake Canyon, and retrieve the device for Blake.",
+  "turnIn": "You got the WIRED device!  And all it cost you was a little sweat and a whole lotta bullets.  Now it's time for a robotic regime change.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Warehouse located:",
+    "target": 1
+   },
+   {
+    "text": "WIRED device found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_SS_Canyon_Missions.MainMissions.M_DLC4_TripWIRED",
+  "name": "Operation Trap Claptrap Trap, Phase Three: TripWIRED",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Blake",
+  "summary": "Find the warehouse in Scorched Snake Canyon and return the WIRED device to Blake.",
+  "description": "The enigmatically named wireless WIRED device is the key to shutting down the Claptrap Revolution once and for all. Lower the bridge, storm Scorched Snake Canyon, and retrieve the device for Blake.",
+  "turnIn": "You got the WIRED device!  And all it cost you was a little sweat and a whole lotta bullets.  Now it's time for a robotic regime change.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Warehouse located:",
+    "target": 1
+   },
+   {
+    "text": "WIRED device found:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Hyperion_Dump_Missions.SideMissions.M_dlc4_TannisParts5",
+  "name": "A Part Of Something Larger Than Yourself",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Tannis",
+  "summary": "Get Tannis a ridiculous amount of claptrap components.",
+  "description": "Just a few more parts and Tannis' magnum opus shall be revealed! Tremble in fear at the might of Tannis and her fearsome... what is this thing, anyway?",
+  "turnIn": "Thanks to these new parts, Tannis' masterpiece is complete: It's an android version of Tannis!  Now, she'll never be lonely again, and she rewards you handsomely for your efforts.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Clap-Component:",
+    "target": 150
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Hyperion_Dump_Missions.SideMissions.M_dlc4_TannisParts4",
+  "name": "We All Have Our Part To Play",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Tannis",
+  "summary": "Get lots of claptrap parts for Tannis.",
+  "description": "The 'Popcorn' setting on Tannis' device is malfunctioning.  Well, it's not so much malfunctioning as creating deadly mutant corn.  A few more parts should fix that!",
+  "turnIn": "Those extra parts you found should take care of the giant corn dilemma. Now she'll probably want a shitload of butter.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Clap-Component:",
+    "target": 100
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Hyperion_Dump_Missions.SideMissions.M_dlc4_TannisParts3",
+  "name": "Parts Is Parts",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Tannis",
+  "summary": "Get even more claptrap components for Tannis.",
+  "description": "Tannis needs more parts to ensure the protection grid holds on her device's ecto-containment unit, safeguarding against total protonic reversal, which would be extraordinarily bad.",
+  "turnIn": "You got those parts Tannis needed! It's Filler Time!  If you've got the time, she's got the beer....Filler Beer.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Clap-Component:",
+    "target": 75
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Hyperion_Dump_Missions.SideMissions.M_dlc4_TannisParts2",
+  "name": "Fight For Your Right To Part-E",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Tannis",
+  "summary": "Get some more claptrap components for Tannis.",
+  "description": "Tannis needs some more parts to complete her creation's Infinite Improbability Drive.  If you can't find any lying around, just rip them out of some claptrap spines.",
+  "turnIn": "Fantastic! This should limit the invention's Improbability factor to -42! Which is a big deal! Really!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Clap-Component:",
+    "target": 42
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_D_Faults_Missions.SideMissions.M_DLC4_TakingStock",
+  "name": "Taking Stock",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Marcus",
+  "summary": "Collect 10 bobble-heads for Marcus.",
+  "description": "Marcus' stockroom is running dangerously low on useless touristy crap.  Find ten handsome bobble-heads around the Hyperion factory complex in Dividing Faults and bring them back to Marcus for a handsome reward.",
+  "turnIn": "Marcus' bobble-head supply is completely restocked. The dashboards of Pandora will not go unfurnished!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Bobble-heads:",
+    "target": 10
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Spa_Vs_Spa",
+  "name": "Spa Vs. Spa",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Hyperion Tourist Information Board",
+  "summary": "Cut power to the Pipp Inn spa.",
+  "description": "Sal, the owner and proprietor of the illustrious Hostel Sal, is sick and tired of losing customers to those dirtbags over at the Pipp Inn Spa.  Stealing the Pipp Inn's power source oughta put a damper on their sauna... figuratively speaking.",
+  "turnIn": "The Pipp Inn is out of commission. Unfortunately the door on the sauna was on a power lock.  Hope they brought plenty of water.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Spa Power Source:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Shooting_Rakks_Barrel",
+  "name": "Like Shootin' Rakk In A Barrel",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Hyperion Tourist Information Board",
+  "summary": "Reactivate the gun turrets to clear out the bandit camp.",
+  "description": "A horde of bandits has blocked off the pass to Sanders Gorge.  How can you possibly take them out? Oh look! Huge freaking gun turrets! Fix those turrets and sick'em on the bandits.",
+  "turnIn": "The path is cleared! Plus you fixed the turrets and gave the canyon a fresh coat of red paint.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Turret components:",
+    "target": 3
+   },
+   {
+    "text": "Activate turrets:",
+    "target": 3
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Repair_Trap_Clap",
+  "name": "It's A Trap... Clap",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Claptrap",
+  "summary": "Repair the damaged claptrap.",
+  "description": "Aww, that poor helpless claptrap is in need of repair. Find a toolbox and fix him up.  He's just a little wee one. What harm could he do?",
+  "turnIn": "You took out that devious claptrap and you learned a valuable lesson: Never help anyone but yourself.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Repair kit:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Wayward_Pass_Mission.MainMissions.M_dlc4_OTCT_Reboot",
+  "name": "Operation Trap Claptrap Trap, Phase Four: Reboot",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Blake",
+  "summary": "Use the WIRED device on Ninja Assassin Claptrap.",
+  "description": "The most finalest phase of all! Fight your way through Wayward Pass and get close enough to the original Ninja Assassin Claptrap to use the WIRED device.  But be careful; no one ever said squashing an army of murderous robots was gonna be easy.",
+  "turnIn": "Congratulations! The Glorious Robolution is no more.  Although you're sure to see douchebag college kids wearing claptrap t-shirts for years to come! Viva La Robolution?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "WIRED device activated:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Sanders_Gorge_Missions.MainMissions.M_dlc4_OTCT_Phase_One",
+  "name": "Operation Trap Claptrap Trap, Phase One",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Blake",
+  "summary": "Turn on the power to lower the bridges.",
+  "description": "Hyperion-brand claptraps are going haywire and are assimilating Pandora.  Time for a little corporate restructuring.  Locate the power plant in Sanders Gorge and restore power to lower the bridges for your glorious counter-revolution.",
+  "turnIn": "The bridges now have power. Trolls everywhere rejoice! On to Phase Two...",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Power plant located:",
+    "target": 1
+   },
+   {
+    "text": "Power restored:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_D_Faults_Missions.MainMissions.M_DLC4_OTCT_Phase2",
+  "name": "Operation Trap Claptrap Trap, Phase Two: Industrial Revolution",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Blake",
+  "summary": "Find and destroy the factory creating claptraps.",
+  "description": "Just what we need: more claptraps.  Invade the rogue claptrap factory in Dividing Faults and bring the damn thing down around those buckets of bolts.",
+  "turnIn": "Murder, mayhem, and some light industrial espionage.  All in a day's work for a corporate raider like yourself. Now to Phase Three...",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Factory located:",
+    "target": 1
+   },
+   {
+    "text": "Coolant pumps destroyed:",
+    "target": 3
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Tartarus_Stat_Missions.MainMissions.M_dlc4_New_Contact",
+  "name": "New Contact",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Blake",
+  "summary": "Meet with Blake at Tartarus Station.",
+  "description": "Hyperion VP, Mr. Blake wants to meet the crew that 'accidentally' slaughtered his recon team. Whoops. Find him at Tartarus Station.",
+  "turnIn": "Hyperion Corporation wants to hire you to take care of the claptrap situation!  Welcome to the rakk race!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Blake contacted:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Tartarus_Stat_Missions.MainMissions.M_dlc4_M7_Helping_is_its_own_reward",
+  "name": "Helping Is Its Own Reward... Wait No It Isn't!",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Blake",
+  "summary": "Go to the Hyperion Corporate Gift Shop.",
+  "description": "Blake has given you the key to a Hyperion Corporate Gift Shop.  Time to see if all the blood, sweat and dead claptraps were worth it.",
+  "turnIn": "Now this is a gift shop! This secret cache of weapons beats the hell out of some assorted snow globes, shot glasses and cuddly plush skags.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Payment processed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Tartarus_Stat_Missions.SideMissions.M_dlc4_Go_Visit_Tannis",
+  "name": "Go Visit Tannis",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Tannis",
+  "summary": "Talk to Tannis in her laboratory at Tartarus Station",
+  "description": "Tannis has established a new research outpost in Tartarus Station, she would like for you to help her with another experiment....",
+  "turnIn": "Tannis is as mad as ever, time to find out what plans she has for you this time",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Meet Tannis:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Sanders_Gorge_Missions.MainMissions.M_dlc4_Finger_Lickin_Bad",
+  "name": "Finger Lickin' Bad!",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Hyperion Tourist Information Board",
+  "summary": "Find and kill Cluck-Trap.",
+  "description": "The wild and dangerous Cluck-Trap has been sighted out in Sanders Gorge.  If you kill this fowl red-and-white robotic menace, you can claim a delicious bounty.",
+  "turnIn": "You caught the Cluck-Trap! Now do you want white metal or dark?",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Cluck-Trap killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Sanders_Gorge_Missions.MainMissions.M_dlc4_Eleven_Rakks_Spices",
+  "name": "Eleven Rakk And Spices",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Marcus",
+  "summary": "Bring Marcus some fresh rakk meat and spices.",
+  "description": "That's why you don't date crazy.  After having his heart broken, Marcus needs some comfort food: Captain Sanders\u0092 Famous Pandora Fried Rakk!  Find 11 pieces of rakk-trap meat and 11 spice plants in Sanders Gorge for the Captain\u0092s famous secret recipe.",
+  "turnIn": "One extra-large bucket of Pandora Fried Rakk coming up!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Fresh rakk meat:",
+    "target": 11
+   },
+   {
+    "text": "Spice plants:",
+    "target": 11
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_D_Faults_Missions.SideMissions.M_DLC4_DFault",
+  "name": "Not My Fault",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Hyperion Tourist Information Board",
+  "summary": "Kill 15 D-Fault bandits and their leader D-Fault.",
+  "description": "The vicious D-Fault and his gang have been harassing tour buses in the Dividing Faults.  Hyperion needs them taken out to keep that tourist cash coming in.",
+  "turnIn": "The Dividing Faults are safe for tourists once more, and if you look out the left side of the bus, you can see a pile of fresh corpses.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "D-Fault bandits killed:",
+    "target": 15
+   },
+   {
+    "text": "D-Fault killed:",
+    "target": 1
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Hyperion_Dump_Missions.SideMissions.M_dlc4_Burn_Rubber",
+  "name": "Burnin' Rubber",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Marcus",
+  "summary": "Collect six good looking tires for Marcus.",
+  "description": "Those lousy rustbuckets have stolen Marcus' bus tires! Go to the Hyperion Dump and find six good looking tires.  It's time to spruce this old girl up.",
+  "turnIn": "Six shiny new tires for Marcus' ride! And these hardly have any roadkill in them yet!",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Tires:",
+    "target": 6
+   }
+  ]
+ },
+ {
+  "asset": "DLC4_Hyperion_Dump_Missions.MainMissions.M_dlc4_AreyoufromtheseParts",
+  "name": "Are You From These Parts?",
+  "group": "Claptrap's New Robot Revolution",
+  "giver": "Tannis",
+  "summary": "Bring Tannis some claptrap parts.",
+  "description": "Patricia Tannis needs parts to build her magnificent... something.  Head down to the Hyperion Dump and search the scrapped claptraps for parts and bring them back to her.",
+  "turnIn": "You got Tannis her parts! Of course she's still got a couple of screws loose.",
+  "cut": false,
+  "objectives": [
+   {
+    "text": "Clap-Component #1:",
+    "target": 1
+   },
+   {
+    "text": "Clap-Component #2:",
+    "target": 1
+   },
+   {
+    "text": "Clap-Component #3:",
+    "target": 1
+   },
+   {
+    "text": "Clap-Component #4:",
+    "target": 1
+   },
+   {
+    "text": "Clap-Component #5:",
+    "target": 1
+   }
+  ]
+ }
+]
