@@ -292,30 +292,138 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return sources;
             }
 
-            using (var stream = File.OpenRead(sourcePath))
-            using (var zip = new ZipArchive(stream, ZipArchiveMode.Read))
+            // .sdkmod files are zip archives. ZipArchive needs
+            // .NET 4.5+, and this editor targets .NET 4.0, so
+            // read the archive with the small reader below
+            // (DeflateStream ships in System.dll on 4.0).
+            foreach (var entry in ReadZipEntries(sourcePath))
             {
-                foreach (var entry in zip.Entries)
+                if (sources.Count >= 64)
                 {
-                    if (sources.Count >= 64)
-                    {
-                        break;
-                    }
-
-                    if (entry.FullName.EndsWith(".py", StringComparison.OrdinalIgnoreCase) == false ||
-                        entry.Length > 512 * 1024)
-                    {
-                        continue;
-                    }
-
-                    using (var reader = new StreamReader(entry.Open()))
-                    {
-                        sources[Path.GetFileName(entry.FullName)] = reader.ReadToEnd();
-                    }
+                    break;
                 }
+
+                if (entry.Key.EndsWith(".py", StringComparison.OrdinalIgnoreCase) == false ||
+                    entry.Value.Length > 512 * 1024)
+                {
+                    continue;
+                }
+
+                sources[Path.GetFileName(entry.Key)] = entry.Value;
             }
 
             return sources;
+        }
+
+        // Minimal zip reader for .sdkmod archives: central
+        // directory walk, stored + deflate entries, text out.
+        // Zip64 and other compression methods throw, and the
+        // caller reports the mod as unreadable.
+        private static List<KeyValuePair<string, string>> ReadZipEntries(string path)
+        {
+            var data = File.ReadAllBytes(path);
+            if (data.Length > 64 * 1024 * 1024)
+            {
+                throw new InvalidDataException("Archive is too large to read.");
+            }
+
+            var eocd = -1;
+            var scanFloor = Math.Max(0, data.Length - 65557);
+            for (var i = data.Length - 22; i >= scanFloor; i--)
+            {
+                if (data[i] == 0x50 && data[i + 1] == 0x4B && data[i + 2] == 0x05 && data[i + 3] == 0x06)
+                {
+                    eocd = i;
+                    break;
+                }
+            }
+
+            if (eocd < 0)
+            {
+                throw new InvalidDataException("Not a zip archive.");
+            }
+
+            var entryCount = ReadUInt16(data, eocd + 10);
+            var directoryOffset = ReadUInt32(data, eocd + 16);
+            if (entryCount == 0xFFFF || directoryOffset == 0xFFFFFFFF)
+            {
+                throw new InvalidDataException("Zip64 archives are not supported.");
+            }
+
+            var entries = new List<KeyValuePair<string, string>>();
+            var cursor = (int)directoryOffset;
+            for (var n = 0; n < entryCount; n++)
+            {
+                if (cursor + 46 > data.Length || ReadUInt32(data, cursor) != 0x02014B50)
+                {
+                    throw new InvalidDataException("Zip directory is damaged.");
+                }
+
+                var method = ReadUInt16(data, cursor + 10);
+                var compressedSize = ReadUInt32(data, cursor + 20);
+                var uncompressedSize = ReadUInt32(data, cursor + 24);
+                var nameLength = ReadUInt16(data, cursor + 28);
+                var extraLength = ReadUInt16(data, cursor + 30);
+                var commentLength = ReadUInt16(data, cursor + 32);
+                var localOffset = ReadUInt32(data, cursor + 42);
+                var name = Encoding.UTF8.GetString(data, cursor + 46, nameLength);
+                cursor += 46 + nameLength + extraLength + commentLength;
+
+                if (name.EndsWith("/") || uncompressedSize > 4 * 1024 * 1024)
+                {
+                    continue;
+                }
+
+                var local = (int)localOffset;
+                if (local + 30 > data.Length || ReadUInt32(data, local) != 0x04034B50)
+                {
+                    throw new InvalidDataException("Zip entry header is damaged.");
+                }
+
+                var dataStart = local + 30 + ReadUInt16(data, local + 26) + ReadUInt16(data, local + 28);
+                if (dataStart + compressedSize > data.Length)
+                {
+                    throw new InvalidDataException("Zip entry runs past the archive.");
+                }
+
+                byte[] raw;
+                if (method == 0)
+                {
+                    raw = new byte[compressedSize];
+                    Array.Copy(data, dataStart, raw, 0, (int)compressedSize);
+                }
+                else if (method == 8)
+                {
+                    using (var input = new MemoryStream(data, dataStart, (int)compressedSize))
+                    using (var deflate = new DeflateStream(input, CompressionMode.Decompress))
+                    using (var output = new MemoryStream())
+                    {
+                        deflate.CopyTo(output);
+                        raw = output.ToArray();
+                    }
+                }
+                else
+                {
+                    throw new InvalidDataException("Zip compression method " + method + " is not supported.");
+                }
+
+                using (var reader = new StreamReader(new MemoryStream(raw), Encoding.UTF8, true))
+                {
+                    entries.Add(new KeyValuePair<string, string>(name, reader.ReadToEnd()));
+                }
+            }
+
+            return entries;
+        }
+
+        private static int ReadUInt16(byte[] data, int offset)
+        {
+            return data[offset] | (data[offset + 1] << 8);
+        }
+
+        private static long ReadUInt32(byte[] data, int offset)
+        {
+            return (uint)(data[offset] | (data[offset + 1] << 8) | (data[offset + 2] << 16) | (data[offset + 3] << 24));
         }
 
         private static void ParseMetadata(string text, Dictionary<string, string> sources, SdkModInfo info)
