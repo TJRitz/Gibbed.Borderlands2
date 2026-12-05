@@ -2548,7 +2548,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var shown = texts.Take(4).ToList();
-            var result = string.Join(", ", shown.ToArray());
+            var result = string.Join(" | ", shown.ToArray());
             if (texts.Count > 4)
             {
                 result += ", +" + (texts.Count - 4) + " more";
@@ -2634,7 +2634,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var shown = texts.Take(5).ToList();
-            var result = string.Join(", ", shown.ToArray());
+            var result = string.Join(" | ", shown.ToArray());
             if (texts.Count > 5)
             {
                 result += ", +" + (texts.Count - 5) + " more";
@@ -2788,7 +2788,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 traits.Add("maker-only effects on " + makerParts + " parts");
             }
 
-            var result = traits.Count == 0 ? null : string.Join(", ", traits.ToArray());
+            var result = traits.Count == 0 ? null : string.Join(" | ", traits.ToArray());
             _ManufacturerTexts[path] = result;
             return result;
         }
@@ -2836,7 +2836,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                 }
 
-                return bits.Count == 0 ? "no stat changes" : string.Join(", ", bits.ToArray());
+                return bits.Count == 0 ? "no stat changes" : string.Join(" | ", bits.ToArray());
             }
 
             if (part.Activated == false || part.Increase == 0)
