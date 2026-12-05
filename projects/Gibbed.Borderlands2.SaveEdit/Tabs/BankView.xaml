@@ -41,6 +41,7 @@
         </Style>
     </d:DesignerProperties.DesignStyle>
     <UserControl.Resources>
+        <local:WidthMinusConverter x:Key="WidthMinusConverter" />
         <!-- Grouped 2026-11-30 (TJRitz fork): two levels — Weapons /
              Items / Equipped on top, then the kind inside (pistols,
              SMGs, assault rifles... / shields, grenade mods, class
@@ -149,7 +150,7 @@
                                 <DataTemplate DataType="gi:DownloadablePackageDefinition">
                                     <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewWeapon}"
                                             CommandParameter="{Binding Path=Id}">
-                                        <TextBlock Text="{Binding Path=DisplayName}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Path=DisplayName}" VerticalAlignment="Center"  TextWrapping="Wrap" MaxWidth="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=56}" />
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -201,7 +202,7 @@
                                 <DataTemplate DataType="gi:DownloadablePackageDefinition">
                                     <Button Command="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ItemsControl}}, Path=DataContext.NewItem}"
                                             CommandParameter="{Binding Path=Id}">
-                                        <TextBlock Text="{Binding Path=DisplayName}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Path=DisplayName}" VerticalAlignment="Center"  TextWrapping="Wrap" MaxWidth="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=56}" />
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -557,7 +558,7 @@
                                                    VerticalAlignment="Center" />
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Path=DisplayName}"
-                                                           Foreground="{DynamicResource TjText}" />
+                                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" MaxWidth="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=56}" />
                                                 <TextBlock Text="{Binding Path=Detail}"
                                                            Foreground="{DynamicResource TjText}"
                                                            Opacity="0.7"
@@ -669,7 +670,7 @@
                                                    VerticalAlignment="Center" />
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Path=DisplayName}"
-                                                           Foreground="{DynamicResource TjText}" />
+                                                           Foreground="{DynamicResource TjText}"  TextWrapping="Wrap" MaxWidth="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=56}" />
                                                 <TextBlock Text="{Binding Path=Detail}"
                                                            Foreground="{DynamicResource TjText}"
                                                            Opacity="0.7"
@@ -1172,7 +1173,7 @@
                                   Margin="0,0,4,0" />
                             <TextBlock Text="{Binding Path=DisplayName}"
                                        Style="{StaticResource TjBlackRarityNameStyle}"
-                                       VerticalAlignment="Center" />
+                                       VerticalAlignment="Center"  TextWrapping="Wrap" MaxWidth="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}, Converter={StaticResource WidthMinusConverter}, ConverterParameter=56}" />
                         </StackPanel>
                     </DataTemplate>
                 </ListView.ItemTemplate>
