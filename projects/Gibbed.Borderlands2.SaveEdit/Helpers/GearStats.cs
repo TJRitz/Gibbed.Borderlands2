@@ -2491,12 +2491,34 @@ namespace Gibbed.Borderlands2.SaveEdit
         // convert to the fire-rate percent a player feels.
         // Returns null for parts with no gear-stats data (never
         // guesses), "no stat changes" for known-inert parts.
+        // Effect text is a pure function of the part path (the
+        // game data never changes at runtime), so it is computed
+        // once and cached. List rendering asks for the same rows
+        // over and over; recomputing them was editor lag
+        // (Terry, Dec 5 2026).
+        private static readonly Dictionary<string, string> _PartEffectsCache =
+            new Dictionary<string, string>(StringComparer.Ordinal);
+
         public static string DescribePartEffects(string path)
         {
             if (string.IsNullOrEmpty(path) == true || path == "None")
             {
                 return null;
             }
+
+            string cached;
+            if (_PartEffectsCache.TryGetValue(path, out cached) == true)
+            {
+                return cached;
+            }
+
+            var result = DescribePartEffectsUncached(path);
+            _PartEffectsCache[path] = result;
+            return result;
+        }
+
+        private static string DescribePartEffectsUncached(string path)
+        {
 
             GearStatsData.EnsureLoaded();
             GearPart part;
