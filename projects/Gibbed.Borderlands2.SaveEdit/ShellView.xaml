@@ -91,6 +91,7 @@
                 </Style>
                 <Style TargetType="{x:Type xctk:DropDownButton}" BasedOn="{StaticResource {x:Type xctk:DropDownButton}}">
                     <Setter Property="Height" Value="32" />
+                    <Setter Property="MinWidth" Value="130" />
                     <Setter Property="Padding" Value="6,3" />
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="VerticalAlignment" Value="Center" />
