@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.AboutView"
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.AboutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:gbx="clr-namespace:Gibbed.Gearbox.WPF;assembly=Gibbed.Gearbox.WPF"
@@ -84,7 +84,31 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-                        <Expander Header="What's new in v1.3.0" IsExpanded="True" Margin="0,4,0,4">
+                        <Expander Header="What's new in v1.4.0" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="Safety first, same as always" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Everything in this version keeps the same safety rules: untouched Borderlands 1 saves still round-trip byte-for-byte identical (proven on real saves from both editions), saves are verified by re-reading before they're written, and edits only touch what you changed. Nothing here writes without a way back." />
+                    </TextBlock>
+                    <TextBlock Text="Borderlands 1 missions, the way the game shows them" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Every BL1 mission now shows its in-game name, who gave it, its summary, and its objectives with real targets — Skags killed: 3 / 5 — with one-click +/−/Complete on each objective. Set Active, Complete and Reset work per mission, and a mission with no objectives says so plainly instead of showing an empty grid. The new Add Mission catalog lists all 226 missions grouped by game and DLC (groups start closed), with a detail preview before you add; added missions land active with their objectives at zero and the right DLC markers, and adding one you already have just takes you to it." />
+                    </TextBlock>
+                    <TextBlock Text="Skill trees in the game's own layout" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Each character's three trees show the way the game lays them out: action skill on top, tiers of two with the capstone at the bottom, rank pips on every tile. Click a tile to add a point, the − button takes one back, Respec returns everything to the unspent pool, and the readout under the trees says what the selected skill does and what the next rank gives. Elemental artifacts sit with the trees; proficiencies and internal skills list below. Over-max or out-of-tier builds warn instead of blocking — your build, your call." />
+                    </TextBlock>
+                    <TextBlock Text="Challenges by name, with levels" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Challenges read as the game names them — Shots Fired, Kills, and the rest — with the level you've reached and the next one to chase. Complete maxes a challenge in one click, and Add Challenge starts any missing one fresh. Under the hood, the challenge record was being read with the wrong shape (Shots Fired read as &quot;1621&quot;); it's the game's real layout now, and real saves round-trip byte-identical either way." />
+                    </TextBlock>
+                    <TextBlock Text="A real Add Weapon / Add Item picker" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Add Weapon and Add Item open a picker instead of building a blank gun from the first part in every pool. Pick a type — revolvers, SMGs, launchers, Eridian guns, shields, class mods, grenade mods, artifacts — or pick a unique by name (the Serpens, the Nemesis, the rest of the pearlescents and uniques), choose the manufacturer, rarity and level, and the gear is built legitimate from the game's part tables: family-matched body and barrel, the right grade. Every part stays changeable afterwards in the slot editors, same as always." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
+                        <Expander Header="What's new in v1.3.0" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Safety first, same as always" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">

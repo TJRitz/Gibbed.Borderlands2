@@ -8,6 +8,18 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-05
+
+### Added
+- **Borderlands 1 works like the other games now**: safety first, same as always — untouched BL1 saves still round-trip byte-for-byte identical (proven on real saves from both editions), and edits only touch what you changed. The whole BL1 Progress screen was rebuilt to the Borderlands 2 standard: missions, skills and challenges all read the way the game presents them instead of raw tables.
+- **Missions with real names, givers and objectives**: every BL1 mission shows its in-game name, who gave it, its summary and its objectives with real targets — "Skags killed: 3 / 5" — with one-click +/−/Complete per objective. Set Active, Complete and Reset work per mission, and a mission with no objectives says so plainly instead of showing an empty grid. The Add Mission catalog lists all 226 missions grouped by game and DLC (groups start closed), with a detail preview before you add; added missions land active with their objectives at zero and the right DLC markers, and adding one you already have just takes you to it.
+- **Skill trees in the game's own layout**: each character's three trees show the way the game lays them out — action skill on top, tiers of two with the capstone at the bottom, rank pips on every tile. Click a tile to add a point (the − button takes one back), Respec returns everything to the unspent pool, and the readout under the trees says what the selected skill does and what the next rank gives. Elemental artifacts sit with the trees, proficiencies and internal skills list below, and over-max or out-of-tier builds warn instead of blocking — your build, your call.
+- **Challenges by name, with levels**: challenges read as the game names them — Shots Fired, Kills, and the rest — with the level you've reached and the next one to chase ("I fired every bullet ever — maxed"). Complete maxes a challenge in one click, and Add Challenge starts any missing one fresh. Under the hood the challenge record was being read with the wrong shape (a two-byte id plus a type byte); it's the game's real byte-id + short + value layout now, and real saves round-trip byte-identical either way.
+- **A real Add Weapon / Add Item picker for Borderlands 1**: Add Weapon and Add Item open a picker instead of building a blank gun from the first part in every pool. Pick a type — revolvers, SMGs, launchers, Eridian guns, shields, class mods, grenade mods, artifacts — or pick a unique by name (the Serpens, the Nemesis, the rest of the pearlescents and uniques), choose the manufacturer, rarity and level, and the gear is built legitimate from the game's part tables: family-matched body and barrel, the right grade, sample-verified parts where the game itself uses them. Every part stays changeable afterwards in the slot editors, same as always.
+
+### Fixed
+- **Borderlands 1 challenge records read correctly**: the old reader split each challenge record as a two-byte id plus a type byte, which mislabeled every challenge (Shots Fired read as "1621"). Records now split the game's way — byte id, short, value — so names, levels and values all line up, and untouched saves still write back byte-for-byte identical.
+
 ## [1.3.0] - 2026-12-05
 
 ### Added
