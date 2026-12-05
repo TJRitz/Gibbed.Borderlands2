@@ -103,15 +103,11 @@
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
             </ToolBar.Resources>
-            <xctk:DropDownButton>
+            <xctk:DropDownButton x:Name="NewDropDownButton">
                 <TextBlock Text="New" VerticalAlignment="Center" />
-                <xctk:DropDownButton.ToolTip>New (Ctrl+N)</xctk:DropDownButton.ToolTip>
+                <xctk:DropDownButton.ToolTip>New (Ctrl+N) — pick a class</xctk:DropDownButton.ToolTip>
                 <xctk:DropDownButton.DropDownContent>
                     <StackPanel>
-                        <Button>
-                            <c:Message.Attach>[Event Click] = [Action NewSave]</c:Message.Attach>
-                            <TextBlock Text="New save" VerticalAlignment="Center" />
-                        </Button>
                     <ItemsControl ItemsSource="{Binding Path=PlayerClasses}"
                                   Width="Auto"
                                   Height="Auto">
@@ -222,6 +218,8 @@
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProgress, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Profile"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProfile, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+                <ComboBoxItem Content="Mods"
+                              Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideMods, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Updates"
                               Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideUpdates, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
                 <ComboBoxItem Content="Settings" />
@@ -518,6 +516,8 @@
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProgress, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Profile"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideProfile, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
+            <ListBoxItem Content="Mods"
+                         Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideMods, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Updates"
                          Visibility="{Binding Source={x:Static local:SettingsViewModel.Current}, Path=HideUpdates, Converter={StaticResource InverseBooleanToVisibilityConverter1}}" />
             <ListBoxItem Content="Settings" />

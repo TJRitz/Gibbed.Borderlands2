@@ -276,7 +276,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             System.Collections.Generic.IEnumerable<Caliburn.Micro.IResult> action = null;
             if (e.Key == System.Windows.Input.Key.N && shift == false)
             {
-                action = model.NewSave();
+                // New-menu cleanup (2026-12-05): Ctrl+N opens the
+                // class list — there is no random-class New save
+                // anymore, so the shortcut lands on the same pick
+                // the New button shows.
+                this.NewDropDownButton.IsOpen = true;
+                e.Handled = true;
+                return;
             }
             else if (e.Key == System.Windows.Input.Key.O && shift == false)
             {

@@ -65,6 +65,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private DlcUnlocksViewModel _DlcUnlocks;
         private SearchSavesViewModel _SearchSaves;
         private SaveLibraryViewModel _SaveLibrary;
+        private ModsViewModel _Mods;
         private SettingsViewModel _Settings;
 
         [Import(typeof(GeneralViewModel))]
@@ -467,6 +468,18 @@ namespace Gibbed.Borderlands2.SaveEdit
             set { this._InventoryExtras = value; }
         }
 
+        [Import(typeof(ModsViewModel))]
+        public ModsViewModel Mods
+        {
+            get { return this._Mods; }
+
+            set
+            {
+                this._Mods = value;
+                this.NotifyOfPropertyChange(nameof(Mods));
+            }
+        }
+
         [Import(typeof(SettingsViewModel))]
         public SettingsViewModel Settings
         {
@@ -516,7 +529,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // section renders immediately — save or no save. Save-gated
         // sections stay disabled until a save opens and show an
         // empty-state card instead of a black pane.
-        private int _SelectedSectionIndex = 4; // Updates (grouped sections, 2026-12-03)
+        private int _SelectedSectionIndex = 5; // Updates (grouped sections, 2026-12-03; Mods inserted 2026-12-05)
 
         // Section indices, in picker order. Grouped 2026-12-03
         // (Terry's restructure): six sections, each hosting the
@@ -527,9 +540,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         private const int SectionInventory = 1;
         private const int SectionProgress = 2;
         private const int SectionProfile = 3;
-        private const int SectionUpdates = 4;
-        private const int SectionSettings = 5;
-        private const int SectionErrorLog = 6; // own section (Terry, 2026-12-03): buried at the bottom of Updates, nobody would find it
+        private const int SectionMods = 4; // Game Patches + Text Mods + SDK Mods (2026-12-05)
+        private const int SectionUpdates = 5;
+        private const int SectionSettings = 6;
+        private const int SectionErrorLog = 7; // own section (Terry, 2026-12-03): buried at the bottom of Updates, nobody would find it
         private bool _steamCloudWarningShown;
         private bool _IsHybridSelected;
         private bool _IsTJRecommendationsSelected;
@@ -1020,6 +1034,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(GameIndex));
             this.NotifyOfPropertyChange(nameof(CurrentGameName));
             this.NotifyOfPropertyChange(nameof(PlayerClasses));
+            // Inventory-refresh fix (2026-12-05): the BL2/TPS open
+            // and reload paths land here, and without re-resolving
+            // the hosted section view the Inventory section kept
+            // showing the previous game's (or the empty) panels —
+            // the BL1 open path already refreshed, which is why
+            // only BL2/TPS looked stale. Mirror the game-switch
+            // refresh above so the section rebinds to the newly
+            // detected game every time a save opens.
+            this.RefreshActiveSectionView();
+            this.NotifyOfPropertyChange(nameof(ActiveSectionView));
+            this.NotifyOfPropertyChange(nameof(ActiveSection));
+            this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
+            this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
         }
 
         // Added 2026-11-29: profile.bin open state (Badass Rank / Tokens tab).
@@ -1125,6 +1152,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 if (this._ShellLoaded == false &&
                     value != SectionUpdates &&
+                    value != SectionMods &&
                     this.IsAnySaveOpen == false &&
                     string.IsNullOrEmpty(this._ProfilePath) == true)
                 {
@@ -1394,6 +1422,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         // section usable.
                         return this.IsAnySaveOpen ||
                                string.IsNullOrEmpty(this._ProfilePath) == false;
+                    case SectionMods:
                     case SectionUpdates:
                     case SectionSettings:
                     case SectionErrorLog:
@@ -1423,6 +1452,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 return this._SelectedSectionIndex != SectionProfile &&
+                       this._SelectedSectionIndex != SectionMods &&
                        this._SelectedSectionIndex != SectionUpdates &&
                        this._SelectedSectionIndex != SectionSettings &&
                        this._SelectedSectionIndex != SectionErrorLog;
@@ -1466,6 +1496,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case SectionInventory: return this._InventorySection;
                 case SectionProgress: return this._ProgressSection;
                 case SectionProfile: return this._ProfileSection;
+                case SectionMods: return this._Mods;
                 case SectionUpdates: return this._About;
                 case SectionSettings: return this._Settings;
                 case SectionErrorLog: return this._ErrorLog;
@@ -1593,6 +1624,16 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void DoNewSaveFromPlayerClass(PlayerClassDefinition playerClass)
         {
+            // New-menu cleanup (2026-12-05, Terry): the random-class
+            // "New save" entry is gone — New opens straight to the
+            // class list, and picking a class starts that save. The
+            // unsaved-changes guard the random path carried moves
+            // here so a class pick can never silently discard edits.
+            if (this.ConfirmDiscardChanges("starting a new save") == false)
+            {
+                return;
+            }
+
             if (GameModules.Current.Kind == GameKind.Borderlands1)
             {
                 var bl1Save = FileFormats.WillowOneSave.Bl1NewSave.Create(playerClass.ResourcePath);
@@ -1654,41 +1695,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.SaveFile = saveFile;
             this.MaybeSwitchToGeneral();
             this.CaptureSaveBaseline();
-        }
-
-        public IEnumerable<IResult> NewSave()
-        {
-            if (this.ConfirmDiscardChanges("starting a new save") == false)
-            {
-                yield break;
-            }
-
-            yield return new DelegateResult(
-                () =>
-                {
-                    var playerClasses = GameModules.Current.Kind == GameKind.Borderlands1
-                        ? GameInfo.Bl1.Bl1Data.NewCharacterClasses
-                        : InfoManager.PlayerClasses.Items.Where(pc => pc.Value.DLC == null)
-                                   .Select(kv => kv.Value)
-                                   .ToArray();
-                    var playerClass = playerClasses[new Random().Next(playerClasses.Length)];
-                    this.DoNewSaveFromPlayerClass(playerClass);
-                })
-                .Rescue<DllNotFoundException>().Execute(
-                    x => new MyMessageBox($"Failed to create save: {x.Message}", "Error")
-                             .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveFormatException>().Execute(
-                    x => new MyMessageBox($"Failed to create save: {x.Message}", "Error")
-                             .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveCorruptionException>().Execute(
-                    x => new MyMessageBox($"Failed to create save: {x.Message}", "Error")
-                             .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue().Execute(
-                    x =>
-                    new MyMessageBox(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
-                        .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
         // Added 2026-11-30 (TJRitz fork): opening a save drops a backup
