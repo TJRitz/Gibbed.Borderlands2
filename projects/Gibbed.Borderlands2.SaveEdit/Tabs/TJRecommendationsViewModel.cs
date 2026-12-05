@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -174,7 +174,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // The lowercase sync type of a weapon ("shotgun", "pistol", "smg",
+        // The sync type of a weapon ("shotgun", "pistol", "smg",
         // "sniper", "assault rifle", "rocket launcher"), from its
         // WeaponType. Mirrors BackpackViewModel.GetWeaponSyncType, which
         // is private to that file — same lookup, same words.
@@ -193,19 +193,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             switch (definition.Type)
             {
                 case WeaponType.Shotgun:
-                    return "shotgun";
+                    return "Shotgun";
                 case WeaponType.Pistol:
-                    return "pistol";
+                    return "Pistol";
                 case WeaponType.SMG:
-                    return "smg";
+                    return "SMG";
                 case WeaponType.SniperRifle:
-                    return "sniper";
+                    return "Sniper";
                 case WeaponType.AssaultRifle:
-                    return "assault rifle";
+                    return "Assault Rifle";
                 case WeaponType.RocketLauncher:
-                    return "rocket launcher";
+                    return "Rocket Launcher";
                 case WeaponType.Laser:
-                    return "laser";
+                    return "Laser";
                 default:
                     return null;
             }
@@ -266,62 +266,62 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void ApplyPistolPreset1()
         {
-            this.ApplyPerfectToType("pistol", 1, "pistol", "pistols");
+            this.ApplyPerfectToType("Pistol", 1, "pistol", "pistols");
         }
 
         public void ApplyPistolPreset2()
         {
-            this.ApplyPerfectToType("pistol", 2, "pistol", "pistols");
+            this.ApplyPerfectToType("Pistol", 2, "pistol", "pistols");
         }
 
         public void ApplySmgPreset1()
         {
-            this.ApplyPerfectToType("smg", 1, "SMG", "SMGs");
+            this.ApplyPerfectToType("SMG", 1, "SMG", "SMGs");
         }
 
         public void ApplySmgPreset2()
         {
-            this.ApplyPerfectToType("smg", 2, "SMG", "SMGs");
+            this.ApplyPerfectToType("SMG", 2, "SMG", "SMGs");
         }
 
         public void ApplySniperPreset1()
         {
-            this.ApplyPerfectToType("sniper", 1, "sniper rifle", "sniper rifles");
+            this.ApplyPerfectToType("Sniper", 1, "sniper rifle", "sniper rifles");
         }
 
         public void ApplySniperPreset2()
         {
-            this.ApplyPerfectToType("sniper", 2, "sniper rifle", "sniper rifles");
+            this.ApplyPerfectToType("Sniper", 2, "sniper rifle", "sniper rifles");
         }
 
         public void ApplyAssaultRiflePreset1()
         {
-            this.ApplyPerfectToType("assault rifle", 1, "assault rifle", "assault rifles");
+            this.ApplyPerfectToType("Assault Rifle", 1, "assault rifle", "assault rifles");
         }
 
         public void ApplyAssaultRiflePreset2()
         {
-            this.ApplyPerfectToType("assault rifle", 2, "assault rifle", "assault rifles");
+            this.ApplyPerfectToType("Assault Rifle", 2, "assault rifle", "assault rifles");
         }
 
         public void ApplyShotgunPreset1()
         {
-            this.ApplyPerfectToType("shotgun", 1, "shotgun", "shotguns");
+            this.ApplyPerfectToType("Shotgun", 1, "shotgun", "shotguns");
         }
 
         public void ApplyShotgunPreset2()
         {
-            this.ApplyPerfectToType("shotgun", 2, "shotgun", "shotguns");
+            this.ApplyPerfectToType("Shotgun", 2, "shotgun", "shotguns");
         }
 
         public void ApplyRocketLauncherPreset1()
         {
-            this.ApplyPerfectToType("rocket launcher", 1, "rocket launcher", "rocket launchers");
+            this.ApplyPerfectToType("Rocket Launcher", 1, "rocket launcher", "rocket launchers");
         }
 
         public void ApplyRocketLauncherPreset2()
         {
-            this.ApplyPerfectToType("rocket launcher", 2, "rocket launcher", "rocket launchers");
+            this.ApplyPerfectToType("Rocket Launcher", 2, "rocket launcher", "rocket launchers");
         }
 
         // v1.1: the all-types entries, mirroring the top of the
