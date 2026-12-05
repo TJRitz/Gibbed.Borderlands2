@@ -27,6 +27,11 @@ those lines into that version's section.
 - **Hybrid builder tidied**: prefixes and titles carry a gun's name and no stats, so they no longer pad every part dropdown with hundreds of dead entries — they live in the Prefix and Title dropdowns where they work. Dropdown groups also start closed now, so every list opens short.
 - **Skill caps corrected**: Rational Anarchist is a 1-point unlock (it showed 1/5), Laser Sight takes 5 ranks (it capped at 1), and Krieg's Bloody Revival was displaying under the wrong name.
 
+## [1.1.2] - 2026-12-04
+
+### Fixed
+- **The Gear Browser stat card renders again**: the card was blank — it computed every stat correctly and displayed nothing, because the card's line objects used fields where the UI binding needs properties. One small fix, shipped on its own so the stat card works for everyone now instead of waiting on the next big version.
+
 ## [1.1.1] - 2026-12-04
 
 ### Fixed

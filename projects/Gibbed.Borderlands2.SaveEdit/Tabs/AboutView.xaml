@@ -100,6 +100,14 @@
                     </TextBlock>
                 </StackPanel>
             </Expander>
+                        <Expander Header="What's new in v1.1.2" IsExpanded="False" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="The stat card works again" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The Gear Browser's stat card was blank: it computed every stat correctly and displayed nothing, because the card's line objects used fields where the UI binding needs properties. Fixed, and shipped on its own so the card works for everyone now instead of waiting on the next big version." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
                         <Expander Header="What's new in v1.1.1" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Enhanced BL1 saves in the library" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
