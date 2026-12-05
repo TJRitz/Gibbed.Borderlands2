@@ -508,6 +508,143 @@ namespace Gibbed.Borderlands2.SaveEdit
             return "Other";
         }
 
+        private static readonly Dictionary<string, string> _BalanceTexts =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        // What a balance does (Terry, 2026-12-05): it sets the
+        // rarity grade, the weapon/item it builds, its makers,
+        // and which parts can roll. The row says exactly that —
+        // rarity, type, and the size of the part pools it
+        // rolls from. Pool counts come from the resolved
+        // balance (the same Create the picker builds with), so
+        // they are the real pools, not the raw lists.
+        internal static string DescribeBalanceEffects(string path)
+        {
+            if (string.IsNullOrEmpty(path) == true || path == "None")
+            {
+                return null;
+            }
+
+            string cached;
+            if (_BalanceTexts.TryGetValue(path, out cached) == true)
+            {
+                return cached;
+            }
+
+            string result = null;
+            WeaponBalanceDefinition weaponBalance;
+            ItemBalanceDefinition itemBalance;
+            if (InfoManager.WeaponBalance.TryGetValue(path, out weaponBalance) == true)
+            {
+                result = DescribeWeaponBalance(path, weaponBalance);
+            }
+            else if (InfoManager.ItemBalance.TryGetValue(path, out itemBalance) == true)
+            {
+                result = DescribeItemBalance(path, itemBalance);
+            }
+
+            _BalanceTexts[path] = result;
+            return result;
+        }
+
+        private static string DescribeWeaponBalance(string path, WeaponBalanceDefinition balance)
+        {
+            var bits = new List<string>();
+            var rarity = RarityForBalance(path);
+            if (rarity != "Other")
+            {
+                bits.Add(rarity + " grade");
+            }
+
+            var weaponType = ResolveWeaponType(balance);
+            if (weaponType != null)
+            {
+                bits.Add(HybridViewModel.FriendlyPartName(weaponType.ResourcePath));
+
+                try
+                {
+                    var resolved = balance.Create(weaponType);
+                    var parts = resolved.Parts;
+                    if (parts != null)
+                    {
+                        var pools = new[]
+                        {
+                            parts.BodyParts, parts.GripParts, parts.BarrelParts,
+                            parts.SightParts, parts.StockParts, parts.ElementalParts,
+                            parts.Accessory1Parts, parts.Accessory2Parts, parts.MaterialParts,
+                        };
+                        var total = pools
+                            .Where(p => p != null)
+                            .SelectMany(p => p)
+                            .Distinct(StringComparer.OrdinalIgnoreCase)
+                            .Count();
+                        var slots = pools.Count(p => p != null && p.Count > 0);
+                        if (total > 0)
+                        {
+                            bits.Add("rolls " + total + " parts across " + slots + " slots");
+                        }
+                    }
+                }
+                catch (ResourceNotFoundException)
+                {
+                    // Pool resolution needs resources this balance
+                    // cannot reach; rarity + type still stand.
+                }
+            }
+
+            return bits.Count == 0 ? null : string.Join(" · ", bits.ToArray());
+        }
+
+        private static string DescribeItemBalance(string path, ItemBalanceDefinition balance)
+        {
+            var bits = new List<string>();
+            var rarity = RarityForBalance(path);
+            if (rarity != "Other")
+            {
+                bits.Add(rarity + " grade");
+            }
+
+            var itemPaths = ResolveItemPaths(balance);
+            if (itemPaths.Count > 0)
+            {
+                bits.Add(HybridViewModel.FriendlyPartName(itemPaths[0]));
+
+                ItemDefinition item;
+                if (InfoManager.Items.TryGetValue(itemPaths[0], out item) == true)
+                {
+                    try
+                    {
+                        var resolved = balance.Create(item);
+                        var parts = resolved.Parts;
+                        if (parts != null)
+                        {
+                            var pools = new[]
+                            {
+                                parts.AlphaParts, parts.BetaParts, parts.GammaParts,
+                                parts.DeltaParts, parts.EpsilonParts, parts.ZetaParts,
+                                parts.EtaParts, parts.ThetaParts, parts.MaterialParts,
+                            };
+                            var total = pools
+                                .Where(p => p != null)
+                                .SelectMany(p => p)
+                                .Distinct(StringComparer.OrdinalIgnoreCase)
+                                .Count();
+                            var slots = pools.Count(p => p != null && p.Count > 0);
+                            if (total > 0)
+                            {
+                                bits.Add("rolls " + total + " parts across " + slots + " slots");
+                            }
+                        }
+                    }
+                    catch (ResourceNotFoundException)
+                    {
+                    }
+                }
+            }
+
+            return bits.Count == 0 ? null : string.Join(" · ", bits.ToArray());
+        }
+
         // In-game rarity order: Common first, Effervescent last,
         // "Other" (no grade digit in the data) at the very end.
         internal static int RarityOrder(string rarity)

@@ -2509,7 +2509,21 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return DescribeClassModPart(classModPart);
                 }
 
-                return null;
+                // Not a part: Type, Manufacturer and Balance
+                // rows say what they do too (Terry, 2026-12-05).
+                var typeEffects = DescribeTypeEffects(path);
+                if (string.IsNullOrEmpty(typeEffects) == false)
+                {
+                    return typeEffects;
+                }
+
+                var manuEffects = DescribeManufacturerEffects(path);
+                if (string.IsNullOrEmpty(manuEffects) == false)
+                {
+                    return manuEffects;
+                }
+
+                return PickerBuilder.DescribeBalanceEffects(path);
             }
 
             if (part.Effects.Count == 0)
@@ -2541,6 +2555,267 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             return result;
+        }
+
+        // Type, Balance and Manufacturer rows say what they do
+        // too (Terry, 2026-12-05: all three change the gun
+        // besides the parts). Same plain-words rule as part
+        // rows: real numbers from the gear-stats data, never
+        // guessed. DescribePartEffects falls through to these
+        // for paths that are not parts, so both display
+        // converters pick them up with no XAML change.
+
+        // What a weapon/item type does: its headline base
+        // traits (projectiles, magazine, fire rate, reload,
+        // ammo per shot) plus its definition bonuses in the
+        // same plain percentages part rows use.
+        public static string DescribeTypeEffects(string path)
+        {
+            if (string.IsNullOrEmpty(path) == true || path == "None")
+            {
+                return null;
+            }
+
+            GearStatsData.EnsureLoaded();
+            GearDefinition definition;
+            var isWeapon = GearStatsData.WeaponDefinitions.TryGetValue(path, out definition);
+            if (isWeapon == false &&
+                GearStatsData.ItemDefinitions.TryGetValue(path, out definition) == false)
+            {
+                return null;
+            }
+
+            var texts = new List<string>();
+
+            // Bonuses first — they are the type's identity (the
+            // Jakobs sniper's crit bonus must not hide behind
+            // magazine size). Scale bonuses (the percentages a
+            // player feels) lead, biggest first; accuracy-pool
+            // plumbing stays out of the row.
+            var orderedBonuses = definition.Bonuses
+                .Where(b => IsAccuracyPool(b.Attribute) == false)
+                .OrderByDescending(b => b.Type == "scale" ? 1 : 0)
+                .ThenByDescending(b => Math.Abs(b.Value))
+                .ToList();
+            var bonusTexts = new List<string>();
+            foreach (var bonus in orderedBonuses)
+            {
+                var text = DescribeEffectPlain(bonus, path);
+                if (string.IsNullOrEmpty(text) == false &&
+                    bonusTexts.Contains(text) == false)
+                {
+                    bonusTexts.Add(text);
+                }
+            }
+
+            var traitTexts = new List<string>();
+            if (isWeapon == true)
+            {
+                foreach (var baseValue in definition.Base)
+                {
+                    var trait = DescribeBaseTrait(baseValue);
+                    if (string.IsNullOrEmpty(trait) == false &&
+                        traitTexts.Contains(trait) == false)
+                    {
+                        traitTexts.Add(trait);
+                    }
+                }
+            }
+
+            // Lead bonuses, then the base traits, then the
+            // rest — both halves of the identity stay visible.
+            texts.AddRange(bonusTexts.Take(3));
+            texts.AddRange(traitTexts);
+            texts.AddRange(bonusTexts.Skip(3));
+
+            if (texts.Count == 0)
+            {
+                return null;
+            }
+
+            var shown = texts.Take(5).ToList();
+            var result = string.Join(", ", shown.ToArray());
+            if (texts.Count > 5)
+            {
+                result += ", +" + (texts.Count - 5) + " more";
+            }
+
+            return result;
+        }
+
+        private static string DescribeBaseTrait(GearBaseValue baseValue)
+        {
+            var last = LastSegment(baseValue.Attribute);
+            switch (last)
+            {
+                case "WeaponProjectilesPerShot":
+                    return baseValue.Value == 1
+                        ? null
+                        : FormatCount(baseValue.Value) + " projectiles per shot";
+                case "WeaponClipSize":
+                    return FormatCount(baseValue.Value) + "-round magazine";
+                case "WeaponFireInterval":
+                    return baseValue.Value > 0
+                        ? (1.0 / baseValue.Value).ToString("0.0", CultureInfo.InvariantCulture) + " shots/s"
+                        : null;
+                case "WeaponReloadSpeed":
+                    return baseValue.Value.ToString("0.0", CultureInfo.InvariantCulture) + "s reload";
+                case "WeaponShotCost":
+                    return baseValue.Value == 1
+                        ? null
+                        : FormatCount(baseValue.Value) + " ammo per shot";
+                default:
+                    return null;
+            }
+        }
+
+        private static string FormatCount(double value)
+        {
+            return value == Math.Floor(value)
+                ? ((long)value).ToString(CultureInfo.InvariantCulture)
+                : value.ToString("0.0", CultureInfo.InvariantCulture);
+        }
+
+        private static readonly Dictionary<string, string> _ManufacturerTexts =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        // What a manufacturer does: the signature traits its
+        // weapon types carry (bonuses present across most of
+        // the maker's types, at their typical value), plus
+        // the maker-only part effects its name unlocks. The
+        // maker's identity lives in its types in this data —
+        // WT_Jakobs_Sniper carries the crit bonus — so the
+        // signature is read from them, never invented.
+        public static string DescribeManufacturerEffects(string path)
+        {
+            if (string.IsNullOrEmpty(path) == true || path == "None" ||
+                path.IndexOf(".Manufacturers.", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                return null;
+            }
+
+            string cached;
+            if (_ManufacturerTexts.TryGetValue(path, out cached) == true)
+            {
+                return cached;
+            }
+
+            GearStatsData.EnsureLoaded();
+            var manu = LastSegment(path);
+
+            var definitions = new List<GearDefinition>();
+            foreach (var pair in GearStatsData.WeaponDefinitions)
+            {
+                if (PathHasToken(pair.Key, manu) == true)
+                {
+                    definitions.Add(pair.Value);
+                }
+            }
+
+            foreach (var pair in GearStatsData.ItemDefinitions)
+            {
+                if (PathHasToken(pair.Key, manu) == true)
+                {
+                    definitions.Add(pair.Value);
+                }
+            }
+
+            // Group bonuses by attribute+kind+slot; a signature
+            // trait is one most of the maker's types carry.
+            var groups = new Dictionary<string, List<double>>(StringComparer.Ordinal);
+            var groupEffects = new Dictionary<string, GearEffect>(StringComparer.Ordinal);
+            foreach (var definition in definitions)
+            {
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var bonus in definition.Bonuses)
+                {
+                    var key = (bonus.Attribute ?? "") + "|" + (bonus.Type ?? "") + "|" + (bonus.Slot ?? "");
+                    if (seen.Add(key) == false)
+                    {
+                        continue;
+                    }
+
+                    List<double> values;
+                    if (groups.TryGetValue(key, out values) == false)
+                    {
+                        values = new List<double>();
+                        groups[key] = values;
+                        groupEffects[key] = bonus;
+                    }
+
+                    values.Add(bonus.Value);
+                }
+            }
+
+            var threshold = definitions.Count >= 2
+                ? Math.Max(2, (definitions.Count + 1) / 2)
+                : 1;
+            var traits = groups
+                .Where(g => g.Value.Count >= threshold &&
+                    IsAccuracyPool(groupEffects[g.Key].Attribute) == false)
+                .OrderByDescending(g => groupEffects[g.Key].Type == "scale" ? 1 : 0)
+                .ThenByDescending(g => Math.Abs(Median(g.Value)))
+                .ThenByDescending(g => g.Value.Count)
+                .Take(3)
+                .Select(g =>
+                {
+                    var sample = groupEffects[g.Key];
+                    var synthetic = new GearEffect()
+                    {
+                        Attribute = sample.Attribute,
+                        Slot = sample.Slot,
+                        Type = sample.Type,
+                        Value = Median(g.Value),
+                        LevelScaled = sample.LevelScaled,
+                    };
+                    return DescribeEffectPlain(synthetic, path);
+                })
+                .Where(s => string.IsNullOrEmpty(s) == false)
+                .ToList();
+
+            var makerParts = 0;
+            foreach (var part in GearStatsData.WeaponParts.Values.Concat(GearStatsData.ItemParts.Values))
+            {
+                if (part.Effects.Any(e =>
+                        string.Equals(e.RestrictManu, manu, StringComparison.OrdinalIgnoreCase) == true) == true)
+                {
+                    makerParts++;
+                }
+            }
+
+            if (makerParts > 0)
+            {
+                traits.Add("maker-only effects on " + makerParts + " parts");
+            }
+
+            var result = traits.Count == 0 ? null : string.Join(", ", traits.ToArray());
+            _ManufacturerTexts[path] = result;
+            return result;
+        }
+
+        // Accuracy-pool values are plumbing (pool size/regen
+        // absolutes), not identity — rows skip them so the
+        // felt traits (crit, elemental, spread) lead.
+        private static bool IsAccuracyPool(string attribute)
+        {
+            return string.IsNullOrEmpty(attribute) == false &&
+                attribute.IndexOf("AccuracyResourcePool", StringComparison.Ordinal) >= 0;
+        }
+
+        private static bool PathHasToken(string path, string token)
+        {
+            var last = LastSegment(path);
+            return last.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries)
+                .Any(t => string.Equals(t, token, StringComparison.OrdinalIgnoreCase) == true);
+        }
+
+        private static double Median(List<double> values)
+        {
+            var sorted = values.OrderBy(v => v).ToList();
+            var mid = sorted.Count / 2;
+            return sorted.Count % 2 == 1
+                ? sorted[mid]
+                : (sorted[mid - 1] + sorted[mid]) / 2.0;
         }
 
         private static string DescribeClassModPart(ClassModPart part)
