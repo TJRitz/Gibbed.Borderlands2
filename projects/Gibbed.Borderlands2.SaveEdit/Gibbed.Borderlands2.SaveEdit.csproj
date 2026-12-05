@@ -40,6 +40,10 @@
     <!-- Added 2026-12-01 (TJRitz fork): Search Saves picks its scan
          folder with the Windows folder dialog. -->
     <Reference Include="System.Windows.Forms" />
+    <!-- Added 2026-12-05 (TJRitz fork): SDK Mods reads .sdkmod
+         zip archives. -->
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
