@@ -25,30 +25,58 @@ namespace Gibbed.Borderlands2.SaveEdit
     internal static class SyncAllHelper
     {
         // Raises one weapon to the cap. Returns true when it
-        // changed. Gear at or above the cap is untouched.
+        // changed. Every level field is raised on its own —
+        // ManufacturerGradeIndex AND GameStage (Terry, Dec 5
+        // 2026: sync every level, not just the main one) — so
+        // gear whose grade is at cap but whose game stage lags
+        // still gets its game stage brought up. Nothing is
+        // ever synced down.
         public static bool RaiseWeaponToCap(BaseWeaponViewModel weapon, int capLevel)
         {
-            if (weapon == null || weapon.ManufacturerGradeIndex >= capLevel)
+            if (weapon == null)
             {
                 return false;
             }
 
-            weapon.ManufacturerGradeIndex = capLevel;
-            weapon.GameStage = capLevel;
-            return true;
+            bool changed = false;
+            if (weapon.ManufacturerGradeIndex < capLevel)
+            {
+                weapon.ManufacturerGradeIndex = capLevel;
+                changed = true;
+            }
+
+            if (weapon.GameStage < capLevel)
+            {
+                weapon.GameStage = capLevel;
+                changed = true;
+            }
+
+            return changed;
         }
 
         // Raises one item to the cap. Returns true when it changed.
+        // Same every-level rule as weapons.
         public static bool RaiseItemToCap(BaseItemViewModel item, int capLevel)
         {
-            if (item == null || item.ManufacturerGradeIndex >= capLevel)
+            if (item == null)
             {
                 return false;
             }
 
-            item.ManufacturerGradeIndex = capLevel;
-            item.GameStage = capLevel;
-            return true;
+            bool changed = false;
+            if (item.ManufacturerGradeIndex < capLevel)
+            {
+                item.ManufacturerGradeIndex = capLevel;
+                changed = true;
+            }
+
+            if (item.GameStage < capLevel)
+            {
+                item.GameStage = capLevel;
+                changed = true;
+            }
+
+            return changed;
         }
 
         // Sync All over a tab's gear. raised counts weapons+items
