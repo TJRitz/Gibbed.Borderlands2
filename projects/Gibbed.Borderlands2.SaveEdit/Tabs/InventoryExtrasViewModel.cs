@@ -511,10 +511,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var data = playthrough.MissionData.FirstOrDefault(m => m.Mission == entry.Code);
                 var status = data == null
-                    ? "not started"
+                    ? "Not Started"
                     : data.NeedsRewards == true
-                        ? "complete — reward owed"
-                        : data.Status.ToString().ToLowerInvariant();
+                        ? "Complete — Reward Owed"
+                        : data.Status.ToString();
                 this.MissionRows.Add(new PendingMissionRow
                 {
                     Code = entry.Code,

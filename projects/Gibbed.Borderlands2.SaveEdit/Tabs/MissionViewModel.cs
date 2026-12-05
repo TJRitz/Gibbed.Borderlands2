@@ -616,16 +616,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 return dlcPackageId == 0
-                    ? "dlc"
-                    : string.Format("dlc pack {0}", dlcPackageId);
+                    ? "DLC"
+                    : string.Format("DLC Pack {0}", dlcPackageId);
             }
 
             if (IsStoryMission(code) == true)
             {
-                return "main story";
+                return "Main Story";
             }
 
-            return "side missions";
+            return "Side Missions";
         }
 
         // Group sort order: main story first, then side missions, then

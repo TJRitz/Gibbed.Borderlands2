@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -70,15 +70,17 @@
                TargetType="{x:Type Button}"
                BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Height"
-                    Value="18" />
+                    Value="32" />
+            <Setter Property="Width"
+                    Value="32" />
             <Setter Property="MinHeight"
-                    Value="18" />
+                    Value="32" />
             <Setter Property="Margin"
                     Value="2,0,2,4" />
             <Setter Property="Padding"
                     Value="0" />
             <Setter Property="FontSize"
-                    Value="11" />
+                    Value="12" />
             <Setter Property="Opacity"
                     Value="0.7" />
             <Setter Property="ToolTip"
@@ -182,13 +184,13 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal"
                         Margin="4,0,4,4">
-                <Button Content="add all skills"
+                <Button Content="Add All Skills"
                         Margin="0,0,8,0"
                         Padding="8,2,8,2"
                         ToolTip="Sets every regular skill to 5 and the action skill and 1-point skills to 1. Internal skills are left alone.">
                     <cal:Message.Attach>[Event Click] = [Action DoAddAllSkills]</cal:Message.Attach>
                 </Button>
-                <Button Content="respec skills"
+                <Button Content="Respec Skills"
                         Margin="0,0,8,0"
                         Padding="8,2,8,2"
                         ToolTip="Zeroes every spendable skill and refunds its points to the unspent pool, like the game's Quick Change respec but free. Internal skills are left alone.">

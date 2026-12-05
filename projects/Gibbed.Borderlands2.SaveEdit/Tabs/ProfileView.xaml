@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Borderlands 2 Save Editor - TJRitz fork addition (2026-11-29).
  *
  * Profile tab: Badass Rank / Tokens / Golden Keys editing for profile.bin.
@@ -61,7 +61,7 @@
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
                            FontWeight="Bold"
-                           Text="profile.bin is shared across ALL characters on this account. Editing it affects every character, not just the one currently open." />
+                           Text="Profile.bin is shared across ALL characters on this account. Editing it affects every character, not just the one currently open." />
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
                            Text="Back up profile.bin before saving. Deleting profile.bin wipes Badass Rank, Badass Tokens, golden keys, unlocked heads/skins, and Claptrap's stash." />
@@ -169,7 +169,7 @@
                         HorizontalAlignment="Left"
                         IsEnabled="{Binding Path=CanUnlockCustomizations}"
                         ToolTip="Unlock every head, character skin and vehicle skin for this game in the open profile — Fight for Sanctuary items included. Applies when you save the profile.">
-                    <Label Content="unlock all heads, skins &amp; vehicle skins" />
+                    <TextBlock Text="Unlock All Heads, Skins &amp; Vehicle Skins" />
                     <cal:Message.Attach>[Event Click] = [Action DoUnlockAllCustomizations]</cal:Message.Attach>
                 </Button>
                 <TextBlock Margin="3"
@@ -227,7 +227,7 @@
                                 <TextBlock Grid.Column="4"
                                            VerticalAlignment="Center"
                                            Foreground="{DynamicResource TjTextMuted}"
-                                           Text="tokens" />
+                                           Text="Tokens" />
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

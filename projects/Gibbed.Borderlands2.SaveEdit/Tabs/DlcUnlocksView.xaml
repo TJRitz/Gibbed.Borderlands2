@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Borderlands 2 Save Editor - TJRitz fork addition (2026-12-01).
  *
  * DLC Unlocks tab: per-DLC station/mission unlocks, OP10, and the
@@ -95,7 +95,7 @@
         <StackPanel Margin="10">
             <Border Style="{StaticResource DlcCardStyle}">
                 <StackPanel>
-                    <TextBlock Text="dlc unlocks"
+                    <TextBlock Text="DLC Unlocks"
                                Style="{StaticResource DlcCardHeadingStyle}" />
                     <TextBlock Style="{StaticResource DlcBodyTextStyle}"
                                Text="These edits unlock things in your save/profile. The game still checks that you own the DLC — areas, items and characters from DLC you don't own won't load." />
@@ -112,7 +112,7 @@
                     <StackPanel Orientation="Horizontal"
                                 Margin="0,6,0,0"
                                 Visibility="{Binding Path=ShowPlaythroughPicker, Converter={StaticResource BooleanToVisibilityConverter1}}">
-                        <TextBlock Text="mission edits apply to:"
+                        <TextBlock Text="Mission Edits Apply to:"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjText}" />
                         <ComboBox Margin="8,0,0,0"
@@ -155,42 +155,42 @@
                                            Visibility="{Binding Path=ShowWarning, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                            Text="{Binding Path=WarningText, Mode=OneWay}" />
                                 <WrapPanel Margin="0,4,0,0">
-                                    <Button Content="unlock stations"
+                                    <Button Content="Unlock Stations"
                                             Margin="0,0,6,6"
                                             Padding="10,4"
-                                            ToolTip="mark every fast travel station in this DLC as visited"
+                                            ToolTip="Mark every fast travel station in this DLC as visited"
                                             Visibility="{Binding Path=HasStations, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                             IsEnabled="{Binding Path=CanEditSave, Mode=OneWay}">
                                         <cal:Message.Attach>[Event Click] = [Action DoUnlockStations]</cal:Message.Attach>
                                     </Button>
-                                    <Button Content="complete missions"
+                                    <Button Content="Complete Missions"
                                             Margin="0,0,6,6"
                                             Padding="10,4"
-                                            ToolTip="set every mission in this DLC to complete (Borderlands 2 also adds missing chain missions); the raid mission is left ready to accept"
+                                            ToolTip="Set every mission in this DLC to complete (Borderlands 2 also adds missing chain missions); the raid mission is left ready to accept"
                                             Visibility="{Binding Path=HasMissions, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                             IsEnabled="{Binding Path=CanEditMissions, Mode=OneWay}">
                                         <cal:Message.Attach>[Event Click] = [Action DoCompleteMissions]</cal:Message.Attach>
                                     </Button>
-                                    <Button Content="reset missions"
+                                    <Button Content="Reset Missions"
                                             Margin="0,0,6,6"
                                             Padding="10,4"
-                                            ToolTip="set every mission in this DLC back to not started"
+                                            ToolTip="Set every mission in this DLC back to not started"
                                             Visibility="{Binding Path=HasMissions, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                             IsEnabled="{Binding Path=CanEditMissions, Mode=OneWay}">
                                         <cal:Message.Attach>[Event Click] = [Action DoResetMissions]</cal:Message.Attach>
                                     </Button>
-                                    <Button Content="unlock OP10"
+                                    <Button Content="Unlock OP10"
                                             Margin="0,0,6,6"
                                             Padding="10,4"
-                                            ToolTip="raise unlocked overpower levels to OP10"
+                                            ToolTip="Raise Unlocked Overpower Levels to OP10"
                                             Visibility="{Binding Path=ShowOp, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                             IsEnabled="{Binding Path=CanEditSave, Mode=OneWay}">
                                         <cal:Message.Attach>[Event Click] = [Action DoUnlockOp10]</cal:Message.Attach>
                                     </Button>
-                                    <Button Content="unlock heads, skins &amp; vehicle skins (profile)"
+                                    <Button Content="Unlock Heads, Skins &amp; Vehicle Skins (Profile)"
                                             Margin="0,0,6,6"
                                             Padding="10,4"
-                                            ToolTip="unlock every head, character skin and vehicle skin in profile.bin — all-or-nothing, see the profile card below"
+                                            ToolTip="Unlock every head, character skin and vehicle skin in profile.bin — all-or-nothing, see the profile card below"
                                             Visibility="{Binding Path=ShowProfileAction, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                             IsEnabled="{Binding Path=CanUnlockProfile, Mode=OneWay}">
                                         <cal:Message.Attach>[Event Click] = [Action DoUnlockProfileCustomizations]</cal:Message.Attach>
@@ -203,15 +203,15 @@
             </ItemsControl>
             <Border Style="{StaticResource DlcCardStyle}">
                 <StackPanel>
-                    <TextBlock Text="heads, skins &amp; vehicle skins (profile)"
+                    <TextBlock Text="Heads, Skins &amp; Vehicle Skins (Profile)"
                                Style="{StaticResource DlcCardHeadingStyle}" />
                     <TextBlock Style="{StaticResource DlcBodyTextStyle}"
                                Text="{Binding Path=ProfileStatusText, Mode=OneWay}" />
-                    <Button Content="unlock all heads, skins &amp; vehicle skins"
+                    <Button Content="Unlock All Heads, Skins &amp; Vehicle Skins"
                             HorizontalAlignment="Left"
                             Margin="0,4,0,0"
                             Padding="10,4"
-                            ToolTip="fill the profile's customization record (0x062c) so every head, character skin and vehicle skin is unlocked, Fight for Sanctuary items included — applies when you save the profile"
+                            ToolTip="Fill the profile's customization record (0x062c) so every head, character skin and vehicle skin is unlocked, Fight for Sanctuary items included — applies when you save the profile"
                             IsEnabled="{Binding Path=CanUnlockProfile, Mode=OneWay}">
                         <cal:Message.Attach>[Event Click] = [Action DoUnlockProfileCustomizations]</cal:Message.Attach>
                     </Button>

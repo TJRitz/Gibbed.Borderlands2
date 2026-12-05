@@ -78,17 +78,17 @@
     <ScrollViewer Background="{DynamicResource TjBackground}"
                   VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="12,8,12,12">
-            <TextBlock Text="settings"
+            <TextBlock Text="Settings"
                        FontSize="18"
                        FontWeight="Bold"
                        Foreground="{DynamicResource TjText}" />
-            <TextBlock Text="made with love by TJ and Aurora"
+            <TextBlock Text="Made with Love by TJ and Aurora"
                        Margin="0,2,0,0"
                        Foreground="{DynamicResource TjTextMuted}" />
 
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel>
-                    <TextBlock Text="your files"
+                    <TextBlock Text="Your Files"
                                FontWeight="Bold"
                                FontSize="14"
                                Foreground="{DynamicResource TjAccent}" />
@@ -105,7 +105,7 @@
                             <TextBlock Text="Save backups"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjText}" />
-                            <TextBlock Text="a backup copy of every save you open, made before anything changes it"
+                            <TextBlock Text="A backup copy of every save you open, made before anything changes it"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjTextMuted}" />
                             <TextBlock Text="{Binding Path=SaveBackupsPath}"
@@ -127,7 +127,7 @@
                             <TextBlock Text="Borderlands 1 saves (original 2009 GOTY)"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjText}" />
-                            <TextBlock Text="where the original BL1 keeps its saves — its own folder, separate from Enhanced"
+                            <TextBlock Text="Where the original BL1 keeps its saves — its own folder, separate from Enhanced"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjTextMuted}" />
                             <TextBlock Text="{Binding Path=Bl1OriginalSaveFolderPath}"
@@ -149,7 +149,7 @@
                             <TextBlock Text="Borderlands 1 saves (GOTY Enhanced)"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjText}" />
-                            <TextBlock Text="where Enhanced keeps its saves — its own folder, separate from the original"
+                            <TextBlock Text="Where Enhanced keeps its saves — its own folder, separate from the original"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjTextMuted}" />
                             <TextBlock Text="{Binding Path=Bl1EnhancedSaveFolderPath}"
@@ -171,7 +171,7 @@
                             <TextBlock Text="Borderlands 2 saves"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjText}" />
-                            <TextBlock Text="where the game keeps your BL2 saves"
+                            <TextBlock Text="Where the Game Keeps Your BL2 Saves"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjTextMuted}" />
                             <TextBlock Text="{Binding Path=Bl2SaveFolderPath}"
@@ -193,7 +193,7 @@
                             <TextBlock Text="Pre-Sequel saves"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjText}" />
-                            <TextBlock Text="where the game keeps your TPS saves"
+                            <TextBlock Text="Where the Game Keeps Your TPS Saves"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjTextMuted}" />
                             <TextBlock Text="{Binding Path=TpsSaveFolderPath}"
@@ -215,7 +215,7 @@
                             <TextBlock Text="Game exe backups"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjText}" />
-                            <TextBlock Text="the original game exes Game Patches backs up before patching"
+                            <TextBlock Text="The original game exes Game Patches backs up before patching"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjTextMuted}" />
                             <TextBlock Text="{Binding Path=GameBackupsPath}"
@@ -237,7 +237,7 @@
                             <TextBlock Text="Error log"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjText}" />
-                            <TextBlock Text="the log file behind the Error Log section"
+                            <TextBlock Text="The log file behind the Error Log section"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjTextMuted}" />
                             <TextBlock Text="{Binding Path=ErrorLogFolderPath}"
@@ -259,7 +259,7 @@
                             <TextBlock Text="Community screenshots"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjText}" />
-                            <TextBlock Text="screenshots cached for TJ's Picks and community items"
+                            <TextBlock Text="Screenshots cached for TJ's Picks and community items"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjTextMuted}" />
                             <TextBlock Text="{Binding Path=CommunityScreenshotsPath}"
@@ -281,7 +281,7 @@
                             <TextBlock Text="Settings and everything else"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjText}" />
-                            <TextBlock Text="your settings file (SaveEdit.settings.json) and the rest of the editor's data"
+                            <TextBlock Text="Your settings file (SaveEdit.settings.json) and the rest of the editor's data"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjTextMuted}" />
                             <TextBlock Text="{Binding Path=AppDataFolderPath}"
@@ -303,7 +303,7 @@
                             <TextBlock Text="Install folder"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjText}" />
-                            <TextBlock Text="where this copy of the editor itself lives"
+                            <TextBlock Text="Where this copy of the editor itself lives"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjTextMuted}" />
                             <TextBlock Text="{Binding Path=InstallFolderPath}"
@@ -321,10 +321,10 @@
 
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel>
-                    <TextBlock Text="appearance"
+                    <TextBlock Text="Appearance"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="theme set:"
+                        <Label Content="Theme Set:"
                                Width="110"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -335,7 +335,7 @@
                                     Foreground="{DynamicResource TjText}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="theme:"
+                        <Label Content="Theme:"
                                Width="110"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -346,7 +346,7 @@
                                     Foreground="{DynamicResource TjText}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="text size:"
+                        <Label Content="Text Size:"
                                Width="110"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -356,7 +356,7 @@
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
                     </StackPanel>
-                    <TextBlock Text="ninety-one looks. five presets, twelve Weeknd album themes, six Vault Hunters, seven manufacturers, thirty-four locations, ten rarities, sixteen characters, or Custom to pick your own colours."
+                    <TextBlock Text="Ninety-one looks. five presets, twelve Weeknd album themes, six Vault Hunters, seven manufacturers, thirty-four locations, ten rarities, sixteen characters, or Custom to pick your own colours."
                                Margin="0,2,0,0"
                                Foreground="{DynamicResource TjTextMuted}" />
                 </StackPanel>
@@ -367,10 +367,10 @@
                  tabs instead. -->
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel>
-                    <TextBlock Text="navigation"
+                    <TextBlock Text="Navigation"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="navigation:"
+                        <Label Content="Navigation:"
                                Width="110"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -380,13 +380,13 @@
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
                     </StackPanel>
-                    <TextBlock Text="dropdown is the section picker in the top bar. tabs brings back a row of section tabs instead - scroll sideways to see them all."
+                    <TextBlock Text="Dropdown is the section picker in the top bar. tabs brings back a row of section tabs instead - scroll sideways to see them all."
                                Margin="0,2,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
                     <StackPanel Style="{StaticResource SettingsRowStyle}"
                                 Margin="0,8,0,0">
-                        <Label Content="action buttons:"
+                        <Label Content="Action Buttons:"
                                Width="110"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -396,13 +396,13 @@
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
                     </StackPanel>
-                    <TextBlock Text="buttons shows every backpack/bank action as its own button. menus groups them into gear and slots dropdowns so the toolbar stays short."
+                    <TextBlock Text="Buttons shows every backpack/bank action as its own button. menus groups them into gear and slots dropdowns so the toolbar stays short."
                                Margin="0,2,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
                     <StackPanel Style="{StaticResource SettingsRowStyle}"
                                 Margin="0,8,0,0">
-                        <Label Content="inventory layout:"
+                        <Label Content="Inventory Layout:"
                                Width="110"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -415,7 +415,7 @@
                             <ComboBoxItem Content="Workspace" />
                         </ComboBox>
                     </StackPanel>
-                    <TextBlock Text="how the Inventory section lays out your backpack, bank and tools. view picker: one job at a time gets the whole stage, chosen from the top bar. collapsible panels: backpack and bank fold away, tools below. workspace: lists own their width and item details slide over the list. applies right away."
+                    <TextBlock Text="How the Inventory section lays out your backpack, bank and tools. view picker: one job at a time gets the whole stage, chosen from the top bar. collapsible panels: backpack and bank fold away, tools below. workspace: lists own their width and item details slide over the list. applies right away."
                                Margin="0,2,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -425,194 +425,194 @@
             <Border Style="{StaticResource SettingsCardStyle}"
                     Visibility="{Binding Path=IsCustomTheme, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel>
-                    <TextBlock Text="custom theme"
+                    <TextBlock Text="Custom Theme"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
-                    <TextBlock Text="pick your own colours for everything. they apply live as soon as you change them, and they stay saved."
+                    <TextBlock Text="Pick your own colours for everything. they apply live as soon as you change them, and they stay saved."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="background:"
+                        <Label Content="Background:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomBackground, Mode=TwoWay}" />
-                        <TextBlock Text="window background"
+                        <TextBlock Text="Window Background"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                 </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="surface:"
+                        <Label Content="Surface:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomSurface, Mode=TwoWay}" />
-                        <TextBlock Text="tab &amp; toolbar background"
+                        <TextBlock Text="Tab &amp; Toolbar Background"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="muted surface:"
+                        <Label Content="Muted Surface:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomSurfaceMuted, Mode=TwoWay}" />
-                        <TextBlock Text="muted panels"
+                        <TextBlock Text="Muted Panels"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="text:"
+                        <Label Content="Text:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomText, Mode=TwoWay}" />
-                        <TextBlock Text="main text"
+                        <TextBlock Text="Main Text"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="muted text:"
+                        <Label Content="Muted Text:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomTextMuted, Mode=TwoWay}" />
-                        <TextBlock Text="secondary text"
+                        <TextBlock Text="Secondary Text"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="disabled text:"
+                        <Label Content="Disabled Text:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomDisabledText, Mode=TwoWay}" />
-                        <TextBlock Text="greyed-out text"
+                        <TextBlock Text="Greyed-Out Text"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="accent:"
+                        <Label Content="Accent:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomAccent, Mode=TwoWay}" />
-                        <TextBlock Text="highlights, headings, caret"
+                        <TextBlock Text="Highlights, Headings, Caret"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="accent text:"
+                        <Label Content="Accent Text:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomAccentText, Mode=TwoWay}" />
-                        <TextBlock Text="text on the accent colour"
+                        <TextBlock Text="Text on the Accent Colour"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="dark accent:"
+                        <Label Content="Dark Accent:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomAccentDark, Mode=TwoWay}" />
-                        <TextBlock Text="selected tab &amp; item"
+                        <TextBlock Text="Selected Tab &amp; Item"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="border:"
+                        <Label Content="Border:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomBorder, Mode=TwoWay}" />
-                        <TextBlock Text="borders &amp; dividers"
+                        <TextBlock Text="Borders &amp; Dividers"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="selection:"
+                        <Label Content="Selection:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomSelection, Mode=TwoWay}" />
-                        <TextBlock Text="selection highlight"
+                        <TextBlock Text="Selection Highlight"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="selection text:"
+                        <Label Content="Selection Text:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomSelectionText, Mode=TwoWay}" />
-                        <TextBlock Text="text on a selection"
+                        <TextBlock Text="Text on a Selection"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="button:"
+                        <Label Content="Button:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomButtonBackground, Mode=TwoWay}" />
-                        <TextBlock Text="button background"
+                        <TextBlock Text="Button Background"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="button hover:"
+                        <Label Content="Button Hover:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomButtonHover, Mode=TwoWay}" />
-                        <TextBlock Text="button when hovered"
+                        <TextBlock Text="Button When Hovered"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="control:"
+                        <Label Content="Control:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
                         <xctk:ColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomControlBackground, Mode=TwoWay}" />
-                        <TextBlock Text="text box &amp; combo box background"
+                        <TextBlock Text="Text Box &amp; Combo Box Background"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="title font:"
+                        <Label Content="Title Font:"
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -621,13 +621,13 @@
                                   SelectedItem="{Binding Path=CustomTitleFont, Mode=TwoWay}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
-                        <TextBlock Text="the big theme name at the top right"
+                        <TextBlock Text="The big theme name at the top right"
                                    Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
                     <Button x:Name="ResetCustomTheme"
-                            Content="reset custom colours to Borderlands Orange"
+                            Content="Reset Custom Colours to Borderlands Orange"
                             Margin="0,6,0,0"
                             HorizontalAlignment="Left"
                             Padding="8,4" />
@@ -636,9 +636,9 @@
 
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel>
-                    <TextBlock Text="hide sections"
+                    <TextBlock Text="Hide Sections"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
-            <TextBlock Text="check a section to hide it from the section dropdown. uncheck it to bring it back."
+            <TextBlock Text="Check a section to hide it from the section dropdown. uncheck it to bring it back."
                        Margin="0,0,0,4"
                        TextWrapping="Wrap"
                        Foreground="{DynamicResource TjTextMuted}" />
@@ -671,37 +671,37 @@
 
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel>
-                    <TextBlock Text="editor"
+                    <TextBlock Text="Editor"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
-                    <CheckBox Content="maximize window on open"
+                    <CheckBox Content="Maximize Window on Open"
                               Margin="0,2,0,2"
                               Foreground="{DynamicResource TjText}"
                               IsChecked="{Binding Path=AutoMaximize, Mode=TwoWay}" />
-                    <CheckBox Content="check for updates on startup"
+                    <CheckBox Content="Check for Updates on Startup"
                               Margin="0,2,0,2"
                               Foreground="{DynamicResource TjText}"
                               IsChecked="{Binding Path=CheckForUpdatesOnStartup, Mode=TwoWay}" />
-                    <CheckBox Content="install updates automatically (when the startup check finds one, it downloads and installs itself — no clicking)"
+                    <CheckBox Content="Install updates automatically (when the startup check finds one, it downloads and installs itself — no clicking)"
                               Margin="16,2,0,2"
                               Foreground="{DynamicResource TjText}"
                               IsChecked="{Binding Path=AutoInstallUpdates, Mode=TwoWay}" />
-                    <CheckBox Content="back up saves when opening them"
+                    <CheckBox Content="Back Up Saves When Opening Them"
                               Margin="0,2,0,2"
                               Foreground="{DynamicResource TjText}"
                               IsChecked="{Binding Path=AutoBackupOnOpen, Mode=TwoWay}" />
-                    <CheckBox Content="remember the last folder you opened a save from"
+                    <CheckBox Content="Remember the last folder you opened a save from"
                               Margin="0,2,0,2"
                               Foreground="{DynamicResource TjText}"
                               IsChecked="{Binding Path=RememberLastFolder, Mode=TwoWay}" />
-                    <CheckBox Content="ask before overwriting a save"
+                    <CheckBox Content="Ask Before Overwriting a Save"
                               Margin="0,2,0,2"
                               Foreground="{DynamicResource TjText}"
                               IsChecked="{Binding Path=ConfirmBeforeOverwrite, Mode=TwoWay}" />
-                    <CheckBox Content="highlight black-rarity items"
+                    <CheckBox Content="Highlight Black-Rarity Items"
                               Margin="0,2,0,2"
                               Foreground="{DynamicResource TjText}"
                               IsChecked="{Binding Path=HighlightBlackRarityItems, Mode=TwoWay}" />
-                    <TextBlock Text="gear that fails the sanity check — illegal parts for its balance, the hybrids the game deletes on load — stands out in the Backpack and Bank lists with a warning icon and bold italic warning-coloured text. turn this off for a plain list. the sanity checker box on the Backpack and Bank toolbars still turns the check itself off."
+                    <TextBlock Text="Gear that fails the sanity check — illegal parts for its balance, the hybrids the game deletes on load — stands out in the Backpack and Bank lists with a warning icon and bold italic warning-coloured text. turn this off for a plain list. the sanity checker box on the Backpack and Bank toolbars still turns the check itself off."
                                Margin="0,0,0,2"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -717,14 +717,14 @@
                  before patching, and Restore puts it back. -->
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel>
-                    <TextBlock Text="game patches"
+                    <TextBlock Text="Game Patches"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
-                    <TextBlock Text="patch the game itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. Borderlands 2: weapons and items (shields, grenades, class mods, relics) are both covered. The Pre-Sequel: weapons and items (shields, grenades, class mods, Oz kits) are both covered too — the item check uses the same call-site pattern as Borderlands 2, and the editor only patches when that pattern matches your exe exactly once. the console section below turns on the in-game console for both games — the `set` command, no auto-`say`, and your choice of console key. the array limit section removes the game's 100-entry array cap, so big text mods load whole. the infinite ammo section stops ammo pools (grenades included) from going down when you fire, so your reserve never empties. the currency caps section raises how much cash, eridium and tokens a character can hold, the backpack &amp; bank space section raises how many slots the game allows once the matching SDUs are bought, and the max level section raises the level cap past the stock 80 (Borderlands 2) / 70 (The Pre-Sequel), with enemies scaling along."
+                    <TextBlock Text="Patch the game itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. Borderlands 2: weapons and items (shields, grenades, class mods, relics) are both covered. The Pre-Sequel: weapons and items (shields, grenades, class mods, Oz kits) are both covered too — the item check uses the same call-site pattern as Borderlands 2, and the editor only patches when that pattern matches your exe exactly once. the console section below turns on the in-game console for both games — the `set` command, no auto-`say`, and your choice of console key. the array limit section removes the game's 100-entry array cap, so big text mods load whole. the infinite ammo section stops ammo pools (grenades included) from going down when you fire, so your reserve never empties. the currency caps section raises how much cash, eridium and tokens a character can hold, the backpack &amp; bank space section raises how many slots the game allows once the matching SDUs are bought, and the max level section raises the level cap past the stock 80 (Borderlands 2) / 70 (The Pre-Sequel), with enemies scaling along."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="game:"
+                        <Label Content="Game:"
                                Width="110"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -738,7 +738,7 @@
                         </ComboBox>
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="game exe:"
+                        <Label Content="Game EXE:"
                                Width="110"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -748,7 +748,7 @@
                                  Background="{DynamicResource TjControlBackground}"
                                  Foreground="{DynamicResource TjText}" />
                         <Button x:Name="BrowseForGameExe"
-                                Content="browse…"
+                                Content="Browse…"
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                     </StackPanel>
@@ -763,22 +763,22 @@
                     <StackPanel Style="{StaticResource SettingsRowStyle}"
                                 Margin="0,8,0,0">
                         <Button x:Name="DisableSanityCheck"
-                                Content="disable sanity check"
+                                Content="Disable Sanity Check"
                                 Padding="8,4" />
                         <Button x:Name="RestoreGameExe"
-                                Content="restore original"
+                                Content="Restore Original"
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                         <Button x:Name="RefreshGamePatchState"
-                                Content="check again"
+                                Content="Check Again"
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                     </StackPanel>
-                    <TextBlock Text="console"
+                    <TextBlock Text="Console"
                                Margin="0,12,0,2"
                                FontWeight="Bold"
                                Foreground="{DynamicResource TjText}" />
-                    <TextBlock Text="turn on the in-game console — the same edits the Hex Multitool makes. the `set` command is how text mods run in game, and removing the auto-`say` prefix stops the game turning your console commands into chat text. the standalone Assault on Dragon Keep game is never patched here: the `set` edit breaks it, so this only ever touches Borderlands 2 and The Pre-Sequel."
+                    <TextBlock Text="Turn on the in-game console — the same edits the Hex Multitool makes. the `set` command is how text mods run in game, and removing the auto-`say` prefix stops the game turning your console commands into chat text. the standalone Assault on Dragon Keep game is never patched here: the `set` edit breaks it, so this only ever touches Borderlands 2 and The Pre-Sequel."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -787,7 +787,7 @@
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjText}" />
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="console key:"
+                        <Label Content="Console Key:"
                                Width="110"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -801,18 +801,18 @@
                     <StackPanel Style="{StaticResource SettingsRowStyle}"
                                 Margin="0,8,0,0">
                         <Button x:Name="EnableConsole"
-                                Content="enable console"
+                                Content="Enable Console"
                                 Padding="8,4" />
                         <Button x:Name="RestoreConsole"
-                                Content="restore console"
+                                Content="Restore Console"
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                     </StackPanel>
-                    <TextBlock Text="array limit"
+                    <TextBlock Text="Array Limit"
                                Margin="0,12,0,2"
                                FontWeight="Bold"
                                Foreground="{DynamicResource TjText}" />
-                    <TextBlock Text="the game cuts off any console array longer than 100 entries, which breaks big text mods. remove the cap and its warning message and large mods load past the limit whole. if an older tool already patched this the old way, the rows below say so — those bytes still print the warning at exactly 100 entries, and Remove upgrades them to the modern form."
+                    <TextBlock Text="The game cuts off any console array longer than 100 entries, which breaks big text mods. remove the cap and its warning message and large mods load past the limit whole. if an older tool already patched this the old way, the rows below say so — those bytes still print the warning at exactly 100 entries, and Remove upgrades them to the modern form."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -823,18 +823,18 @@
                     <StackPanel Style="{StaticResource SettingsRowStyle}"
                                 Margin="0,8,0,0">
                         <Button x:Name="RemoveArrayLimit"
-                                Content="remove array limit"
+                                Content="Remove Array Limit"
                                 Padding="8,4" />
                         <Button x:Name="RestoreArrayLimit"
-                                Content="restore array limit"
+                                Content="Restore Array Limit"
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                     </StackPanel>
-                    <TextBlock Text="infinite ammo"
+                    <TextBlock Text="Infinite Ammo"
                                Margin="0,12,0,2"
                                FontWeight="Bold"
                                Foreground="{DynamicResource TjText}" />
-                    <TextBlock Text="ammo pools (grenades included) stop going down when you fire, so your reserve never empties. the clip still counts down and reloads like normal — the reload just always refills from a reserve that never runs out. health, shields, oxygen and experience are untouched. if a pool is empty when you turn this on, pick up that ammo once and it never runs out from there. the patch is found by byte pattern against real game builds and refused on any exe it can't verify, like the other patches here."
+                    <TextBlock Text="Ammo pools (grenades included) stop going down when you fire, so your reserve never empties. the clip still counts down and reloads like normal — the reload just always refills from a reserve that never runs out. health, shields, oxygen and experience are untouched. if a pool is empty when you turn this on, pick up that ammo once and it never runs out from there. the patch is found by byte pattern against real game builds and refused on any exe it can't verify, like the other patches here."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -845,18 +845,18 @@
                     <StackPanel Style="{StaticResource SettingsRowStyle}"
                                 Margin="0,8,0,0">
                         <Button x:Name="EnableInfiniteAmmo"
-                                Content="enable infinite ammo"
+                                Content="Enable Infinite Ammo"
                                 Padding="8,4" />
                         <Button x:Name="RestoreInfiniteAmmo"
-                                Content="restore infinite ammo"
+                                Content="Restore Infinite Ammo"
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                     </StackPanel>
-                    <TextBlock Text="currency caps"
+                    <TextBlock Text="Currency Caps"
                                Margin="0,12,0,2"
                                FontWeight="Bold"
                                Foreground="{DynamicResource TjText}" />
-                    <TextBlock Text="raise how much cash, eridium and tokens a character can hold before the game stops counting. the caps live in a constant table in the exe — the same numbers the Hex Multitool edits. the table has to match exactly once and every current cap has to look sane, or nothing is written. type the new caps below (stock or higher, up to 999,999,999) and apply."
+                    <TextBlock Text="Raise how much cash, eridium and tokens a character can hold before the game stops counting. the caps live in a constant table in the exe — the same numbers the Hex Multitool edits. the table has to match exactly once and every current cap has to look sane, or nothing is written. type the new caps below (stock or higher, up to 999,999,999) and apply."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -865,7 +865,7 @@
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjText}" />
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="cash cap:"
+                        <Label Content="Cash Cap:"
                                Width="140"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -877,7 +877,7 @@
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}"
                                 Visibility="{Binding Path=EridiumCapVisibility}">
-                        <Label Content="eridium cap:"
+                        <Label Content="Eridium Cap:"
                                Width="140"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -889,7 +889,7 @@
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}"
                                 Visibility="{Binding Path=MoonstoneCapVisibility}">
-                        <Label Content="moonstone cap:"
+                        <Label Content="Moonstone Cap:"
                                Width="140"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -901,7 +901,7 @@
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}"
                                 Visibility="{Binding Path=TorgueCapVisibility}">
-                        <Label Content="torgue token cap:"
+                        <Label Content="Torgue Token Cap:"
                                Width="140"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -913,7 +913,7 @@
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}"
                                 Visibility="{Binding Path=SeraphCapVisibility}">
-                        <Label Content="seraph crystal cap:"
+                        <Label Content="Seraph Crystal Cap:"
                                Width="140"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -926,18 +926,18 @@
                     <StackPanel Style="{StaticResource SettingsRowStyle}"
                                 Margin="0,8,0,0">
                         <Button x:Name="ApplyCurrencyCaps"
-                                Content="apply currency caps"
+                                Content="Apply Currency Caps"
                                 Padding="8,4" />
                         <Button x:Name="RestoreCurrencyCaps"
-                                Content="restore currency caps"
+                                Content="Restore Currency Caps"
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                     </StackPanel>
-                    <TextBlock Text="backpack &amp; bank space"
+                    <TextBlock Text="Backpack &amp; Bank Space"
                                Margin="0,12,0,2"
                                FontWeight="Bold"
                                Foreground="{DynamicResource TjText}" />
-                    <TextBlock Text="raise how many backpack and bank slots the game allows. the bigger space takes over once the matching SDUs are bought in game — buy the SDUs and the extra slots open up. gear already in an oversized backpack stays put if you restore; you just can't add more until it's under the restored space."
+                    <TextBlock Text="Raise how many backpack and bank slots the game allows. the bigger space takes over once the matching SDUs are bought in game — buy the SDUs and the extra slots open up. gear already in an oversized backpack stays put if you restore; you just can't add more until it's under the restored space."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -946,7 +946,7 @@
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjText}" />
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="backpack space:"
+                        <Label Content="Backpack Space:"
                                Width="140"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -957,7 +957,7 @@
                                  Foreground="{DynamicResource TjText}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="bank space:"
+                        <Label Content="Bank Space:"
                                Width="140"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -970,18 +970,18 @@
                     <StackPanel Style="{StaticResource SettingsRowStyle}"
                                 Margin="0,8,0,0">
                         <Button x:Name="ApplyBackpackSpace"
-                                Content="apply space"
+                                Content="Apply Space"
                                 Padding="8,4" />
                         <Button x:Name="RestoreBackpackSpace"
-                                Content="restore space"
+                                Content="Restore Space"
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                     </StackPanel>
-                    <TextBlock Text="max level"
+                    <TextBlock Text="Max Level"
                                Margin="0,12,0,2"
                                FontWeight="Bold"
                                Foreground="{DynamicResource TjText}" />
-                    <TextBlock Text="raise the level cap past the stock 80 in Borderlands 2 / 70 in The Pre-Sequel — characters keep leveling and enemies scale with them. characters already above the cap keep their level and gear if you restore; they just stop gaining levels. Borderlands 2: OP levels add on top of the cap, so keep max level + OP at 100 or below — the editor warns you when the number you type crosses that line."
+                    <TextBlock Text="Raise the level cap past the stock 80 in Borderlands 2 / 70 in The Pre-Sequel — characters keep leveling and enemies scale with them. characters already above the cap keep their level and gear if you restore; they just stop gaining levels. Borderlands 2: OP levels add on top of the cap, so keep max level + OP at 100 or below — the editor warns you when the number you type crosses that line."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -990,7 +990,7 @@
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjText}" />
                     <StackPanel Style="{StaticResource SettingsRowStyle}">
-                        <Label Content="max level:"
+                        <Label Content="Max Level:"
                                Width="140"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
@@ -1008,14 +1008,14 @@
                     <StackPanel Style="{StaticResource SettingsRowStyle}"
                                 Margin="0,8,0,0">
                         <Button x:Name="ApplyMaxLevel"
-                                Content="apply max level"
+                                Content="Apply Max Level"
                                 Padding="8,4" />
                         <Button x:Name="RestoreMaxLevel"
-                                Content="restore max level"
+                                Content="Restore Max Level"
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                     </StackPanel>
-                    <TextBlock Text="how it stays safe: the game must be closed, the patch is found by byte pattern (never a guessed offset) and refused if it doesn't match exactly once, a timestamped backup of the game exe is written and verified before anything changes, and the patched exe is re-checked byte-for-byte afterwards — if anything looks wrong, the backup goes straight back. restore copies that backup back over the exe. the console key is written to WillowInput.ini with its own backup first, restore console puts the exe and the ini back, restore array limit puts the cap back, and restore infinite ammo puts stock ammo behaviour back. currency caps and backpack &amp; bank space are numbers in the exe, so the editor also remembers the numbers that were there before it first changed them — restore currency caps and restore space write those exact numbers back. max level works the same way: the editor remembers the exact stock bytes before it first raises the cap, and restore max level writes them back."
+                    <TextBlock Text="How it stays safe: the game must be closed, the patch is found by byte pattern (never a guessed offset) and refused if it doesn't match exactly once, a timestamped backup of the game exe is written and verified before anything changes, and the patched exe is re-checked byte-for-byte afterwards — if anything looks wrong, the backup goes straight back. restore copies that backup back over the exe. the console key is written to WillowInput.ini with its own backup first, restore console puts the exe and the ini back, restore array limit puts the cap back, and restore infinite ammo puts stock ammo behaviour back. currency caps and backpack &amp; bank space are numbers in the exe, so the editor also remembers the numbers that were there before it first changed them — restore currency caps and restore space write those exact numbers back. max level works the same way: the editor remembers the exact stock bytes before it first raises the cap, and restore max level writes them back."
                                Margin="0,8,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -1027,7 +1027,7 @@
                  game exe; shares the Game Patches game selector. -->
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel>
-                    <TextBlock Text="text mods"
+                    <TextBlock Text="Text Mods"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
                     <TextBlock Text="BLCMM-style text mods for the game picked on the Game Patches card above. Add .txt mod files, tick the ones you want (order matters — later mods win where two set the same thing), and deploy merges them into TJMods.txt beside the game exe. In game, open the console at the title screen and run exec TJMods.txt — re-run it each session, text mods don't persist. Deploy backs up any TJMods.txt it replaces, and remove puts that backup back."
                                Margin="0,0,0,4"
@@ -1088,18 +1088,18 @@
                     <StackPanel Orientation="Horizontal"
                                 Margin="0,8,0,0">
                         <Button x:Name="AddTextMod"
-                                Content="add mod files…"
+                                Content="Add Mod Files…"
                                 Padding="8,4" />
                         <Button x:Name="DeployTextMods"
-                                Content="deploy ticked mods"
+                                Content="Deploy Ticked Mods"
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                         <Button x:Name="RemoveDeployedTextMods"
-                                Content="remove deployed file"
+                                Content="Remove Deployed File"
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                         <Button x:Name="OpenTextModsFolder"
-                                Content="open library folder"
+                                Content="Open Library Folder"
                                 Margin="8,0,0,0"
                                 Padding="8,4" />
                     </StackPanel>
@@ -1120,9 +1120,9 @@
                  tooltips. -->
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel>
-                    <TextBlock Text="keyboard shortcuts"
+                    <TextBlock Text="Keyboard Shortcuts"
                                Style="{StaticResource SettingsCardHeadingStyle}" />
-                    <TextBlock Text="every shortcut in the editor, in one place."
+                    <TextBlock Text="Every shortcut in the editor, in one place."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -1130,7 +1130,7 @@
                         <TextBlock Text="Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource TjText}" />
-                        <TextBlock Text="new save, open save, save, save as. these work everywhere."
+                        <TextBlock Text="New save, open save, save, save as. these work everywhere."
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
@@ -1138,7 +1138,7 @@
                         <TextBlock Text="C, D, B, Delete — Backpack and Bank lists"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource TjText}" />
-                        <TextBlock Text="copy codes, duplicate, add to bank (or add to backpack in the Bank), delete. they act on your multi-selection if you have one, otherwise your ticked slots, otherwise the selected slot — the same as the toolbar buttons. the list has to be focused first, so click a row, then press the key."
+                        <TextBlock Text="Copy codes, duplicate, add to bank (or add to backpack in the Bank), delete. they act on your multi-selection if you have one, otherwise your ticked slots, otherwise the selected slot — the same as the toolbar buttons. the list has to be focused first, so click a row, then press the key."
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
@@ -1146,7 +1146,7 @@
                         <TextBlock Text="Ctrl+C, Ctrl+D, Ctrl+B, Ctrl+Delete — Backpack and Bank lists"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource TjText}" />
-                        <TextBlock Text="the same four actions, but only on the selected slot (or every slot in a multi-selection). ticked slots are ignored — this is what the right-click menu does, and the menu shows these keys."
+                        <TextBlock Text="The same four actions, but only on the selected slot (or every slot in a multi-selection). ticked slots are ignored — this is what the right-click menu does, and the menu shows these keys."
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
@@ -1154,7 +1154,7 @@
                         <TextBlock Text="Ctrl+V — Backpack and Bank"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource TjText}" />
-                        <TextBlock Text="paste BL2 codes from the clipboard into the list. in a text box (like the prefix and title boxes) Ctrl+V still pastes text normally."
+                        <TextBlock Text="Paste BL2 codes from the clipboard into the list. in a text box (like the prefix and title boxes) Ctrl+V still pastes text normally."
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
@@ -1162,18 +1162,18 @@
                         <TextBlock Text="Ctrl+C — Hybrid"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource TjText}" />
-                        <TextBlock Text="copy the BL2 code for the weapon or item you are building, same as the Copy Code button. in a number box Ctrl+C still copies text normally."
+                        <TextBlock Text="Copy the BL2 code for the weapon or item you are building, same as the Copy Code button. in a number box Ctrl+C still copies text normally."
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TjTextMuted}" />
                     </StackPanel>
-                    <TextBlock Text="plain C / D / B / Delete need the list focused — if nothing happens, click a row in the list and try again. Shift plus a letter still jumps to items starting with that letter, and none of these keys fire while you are typing in a text box."
+                    <TextBlock Text="Plain C / D / B / Delete need the list focused — if nothing happens, click a row in the list and try again. Shift plus a letter still jumps to items starting with that letter, and none of these keys fire while you are typing in a text box."
                                Margin="0,6,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="settings save themselves to SaveEdit.settings.json in your AppData folder as soon as you change them."
+            <TextBlock Text="Settings save themselves to SaveEdit.settings.json in your AppData folder as soon as you change them."
                        Margin="0,12,0,0"
                        TextWrapping="Wrap"
                        Foreground="{DynamicResource TjTextMuted}" />

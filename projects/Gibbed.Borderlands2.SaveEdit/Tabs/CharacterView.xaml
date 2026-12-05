@@ -63,7 +63,7 @@
                   VerticalScrollBarVisibility="Auto">
         <StackPanel Orientation="Vertical"
                     Margin="12,8,12,12">
-            <TextBlock Text="character"
+            <TextBlock Text="Character"
                        FontSize="18"
                        FontWeight="Bold"
                        Foreground="{DynamicResource TjText}" />

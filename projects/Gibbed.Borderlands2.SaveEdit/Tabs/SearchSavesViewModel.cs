@@ -1,4 +1,4 @@
-/* Borderlands 2 Save Editor -- TJRitz fork addition (2026-12-01).
+﻿/* Borderlands 2 Save Editor -- TJRitz fork addition (2026-12-01).
  *
  * Search Saves tab: find gear across many save files, read-only.
  *
@@ -248,7 +248,15 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public string Bl2SaveFolder
         {
-            get { return SaveLoad.GameSavePath(GameKind.Borderlands2); }
+            get
+            {
+                // The folder that actually holds saves (the
+                // SteamID subfolder under SaveData), falling back
+                // to the SaveData root so the button still names
+                // the location when no saves exist yet.
+                return SaveLibraryScanner.GameSaveFolder(GameKind.Borderlands2) ??
+                    SaveLoad.GameSavePath(GameKind.Borderlands2);
+            }
         }
 
         public bool HasBl2SaveFolder
@@ -262,7 +270,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public string TpsSaveFolder
         {
-            get { return SaveLoad.GameSavePath(GameKind.PreSequel); }
+            get
+            {
+                return SaveLibraryScanner.GameSaveFolder(GameKind.PreSequel) ??
+                    SaveLoad.GameSavePath(GameKind.PreSequel);
+            }
         }
 
         public bool HasTpsSaveFolder
@@ -610,28 +622,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            string[] files;
-            try
-            {
-                files = Directory.GetFiles(folder, "*.sav");
-            }
-            catch (Exception ex)
-            {
-                ErrorLog.Log("Search Saves could not list folder: " + folder, ex);
-                this.StatusText = "Couldn't read that folder: " + ex.Message;
-                return;
-            }
-
-            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
-            if (files.Length == 0)
+            // Recursive (2026-12-05): BL2/TPS saves sit in
+            // SaveData\<SteamID>, one level below the folder the
+            // quick-scan buttons name — a flat listing found
+            // none and reported the folder empty.
+            var files = SaveLibraryScanner.CollectSaveFiles(folder);
+            if (files.Count == 0)
             {
                 this.SourceDescription = "Folder: " + folder;
                 this.StatusText =
-                    "No .sav files in that folder. Pick the folder your saves live in (SaveData), or pick save files directly.";
+                    "No .sav files in that folder or its subfolders. Pick the folder your saves live in (SaveData), or pick save files directly.";
                 return;
             }
 
-            this.BeginScan(files.ToList(), "Folder: " + folder);
+            this.BeginScan(files, "Folder: " + folder);
         }
 
         private void BeginScan(List<string> files, string sourceDescription)

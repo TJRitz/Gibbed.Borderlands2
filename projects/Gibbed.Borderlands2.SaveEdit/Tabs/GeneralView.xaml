@@ -28,6 +28,7 @@
              xmlns:gbx="clr-namespace:Gibbed.Gearbox.WPF;assembly=Gibbed.Gearbox.WPF"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              mc:Ignorable="d"
              d:DesignWidth="720"
@@ -84,7 +85,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Platform:" />
-                <gbx:MyComboBox Style="{StaticResource {x:Type ComboBox}}" Grid.Row="2"
+                <local:TjComboBox Style="{StaticResource {x:Type ComboBox}}" Grid.Row="2"
                                 Grid.Column="1"
                                 ItemsSource="{Binding Path=Platforms}"
                                 DisplayMemberPath="Name"

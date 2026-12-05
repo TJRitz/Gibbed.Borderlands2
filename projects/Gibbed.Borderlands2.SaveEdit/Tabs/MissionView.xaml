@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -50,7 +50,7 @@
     <DockPanel Background="{DynamicResource TjBackground}">
         <TextBlock DockPanel.Dock="Top"
                    Margin="3"
-                   Text="open a save to see its missions.">
+                   Text="Open a save to see its missions.">
             <TextBlock.Style>
                 <Style TargetType="TextBlock">
                     <Setter Property="Visibility"
@@ -66,7 +66,7 @@
             </TextBlock.Style>
         </TextBlock>
         <Expander DockPanel.Dock="Bottom"
-                  Header="add a mission you're missing"
+                  Header="Add a Mission You're Missing"
                   IsExpanded="False">
             <Grid Margin="3">
                 <Grid.ColumnDefinitions>
@@ -79,7 +79,7 @@
                           ItemsSource="{Binding Source={StaticResource GroupedMissingMissions}}"
                           SelectedValuePath="Path"
                           SelectedValue="{Binding Path=SelectedMissingMissionCode, Mode=TwoWay}"
-                          ToolTip="every mission that is not already in this playthrough — pick one to add it"
+                          ToolTip="Every mission that is not already in this playthrough — pick one to add it"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}">
                     <ComboBox.ItemTemplate>
@@ -121,13 +121,13 @@
                           MinWidth="110"
                           ItemsSource="{Binding Path=NewMissionStatuses}"
                           SelectedItem="{Binding Path=NewMissionStatusName, Mode=TwoWay}"
-                          ToolTip="status the new mission starts with"
+                          ToolTip="Status the New Mission Starts with"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
                 <Button Grid.Column="2"
                         Margin="3"
-                        Content="add mission"
-                        ToolTip="add the picked mission to this playthrough">
+                        Content="Add Mission"
+                        ToolTip="Add the Picked Mission to This Playthrough">
                     <cal:Message.Attach>[Event Click] = [Action DoAddMissingMission]</cal:Message.Attach>
                 </Button>
             </Grid>
@@ -158,21 +158,21 @@
                                  MissionViewModel forwarders directly. No
                                  target resolution, no parameter magic. -->
                             <Button Margin="3"
-                                    Content="delete ticked"
+                                    Content="Delete Ticked"
                                     Click="OnDeleteTickedClick"
-                                    ToolTip="delete every ticked mission in this playthrough" />
+                                    ToolTip="Delete Every Ticked Mission in This Playthrough" />
                             <Button Margin="3"
-                                    Content="tick all"
+                                    Content="Tick All"
                                     Click="OnTickAllClick"
-                                    ToolTip="tick every mission in this playthrough" />
+                                    ToolTip="Tick Every Mission in This Playthrough" />
                             <Button Margin="3"
-                                    Content="untick all"
+                                    Content="Untick All"
                                     Click="OnUntickAllClick"
-                                    ToolTip="untick every mission in this playthrough" />
+                                    ToolTip="Untick Every Mission in This Playthrough" />
                             <Button Margin="3"
-                                    Content="clear pending rewards"
+                                    Content="Clear Pending Rewards"
                                     Click="OnClearPendingRewardsClick"
-                                    ToolTip="clear the waiting mission rewards for this playthrough — the missions stay" />
+                                    ToolTip="Clear the waiting mission rewards for this playthrough — the missions stay" />
                             <TextBlock Margin="6,0,0,0"
                                        VerticalAlignment="Center"
                                        Foreground="{DynamicResource TjTextMuted}"
@@ -181,7 +181,7 @@
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel>
                                 <TextBlock Margin="3"
-                                           Text="no missions in this playthrough yet — add one below.">
+                                           Text="No missions in this playthrough yet — add one below.">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Visibility"
@@ -223,7 +223,7 @@
                                                                           IsChecked="{Binding Path=IsTicked, Mode=TwoWay}"
                                                                           VerticalAlignment="Center"
                                                                           Margin="0,0,6,0"
-                                                                          ToolTip="tick to select this mission for deleting" />
+                                                                          ToolTip="Tick to Select This Mission for Deleting" />
                                                                 <StackPanel Grid.Column="1">
                                                                     <TextBlock FontWeight="Bold"
                                                                                Text="{Binding Path=DisplayName}" />
@@ -236,7 +236,7 @@
                                                                           MinWidth="130"
                                                                           ItemsSource="{Binding Path=StatusNames}"
                                                                           SelectedItem="{Binding Path=StatusName, Mode=TwoWay}"
-                                                                          ToolTip="mission status"
+                                                                          ToolTip="Mission Status"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
                                                                 <TextBlock Grid.Column="3"

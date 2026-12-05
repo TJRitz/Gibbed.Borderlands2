@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Borderlands 2 Save Editor - TJRitz fork addition (2026-12-01).
  *
  * Search Saves tab: find gear across many save files, read-only.
@@ -175,54 +175,54 @@
                 Style="{StaticResource SearchCardStyle}"
                 Margin="10,10,10,0">
             <StackPanel>
-                <TextBlock Text="search saves"
+                <TextBlock Text="Search Saves"
                            Style="{StaticResource SearchCardHeadingStyle}" />
                 <TextBlock Style="{StaticResource SearchBodyTextStyle}"
                            Text="Find gear across all your characters: pick a folder (your SaveData folder) or pick save files, and every backpack, bank and equipped item is indexed — Borderlands 2 and Pre-Sequel saves can mix in one scan." />
                 <TextBlock Style="{StaticResource SearchMutedTextStyle}"
                            Text="Read-only: search never changes a save file, and your open save is never touched. It reads the files on disk, so unsaved edits aren't included. Files that can't be read are skipped with a note below. Click a result for its details; Copy Code puts its BL2/BLOZ code on the clipboard so you can paste a copy into Backpack or Bank." />
                 <WrapPanel Margin="0,4,0,0">
-                    <Button Content="choose folder..."
+                    <Button Content="Choose folder..."
                             Margin="0,0,6,6"
                             Padding="10,4"
-                            ToolTip="scan every .sav file in a folder"
+                            ToolTip="Scan Every .SAV File in a Folder"
                             IsEnabled="{Binding Path=CanScan, Mode=OneWay}">
                         <cal:Message.Attach>[Event Click] = [Action ChooseFolder]</cal:Message.Attach>
                     </Button>
-                    <Button Content="choose save files..."
+                    <Button Content="Choose save files..."
                             Margin="0,0,6,6"
                             Padding="10,4"
-                            ToolTip="pick one or more .sav files to scan"
+                            ToolTip="Pick one or more .sav files to scan"
                             IsEnabled="{Binding Path=CanScan, Mode=OneWay}">
                         <cal:Message.Attach>[Event Click] = [Action ChooseFiles]</cal:Message.Attach>
                     </Button>
-                    <Button Content="scan Borderlands 2 saves"
+                    <Button Content="Scan Borderlands 2 Saves"
                             Margin="0,0,6,6"
                             Padding="10,4"
-                            ToolTip="scan your Borderlands 2 SaveData folder"
+                            ToolTip="Scan Your Borderlands 2 SaveData Folder"
                             Visibility="{Binding Path=HasBl2SaveFolder, Converter={StaticResource BooleanToVisibilityConverter1}}"
                             IsEnabled="{Binding Path=CanScan, Mode=OneWay}">
                         <cal:Message.Attach>[Event Click] = [Action ScanBl2Folder]</cal:Message.Attach>
                     </Button>
-                    <Button Content="scan Pre-Sequel saves"
+                    <Button Content="Scan Pre-Sequel Saves"
                             Margin="0,0,6,6"
                             Padding="10,4"
-                            ToolTip="scan your Pre-Sequel SaveData folder"
+                            ToolTip="Scan Your Pre-Sequel SaveData Folder"
                             Visibility="{Binding Path=HasTpsSaveFolder, Converter={StaticResource BooleanToVisibilityConverter1}}"
                             IsEnabled="{Binding Path=CanScan, Mode=OneWay}">
                         <cal:Message.Attach>[Event Click] = [Action ScanTpsFolder]</cal:Message.Attach>
                     </Button>
-                    <Button Content="rescan"
+                    <Button Content="Rescan"
                             Margin="0,0,6,6"
                             Padding="10,4"
-                            ToolTip="scan the same files again"
+                            ToolTip="Scan the Same Files Again"
                             IsEnabled="{Binding Path=CanRescan, Mode=OneWay}">
                         <cal:Message.Attach>[Event Click] = [Action Rescan]</cal:Message.Attach>
                     </Button>
-                    <Button Content="cancel scan"
+                    <Button Content="Cancel Scan"
                             Margin="0,0,6,6"
                             Padding="10,4"
-                            ToolTip="stop the scan; items found so far stay searchable"
+                            ToolTip="Stop the scan; items found so far stay searchable"
                             Visibility="{Binding Path=IsScanning, Converter={StaticResource BooleanToVisibilityConverter1}}">
                         <cal:Message.Attach>[Event Click] = [Action CancelScan]</cal:Message.Attach>
                     </Button>
@@ -260,20 +260,20 @@
                     </Grid.ColumnDefinitions>
                     <TextBox Grid.Column="0"
                              Style="{StaticResource SearchTextBoxStyle}"
-                             ToolTip="search by item name, type, character, part or file — every word must match"
+                             ToolTip="Search by item name, type, character, part or file — every word must match"
                              Text="{Binding Path=SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     <Button Grid.Column="1"
-                            Content="clear filters"
+                            Content="Clear Filters"
                             Margin="8,0,0,0"
                             Padding="10,4"
-                            ToolTip="clear the search text and every filter">
+                            ToolTip="Clear the Search Text and Every Filter">
                         <cal:Message.Attach>[Event Click] = [Action ClearFilters]</cal:Message.Attach>
                     </Button>
                 </Grid>
                 <WrapPanel Margin="0,8,0,0">
                     <StackPanel Orientation="Horizontal"
                                 Margin="0,0,12,6">
-                        <TextBlock Text="game:"
+                        <TextBlock Text="Game:"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjText}" />
                         <ComboBox Margin="6,0,0,0"
@@ -284,7 +284,7 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal"
                                 Margin="0,0,12,6">
-                        <TextBlock Text="where:"
+                        <TextBlock Text="Where:"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjText}" />
                         <ComboBox Margin="6,0,0,0"
@@ -295,34 +295,34 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal"
                                 Margin="0,0,12,6">
-                        <TextBlock Text="rarity:"
+                        <TextBlock Text="Rarity:"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjText}" />
                         <ComboBox Margin="6,0,0,0"
                                   MinWidth="140"
                                   Style="{StaticResource SearchComboBoxStyle}"
-                                  ToolTip="weapon rarity — item rarity isn't in the game data, so picking a rarity shows weapons only"
+                                  ToolTip="Weapon rarity — item rarity isn't in the game data, so picking a rarity shows weapons only"
                                   ItemsSource="{Binding Path=RarityFilters}"
                                   SelectedItem="{Binding Path=RarityFilter, Mode=TwoWay}" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal"
                                 Margin="0,0,12,6">
-                        <TextBlock Text="level:"
+                        <TextBlock Text="Level:"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjText}" />
                         <TextBox Margin="6,0,0,0"
                                  Width="52"
                                  Style="{StaticResource SearchTextBoxStyle}"
-                                 ToolTip="lowest level to show (blank = any); OP levels count past 80 — OP5 is 85"
+                                 ToolTip="Lowest level to show (blank = any); OP levels count past 80 — OP5 is 85"
                                  Text="{Binding Path=LevelMinText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="to"
+                        <TextBlock Text="To"
                                    Margin="6,0,0,0"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TjText}" />
                         <TextBox Margin="6,0,0,0"
                                  Width="52"
                                  Style="{StaticResource SearchTextBoxStyle}"
-                                 ToolTip="highest level to show (blank = any); OP levels count past 80 — OP5 is 85"
+                                 ToolTip="Highest level to show (blank = any); OP levels count past 80 — OP5 is 85"
                                  Text="{Binding Path=LevelMaxText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
                 </WrapPanel>
@@ -416,7 +416,7 @@
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TjText}"
                                        Text="{Binding Path=HeaderText, Mode=OneWay}" />
-                            <TextBlock Text="parts"
+                            <TextBlock Text="Parts"
                                        Margin="0,10,0,4"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjAccent}" />
@@ -436,7 +436,7 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock Text="stats (at this item's level)"
+                            <TextBlock Text="Stats (at This Item's Level)"
                                        Margin="0,10,0,4"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjAccent}"
@@ -464,7 +464,7 @@
                                        Foreground="{DynamicResource TjAccent}"
                                        Visibility="{Binding Path=HasGodRoll, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                        Text="{Binding Path=GodRollText, Mode=OneWay}" />
-                            <TextBlock Text="part effects"
+                            <TextBlock Text="Part Effects"
                                        Margin="0,10,0,4"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjAccent}"
@@ -478,7 +478,7 @@
                                        Foreground="{DynamicResource TjWarning}"
                                        Visibility="{Binding Path=HasMessage, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                        Text="{Binding Path=Message, Mode=OneWay}" />
-                            <TextBlock Text="item code"
+                            <TextBlock Text="Item Code"
                                        Margin="0,10,0,4"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjAccent}"
@@ -488,11 +488,11 @@
                                      TextWrapping="Wrap"
                                      Visibility="{Binding Path=HasCode, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                      Text="{Binding Path=Code, Mode=OneWay}" />
-                            <Button Content="copy code"
+                            <Button Content="Copy Code"
                                     HorizontalAlignment="Left"
                                     Margin="0,6,0,0"
                                     Padding="10,4"
-                                    ToolTip="copy this item's code — paste it in Backpack or Bank (Ctrl+V) to add a copy there"
+                                    ToolTip="Copy this item's code — paste it in Backpack or Bank (Ctrl+V) to add a copy there"
                                     Visibility="{Binding Path=HasCode, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                     DataContext="{Binding RelativeSource={RelativeSource AncestorType={x:Type UserControl}}, Path=DataContext}">
                                 <cal:Message.Attach>[Event Click] = [Action CopyCode]</cal:Message.Attach>
@@ -507,7 +507,7 @@
                 Margin="10,10,10,10"
                 Visibility="{Binding Path=HasSkipped, Converter={StaticResource BooleanToVisibilityConverter1}}">
             <StackPanel>
-                <TextBlock Text="skipped files"
+                <TextBlock Text="Skipped Files"
                            Style="{StaticResource SearchCardHeadingStyle}" />
                 <TextBlock Style="{StaticResource SearchMutedTextStyle}"
                            Text="These files couldn't be read as PC saves, so they were skipped — the scan carried on without them. Nothing was changed." />

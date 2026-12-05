@@ -32,7 +32,7 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="backpack on the left, bank on the right — drag items between them, or tick items and use the transfer buttons. Dragging moves the item you grabbed; the buttons move everything ticked (or the selected item when nothing is ticked)."
+            <TextBlock Text="Backpack on the left, bank on the right — drag items between them, or tick items and use the transfer buttons. Dragging moves the item you grabbed; the buttons move everything ticked (or the selected item when nothing is ticked)."
                        TextWrapping="Wrap"
                        Foreground="{DynamicResource TjTextMuted}"
                        Margin="0,2,0,6">
@@ -190,15 +190,15 @@
                             HorizontalAlignment="Center"
                             Margin="0,6,0,6"
                             Visibility="{Binding Path=ShowTransferRow, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <Button Content="transfer to bank ↓"
+                    <Button Content="Transfer to Bank ↓"
                             Padding="10,6"
                             Margin="0,0,8,0"
-                            ToolTip="move the ticked backpack items (or the selected one) into the bank">
+                            ToolTip="Move the ticked backpack items (or the selected one) into the bank">
                         <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
                     </Button>
                     <Button Content="↑ transfer to backpack"
                             Padding="10,6"
-                            ToolTip="move the ticked bank items (or the selected one) into the backpack">
+                            ToolTip="Move the ticked bank items (or the selected one) into the backpack">
                         <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
                     </Button>
                 </StackPanel>
@@ -348,15 +348,15 @@
                     <StackPanel Grid.Column="1"
                                 VerticalAlignment="Center"
                                 Margin="6,0,6,0">
-                        <Button Content="transfer to bank →"
+                        <Button Content="Transfer to Bank →"
                                 Padding="10,6"
                                 Margin="0,0,0,8"
-                                ToolTip="move the ticked backpack items (or the selected one) into the bank">
+                                ToolTip="Move the ticked backpack items (or the selected one) into the bank">
                             <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
                         </Button>
                         <Button Content="← transfer to backpack"
                                 Padding="10,6"
-                                ToolTip="move the ticked bank items (or the selected one) into the backpack">
+                                ToolTip="Move the ticked bank items (or the selected one) into the backpack">
                             <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
                         </Button>
                     </StackPanel>

@@ -88,13 +88,13 @@
             <Button>
                 <cal:Message.Attach>[Event Click] = [Action VisitedCheckAll]</cal:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Check All" />
+                    <TextBlock Text="Check All" />
                 </StackPanel>
             </Button>
             <Button>
                 <cal:Message.Attach>[Event Click] = [Action VisitedUncheckAll]</cal:Message.Attach>
                 <StackPanel Orientation="Horizontal">
-                    <Label Content="Uncheck All" />
+                    <TextBlock Text="Uncheck All" />
                 </StackPanel>
             </Button>
         </ToolBar>
