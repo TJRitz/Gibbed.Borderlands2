@@ -1,0 +1,778 @@
+﻿<!--
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+
+// New file added 2026-12-05 (TJRitz fork): Mods section view. Everything
+// that changes the game itself lives here — Game Patches and Text Mods
+// moved over from Settings, plus the new SDK Mods card. Settings keeps
+// editor-only preferences.
+-->
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.ModsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="600">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <local:DepthToIndentConverter x:Key="DepthToIndentConverter" />
+        <Style x:Key="ModsRowStyle"
+               TargetType="{x:Type StackPanel}">
+            <Setter Property="Orientation"
+                    Value="Horizontal" />
+            <Setter Property="Margin"
+                    Value="0,2,0,2" />
+        </Style>
+        <Style x:Key="ModsCardStyle"
+               TargetType="{x:Type Border}">
+            <Setter Property="Background"
+                    Value="{DynamicResource TjSurface}" />
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource TjBorder}" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+            <Setter Property="CornerRadius"
+                    Value="8" />
+            <Setter Property="Padding"
+                    Value="12" />
+            <Setter Property="Margin"
+                    Value="0,0,0,12" />
+        </Style>
+        <Style x:Key="ModsCardHeadingStyle"
+               TargetType="{x:Type TextBlock}">
+            <Setter Property="FontWeight"
+                    Value="Bold" />
+            <Setter Property="FontSize"
+                    Value="14" />
+            <Setter Property="Margin"
+                    Value="0,0,0,4" />
+            <Setter Property="Foreground"
+                    Value="{DynamicResource TjAccent}" />
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer Background="{DynamicResource TjBackground}"
+                  VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="12,8,12,12">
+            <TextBlock Text="Mods"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource TjText}" />
+            <TextBlock Text="Everything that changes the game itself: patches, text mods, and SDK mods. Pick the game on the Game Patches card — the other cards follow it."
+                       Margin="0,2,0,8"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}" />
+            <Border Style="{StaticResource ModsCardStyle}">
+                <TextBlock Text="{Binding Path=ModsConsoleStatusText}"
+                           TextWrapping="Wrap"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource TjText}" />
+            </Border>
+            <!-- Added 2026-12-01 (TJRitz fork): Game Patches. The
+                 editor patches the game exe itself (the sanity
+                 check first, the in-game console below it), so
+                 hybrid/modded gear from Custom Items survives
+                 and text mods run without OpenBLCMM or the Hex
+                 Multitool. A timestamped backup is always made
+                 before patching, and Restore puts it back. -->
+            <Border Style="{StaticResource ModsCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Game Patches"
+                               Style="{StaticResource ModsCardHeadingStyle}" />
+                    <TextBlock Text="Patch the game itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. Borderlands 2: weapons and items (shields, grenades, class mods, relics) are both covered. The Pre-Sequel: weapons and items (shields, grenades, class mods, Oz kits) are both covered too — the item check uses the same call-site pattern as Borderlands 2, and the editor only patches when that pattern matches your exe exactly once. the console section below turns on the in-game console for both games — the `set` command, no auto-`say`, and your choice of console key. the array limit section removes the game's 100-entry array cap, so big text mods load whole. the infinite ammo section stops ammo pools (grenades included) from going down when you fire, so your reserve never empties. the currency caps section raises how much cash, eridium and tokens a character can hold, the backpack &amp; bank space section raises how many slots the game allows once the matching SDUs are bought, and the max level section raises the level cap past the stock 80 (Borderlands 2) / 70 (The Pre-Sequel), with enemies scaling along."
+                               Margin="0,0,0,4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <StackPanel Style="{StaticResource ModsRowStyle}">
+                        <Label Content="Game:"
+                               Width="110"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <ComboBox Width="220"
+                                  VerticalAlignment="Center"
+                                  SelectedIndex="{Binding Path=GamePatchGameIndex, Mode=TwoWay}"
+                                  Background="{DynamicResource TjControlBackground}"
+                                  Foreground="{DynamicResource TjText}">
+                            <ComboBoxItem Content="Borderlands 2" />
+                            <ComboBoxItem Content="Borderlands: The Pre-Sequel" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ModsRowStyle}">
+                        <Label Content="Game EXE:"
+                               Width="110"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <TextBox Width="380"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding Path=GameExePath, Mode=TwoWay}"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}" />
+                        <Button x:Name="BrowseForGameExe"
+                                Content="Browse…"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Path=GamePatchStatusText}"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="{Binding Path=GamePatchBackupText}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <StackPanel Style="{StaticResource ModsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Button x:Name="DisableSanityCheck"
+                                Content="Disable Sanity Check"
+                                Padding="8,4" />
+                        <Button x:Name="RestoreGameExe"
+                                Content="Restore Original"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                        <Button x:Name="RefreshGamePatchState"
+                                Content="Check Again"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                    </StackPanel>
+                    <TextBlock Text="Console"
+                               Margin="0,12,0,2"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="Turn on the in-game console — the same edits the Hex Multitool makes. the `set` command is how text mods run in game, and removing the auto-`say` prefix stops the game turning your console commands into chat text. the standalone Assault on Dragon Keep game is never patched here: the `set` edit breaks it, so this only ever touches Borderlands 2 and The Pre-Sequel."
+                               Margin="0,0,0,4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="{Binding Path=ConsoleStatusText}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <StackPanel Style="{StaticResource ModsRowStyle}">
+                        <Label Content="Console Key:"
+                               Width="110"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <ComboBox Width="160"
+                                  VerticalAlignment="Center"
+                                  ItemsSource="{Binding Path=ConsoleKeyOptions}"
+                                  SelectedIndex="{Binding Path=SelectedConsoleKeyIndex, Mode=TwoWay}"
+                                  Background="{DynamicResource TjControlBackground}"
+                                  Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ModsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Button x:Name="EnableConsole"
+                                Content="Enable Console"
+                                Padding="8,4" />
+                        <Button x:Name="RestoreConsole"
+                                Content="Restore Console"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                    </StackPanel>
+                    <TextBlock Text="Array Limit"
+                               Margin="0,12,0,2"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="The game cuts off any console array longer than 100 entries, which breaks big text mods. remove the cap and its warning message and large mods load past the limit whole. if an older tool already patched this the old way, the rows below say so — those bytes still print the warning at exactly 100 entries, and Remove upgrades them to the modern form."
+                               Margin="0,0,0,4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="{Binding Path=ArrayLimitStatusText}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <StackPanel Style="{StaticResource ModsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Button x:Name="RemoveArrayLimit"
+                                Content="Remove Array Limit"
+                                Padding="8,4" />
+                        <Button x:Name="RestoreArrayLimit"
+                                Content="Restore Array Limit"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                    </StackPanel>
+                    <TextBlock Text="Infinite Ammo"
+                               Margin="0,12,0,2"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="Ammo pools (grenades included) stop going down when you fire, so your reserve never empties. the clip still counts down and reloads like normal — the reload just always refills from a reserve that never runs out. health, shields, oxygen and experience are untouched. if a pool is empty when you turn this on, pick up that ammo once and it never runs out from there. the patch is found by byte pattern against real game builds and refused on any exe it can't verify, like the other patches here."
+                               Margin="0,0,0,4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="{Binding Path=InfiniteAmmoStatusText}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <StackPanel Style="{StaticResource ModsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Button x:Name="EnableInfiniteAmmo"
+                                Content="Enable Infinite Ammo"
+                                Padding="8,4" />
+                        <Button x:Name="RestoreInfiniteAmmo"
+                                Content="Restore Infinite Ammo"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                    </StackPanel>
+                    <TextBlock Text="Currency Caps"
+                               Margin="0,12,0,2"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="Raise how much cash, eridium and tokens a character can hold before the game stops counting. the caps live in a constant table in the exe — the same numbers the Hex Multitool edits. the table has to match exactly once and every current cap has to look sane, or nothing is written. type the new caps below (stock or higher, up to 999,999,999) and apply."
+                               Margin="0,0,0,4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="{Binding Path=CurrencyStatusText}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <StackPanel Style="{StaticResource ModsRowStyle}">
+                        <Label Content="Cash Cap:"
+                               Width="140"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <TextBox Width="160"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding Path=CashCapInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ModsRowStyle}"
+                                Visibility="{Binding Path=EridiumCapVisibility}">
+                        <Label Content="Eridium Cap:"
+                               Width="140"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <TextBox Width="160"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding Path=EridiumCapInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ModsRowStyle}"
+                                Visibility="{Binding Path=MoonstoneCapVisibility}">
+                        <Label Content="Moonstone Cap:"
+                               Width="140"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <TextBox Width="160"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding Path=MoonstoneCapInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ModsRowStyle}"
+                                Visibility="{Binding Path=TorgueCapVisibility}">
+                        <Label Content="Torgue Token Cap:"
+                               Width="140"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <TextBox Width="160"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding Path=TorgueCapInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ModsRowStyle}"
+                                Visibility="{Binding Path=SeraphCapVisibility}">
+                        <Label Content="Seraph Crystal Cap:"
+                               Width="140"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <TextBox Width="160"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding Path=SeraphCapInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ModsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Button x:Name="ApplyCurrencyCaps"
+                                Content="Apply Currency Caps"
+                                Padding="8,4" />
+                        <Button x:Name="RestoreCurrencyCaps"
+                                Content="Restore Currency Caps"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                    </StackPanel>
+                    <TextBlock Text="Backpack &amp; Bank Space"
+                               Margin="0,12,0,2"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="Raise how many backpack and bank slots the game allows. the bigger space takes over once the matching SDUs are bought in game — buy the SDUs and the extra slots open up. gear already in an oversized backpack stays put if you restore; you just can't add more until it's under the restored space."
+                               Margin="0,0,0,4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="{Binding Path=BackpackStatusText}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <StackPanel Style="{StaticResource ModsRowStyle}">
+                        <Label Content="Backpack Space:"
+                               Width="140"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <TextBox Width="160"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding Path=BackpackSpaceInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ModsRowStyle}">
+                        <Label Content="Bank Space:"
+                               Width="140"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <TextBox Width="160"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding Path=VaultSpaceInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ModsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Button x:Name="ApplyBackpackSpace"
+                                Content="Apply Space"
+                                Padding="8,4" />
+                        <Button x:Name="RestoreBackpackSpace"
+                                Content="Restore Space"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                    </StackPanel>
+                    <TextBlock Text="Max Level"
+                               Margin="0,12,0,2"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="Raise the level cap past the stock 80 in Borderlands 2 / 70 in The Pre-Sequel — characters keep leveling and enemies scale with them. characters already above the cap keep their level and gear if you restore; they just stop gaining levels. Borderlands 2: OP levels add on top of the cap, so keep max level + OP at 100 or below — the editor warns you when the number you type crosses that line."
+                               Margin="0,0,0,4"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="{Binding Path=MaxLevelStatusText}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <StackPanel Style="{StaticResource ModsRowStyle}">
+                        <Label Content="Max Level:"
+                               Width="140"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjText}" />
+                        <TextBox Width="160"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding Path=MaxLevelInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="{DynamicResource TjControlBackground}"
+                                 Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Path=MaxLevelOpWarningText}"
+                               Visibility="{Binding Path=MaxLevelOpWarningVisibility}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjAccent}" />
+                    <StackPanel Style="{StaticResource ModsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Button x:Name="ApplyMaxLevel"
+                                Content="Apply Max Level"
+                                Padding="8,4" />
+                        <Button x:Name="RestoreMaxLevel"
+                                Content="Restore Max Level"
+                                Margin="8,0,0,0"
+                                Padding="8,4" />
+                    </StackPanel>
+                    <TextBlock Text="How it stays safe: the game must be closed, the patch is found by byte pattern (never a guessed offset) and refused if it doesn't match exactly once, a timestamped backup of the game exe is written and verified before anything changes, and the patched exe is re-checked byte-for-byte afterwards — if anything looks wrong, the backup goes straight back. restore copies that backup back over the exe. the console key is written to WillowInput.ini with its own backup first, restore console puts the exe and the ini back, restore array limit puts the cap back, and restore infinite ammo puts stock ammo behaviour back. currency caps and backpack &amp; bank space are numbers in the exe, so the editor also remembers the numbers that were there before it first changed them — restore currency caps and restore space write those exact numbers back. max level works the same way: the editor remembers the exact stock bytes before it first raises the cap, and restore max level writes them back."
+                               Margin="0,8,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                </StackPanel>
+            </Border>
+            <!-- Added 2026-12-05 (TJRitz fork): Text Mods with real
+                 BLCMM categories. Per-mod category ticks decide what
+                 deploys; exec/say lines always deploy, exactly like
+                 BLCMM. The built-in editor backs the file up before
+                 saving and re-reads it after. -->
+            <Border Style="{StaticResource ModsCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Text Mods"
+                               Style="{StaticResource ModsCardHeadingStyle}" />
+                    <TextBlock Text="{Binding Path=TextModsGameNote}"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="Add .txt or .blcm mod files, tick the mods you want (order matters — later mods win where two set the same thing), then pick a mod to tick its categories. Deploy merges only the ticked categories into TJMods.txt beside the game exe. Exec and say lines always deploy, exactly like BLCMM. In game, open the console at the title screen and run exec TJMods.txt — re-run it each session, text mods don't persist. Deploy backs up any TJMods.txt it replaces, and Remove puts that backup back."
+                               Margin="0,4,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="{Binding Path=TextModsDeployedText}"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <ListBox ItemsSource="{Binding Path=TextModEntries}"
+                             SelectedItem="{Binding Path=SelectedTextMod}"
+                             MaxHeight="220"
+                             Margin="0,6,0,0"
+                             Background="{DynamicResource TjSurface}"
+                             Foreground="{DynamicResource TjText}"
+                             BorderBrush="{DynamicResource TjBorder}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox IsChecked="{Binding Path=Enabled}"
+                                              VerticalAlignment="Center"
+                                              ToolTip="Ticked mods deploy (in list order)" />
+                                    <TextBlock Text="{Binding Path=DisplayName}"
+                                               Margin="6,0,0,0"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TjText}" />
+                                    <TextBlock Text="{Binding Path=CountsText}"
+                                               Margin="8,0,0,0"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TjTextMuted}" />
+                                    <Button Content="Up"
+                                            Margin="8,0,0,0"
+                                            Padding="8,0"
+                                            Height="32"
+                                            cal:Message.Attach="MoveTextModUp($dataContext)" />
+                                    <Button Content="Down"
+                                            Margin="4,0,0,0"
+                                            Padding="8,0"
+                                            Height="32"
+                                            cal:Message.Attach="MoveTextModDown($dataContext)" />
+                                    <Button Content="Edit"
+                                            Margin="4,0,0,0"
+                                            Padding="8,0"
+                                            Height="32"
+                                            ToolTip="Edit this mod's text (auto-backup, then re-read)"
+                                            cal:Message.Attach="EditTextMod($dataContext)" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel Visibility="{Binding Path=HasSelectedTextMod, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <TextBlock Text="Categories (tick what deploys)"
+                                   Margin="0,10,0,0"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="{Binding Path=SelectedTextModTickedSummary}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <ListBox ItemsSource="{Binding Path=TextModCategoryRows}"
+                                 MaxHeight="260"
+                                 Margin="0,4,0,0"
+                                 Background="{DynamicResource TjSurface}"
+                                 Foreground="{DynamicResource TjText}"
+                                 BorderBrush="{DynamicResource TjBorder}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal"
+                                                Margin="{Binding Path=Depth, Converter={StaticResource DepthToIndentConverter}}">
+                                        <CheckBox IsChecked="{Binding Path=IsChecked, Mode=OneWay}"
+                                                  IsThreeState="True"
+                                                  VerticalAlignment="Center"
+                                                  cal:Message.Attach="[Event Click]=[Action ToggleTextModCategory($dataContext)]" />
+                                        <TextBlock Text="{Binding Path=DisplayText}"
+                                                   Margin="6,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TjText}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Text="A half-ticked category has some of its parts off. (Pick one) categories keep one part on at a time, like BLCMM. Commands the mod file itself switched off stay off."
+                                   Margin="0,4,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ModsRowStyle}"
+                                Margin="0,8,0,0">
+                        <Button Content="Add Mod File"
+                                Padding="10,0"
+                                Height="32"
+                                cal:Message.Attach="AddTextMod()" />
+                        <Button Content="Deploy"
+                                Margin="6,0,0,0"
+                                Padding="10,0"
+                                Height="32"
+                                cal:Message.Attach="DeployTextMods()" />
+                        <Button Content="Remove Deployed"
+                                Margin="6,0,0,0"
+                                Padding="10,0"
+                                Height="32"
+                                cal:Message.Attach="RemoveDeployedTextMods()" />
+                        <Button Content="Open Library Folder"
+                                Margin="6,0,0,0"
+                                Padding="10,0"
+                                Height="32"
+                                cal:Message.Attach="OpenTextModsFolder()" />
+                        <Button Content="Refresh"
+                                Margin="6,0,0,0"
+                                Padding="10,0"
+                                Height="32"
+                                cal:Message.Attach="RefreshTextMods()" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Path=TextModsStatusText}"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="{Binding Path=TextModsLibraryPath, StringFormat='Library folder: {0}'}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Added 2026-12-05 (TJRitz fork): SDK Mods. Reads the
+                 bl-sdk mods in the game's sdk_mods folder and edits
+                 their settings JSON (merge-only-changed, .tjbak
+                 backup, raw fallback for options that only exist
+                 at runtime). -->
+            <Border Style="{StaticResource ModsCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="SDK Mods"
+                               Style="{StaticResource ModsCardHeadingStyle}" />
+                    <TextBlock Text="Settings for bl-sdk mods (the Python mods in the game's sdk_mods folder). Changes merge into each mod's settings file — anything the editor can't read from the mod's code stays untouched, and the previous file is backed up as .tjbak. The game rewrites settings while it runs, so close the game before saving."
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="{Binding Path=SdkGameRunningText}"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TjText}" />
+                    <StackPanel Style="{StaticResource ModsRowStyle}"
+                                Margin="0,6,0,0">
+                        <TextBlock Text="Game Folder:"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="{Binding Path=SdkGameRootText}"
+                                   Margin="6,0,0,0"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource ModsRowStyle}">
+                        <Button Content="Browse For Game Folder"
+                                Padding="10,0"
+                                Height="32"
+                                cal:Message.Attach="BrowseSdkGameFolder()" />
+                        <Button Content="Refresh"
+                                Margin="6,0,0,0"
+                                Padding="10,0"
+                                Height="32"
+                                cal:Message.Attach="RefreshSdkMods()" />
+                        <Button Content="Open sdk_mods Folder"
+                                Margin="6,0,0,0"
+                                Padding="10,0"
+                                Height="32"
+                                cal:Message.Attach="OpenSdkModsFolder()" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Path=SdkStatusText}"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <ListBox ItemsSource="{Binding Path=SdkModsList}"
+                             SelectedItem="{Binding Path=SelectedSdkMod}"
+                             MaxHeight="180"
+                             Margin="0,6,0,0"
+                             Background="{DynamicResource TjSurface}"
+                             Foreground="{DynamicResource TjText}"
+                             BorderBrush="{DynamicResource TjBorder}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Path=DisplayName}"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TjText}" />
+                                    <TextBlock Text="{Binding Path=Author, StringFormat='  by {0}'}"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TjTextMuted}" />
+                                    <TextBlock Text="{Binding Path=Version, StringFormat='  v{0}'}"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TjTextMuted}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel Visibility="{Binding Path=HasSelectedSdkMod, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <TextBlock Text="{Binding Path=SdkSelectedHeaderText}"
+                                   Margin="0,10,0,0"
+                                   FontWeight="Bold"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="{Binding Path=SdkSelectedNoteText}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <CheckBox Content="Mod Enabled (auto-enable mod)"
+                                  IsChecked="{Binding Path=SdkEnabledChecked}"
+                                  Visibility="{Binding Path=SdkEnabledVisible}"
+                                  Margin="0,6,0,0"
+                                  Foreground="{DynamicResource TjText}" />
+                        <StackPanel Style="{StaticResource ModsRowStyle}"
+                                    Margin="0,6,0,0">
+                            <TextBlock Text="Search Options:"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TjText}" />
+                            <TextBox Text="{Binding Path=SdkSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="220"
+                                     Height="32"
+                                     Margin="6,0,0,0"
+                                     VerticalContentAlignment="Center"
+                                     Background="{DynamicResource TjSurface}"
+                                     Foreground="{DynamicResource TjText}"
+                                     BorderBrush="{DynamicResource TjBorder}" />
+                        </StackPanel>
+                        <ListBox ItemsSource="{Binding Path=SdkOptionRows}"
+                                 MaxHeight="360"
+                                 Margin="0,4,0,0"
+                                 Background="{DynamicResource TjSurface}"
+                                 Foreground="{DynamicResource TjText}"
+                                 BorderBrush="{DynamicResource TjBorder}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="{Binding Path=Depth, Converter={StaticResource DepthToIndentConverter}}">
+                                        <TextBlock Text="{Binding Path=DisplayName}"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TjText}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="{x:Type TextBlock}">
+                                                    <Setter Property="Visibility"
+                                                            Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Path=IsGroup}"
+                                                                     Value="True">
+                                                            <Setter Property="Visibility"
+                                                                    Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Path=DisplayName}"
+                                                       Width="240"
+                                                       VerticalAlignment="Center"
+                                                       TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource TjText}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="{x:Type TextBlock}">
+                                                        <Setter Property="Visibility"
+                                                                Value="Visible" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Path=IsGroup}"
+                                                                         Value="True">
+                                                                <Setter Property="Visibility"
+                                                                        Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <CheckBox IsChecked="{Binding Path=BoolValue}"
+                                                      Content="{Binding Path=BoolLabel}"
+                                                      VerticalAlignment="Center"
+                                                      Foreground="{DynamicResource TjText}"
+                                                      Visibility="{Binding Path=IsBool, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <Slider Value="{Binding Path=NumberValue}"
+                                                    Minimum="{Binding Path=SliderMin}"
+                                                    Maximum="{Binding Path=SliderMax}"
+                                                    TickFrequency="{Binding Path=SliderStep}"
+                                                    IsSnapToTickEnabled="True"
+                                                    Width="180"
+                                                    VerticalAlignment="Center"
+                                                    Visibility="{Binding Path=IsSlider, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <TextBox Text="{Binding Path=NumberText}"
+                                                     Width="70"
+                                                     Height="32"
+                                                     Margin="6,0,0,0"
+                                                     VerticalContentAlignment="Center"
+                                                     Background="{DynamicResource TjSurface}"
+                                                     Foreground="{DynamicResource TjText}"
+                                                     BorderBrush="{DynamicResource TjBorder}"
+                                                     Visibility="{Binding Path=IsSlider, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <ComboBox ItemsSource="{Binding Path=Choices}"
+                                                      SelectedIndex="{Binding Path=ChoiceIndex}"
+                                                      Width="220"
+                                                      Height="32"
+                                                      VerticalContentAlignment="Center"
+                                                      Visibility="{Binding Path=IsChoice, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <TextBox Text="{Binding Path=TextValue, UpdateSourceTrigger=PropertyChanged}"
+                                                     Width="260"
+                                                     Height="32"
+                                                     VerticalContentAlignment="Center"
+                                                     Background="{DynamicResource TjSurface}"
+                                                     Foreground="{DynamicResource TjText}"
+                                                     BorderBrush="{DynamicResource TjBorder}"
+                                                     Visibility="{Binding Path=IsText, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Path=DescriptionText}"
+                                                   Margin="240,2,0,0"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TjTextMuted}" />
+                                        <TextBlock Text="{Binding Path=KindNote}"
+                                                   Margin="240,2,0,0"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TjTextMuted}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Style="{StaticResource ModsRowStyle}"
+                                    Margin="0,8,0,0">
+                            <Button Content="Save Settings"
+                                    Padding="10,0"
+                                    Height="32"
+                                    IsEnabled="{Binding Path=SdkCanSave}"
+                                    cal:Message.Attach="SaveSdkSettings()" />
+                            <Button Content="Edit Raw Settings"
+                                    Margin="6,0,0,0"
+                                    Padding="10,0"
+                                    Height="32"
+                                    cal:Message.Attach="ToggleSdkRawEdit()" />
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding Path=SdkRawEditOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="Raw settings JSON — for options the editor can't read from code (some mods build theirs at runtime). Saving validates the JSON and backs the old file up as .tjbak. Empty text deletes the settings file, which puts the mod back on its defaults."
+                                       Margin="0,6,0,0"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBox Text="{Binding Path=SdkRawText, UpdateSourceTrigger=PropertyChanged}"
+                                     Height="180"
+                                     Margin="0,4,0,0"
+                                     AcceptsReturn="True"
+                                     AcceptsTab="True"
+                                     FontFamily="Consolas"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto"
+                                     Background="{DynamicResource TjSurface}"
+                                     Foreground="{DynamicResource TjText}"
+                                     BorderBrush="{DynamicResource TjBorder}" />
+                            <Button Content="Save Raw Settings"
+                                    Margin="0,6,0,0"
+                                    Padding="10,0"
+                                    Height="32"
+                                    HorizontalAlignment="Left"
+                                    cal:Message.Attach="SaveSdkRawSettings()" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

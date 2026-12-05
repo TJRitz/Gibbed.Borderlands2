@@ -61,6 +61,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._Members.Add(new KeyValuePair<string, JsonValue>(name, value));
         }
 
+        public void Remove(string name)
+        {
+            this._Members.RemoveAll(m => m.Key == name);
+        }
+
+        public bool IsEmpty
+        {
+            get { return this._Members.Count == 0; }
+        }
+
         public bool TryGetValue(string name, out JsonValue value)
         {
             foreach (var member in this._Members)

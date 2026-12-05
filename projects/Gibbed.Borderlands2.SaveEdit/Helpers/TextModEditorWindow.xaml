@@ -1,0 +1,72 @@
+<!-- Added 2026-12-05 (TJRitz fork): built-in text mod editor. Save
+     backs the file up (.tjbak) before writing, then re-reads it so
+     the category ticks refresh from the new text. Revert puts the
+     backup back. -->
+<Window x:Class="Gibbed.Borderlands2.SaveEdit.TextModEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        mc:Ignorable="d"
+        Title="Edit Text Mod"
+        Width="900"
+        Height="640"
+        MinWidth="640"
+        MinHeight="420"
+        Background="{DynamicResource TjBackground}"
+        Foreground="{DynamicResource TjText}">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0">
+            <TextBlock x:Name="HeaderText"
+                       FontSize="15"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource TjText}" />
+            <TextBlock Text="Saving backs the current file up (.tjbak) first, then re-reads the mod so its categories and counts refresh. Your ticks carry over where category names still match."
+                       Margin="0,2,0,8"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}" />
+        </StackPanel>
+        <TextBox x:Name="EditorBox"
+                 Grid.Row="1"
+                 AcceptsReturn="True"
+                 AcceptsTab="True"
+                 FontFamily="Consolas"
+                 FontSize="13"
+                 VerticalScrollBarVisibility="Auto"
+                 HorizontalScrollBarVisibility="Auto"
+                 Background="{DynamicResource TjSurface}"
+                 Foreground="{DynamicResource TjText}"
+                 BorderBrush="{DynamicResource TjBorder}" />
+        <TextBlock x:Name="StatusText"
+                   Grid.Row="2"
+                   Margin="0,6,0,0"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjText}" />
+        <StackPanel Grid.Row="3"
+                    Orientation="Horizontal"
+                    Margin="0,8,0,0">
+            <Button x:Name="SaveButton"
+                    Content="Save"
+                    Padding="12,0"
+                    Height="32"
+                    Click="Save_Click" />
+            <Button x:Name="RevertButton"
+                    Content="Revert To Backup"
+                    Margin="6,0,0,0"
+                    Padding="12,0"
+                    Height="32"
+                    Click="Revert_Click" />
+            <Button Content="Close"
+                    Margin="6,0,0,0"
+                    Padding="12,0"
+                    Height="32"
+                    Click="Close_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,3233 @@
+﻿// Mods section (2026-12-05, TJRitz fork): everything that
+// changes the game itself, in one place — Game Patches
+// (moved from Settings), Text Mods (moved from Settings and
+// upgraded with real BLCMM categories), and SDK Mods (new).
+// Settings keeps editor-only preferences. The three cards
+// share one game selector (Game Patches' GamePatchGame).
+
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel.Composition;
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using Caliburn.Micro;
+using Gibbed.Borderlands2.GameInfo;
+using Gibbed.Borderlands2.SaveEdit.Games;
+using Microsoft.Win32;
+
+namespace Gibbed.Borderlands2.SaveEdit
+{
+    [Export(typeof(ModsViewModel))]
+    internal sealed class ModsViewModel : PropertyChangedBase
+    {
+        public ModsViewModel()
+        {
+            this.InitializeGamePatch();
+        }
+
+        // Console status up top: text mods and several game
+        // patches need the in-game console, so its state is
+        // the first thing the Mods section shows.
+        public string ModsConsoleStatusText
+        {
+            get
+            {
+                var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
+                if (string.IsNullOrEmpty(exePath) == true)
+                {
+                    return "Pick your game exe in the Game Patches card below to see console status.";
+                }
+
+                switch (this._ConsoleSetState)
+                {
+                    case GamePatcher.PatchState.Disabled:
+                        return "In-game console: ON — text mods can run (exec TJMods in game).";
+                    case GamePatcher.PatchState.Enabled:
+                        return "In-game console: OFF — enable it in the Game Patches card below; text mods need it.";
+                    case GamePatcher.PatchState.Ambiguous:
+                        return "In-game console: mixed state — use the Game Patches card below to set it cleanly.";
+                    default:
+                        return "In-game console: not found in this exe (see the Game Patches card below).";
+                }
+            }
+        }
+
+        private void OpenFolder(string path, bool create)
+        {
+            try
+            {
+                if (create == true)
+                {
+                    Directory.CreateDirectory(path);
+                }
+
+                System.Diagnostics.Process.Start("explorer.exe", "\"" + path + "\"");
+            }
+            catch (Exception ex)
+            {
+                ErrorLog.Log("Open folder failed: " + path, ex);
+            }
+        }
+
+        // Added 2026-12-01 (TJRitz fork): Game Patches. The editor
+        // can disable the game's item sanity check itself (the
+        // same hex edit OpenBLCMM / the Hex Multitool do), so
+        // hybrid and modded gear from Custom Items survives
+        // loading without a separate tool. GamePatcher does the
+        // work; this is just the Settings card around it. The
+        // backup/restore path is spelled out in the card so it is
+        // obvious where the original exe went.
+
+        // Phase 1: which game's exe this card is showing
+        // (0 = Borderlands 2, 1 = The Pre-Sequel). Defaults to
+        // the game of the open save.
+        private int _GamePatchGameIndex = -1;
+
+        public int GamePatchGameIndex
+        {
+            get
+            {
+                if (this._GamePatchGameIndex < 0)
+                {
+                    this._GamePatchGameIndex =
+                        GameModules.Current.Kind == GameKind.PreSequel ? 1 : 0;
+                }
+
+                return this._GamePatchGameIndex;
+            }
+
+            set
+            {
+                if (value < 0 || value > 1 || this._GamePatchGameIndex == value)
+                {
+                    return;
+                }
+
+                this._GamePatchGameIndex = value;
+                this.NotifyOfPropertyChange(nameof(GamePatchGameIndex));
+                this.NotifyOfPropertyChange(nameof(GameExePath));
+                this.NotifyOfPropertyChange(nameof(GamePatchExeName));
+                this.InitializeGamePatch();
+                this.RefreshTextMods();
+                this.RefreshSdkMods();
+                this.NotifyOfPropertyChange(nameof(ModsConsoleStatusText));
+            }
+        }
+
+        private GameKind GamePatchGame
+        {
+            get
+            {
+                return this.GamePatchGameIndex == 1
+                    ? GameKind.PreSequel
+                    : GameKind.Borderlands2;
+            }
+        }
+
+        public string GamePatchExeName
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.PreSequel
+                    ? "BorderlandsPreSequel.exe"
+                    : "Borderlands2.exe";
+            }
+        }
+
+        private GamePatcher.PatchState _WeaponPatchState = GamePatcher.PatchState.ExeMissing;
+        private GamePatcher.PatchState _ItemPatchState = GamePatcher.PatchState.NotCovered;
+        private bool _GameBackupExists;
+        private string _GamePatchStatusText = "";
+        private string _GamePatchBackupText = "";
+        private string _ItemDiagnosticKey = "";
+
+        // Console card state (the `set` command, the auto-`say`
+        // prefix, and the WillowInput.ini console key),
+        // refreshed together with the sanity state.
+        private GamePatcher.PatchState _ConsoleSetState = GamePatcher.PatchState.ExeMissing;
+        private GamePatcher.PatchState _ConsoleSayState = GamePatcher.PatchState.ExeMissing;
+        private bool _ConsoleSayStringPatched;
+        private bool _ConsoleSayCodeForm;
+        private string _ConsoleCurrentKey;
+        private bool _ConsoleIniFound;
+        private bool _ConsoleIniBackupExists;
+        private bool _DragonKeepStandalone;
+        private string _ConsoleStatusText = "";
+        private List<string> _ConsoleKeyOptions =
+            new List<string>(GamePatcher.ConsoleKeyNames);
+        private int _SelectedConsoleKeyIndex;
+        private bool _ConsoleKeySelectionInitialized;
+
+        // Array-limit card state (the 100-entry cap and its
+        // truncation warning), refreshed together with the
+        // sanity state. The Legacy flags mean an older tool's
+        // bytes removed the cap; Remove upgrades them.
+        private GamePatcher.PatchState _ArrayLimitState = GamePatcher.PatchState.ExeMissing;
+        private GamePatcher.PatchState _ArrayMessageState = GamePatcher.PatchState.ExeMissing;
+        private bool _ArrayLimitLegacy;
+        private bool _ArrayMessageLegacy;
+        private string _ArrayLimitStatusText = "";
+
+        // Infinite-ammo card state (the pool clamp site
+        // and its routine site), refreshed together with
+        // the sanity state.
+        private GamePatcher.PatchState _InfiniteAmmoClampState = GamePatcher.PatchState.ExeMissing;
+        private GamePatcher.PatchState _InfiniteAmmoCaveState = GamePatcher.PatchState.ExeMissing;
+        private string _InfiniteAmmoStatusText = "";
+
+        // Currency-cap card state (the per-currency caps in
+        // the exe's constant table), refreshed together with
+        // the sanity state. Values align with
+        // GamePatcher.CurrencySlotNames for the shown game;
+        // the input fields reset to the exe's current caps
+        // on every refresh.
+        private GamePatcher.PatchState _CurrencyState = GamePatcher.PatchState.ExeMissing;
+        private int[] _CurrencyValues;
+        private bool _CurrencyHasRecord;
+        private string _CurrencyStatusText = "";
+        private string _CashCapInput = "";
+        private string _EridiumCapInput = "";
+        private string _MoonstoneCapInput = "";
+        private string _TorgueCapInput = "";
+        private string _SeraphCapInput = "";
+
+        // Backpack/bank space card state, same refresh. The
+        // space takes over in game once the matching SDUs
+        // are bought.
+        private GamePatcher.PatchState _BackpackState = GamePatcher.PatchState.ExeMissing;
+        private int _BackpackSpaceValue;
+        private int _VaultSpaceValue;
+        private bool _BackpackHasRecord;
+        private string _BackpackStatusText = "";
+        private string _BackpackSpaceInput = "";
+        private string _VaultSpaceInput = "";
+
+        // Max-level card state, same refresh. StockMax is
+        // version-exact once an exe resolves (72 on
+        // pre-Lilith Borderlands 2 builds, else 80 / 70).
+        private GamePatcher.PatchState _MaxLevelState = GamePatcher.PatchState.ExeMissing;
+        private int _MaxLevelCurrent;
+        private int _MaxLevelStock;
+        private bool _MaxLevelCanRestore;
+        private bool _MaxLevelHasRecord;
+        private string _MaxLevelStatusText = "";
+        private string _MaxLevelInput = "";
+
+        // Runs once when the Settings tab is built: resolve the
+        // exe path (remembered, else auto-detect) and read the
+        // current patch state.
+        private void InitializeGamePatch()
+        {
+            try
+            {
+                var game = this.GamePatchGame;
+                var remembered = SettingsViewModel.CurrentGameExePath(game);
+                if (string.IsNullOrEmpty(remembered) == true ||
+                    File.Exists(remembered) == false)
+                {
+                    var detected = GamePatcher.FindGameExe(game);
+                    if (string.IsNullOrEmpty(detected) == false)
+                    {
+                        SettingsViewModel.SetGameExePath(game, detected);
+                    }
+                }
+            }
+            catch
+            {
+                // Detection trouble just means Browse is needed.
+            }
+
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public string GameExePath
+        {
+            get
+            {
+                return SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
+            }
+
+            set
+            {
+                if (value == null)
+                {
+                    value = "";
+                }
+
+                if (SettingsViewModel.CurrentGameExePath(this.GamePatchGame) == value)
+                {
+                    return;
+                }
+
+                SettingsViewModel.SetGameExePath(this.GamePatchGame, value);
+                this.NotifyOfPropertyChange(nameof(GameExePath));
+                this.RefreshGamePatchStateInternal();
+            }
+        }
+
+        public string GamePatchStatusText
+        {
+            get { return this._GamePatchStatusText; }
+        }
+
+        public string GamePatchBackupText
+        {
+            get { return this._GamePatchBackupText; }
+        }
+
+        public bool CanDisableSanityCheck
+        {
+            get
+            {
+                bool anyEnabled =
+                    this._WeaponPatchState == GamePatcher.PatchState.Enabled ||
+                    this._ItemPatchState == GamePatcher.PatchState.Enabled;
+                bool anyBlocked =
+                    this._WeaponPatchState == GamePatcher.PatchState.UnknownBuild ||
+                    this._WeaponPatchState == GamePatcher.PatchState.Ambiguous ||
+                    this._WeaponPatchState == GamePatcher.PatchState.Unreadable ||
+                    this._ItemPatchState == GamePatcher.PatchState.UnknownBuild ||
+                    this._ItemPatchState == GamePatcher.PatchState.Ambiguous ||
+                    this._ItemPatchState == GamePatcher.PatchState.Unreadable;
+                return anyEnabled == true && anyBlocked == false;
+            }
+        }
+
+        public bool CanRestoreGameExe
+        {
+            get
+            {
+                return this._WeaponPatchState == GamePatcher.PatchState.Disabled ||
+                    this._ItemPatchState == GamePatcher.PatchState.Disabled ||
+                    this._WeaponPatchState == GamePatcher.PatchState.Ambiguous ||
+                    this._ItemPatchState == GamePatcher.PatchState.Ambiguous ||
+                    this._GameBackupExists == true;
+            }
+        }
+
+        public string ConsoleStatusText
+        {
+            get { return this._ConsoleStatusText; }
+        }
+
+        public List<string> ConsoleKeyOptions
+        {
+            get { return this._ConsoleKeyOptions; }
+        }
+
+        public int SelectedConsoleKeyIndex
+        {
+            get { return this._SelectedConsoleKeyIndex; }
+
+            set
+            {
+                if (value < 0 || value >= this._ConsoleKeyOptions.Count ||
+                    this._SelectedConsoleKeyIndex == value)
+                {
+                    return;
+                }
+
+                this._SelectedConsoleKeyIndex = value;
+                this.NotifyOfPropertyChange(nameof(SelectedConsoleKeyIndex));
+                this.NotifyOfPropertyChange(nameof(CanEnableConsole));
+            }
+        }
+
+        private string SelectedConsoleKey
+        {
+            get
+            {
+                return this._SelectedConsoleKeyIndex >= 0 &&
+                    this._SelectedConsoleKeyIndex < this._ConsoleKeyOptions.Count
+                    ? this._ConsoleKeyOptions[this._SelectedConsoleKeyIndex]
+                    : "Tilde";
+            }
+        }
+
+        private static bool PatchStateBlocked(GamePatcher.PatchState state)
+        {
+            return state == GamePatcher.PatchState.UnknownBuild ||
+                state == GamePatcher.PatchState.Ambiguous ||
+                state == GamePatcher.PatchState.Unreadable ||
+                state == GamePatcher.PatchState.ExeMissing ||
+                state == GamePatcher.PatchState.NotCovered;
+        }
+
+        public bool CanEnableConsole
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true ||
+                    PatchStateBlocked(this._ConsoleSetState) == true ||
+                    PatchStateBlocked(this._ConsoleSayState) == true)
+                {
+                    return false;
+                }
+
+                bool needsPatch =
+                    this._ConsoleSetState == GamePatcher.PatchState.Enabled ||
+                    this._ConsoleSayState == GamePatcher.PatchState.Enabled;
+                bool keyDiffers = this._ConsoleIniFound == false ||
+                    string.Equals(
+                        this._ConsoleCurrentKey, this.SelectedConsoleKey,
+                        StringComparison.OrdinalIgnoreCase) == false;
+                return needsPatch == true || keyDiffers == true;
+            }
+        }
+
+        public bool CanRestoreConsole
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true)
+                {
+                    return false;
+                }
+
+                return this._ConsoleSetState == GamePatcher.PatchState.Disabled ||
+                    this._ConsoleSayState == GamePatcher.PatchState.Disabled ||
+                    this._ConsoleIniBackupExists == true;
+            }
+        }
+
+        public string ArrayLimitStatusText
+        {
+            get { return this._ArrayLimitStatusText; }
+        }
+
+        public bool CanRemoveArrayLimit
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true ||
+                    PatchStateBlocked(this._ArrayLimitState) == true ||
+                    PatchStateBlocked(this._ArrayMessageState) == true)
+                {
+                    return false;
+                }
+
+                // Something to do when a site is still stock or
+                // carries an older tool's bytes to upgrade.
+                return this._ArrayLimitState == GamePatcher.PatchState.Enabled ||
+                    this._ArrayMessageState == GamePatcher.PatchState.Enabled ||
+                    this._ArrayLimitLegacy == true ||
+                    this._ArrayMessageLegacy == true;
+            }
+        }
+
+        public bool CanRestoreArrayLimit
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true)
+                {
+                    return false;
+                }
+
+                return this._ArrayLimitState == GamePatcher.PatchState.Disabled ||
+                    this._ArrayMessageState == GamePatcher.PatchState.Disabled;
+            }
+        }
+
+        public string InfiniteAmmoStatusText
+        {
+            get { return this._InfiniteAmmoStatusText; }
+        }
+
+        public bool CanEnableInfiniteAmmo
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true ||
+                    PatchStateBlocked(this._InfiniteAmmoClampState) == true ||
+                    PatchStateBlocked(this._InfiniteAmmoCaveState) == true)
+                {
+                    return false;
+                }
+
+                return this._InfiniteAmmoClampState == GamePatcher.PatchState.Enabled ||
+                    this._InfiniteAmmoCaveState == GamePatcher.PatchState.Enabled;
+            }
+        }
+
+        public bool CanRestoreInfiniteAmmo
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true)
+                {
+                    return false;
+                }
+
+                return this._InfiniteAmmoClampState == GamePatcher.PatchState.Disabled ||
+                    this._InfiniteAmmoCaveState == GamePatcher.PatchState.Disabled;
+            }
+        }
+
+        public string CurrencyStatusText
+        {
+            get { return this._CurrencyStatusText; }
+        }
+
+        public string CashCapInput
+        {
+            get { return this._CashCapInput; }
+
+            set
+            {
+                if (this._CashCapInput == value)
+                {
+                    return;
+                }
+
+                this._CashCapInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(CashCapInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyCurrencyCaps));
+            }
+        }
+
+        public string EridiumCapInput
+        {
+            get { return this._EridiumCapInput; }
+
+            set
+            {
+                if (this._EridiumCapInput == value)
+                {
+                    return;
+                }
+
+                this._EridiumCapInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(EridiumCapInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyCurrencyCaps));
+            }
+        }
+
+        public string MoonstoneCapInput
+        {
+            get { return this._MoonstoneCapInput; }
+
+            set
+            {
+                if (this._MoonstoneCapInput == value)
+                {
+                    return;
+                }
+
+                this._MoonstoneCapInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(MoonstoneCapInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyCurrencyCaps));
+            }
+        }
+
+        public string TorgueCapInput
+        {
+            get { return this._TorgueCapInput; }
+
+            set
+            {
+                if (this._TorgueCapInput == value)
+                {
+                    return;
+                }
+
+                this._TorgueCapInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(TorgueCapInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyCurrencyCaps));
+            }
+        }
+
+        public string SeraphCapInput
+        {
+            get { return this._SeraphCapInput; }
+
+            set
+            {
+                if (this._SeraphCapInput == value)
+                {
+                    return;
+                }
+
+                this._SeraphCapInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(SeraphCapInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyCurrencyCaps));
+            }
+        }
+
+        // Which cap rows the shown game has: Borderlands 2
+        // carries eridium, Torgue tokens and Seraph
+        // crystals; The Pre-Sequel carries Moonstone. Cash
+        // is always shown.
+        public Visibility EridiumCapVisibility
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.PreSequel
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
+        }
+
+        public Visibility MoonstoneCapVisibility
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.PreSequel
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
+        public Visibility TorgueCapVisibility
+        {
+            get { return this.EridiumCapVisibility; }
+        }
+
+        public Visibility SeraphCapVisibility
+        {
+            get { return this.EridiumCapVisibility; }
+        }
+
+        private string CurrencyInputFor(string slotName)
+        {
+            switch (slotName)
+            {
+                case "Cash cap":
+                    return this._CashCapInput;
+                case "Eridium cap":
+                    return this._EridiumCapInput;
+                case "Moonstone cap":
+                    return this._MoonstoneCapInput;
+                case "Torgue token cap":
+                    return this._TorgueCapInput;
+                case "Seraph crystal cap":
+                    return this._SeraphCapInput;
+                default:
+                    return "";
+            }
+        }
+
+        private void SetCurrencyInputFor(string slotName, string value)
+        {
+            switch (slotName)
+            {
+                case "Cash cap":
+                    this._CashCapInput = value;
+                    break;
+                case "Eridium cap":
+                    this._EridiumCapInput = value;
+                    break;
+                case "Moonstone cap":
+                    this._MoonstoneCapInput = value;
+                    break;
+                case "Torgue token cap":
+                    this._TorgueCapInput = value;
+                    break;
+                case "Seraph crystal cap":
+                    this._SeraphCapInput = value;
+                    break;
+            }
+        }
+
+        // Parses a cap/space field: plain digits or
+        // comma-grouped, inside the allowed range. Out of
+        // range is refused, never silently clamped.
+        private static bool TryParseValueInput(
+            string text, int min, int max, out int value)
+        {
+            value = 0;
+            if (string.IsNullOrEmpty(text) == true)
+            {
+                return false;
+            }
+
+            if (int.TryParse(
+                    text.Trim(),
+                    NumberStyles.Integer | NumberStyles.AllowThousands,
+                    CultureInfo.InvariantCulture,
+                    out value) == false)
+            {
+                return false;
+            }
+
+            return value >= min && value <= max;
+        }
+
+        private static string FormatCapValue(int value)
+        {
+            return value.ToString("N0", CultureInfo.InvariantCulture);
+        }
+
+        public bool CanApplyCurrencyCaps
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true ||
+                    this._CurrencyValues == null ||
+                    (this._CurrencyState != GamePatcher.PatchState.Enabled &&
+                        this._CurrencyState != GamePatcher.PatchState.Disabled))
+                {
+                    return false;
+                }
+
+                var names = GamePatcher.CurrencySlotNames(this.GamePatchGame);
+                var stocks = GamePatcher.CurrencyStockValues(this.GamePatchGame);
+                var maxes = GamePatcher.CurrencyMaxValues(this.GamePatchGame);
+                bool differs = false;
+                for (int i = 0; i < names.Length; i++)
+                {
+                    int value;
+                    if (TryParseValueInput(
+                            this.CurrencyInputFor(names[i]),
+                            stocks[i], maxes[i], out value) == false)
+                    {
+                        return false;
+                    }
+
+                    if (value != this._CurrencyValues[i])
+                    {
+                        differs = true;
+                    }
+                }
+
+                return differs;
+            }
+        }
+
+        public bool CanRestoreCurrencyCaps
+        {
+            get
+            {
+                return this._DragonKeepStandalone == false &&
+                    this._CurrencyState == GamePatcher.PatchState.Disabled;
+            }
+        }
+
+        public string BackpackStatusText
+        {
+            get { return this._BackpackStatusText; }
+        }
+
+        public string BackpackSpaceInput
+        {
+            get { return this._BackpackSpaceInput; }
+
+            set
+            {
+                if (this._BackpackSpaceInput == value)
+                {
+                    return;
+                }
+
+                this._BackpackSpaceInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(BackpackSpaceInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyBackpackSpace));
+            }
+        }
+
+        public string VaultSpaceInput
+        {
+            get { return this._VaultSpaceInput; }
+
+            set
+            {
+                if (this._VaultSpaceInput == value)
+                {
+                    return;
+                }
+
+                this._VaultSpaceInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(VaultSpaceInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyBackpackSpace));
+            }
+        }
+
+        public bool CanApplyBackpackSpace
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true ||
+                    (this._BackpackState != GamePatcher.PatchState.Enabled &&
+                        this._BackpackState != GamePatcher.PatchState.Disabled))
+                {
+                    return false;
+                }
+
+                int backpack;
+                int vault;
+                if (TryParseValueInput(
+                        this._BackpackSpaceInput,
+                        GamePatcher.BackpackStockSpace(this.GamePatchGame),
+                        GamePatcher.MaxSpaceValue,
+                        out backpack) == false ||
+                    TryParseValueInput(
+                        this._VaultSpaceInput,
+                        GamePatcher.VaultStockSpace(this.GamePatchGame),
+                        GamePatcher.MaxSpaceValue,
+                        out vault) == false)
+                {
+                    return false;
+                }
+
+                return backpack != this._BackpackSpaceValue ||
+                    vault != this._VaultSpaceValue;
+            }
+        }
+
+        public bool CanRestoreBackpackSpace
+        {
+            get
+            {
+                return this._DragonKeepStandalone == false &&
+                    this._BackpackState == GamePatcher.PatchState.Disabled;
+            }
+        }
+
+        public string MaxLevelStatusText
+        {
+            get { return this._MaxLevelStatusText; }
+        }
+
+        public string MaxLevelInput
+        {
+            get { return this._MaxLevelInput; }
+
+            set
+            {
+                if (this._MaxLevelInput == value)
+                {
+                    return;
+                }
+
+                this._MaxLevelInput = value ?? "";
+                this.NotifyOfPropertyChange(nameof(MaxLevelInput));
+                this.NotifyOfPropertyChange(nameof(CanApplyMaxLevel));
+                this.NotifyOfPropertyChange(nameof(MaxLevelOpWarningText));
+                this.NotifyOfPropertyChange(nameof(MaxLevelOpWarningVisibility));
+            }
+        }
+
+        // Borderlands 2 only: OP levels add on top of the
+        // cap, and past a combined 100 loot and ammo stop
+        // spawning correctly and saves can break. Warns
+        // (never blocks) when the typed max crosses the
+        // OP-safe line.
+        public string MaxLevelOpWarningText
+        {
+            get
+            {
+                int value;
+                if (this.GamePatchGame != GameKind.Borderlands2 ||
+                    TryParseValueInput(
+                        this._MaxLevelInput,
+                        this._MaxLevelStock,
+                        GamePatcher.MaxLevelMaxValue,
+                        out value) == false ||
+                    value <= GamePatcher.MaxLevelOpSafeMax)
+                {
+                    return "";
+                }
+
+                return "OP warning: OP levels add on top of this cap (OP10 = +10), so at OP10 the effective level is " +
+                    (value + 10) +
+                    ". Keep max level + OP at 100 or below — past that, loot and ammo stop spawning correctly and saves can break.";
+            }
+        }
+
+        public Visibility MaxLevelOpWarningVisibility
+        {
+            get
+            {
+                return string.IsNullOrEmpty(this.MaxLevelOpWarningText) == true
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
+        }
+
+        public bool CanApplyMaxLevel
+        {
+            get
+            {
+                if (this._DragonKeepStandalone == true ||
+                    (this._MaxLevelState != GamePatcher.PatchState.Enabled &&
+                        this._MaxLevelState != GamePatcher.PatchState.Disabled))
+                {
+                    return false;
+                }
+
+                int value;
+                if (TryParseValueInput(
+                        this._MaxLevelInput,
+                        this._MaxLevelStock,
+                        GamePatcher.MaxLevelMaxValue,
+                        out value) == false)
+                {
+                    return false;
+                }
+
+                // The stock cap itself goes through Restore,
+                // not Apply.
+                return value > this._MaxLevelStock &&
+                    value != this._MaxLevelCurrent;
+            }
+        }
+
+        public bool CanRestoreMaxLevel
+        {
+            get
+            {
+                return this._DragonKeepStandalone == false &&
+                    this._MaxLevelCanRestore == true;
+            }
+        }
+
+
+        public void BrowseForGameExe()
+        {
+            var exeName = this.GamePatchExeName;
+            var dialog = new OpenFileDialog();
+            dialog.Title = "find " + exeName;
+            dialog.Filter = exeName + "|" + exeName + "|Programs (*.exe)|*.exe";
+            dialog.FileName = exeName;
+
+            try
+            {
+                var current = this.GameExePath;
+                if (string.IsNullOrEmpty(current) == false)
+                {
+                    var folder = Path.GetDirectoryName(current);
+                    if (string.IsNullOrEmpty(folder) == false &&
+                        Directory.Exists(folder) == true)
+                    {
+                        dialog.InitialDirectory = folder;
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            if (dialog.ShowDialog() == true)
+            {
+                this.GameExePath = dialog.FileName;
+            }
+        }
+
+        public void RefreshGamePatchState()
+        {
+            // Re-detect when the remembered path is gone (game
+            // moved, new Steam library, ...).
+            try
+            {
+                if (string.IsNullOrEmpty(this.GameExePath) == true ||
+                    File.Exists(this.GameExePath) == false)
+                {
+                    var detected = GamePatcher.FindGameExe(this.GamePatchGame);
+                    if (string.IsNullOrEmpty(detected) == false)
+                    {
+                        SettingsViewModel.SetGameExePath(this.GamePatchGame, detected);
+                        this.NotifyOfPropertyChange(nameof(GameExePath));
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            this.RefreshGamePatchStateInternal();
+        }
+
+        private void RefreshGamePatchStateInternal()
+        {
+            try
+            {
+                this._WeaponPatchState = GamePatcher.GetWeaponPatchState(this.GameExePath, this.GamePatchGame);
+                this._ItemPatchState = GamePatcher.GetItemPatchState(this.GameExePath, this.GamePatchGame);
+            }
+            catch
+            {
+                this._WeaponPatchState = GamePatcher.PatchState.Unreadable;
+                this._ItemPatchState = GamePatcher.PatchState.Unreadable;
+            }
+
+            if (this._WeaponPatchState == GamePatcher.PatchState.ExeMissing)
+            {
+                this._GamePatchStatusText =
+                    this.GamePatchExeName + " not found yet. Use Browse to point at it — it usually lives in Binaries\\Win32 inside the game folder.";
+            }
+            else if (this._WeaponPatchState == GamePatcher.PatchState.Unreadable)
+            {
+                this._GamePatchStatusText =
+                    this.GamePatchExeName + " could not be read. Check the path above.";
+            }
+            else
+            {
+                this._GamePatchStatusText =
+                    "weapons sanity check: " + DescribePatchState(this._WeaponPatchState, "weapon") +
+                    "\nitems sanity check: " + DescribePatchState(this._ItemPatchState, "item");
+            }
+
+            try
+            {
+                var backup = GamePatcher.FindNewestBackup(this.GameExePath);
+                this._GameBackupExists = backup != null;
+                this._GamePatchBackupText = backup != null
+                    ? "newest backup of the game exe: " + backup
+                    : "no backup yet — one is made automatically before patching, next to the game exe and in your AppData folder, so Restore can always put the original back.";
+            }
+            catch
+            {
+                this._GameBackupExists = false;
+                this._GamePatchBackupText = "";
+            }
+
+            this.RunItemDiagnosticIfNeeded();
+            this.RefreshConsoleStateInternal();
+            this.RefreshArrayLimitStateInternal();
+            this.RefreshInfiniteAmmoStateInternal();
+            this.RefreshCurrencyStateInternal();
+            this.RefreshBackpackStateInternal();
+            this.RefreshMaxLevelStateInternal();
+
+            this.NotifyOfPropertyChange(nameof(GamePatchStatusText));
+            this.NotifyOfPropertyChange(nameof(GamePatchBackupText));
+            this.NotifyOfPropertyChange(nameof(CanDisableSanityCheck));
+            this.NotifyOfPropertyChange(nameof(CanRestoreGameExe));
+            this.NotifyOfPropertyChange(nameof(ConsoleStatusText));
+            this.NotifyOfPropertyChange(nameof(ModsConsoleStatusText));
+            this.NotifyOfPropertyChange(nameof(ConsoleKeyOptions));
+            this.NotifyOfPropertyChange(nameof(SelectedConsoleKeyIndex));
+            this.NotifyOfPropertyChange(nameof(CanEnableConsole));
+            this.NotifyOfPropertyChange(nameof(CanRestoreConsole));
+            this.NotifyOfPropertyChange(nameof(ArrayLimitStatusText));
+            this.NotifyOfPropertyChange(nameof(CanRemoveArrayLimit));
+            this.NotifyOfPropertyChange(nameof(CanRestoreArrayLimit));
+            this.NotifyOfPropertyChange(nameof(InfiniteAmmoStatusText));
+            this.NotifyOfPropertyChange(nameof(CanEnableInfiniteAmmo));
+            this.NotifyOfPropertyChange(nameof(CanRestoreInfiniteAmmo));
+            this.NotifyOfPropertyChange(nameof(CurrencyStatusText));
+            this.NotifyOfPropertyChange(nameof(CashCapInput));
+            this.NotifyOfPropertyChange(nameof(EridiumCapInput));
+            this.NotifyOfPropertyChange(nameof(MoonstoneCapInput));
+            this.NotifyOfPropertyChange(nameof(TorgueCapInput));
+            this.NotifyOfPropertyChange(nameof(SeraphCapInput));
+            this.NotifyOfPropertyChange(nameof(EridiumCapVisibility));
+            this.NotifyOfPropertyChange(nameof(MoonstoneCapVisibility));
+            this.NotifyOfPropertyChange(nameof(TorgueCapVisibility));
+            this.NotifyOfPropertyChange(nameof(SeraphCapVisibility));
+            this.NotifyOfPropertyChange(nameof(CanApplyCurrencyCaps));
+            this.NotifyOfPropertyChange(nameof(CanRestoreCurrencyCaps));
+            this.NotifyOfPropertyChange(nameof(BackpackStatusText));
+            this.NotifyOfPropertyChange(nameof(BackpackSpaceInput));
+            this.NotifyOfPropertyChange(nameof(VaultSpaceInput));
+            this.NotifyOfPropertyChange(nameof(CanApplyBackpackSpace));
+            this.NotifyOfPropertyChange(nameof(CanRestoreBackpackSpace));
+            this.NotifyOfPropertyChange(nameof(MaxLevelStatusText));
+            this.NotifyOfPropertyChange(nameof(MaxLevelInput));
+            this.NotifyOfPropertyChange(nameof(MaxLevelOpWarningText));
+            this.NotifyOfPropertyChange(nameof(MaxLevelOpWarningVisibility));
+            this.NotifyOfPropertyChange(nameof(CanApplyMaxLevel));
+            this.NotifyOfPropertyChange(nameof(CanRestoreMaxLevel));
+        }
+
+        // Reads the console state (exe sites + WillowInput.ini
+        // key) and rebuilds the console rows and the key picker.
+        // The picker keeps the user's chosen key across
+        // refreshes; the first refresh selects the key already
+        // in the INI when there is one.
+        private void RefreshConsoleStateInternal()
+        {
+            var previousKey = this.SelectedConsoleKey;
+
+            try
+            {
+                var state = GamePatcher.GetConsoleState(
+                    this.GameExePath, this.GamePatchGame);
+                this._ConsoleSetState = state.SetState;
+                this._ConsoleSayState = state.SayState;
+                this._ConsoleSayStringPatched = state.SayStringPatched;
+                this._ConsoleSayCodeForm = state.SayCodeFormPatched;
+                this._ConsoleCurrentKey = state.ConsoleKey;
+                this._ConsoleIniFound = state.IniFound;
+                this._ConsoleIniBackupExists = state.IniBackupExists;
+                this._DragonKeepStandalone = state.DragonKeepStandalone;
+            }
+            catch
+            {
+                this._ConsoleSetState = GamePatcher.PatchState.Unreadable;
+                this._ConsoleSayState = GamePatcher.PatchState.Unreadable;
+            }
+
+            if (this._DragonKeepStandalone == true)
+            {
+                this._ConsoleStatusText =
+                    "console: not available — this exe looks like the standalone Assault on Dragon Keep game, and the `set` edit breaks it. Point the card at Borderlands 2 or The Pre-Sequel.";
+            }
+            else if (this._ConsoleSetState == GamePatcher.PatchState.ExeMissing)
+            {
+                this._ConsoleStatusText =
+                    "console: game exe not found yet.";
+            }
+            else if (this._ConsoleSetState == GamePatcher.PatchState.Unreadable)
+            {
+                this._ConsoleStatusText =
+                    "console: the game exe could not be read. Check the path above.";
+            }
+            else
+            {
+                this._ConsoleStatusText =
+                    "console `set` command: " + DescribeConsoleSetState(this._ConsoleSetState) +
+                    "\nauto-`say`: " + DescribeConsoleSayState() +
+                    "\nconsole key: " + DescribeConsoleKey();
+            }
+
+            // Rebuild the key picker: the standard list, with
+            // the INI's current key first when it is not one of
+            // the standard names.
+            var options = new List<string>(GamePatcher.ConsoleKeyNames);
+            if (this._ConsoleCurrentKey != null &&
+                options.Exists(name => string.Equals(
+                    name, this._ConsoleCurrentKey,
+                    StringComparison.OrdinalIgnoreCase)) == false)
+            {
+                options.Insert(0, this._ConsoleCurrentKey);
+            }
+
+            this._ConsoleKeyOptions = options;
+
+            var selectKey = this._ConsoleKeySelectionInitialized == false &&
+                this._ConsoleCurrentKey != null
+                ? this._ConsoleCurrentKey
+                : previousKey;
+            int index = options.FindIndex(name => string.Equals(
+                name, selectKey, StringComparison.OrdinalIgnoreCase));
+            if (index < 0 && this._ConsoleCurrentKey != null)
+            {
+                index = options.FindIndex(name => string.Equals(
+                    name, this._ConsoleCurrentKey,
+                    StringComparison.OrdinalIgnoreCase));
+            }
+
+            this._SelectedConsoleKeyIndex = index >= 0 ? index : 0;
+            this._ConsoleKeySelectionInitialized = true;
+        }
+
+        private static string DescribeConsoleSetState(GamePatcher.PatchState state)
+        {
+            switch (state)
+            {
+                case GamePatcher.PatchState.Enabled:
+                    return "OFF — `set` commands (and text mods) will not run.";
+                case GamePatcher.PatchState.Disabled:
+                    return "ON — `set` commands and text mods run.";
+                case GamePatcher.PatchState.UnknownBuild:
+                    return "unknown — this game exe does not match a build the editor knows how to patch, so console patching is off for safety; nothing will be written.";
+                case GamePatcher.PatchState.Ambiguous:
+                    return "unknown — the patch pattern matched more than once in this exe, so console patching is off for safety.";
+                default:
+                    return "unknown.";
+            }
+        }
+
+        private string DescribeConsoleSayState()
+        {
+            switch (this._ConsoleSayState)
+            {
+                case GamePatcher.PatchState.Enabled:
+                    return "present — console commands the game doesn't recognize get sent as chat text.";
+                case GamePatcher.PatchState.Disabled:
+                    if (this._ConsoleSayCodeForm == true &&
+                        this._ConsoleSayStringPatched == false)
+                    {
+                        return "removed (by another tool — Restore console leaves that part to an exe backup or Steam verify).";
+                    }
+
+                    return "removed — commands stay commands.";
+                case GamePatcher.PatchState.UnknownBuild:
+                    return "unknown — this game exe does not match a build the editor knows how to patch, so console patching is off for safety; nothing will be written.";
+                case GamePatcher.PatchState.Ambiguous:
+                    return "unknown — the patch pattern matched more than once in this exe, so console patching is off for safety.";
+                default:
+                    return "unknown.";
+            }
+        }
+
+        // Reads the array-limit state (cap site + warning
+        // site) and rebuilds the array-limit rows.
+        private void RefreshArrayLimitStateInternal()
+        {
+            try
+            {
+                var state = GamePatcher.GetArrayLimitState(
+                    this.GameExePath, this.GamePatchGame);
+                this._ArrayLimitState = state.LimitState;
+                this._ArrayMessageState = state.MessageState;
+                this._ArrayLimitLegacy = state.LimitLegacy;
+                this._ArrayMessageLegacy = state.MessageLegacy;
+            }
+            catch
+            {
+                this._ArrayLimitState = GamePatcher.PatchState.Unreadable;
+                this._ArrayMessageState = GamePatcher.PatchState.Unreadable;
+            }
+
+            if (this._DragonKeepStandalone == true)
+            {
+                this._ArrayLimitStatusText =
+                    "array limit: not available — this exe looks like the standalone Assault on Dragon Keep game. Point the card at Borderlands 2 or The Pre-Sequel.";
+            }
+            else if (this._ArrayLimitState == GamePatcher.PatchState.ExeMissing)
+            {
+                this._ArrayLimitStatusText =
+                    "array limit: game exe not found yet.";
+            }
+            else if (this._ArrayLimitState == GamePatcher.PatchState.Unreadable)
+            {
+                this._ArrayLimitStatusText =
+                    "array limit: the game exe could not be read. Check the path above.";
+            }
+            else
+            {
+                this._ArrayLimitStatusText =
+                    "array limit: " + DescribeArrayLimitState() +
+                    "\ntruncation warning: " + DescribeArrayMessageState();
+            }
+        }
+
+        private string DescribeArrayLimitState()
+        {
+            switch (this._ArrayLimitState)
+            {
+                case GamePatcher.PatchState.Enabled:
+                    return "capped at 100 entries — big text mods get cut off.";
+                case GamePatcher.PatchState.Disabled:
+                    return this._ArrayLimitLegacy == true
+                        ? "removed (old-style patch) — an older tool's bytes; Remove upgrades them to the modern form."
+                        : "removed — big text mods load past the 100-entry cap.";
+                case GamePatcher.PatchState.UnknownBuild:
+                    return "unknown — this game exe does not match a build the editor knows how to patch, so array-limit patching is off for safety; nothing will be written.";
+                case GamePatcher.PatchState.Ambiguous:
+                    return "unknown — the patch pattern matched more than once in this exe, so array-limit patching is off for safety.";
+                default:
+                    return "unknown.";
+            }
+        }
+
+        private string DescribeArrayMessageState()
+        {
+            switch (this._ArrayMessageState)
+            {
+                case GamePatcher.PatchState.Enabled:
+                    return "present — the game prints its array-too-large warning when a dump is cut off.";
+                case GamePatcher.PatchState.Disabled:
+                    return this._ArrayMessageLegacy == true
+                        ? "removed (old-style patch) — the old bytes still print the warning at exactly 100 entries; Remove upgrades them."
+                        : "removed — no warning printed.";
+                case GamePatcher.PatchState.UnknownBuild:
+                    return "unknown — this game exe does not match a build the editor knows how to patch, so array-limit patching is off for safety; nothing will be written.";
+                case GamePatcher.PatchState.Ambiguous:
+                    return "unknown — the patch pattern matched more than once in this exe, so array-limit patching is off for safety.";
+                default:
+                    return "unknown.";
+            }
+        }
+
+        // Reads the infinite-ammo state (clamp site +
+        // routine site) and rebuilds the status row.
+        private void RefreshInfiniteAmmoStateInternal()
+        {
+            try
+            {
+                var state = GamePatcher.GetInfiniteAmmoState(
+                    this.GameExePath, this.GamePatchGame);
+                this._InfiniteAmmoClampState = state.ClampState;
+                this._InfiniteAmmoCaveState = state.CaveState;
+            }
+            catch
+            {
+                this._InfiniteAmmoClampState = GamePatcher.PatchState.Unreadable;
+                this._InfiniteAmmoCaveState = GamePatcher.PatchState.Unreadable;
+            }
+
+            if (this._DragonKeepStandalone == true)
+            {
+                this._InfiniteAmmoStatusText =
+                    "infinite ammo: not available — this exe looks like the standalone Assault on Dragon Keep game. Point the card at Borderlands 2 or The Pre-Sequel.";
+            }
+            else if (this._InfiniteAmmoClampState == GamePatcher.PatchState.ExeMissing)
+            {
+                this._InfiniteAmmoStatusText =
+                    "infinite ammo: game exe not found yet.";
+            }
+            else if (this._InfiniteAmmoClampState == GamePatcher.PatchState.Unreadable)
+            {
+                this._InfiniteAmmoStatusText =
+                    "infinite ammo: the game exe could not be read. Check the path above.";
+            }
+            else
+            {
+                this._InfiniteAmmoStatusText =
+                    "infinite ammo: " + DescribeInfiniteAmmoState();
+            }
+        }
+
+        private string DescribeInfiniteAmmoState()
+        {
+            if (this._InfiniteAmmoClampState == GamePatcher.PatchState.Disabled &&
+                this._InfiniteAmmoCaveState == GamePatcher.PatchState.Disabled)
+            {
+                return "on — ammo pools (grenades included) never go down, so your reserve never empties. The clip still counts down and reloads like normal.";
+            }
+
+            if (this._InfiniteAmmoClampState == GamePatcher.PatchState.Enabled &&
+                this._InfiniteAmmoCaveState == GamePatcher.PatchState.Enabled)
+            {
+                return "off — ammo runs out like stock.";
+            }
+
+            if (this._InfiniteAmmoClampState == GamePatcher.PatchState.UnknownBuild ||
+                this._InfiniteAmmoCaveState == GamePatcher.PatchState.UnknownBuild)
+            {
+                return "unknown — this game exe does not match a build the editor knows how to patch, so infinite-ammo patching is off for safety; nothing will be written.";
+            }
+
+            if (this._InfiniteAmmoClampState == GamePatcher.PatchState.Ambiguous ||
+                this._InfiniteAmmoCaveState == GamePatcher.PatchState.Ambiguous)
+            {
+                return "unknown — a patch pattern matched more than once in this exe, so infinite-ammo patching is off for safety.";
+            }
+
+            return "partly patched — one site is patched and the other is stock. Enable finishes the patch; Restore puts both back.";
+        }
+
+        // Reads the currency-cap state and rebuilds the cap
+        // rows; the input fields reset to the exe's current
+        // caps.
+        private void RefreshCurrencyStateInternal()
+        {
+            try
+            {
+                var state = GamePatcher.GetCurrencyState(
+                    this.GameExePath, this.GamePatchGame);
+                this._CurrencyState = state.State;
+                this._CurrencyValues = state.Values;
+                this._CurrencyHasRecord = state.HasRecord;
+            }
+            catch
+            {
+                this._CurrencyState = GamePatcher.PatchState.Unreadable;
+                this._CurrencyValues = null;
+            }
+
+            if (this._DragonKeepStandalone == true)
+            {
+                this._CurrencyStatusText =
+                    "currency caps: not available — this exe looks like the standalone Assault on Dragon Keep game. Point the card at Borderlands 2 or The Pre-Sequel.";
+                return;
+            }
+
+            switch (this._CurrencyState)
+            {
+                case GamePatcher.PatchState.ExeMissing:
+                    this._CurrencyStatusText =
+                        "currency caps: game exe not found yet.";
+                    return;
+                case GamePatcher.PatchState.Unreadable:
+                    this._CurrencyStatusText =
+                        "currency caps: the game exe could not be read. Check the path above.";
+                    return;
+                case GamePatcher.PatchState.NotCovered:
+                    this._CurrencyStatusText =
+                        "currency caps: not covered for this build — this Pre-Sequel exe is the pre-UHD build, whose currency table layout couldn't be verified (the Hex Multitool reads its caps at one pair of offsets and writes at another), so the editor won't guess at it. The current UHD/2022 builds are covered.";
+                    return;
+                case GamePatcher.PatchState.UnknownBuild:
+                    this._CurrencyStatusText =
+                        "currency caps: unknown — this game exe does not match a build the editor knows how to patch, so currency patching is off for safety; nothing will be written.";
+                    return;
+                case GamePatcher.PatchState.Ambiguous:
+                    this._CurrencyStatusText =
+                        "currency caps: unknown — the cap table matched more than once in this exe, so currency patching is off for safety.";
+                    return;
+            }
+
+            var names = GamePatcher.CurrencySlotNames(this.GamePatchGame);
+            var stocks = GamePatcher.CurrencyStockValues(this.GamePatchGame);
+            var lines = new List<string>();
+            for (int i = 0; i < names.Length; i++)
+            {
+                int value = this._CurrencyValues[i];
+                lines.Add(names[i].ToLowerInvariant() + ": " +
+                    FormatCapValue(value) +
+                    (value == stocks[i]
+                        ? " (stock)"
+                        : " (stock is " + FormatCapValue(stocks[i]) + ")"));
+                this.SetCurrencyInputFor(names[i], FormatCapValue(value));
+            }
+
+            this._CurrencyStatusText = string.Join("\n", lines.ToArray());
+        }
+
+        // Reads the backpack/bank space state and rebuilds
+        // the space rows; the input fields reset to the
+        // exe's current space.
+        private void RefreshBackpackStateInternal()
+        {
+            try
+            {
+                var state = GamePatcher.GetBackpackState(
+                    this.GameExePath, this.GamePatchGame);
+                this._BackpackState = state.State;
+                this._BackpackSpaceValue = state.BackpackSpace;
+                this._VaultSpaceValue = state.VaultSpace;
+                this._BackpackHasRecord = state.HasRecord;
+            }
+            catch
+            {
+                this._BackpackState = GamePatcher.PatchState.Unreadable;
+            }
+
+            if (this._DragonKeepStandalone == true)
+            {
+                this._BackpackStatusText =
+                    "backpack & bank space: not available — this exe looks like the standalone Assault on Dragon Keep game. Point the card at Borderlands 2 or The Pre-Sequel.";
+                return;
+            }
+
+            switch (this._BackpackState)
+            {
+                case GamePatcher.PatchState.ExeMissing:
+                    this._BackpackStatusText =
+                        "backpack & bank space: game exe not found yet.";
+                    return;
+                case GamePatcher.PatchState.Unreadable:
+                    this._BackpackStatusText =
+                        "backpack & bank space: the game exe could not be read. Check the path above.";
+                    return;
+                case GamePatcher.PatchState.UnknownBuild:
+                    this._BackpackStatusText =
+                        "backpack & bank space: unknown — this game exe does not match a build the editor knows how to patch, so space patching is off for safety; nothing will be written.";
+                    return;
+                case GamePatcher.PatchState.Ambiguous:
+                    this._BackpackStatusText =
+                        "backpack & bank space: unknown — the space table matched more than once in this exe, so space patching is off for safety.";
+                    return;
+            }
+
+            int backpackStock = GamePatcher.BackpackStockSpace(this.GamePatchGame);
+            int vaultStock = GamePatcher.VaultStockSpace(this.GamePatchGame);
+            this._BackpackStatusText =
+                "backpack space: " + FormatCapValue(this._BackpackSpaceValue) + " slots" +
+                    (this._BackpackSpaceValue == backpackStock
+                        ? " (stock)"
+                        : " (stock is " + FormatCapValue(backpackStock) + ")") +
+                "\nbank space: " + FormatCapValue(this._VaultSpaceValue) + " slots" +
+                    (this._VaultSpaceValue == vaultStock
+                        ? " (stock)"
+                        : " (stock is " + FormatCapValue(vaultStock) + ")");
+            this._BackpackSpaceInput = FormatCapValue(this._BackpackSpaceValue);
+            this._VaultSpaceInput = FormatCapValue(this._VaultSpaceValue);
+        }
+
+        private void RefreshMaxLevelStateInternal()
+        {
+            try
+            {
+                var state = GamePatcher.GetMaxLevelState(
+                    this.GameExePath, this.GamePatchGame);
+                this._MaxLevelState = state.State;
+                this._MaxLevelCurrent = state.CurrentMax;
+                this._MaxLevelStock = state.StockMax;
+                this._MaxLevelCanRestore = state.CanRestore;
+                this._MaxLevelHasRecord = state.HasRecord;
+            }
+            catch
+            {
+                this._MaxLevelState = GamePatcher.PatchState.Unreadable;
+                this._MaxLevelCanRestore = false;
+            }
+
+            if (this._DragonKeepStandalone == true)
+            {
+                this._MaxLevelStatusText =
+                    "max level: not available — this exe looks like the standalone Assault on Dragon Keep game. Point the card at Borderlands 2 or The Pre-Sequel.";
+                return;
+            }
+
+            switch (this._MaxLevelState)
+            {
+                case GamePatcher.PatchState.ExeMissing:
+                    this._MaxLevelStatusText =
+                        "max level: game exe not found yet.";
+                    return;
+                case GamePatcher.PatchState.Unreadable:
+                    this._MaxLevelStatusText =
+                        "max level: the game exe could not be read. Check the path above.";
+                    return;
+                case GamePatcher.PatchState.UnknownBuild:
+                    this._MaxLevelStatusText =
+                        "max level: unknown — this game exe does not match a build the editor knows how to patch, so max-level patching is off for safety; nothing will be written.";
+                    return;
+                case GamePatcher.PatchState.Ambiguous:
+                    this._MaxLevelStatusText = this._MaxLevelCanRestore == true
+                        ? "max level: mixed — the max-level sites are in mixed states (some stock, some raised), likely from another tool. Restore max level puts the stock cap back."
+                        : "max level: unknown — a max-level pattern matched more than once in this exe, so max-level patching is off for safety.";
+                    return;
+            }
+
+            this._MaxLevelStatusText =
+                "max level: " + FormatCapValue(this._MaxLevelCurrent) +
+                    (this._MaxLevelCurrent == this._MaxLevelStock
+                        ? " (stock)"
+                        : " (stock is " + FormatCapValue(this._MaxLevelStock) + ")");
+            this._MaxLevelInput = FormatCapValue(this._MaxLevelCurrent);
+        }
+
+        private string DescribeConsoleKey()
+        {
+            if (this._ConsoleIniFound == false)
+            {
+                return "WillowInput.ini not found — launch the game once so it creates its config files, then set the key here.";
+            }
+
+            if (this._ConsoleCurrentKey == null)
+            {
+                return "not set in WillowInput.ini yet — pick a key below and enable the console.";
+            }
+
+            return this._ConsoleCurrentKey + " (in WillowInput.ini).";
+        }
+
+        private static string DescribePatchState(GamePatcher.PatchState state, string kind)
+        {
+            switch (state)
+            {
+                case GamePatcher.PatchState.Enabled:
+                    return "ON — the game will delete hybrid " + kind + "s when it loads.";
+                case GamePatcher.PatchState.Disabled:
+                    return "OFF — hybrid " + kind + "s will survive loading. (Steam's \"verify integrity of game files\" turns it back on; just disable it again here.)";
+                case GamePatcher.PatchState.UnknownBuild:
+                    return "unknown — this game exe does not match a build the editor knows how to patch (a game update can cause this). Patching is off for safety; nothing will be written.";
+                case GamePatcher.PatchState.Ambiguous:
+                    return "unknown — the patch pattern matched more than once in this exe, so patching is off for safety. Restore can still put a backup back.";
+                case GamePatcher.PatchState.NotCovered:
+                    return "not covered yet — no verified " + kind + " patterns for this game, so hybrid " + kind + "s still need the Sanity Saver SDK mod. A read-only diagnostic scan runs below and its results go to the error log, so the patterns can be verified and added.";
+                case GamePatcher.PatchState.Unreadable:
+                    return "could not be read.";
+                default:
+                    return "unknown.";
+            }
+        }
+
+        // When the item call site does not resolve cleanly on
+        // this exe (unknown build or ambiguous), scan it
+        // (read-only) for locator candidates and put the report
+        // in the error log, once per exe version. The status
+        // line shows the candidate count.
+        private void RunItemDiagnosticIfNeeded()
+        {
+            try
+            {
+                if ((this._ItemPatchState != GamePatcher.PatchState.UnknownBuild &&
+                        this._ItemPatchState != GamePatcher.PatchState.Ambiguous &&
+                        this._ItemPatchState != GamePatcher.PatchState.NotCovered) ||
+                    this._WeaponPatchState == GamePatcher.PatchState.ExeMissing ||
+                    this._WeaponPatchState == GamePatcher.PatchState.Unreadable)
+                {
+                    return;
+                }
+
+                var exePath = this.GameExePath;
+                var info = new FileInfo(exePath);
+                var key = exePath + "|" + info.Length + "|" +
+                    info.LastWriteTimeUtc.Ticks;
+                if (this._ItemDiagnosticKey == key)
+                {
+                    return;
+                }
+
+                this._ItemDiagnosticKey = key;
+                int candidateCount;
+                var report = GamePatcher.RunItemDiagnostic(exePath, this.GamePatchGame, out candidateCount);
+                ErrorLog.Log(report, null);
+                this._GamePatchStatusText +=
+                    "\nitem diagnostic: " + candidateCount +
+                    " call-site candidate(s) found — full report is in the error log (Error Log tab). Send it to Aurora so the item pattern can be checked for this build.";
+            }
+            catch
+            {
+                // The diagnostic must never break Settings.
+            }
+        }
+
+        public void DisableSanityCheck()
+        {
+            var exeName = this.GamePatchExeName;
+            var gameName = this.GamePatchGame == GameKind.PreSequel
+                ? "Borderlands: The Pre-Sequel"
+                : "Borderlands 2";
+            var confirm = MessageBox.Show(
+                "Disable the sanity check in " + exeName + "?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of " + exeName + " is made first (next to the game exe and in your AppData folder)\n" +
+                "• a few bytes in the exe are changed — the same edit OpenBLCMM and the Hex Multitool make\n" +
+                "• hybrid and modded gear will then survive loading in game\n" +
+                "• \"Restore original\" puts the backup back at any time\n\n" +
+                "Quit " + gameName + " first if it is running. Steam's \"verify integrity of game files\" will undo this — just disable it again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.DisableSanityCheck(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreGameExe()
+        {
+            var confirm = MessageBox.Show(
+                "Restore the original " + this.GamePatchExeName + "?\n\n" +
+                "The newest backup is copied back over the game exe and checked byte-for-byte. The sanity check will be back on, so the game will delete hybrid and modded gear on load again.\n\n" +
+                "Quit the game first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreOriginal(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void EnableConsole()
+        {
+            var confirm = MessageBox.Show(
+                "Enable the in-game console in " + this.GamePatchExeName + "?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
+                "• the `set` command is enabled and the auto-`say` prefix is removed — the same edits the Hex Multitool makes\n" +
+                "• the console key (" + this.SelectedConsoleKey + ") is written to WillowInput.ini, after backing that file up too\n" +
+                "• \"Restore console\" puts both back at any time\n\n" +
+                "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo the exe edits — just enable the console again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.EnableConsole(
+                this.GameExePath, this.GamePatchGame, this.SelectedConsoleKey);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreConsole()
+        {
+            var confirm = MessageBox.Show(
+                "Restore the console patches in " + this.GamePatchExeName + "?\n\n" +
+                "The `set` command and the auto-`say` prefix go back to stock, and WillowInput.ini is restored from its backup (the console key goes back to what it was). The sanity check patches are not touched.\n\n" +
+                "Quit the game first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreConsole(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RemoveArrayLimit()
+        {
+            var confirm = MessageBox.Show(
+                "Remove the 100-entry array limit in " + this.GamePatchExeName + "?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
+                "• the cap and its truncation warning are patched out — the modern form of the edit OpenBLCMM makes (an older tool's patch bytes are upgraded to match)\n" +
+                "• big text mods then load past the game's 100-entry array cap instead of being cut off\n" +
+                "• \"Restore array limit\" puts the cap back at any time\n\n" +
+                "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just remove the limit again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.EnableArrayLimit(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreArrayLimit()
+        {
+            var confirm = MessageBox.Show(
+                "Restore the 100-entry array limit in " + this.GamePatchExeName + "?\n\n" +
+                "The cap and its truncation warning go back to stock, so big text mods get cut off at 100 entries again. The sanity check and console patches are not touched.\n\n" +
+                "Quit the game first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreArrayLimit(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void EnableInfiniteAmmo()
+        {
+            var confirm = MessageBox.Show(
+                "Turn on infinite ammo in " + this.GamePatchExeName + "?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
+                "• ammo pools (grenades included) stop going down when you fire, so your reserve never empties — the clip still counts down and reloads like normal, the reload just always refills\n" +
+                "• health, shields" + (this.GamePatchGame == GameKind.PreSequel ? ", oxygen" : "") + " and experience are untouched\n" +
+                "• if a pool is empty, pick up that ammo once and it never runs out from there\n" +
+                "• \"Restore infinite ammo\" puts stock ammo behaviour back at any time\n\n" +
+                "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just turn it on again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.EnableInfiniteAmmo(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreInfiniteAmmo()
+        {
+            var confirm = MessageBox.Show(
+                "Restore stock ammo behaviour in " + this.GamePatchExeName + "?\n\n" +
+                "Ammo pools go down when you fire again, exactly like stock. The sanity check, console and array-limit patches are not touched.\n\n" +
+                "Quit the game first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreInfiniteAmmo(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void ApplyCurrencyCaps()
+        {
+            var names = GamePatcher.CurrencySlotNames(this.GamePatchGame);
+            var stocks = GamePatcher.CurrencyStockValues(this.GamePatchGame);
+            var maxes = GamePatcher.CurrencyMaxValues(this.GamePatchGame);
+            var values = new int[names.Length];
+            var lines = new List<string>();
+            for (int i = 0; i < names.Length; i++)
+            {
+                int value;
+                if (TryParseValueInput(
+                        this.CurrencyInputFor(names[i]),
+                        stocks[i], maxes[i], out value) == false)
+                {
+                    MessageBox.Show(
+                        "The " + names[i].ToLowerInvariant() +
+                        " must be a whole number between " +
+                        FormatCapValue(stocks[i]) + " and " +
+                        FormatCapValue(maxes[i]) +
+                        ". Nothing was changed.",
+                        "game patches",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return;
+                }
+
+                values[i] = value;
+                lines.Add(names[i].ToLowerInvariant() + ": " +
+                    FormatCapValue(value));
+            }
+
+            var confirm = MessageBox.Show(
+                "Change the currency caps in " + this.GamePatchExeName + "?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
+                "• the cap numbers in the exe's constant table are changed — the same edit the Hex Multitool makes\n" +
+                "• characters can then hold that much before the game stops counting\n" +
+                "• \"Restore currency caps\" puts the original numbers back at any time\n\n" +
+                "New caps:\n" + string.Join("\n", lines.ToArray()) + "\n\n" +
+                "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just apply the caps again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.ApplyCurrencyCaps(
+                this.GameExePath, this.GamePatchGame, values);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreCurrencyCaps()
+        {
+            var confirm = MessageBox.Show(
+                "Restore the currency caps in " + this.GamePatchExeName + "?\n\n" +
+                "The caps go back to the numbers that were in the exe before this editor first changed them (or the stock caps, if those weren't recorded). Anything a character is holding above the restored cap stays in the save — the game just stops adding more until it drops below the cap. The sanity check, console and array-limit patches are not touched.\n\n" +
+                "Quit the game first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreCurrencyCaps(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void ApplyBackpackSpace()
+        {
+            int backpack;
+            int vault;
+            if (TryParseValueInput(
+                    this._BackpackSpaceInput,
+                    GamePatcher.BackpackStockSpace(this.GamePatchGame),
+                    GamePatcher.MaxSpaceValue,
+                    out backpack) == false ||
+                TryParseValueInput(
+                    this._VaultSpaceInput,
+                    GamePatcher.VaultStockSpace(this.GamePatchGame),
+                    GamePatcher.MaxSpaceValue,
+                    out vault) == false)
+            {
+                MessageBox.Show(
+                    "Backpack space must be a whole number between " +
+                    FormatCapValue(GamePatcher.BackpackStockSpace(this.GamePatchGame)) +
+                    " and " + FormatCapValue(GamePatcher.MaxSpaceValue) +
+                    ", and bank space between " +
+                    FormatCapValue(GamePatcher.VaultStockSpace(this.GamePatchGame)) +
+                    " and " + FormatCapValue(GamePatcher.MaxSpaceValue) +
+                    ". Nothing was changed.",
+                    "game patches",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            var confirm = MessageBox.Show(
+                "Change the backpack and bank space in " + this.GamePatchExeName + "?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
+                "• the space numbers in the exe are changed — the same edit the Hex Multitool makes\n" +
+                "• the bigger space applies once the matching SDUs are bought in game: backpack " +
+                FormatCapValue(backpack) + " slots, bank " + FormatCapValue(vault) + " slots\n" +
+                "• \"Restore space\" puts the original numbers back at any time\n\n" +
+                "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just apply the space again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.ApplyBackpackSpace(
+                this.GameExePath, this.GamePatchGame, backpack, vault);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreBackpackSpace()
+        {
+            var confirm = MessageBox.Show(
+                "Restore the backpack and bank space in " + this.GamePatchExeName + "?\n\n" +
+                "The space goes back to the numbers that were in the exe before this editor first changed them (or the stock space, if those weren't recorded). Gear already in an oversized backpack or bank stays there — you just can't add more until it's under the restored space. The sanity check, console and array-limit patches are not touched.\n\n" +
+                "Quit the game first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreBackpackSpace(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void ApplyMaxLevel()
+        {
+            int maxLevel;
+            if (TryParseValueInput(
+                    this._MaxLevelInput,
+                    this._MaxLevelStock,
+                    GamePatcher.MaxLevelMaxValue,
+                    out maxLevel) == false)
+            {
+                MessageBox.Show(
+                    "Max level must be a whole number between " +
+                    FormatCapValue(this._MaxLevelStock) +
+                    " (stock) and " +
+                    FormatCapValue(GamePatcher.MaxLevelMaxValue) +
+                    ". Nothing was changed.",
+                    "game patches",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            var opWarning = this.MaxLevelOpWarningText;
+            var confirm = MessageBox.Show(
+                "Raise the max level in " + this.GamePatchExeName + " to " + maxLevel + "?\n\n" +
+                "What happens:\n" +
+                "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
+                "• the level-cap sites in the exe are changed — the same edit the Hex Multitool makes\n" +
+                "• characters can level past " + FormatCapValue(this._MaxLevelStock) + " and enemies scale with them\n" +
+                "• \"Restore max level\" puts the stock cap back at any time\n\n" +
+                (string.IsNullOrEmpty(opWarning) == true
+                    ? ""
+                    : opWarning + "\n\n") +
+                "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just apply the max level again here.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.ApplyMaxLevel(
+                this.GameExePath, this.GamePatchGame, maxLevel);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        public void RestoreMaxLevel()
+        {
+            var confirm = MessageBox.Show(
+                "Restore the max level in " + this.GamePatchExeName + "?\n\n" +
+                "The cap goes back to the stock " + FormatCapValue(this._MaxLevelStock) + ". Characters already above it keep their level and gear — they just stop gaining levels until the cap is raised again. The sanity check, console, array-limit, currency and space patches are not touched.\n\n" +
+                "Quit the game first if it is running.\n\n" +
+                "Game exe:\n" + this.GameExePath,
+                "game patches",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var result = GamePatcher.RestoreMaxLevel(this.GameExePath, this.GamePatchGame);
+            MessageBox.Show(
+                result.Message,
+                "game patches",
+                MessageBoxButton.OK,
+                result.Success == true
+                    ? MessageBoxImage.Information
+                    : MessageBoxImage.Warning);
+            this.RefreshGamePatchStateInternal();
+        }
+
+        // ---- Text Mods (2026-12-05 upgrade) ----
+        // Real BLCMM categories: per-mod category tree with
+        // ticks, deploy merges ticked categories only, exec/
+        // say lines always deploy (BLCMM behavior, stated in
+        // the card). Enabled state + category ticks + order
+        // persist via TextMods.SaveState.
+
+        private readonly ObservableCollection<TextModEntry> _TextModEntries =
+            new ObservableCollection<TextModEntry>();
+        private string _TextModsStatusText = "";
+        private bool _TextModsLoaded;
+        private TextModEntry _SelectedTextMod;
+        private readonly ObservableCollection<TextModCategoryRow> _TextModCategoryRows =
+            new ObservableCollection<TextModCategoryRow>();
+
+        public ObservableCollection<TextModEntry> TextModEntries
+        {
+            get
+            {
+                if (this._TextModsLoaded == false)
+                {
+                    this.RefreshTextMods();
+                }
+
+                return this._TextModEntries;
+            }
+        }
+
+        public string TextModsStatusText
+        {
+            get { return this._TextModsStatusText; }
+        }
+
+        public string TextModsLibraryPath
+        {
+            get { return TextMods.LibraryFolder(this.GamePatchGame); }
+        }
+
+        public string TextModsDeployedText
+        {
+            get
+            {
+                var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
+                if (string.IsNullOrEmpty(exePath) == true)
+                {
+                    return "Pick your game exe in the Game Patches card above first.";
+                }
+
+                var deployed = TextMods.DeployedPath(exePath);
+                return TextMods.IsDeployed(exePath) == true
+                    ? "Deployed: " + deployed + " — at the title screen, open the console and run: exec " + TextMods.DeployedFileName
+                    : "Not deployed yet. Deploy writes " + deployed + "; in game, run: exec " + TextMods.DeployedFileName;
+            }
+        }
+
+        public string TextModsConsoleText
+        {
+            get { return this.ModsConsoleStatusText; }
+        }
+
+        public string TextModsGameNote
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.PreSequel
+                    ? "Text mods for Borderlands: The Pre-Sequel (they deploy beside the Pre-Sequel exe)."
+                    : "Text mods for Borderlands 2 (they deploy beside the Borderlands 2 exe). Switch the game in the Game Patches card above for Pre-Sequel mods.";
+            }
+        }
+
+        public TextModEntry SelectedTextMod
+        {
+            get { return this._SelectedTextMod; }
+
+            set
+            {
+                if (this._SelectedTextMod == value)
+                {
+                    return;
+                }
+
+                this._SelectedTextMod = value;
+                this.NotifyOfPropertyChange(nameof(SelectedTextMod));
+                this.RebuildCategoryRows();
+                this.NotifyOfPropertyChange(nameof(HasSelectedTextMod));
+                this.NotifyOfPropertyChange(nameof(SelectedTextModTickedSummary));
+            }
+        }
+
+        public bool HasSelectedTextMod
+        {
+            get { return this._SelectedTextMod != null; }
+        }
+
+        public ObservableCollection<TextModCategoryRow> TextModCategoryRows
+        {
+            get { return this._TextModCategoryRows; }
+        }
+
+        public string SelectedTextModTickedSummary
+        {
+            get
+            {
+                return this._SelectedTextMod == null
+                    ? ""
+                    : this._SelectedTextMod.TickedSummary;
+            }
+        }
+
+        public void RefreshTextMods()
+        {
+            this._TextModsLoaded = true;
+            foreach (var old in this._TextModEntries)
+            {
+                old.PropertyChanged -= this.OnTextModEntryChanged;
+            }
+
+            this._TextModEntries.Clear();
+            foreach (var entry in TextMods.LoadLibrary(this.GamePatchGame))
+            {
+                entry.PropertyChanged += this.OnTextModEntryChanged;
+                this._TextModEntries.Add(entry);
+            }
+
+            if (this._SelectedTextMod != null &&
+                this._TextModEntries.Contains(this._SelectedTextMod) == false)
+            {
+                this._SelectedTextMod = null;
+            }
+
+            this.RebuildCategoryRows();
+            this.NotifyOfPropertyChange(nameof(TextModsLibraryPath));
+            this.NotifyOfPropertyChange(nameof(TextModsDeployedText));
+            this.NotifyOfPropertyChange(nameof(TextModsConsoleText));
+            this.NotifyOfPropertyChange(nameof(TextModsGameNote));
+            this.NotifyOfPropertyChange(nameof(SelectedTextMod));
+            this.NotifyOfPropertyChange(nameof(HasSelectedTextMod));
+            this.NotifyOfPropertyChange(nameof(SelectedTextModTickedSummary));
+        }
+
+        private void OnTextModEntryChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == "Enabled")
+            {
+                TextMods.SaveState(this.GamePatchGame, this._TextModEntries);
+                this._TextModsStatusText = "";
+                this.NotifyOfPropertyChange(nameof(TextModsStatusText));
+            }
+        }
+
+        public void TextModToggled()
+        {
+            TextMods.SaveState(this.GamePatchGame, this._TextModEntries);
+            this._TextModsStatusText = "";
+            this.NotifyOfPropertyChange(nameof(TextModsStatusText));
+        }
+
+        private void RebuildCategoryRows()
+        {
+            this._TextModCategoryRows.Clear();
+            if (this._SelectedTextMod == null)
+            {
+                return;
+            }
+
+            AddCategoryRows(this._SelectedTextMod, this._SelectedTextMod.Root, 0, this._TextModCategoryRows);
+        }
+
+        private static void AddCategoryRows(
+            TextModEntry entry,
+            TextModCategory category,
+            int depth,
+            ObservableCollection<TextModCategoryRow> rows)
+        {
+            foreach (var child in category.Children)
+            {
+                rows.Add(new TextModCategoryRow(entry, child, depth));
+                AddCategoryRows(entry, child, depth + 1, rows);
+            }
+        }
+
+        public void ToggleTextModCategory(TextModCategoryRow row)
+        {
+            if (row == null || this._SelectedTextMod == null)
+            {
+                return;
+            }
+
+            var state = this._SelectedTextMod.CategoryState(row.Category);
+            this._SelectedTextMod.SetCategoryOn(row.Category, state == 0);
+            TextMods.SaveState(this.GamePatchGame, this._TextModEntries);
+            foreach (var other in this._TextModCategoryRows)
+            {
+                other.RefreshState();
+            }
+
+            this.NotifyOfPropertyChange(nameof(SelectedTextModTickedSummary));
+        }
+
+        public void EditTextMod(TextModEntry entry)
+        {
+            if (entry == null)
+            {
+                return;
+            }
+
+            var window = new TextModEditorWindow(entry);
+            if (window.ShowDialog() == true && window.UpdatedEntry != null)
+            {
+                var updated = window.UpdatedEntry;
+                var index = this._TextModEntries.IndexOf(entry);
+                if (index >= 0)
+                {
+                    entry.PropertyChanged -= this.OnTextModEntryChanged;
+                    updated.PropertyChanged += this.OnTextModEntryChanged;
+                    this._TextModEntries[index] = updated;
+                    TextMods.SaveState(this.GamePatchGame, this._TextModEntries);
+                    this.SelectedTextMod = updated;
+                    this._TextModsStatusText = "Saved " + updated.FileName + " — now " + updated.CountsText + ".";
+                    this.NotifyOfPropertyChange(nameof(TextModsStatusText));
+                }
+            }
+        }
+
+        public void MoveTextModUp(TextModEntry entry)
+        {
+            var index = this._TextModEntries.IndexOf(entry);
+            if (index > 0)
+            {
+                this._TextModEntries.Move(index, index - 1);
+                TextMods.SaveState(this.GamePatchGame, this._TextModEntries);
+            }
+        }
+
+        public void MoveTextModDown(TextModEntry entry)
+        {
+            var index = this._TextModEntries.IndexOf(entry);
+            if (index >= 0 && index < this._TextModEntries.Count - 1)
+            {
+                this._TextModEntries.Move(index, index + 1);
+                TextMods.SaveState(this.GamePatchGame, this._TextModEntries);
+            }
+        }
+
+        public void AddTextMod()
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = "Add a text mod",
+                Filter = "Text mods (*.txt;*.blcm)|*.txt;*.blcm|All files (*.*)|*.*",
+                Multiselect = true,
+            };
+
+            if (dialog.ShowDialog() != true)
+            {
+                return;
+            }
+
+            var added = 0;
+            string lastError = null;
+            foreach (var file in dialog.FileNames)
+            {
+                string error;
+                if (TextMods.AddModFile(this.GamePatchGame, file, out error) != null)
+                {
+                    added++;
+                }
+                else
+                {
+                    lastError = error;
+                }
+            }
+
+            this.RefreshTextMods();
+            this._TextModsStatusText = added > 0
+                ? "Added " + added + " mod(s) to the library. Tick the ones you want, then Deploy."
+                : "Nothing added: " + (lastError ?? "unknown error");
+            this.NotifyOfPropertyChange(nameof(TextModsStatusText));
+        }
+
+        public void DeployTextMods()
+        {
+            var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
+            string error;
+            var target = TextMods.Deploy(this.GamePatchGame, exePath, this._TextModEntries, out error);
+            this._TextModsStatusText = target != null
+                ? "Deployed to " + target + ". In game: console → exec " + TextMods.DeployedFileName + " (re-run it each session — text mods don't persist)."
+                : "Deploy failed: " + error;
+            this.NotifyOfPropertyChange(nameof(TextModsStatusText));
+            this.NotifyOfPropertyChange(nameof(TextModsDeployedText));
+        }
+
+        public void RemoveDeployedTextMods()
+        {
+            var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
+            string removeError;
+            var removed = TextMods.RemoveDeployed(exePath, out removeError);
+            this._TextModsStatusText = removed == true
+                ? "Removed the deployed " + TextMods.DeployedFileName + ". Mods already exec'd this session stay until the game restarts."
+                : "Nothing deployed to remove.";
+            this.NotifyOfPropertyChange(nameof(TextModsStatusText));
+            this.NotifyOfPropertyChange(nameof(TextModsDeployedText));
+        }
+
+        public void OpenTextModsFolder()
+        {
+            this.OpenFolder(TextMods.LibraryFolder(this.GamePatchGame), true);
+        }
+
+        // ---- SDK Mods (2026-12-05) ----
+        // bl-sdk settings editing: enumerate sdk_mods next to
+        // the game exe, parse options from the mod's Python,
+        // merge edits into <sdk_mods>/settings/<mod>.json
+        // preserving unknown keys, raw-JSON fallback. Ground
+        // truth: ~/workspace/borderlands-editor/
+        // sdk-mods-research.md (bl-sdk source, verified).
+
+        private string _SdkGameRoot;
+        private bool _SdkLoaded;
+        private string _SdkStatusText = "";
+        private string _SdkSearchText = "";
+        private SdkModInfo _SelectedSdkMod;
+        private bool _SdkRawEditOpen;
+        private string _SdkRawText = "";
+        private readonly ObservableCollection<SdkModInfo> _SdkMods =
+            new ObservableCollection<SdkModInfo>();
+        private readonly ObservableCollection<SdkOptionRow> _SdkOptionRows =
+            new ObservableCollection<SdkOptionRow>();
+        private readonly List<SdkOptionRow> _AllSdkOptionRows = new List<SdkOptionRow>();
+
+        public string SdkGameRootText
+        {
+            get
+            {
+                if (this._SdkGameRoot != null)
+                {
+                    return this._SdkGameRoot;
+                }
+
+                var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
+                var root = SdkMods.GameRootFromExe(exePath);
+                return root ?? "Not found yet — pick your game exe in the Game Patches card above, or browse for the game folder.";
+            }
+        }
+
+        public string SdkStatusText
+        {
+            get { return this._SdkStatusText; }
+        }
+
+        public string SdkGameRunningText
+        {
+            get
+            {
+                var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
+                return SdkMods.IsGameRunning(exePath) == true
+                    ? "The game is running right now — it rewrites mod settings while it runs, so saves here can be overwritten. Close the game first for changes to stick."
+                    : "";
+            }
+        }
+
+        public string SdkSearchText
+        {
+            get { return this._SdkSearchText; }
+
+            set
+            {
+                if (this._SdkSearchText == value)
+                {
+                    return;
+                }
+
+                this._SdkSearchText = value ?? "";
+                this.NotifyOfPropertyChange(nameof(SdkSearchText));
+                this.ApplySdkSearchFilter();
+            }
+        }
+
+        public ObservableCollection<SdkModInfo> SdkModsList
+        {
+            get
+            {
+                if (this._SdkLoaded == false)
+                {
+                    this.RefreshSdkMods();
+                }
+
+                return this._SdkMods;
+            }
+        }
+
+        public ObservableCollection<SdkOptionRow> SdkOptionRows
+        {
+            get { return this._SdkOptionRows; }
+        }
+
+        public SdkModInfo SelectedSdkMod
+        {
+            get { return this._SelectedSdkMod; }
+
+            set
+            {
+                if (this._SelectedSdkMod == value)
+                {
+                    return;
+                }
+
+                this._SelectedSdkMod = value;
+                this._SdkRawEditOpen = false;
+                this.NotifyOfPropertyChange(nameof(SelectedSdkMod));
+                this.NotifyOfPropertyChange(nameof(SdkRawEditOpen));
+                this.RebuildSdkOptionRows();
+                this.NotifyOfPropertyChange(nameof(HasSelectedSdkMod));
+                this.NotifyOfPropertyChange(nameof(SdkSelectedHeaderText));
+                this.NotifyOfPropertyChange(nameof(SdkSelectedNoteText));
+                this.NotifyOfPropertyChange(nameof(SdkCanSave));
+                this.NotifyOfPropertyChange(nameof(SdkEnabledVisible));
+                this.NotifyOfPropertyChange(nameof(SdkEnabledChecked));
+            }
+        }
+
+        public bool HasSelectedSdkMod
+        {
+            get { return this._SelectedSdkMod != null; }
+        }
+
+        public string SdkSelectedHeaderText
+        {
+            get
+            {
+                if (this._SelectedSdkMod == null)
+                {
+                    return "";
+                }
+
+                var text = this._SelectedSdkMod.DisplayName;
+                if (string.IsNullOrEmpty(this._SelectedSdkMod.Version) == false)
+                {
+                    text += "  v" + this._SelectedSdkMod.Version;
+                }
+
+                if (string.IsNullOrEmpty(this._SelectedSdkMod.Author) == false)
+                {
+                    text += "  by " + this._SelectedSdkMod.Author;
+                }
+
+                if (this._SelectedSdkMod.IsLegacy == true)
+                {
+                    text += "  (legacy ModMenu mod)";
+                }
+
+                if (this._SelectedSdkMod.IsSdkmod == true)
+                {
+                    text += "  (.sdkmod)";
+                }
+
+                return text;
+            }
+        }
+
+        public string SdkSelectedNoteText
+        {
+            get
+            {
+                if (this._SelectedSdkMod == null)
+                {
+                    return "";
+                }
+
+                var parts = new List<string>();
+                if (string.IsNullOrEmpty(this._SelectedSdkMod.ParseNote) == false)
+                {
+                    parts.Add(this._SelectedSdkMod.ParseNote);
+                }
+
+                if (this._SelectedSdkMod.SettingsPathKnown == false)
+                {
+                    parts.Add("Settings path is not known from the mod's code, so the editor won't write one — change this mod's settings in game.");
+                }
+                else
+                {
+                    parts.Add("Settings file: " + this._SelectedSdkMod.SettingsPath);
+                }
+
+                string loadNote;
+                SdkMods.LoadSettings(this._SelectedSdkMod, out loadNote);
+                if (loadNote != null)
+                {
+                    parts.Add(loadNote);
+                }
+
+                return string.Join(" ", parts.ToArray());
+            }
+        }
+
+        public Visibility SdkEnabledVisible
+        {
+            get
+            {
+                return this._SelectedSdkMod != null &&
+                       this._SelectedSdkMod.AutoEnable.HasValue == true &&
+                       this._SelectedSdkMod.AutoEnable.Value == true
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
+        public bool? SdkEnabledChecked
+        {
+            get
+            {
+                if (this._SelectedSdkMod == null)
+                {
+                    return null;
+                }
+
+                string note;
+                var settings = SdkMods.LoadSettings(this._SelectedSdkMod, out note);
+                var enabled = SdkMods.GetEnabled(settings);
+                return enabled.HasValue == true ? enabled.Value : true;
+            }
+
+            set
+            {
+                if (this._SelectedSdkMod == null || value.HasValue == false)
+                {
+                    return;
+                }
+
+                this._SdkEnabledPending = value.Value;
+                this.NotifyOfPropertyChange(nameof(SdkEnabledChecked));
+                this.NotifyOfPropertyChange(nameof(SdkCanSave));
+            }
+        }
+
+        private bool? _SdkEnabledPending;
+
+        public bool SdkCanSave
+        {
+            get
+            {
+                if (this._SelectedSdkMod == null || this._SelectedSdkMod.SettingsPathKnown == false)
+                {
+                    return false;
+                }
+
+                if (this._SdkEnabledPending.HasValue == true)
+                {
+                    return true;
+                }
+
+                foreach (var row in this._AllSdkOptionRows)
+                {
+                    if (row.IsDirty == true)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
+        public bool SdkRawEditOpen
+        {
+            get { return this._SdkRawEditOpen; }
+        }
+
+        public string SdkRawText
+        {
+            get { return this._SdkRawText; }
+
+            set
+            {
+                if (this._SdkRawText == value)
+                {
+                    return;
+                }
+
+                this._SdkRawText = value ?? "";
+                this.NotifyOfPropertyChange(nameof(SdkRawText));
+            }
+        }
+
+        public void RefreshSdkMods()
+        {
+            this._SdkLoaded = true;
+            var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
+            var root = this._SdkGameRoot ?? SdkMods.GameRootFromExe(exePath);
+            this._SdkMods.Clear();
+            if (root == null)
+            {
+                this._SdkStatusText = "No game folder yet — set the exe in the Game Patches card above, or browse for the folder here.";
+            }
+            else
+            {
+                var folder = SdkMods.SdkModsFolder(root);
+                if (System.IO.Directory.Exists(folder) == false)
+                {
+                    this._SdkStatusText = "No sdk_mods folder in " + root + " — install the SDK (bl-sdk) in the game first, then Refresh.";
+                }
+                else
+                {
+                    foreach (var mod in SdkMods.EnumerateMods(root))
+                    {
+                        this._SdkMods.Add(mod);
+                    }
+
+                    this._SdkStatusText = this._SdkMods.Count == 0
+                        ? "sdk_mods found, but no mods in it yet."
+                        : "Found " + this._SdkMods.Count + " mod(s). Pick one to edit its settings.";
+                }
+            }
+
+            if (this._SelectedSdkMod != null && this._SdkMods.Contains(this._SelectedSdkMod) == false)
+            {
+                this._SelectedSdkMod = null;
+                this._SdkOptionRows.Clear();
+                this._AllSdkOptionRows.Clear();
+            }
+
+            this.NotifyOfPropertyChange(nameof(SdkGameRootText));
+            this.NotifyOfPropertyChange(nameof(SdkStatusText));
+            this.NotifyOfPropertyChange(nameof(SdkGameRunningText));
+            this.NotifyOfPropertyChange(nameof(SelectedSdkMod));
+            this.NotifyOfPropertyChange(nameof(HasSelectedSdkMod));
+        }
+
+        public void BrowseSdkGameFolder()
+        {
+            using (var dialog = new System.Windows.Forms.FolderBrowserDialog
+            {
+                Description = "Pick the game folder (the one containing sdk_mods)",
+                ShowNewFolderButton = false,
+            })
+            {
+                if (dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK)
+                {
+                    return;
+                }
+
+                this._SdkGameRoot = dialog.SelectedPath;
+                this.RefreshSdkMods();
+            }
+        }
+
+        private void RebuildSdkOptionRows()
+        {
+            this._AllSdkOptionRows.Clear();
+            this._SdkOptionRows.Clear();
+            this._SdkEnabledPending = null;
+            if (this._SelectedSdkMod == null)
+            {
+                return;
+            }
+
+            string note;
+            var settings = SdkMods.LoadSettings(this._SelectedSdkMod, out note);
+            foreach (var option in this._SelectedSdkMod.Options)
+            {
+                AddSdkOptionRows(option, settings, 0);
+            }
+
+            foreach (var keybind in this._SelectedSdkMod.Keybinds)
+            {
+                AddSdkOptionRows(keybind, settings, 0);
+            }
+
+            this.ApplySdkSearchFilter();
+        }
+
+        private void AddSdkOptionRows(SdkOption option, JsonObject settings, int depth)
+        {
+            var row = new SdkOptionRow(option, SdkMods.GetOptionValue(settings, option), depth);
+            row.PropertyChanged += (s, e) => this.NotifyOfPropertyChange(nameof(SdkCanSave));
+            this._AllSdkOptionRows.Add(row);
+            foreach (var child in option.Children)
+            {
+                AddSdkOptionRows(child, settings, depth + 1);
+            }
+        }
+
+        private void ApplySdkSearchFilter()
+        {
+            this._SdkOptionRows.Clear();
+            var filter = (this._SdkSearchText ?? "").Trim();
+            foreach (var row in this._AllSdkOptionRows)
+            {
+                if (filter.Length == 0 ||
+                    row.DisplayName.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    row.Identifier.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    this._SdkOptionRows.Add(row);
+                }
+            }
+        }
+
+        public void SaveSdkSettings()
+        {
+            if (this._SelectedSdkMod == null)
+            {
+                return;
+            }
+
+            var changes = new List<KeyValuePair<SdkOption, JsonValue>>();
+            foreach (var row in this._AllSdkOptionRows)
+            {
+                if (row.IsDirty == true)
+                {
+                    changes.Add(new KeyValuePair<SdkOption, JsonValue>(row.Option, row.ToJsonValue()));
+                }
+            }
+
+            string error;
+            var ok = SdkMods.SaveSettings(this._SelectedSdkMod, changes, this._SdkEnabledPending, out error);
+            this._SdkStatusText = ok == true
+                ? "Saved " + this._SelectedSdkMod.DisplayName + " settings (previous file backed up as .tjbak). Changes apply next time the game loads the mod."
+                : "Save failed: " + error;
+            if (ok == true)
+            {
+                this.RebuildSdkOptionRows();
+            }
+
+            this.NotifyOfPropertyChange(nameof(SdkStatusText));
+            this.NotifyOfPropertyChange(nameof(SdkCanSave));
+            this.NotifyOfPropertyChange(nameof(SdkSelectedNoteText));
+        }
+
+        public void ToggleSdkRawEdit()
+        {
+            if (this._SelectedSdkMod == null)
+            {
+                return;
+            }
+
+            this._SdkRawEditOpen = this._SdkRawEditOpen == false;
+            if (this._SdkRawEditOpen == true)
+            {
+                var path = this._SelectedSdkMod.SettingsPath;
+                this._SdkRawText = path != null && File.Exists(path) == true
+                    ? File.ReadAllText(path)
+                    : "";
+                this.NotifyOfPropertyChange(nameof(SdkRawText));
+            }
+
+            this.NotifyOfPropertyChange(nameof(SdkRawEditOpen));
+        }
+
+        public void SaveSdkRawSettings()
+        {
+            if (this._SelectedSdkMod == null)
+            {
+                return;
+            }
+
+            string error;
+            var ok = SdkMods.SaveRawSettings(this._SelectedSdkMod, this._SdkRawText, out error);
+            this._SdkStatusText = ok == true
+                ? "Saved raw settings for " + this._SelectedSdkMod.DisplayName + " (previous file backed up as .tjbak)."
+                : "Raw save failed: " + error;
+            if (ok == true)
+            {
+                this.RebuildSdkOptionRows();
+            }
+
+            this.NotifyOfPropertyChange(nameof(SdkStatusText));
+            this.NotifyOfPropertyChange(nameof(SdkCanSave));
+        }
+
+        public void OpenSdkModsFolder()
+        {
+            var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
+            var root = this._SdkGameRoot ?? SdkMods.GameRootFromExe(exePath);
+            var folder = SdkMods.SdkModsFolder(root);
+            if (folder != null)
+            {
+                this.OpenFolder(folder, false);
+            }
+        }
+    }
+
+    // One visible category row in the Text Mods card.
+    internal sealed class TextModCategoryRow : PropertyChangedBase
+    {
+        private readonly TextModEntry _Entry;
+
+        public TextModCategoryRow(TextModEntry entry, TextModCategory category, int depth)
+        {
+            this._Entry = entry;
+            this.Category = category;
+            this.Depth = depth;
+        }
+
+        public TextModCategory Category { get; private set; }
+
+        public int Depth { get; private set; }
+
+        public string DisplayText
+        {
+            get
+            {
+                var text = this.Category.Name;
+                if (this.Category.IsMut == true)
+                {
+                    text += " (pick one)";
+                }
+
+                var count = this.Category.CommandCount;
+                if (count > 0)
+                {
+                    text += " — " + count + (count == 1 ? " command" : " commands");
+                }
+
+                return text;
+            }
+        }
+
+        public bool? IsChecked
+        {
+            get
+            {
+                var state = this._Entry.CategoryState(this.Category);
+                return state == 2 ? true : state == 0 ? (bool?)false : null;
+            }
+
+            set
+            {
+                // Toggling goes through the view model's
+                // ToggleTextModCategory (MUT siblings + save).
+            }
+        }
+
+        public void RefreshState()
+        {
+            this.NotifyOfPropertyChange(nameof(IsChecked));
+        }
+    }
+
+    // One editable SDK option row. Holds the current value
+    // in control-friendly shapes; IsDirty compares against
+    // the loaded value so Save only writes real changes
+    // (merge preserves everything else in the JSON).
+    internal sealed class SdkOptionRow : PropertyChangedBase
+    {
+        private readonly JsonValue _LoadedValue;
+        private bool _BoolValue;
+        private double _NumberValue;
+        private string _TextValue = "";
+        private int _ChoiceIndex = -1;
+
+        public SdkOptionRow(SdkOption option, JsonValue loadedValue, int depth)
+        {
+            this.Option = option;
+            this.Depth = depth;
+            this._LoadedValue = loadedValue;
+            this.ResetFromLoaded();
+        }
+
+        public SdkOption Option { get; private set; }
+
+        public int Depth { get; private set; }
+
+        public string Identifier
+        {
+            get { return this.Option.Identifier; }
+        }
+
+        public string DisplayName
+        {
+            get { return this.Option.DisplayName; }
+        }
+
+        public string DescriptionText
+        {
+            get { return this.Option.Description ?? ""; }
+        }
+
+        public bool IsGroup
+        {
+            get
+            {
+                return this.Option.Kind == SdkOptionKind.Grouped ||
+                       this.Option.Kind == SdkOptionKind.Nested;
+            }
+        }
+
+        public bool IsBool
+        {
+            get { return this.Option.Kind == SdkOptionKind.Bool; }
+        }
+
+        public bool IsSlider
+        {
+            get { return this.Option.Kind == SdkOptionKind.Slider; }
+        }
+
+        public bool IsChoice
+        {
+            get
+            {
+                return this.Option.Kind == SdkOptionKind.Spinner ||
+                       this.Option.Kind == SdkOptionKind.Dropdown;
+            }
+        }
+
+        public bool IsText
+        {
+            get
+            {
+                return this.Option.Kind == SdkOptionKind.Keybind ||
+                       this.Option.Kind == SdkOptionKind.Hidden ||
+                       this.Option.Kind == SdkOptionKind.Unknown;
+            }
+        }
+
+        public bool IsButton
+        {
+            get { return this.Option.Kind == SdkOptionKind.Button; }
+        }
+
+        public string BoolLabel
+        {
+            get
+            {
+                var on = this.Option.TrueText ?? "On";
+                var off = this.Option.FalseText ?? "Off";
+                return this._BoolValue == true ? on : off;
+            }
+        }
+
+        public bool BoolValue
+        {
+            get { return this._BoolValue; }
+
+            set
+            {
+                if (this._BoolValue == value)
+                {
+                    return;
+                }
+
+                this._BoolValue = value;
+                this.NotifyOfPropertyChange(nameof(BoolValue));
+                this.NotifyOfPropertyChange(nameof(BoolLabel));
+                this.NotifyOfPropertyChange(nameof(IsDirty));
+            }
+        }
+
+        public double NumberValue
+        {
+            get { return this._NumberValue; }
+
+            set
+            {
+                if (this._NumberValue == value)
+                {
+                    return;
+                }
+
+                this._NumberValue = value;
+                this.NotifyOfPropertyChange(nameof(NumberValue));
+                this.NotifyOfPropertyChange(nameof(NumberText));
+                this.NotifyOfPropertyChange(nameof(IsDirty));
+            }
+        }
+
+        public string NumberText
+        {
+            get
+            {
+                return this.Option.IsInteger == true
+                    ? ((long)Math.Round(this._NumberValue)).ToString(CultureInfo.InvariantCulture)
+                    : this._NumberValue.ToString("0.###", CultureInfo.InvariantCulture);
+            }
+
+            set
+            {
+                double parsed;
+                if (double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed) == true)
+                {
+                    this.NumberValue = parsed;
+                }
+            }
+        }
+
+        public double SliderMin
+        {
+            get { return this.Option.MinValue; }
+        }
+
+        public double SliderMax
+        {
+            get { return this.Option.MaxValue > this.Option.MinValue ? this.Option.MaxValue : this.Option.MinValue + 1; }
+        }
+
+        public double SliderStep
+        {
+            get { return this.Option.Step > 0 ? this.Option.Step : 1; }
+        }
+
+        public List<string> Choices
+        {
+            get { return this.Option.Choices; }
+        }
+
+        public int ChoiceIndex
+        {
+            get { return this._ChoiceIndex; }
+
+            set
+            {
+                if (this._ChoiceIndex == value)
+                {
+                    return;
+                }
+
+                this._ChoiceIndex = value;
+                this.NotifyOfPropertyChange(nameof(ChoiceIndex));
+                this.NotifyOfPropertyChange(nameof(IsDirty));
+            }
+        }
+
+        public string TextValue
+        {
+            get { return this._TextValue; }
+
+            set
+            {
+                if (this._TextValue == value)
+                {
+                    return;
+                }
+
+                this._TextValue = value ?? "";
+                this.NotifyOfPropertyChange(nameof(TextValue));
+                this.NotifyOfPropertyChange(nameof(IsDirty));
+            }
+        }
+
+        public string KindNote
+        {
+            get
+            {
+                switch (this.Option.Kind)
+                {
+                    case SdkOptionKind.Button:
+                        return "Runs in game only — nothing to set here.";
+                    case SdkOptionKind.Hidden:
+                        return "Hidden option (the mod manages this itself) — edit with care.";
+                    case SdkOptionKind.Keybind:
+                        return "Key name as the game writes it (for example F9 or LeftAlt).";
+                    case SdkOptionKind.Unknown:
+                        return "This option's type could not be read from the mod's code — raw text editing only.";
+                    default:
+                        return "";
+                }
+            }
+        }
+
+        public bool IsDirty
+        {
+            get
+            {
+                if (this.IsGroup == true || this.IsButton == true)
+                {
+                    return false;
+                }
+
+                var current = this.ToJsonValue();
+                return JsonValuesEqual(current, this._LoadedValue) == false;
+            }
+        }
+
+        public JsonValue ToJsonValue()
+        {
+            switch (this.Option.Kind)
+            {
+                case SdkOptionKind.Bool:
+                    return new JsonBool(this._BoolValue);
+                case SdkOptionKind.Slider:
+                    var number = this.Option.IsInteger == true
+                        ? Math.Round(this._NumberValue)
+                        : this._NumberValue;
+                    return new JsonNumber(number, number.ToString(CultureInfo.InvariantCulture));
+                case SdkOptionKind.Spinner:
+                case SdkOptionKind.Dropdown:
+                    if (this._ChoiceIndex >= 0 && this._ChoiceIndex < this.Option.Choices.Count)
+                    {
+                        return new JsonString(this.Option.Choices[this._ChoiceIndex]);
+                    }
+
+                    return this._LoadedValue;
+                case SdkOptionKind.Keybind:
+                    // Keybinds persist as {"key": "..."} only
+                    // when the event differs; the common shape
+                    // is a plain string. Preserve an object
+                    // shape if the file already has one.
+                    var loadedObject = this._LoadedValue as JsonObject;
+                    if (loadedObject != null)
+                    {
+                        var copy = new JsonObject();
+                        foreach (var member in loadedObject.Members)
+                        {
+                            copy.Add(member.Key, member.Value);
+                        }
+
+                        copy.Add("key", new JsonString(this._TextValue));
+                        return copy;
+                    }
+
+                    return new JsonString(this._TextValue);
+                default:
+                    return ParseRawTextValue(this._TextValue, this._LoadedValue);
+            }
+        }
+
+        private void ResetFromLoaded()
+        {
+            var boolean = this._LoadedValue as JsonBool;
+            if (boolean != null)
+            {
+                this._BoolValue = boolean.Value;
+            }
+
+            var number = this._LoadedValue as JsonNumber;
+            if (number != null)
+            {
+                this._NumberValue = number.Value;
+            }
+
+            var str = this._LoadedValue as JsonString;
+            if (str != null)
+            {
+                this._TextValue = str.Value;
+                this._ChoiceIndex = this.Option.Choices.IndexOf(str.Value);
+            }
+
+            var obj = this._LoadedValue as JsonObject;
+            if (obj != null)
+            {
+                JsonValue keyValue;
+                var keyString = obj.TryGetValue("key", out keyValue) == true
+                    ? keyValue as JsonString
+                    : null;
+                this._TextValue = keyString != null
+                    ? keyString.Value
+                    : JsonWriter.Write(this._LoadedValue);
+            }
+
+            if (this._LoadedValue != null && str == null && number == null && boolean == null && obj == null)
+            {
+                this._TextValue = JsonWriter.Write(this._LoadedValue);
+            }
+        }
+
+        private static JsonValue ParseRawTextValue(string text, JsonValue fallback)
+        {
+            if (string.IsNullOrWhiteSpace(text) == true)
+            {
+                return fallback;
+            }
+
+            try
+            {
+                return JsonParser.Parse(text);
+            }
+            catch
+            {
+                return new JsonString(text);
+            }
+        }
+
+        private static bool JsonValuesEqual(JsonValue a, JsonValue b)
+        {
+            if (a == null && b == null)
+            {
+                return true;
+            }
+
+            if (a == null || b == null)
+            {
+                return false;
+            }
+
+            return JsonWriter.Write(a) == JsonWriter.Write(b);
+        }
+    }
+}
