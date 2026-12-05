@@ -8,6 +8,21 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-05
+
+### Added
+- **One bar for Backpack and Bank**: the two panels share a single eight-button bar — New Weapon, New Item, Gear, Slots, Sync Parts, Sync All, TJ's Presets, Disable Sanity Checker — acting on the side you last clicked (the active side is highlighted and the bar names it). Left-click does the main job; right-click configures: right-click New Weapon/New Item for the Add All boxes, right-click Sync Parts to pick the kind, type and part or the whole scope (ask me / everything / main parts). Sync All still asks for its cap every time. One button face app-wide, Title Case everywhere, dropdown groups start closed, and every dropdown closes on an outside click. Data grids follow the theme now instead of showing white (the BL1 grids were the visible case).
+- **A Mods section**: Game Patches and Text Mods moved out of Settings into their own section, with the in-game console status at the top. Settings is editor-only again (the old Gibbed About page stays gone — the Updates section carries the notes, as before).
+- **Text Mods with real BLCMM categories**: pick a mod and tick its categories — deploy merges only ticked categories, pick-one (MUT) categories keep one part on at a time, commands the file itself switched off stay off, and exec/say lines always deploy exactly like BLCMM. BLCMM `.blcm` XML and FilterTool markers both parse (including profile-aware files and hotfix blocks, which deploy as proper Spark stanzas); plain comment-headed mods get categories from their headers. A built-in editor backs the file up before saving and re-reads the mod after, carrying your ticks where names still match. The ticked summary line says exactly what will deploy.
+- **SDK Mods**: a new card that reads the bl-sdk mods in the game's `sdk_mods` folder (loose folders and `.sdkmod` files, legacy ModMenu mods included) and edits their settings — checkboxes (with the mod's own on/off words), sliders, choices, keybinds, grouped options — merging changes into `sdk_mods/settings/<mod>.json` while preserving anything the editor can't read from the mod's code, with a `.tjbak` backup and a raw-JSON fallback for runtime-generated options. Auto-enable mods get their Enabled toggle; the card warns when the game is running, since the game rewrites settings live.
+- **The Borderlands 1 bank opens**: Moxxi's Underdome bank is editable — move gear between bank and backpack, delete bank entries, set the bank size (off-ladder sizes warn, never block). The bank entry format was proven byte-for-byte on game-written banks from both editions (81 Enhanced entries, 42 original) before this shipped; a bank that can't be read strictly rides along untouched.
+- **Patch notes roll themselves**: the Updates page keeps the five most recent versions up front and nests everything older under one Older Versions dropdown, each version keeping its own dropdown. The full history stays; it just rolls forward as versions land.
+
+### Fixed
+- **Opening a save refreshes Inventory**: opening or reloading a BL2/TPS save could leave the Inventory section showing the previous state until you clicked around — the open path now refreshes the active section like the game-switch path always did.
+- **New goes straight to the class list**: the random-class "New save" pick is gone; New (and Ctrl+N) opens the class picker directly.
+- **Borderlands 1 inventory scrolls**: the BL1 inventory screen's editors were squeezed into fixed rows; the detail area scrolls now.
+
 ## [1.2.0] - 2026-12-04
 
 ### Added

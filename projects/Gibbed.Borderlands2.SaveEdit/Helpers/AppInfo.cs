@@ -29,6 +29,6 @@ namespace Gibbed.Borderlands2.SaveEdit
 {
     public static class AppInfo
     {
-        public const string CurrentVersion = "1.2.0";
+        public const string CurrentVersion = "1.3.0";
     }
 }
