@@ -47,9 +47,16 @@
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center" />
             </Border>
+            <!-- Background/BorderThickness pinned transparent:
+                 the prompt is ONE surface (the window frame in
+                 ThemedWindowChrome); no theme or default
+                 template may paint a second box around the
+                 message. -->
             <ScrollViewer Grid.Column="1"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled"
+                          Background="Transparent"
+                          BorderThickness="0"
                           VerticalAlignment="Center">
                 <TextBlock x:Name="MessageText"
                            FontSize="14"
