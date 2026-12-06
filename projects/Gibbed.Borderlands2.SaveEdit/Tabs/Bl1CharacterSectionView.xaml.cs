@@ -16,6 +16,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 SectionHost.Host(this.CharacterHost, model.Character);
+                SectionHost.Host(this.SkillsHost, model.Skills);
             };
         }
     }

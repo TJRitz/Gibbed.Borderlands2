@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
+             xmlns:cm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
              mc:Ignorable="d"
              d:DesignWidth="900"
              d:DesignHeight="560">
@@ -14,89 +15,31 @@
                     Value="#121212" />
         </Style>
     </d:DesignerProperties.DesignStyle>
+    <!-- 1.4.1: missions group by DLC (Base Game, then each
+         DLC in release order), mirroring the BL2 mission
+         picker's grouped dropdown. Groups start closed;
+         search filters across groups. -->
     <UserControl.Resources>
-        <Style x:Key="Bl1SkillTileStyle"
-               TargetType="{x:Type Button}"
-               BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Margin"
-                    Value="2" />
-            <Setter Property="Padding"
-                    Value="4" />
-            <Setter Property="MinHeight"
-                    Value="58" />
-            <Setter Property="HorizontalContentAlignment"
-                    Value="Stretch" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Path=IsMaxed}"
-                             Value="True">
-                    <Setter Property="Background"
-                            Value="{DynamicResource TjAccent}" />
-                    <Setter Property="Foreground"
-                            Value="{DynamicResource TjAccentText}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding Path=HasPoints}"
-                             Value="False">
-                    <Setter Property="Opacity"
-                            Value="0.6" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="Bl1RemovePointStyle"
-               TargetType="{x:Type Button}"
-               BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Height"
-                    Value="32" />
-            <Setter Property="Width"
-                    Value="32" />
-            <Setter Property="MinHeight"
-                    Value="32" />
-            <Setter Property="Margin"
-                    Value="2,0,2,4" />
-            <Setter Property="Padding"
-                    Value="0" />
-            <Setter Property="FontSize"
-                    Value="12" />
-            <Setter Property="Opacity"
-                    Value="0.7" />
-            <Setter Property="ToolTip"
-                    Value="Remove a point" />
-        </Style>
-        <DataTemplate x:Key="Bl1SkillTileTemplate">
-            <StackPanel>
-                <Button Style="{StaticResource Bl1SkillTileStyle}"
-                        ToolTip="{Binding Path=ToolTipText}">
-                    <cal:Message.Attach>[Event Click] = [Action AddSkillPoint($dataContext)]; [Event MouseEnter] = [Action ShowSkillDetail($dataContext)]</cal:Message.Attach>
-                    <StackPanel>
-                        <Image Source="{Binding Path=Icon}" Height="40" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,2">
-                            <Image.Style>
-                                <Style TargetType="{x:Type Image}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Path=Icon}" Value="{x:Null}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Image.Style>
-                        </Image>
-                        <TextBlock Text="{Binding Path=DisplayName}"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   FontWeight="Bold"
-                                   FontSize="12" />
-                        <TextBlock TextAlignment="Center"
-                                   FontSize="11">
-                            <Run Text="{Binding Path=PipsText, Mode=OneWay}" />
-                            <Run Text=" " />
-                            <Run Text="{Binding Path=GradeText, Mode=OneWay}" FontWeight="Bold" />
-                        </TextBlock>
-                    </StackPanel>
-                </Button>
-                <Button Style="{StaticResource Bl1RemovePointStyle}"
-                        Content="−">
-                    <cal:Message.Attach>[Event Click] = [Action RemoveSkillPoint($dataContext)]</cal:Message.Attach>
-                </Button>
-            </StackPanel>
-        </DataTemplate>
+        <CollectionViewSource x:Key="GroupedVisibleQuests"
+                              Source="{Binding Path=VisibleQuests}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="GroupName" />
+            </CollectionViewSource.GroupDescriptions>
+            <CollectionViewSource.SortDescriptions>
+                <cm:SortDescription PropertyName="GroupOrder" Direction="Ascending" />
+                <cm:SortDescription PropertyName="DisplayName" Direction="Ascending" />
+            </CollectionViewSource.SortDescriptions>
+        </CollectionViewSource>
+        <CollectionViewSource x:Key="GroupedCurrentQuests"
+                              Source="{Binding Path=SelectedQuestList.Quests}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="GroupName" />
+            </CollectionViewSource.GroupDescriptions>
+            <CollectionViewSource.SortDescriptions>
+                <cm:SortDescription PropertyName="GroupOrder" Direction="Ascending" />
+                <cm:SortDescription PropertyName="DisplayName" Direction="Ascending" />
+            </CollectionViewSource.SortDescriptions>
+        </CollectionViewSource>
     </UserControl.Resources>
     <StackPanel Margin="4">
         <Expander Header="Missions" IsExpanded="True" Margin="0,2,0,2">
@@ -109,8 +52,39 @@
                               SelectedItem="{Binding Path=SelectedQuestList}" />
                     <Label Content="Current Quest" Margin="12,0,0,0" />
                     <ComboBox Height="32" Width="300"
-                              ItemsSource="{Binding Path=SelectedQuestList.QuestNames}"
-                              SelectedItem="{Binding Path=SelectedQuestList.CurrentQuest}" />
+                              ItemsSource="{Binding Source={StaticResource GroupedCurrentQuests}}"
+                              SelectedItem="{Binding Path=SelectedQuestList.CurrentQuestRow}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=DisplayName}"
+                                           ToolTip="{Binding Path=Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                        <ComboBox.GroupStyle>
+                            <GroupStyle>
+                            <GroupStyle.ContainerStyle>
+                                <Style TargetType="{x:Type GroupItem}">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate>
+                                                <Expander IsExpanded="False">
+                                                    <Expander.Header>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock FontWeight="Bold"
+                                                                       Text="{Binding Path=Name, Mode=OneWay}" />
+                                                            <TextBlock Text="{Binding Path=ItemCount, Mode=OneWay, StringFormat=' ({0})'}" />
+                                                        </StackPanel>
+                                                    </Expander.Header>
+                                                    <ItemsPresenter />
+                                                </Expander>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </GroupStyle.ContainerStyle>
+                        </GroupStyle>
+                        </ComboBox.GroupStyle>
+                    </ComboBox>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,6,0,6">
                     <Label Content="Search Missions" />
@@ -123,8 +97,36 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <ListBox Grid.Column="0" Margin="0,0,4,0" MaxHeight="320"
-                             ItemsSource="{Binding Path=VisibleQuests}"
-                             SelectedItem="{Binding Path=SelectedQuest}">
+                             ItemsSource="{Binding Source={StaticResource GroupedVisibleQuests}}"
+                             SelectedItem="{Binding Path=SelectedQuest}"
+                             VirtualizingStackPanel.IsVirtualizing="True"
+                             VirtualizingStackPanel.IsVirtualizingWhenGrouping="True"
+                             VirtualizingStackPanel.VirtualizationMode="Recycling"
+                             ScrollViewer.CanContentScroll="True">
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                            <GroupStyle.ContainerStyle>
+                                <Style TargetType="{x:Type GroupItem}">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate>
+                                                <Expander IsExpanded="False">
+                                                    <Expander.Header>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock FontWeight="Bold"
+                                                                       Text="{Binding Path=Name, Mode=OneWay}" />
+                                                            <TextBlock Text="{Binding Path=ItemCount, Mode=OneWay, StringFormat=' ({0})'}" />
+                                                        </StackPanel>
+                                                    </Expander.Header>
+                                                    <ItemsPresenter />
+                                                </Expander>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </GroupStyle.ContainerStyle>
+                        </GroupStyle>
+                        </ListBox.GroupStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Margin="2">
@@ -212,7 +214,7 @@
                                 <ItemsControl ItemsSource="{Binding Path=CatalogGroups}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Expander Header="{Binding Path=Name}" IsExpanded="False" Margin="0,2,0,2">
+                                            <Expander Header="{Binding Path=HeaderText}" IsExpanded="False" Margin="0,2,0,2">
                                                 <ListBox ItemsSource="{Binding Path=Quests}"
                                                          SelectedItem="{Binding Path=DataContext.SelectedCatalogQuest, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                          DisplayMemberPath="DisplayName" />
@@ -238,92 +240,6 @@
                         </Grid>
                     </StackPanel>
                 </Expander>
-            </StackPanel>
-        </Expander>
-
-        <Expander Header="Skills" IsExpanded="False" Margin="0,2,0,2">
-            <StackPanel>
-                <TextBlock Text="{Binding Path=CharacterSkillsName}" FontWeight="Bold" FontSize="14" Margin="0,2,0,4" />
-                <StackPanel Orientation="Horizontal">
-                    <Label Content="Unspent Points" />
-                    <xctk:IntegerUpDown Width="80" Minimum="0" Maximum="9999"
-                                        Value="{Binding Path=UnspentPoints, UpdateSourceTrigger=PropertyChanged}" />
-                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Respec (Return All Points)" Margin="8,0,0,0">
-                        <cal:Message.Attach>[Event Click] = [Action RespecSkills]</cal:Message.Attach>
-                    </Button>
-                </StackPanel>
-                <TextBlock Text="{Binding Path=SkillsText}" TextWrapping="Wrap" Margin="0,4,0,4" />
-                <TextBlock Text="Click a skill to add a point; the − button under it takes one back. Tier requirements are warnings only — nothing is blocked." TextWrapping="Wrap" Opacity="0.85" Margin="0,0,0,4" />
-                <ContentControl Content="{Binding Path=ActionSkillTile}"
-                                ContentTemplate="{StaticResource Bl1SkillTileTemplate}"
-                                Width="220" HorizontalAlignment="Center" />
-                <ItemsControl ItemsSource="{Binding Path=SkillTrees}" Margin="0,6,0,0">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Columns="3" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Margin="4,0,4,0">
-                                <TextBlock Text="{Binding Path=Name}" FontWeight="Bold" FontSize="13" TextAlignment="Center" Margin="0,0,0,4" />
-                                <ItemsControl ItemsSource="{Binding Path=Tiers}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Margin="0,0,0,6">
-                                                <TextBlock Text="{Binding Path=HeaderText}" FontSize="11" Opacity="0.85" TextAlignment="Center" />
-                                                <TextBlock Text="{Binding Path=WarningText}" FontSize="10" TextWrapping="Wrap" TextAlignment="Center" />
-                                                <ItemsControl ItemsSource="{Binding Path=Skills}"
-                                                              ItemTemplate="{StaticResource Bl1SkillTileTemplate}">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate>
-                                                            <UniformGrid Columns="2" />
-                                                        </ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                </ItemsControl>
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Text="Elemental Artifacts" FontWeight="Bold" Margin="0,8,0,2" />
-                <TextBlock Text="Artifact levels ride the save's skill entries; the equipped artifact is the one the game marked in use." TextWrapping="Wrap" Opacity="0.85" Margin="0,0,0,4" />
-                <ItemsControl ItemsSource="{Binding Path=ArtifactTiles}"
-                              ItemTemplate="{StaticResource Bl1SkillTileTemplate}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Columns="4" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-                <TextBlock Text="{Binding Path=SelectedSkillText}" TextWrapping="Wrap" Margin="0,6,0,0" />
-                <TextBlock Text="Proficiencies And Internal Skills" FontWeight="Bold" Margin="0,10,0,2" />
-                <DataGrid ItemsSource="{Binding Path=OtherSkills}"
-                          AutoGenerateColumns="False"
-                          CanUserAddRows="False"
-                          CanUserDeleteRows="False"
-                          HeadersVisibility="Column"
-                          MaxHeight="220">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Skill"
-                                            Binding="{Binding Path=DisplayName}"
-                                            IsReadOnly="True"
-                                            Width="*" />
-                        <DataGridTextColumn Header="Kind"
-                                            Binding="{Binding Path=KindText}"
-                                            IsReadOnly="True"
-                                            Width="130" />
-                        <DataGridTextColumn Header="Level"
-                                            Binding="{Binding Path=Level, UpdateSourceTrigger=PropertyChanged}"
-                                            Width="90" />
-                        <DataGridTextColumn Header="Experience"
-                                            Binding="{Binding Path=Experience, UpdateSourceTrigger=PropertyChanged}"
-                                            Width="110" />
-                    </DataGrid.Columns>
-                </DataGrid>
             </StackPanel>
         </Expander>
 

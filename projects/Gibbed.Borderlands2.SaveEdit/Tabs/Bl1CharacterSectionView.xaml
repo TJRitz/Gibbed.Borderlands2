@@ -20,6 +20,13 @@
                       Margin="0,2,0,2">
                 <ContentControl x:Name="CharacterHost" />
             </Expander>
+            <!-- 1.4.1: Skills moved here from Progress, matching
+                 BL2/TPS (BL1 follows the BL2 standard). -->
+            <Expander Header="Skills"
+                      IsExpanded="False"
+                      Margin="0,2,0,2">
+                <ContentControl x:Name="SkillsHost" />
+            </Expander>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

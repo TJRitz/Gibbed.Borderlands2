@@ -1,8 +1,9 @@
 // Borderlands 1 Progress panel (1.4.0 BL1 unification):
 // missions with the full quest catalog (real names, givers,
 // summaries, objective texts and targets, add-mission flow),
-// skill trees in in-game layout with point editing, fast-
-// travel locations, and named challenges with levels.
+// fast-travel locations, and named challenges with levels.
+// Skills live with Character now (1.4.1, matching BL2/TPS) —
+// see Bl1SkillsViewModel.
 // Warn-only throughout: odd states are flagged in words,
 // never blocked, and untouched quests/skills/challenges
 // export byte-identical (objective entries are only written
@@ -30,9 +31,6 @@ namespace Gibbed.Borderlands2.SaveEdit
         private Bl1CatalogQuestRow _SelectedCatalogQuest;
         private string _MissionStatusText = string.Empty;
         private string _NewLocation = string.Empty;
-        private string _SkillsText = string.Empty;
-        private string _SelectedSkillText = string.Empty;
-        private int _UnspentPoints;
         private string _ChallengeFilter = string.Empty;
         private Bl1ChallengeInfo _SelectedChallengeGroup;
         private string _ChallengeStatusText = string.Empty;
@@ -43,24 +41,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         public ObservableCollection<Bl1CatalogGroupRow> CatalogGroups { get; } =
             new ObservableCollection<Bl1CatalogGroupRow>();
 
-        public ObservableCollection<Bl1SkillTreeRow> SkillTrees { get; } =
-            new ObservableCollection<Bl1SkillTreeRow>();
-
-        public ObservableCollection<Bl1SkillTileRow> ArtifactTiles { get; } =
-            new ObservableCollection<Bl1SkillTileRow>();
-
-        public ObservableCollection<Bl1OtherSkillRow> OtherSkills { get; } =
-            new ObservableCollection<Bl1OtherSkillRow>();
-
         public ObservableCollection<string> Locations { get; } =
             new ObservableCollection<string>();
 
         public ObservableCollection<Bl1ChallengeRow> Challenges { get; } =
             new ObservableCollection<Bl1ChallengeRow>();
-
-        public Bl1SkillTileRow ActionSkillTile { get; private set; }
-
-        public string CharacterSkillsName { get; private set; } = string.Empty;
 
         public Bl1QuestListRow SelectedQuestList
         {
@@ -152,32 +137,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             set { if (this._NewLocation != value) { this._NewLocation = value; this.NotifyOfPropertyChange(nameof(NewLocation)); } }
         }
 
-        public int UnspentPoints
-        {
-            get { return this._UnspentPoints; }
-            set
-            {
-                if (this._UnspentPoints != value)
-                {
-                    this._UnspentPoints = value;
-                    this.NotifyOfPropertyChange(nameof(UnspentPoints));
-                    this.RefreshSkillsText();
-                }
-            }
-        }
-
-        public string SkillsText
-        {
-            get { return this._SkillsText; }
-            private set { if (this._SkillsText != value) { this._SkillsText = value; this.NotifyOfPropertyChange(nameof(SkillsText)); } }
-        }
-
-        public string SelectedSkillText
-        {
-            get { return this._SelectedSkillText; }
-            private set { if (this._SelectedSkillText != value) { this._SelectedSkillText = value; this.NotifyOfPropertyChange(nameof(SelectedSkillText)); } }
-        }
-
         public string ChallengeFilter
         {
             get { return this._ChallengeFilter; }
@@ -237,10 +196,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.SelectedQuestList = this.QuestLists.FirstOrDefault();
             this.RefreshCatalog();
 
-            this.BuildSkillTrees(save);
-            this._UnspentPoints = save.SkillPoints;
-            this.NotifyOfPropertyChange(nameof(UnspentPoints));
-
             this.Locations.Clear();
             foreach (var location in save.Locations)
             {
@@ -254,7 +209,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.SelectedChallengeGroup = this.ChallengeGroups.FirstOrDefault();
-            this.RefreshSkillsText();
             this.NotifyOfPropertyChange(nameof(VisibleChallenges));
             this.NotifyOfPropertyChange(nameof(VisibleQuests));
         }
@@ -265,9 +219,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 list.ExportData();
             }
-
-            save.SkillPoints = this._UnspentPoints;
-            this.ExportSkills(save);
 
             save.Locations.Clear();
             foreach (var location in this.Locations)
@@ -286,23 +237,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._Save = null;
             this.QuestLists.Clear();
             this.CatalogGroups.Clear();
-            this.SkillTrees.Clear();
-            this.ArtifactTiles.Clear();
-            this.OtherSkills.Clear();
-            this.ActionSkillTile = null;
-            this.CharacterSkillsName = string.Empty;
             this.Locations.Clear();
             this.Challenges.Clear();
             this.SelectedQuestList = null;
             this.SelectedCatalogQuest = null;
-            this.SkillsText = string.Empty;
-            this.SelectedSkillText = string.Empty;
             this.MissionStatusText = string.Empty;
             this.ChallengeStatusText = string.Empty;
             this.NotifyOfPropertyChange(nameof(VisibleChallenges));
             this.NotifyOfPropertyChange(nameof(VisibleQuests));
-            this.NotifyOfPropertyChange(nameof(ActionSkillTile));
-            this.NotifyOfPropertyChange(nameof(CharacterSkillsName));
         }
 
         // ---- Missions ----
@@ -408,7 +350,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            foreach (var group in groups)
+            foreach (var group in groups.OrderBy(g => Bl1QuestRow.GroupOrderFor(g)))
             {
                 var rows = Bl1Catalog.Quests
                     .Where(q => q.Group == group)
@@ -431,197 +373,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                     .SelectMany(g => g.Quests)
                     .FirstOrDefault();
             }
-        }
-
-        // ---- Skills ----
-
-        private void BuildSkillTrees(Bl1SaveGame save)
-        {
-            this.SkillTrees.Clear();
-            this.ArtifactTiles.Clear();
-            this.OtherSkills.Clear();
-            this.ActionSkillTile = null;
-
-            var character = Bl1Catalog.SkillsForClass(save.PlayerClass);
-            this.CharacterSkillsName = character == null
-                ? Bl1Data.ClassDisplayName(save.PlayerClass)
-                : character.CharacterName + " Skill Trees";
-            this.NotifyOfPropertyChange(nameof(CharacterSkillsName));
-
-            var used = new HashSet<Bl1Skill>();
-            if (character != null)
-            {
-                this.ActionSkillTile = this.MakeTile(save, character.ActionSkill, used, true);
-                foreach (var tree in character.Trees)
-                {
-                    var treeRow = new Bl1SkillTreeRow(tree.Name);
-                    foreach (var tier in tree.Tiers)
-                    {
-                        var tierRow = new Bl1SkillTierRow(tier.Tier, tier.RequiredPointsInTree);
-                        foreach (var skill in tier.Skills)
-                        {
-                            tierRow.Skills.Add(this.MakeTile(save, skill, used, true));
-                        }
-
-                        treeRow.Tiers.Add(tierRow);
-                    }
-
-                    this.SkillTrees.Add(treeRow);
-                }
-
-                foreach (var artifact in character.ElementalArtifacts)
-                {
-                    this.ArtifactTiles.Add(this.MakeTile(save, artifact, used, false));
-                }
-            }
-
-            foreach (var skill in save.Skills)
-            {
-                if (used.Contains(skill) == true)
-                {
-                    continue;
-                }
-
-                var row = new Bl1OtherSkillRow(skill);
-                row.PropertyChanged += (s, e) => this.RefreshSkillsText();
-                this.OtherSkills.Add(row);
-            }
-
-            this.NotifyOfPropertyChange(nameof(ActionSkillTile));
-        }
-
-        private Bl1SkillTileRow MakeTile(Bl1SaveGame save, Bl1SkillInfo info, HashSet<Bl1Skill> used, bool spendsPoints)
-        {
-            var entry = save.Skills.FirstOrDefault(s =>
-                string.Equals(s.Name, info.Asset, StringComparison.OrdinalIgnoreCase) == true);
-            if (entry != null)
-            {
-                used.Add(entry);
-            }
-
-            var tile = new Bl1SkillTileRow(info, entry, spendsPoints);
-            tile.PropertyChanged += (s, e) =>
-            {
-                this.RefreshSkillsText();
-                this.SelectedSkillText = tile.DetailText;
-            };
-            return tile;
-        }
-
-        private void ExportSkills(Bl1SaveGame save)
-        {
-            var tiles = new List<Bl1SkillTileRow>();
-            if (this.ActionSkillTile != null)
-            {
-                tiles.Add(this.ActionSkillTile);
-            }
-
-            tiles.AddRange(this.SkillTrees.SelectMany(t => t.Tiers).SelectMany(t => t.Skills));
-            tiles.AddRange(this.ArtifactTiles);
-            foreach (var tile in tiles)
-            {
-                tile.ExportData(save);
-            }
-
-            foreach (var row in this.OtherSkills)
-            {
-                row.ExportData();
-            }
-        }
-
-        public void AddSkillPoint(Bl1SkillTileRow tile)
-        {
-            if (tile == null)
-            {
-                return;
-            }
-
-            if (tile.AddPoint() == true && tile.SpendsPoints == true && this._UnspentPoints > 0)
-            {
-                this._UnspentPoints--;
-                this.NotifyOfPropertyChange(nameof(UnspentPoints));
-            }
-
-            this.SelectedSkillText = tile.DetailText;
-            this.RefreshSkillsText();
-        }
-
-        public void RemoveSkillPoint(Bl1SkillTileRow tile)
-        {
-            if (tile == null)
-            {
-                return;
-            }
-
-            if (tile.RemovePoint() == true && tile.SpendsPoints == true)
-            {
-                this._UnspentPoints++;
-                this.NotifyOfPropertyChange(nameof(UnspentPoints));
-            }
-
-            this.SelectedSkillText = tile.DetailText;
-            this.RefreshSkillsText();
-        }
-
-        public void ShowSkillDetail(Bl1SkillTileRow tile)
-        {
-            if (tile != null)
-            {
-                this.SelectedSkillText = tile.DetailText;
-            }
-        }
-
-        public void RespecSkills()
-        {
-            var returned = 0;
-            var tiles = new List<Bl1SkillTileRow>();
-            if (this.ActionSkillTile != null)
-            {
-                tiles.Add(this.ActionSkillTile);
-            }
-
-            tiles.AddRange(this.SkillTrees.SelectMany(t => t.Tiers).SelectMany(t => t.Skills));
-            foreach (var tile in tiles)
-            {
-                returned += tile.Points;
-                tile.SetPoints(0);
-            }
-
-            this._UnspentPoints += returned;
-            this.NotifyOfPropertyChange(nameof(UnspentPoints));
-            this.RefreshSkillsText();
-        }
-
-        private void RefreshSkillsText()
-        {
-            if (this._Save == null)
-            {
-                this.SkillsText = string.Empty;
-                return;
-            }
-
-            var spent = 0;
-            if (this.ActionSkillTile != null)
-            {
-                spent += this.ActionSkillTile.Points;
-            }
-
-            spent += this.SkillTrees.SelectMany(t => t.Tiers).SelectMany(t => t.Skills).Sum(s => s.Points);
-            var earnable = Math.Max(0, this._Save.Level - 4) + 4;
-            var text = spent + " points spent · " + this._UnspentPoints + " unspent · " +
-                       this.OtherSkills.Count(s => s.IsProficiency == true) + " proficiencies";
-            if (spent > earnable)
-            {
-                text += " — more than level " + this._Save.Level + " can earn (" + earnable +
-                        " with DLC points); the game tolerates it, WillowTree-style";
-            }
-
-            foreach (var tree in this.SkillTrees)
-            {
-                tree.RefreshTierWarnings();
-            }
-
-            this.SkillsText = text;
         }
 
         // ---- Locations ----
@@ -724,19 +475,45 @@ namespace Gibbed.Borderlands2.SaveEdit
         public string CurrentQuest
         {
             get { return this._CurrentQuest; }
-            set { if (this._CurrentQuest != value) { this._CurrentQuest = value; this.NotifyOfPropertyChange(nameof(CurrentQuest)); } }
+            set
+            {
+                if (this._CurrentQuest != value)
+                {
+                    this._CurrentQuest = value;
+                    this.NotifyOfPropertyChange(nameof(CurrentQuest));
+                    this.NotifyOfPropertyChange(nameof(CurrentQuestRow));
+                }
+            }
         }
 
-        public IEnumerable<string> QuestNames
+        // 1.4.1: the Current Quest picker binds quest rows (so
+        // it can show friendly names, grouped by DLC) instead of
+        // raw asset strings. The save still stores the asset
+        // name; this row is just its friendly face. A current
+        // quest naming a quest outside this list shows blank
+        // here and still exports untouched.
+        public Bl1QuestRow CurrentQuestRow
         {
-            get { return this.Quests.Select(q => q.Name); }
+            get
+            {
+                return this.Quests.FirstOrDefault(q =>
+                    string.Equals(q.Name, this._CurrentQuest, StringComparison.OrdinalIgnoreCase) == true);
+            }
+
+            set
+            {
+                if (value != null)
+                {
+                    this.CurrentQuest = value.Name;
+                }
+            }
         }
 
         public void AddQuest(Bl1Quest quest)
         {
             this._List.Quests.Add(quest);
             this.Quests.Add(new Bl1QuestRow(quest));
-            this.NotifyOfPropertyChange(nameof(QuestNames));
+            this.NotifyOfPropertyChange(nameof(CurrentQuestRow));
         }
 
         public void ExportData()
@@ -793,6 +570,47 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 return this._Info != null ? this._Info.Name : Bl1Data.PrettifyPath(this._Quest.Name);
+            }
+        }
+
+        // 1.4.1: mission lists group by DLC (Terry: "these
+        // should be grouped drop down menus"), mirroring the
+        // BL2 mission picker's grouped dropdown. GroupName is
+        // the header text; GroupOrder keeps DLCs in release
+        // order instead of alphabetical.
+        public string GroupName
+        {
+            get { return DisplayGroupFor(this._Info == null ? null : this._Info.Group); }
+        }
+
+        public int GroupOrder
+        {
+            get { return GroupOrderFor(this._Info == null ? null : this._Info.Group); }
+        }
+
+        internal static string DisplayGroupFor(string catalogGroup)
+        {
+            switch (catalogGroup)
+            {
+                case "Borderlands": return "Base Game";
+                case "The Zombie Island of Dr. Ned": return "The Zombie Island of Dr. Ned";
+                case "Mad Moxxi's Underdome Riot": return "Mad Moxxi's Underdome Riot";
+                case "The Secret Armory of General Knoxx": return "The Secret Armory of General Knoxx";
+                case "Claptrap's New Robot Revolution": return "Claptrap's New Robot Revolution";
+                default: return string.IsNullOrEmpty(catalogGroup) == true ? "Other Missions" : catalogGroup;
+            }
+        }
+
+        internal static int GroupOrderFor(string catalogGroup)
+        {
+            switch (catalogGroup)
+            {
+                case "Borderlands": return 0;
+                case "The Zombie Island of Dr. Ned": return 1;
+                case "Mad Moxxi's Underdome Riot": return 2;
+                case "The Secret Armory of General Knoxx": return 3;
+                case "Claptrap's New Robot Revolution": return 4;
+                default: return 5;
             }
         }
 
@@ -1001,6 +819,13 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public string Name { get; }
 
+        // 1.4.1: group headers carry their quest count, same
+        // as the grouped mission list and Current Quest picker.
+        public string HeaderText
+        {
+            get { return Bl1QuestRow.DisplayGroupFor(this.Name) + " (" + this.Quests.Count + ")"; }
+        }
+
         public ObservableCollection<Bl1CatalogQuestRow> Quests { get; }
     }
 
@@ -1060,285 +885,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return string.Join("\n", this.Info.Objectives.Select(o =>
                     o.Text.TrimEnd(':') + (o.Target > 1 ? " (0 / " + o.Target + ")" : string.Empty)));
             }
-        }
-    }
-
-    internal class Bl1SkillTreeRow : PropertyChangedBase
-    {
-        public Bl1SkillTreeRow(string name)
-        {
-            this.Name = name;
-        }
-
-        public string Name { get; }
-
-        public ObservableCollection<Bl1SkillTierRow> Tiers { get; } =
-            new ObservableCollection<Bl1SkillTierRow>();
-
-        public int PointsInTree
-        {
-            get { return this.Tiers.SelectMany(t => t.Skills).Sum(s => s.Points); }
-        }
-
-        public void RefreshTierWarnings()
-        {
-            var points = this.PointsInTree;
-            foreach (var tier in this.Tiers)
-            {
-                tier.RefreshWarning(points);
-            }
-        }
-    }
-
-    internal class Bl1SkillTierRow : PropertyChangedBase
-    {
-        private string _WarningText = string.Empty;
-
-        public Bl1SkillTierRow(int tier, int requiredPoints)
-        {
-            this.Tier = tier;
-            this.RequiredPoints = requiredPoints;
-        }
-
-        public int Tier { get; }
-
-        public int RequiredPoints { get; }
-
-        public ObservableCollection<Bl1SkillTileRow> Skills { get; } =
-            new ObservableCollection<Bl1SkillTileRow>();
-
-        public string HeaderText
-        {
-            get
-            {
-                return this.RequiredPoints == 0
-                    ? "Tier " + this.Tier
-                    : "Tier " + this.Tier + " — needs " + this.RequiredPoints + " points in tree";
-            }
-        }
-
-        public string WarningText
-        {
-            get { return this._WarningText; }
-            private set { if (this._WarningText != value) { this._WarningText = value; this.NotifyOfPropertyChange(nameof(WarningText)); } }
-        }
-
-        public void RefreshWarning(int pointsInTree)
-        {
-            var tierPoints = this.Skills.Sum(s => s.Points);
-            this.WarningText = tierPoints > 0 && pointsInTree < this.RequiredPoints
-                ? "Points here before the tree requirement is met — the game may ignore them until it is."
-                : string.Empty;
-        }
-    }
-
-    internal class Bl1SkillTileRow : PropertyChangedBase
-    {
-        private readonly Bl1SkillInfo _Info;
-        private Bl1Skill _Entry;
-        private int _Points;
-
-        public Bl1SkillTileRow(Bl1SkillInfo info, Bl1Skill entry, bool spendsPoints)
-        {
-            this._Info = info;
-            this._Entry = entry;
-            this.SpendsPoints = spendsPoints;
-            this._Points = entry == null ? 0 : entry.Level;
-        }
-
-        public bool SpendsPoints { get; }
-
-        public string DisplayName
-        {
-            get { return this._Info.Name; }
-        }
-
-        public System.Windows.Media.ImageSource Icon
-        {
-            get { return SkillIcons.GetIcon(this._Info.Asset); }
-        }
-
-        public int Points
-        {
-            get { return this._Points; }
-        }
-
-        public int MaxPoints
-        {
-            get { return this._Info.MaxPoints; }
-        }
-
-        public bool HasPoints
-        {
-            get { return this._Points > 0; }
-        }
-
-        public bool IsMaxed
-        {
-            get { return this._Points >= this._Info.MaxPoints; }
-        }
-
-        public bool IsOverMax
-        {
-            get { return this._Points > this._Info.MaxPoints; }
-        }
-
-        public string PipsText
-        {
-            get
-            {
-                var pips = string.Empty;
-                for (var i = 0; i < this._Info.MaxPoints; i++)
-                {
-                    pips += i < this._Points ? "●" : "○";
-                }
-
-                return pips;
-            }
-        }
-
-        public string GradeText
-        {
-            get { return this._Points + " / " + this._Info.MaxPoints; }
-        }
-
-        public string ToolTipText
-        {
-            get { return this.DetailText; }
-        }
-
-        public string DetailText
-        {
-            get
-            {
-                var text = this._Info.Name + " — " + this._Points + " / " + this._Info.MaxPoints +
-                           ". " + (this._Info.Description ?? string.Empty);
-                if (this.IsOverMax == true)
-                {
-                    text += " (Above the in-game maximum; kept as loaded.)";
-                }
-
-                return text;
-            }
-        }
-
-        public bool AddPoint()
-        {
-            if (this._Points >= this._Info.MaxPoints)
-            {
-                return false;
-            }
-
-            this.SetPoints(this._Points + 1);
-            return true;
-        }
-
-        public bool RemovePoint()
-        {
-            if (this._Points <= 0)
-            {
-                return false;
-            }
-
-            this.SetPoints(this._Points - 1);
-            return true;
-        }
-
-        public void SetPoints(int points)
-        {
-            if (this._Points == points)
-            {
-                return;
-            }
-
-            this._Points = points;
-            this.NotifyOfPropertyChange(nameof(Points));
-            this.NotifyOfPropertyChange(nameof(PipsText));
-            this.NotifyOfPropertyChange(nameof(GradeText));
-            this.NotifyOfPropertyChange(nameof(HasPoints));
-            this.NotifyOfPropertyChange(nameof(IsMaxed));
-            this.NotifyOfPropertyChange(nameof(IsOverMax));
-            this.NotifyOfPropertyChange(nameof(DetailText));
-            this.NotifyOfPropertyChange(nameof(ToolTipText));
-        }
-
-        public void ExportData(Bl1SaveGame save)
-        {
-            if (this._Entry == null)
-            {
-                if (this._Points == 0)
-                {
-                    return;
-                }
-
-                this._Entry = new Bl1Skill
-                {
-                    Name = this._Info.Asset,
-                    Level = this._Points,
-                    Experience = 0,
-                    InUse = -1,
-                };
-                save.Skills.Add(this._Entry);
-                return;
-            }
-
-            this._Entry.Level = this._Points;
-        }
-    }
-
-    internal class Bl1OtherSkillRow : PropertyChangedBase
-    {
-        private readonly Bl1Skill _Skill;
-        private int _Level;
-        private int _Experience;
-
-        public Bl1OtherSkillRow(Bl1Skill skill)
-        {
-            this._Skill = skill;
-            this._Level = skill.Level;
-            this._Experience = skill.Experience;
-        }
-
-        public string Name
-        {
-            get { return this._Skill.Name; }
-        }
-
-        public string DisplayName
-        {
-            get { return Bl1Data.PrettifyPath(this._Skill.Name); }
-        }
-
-        public bool IsProficiency
-        {
-            get
-            {
-                return this._Skill.Name != null &&
-                       this._Skill.Name.IndexOf("WeaponProficiencySkills", StringComparison.OrdinalIgnoreCase) >= 0;
-            }
-        }
-
-        public string KindText
-        {
-            get { return this.IsProficiency == true ? "Proficiency" : "Internal Skill"; }
-        }
-
-        public int Level
-        {
-            get { return this._Level; }
-            set { if (this._Level != value) { this._Level = value; this.NotifyOfPropertyChange(nameof(Level)); } }
-        }
-
-        public int Experience
-        {
-            get { return this._Experience; }
-            set { if (this._Experience != value) { this._Experience = value; this.NotifyOfPropertyChange(nameof(Experience)); } }
-        }
-
-        public void ExportData()
-        {
-            this._Skill.Level = this._Level;
-            this._Skill.Experience = this._Experience;
         }
     }
 
