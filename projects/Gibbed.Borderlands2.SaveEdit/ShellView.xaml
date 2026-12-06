@@ -285,6 +285,33 @@
                 <ComboBoxItem Content="Borderlands 2" />
                 <ComboBoxItem Content="The Pre-Sequel" />
             </ComboBox>
+            <!-- Borderlands 1 edition picker (Terry, Dec 6, 2026):
+                 beside the game picker, visible only while
+                 Borderlands 1 is the active game (GameIndex 0 in
+                 release-date order). Drives every BL1
+                 edition-dependent surface and is remembered. -->
+            <ComboBox x:Name="Bl1EditionPicker"
+                      SelectedIndex="{Binding Path=Bl1EditionIndex, Mode=TwoWay}"
+                      Width="150"
+                      Margin="8,0,0,0"
+                      VerticalAlignment="Center"
+                      Focusable="False"
+                      Background="{DynamicResource TjControlBackground}"
+                      Foreground="{DynamicResource TjText}"
+                      ToolTip="Borderlands 1 edition — Game Patches, Text Mods and SDK Mods act on this edition">
+                <ComboBox.Style>
+                    <Style TargetType="{x:Type ComboBox}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path=GameIndex}" Value="0">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ComboBox.Style>
+                <ComboBoxItem Content="Original GOTY" />
+                <ComboBoxItem Content="GOTY Enhanced" />
+            </ComboBox>
         </ToolBar>
             <!-- Title box (Terry, 2026-11-30): shows the current THEME name
                  (Kiss Land, Hurry Up Tomorrow, Borderlands Orange...) instead

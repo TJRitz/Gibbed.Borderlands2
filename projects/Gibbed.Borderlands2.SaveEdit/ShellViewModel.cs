@@ -1053,6 +1053,48 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return GameModules.Current.DisplayName; }
         }
 
+        // Borderlands 1 edition picker (Terry, Dec 6,
+        // 2026): the dropdown beside the game picker,
+        // shown only while Borderlands 1 is the active
+        // game. Index 0 = Original GOTY, 1 = GOTY
+        // Enhanced. The choice is the single source for
+        // every BL1 edition-dependent surface (Game
+        // Patches switches, Text Mods deploy, SDK Mods
+        // install) and is remembered across sessions;
+        // first run defaults to the installed edition.
+        public int Bl1EditionIndex
+        {
+            get
+            {
+                return SettingsViewModel.CurrentBl1Edition ==
+                        GamePatcher.Bl1Edition.Original
+                    ? 0
+                    : 1;
+            }
+            set
+            {
+                if (value < 0 || value > 1)
+                {
+                    return;
+                }
+
+                var edition = value == 0
+                    ? GamePatcher.Bl1Edition.Original
+                    : GamePatcher.Bl1Edition.Enhanced;
+                if (SettingsViewModel.CurrentBl1Edition == edition)
+                {
+                    return;
+                }
+
+                SettingsViewModel.SetBl1Edition(edition);
+                this.NotifyOfPropertyChange(nameof(Bl1EditionIndex));
+                if (this._Mods != null)
+                {
+                    this._Mods.OnBl1EditionChanged();
+                }
+            }
+        }
+
         // Always switchable now: with a save open, switching asks
         // first and closes the save (see GameIndex above).
         public bool IsGameSwitcherEnabled

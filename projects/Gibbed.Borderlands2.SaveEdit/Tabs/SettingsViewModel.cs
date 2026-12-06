@@ -349,6 +349,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static string _Borderlands2ExePath = "";
         private static string _PreSequelExePath = "";
 
+        // Added 2026-12-06 (v1.4.3): the Borderlands 1
+        // edition the toolbar dropdown picked —
+        // "Enhanced" or "Original". Empty means never
+        // picked: the default resolves from whichever
+        // edition detection finds installed (Enhanced
+        // first) and is then remembered here.
+        private static string _Bl1Edition = "";
+
         // Added 2026-12-02 (Save Library): whether the save
         // library sidebar starts open, and the extra folders the
         // user pointed it at (saves that live outside the usual
@@ -416,6 +424,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             _SyncAllCustomLevel = 50;
             _SyncAllOpLevel = 0;
             _Borderlands2ExePath = "";
+            _Bl1Edition = "";
 
             try
             {
@@ -610,6 +619,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                     _Borderlands2ExePath = ((JsonString)value).Value;
                 }
 
+                if (root.TryGetValue("bl1Edition", out value) == true &&
+                    value is JsonString)
+                {
+                    _Bl1Edition = ((JsonString)value).Value;
+                }
+
                 if (root.TryGetValue("preSequelExePath", out value) == true &&
                     value is JsonString)
                 {
@@ -688,6 +703,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 root.Add("syncAllCustomLevel", new JsonNumber(_SyncAllCustomLevel));
                 root.Add("borderlands2ExePath", new JsonString(_Borderlands2ExePath));
                 root.Add("preSequelExePath", new JsonString(_PreSequelExePath));
+                root.Add("bl1Edition", new JsonString(_Bl1Edition));
                 root.Add("saveLibraryOpen", new JsonBool(_SaveLibraryOpen));
 
                 var libraryFolders = new JsonArray();
@@ -1234,6 +1250,49 @@ namespace Gibbed.Borderlands2.SaveEdit
                 _Borderlands2ExePath = path;
             }
 
+            Save();
+        }
+
+        // The Borderlands 1 edition every BL1 surface
+        // acts on — the toolbar dropdown's choice,
+        // remembered across sessions. Unset resolves
+        // from detection (the installed edition,
+        // Enhanced first) and persists the answer.
+        public static GamePatcher.Bl1Edition CurrentBl1Edition
+        {
+            get
+            {
+                EnsureLoaded();
+                if (string.Equals(_Bl1Edition, "Original",
+                        StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return GamePatcher.Bl1Edition.Original;
+                }
+
+                if (string.Equals(_Bl1Edition, "Enhanced",
+                        StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return GamePatcher.Bl1Edition.Enhanced;
+                }
+
+                var resolved = GamePatcher.ResolveBl1EditionDefault();
+                SetBl1Edition(resolved);
+                return resolved;
+            }
+        }
+
+        public static void SetBl1Edition(GamePatcher.Bl1Edition edition)
+        {
+            EnsureLoaded();
+            var value = edition == GamePatcher.Bl1Edition.Original
+                ? "Original"
+                : "Enhanced";
+            if (_Bl1Edition == value)
+            {
+                return;
+            }
+
+            _Bl1Edition = value;
             Save();
         }
 
