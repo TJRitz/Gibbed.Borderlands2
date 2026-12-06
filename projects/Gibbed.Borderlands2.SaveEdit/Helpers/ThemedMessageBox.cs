@@ -1,0 +1,168 @@
+// Added 2026-12-06 (1.4.1): themed replacement for
+// MessageBox.Show. Terry's standing rule: every box matches
+// the theme background with accent-coloured text, never
+// stock Windows white. Signatures mirror MessageBox.Show so
+// call sites swap mechanically; semantics (button sets,
+// default button, Esc, result values) match the stock box.
+
+using System;
+using System.Windows;
+using Caliburn.Micro;
+
+namespace Gibbed.Borderlands2.SaveEdit
+{
+    internal static class ThemedMessageBox
+    {
+        public static MessageBoxResult Show(string text)
+        {
+            return Show(text, null, MessageBoxButton.OK, MessageBoxImage.None, MessageBoxResult.None);
+        }
+
+        public static MessageBoxResult Show(string text, string caption)
+        {
+            return Show(text, caption, MessageBoxButton.OK, MessageBoxImage.None, MessageBoxResult.None);
+        }
+
+        public static MessageBoxResult Show(string text, string caption, MessageBoxButton button)
+        {
+            return Show(text, caption, button, MessageBoxImage.None, MessageBoxResult.None);
+        }
+
+        public static MessageBoxResult Show(
+            string text,
+            string caption,
+            MessageBoxButton button,
+            MessageBoxImage icon)
+        {
+            return Show(text, caption, button, icon, MessageBoxResult.None);
+        }
+
+        public static MessageBoxResult Show(
+            string text,
+            string caption,
+            MessageBoxButton button,
+            MessageBoxImage icon,
+            MessageBoxResult defaultResult)
+        {
+            var dispatcher = Application.Current == null ? null : Application.Current.Dispatcher;
+            if (dispatcher != null && dispatcher.CheckAccess() == false)
+            {
+                return (MessageBoxResult)dispatcher.Invoke(
+                    new Func<MessageBoxResult>(() => Show(text, caption, button, icon, defaultResult)));
+            }
+
+            var window = new ThemedMessageBoxWindow(text, caption, button, icon, defaultResult);
+            var owner = Application.Current == null ? null : Application.Current.MainWindow;
+            if (owner != null && owner.IsLoaded == true && owner != window)
+            {
+                window.Owner = owner;
+                window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
+            else
+            {
+                window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            }
+
+            window.ShowDialog();
+            return window.Result;
+        }
+
+        public static MessageBoxResult Show(
+            string text,
+            string caption,
+            MessageBoxButton button,
+            MessageBoxImage icon,
+            MessageBoxResult defaultResult,
+            MessageBoxOptions options)
+        {
+            return Show(text, caption, button, icon, defaultResult);
+        }
+    }
+
+    // Coroutine twin of Gibbed.Gearbox.WPF.MyMessageBox (the
+    // submodule's version shows the stock box; this one shows
+    // the themed window). Same fluent API, so yield sites swap
+    // mechanically.
+    internal sealed class ThemedMessageBoxResult : IResult
+    {
+        private readonly string _Text;
+        private readonly string _Caption;
+        private MessageBoxButton _Button = MessageBoxButton.OK;
+        private MessageBoxImage _Icon = MessageBoxImage.None;
+        private MessageBoxResult _DefaultResult = MessageBoxResult.OK;
+        private MessageBoxOptions _Options = MessageBoxOptions.None;
+        private EventHandler<ResultCompletionEventArgs> _Completed = delegate { };
+        private Action<MessageBoxResult> _ResultAction;
+
+        public ThemedMessageBoxResult(string text = null, string caption = null)
+        {
+            this._Text = text;
+            this._Caption = caption;
+        }
+
+        public MessageBoxResult Result { get; private set; }
+
+        void IResult.Execute(ActionExecutionContext context)
+        {
+            var result = ThemedMessageBox.Show(
+                this._Text, this._Caption, this._Button, this._Icon, this._DefaultResult, this._Options);
+
+            var resultArgs = new ResultCompletionEventArgs();
+            this.Result = result;
+            if (this._ResultAction != null)
+            {
+                try
+                {
+                    this._ResultAction(result);
+                }
+                catch (Exception e)
+                {
+                    resultArgs.Error = e;
+                }
+            }
+
+            this.OnCompleted(resultArgs);
+        }
+
+        event EventHandler<ResultCompletionEventArgs> IResult.Completed
+        {
+            add { this._Completed += value; }
+            remove { this._Completed -= value; }
+        }
+
+        private void OnCompleted(ResultCompletionEventArgs args)
+        {
+            this._Completed(this, args);
+        }
+
+        public ThemedMessageBoxResult WithButton(MessageBoxButton button)
+        {
+            this._Button = button;
+            return this;
+        }
+
+        public ThemedMessageBoxResult WithIcon(MessageBoxImage icon)
+        {
+            this._Icon = icon;
+            return this;
+        }
+
+        public ThemedMessageBoxResult WithDefaultResult(MessageBoxResult defaultResult)
+        {
+            this._DefaultResult = defaultResult;
+            return this;
+        }
+
+        public ThemedMessageBoxResult WithOptions(MessageBoxOptions options)
+        {
+            this._Options = options;
+            return this;
+        }
+
+        public ThemedMessageBoxResult WithResultDo(Action<MessageBoxResult> action)
+        {
+            this._ResultAction = action;
+            return this;
+        }
+    }
+}

@@ -156,7 +156,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue()
                 .Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         "Failed to open profile: " + x.Message,
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -194,7 +194,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue()
                 .Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         "Failed to save profile: " + x.Message,
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());

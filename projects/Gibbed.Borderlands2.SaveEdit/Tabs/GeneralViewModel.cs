@@ -160,17 +160,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                 saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveFormatException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveCorruptionException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -180,7 +180,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // TODO: deep copy?
                 this.Shell.SaveFile.SaveGame.SkillData = saveFile.SaveGame.SkillData;
                 yield return
-                    new MyMessageBox("Import successful.")
+                    new ThemedMessageBoxResult("Import successful.")
                         .WithButton(MessageBoxButton.OK)
                         .WithIcon(MessageBoxImage.Information);
             }
@@ -208,17 +208,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                 saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveFormatException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveCorruptionException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -228,7 +228,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // TODO: deep copy?
                 this.Shell.SaveFile.SaveGame.MissionPlaythroughs = saveFile.SaveGame.MissionPlaythroughs;
                 yield return
-                    new MyMessageBox("Import successful.")
+                    new ThemedMessageBoxResult("Import successful.")
                         .WithButton(MessageBoxButton.OK)
                         .WithIcon(MessageBoxImage.Information);
             }
@@ -256,17 +256,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                 saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveFormatException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveCorruptionException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -278,7 +278,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.Shell.SaveFile.SaveGame.WorldDiscoveryList = saveFile.SaveGame.WorldDiscoveryList;
                 this.Shell.SaveFile.SaveGame.FullyExploredAreas = saveFile.SaveGame.FullyExploredAreas;
                 yield return
-                    new MyMessageBox("Import successful.")
+                    new ThemedMessageBoxResult("Import successful.")
                         .WithButton(MessageBoxButton.OK)
                         .WithIcon(MessageBoxImage.Information);
             }
@@ -306,17 +306,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                 saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveFormatException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveCorruptionException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -326,7 +326,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // TODO: deep copy?
                 this.Shell.SaveFile.SaveGame.StatsData = saveFile.SaveGame.StatsData;
                 yield return
-                    new MyMessageBox("Import successful.")
+                    new ThemedMessageBoxResult("Import successful.")
                         .WithButton(MessageBoxButton.OK)
                         .WithIcon(MessageBoxImage.Information);
             }
@@ -395,7 +395,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 succeeded = true;
             })
                 .Rescue().Execute(
-                    x => new MyMessageBox($"Failed to export: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to export: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine());
 
             if (succeeded == true)
@@ -408,7 +408,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     : string.Empty;
 
                 yield return
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"Exported {backpackCount - this.Shell.Backpack.CustomPreservedSlots.Count} backpack and {bankCount - this.Shell.Bank.CustomPreservedSlots.Count} bank slots to {fileName}.{skipNote}")
                         .WithButton(MessageBoxButton.OK)
                         .WithIcon(MessageBoxImage.Information);
@@ -493,7 +493,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             // imported slot can never duplicate one in use (#154).
             var append = false;
             var cancelled = false;
-            yield return new MyMessageBox(
+            yield return new ThemedMessageBoxResult(
                     "Replace the current backpack and bank with this file's contents?\n\n" +
                     "Yes = replace everything\n" +
                     "No = add the file's items to what is already there\n" +
@@ -547,11 +547,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 succeeded = true;
             })
                 .Rescue<JsonImportException>().Execute(
-                    x => new MyMessageBox($"Failed to import: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to import: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -651,7 +651,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             yield return
-                new MyMessageBox(summary.ToString())
+                new ThemedMessageBoxResult(summary.ToString())
                     .WithButton(MessageBoxButton.OK)
                     .WithIcon(MessageBoxImage.Information);
         }

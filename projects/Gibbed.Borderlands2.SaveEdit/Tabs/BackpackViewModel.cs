@@ -2190,7 +2190,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var matching = this._AddAllMatching;
             if (matching == null || matching.Count == 0)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "No guns match — nothing to add.",
                     "Add All Weapons",
                     MessageBoxButton.OK,
@@ -2272,7 +2272,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 message,
                 "Add All Weapons",
                 MessageBoxButton.OK,
@@ -2399,7 +2399,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var matching = this._AddAllItemsMatching;
             if (matching == null || matching.Count == 0)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "No items match — nothing to add.",
                     "Add All Items",
                     MessageBoxButton.OK,
@@ -2448,7 +2448,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 message = string.Format("Added {0} items to the backpack.", added);
             }
 
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 message,
                 "Add All Items",
                 MessageBoxButton.OK,
@@ -2519,7 +2519,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 MyClipboard.ContainsText(TextDataFormat.UnicodeText, out containsUnicodeText) !=
                 MyClipboard.Result.Success)
             {
-                yield return new MyMessageBox("Clipboard failure.", "Error")
+                yield return new ThemedMessageBoxResult("Clipboard failure.", "Error")
                     .WithIcon(MessageBoxImage.Error);
             }
 
@@ -2537,7 +2537,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     if (MyClipboard.GetText(out var codes) != MyClipboard.Result.Success)
                     {
-                        MessageBox.Show("Clipboard failure.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                        ThemedMessageBox.Show("Clipboard failure.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                         return;
                     }
 
@@ -2658,13 +2658,13 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (errors > 0)
             {
-                yield return new MyMessageBox($"Failed to load {errors} codes.", "Warning")
+                yield return new ThemedMessageBoxResult($"Failed to load {errors} codes.", "Warning")
                         .WithIcon(MessageBoxImage.Warning);
             }
             else if (viewModels.Count == 0)
             {
                 var foreignGame = GameCodes.ForeignGameNameIn(pastedCodes);
-                yield return new MyMessageBox(
+                yield return new ThemedMessageBoxResult(
                         foreignGame != null
                             ? $"Those are {foreignGame} codes. Open a {foreignGame} save (or switch the game in the top bar) to use them."
                             : "Did not find any codes in clipboard.",
@@ -2725,7 +2725,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             dobj.SetText(text);
             if (MyClipboard.SetDataObject(dobj, false) != MyClipboard.Result.Success)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "Clipboard failure.",
                     "Error",
                     MessageBoxButton.OK,
@@ -2759,7 +2759,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     {
                         if (MyClipboard.SetText("") != MyClipboard.Result.Success)
                         {
-                            MessageBox.Show(
+                            ThemedMessageBox.Show(
                                 "Clipboard failure.",
                                 "Error",
                                 MessageBoxButton.OK,
@@ -2874,7 +2874,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (skippedPreserved > 0)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     string.Format(
                         "{0} custom/modded slot{1} not duplicated — Safe Load keeps modded gear exactly as stored, and a copy would need its serial rewritten.",
                         skippedPreserved,
@@ -2924,7 +2924,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (skippedPreserved > 0)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     string.Format(
                         "{0} custom/modded slot{1} not duplicated — Safe Load keeps modded gear exactly as stored, and a copy would need its serial rewritten.",
                         skippedPreserved,
@@ -2988,7 +2988,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             if (skippedPreserved > 0)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     string.Format(
                         "{0} custom/modded slot{1} not moved to the bank — Safe Load keeps modded gear exactly as stored, and moving it would need its serial rewritten. It stays in the backpack.",
                         skippedPreserved,
@@ -3222,7 +3222,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                              .ToList();
             if (scoped.Count == 0)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "Select or tick a weapon first — presets only work on weapons.",
                     "TJ's Presets",
                     MessageBoxButton.OK,
@@ -3293,7 +3293,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     skippedCustom == 1 ? " was" : "s were");
             }
 
-            MessageBox.Show(message, "TJ's Presets", MessageBoxButton.OK, MessageBoxImage.Information);
+            ThemedMessageBox.Show(message, "TJ's Presets", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         // v1.1: Sync All (left-click). Raises every weapon and
@@ -3356,7 +3356,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     skippedCustom == 1 ? " was" : "s were");
             }
 
-            MessageBox.Show(message, "Sync All", MessageBoxButton.OK, MessageBoxImage.Information);
+            ThemedMessageBox.Show(message, "Sync All", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         public void SyncPartsFromSelectedSlot()
@@ -3392,7 +3392,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 mainPartsNote = "grip, barrel, sight, stock, elemental, accessories, material, prefix, title, game stage";
             }
 
-            var result = MessageBox.Show(
+            var result = ThemedMessageBox.Show(
                 string.Format(
                     "copy everything from '{0}' or just the main parts?\n\n" +
                     "yes = everything ({1})\n" +
@@ -3441,7 +3441,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     : matching.FirstOrDefault();
                 if (source == null)
                 {
-                    MessageBox.Show(
+                    ThemedMessageBox.Show(
                         string.Format(
                             "There are no {0}s in the backpack to sync parts from.",
                             selectedType),
@@ -3463,7 +3463,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             // custom targets are skipped and counted.
             if (source.IsCustomUnknown == true)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     string.Format(
                         "'{0}' is a custom/modded gun — its parts can't be synced onto other guns, because this editor doesn't know them. Pick a stock gun as the source. Nothing was changed.",
                         source.DisplayName),
@@ -3530,7 +3530,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (synced == 0)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     string.Format(
                         "There are no other {0}s in the backpack to sync parts to.{1}",
                         selectedType,
@@ -3541,7 +3541,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             else
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     string.Format(
                         "Synced {0} from '{1}' to {2} other {3}{4}.{5}",
                         syncedAspect,
@@ -3581,7 +3581,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     : matching.FirstOrDefault();
                 if (source == null)
                 {
-                    MessageBox.Show(
+                    ThemedMessageBox.Show(
                         string.Format(
                             "There are no {0}s in the backpack to sync parts from.",
                             selectedType),
@@ -3599,7 +3599,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             // preserve-verbatim (see SyncWeaponParts).
             if (source.IsCustomUnknown == true)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     string.Format(
                         "'{0}' is a custom/modded item — its parts can't be synced onto other items, because this editor doesn't know them. Pick a stock item as the source. Nothing was changed.",
                         source.DisplayName),
@@ -3667,7 +3667,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (synced == 0)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     string.Format(
                         "There are no other {0}s in the backpack to sync parts to.{1}",
                         selectedType,
@@ -3678,7 +3678,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             else
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     string.Format(
                         "Synced {0} from '{1}' to {2} other {3}{4}.{5}",
                         syncedAspect,

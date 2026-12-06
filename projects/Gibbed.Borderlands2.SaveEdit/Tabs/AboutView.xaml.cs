@@ -50,7 +50,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "Couldn't open the link: " + ex.Message,
                     "Open link",
                     MessageBoxButton.OK,

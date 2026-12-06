@@ -976,7 +976,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             if (this.SelectedPlaythrough == null)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "open a save first.",
                     "add mission",
                     MessageBoxButton.OK,
@@ -986,7 +986,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (string.IsNullOrEmpty(this.SelectedMissingMissionCode) == true)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "there is nothing missing in this playthrough — every mission is already here.",
                     "add mission",
                     MessageBoxButton.OK,
@@ -997,7 +997,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             MissionInfo info;
             if (TryGetInfo(this.SelectedMissingMissionCode, out info) == false)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "that mission is not in the mission list.",
                     "add mission",
                     MessageBoxButton.OK,
@@ -1011,7 +1011,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 StatusFromName(this.NewMissionStatusName));
             if (added == false)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "that mission is already in this playthrough.",
                     "add mission",
                     MessageBoxButton.OK,
@@ -1547,7 +1547,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var ticked = this._Missions.Where(m => m.IsTicked == true).ToList();
             if (ticked.Count == 0)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "nothing is ticked — tick a mission first, then delete.",
                     "delete missions",
                     MessageBoxButton.OK,
@@ -1555,7 +1555,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var result = MessageBox.Show(
+            var result = ThemedMessageBox.Show(
                 string.Format(
                     "delete {0} ticked mission{1} from {2}? this cannot be undone.",
                     ticked.Count,
@@ -1594,7 +1594,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             if (this.PendingRewardCount == 0)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "there are no pending rewards in this playthrough.",
                     "clear pending rewards",
                     MessageBoxButton.OK,
@@ -1602,7 +1602,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var result = MessageBox.Show(
+            var result = ThemedMessageBox.Show(
                 string.Format(
                     "clear all {0} pending reward{1} from {2}? the missions stay, only their waiting rewards go.",
                     this.PendingRewardCount,

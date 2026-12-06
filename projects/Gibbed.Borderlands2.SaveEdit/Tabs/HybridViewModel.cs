@@ -2380,7 +2380,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 else
                 {
-                    MessageBox.Show(
+                    ThemedMessageBox.Show(
                         "that saved build could not be read back.",
                         "load build",
                         MessageBoxButton.OK,
@@ -2390,7 +2390,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             catch (Exception ex)
             {
                 ErrorLog.Log("Loading a saved hybrid build failed.", ex);
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "that saved build could not be read back.",
                     "load build",
                     MessageBoxButton.OK,

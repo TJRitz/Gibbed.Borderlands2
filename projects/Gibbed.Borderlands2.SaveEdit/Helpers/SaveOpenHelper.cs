@@ -79,7 +79,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 chosen = candidates[0];
                 if (preferred != Platform.Invalid)
                 {
-                    MessageBox.Show(
+                    ThemedMessageBox.Show(
                         "This file is a " + PlatformNames.DisplayName(chosen) +
                         " save, so it was opened as " +
                         PlatformNames.DisplayName(chosen) + " (you had " +
@@ -142,7 +142,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return Platform.Shield;
             }
 
-            var result = MessageBox.Show(
+            var result = ThemedMessageBox.Show(
                 "PlayStation Vita and NVIDIA SHIELD saves use the " +
                 "exact same format, so this file could be from " +
                 "either one.\n\nIs it a PlayStation Vita save?\n\n" +
