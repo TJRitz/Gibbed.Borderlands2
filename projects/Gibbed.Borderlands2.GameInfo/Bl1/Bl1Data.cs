@@ -113,6 +113,69 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
             new KeyValuePair<string, string>("gd_lilith.Character.CharacterClass_Lilith", "Lilith (Siren)"),
         };
 
+        // The eight BL1 ammo pools (Resource, Pool) exactly as
+        // saves store them — verified against d_resources.upk
+        // and full-pool saves from both editions (2026-12-06).
+        // A save only carries the pools the character has
+        // picked up ammo for (a fresh Fyrestone character has
+        // five), so the Character panel shows all eight and
+        // writes a record for a missing pool only when the
+        // user actually edits it. Eridian guns have no pool
+        // (their ammo regenerates); every grenade mod shares
+        // the one Protean pool.
+        public static readonly KeyValuePair<string, string>[] AmmoPools =
+        {
+            new KeyValuePair<string, string>("d_resources.AmmoResources.Ammo_Repeater_Pistol", "d_resourcepools.AmmoPools.Ammo_Repeater_Pistol_Pool"),
+            new KeyValuePair<string, string>("d_resources.AmmoResources.Ammo_Revolver_Pistol", "d_resourcepools.AmmoPools.Ammo_Revolver_Pistol_Pool"),
+            new KeyValuePair<string, string>("d_resources.AmmoResources.Ammo_Patrol_SMG", "d_resourcepools.AmmoPools.Ammo_Patrol_SMG_Pool"),
+            new KeyValuePair<string, string>("d_resources.AmmoResources.Ammo_Combat_Shotgun", "d_resourcepools.AmmoPools.Ammo_Combat_Shotgun_Pool"),
+            new KeyValuePair<string, string>("d_resources.AmmoResources.Ammo_Combat_Rifle", "d_resourcepools.AmmoPools.Ammo_Combat_Rifle_Pool"),
+            new KeyValuePair<string, string>("d_resources.AmmoResources.Ammo_Sniper_Rifle", "d_resourcepools.AmmoPools.Ammo_Sniper_Rifle_Pool"),
+            new KeyValuePair<string, string>("d_resources.AmmoResources.Ammo_Rocket_Launcher", "d_resourcepools.AmmoPools.Ammo_Rocket_Launcher_Pool"),
+            new KeyValuePair<string, string>("d_resources.AmmoResources.Ammo_Grenade_Protean", "d_resourcepools.AmmoPools.Ammo_Grenade_Protean_Pool"),
+        };
+
+        // Capacity fields (BackpackSize, EquipSlots, Cash,
+        // BankSize) are int32 in the save. A typed value past
+        // int32 range must clamp, never wrap: Terry's field
+        // test (2026-12-06) loaded backpack 1000 + $9,999,999
+        // clean, and backpack 9,999,999,999 crashed the game
+        // (the editor stored an int32-overflow value and the
+        // game tried to allocate it). TestedMax is the
+        // field-verified safe ceiling — past it the editor
+        // cautions in plain words but still saves. HardMax is
+        // the write clamp: int32 max for now (overflow guard
+        // only); a binary-search field ladder (1000 loads,
+        // 9,999,999,999 crashes) will set it just under the
+        // game's true ceiling — a one-line change here.
+        public const int BackpackTestedMax = 1000;
+        public const int BackpackHardMax = int.MaxValue;
+        public const int EquipSlotsTestedMax = 4;
+        public const int CashTestedMax = 9999999;
+        public const int BankTestedMax = 42;
+
+        // Clamp a typed capacity into [0, hardMax] without
+        // ever wrapping or throwing, whatever was typed.
+        public static int ClampCapacity(long value, int hardMax)
+        {
+            if (value < 0)
+            {
+                return 0;
+            }
+
+            if (value > hardMax)
+            {
+                return hardMax;
+            }
+
+            return (int)value;
+        }
+
+        public static bool CapacityNeedsCaution(int value, int testedMax)
+        {
+            return value > testedMax;
+        }
+
         // The four classes as New-character menu entries (the
         // shell's New dropdown binds PlayerClassDefinition).
         private static PlayerClassDefinition[] _NewCharacterClasses;

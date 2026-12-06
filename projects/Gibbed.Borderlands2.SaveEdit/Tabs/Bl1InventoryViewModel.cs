@@ -406,12 +406,15 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             set
             {
-                if (this._BankSize == value)
+                // Clamp, never wrap: the save field is int32
+                // (see Bl1Data.ClampCapacity).
+                var clamped = Bl1Data.ClampCapacity(value, int.MaxValue);
+                if (this._BankSize == clamped)
                 {
                     return;
                 }
 
-                this._BankSize = value;
+                this._BankSize = clamped;
                 this.NotifyOfPropertyChange(nameof(BankSize));
                 this.NotifyOfPropertyChange(nameof(BankSizeWarningText));
             }

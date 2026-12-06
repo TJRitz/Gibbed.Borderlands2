@@ -295,7 +295,8 @@
                                             IsReadOnly="True"
                                             Width="*" />
                         <DataGridTextColumn Header="Value"
-                                            Binding="{Binding Path=Value, UpdateSourceTrigger=PropertyChanged}"
+                                            Binding="{Binding Path=ValueText}"
+                                            EditingElementStyle="{StaticResource TjGridEditingTextBoxStyle}"
                                             Width="110" />
                         <DataGridTemplateColumn Header="Max" Width="90">
                             <DataGridTemplateColumn.CellTemplate>

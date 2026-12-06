@@ -561,13 +561,64 @@ namespace Gibbed.Borderlands2.SaveEdit
         public int Level
         {
             get { return this._Level; }
-            set { if (this._Level != value) { this._Level = value; this.NotifyOfPropertyChange(nameof(Level)); } }
+            set
+            {
+                if (this._Level != value)
+                {
+                    this._Level = value;
+                    this.NotifyOfPropertyChange(nameof(Level));
+                    this.NotifyOfPropertyChange(nameof(LevelText));
+                }
+            }
         }
 
         public int Experience
         {
             get { return this._Experience; }
-            set { if (this._Experience != value) { this._Experience = value; this.NotifyOfPropertyChange(nameof(Experience)); } }
+            set
+            {
+                if (this._Experience != value)
+                {
+                    this._Experience = value;
+                    this.NotifyOfPropertyChange(nameof(Experience));
+                    this.NotifyOfPropertyChange(nameof(ExperienceText));
+                }
+            }
+        }
+
+        // Grid cells bind to text (see GridNumberText): a
+        // raw int binding throws on an over-long number and
+        // traps focus in the cell.
+        public string LevelText
+        {
+            get { return GridNumberText.FormatCount(this._Level); }
+            set
+            {
+                int parsed;
+                if (GridNumberText.TryParseCount(value, out parsed) == true)
+                {
+                    this._Level = parsed;
+                }
+
+                this.NotifyOfPropertyChange(nameof(LevelText));
+                this.NotifyOfPropertyChange(nameof(Level));
+            }
+        }
+
+        public string ExperienceText
+        {
+            get { return GridNumberText.FormatCount(this._Experience); }
+            set
+            {
+                int parsed;
+                if (GridNumberText.TryParseCount(value, out parsed) == true)
+                {
+                    this._Experience = parsed;
+                }
+
+                this.NotifyOfPropertyChange(nameof(ExperienceText));
+                this.NotifyOfPropertyChange(nameof(Experience));
+            }
         }
 
         public void ExportData()

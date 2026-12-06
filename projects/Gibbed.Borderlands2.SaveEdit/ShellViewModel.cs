@@ -774,10 +774,34 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Grid cells commit on focus loss (Terry, build
+        // #591): a value typed into a BL1 grid cell but not
+        // yet committed (caption X clicked, Ctrl+S) must
+        // count before the guard hashes the save or a write
+        // happens, or the edit would vanish without the
+        // prompt ever seeing it. Clearing keyboard focus
+        // ends the pending cell edit synchronously, pushing
+        // the typed text into the view model through the
+        // normal commit path. The BL1 grid bindings parse
+        // without throwing, so the commit cannot fail.
+        private static void CommitPendingGridEdits()
+        {
+            try
+            {
+                Keyboard.ClearFocus();
+            }
+            catch
+            {
+                // No focus to clear: nothing pending either.
+            }
+        }
+
         public bool IsSaveDirty
         {
             get
             {
+                CommitPendingGridEdits();
+
                 if (this._SavedBaselineHash == null)
                 {
                     return false;
@@ -2454,6 +2478,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void WriteBl1Save(string savePath)
         {
+            CommitPendingGridEdits();
             var bytes = this.SerializeBl1Bytes();
 
             // Verify before touching the file: the written bytes

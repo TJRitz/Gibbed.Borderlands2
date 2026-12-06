@@ -171,10 +171,12 @@
                                 IsReadOnly="True"
                                 Width="130" />
             <DataGridTextColumn Header="Level"
-                                Binding="{Binding Path=Level, UpdateSourceTrigger=PropertyChanged}"
+                                Binding="{Binding Path=LevelText}"
+                                EditingElementStyle="{StaticResource TjGridEditingTextBoxStyle}"
                                 Width="90" />
             <DataGridTextColumn Header="Experience"
-                                Binding="{Binding Path=Experience, UpdateSourceTrigger=PropertyChanged}"
+                                Binding="{Binding Path=ExperienceText}"
+                                EditingElementStyle="{StaticResource TjGridEditingTextBoxStyle}"
                                 Width="110" />
         </DataGrid.Columns>
     </DataGrid>

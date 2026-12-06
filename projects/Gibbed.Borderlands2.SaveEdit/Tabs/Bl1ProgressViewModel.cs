@@ -952,8 +952,29 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     this._Value = value;
                     this.NotifyOfPropertyChange(nameof(Value));
+                    this.NotifyOfPropertyChange(nameof(ValueText));
                     this.NotifyOfPropertyChange(nameof(LevelText));
                 }
+            }
+        }
+
+        // Grid cells bind to text (see GridNumberText): a
+        // raw int binding throws on an over-long number and
+        // traps focus in the cell.
+        public string ValueText
+        {
+            get { return GridNumberText.FormatCount(this._Value); }
+            set
+            {
+                int parsed;
+                if (GridNumberText.TryParseCount(value, out parsed) == true)
+                {
+                    this._Value = parsed;
+                }
+
+                this.NotifyOfPropertyChange(nameof(ValueText));
+                this.NotifyOfPropertyChange(nameof(Value));
+                this.NotifyOfPropertyChange(nameof(LevelText));
             }
         }
 

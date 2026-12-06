@@ -1285,6 +1285,39 @@
                     </Setter.Value>
                 </Setter>
             </Style>
+            <!-- TJRitz fork, 2026-12-06 (1.4.3): themed text
+                 box for a DataGrid cell being edited. Without
+                 an EditingElementStyle the grid's editor is a
+                 stock white TextBox on every theme; this wears
+                 the theme like every other text box (accent
+                 border while editing, so the live cell is
+                 obvious). Brushes are DynamicResource
+                 because the theme dictionaries merge after
+                 App.xaml loads; applied as EditingElementStyle
+                 on every editable grid column. -->
+            <Style x:Key="TjGridEditingTextBoxStyle"
+                   TargetType="{x:Type TextBox}">
+                <Setter Property="Background"
+                        Value="{DynamicResource TjControlBackground}" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TjText}" />
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource TjAccent}" />
+                <Setter Property="BorderThickness"
+                        Value="1" />
+                <Setter Property="Padding"
+                        Value="6,2" />
+                <Setter Property="CaretBrush"
+                        Value="{DynamicResource TjAccent}" />
+                <Setter Property="SelectionBrush"
+                        Value="{DynamicResource TjSelection}" />
+                <Setter Property="VerticalContentAlignment"
+                        Value="Center" />
+                <Setter Property="MinHeight"
+                        Value="0" />
+                <Setter Property="FocusVisualStyle"
+                        Value="{x:Null}" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

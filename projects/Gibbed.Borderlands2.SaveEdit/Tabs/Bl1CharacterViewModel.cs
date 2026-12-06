@@ -77,7 +77,28 @@ namespace Gibbed.Borderlands2.SaveEdit
         public int Cash
         {
             get { return this._Cash; }
-            set { if (this._Cash != value) { this._Cash = value; this.NotifyOfPropertyChange(nameof(Cash)); } }
+            set
+            {
+                // Clamp, never wrap: the save field is int32
+                // (see Bl1Data.ClampCapacity).
+                var clamped = Bl1Data.ClampCapacity(value, int.MaxValue);
+                if (this._Cash != clamped)
+                {
+                    this._Cash = clamped;
+                    this.NotifyOfPropertyChange(nameof(Cash));
+                    this.NotifyOfPropertyChange(nameof(CashCautionText));
+                }
+            }
+        }
+
+        public string CashCautionText
+        {
+            get
+            {
+                return Bl1Data.CapacityNeedsCaution(this._Cash, Bl1Data.CashTestedMax) == true
+                    ? "$9,999,999 is tested safe in game; larger amounts are untested."
+                    : string.Empty;
+            }
         }
 
         public bool FinishedPlaythrough1
@@ -89,13 +110,46 @@ namespace Gibbed.Borderlands2.SaveEdit
         public int BackpackSize
         {
             get { return this._BackpackSize; }
-            set { if (this._BackpackSize != value) { this._BackpackSize = value; this.NotifyOfPropertyChange(nameof(BackpackSize)); } }
+            set
+            {
+                // Clamp, never wrap: backpack 9,999,999,999
+                // crashed the game (int32 overflow into a bad
+                // allocation). 1000 is field-verified safe;
+                // past it the caution shows but the value
+                // still saves (see Bl1Data.BackpackHardMax —
+                // the field ladder will set the true ceiling).
+                var clamped = Bl1Data.ClampCapacity(value, Bl1Data.BackpackHardMax);
+                if (this._BackpackSize != clamped)
+                {
+                    this._BackpackSize = clamped;
+                    this.NotifyOfPropertyChange(nameof(BackpackSize));
+                    this.NotifyOfPropertyChange(nameof(BackpackCautionText));
+                }
+            }
+        }
+
+        public string BackpackCautionText
+        {
+            get
+            {
+                return Bl1Data.CapacityNeedsCaution(this._BackpackSize, Bl1Data.BackpackTestedMax) == true
+                    ? "1000 slots is tested safe in game; much larger values are untested and can crash the game."
+                    : string.Empty;
+            }
         }
 
         public int EquipSlots
         {
             get { return this._EquipSlots; }
-            set { if (this._EquipSlots != value) { this._EquipSlots = value; this.NotifyOfPropertyChange(nameof(EquipSlots)); } }
+            set
+            {
+                var clamped = Bl1Data.ClampCapacity(value, int.MaxValue);
+                if (this._EquipSlots != clamped)
+                {
+                    this._EquipSlots = clamped;
+                    this.NotifyOfPropertyChange(nameof(EquipSlots));
+                }
+            }
         }
 
         public int Head
@@ -185,10 +239,52 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.VehicleType2 = save.Vehicle[3];
             this.CurrentLocation = save.CurrentLocation ?? string.Empty;
 
+            // Show all eight pools (Bl1Data.AmmoPools), not
+            // just the ones this character has picked up ammo
+            // for yet. Missing pools display 0 and only
+            // become real save records if edited (see
+            // ExportData), so an untouched save still writes
+            // back byte-identical. Any non-canonical pool a
+            // modded save carries is kept after the eight.
             this.AmmoPools.Clear();
+            var shown = new HashSet<Bl1AmmoPool>();
+            foreach (var definition in Bl1Data.AmmoPools)
+            {
+                Bl1AmmoPool existing = null;
+                foreach (var pool in save.AmmoPools)
+                {
+                    if (string.Equals(pool.Pool, definition.Value, StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        existing = pool;
+                        break;
+                    }
+                }
+
+                if (existing != null)
+                {
+                    shown.Add(existing);
+                    this.AmmoPools.Add(new Bl1AmmoPoolRow(existing, true));
+                }
+                else
+                {
+                    this.AmmoPools.Add(new Bl1AmmoPoolRow(
+                        new Bl1AmmoPool
+                        {
+                            Resource = definition.Key,
+                            Pool = definition.Value,
+                            Remaining = 0.0f,
+                            SduLevel = 0,
+                        },
+                        false));
+                }
+            }
+
             foreach (var pool in save.AmmoPools)
             {
-                this.AmmoPools.Add(new Bl1AmmoPoolRow(pool));
+                if (shown.Contains(pool) == false)
+                {
+                    this.AmmoPools.Add(new Bl1AmmoPoolRow(pool, true));
+                }
             }
 
             this.EditionText = save.IsEnhanced == true
@@ -231,6 +327,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             foreach (var row in this.AmmoPools)
             {
                 row.ExportData();
+                if (row.InSave == false && row.ShouldMaterialize == true)
+                {
+                    // A pool the save did not carry, edited by
+                    // the user: it becomes a real record now.
+                    // Untouched missing pools stay out, so an
+                    // unedited save round-trips byte-identical.
+                    save.AmmoPools.Add(row.PoolRecord);
+                }
             }
         }
 
@@ -277,16 +381,46 @@ namespace Gibbed.Borderlands2.SaveEdit
         private float _Remaining;
         private int _SduLevel;
 
-        public Bl1AmmoPoolRow(Bl1AmmoPool pool)
+        public Bl1AmmoPoolRow(Bl1AmmoPool pool, bool inSave)
         {
             this._Pool = pool;
+            this.InSave = inSave;
             this._Remaining = pool.Remaining;
             this._SduLevel = pool.SduLevel;
         }
 
+        // True when the save already carries this pool.
+        // False for a canonical pool shown at 0 because the
+        // character has not picked up that ammo yet.
+        public bool InSave { get; private set; }
+
+        public Bl1AmmoPool PoolRecord
+        {
+            get { return this._Pool; }
+        }
+
+        // A missing pool becomes a save record only when the
+        // user gives it ammo or an SDU level; leaving it at
+        // 0 keeps the save byte-identical.
+        public bool ShouldMaterialize
+        {
+            get { return this._Remaining != 0.0f || this._SduLevel != 0; }
+        }
+
         public string DisplayName
         {
-            get { return Bl1Data.PrettifyPath(this._Pool.Pool); }
+            get
+            {
+                // The game's internal grenade pool name;
+                // players just call them grenades.
+                if (this._Pool.Pool != null &&
+                    this._Pool.Pool.IndexOf("Grenade_Protean", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return "Ammo Grenade Pool";
+                }
+
+                return Bl1Data.PrettifyPath(this._Pool.Pool);
+            }
         }
 
         public string ResourcePath
@@ -297,13 +431,68 @@ namespace Gibbed.Borderlands2.SaveEdit
         public float Remaining
         {
             get { return this._Remaining; }
-            set { if (this._Remaining != value) { this._Remaining = value; this.NotifyOfPropertyChange(nameof(Remaining)); } }
+            set
+            {
+                if (this._Remaining != value)
+                {
+                    this._Remaining = value;
+                    this.NotifyOfPropertyChange(nameof(Remaining));
+                    this.NotifyOfPropertyChange(nameof(RemainingText));
+                }
+            }
         }
 
         public int SduLevel
         {
             get { return this._SduLevel; }
-            set { if (this._SduLevel != value) { this._SduLevel = value; this.NotifyOfPropertyChange(nameof(SduLevel)); } }
+            set
+            {
+                if (this._SduLevel != value)
+                {
+                    this._SduLevel = value;
+                    this.NotifyOfPropertyChange(nameof(SduLevel));
+                    this.NotifyOfPropertyChange(nameof(SduLevelText));
+                }
+            }
+        }
+
+        // The grid binds to text, never the raw float: the
+        // float's default display ("1E+08") let an edit
+        // become unparsable, which trapped focus in the
+        // cell and blocked saving (Terry, build #591).
+        // GridNumberText formats plain integers and parses
+        // without ever throwing, so any edit commits — or
+        // reverts to the stored value — and focus moves on.
+        public string RemainingText
+        {
+            get { return GridNumberText.FormatAmount(this._Remaining); }
+            set
+            {
+                float parsed;
+                if (GridNumberText.TryParseAmount(value, out parsed) == true)
+                {
+                    this._Remaining = parsed;
+                }
+
+                this.NotifyOfPropertyChange(nameof(RemainingText));
+                this.NotifyOfPropertyChange(nameof(Remaining));
+            }
+        }
+
+        public string SduLevelText
+        {
+            get { return GridNumberText.FormatCount(this._SduLevel); }
+            set
+            {
+                int parsed;
+                if (GridNumberText.TryParseCount(value, out parsed) == true)
+                {
+                    this._SduLevel = parsed;
+                }
+
+                this.NotifyOfPropertyChange(nameof(SduLevelText));
+                this.NotifyOfPropertyChange(nameof(SduLevel));
+            }
         }
 
         public void ExportData()
