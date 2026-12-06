@@ -294,11 +294,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Borderlands 1 card state (INI-only patches),
         // refreshed whenever Borderlands 1 is the shown game
-        // or its edition changes. The edition defaults to
-        // whichever edition's config folder exists (Enhanced
-        // first when both do).
-        private int _Bl1EditionIndex = 1;
-        private bool _Bl1EditionChosen;
+        // or its edition changes. The edition itself is
+        // picked in the toolbar dropdown beside the game
+        // selector (SettingsViewModel.CurrentBl1Edition —
+        // remembered, defaulting to the installed edition);
+        // every BL1 surface here reads that one choice.
         private string _Bl1ConsoleKey;
         private bool _Bl1ConsoleIniFound;
         private bool _Bl1ConsoleBackupExists;
@@ -308,6 +308,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _Bl1MoviesCanRestore;
         private bool? _Bl1LauncherDisabled;
         private bool? _Bl1FallDamageRemoved;
+        private bool? _Bl1InfiniteAmmoOn;
+        private bool? _Bl1BottomlessPoolsOn;
+        private bool? _Bl1CalmFlourishOn;
         private string _Bl1FallDamageExecKey;
         private string _Bl1ExePath;
         private string _Bl1StatusText = "";
@@ -318,38 +321,38 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private GamePatcher.Bl1Edition Bl1Edition
         {
-            get
-            {
-                return this._Bl1EditionIndex == 0
-                    ? GamePatcher.Bl1Edition.Original
-                    : GamePatcher.Bl1Edition.Enhanced;
-            }
+            get { return SettingsViewModel.CurrentBl1Edition; }
         }
 
-        public int Bl1EditionIndex
+        // The toolbar edition dropdown changed: every BL1
+        // surface re-reads the newly picked edition.
+        public void OnBl1EditionChanged()
         {
-            get { return this._Bl1EditionIndex; }
+            this._Bl1ConsoleKeySelectionInitialized = false;
+            this.NotifyOfPropertyChange(nameof(Bl1EditionNameText));
+            this.NotifyOfPropertyChange(nameof(GamePatchExeName));
+            this.NotifyOfPropertyChange(nameof(Bl1LauncherVisibility));
+            this.NotifyOfPropertyChange(nameof(Bl1LauncherNoteVisibility));
+            this.NotifyOfPropertyChange(nameof(Bl1HugeBackpackFixStatusText));
+            this.NotifyOfPropertyChange(nameof(CanGetBl1HugeBackpackFix));
+            this.RefreshBl1StateInternal();
+            this.NotifyOfPropertyChange(nameof(ModsConsoleStatusText));
+            // The BL1 Text Mods and SDK Mods cards follow
+            // the same edition selector.
+            this.EnsureBl1TextModsLoaded();
+            this.EnsureSdkModsLoaded();
+        }
 
-            set
+        // Names the edition the toolbar dropdown picked,
+        // shown on the Game Patches card where the old
+        // in-card edition selector sat.
+        public string Bl1EditionNameText
+        {
+            get
             {
-                if (value < 0 || value > 1 || this._Bl1EditionIndex == value)
-                {
-                    return;
-                }
-
-                this._Bl1EditionIndex = value;
-                this._Bl1EditionChosen = true;
-                this._Bl1ConsoleKeySelectionInitialized = false;
-                this.NotifyOfPropertyChange(nameof(Bl1EditionIndex));
-                this.NotifyOfPropertyChange(nameof(GamePatchExeName));
-                this.NotifyOfPropertyChange(nameof(Bl1LauncherVisibility));
-                this.NotifyOfPropertyChange(nameof(Bl1LauncherNoteVisibility));
-                this.RefreshBl1StateInternal();
-                this.NotifyOfPropertyChange(nameof(ModsConsoleStatusText));
-                // The BL1 Text Mods and SDK Mods cards follow
-                // the same edition selector.
-                this.EnsureBl1TextModsLoaded();
-                this.EnsureSdkModsLoaded();
+                return "Edition: " +
+                    GamePatcher.Bl1EditionName(this.Bl1Edition) +
+                    " — pick the edition in the toolbar dropdown beside the game selector.";
             }
         }
 
@@ -357,9 +360,25 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                return this._Bl1ExePath != null
-                    ? "Installed: " + this._Bl1ExePath
-                    : "Game exe not found by auto-detect — the patches below work from the config files, so they still apply once the game has run once.";
+                if (this._Bl1ExePath != null)
+                {
+                    return GamePatcher.Bl1EditionName(this.Bl1Edition) +
+                        " found — " + this._Bl1ExePath;
+                }
+
+                var other = this.Bl1Edition == GamePatcher.Bl1Edition.Enhanced
+                    ? GamePatcher.Bl1Edition.Original
+                    : GamePatcher.Bl1Edition.Enhanced;
+                if (GamePatcher.FindBl1Exe(other) != null)
+                {
+                    return GamePatcher.Bl1EditionName(this.Bl1Edition) +
+                        " was not found on this PC. " +
+                        GamePatcher.Bl1EditionName(other) +
+                        " is installed — switch the edition dropdown in the toolbar.";
+                }
+
+                return GamePatcher.Bl1EditionName(this.Bl1Edition) +
+                    " was not found on this PC — install it (Steam), then the switches below can work. The config-file patches still apply once the game has run once.";
             }
         }
 
@@ -521,7 +540,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (this._Bl1FallDamageRemoved == null)
                 {
-                    return "fall damage: Borderlands 1 was not found on this PC — install it (Steam), then this switch can work.";
+                    return "fall damage: " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC — install it (Steam), then this switch can work.";
                 }
 
                 if (this._Bl1FallDamageRemoved == true)
@@ -546,36 +565,102 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._Bl1FallDamageRemoved == true; }
         }
 
+        public string Bl1InfiniteAmmoStatusText
+        {
+            get
+            {
+                if (this._Bl1InfiniteAmmoOn == null)
+                {
+                    return "infinite ammo: " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC — install it (Steam), then this switch can work.";
+                }
+
+                if (this._Bl1InfiniteAmmoOn == true)
+                {
+                    var apply = this._Bl1FallDamageExecKey != null
+                        ? "press " + this._Bl1FallDamageExecKey + " in game after loading in to apply it"
+                        : "run exec patch.txt from the console in game after loading in to apply it";
+                    return "infinite ammo: on — guns, grenades and Eridan weapons never drain; " + apply + ", and again after fast travel or respawn (the game resets the flag on spawn).";
+                }
+
+                return "infinite ammo: off — ammo drains like the base game.";
+            }
+        }
+
+        public bool CanBl1EnableInfiniteAmmo
+        {
+            get { return this._Bl1InfiniteAmmoOn == false; }
+        }
+
+        public bool CanBl1RestoreInfiniteAmmo
+        {
+            get { return this._Bl1InfiniteAmmoOn == true; }
+        }
+
+        public string Bl1BottomlessPoolsStatusText
+        {
+            get
+            {
+                if (this._Bl1BottomlessPoolsOn == null)
+                {
+                    return "bottomless ammo pools: " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC — install it (Steam), then this switch can work.";
+                }
+
+                if (this._Bl1BottomlessPoolsOn == true)
+                {
+                    var apply = this._Bl1FallDamageExecKey != null
+                        ? "press " + this._Bl1FallDamageExecKey + " in game to apply it"
+                        : "run exec patch.txt from the console in game to apply it";
+                    return "bottomless ammo pools: on — the SDU upgrade cap is raised from 6 to 1000; " + apply + ", once per session (the title screen is fine), then use Fill Bottomless Ammo on the Character page.";
+                }
+
+                return "bottomless ammo pools: off — SDU levels cap at 6 like the base game.";
+            }
+        }
+
+        public bool CanBl1EnableBottomlessPools
+        {
+            get { return this._Bl1BottomlessPoolsOn == false; }
+        }
+
+        public bool CanBl1RestoreBottomlessPools
+        {
+            get { return this._Bl1BottomlessPoolsOn == true; }
+        }
+
+        public string Bl1CalmFlourishStatusText
+        {
+            get
+            {
+                if (this._Bl1CalmFlourishOn == null)
+                {
+                    return "calm inventory flourish: " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC — install it (Steam), then this switch can work.";
+                }
+
+                if (this._Bl1CalmFlourishOn == true)
+                {
+                    var apply = this._Bl1FallDamageExecKey != null
+                        ? "press " + this._Bl1FallDamageExecKey + " in game to apply it"
+                        : "run exec patch.txt from the console in game to apply it";
+                    return "calm inventory flourish: on — the new-slot animation storm is stopped; " + apply + ", once per session before opening the inventory. Partial help for huge backpacks — the full cure is the Huge Backpack Fix mod on the SDK Mods card.";
+                }
+
+                return "calm inventory flourish: off — the new-slot animation plays like stock (and fires once per slot on first open, which is half of why huge backpacks crash the menu).";
+            }
+        }
+
+        public bool CanBl1EnableCalmFlourish
+        {
+            get { return this._Bl1CalmFlourishOn == false; }
+        }
+
+        public bool CanBl1RestoreCalmFlourish
+        {
+            get { return this._Bl1CalmFlourishOn == true; }
+        }
+
         public string Bl1StatusText
         {
             get { return this._Bl1StatusText; }
-        }
-
-        private void InitializeBl1EditionDefault()
-        {
-            if (this._Bl1EditionChosen == true)
-            {
-                return;
-            }
-
-            this._Bl1EditionChosen = true;
-            if (GamePatcher.Bl1IniFolderExists(GamePatcher.Bl1Edition.Enhanced) == true)
-            {
-                this._Bl1EditionIndex = 1;
-            }
-            else if (GamePatcher.Bl1IniFolderExists(GamePatcher.Bl1Edition.Original) == true)
-            {
-                this._Bl1EditionIndex = 0;
-            }
-            else
-            {
-                this._Bl1EditionIndex = 1;
-            }
-
-            this.NotifyOfPropertyChange(nameof(Bl1EditionIndex));
-            this.NotifyOfPropertyChange(nameof(GamePatchExeName));
-            this.NotifyOfPropertyChange(nameof(Bl1LauncherVisibility));
-            this.NotifyOfPropertyChange(nameof(Bl1LauncherNoteVisibility));
         }
 
         private void RefreshBl1StateInternal()
@@ -625,6 +710,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._Bl1MoviesCanRestore = state.MoviesCanRestore;
                 this._Bl1LauncherDisabled = state.LauncherDisabled;
                 this._Bl1FallDamageRemoved = state.FallDamageRemoved;
+                this._Bl1InfiniteAmmoOn = state.InfiniteAmmoOn;
+                this._Bl1BottomlessPoolsOn = state.BottomlessPoolsOn;
+                this._Bl1CalmFlourishOn = state.CalmFlourishOn;
                 this._Bl1FallDamageExecKey = state.FallDamageExecKey;
                 this._Bl1ExePath = state.ExePath;
             }
@@ -634,6 +722,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._Bl1MoviesSkipped = null;
                 this._Bl1LauncherDisabled = null;
                 this._Bl1FallDamageRemoved = null;
+                this._Bl1InfiniteAmmoOn = null;
+                this._Bl1BottomlessPoolsOn = null;
+                this._Bl1CalmFlourishOn = null;
                 this._Bl1FallDamageExecKey = null;
             }
 
@@ -681,6 +772,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(Bl1FallDamageStatusText));
             this.NotifyOfPropertyChange(nameof(CanBl1RemoveFallDamage));
             this.NotifyOfPropertyChange(nameof(CanBl1RestoreFallDamage));
+            this.NotifyOfPropertyChange(nameof(Bl1InfiniteAmmoStatusText));
+            this.NotifyOfPropertyChange(nameof(CanBl1EnableInfiniteAmmo));
+            this.NotifyOfPropertyChange(nameof(CanBl1RestoreInfiniteAmmo));
+            this.NotifyOfPropertyChange(nameof(Bl1BottomlessPoolsStatusText));
+            this.NotifyOfPropertyChange(nameof(CanBl1EnableBottomlessPools));
+            this.NotifyOfPropertyChange(nameof(CanBl1RestoreBottomlessPools));
+            this.NotifyOfPropertyChange(nameof(Bl1CalmFlourishStatusText));
+            this.NotifyOfPropertyChange(nameof(CanBl1EnableCalmFlourish));
+            this.NotifyOfPropertyChange(nameof(CanBl1RestoreCalmFlourish));
             this.NotifyOfPropertyChange(nameof(Bl1StatusText));
             this.NotifyOfPropertyChange(nameof(ModsConsoleStatusText));
         }
@@ -736,6 +836,42 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.Bl1Edition, false));
         }
 
+        public void Bl1EnableInfiniteAmmo()
+        {
+            this.ApplyBl1Result(GamePatcher.SetBl1InfiniteAmmo(
+                this.Bl1Edition, true));
+        }
+
+        public void Bl1RestoreInfiniteAmmo()
+        {
+            this.ApplyBl1Result(GamePatcher.SetBl1InfiniteAmmo(
+                this.Bl1Edition, false));
+        }
+
+        public void Bl1EnableBottomlessPools()
+        {
+            this.ApplyBl1Result(GamePatcher.SetBl1BottomlessPools(
+                this.Bl1Edition, true));
+        }
+
+        public void Bl1RestoreBottomlessPools()
+        {
+            this.ApplyBl1Result(GamePatcher.SetBl1BottomlessPools(
+                this.Bl1Edition, false));
+        }
+
+        public void Bl1EnableCalmFlourish()
+        {
+            this.ApplyBl1Result(GamePatcher.SetBl1CalmFlourish(
+                this.Bl1Edition, true));
+        }
+
+        public void Bl1RestoreCalmFlourish()
+        {
+            this.ApplyBl1Result(GamePatcher.SetBl1CalmFlourish(
+                this.Bl1Edition, false));
+        }
+
         // Runs once when the Settings tab is built: resolve the
         // exe path (remembered, else auto-detect) and read the
         // current patch state.
@@ -743,7 +879,6 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             if (this.GamePatchGame == GameKind.Borderlands1)
             {
-                this.InitializeBl1EditionDefault();
                 this.RefreshBl1StateInternal();
                 return;
             }
@@ -1529,6 +1664,26 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._GamePatchStatusText =
                     "weapons sanity check: " + DescribePatchState(this._WeaponPatchState, "weapon") +
                     "\nitems sanity check: " + DescribePatchState(this._ItemPatchState, "item");
+
+                // A BLCMM / Multitool console hex edit in the
+                // exe is a recognized variant, not an unknown
+                // build: name it, and say plainly that sanity
+                // patching works around it and never writes
+                // over it (Terry's Dec 6, 2026 report — his
+                // BLCMM-edited exe read as refused).
+                try
+                {
+                    if (GamePatcher.HasBlcmmHexEdit(this.GameExePath, this.GamePatchGame) == true)
+                    {
+                        this._GamePatchStatusText +=
+                            "\nconsole hex edit detected — this exe already carries the BLCMM / Multitool `set`-command edit. It is recognized: sanity patching works around it and never overwrites it.";
+                    }
+                }
+                catch
+                {
+                    // The variant line is informational; a
+                    // failed probe never blocks the card.
+                }
             }
 
             try
@@ -1840,7 +1995,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (this._InfiniteAmmoClampState == GamePatcher.PatchState.Disabled &&
                 this._InfiniteAmmoCaveState == GamePatcher.PatchState.Disabled)
             {
-                return "on — ammo pools (grenades included) never go down, so your reserve never empties. The clip still counts down and reloads like normal.";
+                return "on — ammo pools (grenades included) never go down, so your reserve never empties. The clip still counts down and reloads like normal. To test it: watch the reserve number while firing — it never drops.";
             }
 
             if (this._InfiniteAmmoClampState == GamePatcher.PatchState.Enabled &&
@@ -2838,6 +2993,44 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // 1.4.3: "Also deploy commands the file switched
+        // off" (Terry's ask). One value per game, persisted
+        // in the text-mods state file and mirrored onto
+        // every entry so deploy, counts, and category rows
+        // all read the same truth.
+        private bool _TextModsIncludeFileOff;
+
+        public bool TextModsIncludeFileOff
+        {
+            get { return this._TextModsIncludeFileOff; }
+            set
+            {
+                if (this._TextModsIncludeFileOff == value)
+                {
+                    return;
+                }
+
+                this._TextModsIncludeFileOff = value;
+                foreach (var entry in this._TextModEntries)
+                {
+                    entry.IncludeFileOffCommands = value;
+                }
+
+                if (this.GamePatchGame != GameKind.Borderlands1)
+                {
+                    TextMods.SaveState(this.GamePatchGame, this._TextModEntries);
+                }
+
+                foreach (var row in this._TextModCategoryRows)
+                {
+                    row.RefreshDisplayRecursive();
+                }
+
+                this.NotifyOfPropertyChange(nameof(TextModsIncludeFileOff));
+                this.NotifyOfPropertyChange(nameof(SelectedTextModTickedSummary));
+            }
+        }
+
         // Refresh button / after library file changes: drop
         // the current game's cache and rescan in the
         // background (the card shows its loading line).
@@ -2944,6 +3137,9 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void ApplyTextMods(List<TextModEntry> entries)
         {
+            this._TextModsIncludeFileOff =
+                TextMods.LoadIncludeFileOff(this.GamePatchGame);
+            this.NotifyOfPropertyChange(nameof(TextModsIncludeFileOff));
             foreach (var old in this._TextModEntries)
             {
                 old.PropertyChanged -= this.OnTextModEntryChanged;
@@ -3235,7 +3431,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 var exePath = GamePatcher.FindBl1Exe(this.Bl1Edition);
                 if (exePath == null)
                 {
-                    return "Borderlands 1 was not found on this PC — install it (Steam) first.";
+                    return GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC — install it (Steam) first.";
                 }
 
                 var deployed = Bl1TextMods.DeployedPath(exePath);
@@ -3608,7 +3804,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (this.GamePatchGame == GameKind.Borderlands1)
                 {
                     return Bl1SdkMods.GameRoot(this.Bl1Edition) ??
-                        "Not found yet — Borderlands 1 was not found on this PC (Steam), or browse for the game folder.";
+                        "Not found yet — " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC (Steam), or browse for the game folder.";
                 }
 
                 var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
@@ -3624,6 +3820,24 @@ namespace Gibbed.Borderlands2.SaveEdit
                 string detail;
                 Bl1SdkMods.Detect(this.Bl1Edition, out detail);
                 return detail;
+            }
+        }
+
+        public string Bl1HugeBackpackFixStatusText
+        {
+            get
+            {
+                string detail;
+                Bl1SdkMods.GetHugeBackpackFixState(this.Bl1Edition, out detail);
+                return detail;
+            }
+        }
+
+        public bool CanGetBl1HugeBackpackFix
+        {
+            get
+            {
+                return this.Bl1Edition == GamePatcher.Bl1Edition.Enhanced;
             }
         }
 
@@ -4028,7 +4242,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (root == null)
             {
                 this._SdkStatusText = this.GamePatchGame == GameKind.Borderlands1
-                    ? "No game folder yet — Borderlands 1 was not found on this PC (Steam), or browse for the folder here."
+                    ? "No game folder yet — " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC (Steam), or browse for the folder here."
                     : "No game folder yet — set the exe in the Game Patches card above, or browse for the folder here.";
             }
             else if (mods == null)
@@ -4060,6 +4274,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(SdkStatusText));
             this.NotifyOfPropertyChange(nameof(SdkGameRunningText));
             this.NotifyOfPropertyChange(nameof(Bl1SdkStateText));
+            this.NotifyOfPropertyChange(nameof(Bl1HugeBackpackFixStatusText));
+            this.NotifyOfPropertyChange(nameof(CanGetBl1HugeBackpackFix));
             this.NotifyOfPropertyChange(nameof(SelectedSdkMod));
             this.NotifyOfPropertyChange(nameof(HasSelectedSdkMod));
             this.NotifySdkEmptySettings();
@@ -4304,6 +4520,27 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(SdkStatusText));
         }
 
+        public void GetBl1HugeBackpackFix()
+        {
+            string error;
+            var installed = Bl1SdkMods.InstallHugeBackpackFix(this.Bl1Edition, out error);
+            if (installed != null)
+            {
+                string detail;
+                var state = Bl1SdkMods.GetHugeBackpackFixState(this.Bl1Edition, out detail);
+                this._SdkStatusText = state == Bl1SdkMods.HugeBackpackState.InstalledOn
+                    ? "Huge Backpack Fix installed and switched on (" + installed + "). Launch the game — backpacks of 200,000+ slots now open in the inventory without crashing. Its settings (empty slots shown, flourish) are in the mod list below."
+                    : "Huge Backpack Fix installed (" + installed + ") but not switched on yet — switch it on in the mod list below, or under MODS in game.";
+            }
+            else
+            {
+                this._SdkStatusText = "Huge Backpack Fix failed: " + error;
+            }
+
+            this.RefreshSdkMods();
+            this.NotifyOfPropertyChange(nameof(SdkStatusText));
+        }
+
         public void AddBl1SdkMod()
         {
             var dialog = new OpenFileDialog
@@ -4390,7 +4627,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     text += " (pick one)";
                 }
 
-                var count = this.Category.CommandCount;
+                var count = this._Entry.CategoryCommandCount(this.Category);
                 if (count > 0)
                 {
                     text += " — " + count + (count == 1 ? " command" : " commands");
@@ -4427,6 +4664,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 child.RefreshStateRecursive();
             }
+        }
+
+        // Counts follow the file-off toggle, so a toggle
+        // flip refreshes every row's text and tick state.
+        public void RefreshDisplayRecursive()
+        {
+            this.NotifyOfPropertyChange(nameof(DisplayText));
+            this.RefreshStateRecursive();
         }
     }
 

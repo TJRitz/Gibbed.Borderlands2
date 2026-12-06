@@ -219,7 +219,7 @@
                                Margin="0,12,0,2"
                                FontWeight="Bold"
                                Foreground="{DynamicResource TjText}" />
-                    <TextBlock Text="Ammo pools (grenades included) stop going down when you fire, so your reserve never empties. the clip still counts down and reloads like normal — the reload just always refills from a reserve that never runs out. health, shields, oxygen and experience are untouched. if a pool is empty when you turn this on, pick up that ammo once and it never runs out from there. the patch is found by byte pattern against real game builds and refused on any exe it can't verify, like the other patches here."
+                    <TextBlock Text="Ammo pools (grenades included) stop going down when you fire, so your reserve never empties. the clip still counts down and reloads like normal — the reload just always refills from a reserve that never runs out. To test it: watch the reserve number, not the clip — fire and reload until the reserve would normally run out; with this on, it never drops. health, shields, oxygen and experience are untouched. if a pool is empty when you turn this on, pick up that ammo once and it never runs out from there. the patch is found by byte pattern against real game builds and refused on any exe it can't verify, like the other patches here."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -416,20 +416,14 @@
                                    Margin="0,4,0,0"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TjTextMuted}" />
-                        <StackPanel Style="{StaticResource ModsRowStyle}">
-                            <Label Content="Edition:"
-                                   Width="110"
-                                   VerticalAlignment="Center"
+                        <!-- The edition is picked in the toolbar
+                             dropdown beside the game selector
+                             (Terry, Dec 6, 2026); this line names
+                             the edition every BL1 card acts on. -->
+                        <TextBlock Text="{Binding Path=Bl1EditionNameText}"
+                                   Margin="0,4,0,0"
+                                   TextWrapping="Wrap"
                                    Foreground="{DynamicResource TjText}" />
-                            <ComboBox Width="220"
-                                      VerticalAlignment="Center"
-                                      SelectedIndex="{Binding Path=Bl1EditionIndex, Mode=TwoWay}"
-                                      Background="{DynamicResource TjControlBackground}"
-                                      Foreground="{DynamicResource TjText}">
-                                <ComboBoxItem Content="Borderlands 1 (Original)" />
-                                <ComboBoxItem Content="Borderlands 1 (GOTY Enhanced)" />
-                            </ComboBox>
-                        </StackPanel>
                         <TextBlock Text="{Binding Path=Bl1InstalledText}"
                                    Margin="0,2,0,0"
                                    TextWrapping="Wrap"
@@ -538,6 +532,72 @@
                                     Padding="8,4" />
                             <Button x:Name="Bl1RestoreFallDamage"
                                     Content="Restore Fall Damage"
+                                    Margin="8,0,0,0"
+                                    Padding="8,4" />
+                        </StackPanel>
+                        <TextBlock Text="Infinite Ammo"
+                                   Margin="0,12,0,2"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="Sets the game's own infinite-ammo flag (the same one the Loaded cheat toggles): guns never drain their pools, grenades cost nothing, and Eridan batteries never run down. The clip still counts down and reloads like normal — it just always refills. It applies when you run exec patch.txt in game AFTER loading in: the game resets this flag every time your character spawns, so run it again after fast travel or respawn. Running it at the title screen alone does nothing. One honest edge: a pool at exactly 0 needs one ammo pickup before its clip refills. Restore sets the flag back to False."
+                                   Margin="0,0,0,4"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Text="{Binding Path=Bl1InfiniteAmmoStatusText}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                        <StackPanel Style="{StaticResource ModsRowStyle}"
+                                    Margin="0,8,0,0">
+                            <Button x:Name="Bl1EnableInfiniteAmmo"
+                                    Content="Enable Infinite Ammo"
+                                    Padding="8,4" />
+                            <Button x:Name="Bl1RestoreInfiniteAmmo"
+                                    Content="Restore Infinite Ammo"
+                                    Margin="8,0,0,0"
+                                    Padding="8,4" />
+                        </StackPanel>
+                        <TextBlock Text="Bottomless Ammo Pools"
+                                   Margin="0,12,0,2"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="Raises the game's SDU upgrade cap from 6 to 1000, so ammo pools can hold far more than their normal sizes (an SMG pool holds 180,360 at SDU level 1000). Run exec patch.txt once per session — the title screen is fine — then use Fill Bottomless Ammo on the Character page to set every pool to SDU level 1000, filled to the top. Restore sets the cap back to 6; pools above SDU 6 clamp back to their normal sizes on the next load, ammo full-at-cap, nothing breaks."
+                                   Margin="0,0,0,4"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Text="{Binding Path=Bl1BottomlessPoolsStatusText}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                        <StackPanel Style="{StaticResource ModsRowStyle}"
+                                    Margin="0,8,0,0">
+                            <Button x:Name="Bl1EnableBottomlessPools"
+                                    Content="Enable Bottomless Ammo Pools"
+                                    Padding="8,4" />
+                            <Button x:Name="Bl1RestoreBottomlessPools"
+                                    Content="Restore Bottomless Ammo Pools"
+                                    Margin="8,0,0,0"
+                                    Padding="8,4" />
+                        </StackPanel>
+                        <TextBlock Text="Calm Inventory Flourish"
+                                   Margin="0,12,0,2"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="Huge backpacks (past ~160,000 slots) crash GOTY Enhanced the moment the inventory opens: the menu builds one row per slot and plays a new-slot flourish animation once per slot. This switch stops the flourish half — one set command tells the menu every slot is old news, so the animation never fires. Run exec patch.txt once per session, before opening the inventory. Honest scope: the row-per-slot build is the other half of the crash and no set command reaches it — the full cure is the Huge Backpack Fix mod on the SDK Mods card below, which makes the menu build one row per item instead. This switch is still useful as a test: if a huge backpack opens with it on, the flourish was your crash; if it still crashes, you need the mod. Restore sets the counter back to the game's 0."
+                                   Margin="0,0,0,4"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Text="{Binding Path=Bl1CalmFlourishStatusText}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                        <StackPanel Style="{StaticResource ModsRowStyle}"
+                                    Margin="0,8,0,0">
+                            <Button x:Name="Bl1EnableCalmFlourish"
+                                    Content="Enable Calm Inventory Flourish"
+                                    Padding="8,4" />
+                            <Button x:Name="Bl1RestoreCalmFlourish"
+                                    Content="Restore Calm Inventory Flourish"
                                     Margin="8,0,0,0"
                                     Padding="8,4" />
                         </StackPanel>
@@ -704,6 +764,16 @@
                                Margin="0,6,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjText}" />
+                    <CheckBox Content="Also deploy commands the file switched off"
+                              IsChecked="{Binding Path=TextModsIncludeFileOff, Mode=TwoWay}"
+                              Margin="0,8,0,0"
+                              VerticalAlignment="Center"
+                              Foreground="{DynamicResource TjText}"
+                              ToolTip="Commands the mod file itself switched off stay off — tick this to deploy them anyway" />
+                    <TextBlock Text="Commands the mod file itself switched off stay off — turn this on to deploy them anyway. Category ticks still decide what deploys."
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
                     <ListBox ItemsSource="{Binding Path=TextModEntries}"
                              SelectedItem="{Binding Path=SelectedTextMod}"
                              MaxHeight="220"
@@ -793,7 +863,7 @@
                                 </HierarchicalDataTemplate>
                             </TreeView.ItemTemplate>
                         </TreeView>
-                        <TextBlock Text="A half-ticked category has some of its parts off. (Pick one) categories keep one part on at a time, like BLCMM. Commands the mod file itself switched off stay off."
+                        <TextBlock Text="A half-ticked category has some of its parts off. (Pick one) categories keep one part on at a time, like BLCMM. Commands the mod file itself switched off stay off unless &quot;Also deploy commands the file switched off&quot; is ticked above."
                                    Margin="0,4,0,0"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TjTextMuted}" />
@@ -876,6 +946,12 @@
                                     Height="32"
                                     ToolTip="Downloads the Infinite Ammo mod (by eeriegoesd) into sdk_mods"
                                     cal:Message.Attach="GetBl1InfiniteAmmo()" />
+                            <Button Content="Get Huge Backpack Fix"
+                                    Margin="6,0,0,0"
+                                    Padding="10,0"
+                                    Height="32"
+                                    ToolTip="Installs TJ's Huge Backpack Fix mod (built into the editor, no download) so backpacks of 200,000+ slots open in the inventory without crashing. GOTY Enhanced only."
+                                    cal:Message.Attach="GetBl1HugeBackpackFix()" />
                             <Button Content="Add Mod File"
                                     Margin="6,0,0,0"
                                     Padding="10,0"
@@ -889,6 +965,10 @@
                                     ToolTip="Moves the selected mod to a backup folder (not deleted)"
                                     cal:Message.Attach="RemoveBl1SdkMod()" />
                         </StackPanel>
+                        <TextBlock Text="{Binding Path=Bl1HugeBackpackFixStatusText}"
+                                   Margin="0,6,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
                     </StackPanel>
                     <StackPanel Visibility="{Binding Path=SdkNormalVisibility}">
                     <TextBlock Text="Settings for bl-sdk mods (the Python mods in the game's sdk_mods folder). Changes merge into each mod's settings file — anything the editor can't read from the mod's code stays untouched, and the previous file is backed up as .tjbak. The game rewrites settings while it runs, so close the game before saving."
@@ -944,16 +1024,68 @@
                              BorderBrush="{DynamicResource TjBorder}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
+                                <!-- 1.4.3 fix8: the name inherits the
+                                     row foreground (the theme's
+                                     ListBoxItem style swaps it to
+                                     TjSelectionText on the selected
+                                     row); an explicit Foreground here
+                                     would override that swap and
+                                     leave text unreadable on the
+                                     selection color. Author, version
+                                     and the legacy tag stay muted
+                                     until selection, then follow the
+                                     selection text color too. -->
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{Binding Path=DisplayName}"
-                                               VerticalAlignment="Center"
-                                               Foreground="{DynamicResource TjText}" />
-                                    <TextBlock Text="{Binding Path=Author, StringFormat='  by {0}'}"
-                                               VerticalAlignment="Center"
-                                               Foreground="{DynamicResource TjTextMuted}" />
+                                               VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding Path=Version, StringFormat='  v{0}'}"
-                                               VerticalAlignment="Center"
-                                               Foreground="{DynamicResource TjTextMuted}" />
+                                               VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="{x:Type TextBlock}">
+                                                <Setter Property="Foreground"
+                                                        Value="{DynamicResource TjTextMuted}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}, Path=IsSelected}"
+                                                                 Value="True">
+                                                        <Setter Property="Foreground"
+                                                                Value="{DynamicResource TjSelectionText}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Path=Author, StringFormat='  by {0}'}"
+                                               VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="{x:Type TextBlock}">
+                                                <Setter Property="Foreground"
+                                                        Value="{DynamicResource TjTextMuted}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}, Path=IsSelected}"
+                                                                 Value="True">
+                                                        <Setter Property="Foreground"
+                                                                Value="{DynamicResource TjSelectionText}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Path=LegacySuffix}"
+                                               VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="{x:Type TextBlock}">
+                                                <Setter Property="Foreground"
+                                                        Value="{DynamicResource TjTextMuted}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}, Path=IsSelected}"
+                                                                 Value="True">
+                                                        <Setter Property="Foreground"
+                                                                Value="{DynamicResource TjSelectionText}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
