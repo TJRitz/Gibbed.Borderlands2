@@ -3400,7 +3400,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (makerParts > 0)
             {
-                traits.Add("maker-only effects on " + makerParts + " parts");
+                // Plain words (Terry, 1.4.3): "maker-only
+                // effects on 21 parts" was jargon. What it
+                // means: parts restricted to this maker carry
+                // their bonus only on this maker's guns.
+                traits.Add(manu + " parts only get their bonuses on " + manu + " guns");
             }
 
             var result = traits.Count == 0 ? null : string.Join(" | ", traits.ToArray());
