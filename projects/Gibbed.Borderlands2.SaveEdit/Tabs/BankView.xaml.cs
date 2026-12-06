@@ -55,6 +55,44 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this.DataContext as BankViewModel; }
         }
 
+        private BankViewModel _DetailHookedModel;
+
+        // 1.4.1: the selected item's detail view is hosted
+        // explicitly through SectionHost (guarded locate + bind,
+        // error card + log on failure) instead of Caliburn's
+        // View.Model convention, whose binding-time failures
+        // escaped as unhandled exception dialogs.
+        private void HostSelectedSlotDetail()
+        {
+            var viewModel = this.ViewModel;
+            if (viewModel == null)
+            {
+                return;
+            }
+
+            if (this._DetailHookedModel != viewModel)
+            {
+                if (this._DetailHookedModel != null)
+                {
+                    this._DetailHookedModel.PropertyChanged -= this.OnViewModelPropertyChanged;
+                }
+
+                this._DetailHookedModel = viewModel;
+                viewModel.PropertyChanged += this.OnViewModelPropertyChanged;
+            }
+
+            SectionHost.HostDetail(this.SelectedSlotHost, viewModel.SelectedSlot);
+        }
+
+        private void OnViewModelPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(BankViewModel.SelectedSlot) ||
+                string.IsNullOrEmpty(e.PropertyName) == true)
+            {
+                this.HostSelectedSlotDetail();
+            }
+        }
+
         private void OnViewLoaded(object sender, RoutedEventArgs e)
         {
             // The window-level paste binding comes and goes with
@@ -62,6 +100,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             // every section switch), so it is handled on every
             // load, outside the once-only setup below.
             this.InstallPasteBinding();
+            this.HostSelectedSlotDetail();
 
             if (this._ShortcutsInstalled == true)
             {

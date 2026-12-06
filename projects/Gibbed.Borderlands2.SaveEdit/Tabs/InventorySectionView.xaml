@@ -866,7 +866,9 @@
                             </Grid>
                             <ScrollViewer VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled">
-                                <ContentControl c:View.Model="{Binding Path=Backpack.SelectedSlot}" />
+                                <!-- 1.4.1: hosted via SectionHost (see code-behind)
+                                     so detail failures land on the error card. -->
+                                <ContentControl x:Name="BackpackDetailHost" />
                             </ScrollViewer>
                         </DockPanel>
                     </Border>
@@ -903,7 +905,9 @@
                             </Grid>
                             <ScrollViewer VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled">
-                                <ContentControl c:View.Model="{Binding Path=Bank.SelectedSlot}" />
+                                <!-- 1.4.1: hosted via SectionHost (see code-behind)
+                                     so detail failures land on the error card. -->
+                                <ContentControl x:Name="BankDetailHost" />
                             </ScrollViewer>
                         </DockPanel>
                     </Border>

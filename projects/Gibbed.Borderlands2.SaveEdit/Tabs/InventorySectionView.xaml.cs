@@ -139,10 +139,72 @@ namespace Gibbed.Borderlands2.SaveEdit
             SectionHost.Host(extrasHost, model.Extras);
             SectionHost.Host(searchHost, model.SearchSaves);
 
+            // 1.4.1: the workspace layout's item-detail overlays
+            // host through SectionHost too (guarded, error card on
+            // failure) instead of Caliburn's View.Model binding,
+            // whose failures escaped as unhandled dialogs.
+            this.HostDetailOverlays(model);
+
             this.WireDragDrop(backpackHost, isBackpack: true);
             this.WireDragDrop(bankHost, isBackpack: false);
             this.WirePanelActivation(backpackHost, isBank: false);
             this.WirePanelActivation(bankHost, isBank: true);
+        }
+
+        private BackpackViewModel _DetailBackpackModel;
+        private BankViewModel _DetailBankModel;
+
+        private void HostDetailOverlays(InventorySectionViewModel model)
+        {
+            if (this._DetailBackpackModel != model.Backpack)
+            {
+                if (this._DetailBackpackModel != null)
+                {
+                    this._DetailBackpackModel.PropertyChanged -= this.OnDetailSelectionChanged;
+                }
+
+                this._DetailBackpackModel = model.Backpack;
+                if (this._DetailBackpackModel != null)
+                {
+                    this._DetailBackpackModel.PropertyChanged += this.OnDetailSelectionChanged;
+                }
+            }
+
+            if (this._DetailBankModel != model.Bank)
+            {
+                if (this._DetailBankModel != null)
+                {
+                    this._DetailBankModel.PropertyChanged -= this.OnDetailSelectionChanged;
+                }
+
+                this._DetailBankModel = model.Bank;
+                if (this._DetailBankModel != null)
+                {
+                    this._DetailBankModel.PropertyChanged += this.OnDetailSelectionChanged;
+                }
+            }
+
+            SectionHost.HostDetail(
+                this.BackpackDetailHost,
+                model.Backpack == null ? null : model.Backpack.SelectedSlot);
+            SectionHost.HostDetail(
+                this.BankDetailHost,
+                model.Bank == null ? null : model.Bank.SelectedSlot);
+        }
+
+        private void OnDetailSelectionChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(BackpackViewModel.SelectedSlot) &&
+                string.IsNullOrEmpty(e.PropertyName) == false)
+            {
+                return;
+            }
+
+            var model = this.DataContext as InventorySectionViewModel;
+            if (model != null)
+            {
+                this.HostDetailOverlays(model);
+            }
         }
 
         // Unified bar (2026-12-05): clicking anywhere in a panel

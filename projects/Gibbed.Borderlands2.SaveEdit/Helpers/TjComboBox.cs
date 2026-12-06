@@ -27,10 +27,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Terry, Dec 5 2026: dropdowns near the bottom of the window
             // (Prefix/Title in the Hybrid builder) flipped upward because
             // their tall lists did not fit below. Cap the popup height so
-            // lists open downward and scroll inside themselves. Applied to
-            // every ComboBox in the app, not just this subclass.
+            // lists open downward and scroll inside themselves.
+            //
+            // Fixed 2026-12-06 (1.4.1): the override targeted ComboBox
+            // itself, which throws ("PropertyMetadata is already
+            // registered for type 'ComboBox'") because the owner type
+            // already has metadata — the exception killed this static
+            // constructor, so every view containing a TjComboBox failed
+            // to load (General panel, item detail pane). Override for
+            // TjComboBox only; plain ComboBox controls get the same
+            // 300 cap from the MaxDropDownHeight setter in each theme's
+            // ComboBox style.
             ComboBox.MaxDropDownHeightProperty.OverrideMetadata(
-                typeof(ComboBox),
+                typeof(TjComboBox),
                 new FrameworkPropertyMetadata(300.0));
 
             // Terry, Dec 5 2026: scrolling an open dropdown (the theme

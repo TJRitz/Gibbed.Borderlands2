@@ -42,6 +42,36 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public static void Host(ContentControl host, object model)
         {
+            HostCore(host, model, null);
+        }
+
+        // Added 2026-12-06 (1.4.1): hosting for selection-driven
+        // detail panes (the selected backpack/bank item). Those
+        // used to bind through Caliburn's View.Model convention,
+        // so a view-creation failure on selection escaped as an
+        // unhandled exception dialog (the 1.4.0 TjComboBox crash
+        // surfaced exactly that way). Routing them through this
+        // host puts failures on the themed error card + log like
+        // every section. A null model clears the pane (nothing
+        // selected), which section hosting never needs.
+        public static void HostDetail(ContentControl host, object model)
+        {
+            if (host == null)
+            {
+                return;
+            }
+
+            if (model == null)
+            {
+                host.Content = null;
+                return;
+            }
+
+            HostCore(host, model, "Item details");
+        }
+
+        private static void HostCore(ContentControl host, object model, string displayName)
+        {
             if (host == null || model == null)
             {
                 return;
@@ -69,7 +99,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             catch (Exception ex)
             {
-                var name = model.GetType().Name.Replace("ViewModel", string.Empty);
+                var name = displayName ??
+                    model.GetType().Name.Replace("ViewModel", string.Empty);
                 ErrorLog.Log(
                     "Nested section '" + name + "' failed to load; showing the error card instead.",
                     ex);

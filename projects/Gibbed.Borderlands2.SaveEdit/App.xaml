@@ -54,6 +54,56 @@
                  validation template is a DynamicResource because it
                  lives in the theme dictionaries, which merge after
                  App.xaml loads. (TJRitz fork, 2026-12-01) -->
+            <!-- TJRitz fork, 2026-12-06 (1.4.1): borderless text box
+                 for the inside of a number box. The number box's own
+                 template (below) draws the one themed border, so the
+                 inner WatermarkTextBox must not draw its own border
+                 or focus ring. PART_ContentHost / PART_WatermarkHost
+                 keep their Xceed names. -->
+            <Style x:Key="TjUpDownTextBoxStyle"
+                   TargetType="{x:Type xctk:WatermarkTextBox}">
+                <Setter Property="Background"
+                        Value="Transparent" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TjText}" />
+                <Setter Property="BorderThickness"
+                        Value="0" />
+                <Setter Property="Padding"
+                        Value="6,3" />
+                <Setter Property="CaretBrush"
+                        Value="{DynamicResource TjAccent}" />
+                <Setter Property="SelectionBrush"
+                        Value="{DynamicResource TjSelection}" />
+                <Setter Property="FocusVisualStyle"
+                        Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type xctk:WatermarkTextBox}">
+                            <Grid SnapsToDevicePixels="True">
+                                <ScrollViewer x:Name="PART_ContentHost"
+                                              Margin="{TemplateBinding Padding}"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                <ContentControl x:Name="PART_WatermarkHost"
+                                                Content="{TemplateBinding Watermark}"
+                                                ContentTemplate="{TemplateBinding WatermarkTemplate}"
+                                                Foreground="{DynamicResource TjTextMuted}"
+                                                Margin="{TemplateBinding Padding}"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                IsHitTestVisible="False"
+                                                Focusable="False" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsEnabled"
+                                         Value="False">
+                                    <Setter Property="Foreground"
+                                            Value="{DynamicResource TjDisabledText}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
             <Style x:Key="TjUpDownBaseStyle"
                    TargetType="{x:Type Control}">
                 <Setter Property="Background"
@@ -68,8 +118,67 @@
                         Value="1" />
                 <Setter Property="Height"
                         Value="32" />
+                <Setter Property="FocusVisualStyle"
+                        Value="{x:Null}" />
                 <Setter Property="Validation.ErrorTemplate"
                         Value="{DynamicResource TjValidationErrorTemplate}" />
+                <!-- TJRitz fork, 2026-12-06 (1.4.1): Xceed's stock
+                     number-box template painted an Aero-blue border
+                     on focus (its triggers use the Windows
+                     ControlSelectedBorder brush), which clashed with
+                     every theme — Terry spotted it on After Hours.
+                     This template mirrors Xceed 2.7's structure
+                     (PART_Spinner wrapping PART_TextBox, same
+                     bindings, verified against the decompiled
+                     toolkit) but the focus border is the theme
+                     accent: while the box has keyboard focus the
+                     spinner border turns TjAccent, so every theme
+                     focuses in its own colour. All UpDown types
+                     share these two template parts, so one template
+                     covers them all, including the non-public types
+                     NonPublicUpDownStyles registers from this base. -->
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Control}">
+                            <xctk:ButtonSpinner x:Name="PART_Spinner"
+                                                Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                AllowSpin="{Binding Path=AllowSpin, RelativeSource={RelativeSource TemplatedParent}}"
+                                                ShowButtonSpinner="{Binding Path=ShowButtonSpinner, RelativeSource={RelativeSource TemplatedParent}}">
+                                <xctk:WatermarkTextBox x:Name="PART_TextBox"
+                                                       Style="{StaticResource TjUpDownTextBoxStyle}"
+                                                       FontFamily="{TemplateBinding FontFamily}"
+                                                       FontSize="{TemplateBinding FontSize}"
+                                                       FontStyle="{TemplateBinding FontStyle}"
+                                                       FontWeight="{TemplateBinding FontWeight}"
+                                                       Foreground="{TemplateBinding Foreground}"
+                                                       VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                       IsReadOnly="{Binding Path=IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}"
+                                                       TextAlignment="{Binding Path=TextAlignment, RelativeSource={RelativeSource TemplatedParent}}"
+                                                       Watermark="{Binding Path=Watermark, RelativeSource={RelativeSource TemplatedParent}}"
+                                                       WatermarkTemplate="{Binding Path=WatermarkTemplate, RelativeSource={RelativeSource TemplatedParent}}"
+                                                       SelectAllOnGotFocus="True" />
+                            </xctk:ButtonSpinner>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsKeyboardFocusWithin"
+                                         Value="True">
+                                    <Setter TargetName="PART_Spinner"
+                                            Property="BorderBrush"
+                                            Value="{DynamicResource TjAccent}" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled"
+                                         Value="False">
+                                    <Setter Property="Foreground"
+                                            Value="{DynamicResource TjDisabledText}" />
+                                    <Setter TargetName="PART_Spinner"
+                                            Property="Background"
+                                            Value="{DynamicResource TjSurfaceMuted}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
             <Style TargetType="{x:Type xctk:Spinner}">
                 <Setter Property="Template">

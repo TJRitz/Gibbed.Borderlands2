@@ -428,7 +428,10 @@
                 <ScrollViewer Padding="4"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalScrollBarVisibility="Auto">
-                    <ContentControl x:Name="SelectedSlot" />
+                    <!-- 1.4.1: hosted explicitly via SectionHost so a
+                         detail-view failure lands on the error card
+                         instead of an unhandled dialog. -->
+                    <ContentControl x:Name="SelectedSlotHost" />
                 </ScrollViewer>
                 </DockPanel>
                 <TextBlock Text="Select an item to see and edit its parts."
