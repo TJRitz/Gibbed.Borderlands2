@@ -13,6 +13,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.InitializeComponent();
             this.DataContext = viewModel;
 
+            // Themed title bar, same as the main window — without
+            // this the OS paints its own accent-coloured caption
+            // (bright red on Terry's machine, Dec 5 2026).
+            ThemedWindowChrome.Apply(this, "Weapon / Item Browser");
+
             // Scroll from anywhere, same as the main window.
             WheelScrolling.Enable(this);
         }

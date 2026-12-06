@@ -12,6 +12,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.InitializeComponent();
             this._Entry = entry;
             this.Title = "Edit Text Mod — " + entry.FileName;
+
+            // Themed title bar, same as the main window.
+            ThemedWindowChrome.Apply(this, "Edit Text Mod");
             this.HeaderText.Text = entry.DisplayName + "  (" + entry.FileName + ") — " + entry.CountsText;
             try
             {
