@@ -1,4 +1,4 @@
-<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.AboutView"
+﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.AboutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:gbx="clr-namespace:Gibbed.Gearbox.WPF;assembly=Gibbed.Gearbox.WPF"
@@ -84,7 +84,51 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-                                                <Expander Header="What's new in v1.4.2" IsExpanded="True" Margin="0,4,0,4">
+                                                <Expander Header="What's new in v1.4.3" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="Pop-up boxes are one clean box now" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The themed dialogs had a doubled frame and a black strip under the buttons: a title bar in one colour, the message boxed inside another frame, and a black band below the buttons. Prompts now wear a simple dialog frame — one title bar in the same colour as the message, a close button only (no minimize/maximize on a pop-up), and the window fits its message exactly, so no black strip." />
+                    </TextBlock>
+                    <TextBlock Text="Scrollbars you can actually see" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The themed scrollbars read too subtle in dark themes: the thumb shrank to a tiny floating nub and the track vanished into the page. The thumb is your theme's accent colour now (brighter on hover), never shorter than a proper grabbable size, and the track is a bordered channel you can spot at a glance. Every list, tree and page uses the same bar." />
+                    </TextBlock>
+                    <TextBlock Text="The mouse wheel scrolls the page" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— On the inventory pages (Borderlands 1, 2 and The Pre-Sequel), the Borderlands 1 Progress page and the Mods page, inner lists used to trap the wheel until they hit their own ends, so the page sat still. The wheel moves the whole page now, everywhere on those pages; inner lists keep their scrollbars for dragging and keyboard, and open dropdowns still capture the wheel the way they always have." />
+                    </TextBlock>
+                    <TextBlock Text="No more blank boxes on the Borderlands 1 inventory page" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The Weapons and Items lists could squeeze down into two empty rounded rectangles with nothing in them. They keep a usable height now, so your gear lists always show." />
+                    </TextBlock>
+                    <TextBlock Text="No more stark white lines in Backpack and Bank" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The dividers between the gear lists and the detail panes rendered as bright white stripes in every theme: the panel splitters had slipped past the theming. They wear your theme's border colour with an accent grip now, like everything else." />
+                    </TextBlock>
+                    <TextBlock Text="Dialog text follows Title Case everywhere" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The Sync Parts prompt and a handful of other dialogs still spoke in lowercase; every prompt title and sentence starts properly now, like the rest of the editor." />
+                    </TextBlock>
+                    <TextBlock Text="Manufacturer lines say what they mean in plain words now" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The Manufacturer dropdown described makers with jargon like &quot;maker-only effects on 21 parts&quot;. It says &quot;Bandit parts only get their bonuses on Bandit guns&quot; now, after the maker's stat traits — and the part counts are gone." />
+                    </TextBlock>
+                    <TextBlock Text="God-Roll verdict on the gear editor's stat card" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The verdict lives on the stat card now and updates as you change parts: pick any weapon or item in Backpack or Bank and the card rates the roll — God Roll, Great, Good or Holding You Back — with the weak-link slot named, no trip to Browse Gear needed. Borderlands 1 rates too, scored off its own stat card: sustained DPS for weapons, capacity for shields, damage for grenades, total bonuses for command decks, always against the best legal build for that type and grade — and a unique keeps its signature parts, because a Bitch without its barrel isn't a Bitch." />
+                    </TextBlock>
+                    <TextBlock Text="Apply Best Legal Build in the gear editor" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— One click gives the selected gear its best legal parts: the same button Browse Gear has, right under the stat card in all three games. Every part slot takes its best legal pick, the card and verdict refresh, and your personal TJ's Presets stay exactly as they were." />
+                    </TextBlock>
+                    <TextBlock Text="Borderlands 1 Add Weapon / Add Item open a proper picker" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The &quot;Add Weapon Or Item&quot; panel under the toolbar duplicated the toolbar's Add Weapon and Add Item buttons and pushed your gear down the page. It's gone — the toolbar buttons open the picker as its own window, the way Borderlands 2 does it. Inside, gear groups by DLC first (Base Game, Zombie Island, Underdome, Knoxx, Claptrap), with weapon and item types inside each DLC: pick a DLC, see that DLC's gear. Manufacturer, rarity and level choice work the same as before, and double-clicking a type adds it straight away." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
+                                                <Expander Header="What's new in v1.4.2" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Update loop fixed" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
@@ -253,6 +297,8 @@
                 </StackPanel>
             </Expander>
                         
+
+                        <Expander Header="Older Versions" IsExpanded="False" Margin="0,4,0,4">
                         <Expander Header="What's new in v1.2.0" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Every part and skill says what it does" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
@@ -269,7 +315,6 @@
                     </TextBlock>
                 </StackPanel>
             </Expander>
-                        <Expander Header="Older Versions" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
 <Expander Header="What's new in v1.1.2" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">

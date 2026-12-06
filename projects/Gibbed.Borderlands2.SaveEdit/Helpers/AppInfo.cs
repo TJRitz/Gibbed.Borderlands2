@@ -43,7 +43,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 {
     public static class AppInfo
     {
-        public const string CurrentVersion = "1.4.2";
+        public const string CurrentVersion = "1.4.3";
 
         private static string _EffectiveVersion;
 

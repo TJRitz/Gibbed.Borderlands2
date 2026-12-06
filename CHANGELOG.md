@@ -8,6 +8,24 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+## [1.4.3] - Unreleased
+
+### Fixed
+- **Pop-up boxes are one clean box now — the themed dialogs had a doubled frame and a black strip under the buttons.** The Safe Load dialog and every other prompt rendered as two boxes stacked on top of each other: a title bar in one colour, the message boxed inside another frame, and a black band below the buttons. Prompts now wear a simple dialog frame — one title bar in the same colour as the message, a close button only (no minimize/maximize on a pop-up), and the window fits its message exactly, so no black strip.
+- **Scrollbars you can actually see**: the themed scrollbars read too subtle in dark themes — the thumb shrank to a tiny floating nub and the track vanished into the page. The thumb is your theme's accent colour now (brighter on hover), never shorter than a proper grabbable size, and the track is a bordered channel you can spot at a glance. Every list, tree and page uses the same bar.
+- **The mouse wheel scrolls the page**: on the inventory pages (Borderlands 1, 2 and The Pre-Sequel), the Borderlands 1 Progress page and the Mods page, inner lists used to trap the wheel until they hit their own ends, so the page sat still. The wheel moves the whole page now, everywhere on those pages; inner lists keep their scrollbars for dragging and keyboard, and open dropdowns still capture the wheel the way they always have.
+- **No more blank boxes on the Borderlands 1 inventory page**: the Weapons and Items lists could squeeze down into two empty rounded rectangles with nothing in them. They keep a usable height now, so your gear lists always show.
+- **No more stark white lines in Backpack and Bank**: the dividers between the gear lists and the detail panes rendered as bright white stripes in every theme — the panel splitters had slipped past the theming. They wear your theme's border colour with an accent grip now, like everything else.
+- **Dialog text follows Title Case everywhere, like the rest of the editor.** The Sync Parts prompt and a handful of other dialogs still spoke in lowercase; every prompt title and sentence starts properly now.
+- **Manufacturer lines say what they mean in plain words now.** The Manufacturer dropdown described makers with jargon like "maker-only effects on 21 parts". It says "Bandit parts only get their bonuses on Bandit guns" now, after the maker's stat traits — and the part counts are gone.
+
+### Added
+- **The God-Roll verdict now lives on the gear editor's stat card and updates as you change parts.** Pick any weapon or item in Backpack or Bank and the card rates the roll — God Roll, Great, Good or Holding You Back — with the weak-link slot named, no trip to Browse Gear needed. Borderlands 1 rates too, scored off its own stat card: sustained DPS for weapons, capacity for shields, damage for grenades, total bonuses for command decks, always against the best legal build for that type and grade — and a unique keeps its signature parts, because a Bitch without its barrel isn't a Bitch.
+- **Apply Best Legal Build now sits in the gear editor too — one click gives the selected gear its best legal parts.** The same button Browse Gear has, right under the stat card in all three games: every part slot takes its best legal pick, the card and verdict refresh, and your personal TJ's Presets stay exactly as they were.
+
+### Changed
+- **Borderlands 1 Add Weapon / Add Item open a proper picker**: the "Add Weapon Or Item" panel under the toolbar duplicated the toolbar's Add Weapon and Add Item buttons and pushed your gear down the page. It's gone — the toolbar buttons open the picker as its own window, the way Borderlands 2 does it. Inside, gear groups by DLC first (Base Game, Zombie Island, Underdome, Knoxx, Claptrap), with weapon and item types inside each DLC: pick a DLC, see that DLC's gear. Manufacturer, rarity and level choice work the same as before, and double-clicking a type adds it straight away.
+
 ## [1.4.2] - Unreleased
 
 ### Fixed
