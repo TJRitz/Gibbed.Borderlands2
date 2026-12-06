@@ -2532,11 +2532,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // Real game formula, extracted from Startup.upk
                 // (GD_MoonItems.Misc.Init_PlayerSlamMaxDamage and
                 // GD_Balance_HealthAndDamage.Init_PlayerSlamDamage):
-                //   SlamDamage = 0.00005 * Scaler^(1 + itemLevel)
+                //   SlamDamage = 0.00005 * Scaler^itemLevel
                 //   MaxSlam    = SlamDamage * 1400^2.1
                 //   Juggernaut = MaxSlam * (1 + 0.012 * itemLevel) + 1
-                // The effect's ScaleConstant (1.0 elemental, 1.2
-                // non-elemental) applies on top.
+                // The BalanceFormula Power attribute wins over its
+                // Constant 1.0 (proven in game 2026-12-06: level 24
+                // elemental kit card reads 2390 = 202.23 * 1.10^24
+                // * 1.2, not the 1+L value 2629). The effect's
+                // ScaleConstant (1.0 elemental, 1.2 non-elemental)
+                // applies on top.
                 var constants = GearStatsData.TpsBalanceConstants;
                 if (constants.HasHealthShieldConstants == false)
                 {
@@ -2544,7 +2548,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 var maxSlam = 0.00005 *
-                              Math.Pow(constants.UniversalBalanceScaler.Value, 1 + itemLevel) *
+                              Math.Pow(constants.UniversalBalanceScaler.Value, itemLevel) *
                               Math.Pow(1400.0, 2.1);
                 if (effect.Init == "Init_PlayerSlamMaxDamage_Juggernaut")
                 {
