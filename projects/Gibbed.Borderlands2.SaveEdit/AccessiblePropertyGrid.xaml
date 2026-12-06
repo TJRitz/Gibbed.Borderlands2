@@ -899,6 +899,7 @@
                                 </Thumb>
                             </Grid>
                             <GridSplitter Height="3"
+                                          ResizeDirection="Rows"
                                           Grid.Row="3"
                                           Background="{DynamicResource TjBorder}"
                                           HorizontalAlignment="Stretch"

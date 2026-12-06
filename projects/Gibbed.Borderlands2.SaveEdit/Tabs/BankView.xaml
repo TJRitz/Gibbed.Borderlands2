@@ -349,10 +349,16 @@
                 </ListView.ContextMenu>
             </ListView>
             <GridSplitter Grid.Column="1"
-                          Width="4"
+                          Width="6"
+                          ResizeDirection="Columns"
                           ResizeBehavior="PreviousAndNext">
                 <GridSplitter.Style>
-                    <Style TargetType="GridSplitter">
+                    <!-- BasedOn keeps the theme splitter style (divider
+                         channel + grip); without it this local style
+                         dropped the theme and the splitter rendered
+                         stock white (Terry's 1.4.2 report). -->
+                    <Style TargetType="GridSplitter"
+                           BasedOn="{StaticResource {x:Type GridSplitter}}">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Path=UseOverlayDetails}" Value="True">
                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -408,6 +414,7 @@
                                                        Foreground="{DynamicResource TjTextMuted}" />
                                             <TextBlock Grid.Column="1"
                                                        Text="{Binding Path=Value}"
+                                                       TextWrapping="Wrap"
                                                        FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TjText}" />
                                             <TextBlock Grid.Column="2"
@@ -423,6 +430,13 @@
                                    Foreground="{DynamicResource TjTextMuted}"
                                    TextWrapping="Wrap"
                                    Margin="0,6,0,0" />
+                        <Button Content="Apply Best Legal Build"
+                                Margin="0,8,0,0"
+                                HorizontalAlignment="Left"
+                                Visibility="{Binding Path=SelectedSlot.ShowGodRoll, Converter={StaticResource BooleanToVisibilityConverter1}, FallbackValue=Collapsed}"
+                                >
+                            <c:Message.Attach>ApplyBestLegalBuild</c:Message.Attach>
+                        </Button>
                     </StackPanel>
                 </Border>
                 <ScrollViewer Padding="4"
