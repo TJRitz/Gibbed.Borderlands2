@@ -502,6 +502,24 @@ namespace Gibbed.Borderlands2.SaveEdit
                 int expectedLines;
                 var merged = BuildMergedText(enabled, out expectedLines);
 
+                // The Game Patches fall-damage switch lives
+                // in this same file as a marked block. A
+                // redeploy carries the block over with its
+                // current value, so deploying text mods
+                // never silently undoes the switch.
+                if (File.Exists(target) == true &&
+                    IsOursDeployed(exePath) == true)
+                {
+                    var fallState = GamePatcher.Bl1FallDamageFromText(
+                        File.ReadAllText(target));
+                    if (fallState != null)
+                    {
+                        merged = GamePatcher.EditBl1FallDamageText(
+                            merged, fallState.Value);
+                        expectedLines++;
+                    }
+                }
+
                 // Back up a foreign patch.txt (someone else's
                 // merge) before replacing it. An editor-merged
                 // file keeps the original backup untouched.

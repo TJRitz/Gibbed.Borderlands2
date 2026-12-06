@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.AboutView"
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.AboutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:gbx="clr-namespace:Gibbed.Gearbox.WPF;assembly=Gibbed.Gearbox.WPF"
@@ -84,6 +84,7 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
+                                                
                                                 <Expander Header="What's new in v1.4.3" IsExpanded="True" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Pop-up boxes are one clean box now" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
@@ -125,6 +126,10 @@
                     <TextBlock Text="Borderlands 1 Add Weapon / Add Item open a proper picker" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— The &quot;Add Weapon Or Item&quot; panel under the toolbar duplicated the toolbar's Add Weapon and Add Item buttons and pushed your gear down the page. It's gone — the toolbar buttons open the picker as its own window, the way Borderlands 2 does it. Inside, gear groups by DLC first (Base Game, Zombie Island, Underdome, Knoxx, Claptrap), with weapon and item types inside each DLC: pick a DLC, see that DLC's gear. Manufacturer, rarity and level choice work the same as before, and double-clicking a type adds it straight away." />
+                    </TextBlock>
+                <TextBlock Text="Remove Fall Damage for Borderlands 1" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Borderlands 1 is the only game in the series where falling hurts you, and now it doesn't have to. The BL1 Game Patches card gains a Fall Damage switch for both editions: it writes one set command into patch.txt that raises your fall-speed limit (MaxFallSpeed) to 100000 — far past anything a fall can reach — so the game's fall-damage math never triggers. That limit was read from the game's own code: damage only starts once a fall passes the limit, and the game's stock limit is 1200, which Restore puts back. The switch applies when you run exec patch.txt in game — bind it to a key in Text Mods, or run it from the console each session — and deploying text mods carries the switch over instead of wiping it. Honest note: Borderlands 1 also measures fall distance in compiled code a set command can't reach, so if a long fall still hurts after applying, that's the distance part, and the card says so plainly." />
                     </TextBlock>
                 </StackPanel>
             </Expander>
@@ -268,7 +273,9 @@
                     </TextBlock>
                 </StackPanel>
             </Expander>
-                                                <Expander Header="What's new in v1.3.0" IsExpanded="False" Margin="0,4,0,4">
+                        
+
+                        <Expander Header="What's new in v1.3.0" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
 <TextBlock Text="Safety first, same as always" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
@@ -296,10 +303,9 @@
                     </TextBlock>
                 </StackPanel>
             </Expander>
-                        
-
-                        <Expander Header="Older Versions" IsExpanded="False" Margin="0,4,0,4">
+<Expander Header="Older Versions" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
+                                                
                         <Expander Header="What's new in v1.2.0" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Every part and skill says what it does" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />

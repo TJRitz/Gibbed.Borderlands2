@@ -307,6 +307,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _Bl1MoviesCanSkip;
         private bool _Bl1MoviesCanRestore;
         private bool? _Bl1LauncherDisabled;
+        private bool? _Bl1FallDamageRemoved;
+        private string _Bl1FallDamageExecKey;
         private string _Bl1ExePath;
         private string _Bl1StatusText = "";
         private List<string> _Bl1ConsoleKeyOptions =
@@ -513,6 +515,37 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        public string Bl1FallDamageStatusText
+        {
+            get
+            {
+                if (this._Bl1FallDamageRemoved == null)
+                {
+                    return "fall damage: Borderlands 1 was not found on this PC — install it (Steam), then this switch can work.";
+                }
+
+                if (this._Bl1FallDamageRemoved == true)
+                {
+                    var apply = this._Bl1FallDamageExecKey != null
+                        ? "press " + this._Bl1FallDamageExecKey + " in game to apply it"
+                        : "run exec patch.txt from the console in game to apply it";
+                    return "fall damage: removed — patch.txt raises your fall-speed limit so falls never reach damaging speed; " + apply + ", once per session.";
+                }
+
+                return "fall damage: on — falls hurt like the base game.";
+            }
+        }
+
+        public bool CanBl1RemoveFallDamage
+        {
+            get { return this._Bl1FallDamageRemoved == false; }
+        }
+
+        public bool CanBl1RestoreFallDamage
+        {
+            get { return this._Bl1FallDamageRemoved == true; }
+        }
+
         public string Bl1StatusText
         {
             get { return this._Bl1StatusText; }
@@ -591,6 +624,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._Bl1MoviesCanSkip = state.MoviesCanSkip;
                 this._Bl1MoviesCanRestore = state.MoviesCanRestore;
                 this._Bl1LauncherDisabled = state.LauncherDisabled;
+                this._Bl1FallDamageRemoved = state.FallDamageRemoved;
+                this._Bl1FallDamageExecKey = state.FallDamageExecKey;
                 this._Bl1ExePath = state.ExePath;
             }
             catch
@@ -598,6 +633,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._Bl1ConsoleIniFound = false;
                 this._Bl1MoviesSkipped = null;
                 this._Bl1LauncherDisabled = null;
+                this._Bl1FallDamageRemoved = null;
+                this._Bl1FallDamageExecKey = null;
             }
 
             // Key picker: the standard list, with the INI's
@@ -641,6 +678,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(Bl1LauncherStatusText));
             this.NotifyOfPropertyChange(nameof(CanBl1DisableLauncher));
             this.NotifyOfPropertyChange(nameof(CanBl1RestoreLauncher));
+            this.NotifyOfPropertyChange(nameof(Bl1FallDamageStatusText));
+            this.NotifyOfPropertyChange(nameof(CanBl1RemoveFallDamage));
+            this.NotifyOfPropertyChange(nameof(CanBl1RestoreFallDamage));
             this.NotifyOfPropertyChange(nameof(Bl1StatusText));
             this.NotifyOfPropertyChange(nameof(ModsConsoleStatusText));
         }
@@ -682,6 +722,18 @@ namespace Gibbed.Borderlands2.SaveEdit
         public void Bl1RestoreLauncher()
         {
             this.ApplyBl1Result(GamePatcher.SetBl1DisableLauncher(false));
+        }
+
+        public void Bl1RemoveFallDamage()
+        {
+            this.ApplyBl1Result(GamePatcher.SetBl1FallDamage(
+                this.Bl1Edition, true));
+        }
+
+        public void Bl1RestoreFallDamage()
+        {
+            this.ApplyBl1Result(GamePatcher.SetBl1FallDamage(
+                this.Bl1Edition, false));
         }
 
         // Runs once when the Settings tab is built: resolve the

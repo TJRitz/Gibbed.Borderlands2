@@ -7566,6 +7566,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             public bool MoviesCanSkip;
             public bool MoviesCanRestore;
             public bool? LauncherDisabled;
+            public bool? FallDamageRemoved;
+            public string FallDamageExecKey;
             public string ExePath;
         }
 
@@ -7592,6 +7594,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             state.MoviesCanRestore = commentedMovies > 0;
 
             state.LauncherDisabled = GetBl1LauncherDisabled();
+            state.FallDamageRemoved = GetBl1FallDamageRemoved(edition);
+            state.FallDamageExecKey = GetBl1ExecBindingKey(edition);
             state.ExePath = FindBl1Exe(edition);
             return state;
         }
@@ -8357,6 +8361,370 @@ namespace Gibbed.Borderlands2.SaveEdit
                     ? "The launcher is already disabled in WillowGame.ini. Nothing was changed."
                     : "The launcher is already on in WillowGame.ini. Nothing was changed.",
                 "DisableLauncher could not be set in WillowGame.ini. Nothing was changed.");
+        }
+
+        // ---- BL1 fall damage (patch.txt set command) ----
+        //
+        // How Borderlands 1 fall damage works (read from the
+        // game's own code, both editions): when a pawn lands,
+        // Engine Pawn.TakeFallingDamage deals damage only
+        // when the fall speed passes MaxFallSpeed (default
+        // 1200) — damage is -100 * (fall speed / MaxFallSpeed),
+        // capped at MaxFallSpeed, and only once the speed is
+        // past -1.0 * MaxFallSpeed. MaxFallSpeed is a plain
+        // pawn property with no config flag, so no INI edit
+        // can reach it; a console `set` command can. The
+        // switch therefore manages one marked block in
+        // patch.txt (the BL1 Text Mods exec file):
+        //
+        //   ### TJ Game Patch: Remove Fall Damage
+        //   set WillowGame.WillowPlayerPawn MaxFallSpeed 100000
+        //
+        // 100000 puts the damage thresholds (-50000 and
+        // -100000) far past any speed a fall can reach
+        // (terminal velocity is about 2500), so the damage
+        // math never triggers. Restore flips the value back
+        // to the game's 1200. The set is scoped to the
+        // player pawn class, so enemies keep their vanilla
+        // fall damage. Text Mods deploys preserve the block
+        // (see Bl1TextMods.Deploy).
+        //
+        // Honest limit: WillowPlayerPawn.Landed also calls
+        // a native ProcessFallDistance with the fall's
+        // distance. That code is compiled into the game and
+        // no set command reaches it; if it deals damage of
+        // its own, long falls may still hurt after this
+        // switch. The card says so plainly.
+        //
+        // Write discipline matches the INI patches: refuse
+        // while the game runs, back up first (verified),
+        // write, re-read, verify the block value — a failed
+        // verify puts the backup back. A patch.txt this
+        // editor did not merge is never edited: the switch
+        // explains and changes nothing (deploying text mods
+        // first backs the foreign file up, after which the
+        // switch can work).
+
+        internal const string Bl1FallDamageBlockHeader =
+            "### TJ Game Patch: Remove Fall Damage";
+
+        internal const string Bl1FallDamageSetOn =
+            "set WillowGame.WillowPlayerPawn MaxFallSpeed 100000";
+
+        internal const string Bl1FallDamageSetOff =
+            "set WillowGame.WillowPlayerPawn MaxFallSpeed 1200";
+
+        private const string _Bl1FallDamageSetPrefix =
+            "set WillowGame.WillowPlayerPawn MaxFallSpeed";
+
+        // Reads the fall-damage block state from patch.txt
+        // text: true = removed (100000), false = restored
+        // (1200), null = no readable block (absent, or the
+        // header is there without a set line under it).
+        // Only the marked block counts — a set line the
+        // user wrote elsewhere in the file is theirs and is
+        // never read as this switch's state.
+        internal static bool? Bl1FallDamageFromText(string text)
+        {
+            if (string.IsNullOrEmpty(text) == true)
+            {
+                return null;
+            }
+
+            var lines = SplitIniLines(text);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (string.Equals(
+                        lines[i].Trim(), Bl1FallDamageBlockHeader,
+                        StringComparison.Ordinal) == false)
+                {
+                    continue;
+                }
+
+                for (int j = i + 1; j < lines.Length; j++)
+                {
+                    var line = lines[j].Trim();
+                    if (line.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    if (string.Equals(
+                            line, Bl1FallDamageSetOn,
+                            StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        return true;
+                    }
+
+                    if (string.Equals(
+                            line, Bl1FallDamageSetOff,
+                            StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        return false;
+                    }
+
+                    return null;
+                }
+
+                return null;
+            }
+
+            return null;
+        }
+
+        // Ensures the fall-damage block is present with the
+        // wanted value. Everything outside the block's set
+        // line is preserved; the file's newline style is
+        // kept. A missing block is appended (with a blank
+        // separator line when the file has content); a
+        // header without a set line gains one under it.
+        internal static string EditBl1FallDamageText(
+            string text, bool remove)
+        {
+            var wanted = remove == true
+                ? Bl1FallDamageSetOn
+                : Bl1FallDamageSetOff;
+            var newline = text != null && text.Contains("\r\n") == true
+                ? "\r\n"
+                : "\n";
+            var lines = new List<string>(
+                SplitIniLines(text ?? ""));
+
+            int headerIndex = -1;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                if (string.Equals(
+                        lines[i].Trim(), Bl1FallDamageBlockHeader,
+                        StringComparison.Ordinal) == true)
+                {
+                    headerIndex = i;
+                    break;
+                }
+            }
+
+            if (headerIndex >= 0)
+            {
+                for (int j = headerIndex + 1; j < lines.Count; j++)
+                {
+                    var line = lines[j].Trim();
+                    if (line.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    if (line.StartsWith(
+                            _Bl1FallDamageSetPrefix,
+                            StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        lines[j] = wanted;
+                    }
+                    else
+                    {
+                        lines.Insert(headerIndex + 1, wanted);
+                    }
+
+                    return string.Join(newline, lines.ToArray());
+                }
+
+                lines.Insert(headerIndex + 1, wanted);
+                return string.Join(newline, lines.ToArray());
+            }
+
+            // No block yet: append one. SplitIniLines keeps a
+            // trailing empty entry for a final newline, so
+            // drop trailing blanks before appending, then end
+            // with a newline.
+            while (lines.Count > 0 &&
+                lines[lines.Count - 1].Trim().Length == 0)
+            {
+                lines.RemoveAt(lines.Count - 1);
+            }
+
+            if (lines.Count > 0)
+            {
+                lines.Add("");
+            }
+
+            lines.Add(Bl1FallDamageBlockHeader);
+            lines.Add(wanted);
+            lines.Add("");
+            return string.Join(newline, lines.ToArray());
+        }
+
+        public static bool? GetBl1FallDamageRemoved(Bl1Edition edition)
+        {
+            try
+            {
+                var exePath = FindBl1Exe(edition);
+                if (exePath == null)
+                {
+                    return null;
+                }
+
+                var patchPath = Bl1TextMods.DeployedPath(exePath);
+                if (patchPath == null || File.Exists(patchPath) == false)
+                {
+                    return false;
+                }
+
+                bool utf8Bom;
+                var text = DecodeIniText(
+                    File.ReadAllBytes(patchPath), out utf8Bom);
+                var state = Bl1FallDamageFromText(text);
+                return state ?? false;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static string Bl1FallDamageExecHint(Bl1Edition edition)
+        {
+            var key = GetBl1ExecBindingKey(edition);
+            return key != null
+                ? "press " + key + " in game to run it"
+                : "open the console in game and run: exec " + Bl1ExecFileName;
+        }
+
+        public static PatchResult SetBl1FallDamage(
+            Bl1Edition edition, bool remove)
+        {
+            var profile = Bl1ProfileFor(edition);
+            var guard = Bl1RunningGuard(profile);
+            if (guard != null)
+            {
+                return guard;
+            }
+
+            var exePath = FindBl1Exe(edition);
+            if (exePath == null)
+            {
+                return Bl1Fail(
+                    profile.DisplayName + " was not found on this PC, so the fall damage switch could not be written. Install it (Steam), then try again. Nothing was changed.");
+            }
+
+            var patchPath = Bl1TextMods.DeployedPath(exePath);
+            if (patchPath == null)
+            {
+                return Bl1Fail(
+                    "the patch.txt path could not be worked out, so nothing was changed.");
+            }
+
+            var exists = File.Exists(patchPath) == true;
+            string backupPath = null;
+            try
+            {
+                byte[] originalBytes = null;
+                string text = null;
+                bool utf8Bom = false;
+                if (exists == true)
+                {
+                    originalBytes = File.ReadAllBytes(patchPath);
+                    text = DecodeIniText(originalBytes, out utf8Bom);
+
+                    // Never edit a patch.txt this editor did
+                    // not merge and does not already carry
+                    // our block.
+                    if (Bl1TextMods.IsOursDeployed(exePath) == false &&
+                        Bl1FallDamageFromText(text) == null)
+                    {
+                        return Bl1Fail(
+                            "the patch.txt beside the exe was not merged by this editor, so it was left alone. Deploy your text mods first (that backs the existing patch.txt up), then flip this switch. Nothing was changed.");
+                    }
+                }
+                else
+                {
+                    int ignored;
+                    text = Bl1TextMods.BuildMergedText(
+                        new List<Bl1TextModEntry>(), out ignored);
+                }
+
+                var edited = EditBl1FallDamageText(text, remove);
+                if (exists == true && edited == text &&
+                    Bl1FallDamageFromText(text) == remove)
+                {
+                    var already = new PatchResult();
+                    already.Success = true;
+                    already.Message = remove == true
+                        ? "Fall damage is already removed in patch.txt. Nothing was changed."
+                        : "Fall damage is already restored in patch.txt. Nothing was changed.";
+                    return already;
+                }
+
+                if (exists == true)
+                {
+                    string backupError;
+                    if (TryCreateIniBackup(
+                            profile, patchPath, originalBytes,
+                            out backupPath, out backupError) == false)
+                    {
+                        return Bl1Fail(
+                            "a backup of patch.txt could not be written (" +
+                            backupError + "), so nothing was changed.");
+                    }
+                }
+
+                ClearReadOnly(patchPath);
+                File.WriteAllBytes(
+                    patchPath, EncodeIniText(edited, utf8Bom));
+
+                bool checkBom;
+                var checkText = DecodeIniText(
+                    File.ReadAllBytes(patchPath), out checkBom);
+                if (Bl1FallDamageFromText(checkText) != remove)
+                {
+                    try
+                    {
+                        if (backupPath != null)
+                        {
+                            File.Copy(backupPath, patchPath, true);
+                        }
+                        else
+                        {
+                            File.Delete(patchPath);
+                        }
+                    }
+                    catch
+                    {
+                    }
+
+                    return Bl1Fail(
+                        "the fall damage change did not verify after writing, so patch.txt was put back as it was.");
+                }
+
+                var result = new PatchResult();
+                result.Success = true;
+                result.Message = remove == true
+                    ? "Fall damage removed — patch.txt now raises your fall-speed limit (MaxFallSpeed 100000) so falls never reach damaging speed. In game, " + Bl1FallDamageExecHint(edition) + " once per session to apply it."
+                    : "Fall damage restored — patch.txt sets the fall-speed limit back to the game's 1200. In game, " + Bl1FallDamageExecHint(edition) + " (or restart the game) to apply it.";
+                if (backupPath != null)
+                {
+                    result.Message += " (backup: " + backupPath + ").";
+                    result.BackupPath = backupPath;
+                }
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                if (backupPath != null)
+                {
+                    try
+                    {
+                        File.Copy(backupPath, patchPath, true);
+                        return Bl1Fail(
+                            "writing the fall damage switch failed (" + ex.Message +
+                            "), so patch.txt was put back from its backup.");
+                    }
+                    catch
+                    {
+                    }
+                }
+
+                return Bl1Fail(
+                    "writing the fall damage switch failed (" + ex.Message + "). Nothing was changed.");
+            }
         }
 
         // ---- BL1 exe locator (installed label only) ----

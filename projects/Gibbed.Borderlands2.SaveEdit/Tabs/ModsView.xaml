@@ -519,6 +519,28 @@
                                    Margin="0,2,0,0"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Text="Fall Damage"
+                                   Margin="0,12,0,2"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="Borderlands 1 is the only game in the series where falling hurts you. This switch writes one set command into patch.txt that raises your fall-speed limit (MaxFallSpeed) far past anything a fall can reach, so the game's fall-damage math never triggers. It applies when you run exec patch.txt in game — bind it to a key in Text Mods below, or run it from the console each session. Restore sets the limit back to the game's 1200. honest note: Borderlands 1 also measures fall distance in code this switch can't reach — if a long fall still hurts after applying, that's the distance part, and it needs a deeper fix than a set command."
+                                   Margin="0,0,0,4"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Text="{Binding Path=Bl1FallDamageStatusText}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                        <StackPanel Style="{StaticResource ModsRowStyle}"
+                                    Margin="0,8,0,0">
+                            <Button x:Name="Bl1RemoveFallDamage"
+                                    Content="Remove Fall Damage"
+                                    Padding="8,4" />
+                            <Button x:Name="Bl1RestoreFallDamage"
+                                    Content="Restore Fall Damage"
+                                    Margin="8,0,0,0"
+                                    Padding="8,4" />
+                        </StackPanel>
                         <TextBlock Text="{Binding Path=Bl1StatusText}"
                                    Margin="0,10,0,0"
                                    TextWrapping="Wrap"
