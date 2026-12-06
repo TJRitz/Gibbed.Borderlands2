@@ -2778,6 +2778,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return "Spike Damage";
             }
 
+            if (attribute.IndexOf("PercentChanceToAbsorbLaser", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "Laser Absorb Chance";
+            }
+
+            if (attribute.IndexOf("PercentDamageToNegateWhenAmmoAbsorbed", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "Absorbed Damage Negated";
+            }
+
             if (attribute.IndexOf("AbsorbChance", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 return "Absorb Chance";

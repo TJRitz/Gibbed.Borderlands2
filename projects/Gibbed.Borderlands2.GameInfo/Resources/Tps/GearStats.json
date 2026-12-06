@@ -5286,16 +5286,6 @@
      "type": "scale"
     },
     {
-     "attribute": "D_Attributes.GrenadeMod.GrenadeDamage",
-     "base": 0,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IsSlag",
-     "type": "scale"
-    },
-    {
      "attribute": "D_Attributes.GrenadeMod.GrenadeModStatusEffectChanceModifier",
      "base": 0,
      "constraint": "Fire",
@@ -5323,16 +5313,6 @@
      "perGrade": 0.13,
      "shieldLevelOffset": null,
      "slot": "StatusEffectChanceModifier_Shock",
-     "type": "scale"
-    },
-    {
-     "attribute": "D_Attributes.GrenadeMod.GrenadeModStatusEffectChanceModifier",
-     "base": 0,
-     "constraint": "Slag",
-     "levelScaled": false,
-     "perGrade": 0.15,
-     "shieldLevelOffset": null,
-     "slot": "StatusEffectChanceModifier_Slag",
      "type": "scale"
     },
     {
@@ -8195,7 +8175,7 @@
      "constraint": null,
      "levelScaled": false,
      "perGrade": 0.000135,
-     "shieldLevelOffset": 0.12,
+     "shieldLevelOffset": 26.6667,
      "slot": "Special01",
      "type": "pre-add"
     },
@@ -8215,7 +8195,7 @@
      "constraint": "Laser",
      "levelScaled": false,
      "perGrade": 0.0003375,
-     "shieldLevelOffset": 0.12,
+     "shieldLevelOffset": 26.6667,
      "slot": "Special03",
      "type": "scale"
     },
@@ -8225,7 +8205,7 @@
      "constraint": null,
      "levelScaled": false,
      "perGrade": -0.00045,
-     "shieldLevelOffset": 0.12,
+     "shieldLevelOffset": 26.6667,
      "slot": "Special04",
      "type": "scale"
     }
@@ -8583,7 +8563,7 @@
     },
     {
      "attribute": "GD_Shields.Attributes.Attr_AsteroidBeltDamage",
-     "base": 16,
+     "base": 17,
      "constraint": null,
      "levelScaled": true,
      "perGrade": 1.6,
@@ -26103,6 +26083,11 @@
      "attribute": "D_Attributes.Weapon.WeaponBaseStatusEffectChanceModifier",
      "levelScaled": false,
      "value": 0.3
+    },
+    {
+     "attribute": "D_Attributes.Weapon.WeaponDamage",
+     "levelScaled": false,
+     "value": 1.06
     }
    ],
    "bonuses": [
@@ -33074,17 +33059,17 @@
      "restrictZoom": false,
      "slot": null,
      "type": "scale",
-     "value": 2
+     "value": 4
     },
     {
-     "attribute": "D_Attributes.Weapon.WeaponContinuousDamageScale",
+     "attribute": "D_Attributes.WeaponContinuousDamageResourcePool.ContinuousDamage_OnIdleRegenerationRate",
      "levelScaled": false,
      "postInit": false,
      "restrictManu": null,
      "restrictZoom": false,
      "slot": null,
      "type": "scale",
-     "value": -7
+     "value": 4
     },
     {
      "attribute": "D_Attributes.WeaponContinuousDamageResourcePool.ContinuousDamage_OnIdleRegenerationDelay",
@@ -35064,7 +35049,7 @@
      "restrictZoom": false,
      "slot": null,
      "type": "scale",
-     "value": -2
+     "value": 1
     },
     {
      "attribute": "D_Attributes.Weapon.WeaponFireInterval",
@@ -39306,7 +39291,7 @@
      "restrictZoom": false,
      "slot": null,
      "type": "pre-add",
-     "value": 0.1
+     "value": 1.0
     },
     {
      "attribute": "D_Attributes.DamageEnhancementModifiers.PlayerConvertDamageToHealingPercent",
@@ -39316,7 +39301,7 @@
      "restrictZoom": false,
      "slot": null,
      "type": "pre-add",
-     "value": 0.05
+     "value": 0.6
     }
    ],
    "name": "Probe",
@@ -42653,7 +42638,7 @@
      "value": 0.02
     }
    ],
-   "name": "Chère-amie",
+   "name": "Ch\u00e8re-amie",
    "slot": "Barrel"
   },
   "GD_Cork_Weap_SniperRifles.Barrel.SR_Barrel_Hyperion_Invader": {
@@ -43220,7 +43205,7 @@
   },
   "GD_Cork_Weap_SniperRifles.ManufacturerMaterials.Material_Maliwan_3_ChereAmie": {
    "effects": [],
-   "name": "Chère-amie",
+   "name": "Ch\u00e8re-amie",
    "slot": "Material"
   },
   "GD_Cork_Weap_SniperRifles.ManufacturerMaterials.Material_Vladof_3_TheMachine": {
