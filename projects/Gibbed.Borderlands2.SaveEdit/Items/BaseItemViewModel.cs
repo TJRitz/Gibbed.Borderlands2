@@ -114,9 +114,76 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // God-Roll verdict + Apply Best Legal Build (1.4.3):
+        // the verdict lives on the stat card and the button
+        // under it applies the analyzer's best legal part per
+        // slot — the Gear Browser's button, in the editor.
+        private GodRollResult _GodRollResult;
+        private bool _ShowGodRoll;
+
+        public bool ShowGodRoll
+        {
+            get { return this._ShowGodRoll; }
+            private set
+            {
+                if (this._ShowGodRoll == value)
+                {
+                    return;
+                }
+
+                this._ShowGodRoll = value;
+                this.NotifyOfPropertyChange(nameof(ShowGodRoll));
+            }
+        }
+
+        public void ApplyBestLegalBuild()
+        {
+            var result = this._GodRollResult;
+            if (result == null || this._IsCustomUnknown == true)
+            {
+                return;
+            }
+
+            foreach (var slot in result.Slots)
+            {
+                switch (slot.Slot)
+                {
+                    case "Alpha":
+                        if (this.AlphaPart != slot.BestPart) { this.AlphaPart = slot.BestPart; }
+                        break;
+                    case "Beta":
+                        if (this.BetaPart != slot.BestPart) { this.BetaPart = slot.BestPart; }
+                        break;
+                    case "Gamma":
+                        if (this.GammaPart != slot.BestPart) { this.GammaPart = slot.BestPart; }
+                        break;
+                    case "Delta":
+                        if (this.DeltaPart != slot.BestPart) { this.DeltaPart = slot.BestPart; }
+                        break;
+                    case "Epsilon":
+                        if (this.EpsilonPart != slot.BestPart) { this.EpsilonPart = slot.BestPart; }
+                        break;
+                    case "Zeta":
+                        if (this.ZetaPart != slot.BestPart) { this.ZetaPart = slot.BestPart; }
+                        break;
+                    case "Eta":
+                        if (this.EtaPart != slot.BestPart) { this.EtaPart = slot.BestPart; }
+                        break;
+                    case "Theta":
+                        if (this.ThetaPart != slot.BestPart) { this.ThetaPart = slot.BestPart; }
+                        break;
+                    case "Material":
+                        if (this.MaterialPart != slot.BestPart) { this.MaterialPart = slot.BestPart; }
+                        break;
+                }
+            }
+        }
+
         private void RefreshStats()
         {
             this.StatLines.Clear();
+            this._GodRollResult = null;
+            this.ShowGodRoll = false;
             if (this._IsCustomUnknown == true)
             {
                 this.StatNote = "Custom/modded item — no stat card for parts this editor doesn't know.";
@@ -148,6 +215,25 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 this.StatNote = stats.Message ?? string.Empty;
+
+                // God-Roll verdict on the card (1.4.3): same
+                // analyzer the Gear Browser uses, recomputed on
+                // every part change with the rest of the card.
+                try
+                {
+                    var godRoll = GodRollAnalyzer.AnalyzeItem(this._Item, level, overpower);
+                    this._GodRollResult = godRoll;
+                    this.ShowGodRoll = godRoll.Slots.Count > 0;
+                    foreach (var line in GodRollAnalyzer.ToStatLines(godRoll))
+                    {
+                        this.StatLines.Add(line);
+                    }
+                }
+                catch (Exception)
+                {
+                    // A rating failure never takes the stat card
+                    // down with it.
+                }
             }
             catch (Exception)
             {
@@ -231,7 +317,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             // computed from its parts and level.
             this.PropertyChanged += (sender, e) =>
             {
-                if (e.PropertyName != nameof(StatNote))
+                if (e.PropertyName != nameof(StatNote) &&
+                    e.PropertyName != nameof(ShowGodRoll))
                 {
                     this.RefreshStats();
                 }

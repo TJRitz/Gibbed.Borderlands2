@@ -597,6 +597,66 @@ namespace Gibbed.Borderlands2.SaveEdit
                    " preset parts already match.";
         }
 
+        // Stat-card lines for the slot editor (1.4.3, Terry:
+        // "where is the god roll button inside the gear
+        // editor?"). The verdict lives on the Backpack/Bank
+        // stat card now, not only in the Gear Browser: rating +
+        // percentage up front, the weak link (or the all-best
+        // note) as the detail, TJ's Perfect match on its own
+        // line. Unratable gear says so instead of vanishing.
+        public static List<GearStatLine> ToStatLines(GodRollResult result)
+        {
+            var lines = new List<GearStatLine>();
+            if (result == null)
+            {
+                return lines;
+            }
+
+            if (string.IsNullOrEmpty(result.Message) == false)
+            {
+                lines.Add(new GearStatLine
+                {
+                    Label = "God Roll",
+                    Value = "Not Rated",
+                    Detail = result.Message,
+                });
+                return lines;
+            }
+
+            var detail = result.WeakLink != null
+                ? "Weak link: " + result.WeakLink.Slot + " (" +
+                  HybridViewModel.FriendlyPartName(result.WeakLink.CurrentPart) +
+                  "). Best legal pick: " +
+                  HybridViewModel.FriendlyPartName(result.WeakLink.BestPart) +
+                  " (+" + result.WeakLink.GainPercent.ToString("0.0", CultureInfo.InvariantCulture) +
+                  "% score)."
+                : "Every slot is already the best legal pick.";
+            if (string.IsNullOrEmpty(result.ItemNote) == false)
+            {
+                detail += " " + result.ItemNote;
+            }
+
+            lines.Add(new GearStatLine
+            {
+                Label = "God Roll",
+                Value = result.Rating + " — " +
+                        (result.OverallRatio * 100).ToString("0.0", CultureInfo.InvariantCulture) + "%",
+                Detail = detail,
+            });
+
+            if (string.IsNullOrEmpty(result.PerfectNote) == false)
+            {
+                lines.Add(new GearStatLine
+                {
+                    Label = "TJ's Perfect",
+                    Value = result.PerfectNote,
+                    Detail = string.Empty,
+                });
+            }
+
+            return lines;
+        }
+
         public static string Describe(GodRollResult result)
         {
             if (result == null)

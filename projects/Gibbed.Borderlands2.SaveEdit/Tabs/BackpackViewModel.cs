@@ -2042,6 +2042,31 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NewItemPickerIsOpen = false;
         }
 
+        // Added 2026-12-06 (1.4.3): Apply Best Legal Build in
+        // the editor — the Gear Browser's button, on the stat
+        // card. Sets every part slot of the selected gear to
+        // the God-Roll analyzer's best legal part; the card
+        // and verdict refresh through the part setters, and
+        // the edits mark the save dirty like any part change.
+        // TJ's Presets stay separate: those are Terry's
+        // personal perfect definitions, this is the stat
+        // engine's best legal build.
+        public void ApplyBestLegalBuild()
+        {
+            var weapon = this.SelectedSlot as BaseWeaponViewModel;
+            if (weapon != null)
+            {
+                weapon.ApplyBestLegalBuild();
+                return;
+            }
+
+            var item = this.SelectedSlot as BaseItemViewModel;
+            if (item != null)
+            {
+                item.ApplyBestLegalBuild();
+            }
+        }
+
         // Added 2026-12-01: the weapon/item browser window. Add
         // actions land through the same slot paths as the pickers.
         public void OpenGearBrowser()
@@ -3394,13 +3419,13 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var result = ThemedMessageBox.Show(
                 string.Format(
-                    "copy everything from '{0}' or just the main parts?\n\n" +
-                    "yes = everything ({1})\n" +
-                    "no = main parts only ({2})",
+                    "Copy everything from '{0}', or just the main parts?\n\n" +
+                    "Yes = everything ({1})\n" +
+                    "No = main parts only ({2})",
                     sourceName,
                     everythingNote,
                     mainPartsNote),
-                "sync parts",
+                "Sync Parts",
                 MessageBoxButton.YesNoCancel,
                 MessageBoxImage.Question);
             if (result == MessageBoxResult.Yes)

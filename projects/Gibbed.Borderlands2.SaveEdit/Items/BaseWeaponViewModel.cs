@@ -145,7 +145,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             // grade change recomputes it.
             this.PropertyChanged += (sender, e) =>
             {
-                if (e.PropertyName != nameof(StatNote))
+                if (e.PropertyName != nameof(StatNote) &&
+                    e.PropertyName != nameof(ShowGodRoll))
                 {
                     this.RefreshStats();
                 }
@@ -173,9 +174,76 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // God-Roll verdict + Apply Best Legal Build (1.4.3):
+        // the verdict lives on the stat card and the button
+        // under it applies the analyzer's best legal part per
+        // slot — the Gear Browser's button, in the editor.
+        private GodRollResult _GodRollResult;
+        private bool _ShowGodRoll;
+
+        public bool ShowGodRoll
+        {
+            get { return this._ShowGodRoll; }
+            private set
+            {
+                if (this._ShowGodRoll == value)
+                {
+                    return;
+                }
+
+                this._ShowGodRoll = value;
+                this.NotifyOfPropertyChange(nameof(ShowGodRoll));
+            }
+        }
+
+        public void ApplyBestLegalBuild()
+        {
+            var result = this._GodRollResult;
+            if (result == null || this._IsCustomUnknown == true)
+            {
+                return;
+            }
+
+            foreach (var slot in result.Slots)
+            {
+                switch (slot.Slot)
+                {
+                    case "Body":
+                        if (this.BodyPart != slot.BestPart) { this.BodyPart = slot.BestPart; }
+                        break;
+                    case "Grip":
+                        if (this.GripPart != slot.BestPart) { this.GripPart = slot.BestPart; }
+                        break;
+                    case "Barrel":
+                        if (this.BarrelPart != slot.BestPart) { this.BarrelPart = slot.BestPart; }
+                        break;
+                    case "Sight":
+                        if (this.SightPart != slot.BestPart) { this.SightPart = slot.BestPart; }
+                        break;
+                    case "Stock":
+                        if (this.StockPart != slot.BestPart) { this.StockPart = slot.BestPart; }
+                        break;
+                    case "Elemental":
+                        if (this.ElementalPart != slot.BestPart) { this.ElementalPart = slot.BestPart; }
+                        break;
+                    case "Accessory #1":
+                        if (this.Accessory1Part != slot.BestPart) { this.Accessory1Part = slot.BestPart; }
+                        break;
+                    case "Accessory #2":
+                        if (this.Accessory2Part != slot.BestPart) { this.Accessory2Part = slot.BestPart; }
+                        break;
+                    case "Material":
+                        if (this.MaterialPart != slot.BestPart) { this.MaterialPart = slot.BestPart; }
+                        break;
+                }
+            }
+        }
+
         private void RefreshStats()
         {
             this.StatLines.Clear();
+            this._GodRollResult = null;
+            this.ShowGodRoll = false;
             if (this._IsCustomUnknown == true)
             {
                 this.StatNote = "Custom/modded gun — no stat card for parts this editor doesn't know.";
@@ -207,6 +275,25 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 this.StatNote = stats.Message ?? string.Empty;
+
+                // God-Roll verdict on the card (1.4.3): same
+                // analyzer the Gear Browser uses, recomputed on
+                // every part change with the rest of the card.
+                try
+                {
+                    var godRoll = GodRollAnalyzer.Analyze(this._Weapon, level, overpower);
+                    this._GodRollResult = godRoll;
+                    this.ShowGodRoll = godRoll.Slots.Count > 0;
+                    foreach (var line in GodRollAnalyzer.ToStatLines(godRoll))
+                    {
+                        this.StatLines.Add(line);
+                    }
+                }
+                catch (Exception)
+                {
+                    // A rating failure never takes the stat card
+                    // down with it.
+                }
             }
             catch (Exception)
             {
