@@ -2529,15 +2529,29 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (effect.Init.StartsWith("Init_PlayerSlamMaxDamage", StringComparison.Ordinal) == true)
             {
+                // Real game formula, extracted from Startup.upk
+                // (GD_MoonItems.Misc.Init_PlayerSlamMaxDamage and
+                // GD_Balance_HealthAndDamage.Init_PlayerSlamDamage):
+                //   SlamDamage = 0.00005 * Scaler^(1 + itemLevel)
+                //   MaxSlam    = SlamDamage * 1400^2.1
+                //   Juggernaut = MaxSlam * (1 + 0.012 * itemLevel) + 1
+                // The effect's ScaleConstant (1.0 elemental, 1.2
+                // non-elemental) applies on top.
                 var constants = GearStatsData.TpsBalanceConstants;
                 if (constants.HasHealthShieldConstants == false)
                 {
                     return null;
                 }
 
-                return constants.UniversalBalanceMultiplierHealthShields.Value *
-                       Math.Pow(constants.UniversalBalanceScaler.Value, itemLevel) *
-                       effect.ScaleConstant;
+                var maxSlam = 0.00005 *
+                              Math.Pow(constants.UniversalBalanceScaler.Value, 1 + itemLevel) *
+                              Math.Pow(1400.0, 2.1);
+                if (effect.Init == "Init_PlayerSlamMaxDamage_Juggernaut")
+                {
+                    maxSlam = maxSlam * (1.0 + 0.012 * itemLevel) + 1.0;
+                }
+
+                return maxSlam * effect.ScaleConstant;
             }
 
             switch (effect.Init)
