@@ -13,6 +13,9 @@
                     Value="#121212" />
         </Style>
     </d:DesignerProperties.DesignStyle>
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </UserControl.Resources>
     <StackPanel Margin="4">
         <TextBlock Text="{Binding Path=EditionText}"
                    FontWeight="Bold"
@@ -139,9 +142,18 @@
             </StackPanel>
         </Grid>
 
-        <TextBlock Text="Ammo pools — remaining ammo and SDU level per pool. All eight pools show; one you have not picked up ammo for yet sits at 0 — type a number to give yourself that ammo. Holds is how much the pool can carry at its SDU level: type past it and the game clamps the pool down to Holds when the save loads (the note says the SDU level that holds your number, or the pool's most). Vehicle types: 0 = rocket launcher, 1 = machine gun."
+        <TextBlock Text="Ammo pools — remaining ammo and SDU level per pool. All eight pools show; one you have not picked up ammo for yet sits at 0 — type a number to give yourself that ammo. Holds is how much the pool can carry at its SDU level: type past it and the game clamps the pool down to Holds when the save loads — a warning appears under the grid naming the SDU level that holds your number, or the pool's most. Holds counts SDU levels up to 6, or up to 1000 while the Bottomless Ammo Pools switch is on (Mods → Game Patches). Vehicle types: 0 = rocket launcher, 1 = machine gun."
                    Margin="0,10,0,4"
                    TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+            <Button x:Name="FillBottomlessAmmo"
+                    Content="Fill Bottomless Ammo"
+                    Padding="8,4" />
+        </StackPanel>
+        <TextBlock Text="{Binding Path=BottomlessAmmoNoteText}"
+                   Margin="0,0,0,4"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjTextMuted}" />
         <DataGrid ItemsSource="{Binding Path=AmmoPools}"
                   AutoGenerateColumns="False"
                   CanUserAddRows="False"
@@ -165,17 +177,18 @@
                                     Binding="{Binding Path=SduLevelText}"
                                     EditingElementStyle="{StaticResource TjGridEditingTextBoxStyle}"
                                     Width="90" />
-                <DataGridTemplateColumn Header="Note"
-                                        Width="*">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding Path=CapacityNote}"
-                                       TextWrapping="Wrap"
-                                       Foreground="{DynamicResource TjTextMuted}" />
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
+        <Border BorderBrush="{DynamicResource TjBorder}"
+                BorderThickness="1"
+                CornerRadius="4"
+                Background="{DynamicResource TjSurface}"
+                Margin="0,6,0,0"
+                Padding="8,6"
+                Visibility="{Binding Path=HasAmmoWarnings, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <TextBlock Text="{Binding Path=AmmoWarningText}"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}" />
+        </Border>
     </StackPanel>
 </UserControl>

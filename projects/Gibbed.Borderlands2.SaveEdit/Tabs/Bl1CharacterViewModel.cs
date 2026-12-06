@@ -36,6 +36,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         private string _EditionText = "No save open";
         private string _SaveIdentityText = string.Empty;
 
+        // The SDU clamp the Holds column counts with: 6
+        // stock, 1000 while the Bottomless Ammo Pools
+        // Game Patch is on for this save's edition. Read
+        // from patch.txt on import (GamePatcher); unknown
+        // or off reads as the stock 6.
+        private int _TotalUpgradeCount = Bl1Data.AmmoSduMaxLevel;
+        private bool _BottomlessPoolsOn;
+
         public ObservableCollection<Bl1AmmoPoolRow> AmmoPools { get; } =
             new ObservableCollection<Bl1AmmoPoolRow>();
 
@@ -310,6 +318,26 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.AmmoPools.Add(new Bl1AmmoPoolRow(pool, true));
             }
 
+            // Holds counts SDU levels up to the game's
+            // TotalUpgradeCount: 6 stock, 1000 while the
+            // Bottomless Ammo Pools patch is on for this
+            // save's edition (read from patch.txt).
+            this._BottomlessPoolsOn = GamePatcher.GetBl1BottomlessPoolsOn(
+                save.IsEnhanced == true
+                    ? GamePatcher.Bl1Edition.Enhanced
+                    : GamePatcher.Bl1Edition.Original) == true;
+            this._TotalUpgradeCount = this._BottomlessPoolsOn == true
+                ? Bl1Data.BottomlessTotalUpgradeCount
+                : Bl1Data.AmmoSduMaxLevel;
+            foreach (var row in this.AmmoPools)
+            {
+                row.TotalUpgradeCount = this._TotalUpgradeCount;
+                row.PropertyChanged += (sender, e) => this.RefreshAmmoWarnings();
+            }
+
+            this.RefreshAmmoWarnings();
+            this.NotifyOfPropertyChange(nameof(BottomlessAmmoNoteText));
+
             this.EditionText = save.IsEnhanced == true
                 ? "GOTY Enhanced (revision " + save.Revision + ")"
                 : "Original 2009 GOTY (revision " + save.Revision + ")";
@@ -372,6 +400,82 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Clamp warnings for the area under the ammo
+        // grid: one plain-words line per pool whose
+        // Remaining is past what it holds (the row's
+        // CapacityWarningText). Empty — and the area
+        // collapsed — while every pool fits, boundary
+        // equal included. Recomputed on every row edit,
+        // so fixing a pool clears its line at once.
+        private string _AmmoWarningText = string.Empty;
+
+        public string AmmoWarningText
+        {
+            get { return this._AmmoWarningText; }
+        }
+
+        public bool HasAmmoWarnings
+        {
+            get { return this._AmmoWarningText.Length > 0; }
+        }
+
+        private void RefreshAmmoWarnings()
+        {
+            var lines = new List<string>();
+            foreach (var row in this.AmmoPools)
+            {
+                var warning = row.CapacityWarningText;
+                if (warning.Length > 0)
+                {
+                    lines.Add(warning);
+                }
+            }
+
+            this._AmmoWarningText = string.Join("\n", lines.ToArray());
+            this.NotifyOfPropertyChange(nameof(AmmoWarningText));
+            this.NotifyOfPropertyChange(nameof(HasAmmoWarnings));
+        }
+
+        // Plain-words state of the Bottomless preset:
+        // what it writes, and that the raised capacities
+        // only hold in game while the Bottomless Ammo
+        // Pools switch is on. Without the switch the
+        // game clamps SDU levels back to 6 on load —
+        // pools stay full at their normal sizes, nothing
+        // breaks.
+        public string BottomlessAmmoNoteText
+        {
+            get
+            {
+                return this._BottomlessPoolsOn == true
+                    ? "Bottomless Ammo Pools is on (Mods → Game Patches), so Holds counts SDU levels up to 1000. Fill Bottomless Ammo sets every pool to SDU level 1000, filled to the top — run exec patch.txt in game once per session and the pools hold it."
+                    : "Fill Bottomless Ammo sets every pool to SDU level 1000, filled to the top. It needs the Bottomless Ammo Pools switch on (Mods → Game Patches) plus exec patch.txt in game; without the switch the game clamps SDU levels back to 6 on load — pools stay full at their normal sizes, nothing breaks.";
+            }
+        }
+
+        // One-click preset for the Bottomless Ammo Pools
+        // patch: every canonical pool to SDU level 1000
+        // with Remaining at its full raised capacity
+        // (SMG 180,360). Non-canonical pools a modded
+        // save carries are left alone — no capacity is
+        // invented for those. Warn-only honest: the
+        // values write either way; the game only honors
+        // them while the switch is on (see the note).
+        public void FillBottomlessAmmo()
+        {
+            foreach (var row in this.AmmoPools)
+            {
+                var fill = Bl1Data.BottomlessFillRemaining(row.PoolRecord.Pool);
+                if (fill < 0)
+                {
+                    continue;
+                }
+
+                row.SduLevel = Bl1Data.BottomlessPresetSduLevel;
+                row.Remaining = fill;
+            }
+        }
+
         public void ClearData()
         {
             this.CharacterName = string.Empty;
@@ -393,6 +497,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.VehicleType2 = 0;
             this.CurrentLocation = string.Empty;
             this.AmmoPools.Clear();
+            this.RefreshAmmoWarnings();
+            this._BottomlessPoolsOn = false;
+            this._TotalUpgradeCount = Bl1Data.AmmoSduMaxLevel;
+            this.NotifyOfPropertyChange(nameof(BottomlessAmmoNoteText));
             this.EditionText = "No save open";
             this.SaveIdentityText = string.Empty;
         }
@@ -414,6 +522,24 @@ namespace Gibbed.Borderlands2.SaveEdit
         private readonly Bl1AmmoPool _Pool;
         private float _Remaining;
         private int _SduLevel;
+        private int _TotalUpgradeCount = Bl1Data.AmmoSduMaxLevel;
+
+        // The SDU clamp Holds counts with (6 stock, 1000
+        // while the Bottomless Ammo Pools patch is on).
+        // The view model sets it on import from the
+        // patch.txt state for the save's edition.
+        public int TotalUpgradeCount
+        {
+            get { return this._TotalUpgradeCount; }
+            set
+            {
+                if (this._TotalUpgradeCount != value)
+                {
+                    this._TotalUpgradeCount = value;
+                    this.NotifyCapacity();
+                }
+            }
+        }
 
         public Bl1AmmoPoolRow(Bl1AmmoPool pool, bool inSave)
         {
@@ -502,8 +628,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // How much this pool can hold at its SDU level
         // (Bl1Data.TryGetAmmoCapacity, from the game's own
-        // pool definitions). "—" for a pool the game data
-        // does not name; no capacity is invented for those.
+        // pool definitions), counting SDU levels up to
+        // the effective TotalUpgradeCount — 6 stock, 1000
+        // while the Bottomless Ammo Pools patch is on.
+        // "—" for a pool the game data does not name; no
+        // capacity is invented for those.
         public string CapacityText
         {
             get
@@ -511,9 +640,44 @@ namespace Gibbed.Borderlands2.SaveEdit
                 int capacity;
                 int maxCapacity;
                 return Bl1Data.TryGetAmmoCapacity(
-                    this._Pool.Pool, this._SduLevel, out capacity, out maxCapacity) == true
+                    this._Pool.Pool, this._SduLevel, this._TotalUpgradeCount,
+                    out capacity, out maxCapacity) == true
                     ? GridNumberText.FormatCount(capacity)
                     : "—";
+            }
+        }
+
+        // True exactly when the typed amount is past
+        // what the pool holds — Remaining equal to the
+        // capacity fits, so the boundary reads false.
+        public bool ExceedsCapacity
+        {
+            get
+            {
+                int capacity;
+                int maxCapacity;
+                return Bl1Data.TryGetAmmoCapacity(
+                    this._Pool.Pool, this._SduLevel, this._TotalUpgradeCount,
+                    out capacity, out maxCapacity) == true &&
+                    this._Remaining > capacity;
+            }
+        }
+
+        // This pool's line in the warning area under the
+        // grid: the clamp note prefixed with the pool's
+        // short name, empty while the pool fits.
+        public string CapacityWarningText
+        {
+            get
+            {
+                var note = this.CapacityNote;
+                if (note.Length == 0)
+                {
+                    return string.Empty;
+                }
+
+                return this.ShortName + ": " +
+                    char.ToLowerInvariant(note[0]) + note.Substring(1);
             }
         }
 
@@ -522,7 +686,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         // game clamps Remaining to capacity on load
         // (Terry's field test: 9999 at SDU 0 showed 200);
         // the editor still writes the typed number — the
-        // note explains, it never rewrites.
+        // note explains, it never rewrites. Past the
+        // stock SDU 6 ceiling the note names the
+        // Bottomless Ammo Pools switch, which raises the
+        // cap to 1000.
         public string CapacityNote
         {
             get
@@ -530,7 +697,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 int capacity;
                 int maxCapacity;
                 if (Bl1Data.TryGetAmmoCapacity(
-                    this._Pool.Pool, this._SduLevel, out capacity, out maxCapacity) == false)
+                    this._Pool.Pool, this._SduLevel, this._TotalUpgradeCount,
+                    out capacity, out maxCapacity) == false)
                 {
                     return string.Empty;
                 }
@@ -541,17 +709,26 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 var needed = Bl1Data.AmmoSduLevelNeeded(this._Pool.Pool, this._Remaining);
-                if (needed >= 0 && needed <= Bl1Data.AmmoSduMaxLevel)
+                if (needed >= 0 && needed <= this._TotalUpgradeCount)
                 {
                     return "The game will clamp this to " + GridNumberText.FormatCount(capacity) +
                         ". Raise the SDU level to " + GridNumberText.FormatCount(needed) +
                         " to hold " + GridNumberText.FormatAmount(this._Remaining) + ".";
                 }
 
+                if (this._TotalUpgradeCount <= Bl1Data.AmmoSduMaxLevel)
+                {
+                    return "The game will clamp this to " + GridNumberText.FormatCount(capacity) +
+                        ". " + this.ShortName + " holds at most " +
+                        GridNumberText.FormatCount(maxCapacity) + ", at SDU level " +
+                        GridNumberText.FormatCount(Bl1Data.AmmoSduMaxLevel) +
+                        " — turn on Bottomless Ammo Pools (Mods → Game Patches) to raise the cap.";
+                }
+
                 return "The game will clamp this to " + GridNumberText.FormatCount(capacity) +
                     ". " + this.ShortName + " holds at most " +
                     GridNumberText.FormatCount(maxCapacity) + ", at SDU level " +
-                    GridNumberText.FormatCount(Bl1Data.AmmoSduMaxLevel) + ".";
+                    GridNumberText.FormatCount(this._TotalUpgradeCount) + ".";
             }
         }
 
@@ -581,6 +758,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             this.NotifyOfPropertyChange(nameof(CapacityText));
             this.NotifyOfPropertyChange(nameof(CapacityNote));
+            this.NotifyOfPropertyChange(nameof(ExceedsCapacity));
+            this.NotifyOfPropertyChange(nameof(CapacityWarningText));
         }
 
         // The grid binds to text, never the raw float: the

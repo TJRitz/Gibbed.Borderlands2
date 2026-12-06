@@ -212,6 +212,16 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
             new[] { 3, 1 },
         };
 
+        // The Bottomless Ammo Pools Game Patch raises
+        // ResourcePoolDefinition.TotalUpgradeCount from 6
+        // to 1000, and both capacity clamps read that
+        // count live — so with the patch on, SDU levels
+        // hold capacity up to 1000 (SMG 180,360). The
+        // preset writes SDU 1000 filled to the top.
+        public const int BottomlessTotalUpgradeCount = 1000;
+
+        public const int BottomlessPresetSduLevel = 1000;
+
         // Capacity of a canonical pool at an SDU level
         // (the level clamps to 0..6 the way the game
         // clamps it), plus the pool's SDU-6 ceiling.
@@ -220,6 +230,22 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
         // those.
         public static bool TryGetAmmoCapacity(
             string poolPath, int sduLevel, out int capacity, out int maxCapacity)
+        {
+            return TryGetAmmoCapacity(
+                poolPath, sduLevel, AmmoSduMaxLevel,
+                out capacity, out maxCapacity);
+        }
+
+        // Capacity under a given TotalUpgradeCount: the
+        // level clamps to 0..totalUpgradeCount (the
+        // game's GetUpgradeLevel Min/Max), capacity is
+        // BaseMaxValue + clamped level × per-level
+        // amount, and maxCapacity is the ceiling at the
+        // full count. Stock count is 6; the Bottomless
+        // Ammo Pools patch raises it to 1000.
+        public static bool TryGetAmmoCapacity(
+            string poolPath, int sduLevel, int totalUpgradeCount,
+            out int capacity, out int maxCapacity)
         {
             capacity = 0;
             maxCapacity = 0;
@@ -232,14 +258,31 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
             {
                 if (string.Equals(poolPath, AmmoPools[i].Value, StringComparison.OrdinalIgnoreCase) == true)
                 {
-                    var level = ClampCapacity(sduLevel, AmmoSduMaxLevel);
+                    var level = ClampCapacity(sduLevel, totalUpgradeCount);
                     capacity = _AmmoPoolCapacities[i][0] + level * _AmmoPoolCapacities[i][1];
-                    maxCapacity = _AmmoPoolCapacities[i][0] + AmmoSduMaxLevel * _AmmoPoolCapacities[i][1];
+                    maxCapacity = _AmmoPoolCapacities[i][0] + totalUpgradeCount * _AmmoPoolCapacities[i][1];
                     return true;
                 }
             }
 
             return false;
+        }
+
+        // The Bottomless preset's Remaining for a pool:
+        // full capacity at SDU 1000 under the patched
+        // TotalUpgradeCount 1000 (SMG 180,360, grenade
+        // 1,003, rocket 8,024). -1 for a pool the game
+        // data does not name.
+        public static int BottomlessFillRemaining(string poolPath)
+        {
+            int capacity;
+            int maxCapacity;
+            return TryGetAmmoCapacity(
+                poolPath, BottomlessPresetSduLevel,
+                BottomlessTotalUpgradeCount,
+                out capacity, out maxCapacity) == true
+                ? capacity
+                : -1;
         }
 
         // The SDU level a pool needs to hold an amount:
