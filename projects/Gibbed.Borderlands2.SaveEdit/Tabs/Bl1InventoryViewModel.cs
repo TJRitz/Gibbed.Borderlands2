@@ -102,7 +102,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                 ? ((Bl1Weapon)obj).Parts
                 : ((Bl1Item)obj).Parts;
 
-            foreach (var line in Bl1Data.StatCardFor(parts, row.IsWeapon))
+            // Computed finals from the extracted game formulas
+            // (2026-12-06 verification): weapons, shields,
+            // grenade mods and command decks compute real card
+            // numbers; anything else totals what the parts add.
+            var computed = row.IsWeapon == true
+                ? Bl1Data.ComputedWeaponCard(parts, obj.Quality, obj.LevelIndex, this.IsEnhanced)
+                : Bl1Data.ComputedItemCard(parts, obj.Quality, obj.LevelIndex, this.IsEnhanced);
+            var cardLines = computed ?? Bl1Data.StatCardFor(parts, row.IsWeapon);
+            foreach (var line in cardLines)
             {
                 this.StatLines.Add(new GearStatLine
                 {
@@ -112,8 +120,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 });
             }
 
-            this.StatCardNote =
-                "Combined part modifiers. Borderlands 1 keeps base stats in the weapon type, so finals need one in-game card reading to calibrate.";
+            this.StatCardNote = computed != null
+                ? "Computed from the game's own formulas and the parts — verified against the extracted game code."
+                : "Totals of what the parts add.";
         }
 
         private void OnStatCardRowChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)

@@ -162,7 +162,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Command.Brick_Torgue_Ogre",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponFireRate|MT_Scale|-0.3|-0.05|Weapon_Is_Shotgun",
+   "SlotEffect_1": "Uncommon1|WeaponDamage|MT_Scale|0.15|0.03|Weapon_Is_Shotgun",
+   "SlotEffect_2": "Uncommon2|PlayerCurrentWeaponAmmoRegenerationMultiplier|MT_PostAdd|1|1|Weapon_Is_Shotgun",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Brick_RapidReload|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Brick_Revenge|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Brick_Diehard|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -176,7 +183,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Command.Lilith_Hyperion_Specter",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|PlayerCriticalHitBonus|MT_Scale|0.5|0.05|Weapon_Is_Sniper_Rifle",
+   "SlotEffect_1": "Uncommon1|AccuracyMinValue|MT_Scale|-0.3|-0.06|Weapon_Is_Sniper_Rifle",
+   "SlotEffect_2": "Uncommon2|PlayerCurrentWeaponAmmoRegenerationMultiplier|MT_PostAdd|1|1|Weapon_Is_Sniper_Rifle",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Lilith_Slayer|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Lilith_Enforcer|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Lilith_HighVelocity|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -190,7 +204,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Command.Mordecai_SandS_Truxican",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|InstigatedMeleeDamageModifier|MT_Scale|0.3|0.06|",
+   "SlotEffect_1": "Uncommon1|ReceivedBulletDamageModifier|MT_Scale|-0.12|-0.03|",
+   "SlotEffect_2": "Uncommon2|HealthMaxValue|MT_Scale|0.2|0.04|",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Mordecai_LethalStrike|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Mordecai_RiotousRemedy|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Mordecai_Deadly|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "sample-verified",
   "rarity": "2",
@@ -204,7 +225,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Command.Roland_Dahl_Marine",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponReloadSpeed|MT_Scale|-0.15|-0.03|Weapon_Is_RocketLauncher",
+   "SlotEffect_1": "Uncommon1|WeaponFireRate|MT_Scale|-0.2|-0.04|Weapon_Is_RocketLauncher",
+   "SlotEffect_2": "Uncommon2|PlayerCurrentWeaponAmmoRegenerationMultiplier|MT_PostAdd|1|1|Weapon_Is_RocketLauncher",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Roland_Overload|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Roland_Grenadier|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Roland_Cauterize|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "sample-verified",
   "rarity": "2",
@@ -218,7 +246,12 @@
   "path": "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_All_Gearbox",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.12|0.056|Weapon_Is_Gearbox",
+   "SlotEffect_1": "Uncommon1|WeaponSpread|MT_Scale|-0.22|-0.05|Weapon_Is_Gearbox",
+   "SlotEffect_2": "Uncommon2|WeaponClipSize|MT_Scale|0.15|0.03|Weapon_Is_Gearbox",
+   "SlotUpgrade_0": "Common|0|1",
+   "SlotUpgrade_1": "Common2|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -232,7 +265,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_Brick_Pangolin",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost6_Legendary",
-   "Rarity": "Balance"
+   "Rarity": "Balance",
+   "SlotEffect_0": "Common|ShieldOnIdleRegenerationDelay|MT_Scale|-0.1|-0.05|Shield_Is_Pangolin",
+   "SlotEffect_1": "Uncommon1|ShieldOnIdleRegenerationRate|MT_Scale|-0.2|-0.04|Shield_Is_Pangolin",
+   "SlotEffect_2": "Uncommon2|ShieldMaxValue|MT_Scale|0.1|0.02|Shield_Is_Pangolin",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Brick_Safeguard|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Brick_Diehard|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Brick_Unbreakable|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "Balance",
@@ -246,7 +286,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_Brick_Tediore",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Tediore",
+   "SlotEffect_1": "Uncommon1|ShieldMaxValue|MT_Scale|0.1|0.025|Shield_Is_Tediore",
+   "SlotEffect_2": "Uncommon2|WeaponSpread|MT_Scale|-0.2|-0.04|Weapon_Is_Tediore",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Brick_ShortFuse|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Brick_Diehard|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Brick_RapidReload|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -260,7 +307,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_Brick_Torgue",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Torgue",
+   "SlotEffect_1": "Uncommon1|ShieldMaxValue|MT_Scale|0.1|0.025|Shield_Is_Torgue",
+   "SlotEffect_2": "Uncommon2|InstigatedGrenadeDamageModifier|MT_Scale|0.1|0.02|GrenadeMod_Is_Torgue",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Brick_Endowed|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Brick_HeavyHanded|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Brick_CastIron|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "sample-verified",
   "rarity": "2",
@@ -274,7 +328,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_Lilith_Dahl",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Dahl",
+   "SlotEffect_1": "Uncommon1|ShieldMaxValue|MT_Scale|0.1|0.025|Shield_Is_Dahl",
+   "SlotEffect_2": "Uncommon2|WeaponClipSize|MT_Scale|0.15|0.03|Weapon_Is_Dahl",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Lilith_Quicksilver|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Lilith_HighVelocity|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Lilith_DramaticEntrance|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -288,7 +349,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_Lilith_Eridian",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Eridian",
+   "SlotEffect_1": "Uncommon1|WeaponClipSize|MT_Scale|0.15|0.03|Weapon_Is_Eridian",
+   "SlotEffect_2": "Uncommon2|CooldownRate|MT_Scale|0.15|0.03|Weapon_Is_Eridian",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Lilith_Radiance|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Lilith_InnerGlow|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Lilith_Phoenix|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "sample-verified",
   "rarity": "2",
@@ -302,7 +370,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_Lilith_Maliwan",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Maliwan",
+   "SlotEffect_1": "Uncommon1|ShieldMaxValue|MT_Scale|0.1|0.025|Shield_Is_Maliwan",
+   "SlotEffect_2": "Uncommon2|WeaponClipSize|MT_Scale|0.15|0.03|Weapon_Is_Maliwan",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Lilith_Spark|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Lilith_Radiance|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Lilith_Phoenix|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -316,7 +391,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_Mordecai_Anshin",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|ShieldMaxValue|MT_Scale|0.1|0.02|Shield_Is_Anshin",
+   "SlotEffect_1": "Uncommon1|ShieldOnIdleRegenerationRate|MT_Scale|-0.2|-0.04|Shield_Is_Anshin",
+   "SlotEffect_2": "Uncommon2|ShieldOnIdleRegenerationDelay|MT_Scale|-0.1|-0.02|Shield_Is_Anshin",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Mordecai_RiotousRemedy|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Mordecai_OutForBlood|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Mordecai_Trespass|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -330,7 +412,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_Mordecai_Hyperion",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Hyperion",
+   "SlotEffect_1": "Uncommon1|ShieldOnIdleRegenerationDelay|MT_Scale|-0.1|-0.02|Shield_Is_Hyperion",
+   "SlotEffect_2": "Uncommon2|InstigatedGrenadeDamageModifier|MT_Scale|0.1|0.02|GrenadeMod_Is_Hyperion",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Mordecai_Focus|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Mordecai_RiotousRemedy|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Mordecai_Killer|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -344,7 +433,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_Mordecai_Jakobs",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Jakobs",
+   "SlotEffect_1": "Uncommon1|WeaponSpread|MT_Scale|-0.3|-0.06|Weapon_Is_Jakobs",
+   "SlotEffect_2": "Uncommon2|WeaponReloadSpeed|MT_Scale|-0.2|-0.04|Weapon_Is_Jakobs",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Mordecai_GunCrazy|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Mordecai_Focus|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Mordecai_Deadly|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -358,7 +454,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_Roland_Atlas",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Atlas",
+   "SlotEffect_1": "Uncommon1|ShieldMaxValue|MT_Scale|0.1|0.025|Shield_Is_Atlas",
+   "SlotEffect_2": "Uncommon2|WeaponSpread|MT_Scale|-0.3|-0.06|Weapon_Is_Atlas",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Roland_Fitness|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Roland_Grit|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Roland_Impact|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -372,7 +475,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_Roland_SandS",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_SandS",
+   "SlotEffect_1": "Uncommon1|ShieldMaxValue|MT_Scale|0.1|0.025|Shield_Is_SandS",
+   "SlotEffect_2": "Uncommon2|WeaponReloadSpeed|MT_Scale|-0.2|-0.04|Weapon_Is_SandS",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Roland_MetalStorm|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Roland_Overload|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Roland_Assault|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -386,7 +496,14 @@
   "path": "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_Roland_Vladof",
   "props": {
    "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Vladof",
+   "SlotEffect_1": "Uncommon1|ShieldOnIdleRegenerationDelay|MT_Scale|-0.1|-0.02|Shield_Is_Vladof",
+   "SlotEffect_2": "Uncommon2|WeaponReloadSpeed|MT_Scale|-0.2|-0.04|Weapon_Is_Vladof",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Roland_Cauterize|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Roland_Defense|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Roland_Grenadier|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -822,7 +939,8 @@
    "Anshin(1)": "21",
    "Anshin(2)": "31",
    "Anshin(3)": "41",
-   "Anshin(4)": "50"
+   "Anshin(4)": "50",
+   "DamageScale": "1"
   },
   "provenance": "data-table",
   "slot": "type",
@@ -1234,7 +1352,10 @@
   "partName": "OC",
   "path": "dlc3_gd_item_UniqueParts.Shield.body3_Pangolin_Ironclad",
   "props": {
-   "Rarity": "50"
+   "Rarity": "50",
+   "ShieldMaxValueF": "0.55,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "0.3,MT_Scale",
+   "ShieldRateF": "-0.06,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "50",
@@ -1246,7 +1367,10 @@
   "partName": "AWE",
   "path": "dlc3_gd_item_UniqueParts.Shield.body4_Anshin_Rose",
   "props": {
-   "Rarity": "50"
+   "Rarity": "50",
+   "ShieldMaxValueF": "0,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "-0.5,MT_Scale",
+   "ShieldRateF": "0.1,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "50",
@@ -1258,7 +1382,10 @@
   "partName": "OO",
   "path": "dlc3_gd_item_UniqueParts.Shield.body4_Atlas_Omega",
   "props": {
-   "Rarity": "50"
+   "Rarity": "50",
+   "ShieldMaxValueF": "0.22,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "-0.7,MT_Scale",
+   "ShieldRateF": "0.15,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "50",
@@ -1574,7 +1701,14 @@
   "path": "gd_CommandDecks.Body_Brick.Brick_Berskerker",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|InstigatedMeleeDamageModifier|MT_Scale|0.3|0.06|",
+   "SlotEffect_1": "Uncommon1|ReceivedBulletDamageModifier|MT_Scale|-0.12|-0.03|",
+   "SlotEffect_2": "Uncommon2|HealthMaxValue|MT_Scale|0.2|0.04|",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Brick_EndlessRage|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Brick_HeavyHanded|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Brick_BloodSport|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "sample-verified",
   "rarity": "2",
@@ -1588,7 +1722,14 @@
   "path": "gd_CommandDecks.Body_Brick.Brick_BlastMaster",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|InstigatedExplosiveDamageModifier|MT_Scale|0.2|0.04|",
+   "SlotEffect_1": "Uncommon1|TechActiveRegenerationRate|MT_Scale|0.15|0.03|WeaponDamage_Is_Explosive",
+   "SlotEffect_2": "Uncommon2|TechActiveRegenerationRate|MT_Scale|0.15|0.03|WeaponDamage_Is_Explosive",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Brick_Liquidate|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Brick_Revenge|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Brick_MasterBlaster|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1602,7 +1743,14 @@
   "path": "gd_CommandDecks.Body_Brick.Brick_Bombardier",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponReloadSpeed|MT_Scale|-0.15|-0.03|Weapon_Is_RocketLauncher",
+   "SlotEffect_1": "Uncommon1|WeaponFireRate|MT_Scale|-0.2|-0.04|Weapon_Is_RocketLauncher",
+   "SlotEffect_2": "Uncommon2|PlayerCurrentWeaponAmmoRegenerationMultiplier|MT_PostAdd|1|1|Weapon_Is_RocketLauncher",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Brick_Endowed|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Brick_RapidReload|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Brick_WideLoad|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1616,7 +1764,14 @@
   "path": "gd_CommandDecks.Body_Brick.Brick_Centurion",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|HealthMaxValue|MT_Scale|0.2|0.04|ATT_TeamConstraint",
+   "SlotEffect_1": "Uncommon1|HealthActiveRegenerationRate|MT_PostAdd|1|1|ATT_TeamConstraint",
+   "SlotEffect_2": "Uncommon2|WeaponClipSize|MT_Scale|0.15|0.03|ATT_TeamConstraint",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Brick_Safeguard|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Brick_Hardened|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Brick_Diehard|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1630,7 +1785,14 @@
   "path": "gd_CommandDecks.Body_Brick.Brick_Skirmisher",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|InstigatedMeleeDamageModifier|MT_Scale|0.2|0.04|ATT_TeamConstraint",
+   "SlotEffect_1": "Uncommon1|HealthMaxValue|MT_Scale|0.15|0.03|ATT_TeamConstraint",
+   "SlotEffect_2": "Uncommon2|ReceivedMeleeDamageModifier|MT_Scale|-0.2|-0.04|ATT_TeamConstraint",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Brick_ShortFuse|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Brick_StingLikeaBee|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Brick_Bash|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1644,7 +1806,14 @@
   "path": "gd_CommandDecks.Body_Brick.Brick_Titan",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|HealthMaxValue|MT_Scale|0.2|0.04|",
+   "SlotEffect_1": "Uncommon1|HealthActiveRegenerationRate|MT_PostAdd|0.5|0.15|",
+   "SlotEffect_2": "Uncommon2|ShieldMaxValue|MT_Scale|0.15|0.03|",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Brick_Safeguard|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Brick_Juggernaut|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Brick_Unbreakable|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1658,7 +1827,14 @@
   "path": "gd_CommandDecks.Body_Brick.Brick_Warmonger",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.12|0.02|ATT_TeamConstraint",
+   "SlotEffect_1": "Uncommon1|InstigatedMeleeDamageModifier|MT_Scale|0.12|0.03|ATT_TeamConstraint",
+   "SlotEffect_2": "Uncommon2|InstigatedGrenadeDamageModifier|MT_Scale|0.15|0.03|ATT_TeamConstraint",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Brick_PayBack|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Brick_Hardened|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Brick_Revenge|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1672,7 +1848,14 @@
   "path": "gd_CommandDecks.Body_Lilith.Lilith_Catalyst",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|ActiveSkillCooldownConsumptionRate|MT_Scale|0.1|0.02|ATT_TeamConstraint",
+   "SlotEffect_1": "Uncommon1|ShieldPassiveRegenerationRate|MT_Scale|1|1|ATT_TeamConstraint_Shield",
+   "SlotEffect_2": "Uncommon2|AwesomeLevel|MT_PostAdd|1|0.15|ATT_TeamConstraint",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Lilith_Phoenix|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Lilith_GirlPower|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Lilith_Intuition|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1686,7 +1869,14 @@
   "path": "gd_CommandDecks.Body_Lilith.Lilith_Defender",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|ShieldMaxValue|MT_Scale|0.15|0.03|ATT_TeamConstraint_Shield",
+   "SlotEffect_1": "Uncommon1|DecayChanceResistanceModifier|MT_Scale|0.15|0.03|ATT_TeamConstraint",
+   "SlotEffect_2": "Uncommon2|IgniteChanceResistanceModifier|MT_Scale|0.15|0.03|ATT_TeamConstraint",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Lilith_Resilience|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Lilith_Diva|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Lilith_InnerGlow|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1700,7 +1890,14 @@
   "path": "gd_CommandDecks.Body_Lilith.Lilith_Firefly",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|InstigatedIncindiaryDamageModifier|MT_Scale|0.2|0.04|",
+   "SlotEffect_1": "Uncommon1|IgniteChanceResistanceModifier|MT_Scale|0.3|0.06|",
+   "SlotEffect_2": "Uncommon2|TechActiveRegenerationRate|MT_Scale|0.15|0.03|WeaponDamage_Is_Incendiary",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Lilith_Spark|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Lilith_Phoenix|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Lilith_Diva|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1714,7 +1911,14 @@
   "path": "gd_CommandDecks.Body_Lilith.Lilith_Mercenary",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.2|0.04|Weapon_Is_SMG",
+   "SlotEffect_1": "Uncommon1|TechActiveRegenerationRate|MT_Scale|0.15|0.03|Weapon_Is_SMG",
+   "SlotEffect_2": "Uncommon2|PlayerCurrentWeaponAmmoRegenerationMultiplier|MT_PostAdd|1|1|Weapon_Is_SMG",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Lilith_Quicksilver|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Lilith_HighVelocity|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Lilith_GirlPower|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1728,7 +1932,14 @@
   "path": "gd_CommandDecks.Body_Lilith.Lilith_Plaguebearer",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|InstigatedCorrosiveDamageModifier|MT_Scale|0.2|0.04|",
+   "SlotEffect_1": "Uncommon1|DecayChanceResistanceModifier|MT_Scale|0.3|0.06|",
+   "SlotEffect_2": "Uncommon2|TechActiveRegenerationRate|MT_Scale|0.15|0.03|WeaponDamage_Is_Corrosive",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Lilith_Venom|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Lilith_InnerGlow|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Lilith_MindGames|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1742,7 +1953,14 @@
   "path": "gd_CommandDecks.Body_Lilith.Lilith_Tempest",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|InstigatedShockDamageModifier|MT_Scale|0.2|0.04|",
+   "SlotEffect_1": "Uncommon1|ShockChanceResistanceModifier|MT_Scale|0.3|0.06|",
+   "SlotEffect_2": "Uncommon2|TechActiveRegenerationRate|MT_Scale|0.15|0.03|WeaponDamage_Is_Shock",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Lilith_Radiance|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Lilith_Slayer|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Lilith_SilentResolve|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1756,7 +1974,14 @@
   "path": "gd_CommandDecks.Body_Lilith.Lilith_Tormentor",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|TechActiveRegenerationRate|MT_Scale|0.15|0.03|ATT_TeamConstraint",
+   "SlotEffect_1": "Uncommon1|InstigatedStatusEffectDamageModifier|MT_Scale|0.15|0.03|ATT_TeamConstraint",
+   "SlotEffect_2": "Uncommon2|WeaponDamage|MT_Scale|0.05|0.01|ATT_TeamConstraint",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Lilith_Spark|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Lilith_Radiance|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Lilith_Striking|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "sample-verified",
   "rarity": "2",
@@ -1770,7 +1995,13 @@
   "path": "gd_CommandDecks.Body_Loyalty.Loyalty_Anshin",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|ShieldOnIdleRegenerationDelay|MT_Scale|0.1|0.05|Shield_Is_Anshin",
+   "SlotEffect_1": "Common2|ShieldOnIdleRegenerationDelay|MT_Scale|-0.1|-0.02|Shield_Is_Anshin",
+   "SlotEffect_2": "Uncommon1|ShieldOnIdleRegenerationDelay|MT_Scale|-0.2|-0.04|Shield_Is_Anshin",
+   "SlotEffect_3": "Uncommon2|ShieldOnIdleRegenerationDelay|MT_Scale|0.1|0.02|Shield_Is_Anshin",
+   "SlotUpgrade_0": "Common|0|1",
+   "SlotUpgrade_1": "Common2|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1784,7 +2015,13 @@
   "path": "gd_CommandDecks.Body_Loyalty.Loyalty_Atlas",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Atlas",
+   "SlotEffect_1": "Common2|WeaponPerShotAccuracyImpulse|MT_Scale|-0.1|-0.02|Weapon_Is_Atlas",
+   "SlotEffect_2": "Uncommon1|WeaponReloadSpeed|MT_Scale|-0.2|-0.04|Weapon_Is_Atlas",
+   "SlotEffect_3": "Uncommon2|WeaponSpread|MT_Scale|-0.3|-0.06|Weapon_Is_Atlas",
+   "SlotUpgrade_0": "Common|0|1",
+   "SlotUpgrade_1": "Common2|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1798,7 +2035,13 @@
   "path": "gd_CommandDecks.Body_Loyalty.Loyalty_Dahl",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Dahl",
+   "SlotEffect_1": "Common2|ShieldMaxValue|MT_Scale|0.1|0.025|Shield_Is_Dahl",
+   "SlotEffect_2": "Uncommon1|WeaponClipSize|MT_Scale|0.15|0.03|Weapon_Is_Dahl",
+   "SlotEffect_3": "Uncommon2|InstigatedGrenadeDamageModifier|MT_Scale|0.1|0.02|GrenadeMod_Is_Dahl",
+   "SlotUpgrade_0": "Common|0|1",
+   "SlotUpgrade_1": "Common2|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1812,7 +2055,13 @@
   "path": "gd_CommandDecks.Body_Loyalty.Loyalty_Gearbox",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Gearbox",
+   "SlotEffect_1": "Common2|ShieldOnIdleRegenerationDelay|MT_Scale|-0.1|-0.02|Shield_Is_Gearbox",
+   "SlotEffect_2": "Uncommon1|WeaponReloadSpeed|MT_Scale|-0.2|-0.04|Weapon_Is_Gearbox",
+   "SlotEffect_3": "Uncommon2|InstigatedGrenadeDamageModifier|MT_Scale|0.1|0.02|GrenadeMod_Is_Gearbox",
+   "SlotUpgrade_0": "Common|0|1",
+   "SlotUpgrade_1": "Common2|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1826,7 +2075,13 @@
   "path": "gd_CommandDecks.Body_Loyalty.Loyalty_Hyperion",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Hyperion",
+   "SlotEffect_1": "Common2|ShieldOnIdleRegenerationDelay|MT_Scale|-0.1|-0.02|Shield_Is_Hyperion",
+   "SlotEffect_2": "Uncommon1|WeaponReloadSpeed|MT_Scale|-0.2|-0.04|Weapon_Is_Hyperion",
+   "SlotEffect_3": "Uncommon2|InstigatedGrenadeDamageModifier|MT_Scale|0.1|0.02|GrenadeMod_Is_Hyperion",
+   "SlotUpgrade_0": "Common|0|1",
+   "SlotUpgrade_1": "Common2|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1840,7 +2095,13 @@
   "path": "gd_CommandDecks.Body_Loyalty.Loyalty_Jakobs",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Jakobs",
+   "SlotEffect_1": "Common2|WeaponPerShotAccuracyImpulse|MT_Scale|-0.1|-0.02|Weapon_Is_Jakobs",
+   "SlotEffect_2": "Uncommon1|WeaponReloadSpeed|MT_Scale|-0.2|-0.04|Weapon_Is_Jakobs",
+   "SlotEffect_3": "Uncommon2|WeaponSpread|MT_Scale|-0.3|-0.06|Weapon_Is_Jakobs",
+   "SlotUpgrade_0": "Common|0|1",
+   "SlotUpgrade_1": "Common2|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1854,7 +2115,13 @@
   "path": "gd_CommandDecks.Body_Loyalty.Loyalty_Maliwan",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Maliwan",
+   "SlotEffect_1": "Common2|ShieldMaxValue|MT_Scale|0.1|0.025|Shield_Is_Maliwan",
+   "SlotEffect_2": "Uncommon1|WeaponClipSize|MT_Scale|0.15|0.03|Weapon_Is_Maliwan",
+   "SlotEffect_3": "Uncommon2|InstigatedGrenadeDamageModifier|MT_Scale|0.1|0.02|GrenadeMod_Is_Maliwan",
+   "SlotUpgrade_0": "Common|0|1",
+   "SlotUpgrade_1": "Common2|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1868,7 +2135,13 @@
   "path": "gd_CommandDecks.Body_Loyalty.Loyalty_Pangolin",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|ShieldOnIdleRegenerationDelay|MT_Scale|0.1|0.05|Shield_Is_Pangolin",
+   "SlotEffect_1": "Common2|ShieldOnIdleRegenerationDelay|MT_Scale|-0.1|-0.02|Shield_Is_Pangolin",
+   "SlotEffect_2": "Uncommon1|ShieldOnIdleRegenerationDelay|MT_Scale|-0.2|-0.04|Shield_Is_Pangolin",
+   "SlotEffect_3": "Uncommon2|ShieldOnIdleRegenerationDelay|MT_Scale|0.1|0.02|Shield_Is_Pangolin",
+   "SlotUpgrade_0": "Common|0|1",
+   "SlotUpgrade_1": "Common2|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1882,7 +2155,13 @@
   "path": "gd_CommandDecks.Body_Loyalty.Loyalty_SandS",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_SandS",
+   "SlotEffect_1": "Common2|ShieldOnIdleRegenerationDelay|MT_Scale|-0.1|-0.02|Shield_Is_SandS",
+   "SlotEffect_2": "Uncommon1|WeaponReloadSpeed|MT_Scale|-0.2|-0.04|Weapon_Is_SandS",
+   "SlotEffect_3": "Uncommon2|InstigatedGrenadeDamageModifier|MT_Scale|0.1|0.02|GrenadeMod_Is_SandS",
+   "SlotUpgrade_0": "Common|0|1",
+   "SlotUpgrade_1": "Common2|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1896,7 +2175,13 @@
   "path": "gd_CommandDecks.Body_Loyalty.Loyalty_Tediore",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Tediore",
+   "SlotEffect_1": "Common2|ShieldMaxValue|MT_Scale|0.1|0.025|Shield_Is_Tediore",
+   "SlotEffect_2": "Uncommon1|WeaponSpread|MT_Scale|-0.2|-0.04|Weapon_Is_Tediore",
+   "SlotEffect_3": "Uncommon2|InstigatedGrenadeDamageModifier|MT_Scale|0.1|0.02|GrenadeMod_Is_Tediore",
+   "SlotUpgrade_0": "Common|0|1",
+   "SlotUpgrade_1": "Common2|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1910,7 +2195,13 @@
   "path": "gd_CommandDecks.Body_Loyalty.Loyalty_Torgue",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Torgue",
+   "SlotEffect_1": "Common2|ShieldMaxValue|MT_Scale|0.1|0.025|Shield_Is_Torgue",
+   "SlotEffect_2": "Uncommon1|WeaponSpread|MT_Scale|-0.2|-0.04|Weapon_Is_Torgue",
+   "SlotEffect_3": "Uncommon2|InstigatedGrenadeDamageModifier|MT_Scale|0.1|0.02|GrenadeMod_Is_Torgue",
+   "SlotUpgrade_0": "Common|0|1",
+   "SlotUpgrade_1": "Common2|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1924,7 +2215,13 @@
   "path": "gd_CommandDecks.Body_Loyalty.Loyalty_Vladof",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.1|0.05|Weapon_Is_Vladof",
+   "SlotEffect_1": "Common2|ShieldOnIdleRegenerationDelay|MT_Scale|-0.1|-0.02|Shield_Is_Vladof",
+   "SlotEffect_2": "Uncommon1|WeaponReloadSpeed|MT_Scale|-0.2|-0.04|Weapon_Is_Vladof",
+   "SlotEffect_3": "Uncommon2|InstigatedGrenadeDamageModifier|MT_Scale|0.1|0.02|GrenadeMod_Is_Vladof",
+   "SlotUpgrade_0": "Common|0|1",
+   "SlotUpgrade_1": "Common2|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1938,7 +2235,14 @@
   "path": "gd_CommandDecks.Body_Mordecai.Mordecai_Assassin",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|InstigatedCorrosiveDamageModifier|MT_Scale|0.2|0.04|",
+   "SlotEffect_1": "Uncommon1|DecayChanceResistanceModifier|MT_Scale|0.3|0.06|",
+   "SlotEffect_2": "Uncommon2|TechActiveRegenerationRate|MT_Scale|0.15|0.03|WeaponDamage_Is_Corrosive",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Mordecai_Deadly|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Mordecai_LethalStrike|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Mordecai_Killer|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1952,7 +2256,14 @@
   "path": "gd_CommandDecks.Body_Mordecai.Mordecai_Gunslinger",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponFireRate|MT_Scale|-0.3|-0.06|Weapon_Is_Pistol",
+   "SlotEffect_1": "Uncommon1|AccuracyMinValue|MT_Scale|-0.3|-0.06|Weapon_Is_Pistol",
+   "SlotEffect_2": "Uncommon2|PlayerCurrentWeaponAmmoRegenerationMultiplier|MT_PostAdd|1|1|Weapon_Is_Pistol",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Mordecai_Deadly|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Mordecai_Loaded|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Mordecai_Relentless|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1966,7 +2277,14 @@
   "path": "gd_CommandDecks.Body_Mordecai.Mordecai_Hunter",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|BloodwingDamage|MT_Scale|0.2|0.04|",
+   "SlotEffect_1": "Uncommon1|ATT_ScavengerOdds|MT_PostAdd|1|0.1|",
+   "SlotEffect_2": "Uncommon2|ActionSkillCooldownTime|MT_Scale|-0.2|-0.04|",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Mordecai_AerialImpact|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Mordecai_SwiftStrike|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Mordecai_OutForBlood|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1980,7 +2298,14 @@
   "path": "gd_CommandDecks.Body_Mordecai.Mordecai_Ranger",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|AccuracyMinValue|MT_Scale|-0.2|-0.04|ATT_TeamConstraint",
+   "SlotEffect_1": "Uncommon1|PlayerCriticalHitBonus|MT_Scale|0.3|0.06|ATT_TeamConstraint",
+   "SlotEffect_2": "Uncommon2|AccuracyOnIdleRegenerationRate|MT_Scale|-0.3|-0.06|ATT_TeamConstraint",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Mordecai_Predator|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Mordecai_BirdOfPrey|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Mordecai_Focus|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -1994,7 +2319,14 @@
   "path": "gd_CommandDecks.Body_Mordecai.Mordecai_Scavenger",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|ATT_ScavengerOdds|MT_PostAdd|2|0.15|ATT_TeamConstraint",
+   "SlotEffect_1": "Uncommon1|HealthActiveRegenerationRate|MT_PostAdd|1|1|ATT_TeamConstraint",
+   "SlotEffect_2": "Uncommon2|AwesomeLevel|MT_PostAdd|1|0.15|ATT_TeamConstraint",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Mordecai_Swipe|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Mordecai_Ransack|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Mordecai_OutForBlood|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2008,7 +2340,14 @@
   "path": "gd_CommandDecks.Body_Mordecai.Mordecai_Sniper",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|PlayerCriticalHitBonus|MT_Scale|0.5|0.05|Weapon_Is_Sniper_Rifle",
+   "SlotEffect_1": "Uncommon1|AccuracyMinValue|MT_Scale|-0.3|-0.06|Weapon_Is_Sniper_Rifle",
+   "SlotEffect_2": "Uncommon2|PlayerCurrentWeaponAmmoRegenerationMultiplier|MT_PostAdd|1|1|Weapon_Is_Sniper_Rifle",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Mordecai_Focus|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Mordecai_Caliber|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Mordecai_CarrionCall|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2022,7 +2361,14 @@
   "path": "gd_CommandDecks.Body_Mordecai.Mordecai_Survivor",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|HealthActiveRegenerationRate|MT_PostAdd|1|1|ATT_TeamConstraint",
+   "SlotEffect_1": "Uncommon1|WeaponReloadSpeed|MT_Scale|-0.15|-0.06|ATT_TeamConstraint",
+   "SlotEffect_2": "Uncommon2|WeaponDamage|MT_Scale|0.1|0.025|ATT_TeamConstraint",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Mordecai_FastHands|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Mordecai_RiotousRemedy|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Mordecai_Swipe|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "sample-verified",
   "rarity": "2",
@@ -2036,7 +2382,14 @@
   "path": "gd_CommandDecks.Body_Roland.Roland_Commando",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponFireRate|MT_Scale|-0.3|-0.05|Weapon_Is_Shotgun",
+   "SlotEffect_1": "Uncommon1|WeaponDamage|MT_Scale|0.15|0.03|Weapon_Is_Shotgun",
+   "SlotEffect_2": "Uncommon2|PlayerCurrentWeaponAmmoRegenerationMultiplier|MT_PostAdd|1|1|Weapon_Is_Shotgun",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Roland_Scattershot|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Roland_Defense|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Roland_QuickCharge|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2050,7 +2403,14 @@
   "path": "gd_CommandDecks.Body_Roland.Roland_HeavyGunner",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponClipSize|MT_Scale|0.3|0.05|",
+   "SlotEffect_1": "Uncommon1|WeaponFireRate|MT_Scale|-0.2|-0.05|",
+   "SlotEffect_2": "Uncommon2|WeaponDamage|MT_Scale|0.15|0.03|",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Roland_Impact|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Roland_Overload|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Roland_MetalStorm|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "sample-verified",
   "rarity": "2",
@@ -2064,7 +2424,14 @@
   "path": "gd_CommandDecks.Body_Roland.Roland_Leader",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|ExperiencePointsFromCombatScale|MT_Scale|0.15|0.01|ATT_TeamConstraint",
+   "SlotEffect_1": "Uncommon1|ShieldOnIdleRegenerationDelay|MT_Scale|-0.1|-0.02|ATT_TeamConstraint",
+   "SlotEffect_2": "Uncommon2|WeaponPerShotAccuracyImpulse|MT_Scale|-0.1|-0.02|ATT_TeamConstraint",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Roland_deploy|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Roland_Grit|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Roland_Defense|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2078,7 +2445,14 @@
   "path": "gd_CommandDecks.Body_Roland.Roland_Rifleman",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|WeaponDamage|MT_Scale|0.15|0.03|Weapon_Is_Combat_Rifle",
+   "SlotEffect_1": "Uncommon1|WeaponPerShotAccuracyImpulse|MT_Scale|-0.6|-0.15|Weapon_Is_Combat_Rifle",
+   "SlotEffect_2": "Uncommon2|PlayerCurrentWeaponAmmoRegenerationMultiplier|MT_PostAdd|1|1|Weapon_Is_Combat_Rifle",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Roland_Assault|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Roland_Overload|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Roland_Impact|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2092,7 +2466,14 @@
   "path": "gd_CommandDecks.Body_Roland.Roland_ShockTrooper",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|InstigatedShockDamageModifier|MT_Scale|0.2|0.04|",
+   "SlotEffect_1": "Uncommon1|ShockChanceResistanceModifier|MT_Scale|0.3|0.06|",
+   "SlotEffect_2": "Uncommon2|TechActiveRegenerationRate|MT_Scale|0.15|0.03|WeaponDamage_Is_Shock",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Roland_Fitness|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Roland_Grenadier|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Roland_Refire|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2106,7 +2487,14 @@
   "path": "gd_CommandDecks.Body_Roland.Roland_SupportGunner",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|PlayerCurrentWeaponAmmoRegenerationMultiplier|MT_PostAdd|1|1|ATT_TeamConstraint",
+   "SlotEffect_1": "Uncommon1|WeaponClipSize|MT_Scale|0.15|0.03|ATT_TeamConstraint",
+   "SlotEffect_2": "Uncommon2|AccuracyMaxValue|MT_Scale|-0.2|-0.04|ATT_TeamConstraint",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Roland_Stockpile|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Roland_Impact|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Roland_Barrage|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2120,7 +2508,14 @@
   "path": "gd_CommandDecks.Body_Roland.Roland_Tactician",
   "props": {
    "PartName": "",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotEffect_0": "Common|ShieldOnIdleRegenerationRate|MT_Scale|1|1|ATT_TeamConstraint_Shield",
+   "SlotEffect_1": "Uncommon1|HealthPassiveRegenerationRate|MT_PostAdd|1|0.2|ATT_TeamConstraint",
+   "SlotEffect_2": "Uncommon2|ShieldMaxValue|MT_Scale|0.1|0.01|ATT_TeamConstraint_Shield",
+   "SlotEffect_3": "Aug1|SkillGradeModifier_Roland_Defense|MT_PostAdd|1|0.34|",
+   "SlotEffect_4": "Aug2|SkillGradeModifier_Roland_AidStation|MT_PostAdd|1|0.34|",
+   "SlotEffect_5": "Aug3|SkillGradeModifier_Roland_QuickCharge|MT_PostAdd|1|0.34|",
+   "SlotUpgrade_0": "Common|0|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2150,7 +2545,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "1",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotUpgrade_0": "Aug1|1|1",
+   "SlotUpgrade_1": "Aug2|0|0",
+   "SlotUpgrade_2": "Aug3|0|0"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2166,7 +2564,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "1",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotUpgrade_0": "Aug1|0|0",
+   "SlotUpgrade_1": "Aug2|1|1",
+   "SlotUpgrade_2": "Aug3|0|0"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2182,7 +2583,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "1",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotUpgrade_0": "Aug1|0|0",
+   "SlotUpgrade_1": "Aug2|0|0",
+   "SlotUpgrade_2": "Aug3|1|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2198,7 +2602,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "2",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotUpgrade_0": "Aug1|3|1",
+   "SlotUpgrade_1": "Aug2|0|0",
+   "SlotUpgrade_2": "Aug3|0|0"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2214,7 +2621,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "2",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotUpgrade_0": "Aug1|0|0",
+   "SlotUpgrade_1": "Aug2|3|1",
+   "SlotUpgrade_2": "Aug3|0|0"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2230,7 +2640,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "2",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotUpgrade_0": "Aug1|0|0",
+   "SlotUpgrade_1": "Aug2|0|0",
+   "SlotUpgrade_2": "Aug3|3|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2246,7 +2659,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "3",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotUpgrade_0": "Aug1|3|1",
+   "SlotUpgrade_1": "Aug2|1|1",
+   "SlotUpgrade_2": "Aug3|0|0"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2262,7 +2678,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "3",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotUpgrade_0": "Aug1|1|1",
+   "SlotUpgrade_1": "Aug2|0|0",
+   "SlotUpgrade_2": "Aug3|3|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2278,7 +2697,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "3",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotUpgrade_0": "Aug1|0|0",
+   "SlotUpgrade_1": "Aug2|3|1",
+   "SlotUpgrade_2": "Aug3|1|1"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -2294,7 +2716,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "4",
-   "Rarity": "4"
+   "Rarity": "4",
+   "SlotUpgrade_0": "Aug1|5|1",
+   "SlotUpgrade_1": "Aug2|3|1",
+   "SlotUpgrade_2": "Aug3|0|0"
   },
   "provenance": "data-table",
   "rarity": "4",
@@ -2310,7 +2735,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "4",
-   "Rarity": "4"
+   "Rarity": "4",
+   "SlotUpgrade_0": "Aug1|3|1",
+   "SlotUpgrade_1": "Aug2|0|0",
+   "SlotUpgrade_2": "Aug3|5|1"
   },
   "provenance": "data-table",
   "rarity": "4",
@@ -2326,7 +2754,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "4",
-   "Rarity": "4"
+   "Rarity": "4",
+   "SlotUpgrade_0": "Aug1|0|0",
+   "SlotUpgrade_1": "Aug2|5|1",
+   "SlotUpgrade_2": "Aug3|3|1"
   },
   "provenance": "data-table",
   "rarity": "4",
@@ -2342,7 +2773,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "5",
-   "Rarity": "4"
+   "Rarity": "4",
+   "SlotUpgrade_0": "Aug1|4|1",
+   "SlotUpgrade_1": "Aug2|2|1",
+   "SlotUpgrade_2": "Aug3|2|1"
   },
   "provenance": "data-table",
   "rarity": "4",
@@ -2358,7 +2792,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "5",
-   "Rarity": "4"
+   "Rarity": "4",
+   "SlotUpgrade_0": "Aug1|2|1",
+   "SlotUpgrade_1": "Aug2|4|1",
+   "SlotUpgrade_2": "Aug3|2|1"
   },
   "provenance": "data-table",
   "rarity": "4",
@@ -2374,7 +2811,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "5",
-   "Rarity": "4"
+   "Rarity": "4",
+   "SlotUpgrade_0": "Aug1|2|1",
+   "SlotUpgrade_1": "Aug2|2|1",
+   "SlotUpgrade_2": "Aug3|4|1"
   },
   "provenance": "data-table",
   "rarity": "4",
@@ -2390,7 +2830,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "6",
-   "Rarity": "8"
+   "Rarity": "8",
+   "SlotUpgrade_0": "Aug1|6|1",
+   "SlotUpgrade_1": "Aug2|3|1",
+   "SlotUpgrade_2": "Aug3|3|1"
   },
   "provenance": "sample-verified",
   "rarity": "8",
@@ -2406,7 +2849,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "6",
-   "Rarity": "8"
+   "Rarity": "8",
+   "SlotUpgrade_0": "Aug1|3|1",
+   "SlotUpgrade_1": "Aug2|6|1",
+   "SlotUpgrade_2": "Aug3|3|1"
   },
   "provenance": "data-table",
   "rarity": "8",
@@ -2422,7 +2868,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "6",
-   "Rarity": "8"
+   "Rarity": "8",
+   "SlotUpgrade_0": "Aug1|3|1",
+   "SlotUpgrade_1": "Aug2|3|1",
+   "SlotUpgrade_2": "Aug3|6|1"
   },
   "provenance": "sample-verified",
   "rarity": "8",
@@ -2447,7 +2896,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Anshin_2",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon1|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2459,7 +2909,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Anshin_3",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon2|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2483,7 +2934,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Atlas_2",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon1|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2495,7 +2947,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Atlas_3",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon2|0|1"
   },
   "provenance": "sample-verified",
   "slot": "material",
@@ -2519,7 +2972,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Dahl_2",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon1|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2531,7 +2985,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Dahl_3",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon2|0|1"
   },
   "provenance": "sample-verified",
   "slot": "material",
@@ -2555,7 +3010,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Hyperion_2",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon1|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2567,7 +3023,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Hyperion_3",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon2|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2591,7 +3048,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Jakobs_2",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon1|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2603,7 +3061,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Jakobs_3",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon2|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2627,7 +3086,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Maliwan_2",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon1|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2639,7 +3099,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Maliwan_3",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon2|0|1"
   },
   "provenance": "sample-verified",
   "slot": "material",
@@ -2663,7 +3124,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Pangolin_2",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon1|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2675,7 +3137,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Pangolin_3",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon2|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2699,7 +3162,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_SandS_2",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon1|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2711,7 +3175,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_SandS_3",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon2|0|1"
   },
   "provenance": "sample-verified",
   "slot": "material",
@@ -2735,7 +3200,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Tediore_2",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon1|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2747,7 +3213,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Tediore_3",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon2|0|1"
   },
   "provenance": "sample-verified",
   "slot": "material",
@@ -2771,7 +3238,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Torgue_2",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon1|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2783,7 +3251,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Torgue_3",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon2|0|1"
   },
   "provenance": "sample-verified",
   "slot": "material",
@@ -2807,7 +3276,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Vladof_2",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon1|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -2819,7 +3289,8 @@
   "partName": "",
   "path": "gd_CommandDecks.ManufacturerMaterials.Material_Vladof_3",
   "props": {
-   "PartName": ""
+   "PartName": "",
+   "SlotUpgrade_0": "Uncommon2|0|1"
   },
   "provenance": "data-table",
   "slot": "material",
@@ -3302,7 +3773,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "10",
-   "Rarity": "0"
+   "Rarity": "0",
+   "SlotUpgrade_0": "Common|0|0",
+   "SlotUpgrade_1": "Uncommon1|0|0",
+   "SlotUpgrade_2": "Uncommon2|0|0"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -3318,7 +3792,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "20",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotUpgrade_0": "Common|1|0",
+   "SlotUpgrade_1": "Uncommon1|0|0",
+   "SlotUpgrade_2": "Uncommon2|0|0"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -3334,7 +3811,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "20",
-   "Rarity": "2"
+   "Rarity": "2",
+   "SlotUpgrade_0": "Common|2|0",
+   "SlotUpgrade_1": "Uncommon1|1|0",
+   "SlotUpgrade_2": "Uncommon2|1|0"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -3350,7 +3830,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "30",
-   "Rarity": "4"
+   "Rarity": "4",
+   "SlotUpgrade_0": "Common|3|0",
+   "SlotUpgrade_1": "Uncommon1|2|0",
+   "SlotUpgrade_2": "Uncommon2|2|0"
   },
   "provenance": "data-table",
   "rarity": "4",
@@ -3366,7 +3849,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "50",
-   "Rarity": "4"
+   "Rarity": "4",
+   "SlotUpgrade_0": "Common|4|0",
+   "SlotUpgrade_1": "Uncommon1|2|0",
+   "SlotUpgrade_2": "Uncommon2|2|0"
   },
   "provenance": "data-table",
   "rarity": "4",
@@ -3382,7 +3868,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "60",
-   "Rarity": "4"
+   "Rarity": "4",
+   "SlotUpgrade_0": "Common|5|0",
+   "SlotUpgrade_1": "Uncommon1|4|0",
+   "SlotUpgrade_2": "Uncommon2|4|0"
   },
   "provenance": "sample-verified",
   "rarity": "4",
@@ -5406,6 +5895,7 @@
   "kind": "itemPart",
   "path": "gd_customitems.Items.CustomItem_StarterGear_GrenadeMOD_MIRV",
   "props": {
+   "DamageScale": "1",
    "Torgue(0)": "3",
    "Torgue(1)": "16",
    "Torgue(2)": "26",
@@ -5447,6 +5937,9 @@
    "PickupMessage": "Acquired a Basic Orb Shield",
    "PickupMessageWithLevel": "You got %s (Level %d)",
    "Presentation": "shield",
+   "ShieldMaxValueF": "1,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "7,MT_PreAdd",
+   "ShieldRateF": "0.15,MT_PreAdd",
    "UseFailureCharacterMessage": "You must be a %s to use this item.",
    "UseFailureConstraintsMessage": "You cannot use this item.",
    "UseFailureLevelMessage": "You must be at least level %d to use this item."
@@ -5466,6 +5959,9 @@
    "NoManufacturerName": "Generic",
    "PickupMessage": "Acquired a Basic Orb Shield",
    "PickupMessageWithLevel": "You got %s (Level %d)",
+   "ShieldMaxValueF": "0.85,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "10,MT_PreAdd",
+   "ShieldRateF": "0.1,MT_PreAdd",
    "UseFailureCharacterMessage": "You must be a %s to use this item.",
    "UseFailureConstraintsMessage": "You cannot use this item.",
    "UseFailureLevelMessage": "You must be at least level %d to use this item."
@@ -5495,7 +5991,10 @@
   "path": "gd_shields.Body.body1_balanced",
   "props": {
    "PartName": "OS",
-   "Rarity": "6"
+   "Rarity": "6",
+   "ShieldMaxValueF": "0.2,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "-0.25,MT_Scale",
+   "ShieldRateF": "0.05,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "6",
@@ -5509,7 +6008,10 @@
   "path": "gd_shields.Body.body2",
   "props": {
    "PartName": "FRR",
-   "Rarity": "2"
+   "Rarity": "2",
+   "ShieldMaxValueF": "-0.2,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "-0.25,MT_Scale",
+   "ShieldRateF": "0.05,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "2",
@@ -5523,7 +6025,10 @@
   "path": "gd_shields.Body.body3",
   "props": {
    "PartName": "OC",
-   "Rarity": "4"
+   "Rarity": "4",
+   "ShieldMaxValueF": "0.25,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "0.3,MT_Scale",
+   "ShieldRateF": "-0.06,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "4",
@@ -5537,7 +6042,10 @@
   "path": "gd_shields.Body.body3b_power",
   "props": {
    "PartName": "XC",
-   "Rarity": "6"
+   "Rarity": "6",
+   "ShieldMaxValueF": "0.4,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "0.3,MT_Scale",
+   "ShieldRateF": "-0.06,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "6",
@@ -5551,7 +6059,10 @@
   "path": "gd_shields.Body.body4",
   "props": {
    "PartName": "AWE",
-   "Rarity": "6"
+   "Rarity": "6",
+   "ShieldMaxValueF": "-0.3,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "-0.5,MT_Scale",
+   "ShieldRateF": "0.1,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "6",
@@ -5605,7 +6116,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "20",
-   "Rarity": "2"
+   "Rarity": "2",
+   "ShieldMaxValue": "0,MT_Scale",
+   "ShieldOnIdleRegenerationDelay": "-0.15,MT_Scale",
+   "ShieldRateF": "0.02,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "2",
@@ -5621,7 +6135,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "40",
-   "Rarity": "6"
+   "Rarity": "6",
+   "ShieldMaxValue": "0,MT_Scale",
+   "ShieldOnIdleRegenerationDelay": "-0.25,MT_Scale",
+   "ShieldRateF": "0.04,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "6",
@@ -5637,7 +6154,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "5",
-   "Rarity": "8"
+   "Rarity": "8",
+   "ShieldMaxValue": "0,MT_Scale",
+   "ShieldOnIdleRegenerationDelay": "-0.45,MT_Scale",
+   "ShieldRateF": "0.07,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "8",
@@ -5653,7 +6173,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "1",
-   "Rarity": "0"
+   "Rarity": "0",
+   "ShieldMaxValue": "-0.12,MT_Scale",
+   "ShieldOnIdleRegenerationDelay": "0,MT_Scale",
+   "ShieldOnIdleRegenerationRate": "0,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -5671,6 +6194,9 @@
    "NoConstraintText": "",
    "PartName": "ANS-",
    "Rarity": "0",
+   "ShieldMaxValueF": "-0.2,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "-0.3,MT_Scale",
+   "ShieldRateF": "0.03,MT_PreAdd",
    "Suffix": ""
   },
   "provenance": "data-table",
@@ -5689,6 +6215,9 @@
    "NoConstraintText": "",
    "PartName": "ANS2-",
    "Rarity": "4",
+   "ShieldMaxValueF": "-0.2,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "-0.4,MT_Scale",
+   "ShieldRateF": "0.04,MT_PreAdd",
    "Suffix": ""
   },
   "provenance": "sample-verified",
@@ -5707,6 +6236,9 @@
    "NoConstraintText": "",
    "PartName": "ANS2-",
    "Rarity": "6",
+   "ShieldMaxValueF": "-0.2,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "-0.6,MT_Scale",
+   "ShieldRateF": "0.08,MT_PreAdd",
    "Suffix": ""
   },
   "provenance": "sample-verified",
@@ -5725,6 +6257,8 @@
    "NoConstraintText": "",
    "PartName": "ATL-",
    "Rarity": "2",
+   "ShockImpactDamageModifier": "-0.5,MT_Scale",
+   "ShockPassiveDamageModifier": "-0.5,MT_Scale",
    "Suffix": ""
   },
   "provenance": "data-table",
@@ -5743,6 +6277,8 @@
    "NoConstraintText": "",
    "PartName": "ATL-",
    "Rarity": "6",
+   "ShockImpactDamageModifier": "-1,MT_Scale",
+   "ShockPassiveDamageModifier": "-1,MT_Scale",
    "Suffix": ""
   },
   "provenance": "data-table",
@@ -5761,6 +6297,8 @@
    "NoConstraintText": "",
    "PartName": "ATL-",
    "Rarity": "8",
+   "ShockImpactDamageModifier": "-2,MT_Scale",
+   "ShockPassiveDamageModifier": "-2,MT_Scale",
    "Suffix": ""
   },
   "provenance": "sample-verified",
@@ -5775,6 +6313,8 @@
   "partName": "DHL-",
   "path": "gd_shields.ManufacturerMaterials.Material_Dahl_1",
   "props": {
+   "CorrosiveImpactDamageModifier": "-0.5,MT_Scale",
+   "CorrosivePassiveDamageModifier": "-0.5,MT_Scale",
    "Description": "Corrosive Resistance",
    "NoConstraintText": "",
    "PartName": "DHL-",
@@ -5793,6 +6333,8 @@
   "partName": "DHL-",
   "path": "gd_shields.ManufacturerMaterials.Material_Dahl_2a",
   "props": {
+   "CorrosiveImpactDamageModifier": "-1,MT_Scale",
+   "CorrosivePassiveDamageModifier": "-1,MT_Scale",
    "Description": "High Corrosive Resistance",
    "NoConstraintText": "",
    "PartName": "DHL-",
@@ -5811,6 +6353,8 @@
   "partName": "DHL-",
   "path": "gd_shields.ManufacturerMaterials.Material_Dahl_3",
   "props": {
+   "CorrosiveImpactDamageModifier": "-2,MT_Scale",
+   "CorrosivePassiveDamageModifier": "-2,MT_Scale",
    "Description": "Extreme Corrosive Resistance!",
    "NoConstraintText": "",
    "PartName": "DHL-",
@@ -5830,6 +6374,8 @@
   "path": "gd_shields.ManufacturerMaterials.Material_Hyperion_1",
   "props": {
    "Description": "Fire Resistance",
+   "IncendiaryImpactDamageModifier": "-0.5,MT_Scale",
+   "IncendiaryPassiveDamageModifier": "-0.5,MT_Scale",
    "NoConstraintText": "",
    "PartName": "HYP-",
    "Rarity": "2",
@@ -5848,6 +6394,8 @@
   "path": "gd_shields.ManufacturerMaterials.Material_Hyperion_2a",
   "props": {
    "Description": "High Fire Resistance",
+   "IncendiaryImpactDamageModifier": "-1,MT_Scale",
+   "IncendiaryPassiveDamageModifier": "-1,MT_Scale",
    "NoConstraintText": "",
    "PartName": "HYP-",
    "Rarity": "6",
@@ -5866,6 +6414,8 @@
   "path": "gd_shields.ManufacturerMaterials.Material_Hyperion_3",
   "props": {
    "Description": "Extreme Fire Resistance!",
+   "IncendiaryImpactDamageModifier": "-2,MT_Scale",
+   "IncendiaryPassiveDamageModifier": "-2,MT_Scale",
    "NoConstraintText": "",
    "PartName": "HYP-",
    "Rarity": "8",
@@ -5941,6 +6491,9 @@
    "NoConstraintText": "",
    "PartName": "PNG-",
    "Rarity": "2",
+   "ShieldMaxValueF": "0.3,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "0.3,MT_Scale",
+   "ShieldRateF": "-0.03,MT_PreAdd",
    "Suffix": ""
   },
   "provenance": "data-table",
@@ -5959,6 +6512,9 @@
    "NoConstraintText": "",
    "PartName": "PNG-",
    "Rarity": "6",
+   "ShieldMaxValueF": "0.4,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "0.2,MT_Scale",
+   "ShieldRateF": "-0.03,MT_PreAdd",
    "Suffix": ""
   },
   "provenance": "data-table",
@@ -5977,6 +6533,9 @@
    "NoConstraintText": "",
    "PartName": "PNG2-",
    "Rarity": "8",
+   "ShieldMaxValueF": "0.6,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "0.1,MT_Scale",
+   "ShieldRateF": "-0.03,MT_PreAdd",
    "Suffix": ""
   },
   "provenance": "sample-verified",
@@ -6060,6 +6619,7 @@
   "path": "gd_shields.ManufacturerMaterials.Material_Tediore_1",
   "props": {
    "Description": "Very slow health regeneration",
+   "HealthOnIdleRegenerationRate": "0.35,MT_PostAdd",
    "NoConstraintText": "",
    "PartName": "TDR-",
    "Rarity": "0",
@@ -6078,6 +6638,7 @@
   "path": "gd_shields.ManufacturerMaterials.Material_Tediore_2a",
   "props": {
    "Description": "Slow health regeneration",
+   "HealthOnIdleRegenerationRate": "0.8,MT_PostAdd",
    "NoConstraintText": "",
    "PartName": "TDR-",
    "Rarity": "4",
@@ -6096,6 +6657,7 @@
   "path": "gd_shields.ManufacturerMaterials.Material_Tediore_3",
   "props": {
    "Description": "Quick Health Regeneration!",
+   "HealthOnIdleRegenerationRate": "2,MT_PostAdd",
    "NoConstraintText": "",
    "PartName": "TDR-",
    "Rarity": "6",
@@ -6114,9 +6676,11 @@
   "path": "gd_shields.ManufacturerMaterials.Material_Torgue_1",
   "props": {
    "Description": "",
+   "HealthMaxValue": "0.3,MT_Scale",
    "NoConstraintText": "Health Boost 30%",
    "PartName": "TRG-",
    "Rarity": "0",
+   "ShieldMaxValueF": "-0.2,MT_PreAdd",
    "Suffix": ""
   },
   "provenance": "data-table",
@@ -6132,9 +6696,11 @@
   "path": "gd_shields.ManufacturerMaterials.Material_Torgue_2a",
   "props": {
    "Description": "",
+   "HealthMaxValue": "0.4,MT_Scale",
    "NoConstraintText": "Health Boost 40%",
    "PartName": "TRG-",
    "Rarity": "4",
+   "ShieldMaxValueF": "-0.2,MT_PreAdd",
    "Suffix": ""
   },
   "provenance": "data-table",
@@ -6150,9 +6716,11 @@
   "path": "gd_shields.ManufacturerMaterials.Material_Torgue_3",
   "props": {
    "Description": "",
+   "HealthMaxValue": "0.6,MT_Scale",
    "NoConstraintText": "Health Boost 60%",
    "PartName": "TRG-",
    "Rarity": "6",
+   "ShieldMaxValueF": "-0.2,MT_PreAdd",
    "Suffix": ""
   },
   "provenance": "sample-verified",
@@ -6427,7 +6995,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "10",
-   "Rarity": "2"
+   "Rarity": "2",
+   "ShieldMaxValueF": "0.1,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "0,MT_Scale",
+   "ShieldOnIdleRegenerationRate": "0,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "2",
@@ -6443,7 +7014,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "30",
-   "Rarity": "4"
+   "Rarity": "4",
+   "ShieldMaxValueF": "0.2,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "0,MT_Scale",
+   "ShieldOnIdleRegenerationRate": "0,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "4",
@@ -6459,7 +7033,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "50",
-   "Rarity": "6"
+   "Rarity": "6",
+   "ShieldMaxValueF": "0.35,MT_PreAdd",
+   "ShieldOnIdleRegenerationDelay": "0,MT_Scale",
+   "ShieldOnIdleRegenerationRate": "0,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "6",
@@ -6886,6 +7463,8 @@
   "partName": "TDR-",
   "path": "gd_shields.UniqueParts.Shield_WeeWee_Material",
   "props": {
+   "HealthMaxValue": "0.15,MT_Scale",
+   "HealthOnIdleRegenerationRate": "2,MT_PostAdd",
    "PartName": "TDR-",
    "Rarity": "8"
   },
@@ -6901,7 +7480,10 @@
   "path": "gd_shields.UniqueParts.body4_CrackedSash",
   "props": {
    "PartName": "CRKED",
-   "Rarity": "6"
+   "Rarity": "6",
+   "ShieldMaxValue": "-1.5,MT_Scale",
+   "ShieldOnIdleRegenerationDelay": "-2.5,MT_Scale",
+   "ShieldOnIdleRegenerationRate": "2,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "6",
@@ -6915,6 +7497,7 @@
   "noManufacturerName": "Generic",
   "path": "gd_tunercuffs.A_Item.Item_FireGrenade_ForPsychos",
   "props": {
+   "DamageScale": "9",
    "ItemName": "Stock Grenade Modulator",
    "NoManufacturerName": "Generic",
    "PickupMessage": "Acquired Stock Grenade Modulator.",
@@ -7046,6 +7629,7 @@
   "partName": "",
   "path": "gd_tunercuffs.Body.body6_explosive_rain",
   "props": {
+   "DamageScale": "7",
    "PartName": "",
    "Rarity": "2"
   },
@@ -7060,6 +7644,7 @@
   "partName": "",
   "path": "gd_tunercuffs.Body.body7_incendiary_rain",
   "props": {
+   "DamageScale": "7",
    "PartName": "",
    "Rarity": "2"
   },
@@ -7074,6 +7659,7 @@
   "partName": "",
   "path": "gd_tunercuffs.Body.body8_corrosive_rain",
   "props": {
+   "DamageScale": "7",
    "PartName": "",
    "Rarity": "2"
   },
@@ -7088,6 +7674,7 @@
   "partName": "",
   "path": "gd_tunercuffs.Body.body9_shock_rain",
   "props": {
+   "DamageScale": "7",
    "PartName": "",
    "Rarity": "2"
   },
@@ -7396,6 +7983,7 @@
   "partName": "Bouncing Bettie",
   "path": "gd_tunercuffs.Title.Title_Bettie",
   "props": {
+   "DamageScale": "1",
    "PartName": "Bouncing Bettie"
   },
   "provenance": "sample-verified",
@@ -7408,6 +7996,7 @@
   "partName": "Contact",
   "path": "gd_tunercuffs.Title.Title_Contact",
   "props": {
+   "DamageScale": "15",
    "PartName": "Contact"
   },
   "provenance": "sample-verified",
@@ -7420,6 +8009,7 @@
   "partName": "Longbow",
   "path": "gd_tunercuffs.Title.Title_LongBow",
   "props": {
+   "DamageScale": "1",
    "PartName": "Longbow"
   },
   "provenance": "sample-verified",
@@ -7432,6 +8022,7 @@
   "partName": "MIRV",
   "path": "gd_tunercuffs.Title.Title_MIRV",
   "props": {
+   "DamageScale": "1",
    "PartName": "MIRV"
   },
   "provenance": "sample-verified",
@@ -7444,6 +8035,7 @@
   "partName": "MOD",
   "path": "gd_tunercuffs.Title.Title_MOD",
   "props": {
+   "DamageScale": "15",
    "PartName": "MOD"
   },
   "provenance": "data-table",
@@ -7456,6 +8048,7 @@
   "partName": "Proximity Mine",
   "path": "gd_tunercuffs.Title.Title_Proximity",
   "props": {
+   "DamageScale": "15",
    "PartName": "Proximity Mine"
   },
   "provenance": "sample-verified",
@@ -7468,6 +8061,7 @@
   "partName": "Rain",
   "path": "gd_tunercuffs.Title.Title_Rain",
   "props": {
+   "DamageScale": "7",
    "PartName": "Rain"
   },
   "provenance": "sample-verified",
@@ -7480,6 +8074,7 @@
   "partName": "Rubberized",
   "path": "gd_tunercuffs.Title.Title_Rubberized",
   "props": {
+   "DamageScale": "15",
    "PartName": "Rubberized"
   },
   "provenance": "sample-verified",
@@ -7492,6 +8087,7 @@
   "partName": "Sticky",
   "path": "gd_tunercuffs.Title.Title_Sticky",
   "props": {
+   "DamageScale": "13",
    "PartName": "Sticky"
   },
   "provenance": "sample-verified",
@@ -7504,6 +8100,7 @@
   "partName": "Tech",
   "path": "gd_tunercuffs.Title.Title_Tech",
   "props": {
+   "DamageScale": "15",
    "PartName": "Tech"
   },
   "provenance": "data-table",
@@ -7516,6 +8113,7 @@
   "partName": "Transfusion",
   "path": "gd_tunercuffs.Title.Title_Transfusion",
   "props": {
+   "DamageScale": "1",
    "PartName": "Transfusion"
   },
   "provenance": "sample-verified",

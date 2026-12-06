@@ -311,6 +311,9 @@
   "edition": "enhanced-only",
   "kind": "stockWeapon",
   "path": "gd_customweapons.BSG_Weapons.GoldenChest_BSG_CombatRifle_MugShot",
+  "props": {
+   "Gearbox(0)": "50"
+  },
   "provenance": "sample-verified",
   "slot": "type",
   "source": "sample saves (Enhanced golden chest)"
@@ -319,6 +322,14 @@
   "edition": "enhanced-only",
   "kind": "stockWeapon",
   "path": "gd_customweapons.BSG_Weapons.GoldenChest_BSG_RocketLauncher_HiveMind",
+  "props": {
+   "Gearbox(0)": "5",
+   "Gearbox(1)": "14",
+   "Gearbox(2)": "23",
+   "Gearbox(3)": "32",
+   "Gearbox(4)": "41",
+   "Gearbox(5)": "50"
+  },
   "provenance": "sample-verified",
   "slot": "type",
   "source": "sample saves (Enhanced golden chest)"

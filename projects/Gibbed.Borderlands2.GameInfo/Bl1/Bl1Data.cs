@@ -1,4 +1,4 @@
-// Borderlands 1 part data (TJRitz fork, BL1 phase 1).
+﻿// Borderlands 1 part data (TJRitz fork, BL1 phase 1).
 //
 // Loads the embedded BL1 manifest tables (1,785 entries built
 // Dec 3 from game-package dumps + sample verification; every
@@ -18,6 +18,17 @@ using Newtonsoft.Json.Linq;
 
 namespace Gibbed.Borderlands2.GameInfo.Bl1
 {
+    // One attribute effect from a part's props: the value
+    // and its Willow modifier type (MT_PreAdd / MT_Scale /
+    // MT_PostAdd). Props encode "value,MT_..." and may carry
+    // several effects for one attribute separated by ';'.
+    public sealed class Bl1Effect
+    {
+        public string Key;
+        public double Value;
+        public string Mt;
+    }
+
     public sealed class Bl1PartEntry
     {
         // Properties, not fields: the part pickers bind
@@ -46,6 +57,13 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
         // of each prop), kept for the stat card's combined
         // totals. Null when the part carries none.
         public Dictionary<string, double> Modifiers { get; set; }
+        // Typed effects (value + modifier type) parsed from
+        // the same props; the computed cards combine these
+        // with the game's stacking rule. Null when none.
+        public List<Bl1Effect> EffectList { get; set; }
+        // Raw prop strings, kept for structured encodings
+        // (command-deck slot effects, grenade damage scale).
+        public Dictionary<string, string> RawProps { get; set; }
         // The part's Description prop — BL1 red text lives
         // here on title/prefix parts.
         public string Description { get; set; }
@@ -329,6 +347,8 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
                         entry.Slot = CanonicalSlot((string)obj["slot"], entry.Path, entry.Kind);
                         entry.Effects = DescribeEffects(obj["props"] as JObject, entry.Slot);
                         entry.Modifiers = ParseModifiers(obj["props"] as JObject);
+                        entry.EffectList = ParseEffects(obj["props"] as JObject);
+                        entry.RawProps = ParseRawProps(obj["props"] as JObject);
                         var props = obj["props"] as JObject;
                         if (props != null)
                         {
@@ -402,15 +422,36 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
         // raw for object naming (prefix + title).
         private static void BuildDisplayNames()
         {
+            // Cover every loaded entry, not just the _ByPath
+            // winners: a path present in two tables keeps one
+            // _ByPath slot, but both rows render in pickers.
+            var all = new List<Bl1PartEntry>();
+            var seen = new HashSet<Bl1PartEntry>();
+            foreach (var list in new[] { _WeaponParts, _ItemParts, _Grades, _Manufacturers })
+            {
+                if (list == null)
+                {
+                    continue;
+                }
+
+                foreach (var entry in list)
+                {
+                    if (seen.Add(entry) == true)
+                    {
+                        all.Add(entry);
+                    }
+                }
+            }
+
             var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-            foreach (var entry in _ByPath.Values)
+            foreach (var entry in all)
             {
                 int count;
                 counts.TryGetValue(entry.PartName ?? string.Empty, out count);
                 counts[entry.PartName ?? string.Empty] = count + 1;
             }
 
-            foreach (var entry in _ByPath.Values)
+            foreach (var entry in all)
             {
                 int count;
                 counts.TryGetValue(entry.PartName ?? string.Empty, out count);
@@ -550,7 +591,7 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
                 effects.Add((count > 0 ? "+" : string.Empty) + count + " tech level");
             }
 
-            if (TryProp(props, "WeaponCritBonus", out value) == true && value != 0)
+            if (TryProp(props, "PlayerCriticalHitBonus", out value) == true && value != 0)
             {
                 effects.Add(Percent(value) + " crit bonus");
             }
@@ -615,6 +656,79 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
             return modifiers;
         }
 
+        private static List<Bl1Effect> ParseEffects(JObject props)
+        {
+            if (props == null)
+            {
+                return null;
+            }
+
+            List<Bl1Effect> effects = null;
+            foreach (var property in props.Properties())
+            {
+                var text = (string)property.Value;
+                if (string.IsNullOrEmpty(text) == true)
+                {
+                    continue;
+                }
+
+                foreach (var piece in text.Split(';'))
+                {
+                    var trimmed = piece.Trim();
+                    if (trimmed.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    var comma = trimmed.IndexOf(',');
+                    var numberText = comma >= 0 ? trimmed.Substring(0, comma) : trimmed;
+                    double value;
+                    if (double.TryParse(
+                            numberText.Trim(),
+                            System.Globalization.NumberStyles.Float,
+                            System.Globalization.CultureInfo.InvariantCulture,
+                            out value) == false)
+                    {
+                        continue;
+                    }
+
+                    if (effects == null)
+                    {
+                        effects = new List<Bl1Effect>();
+                    }
+
+                    effects.Add(new Bl1Effect
+                    {
+                        Key = property.Name,
+                        Value = value,
+                        Mt = comma >= 0 ? trimmed.Substring(comma + 1).Trim() : "MT_Scale",
+                    });
+                }
+            }
+
+            return effects;
+        }
+
+        private static Dictionary<string, string> ParseRawProps(JObject props)
+        {
+            if (props == null)
+            {
+                return null;
+            }
+
+            var raw = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var property in props.Properties())
+            {
+                var text = (string)property.Value;
+                if (text != null)
+                {
+                    raw[property.Name] = text;
+                }
+            }
+
+            return raw;
+        }
+
         // Modifier keys that are bookkeeping, not stats:
         // rarity feeds the rarity color, cash values feed
         // price, part numbers feed naming. Material grade
@@ -636,14 +750,12 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
         }
 
         // The BL1 stat card (Terry, 2026-12-04): every part's
-        // modifiers combined into one readout. Borderlands 1
-        // keeps base stats in the weapon type definitions,
-        // which the manifest tables do not carry — so the
-        // card honestly totals what the PARTS add (the same
-        // numbers the picker rows describe, summed) instead
-        // of inventing final card numbers. Summing follows
-        // DescribeEffects' per-attribute handling so a part
-        // row and the card never disagree about direction.
+        // modifiers combined into one readout — what the
+        // PARTS add, summed the same way DescribeEffects
+        // reads them so a part row and the card never
+        // disagree about direction. This totals card is the
+        // fallback until the computed card below is
+        // calibrated; it never invents final numbers.
         public static List<Bl1StatLine> StatCardFor(string[] partPaths, bool isWeapon)
         {
             EnsureLoaded();
@@ -692,6 +804,30 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
                         skillTexts.Contains(entry.SkillText) == false)
                     {
                         skillTexts.Add(entry.SkillText);
+                    }
+                }
+            }
+
+            var critEffects = new List<Bl1Effect>();
+            if (partPaths != null)
+            {
+                foreach (var path in partPaths)
+                {
+                    if (IsNone(path) == true)
+                    {
+                        continue;
+                    }
+
+                    var critEntry = Lookup(path);
+                    if (critEntry != null && critEntry.EffectList != null)
+                    {
+                        foreach (var effect in critEntry.EffectList)
+                        {
+                            if (effect.Key == "PlayerCriticalHitBonus")
+                            {
+                                critEffects.Add(effect);
+                            }
+                        }
                     }
                 }
             }
@@ -781,7 +917,20 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
                     PercentLine("Magazine", clip, "combined from parts");
                 }
 
-                PercentLine("Crit bonus", Sum("WeaponCritBonus"), "combined from parts");
+                // Crit: PlayerCriticalHitBonus combines over a
+                // 1.0 base with the game's stacking rule; the
+                // card shows the bonus over 100%.
+                handled.Add("PlayerCriticalHitBonus");
+                var critFinal = CombineEffects(1.0, critEffects);
+                if (Math.Abs(critFinal - 1.0) > 0.001)
+                {
+                    lines.Add(new Bl1StatLine
+                    {
+                        Label = "Crit bonus",
+                        Value = Percent(critFinal - 1.0),
+                        Detail = "combined from parts",
+                    });
+                }
 
                 var tech = 0.0;
                 double techValue;
@@ -889,6 +1038,833 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
                 });
             }
 
+            return lines;
+        }
+
+        // ---- Computed BL1 cards ----
+        //
+        // Game-verified 2026-12-06 from the extracted BL1
+        // packages (original + Enhanced): weapon damage is a
+        // power law, WeaponDamageFormula(L) = 0.8 x (L^1.3 + 9),
+        // times the type multiplier; every attribute combines
+        // as ((base + sum PreAdd) x product f(Scale) + sum
+        // PostAdd) with f(s) = 1+s for s >= 0 and 1/(1-s) for
+        // s < 0. Accuracy = 100 - (100/12) x Spread. Damage
+        // rounds up, magazine/projectiles floor, shield values
+        // IntRound. Zoom-only effects never enter the unzoomed
+        // card. Level L = LevelIndex + WeaponLevel PreAdds.
+        public static bool Bl1CardCalibrated
+        {
+            get { return true; }
+        }
+
+        // Kept for the calibration harness checks; the level
+        // scale is now the extracted power-law formula, so
+        // nothing needs solving from a card reading anymore.
+        public static double SolveLevelScaleBase(
+            double inGameDamage, double gradeValue, double typeMultiplier,
+            double damageModSum, int level)
+        {
+            var factor = Math.Max(0.05, 1 + damageModSum);
+            return Math.Pow(
+                inGameDamage / (gradeValue * typeMultiplier * factor),
+                1.0 / Math.Max(1, level));
+        }
+
+        private static double WeaponDamageFormula(int level)
+        {
+            return 0.8 * (Math.Pow(Math.Max(0, level), 1.3) + 9);
+        }
+
+        private static double ScaleFactor(double scale)
+        {
+            return scale >= 0 ? 1 + scale : 1 / (1 - scale);
+        }
+
+        private static double CombineEffects(double baseValue, IEnumerable<Bl1Effect> effects)
+        {
+            var preAdd = 0.0;
+            var product = 1.0;
+            var postAdd = 0.0;
+            foreach (var effect in effects)
+            {
+                switch (effect.Mt)
+                {
+                    case "MT_PreAdd":
+                        preAdd += effect.Value;
+                        break;
+                    case "MT_PostAdd":
+                        postAdd += effect.Value;
+                        break;
+                    default:
+                        product *= ScaleFactor(effect.Value);
+                        break;
+                }
+            }
+
+            return (baseValue + preAdd) * product + postAdd;
+        }
+
+        private static bool IsZoomKey(string key)
+        {
+            return key.IndexOf("Zoom", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private sealed class Bl1CardParts
+        {
+            public Bl1PartEntry Type;
+            public List<Bl1PartEntry> Parts = new List<Bl1PartEntry>();
+            public List<string> Descriptions = new List<string>();
+            public List<string> SkillTexts = new List<string>();
+            public int Unknown;
+        }
+
+        private static Bl1CardParts CollectCardParts(string[] partPaths)
+        {
+            EnsureLoaded();
+            var collected = new Bl1CardParts();
+            if (partPaths == null)
+            {
+                return collected;
+            }
+
+            foreach (var path in partPaths)
+            {
+                if (IsNone(path) == true)
+                {
+                    continue;
+                }
+
+                var entry = Lookup(path);
+                if (entry == null)
+                {
+                    collected.Unknown++;
+                    continue;
+                }
+
+                if (entry.Slot == "type" && collected.Type == null)
+                {
+                    collected.Type = entry;
+                }
+
+                collected.Parts.Add(entry);
+
+                if (string.IsNullOrEmpty(entry.Description) == false &&
+                    collected.Descriptions.Contains(entry.Description) == false)
+                {
+                    collected.Descriptions.Add(entry.Description);
+                }
+
+                if (string.IsNullOrEmpty(entry.SkillText) == false &&
+                    collected.SkillTexts.Contains(entry.SkillText) == false)
+                {
+                    collected.SkillTexts.Add(entry.SkillText);
+                }
+            }
+
+            return collected;
+        }
+
+        private static List<Bl1Effect> CardEffects(Bl1CardParts collected, bool includeType)
+        {
+            var effects = new List<Bl1Effect>();
+            foreach (var entry in collected.Parts)
+            {
+                if (includeType == false && entry == collected.Type)
+                {
+                    continue;
+                }
+
+                if (entry.EffectList == null)
+                {
+                    continue;
+                }
+
+                foreach (var effect in entry.EffectList)
+                {
+                    if (IsBookkeepingKey(effect.Key) == true || IsZoomKey(effect.Key) == true)
+                    {
+                        continue;
+                    }
+
+                    effects.Add(effect);
+                }
+            }
+
+            return effects;
+        }
+
+        private static List<Bl1Effect> EffectsFor(List<Bl1Effect> effects, params string[] keys)
+        {
+            var matched = new List<Bl1Effect>();
+            foreach (var effect in effects)
+            {
+                foreach (var key in keys)
+                {
+                    if (effect.Key == key)
+                    {
+                        matched.Add(effect);
+                        break;
+                    }
+                }
+            }
+
+            return matched;
+        }
+
+        private static double TypeBase(Bl1PartEntry type, string key, double fallback)
+        {
+            double value;
+            return type != null && type.Modifiers != null &&
+                   type.Modifiers.TryGetValue(key, out value) == true
+                ? value
+                : fallback;
+        }
+
+        private static int CardLevel(Bl1CardParts collected, int levelIndex)
+        {
+            var level = levelIndex;
+            foreach (var entry in collected.Parts)
+            {
+                if (entry.EffectList == null)
+                {
+                    continue;
+                }
+
+                foreach (var effect in entry.EffectList)
+                {
+                    if (effect.Key == "WeaponLevel" &&
+                        (effect.Mt == "MT_PreAdd" || effect.Mt == "MT_PostAdd"))
+                    {
+                        level += (int)Math.Round(effect.Value);
+                    }
+                }
+            }
+
+            return Math.Max(0, level);
+        }
+
+        private static void AddCardTail(List<Bl1StatLine> lines, Bl1CardParts collected)
+        {
+            foreach (var description in collected.Descriptions)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Red text",
+                    Value = description,
+                    Detail = null,
+                });
+            }
+
+            foreach (var skillText in collected.SkillTexts)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Skill boost",
+                    Value = skillText,
+                    Detail = null,
+                });
+            }
+
+            if (collected.Unknown > 0)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Not in tables",
+                    Value = collected.Unknown + (collected.Unknown == 1 ? " part" : " parts"),
+                    Detail = "Custom or modded parts are kept as-is; their effects are not in the tables.",
+                });
+            }
+        }
+
+        public static List<Bl1StatLine> ComputedWeaponCard(
+            string[] partPaths, int quality, int levelIndex)
+        {
+            return ComputedWeaponCard(partPaths, quality, levelIndex, true);
+        }
+
+        public static List<Bl1StatLine> ComputedWeaponCard(
+            string[] partPaths, int quality, int levelIndex, bool enhanced)
+        {
+            var collected = CollectCardParts(partPaths);
+            var type = collected.Type;
+            if (type == null)
+            {
+                return null;
+            }
+
+            // Some type definitions carry no base stats of
+            // their own; they inherit the base type's.
+            if (type.Modifiers == null ||
+                type.Modifiers.ContainsKey("FireRate") == false)
+            {
+                var baseType = Lookup(type.Path.Replace("BSG_WeaponType", "WeaponType"));
+                if (baseType == null || baseType.Modifiers == null ||
+                    baseType.Modifiers.ContainsKey("FireRate") == false)
+                {
+                    var typeSuffix = type.Path.Substring(type.Path.LastIndexOf('.') + 1);
+                    foreach (var candidate in _WeaponParts)
+                    {
+                        if (candidate.Slot == "type" &&
+                            candidate.Path.EndsWith("." + typeSuffix, StringComparison.OrdinalIgnoreCase) == true &&
+                            candidate.Modifiers != null &&
+                            candidate.Modifiers.ContainsKey("FireRate") == true)
+                        {
+                            baseType = candidate;
+                            break;
+                        }
+                    }
+                }
+
+                if (baseType != null && baseType.Modifiers != null &&
+                    baseType.Modifiers.ContainsKey("FireRate") == true)
+                {
+                    type = baseType;
+                }
+            }
+
+            if (type.Modifiers == null || type.Modifiers.ContainsKey("FireRate") == false)
+            {
+                return null;
+            }
+
+            var level = CardLevel(collected, levelIndex);
+            var effects = CardEffects(collected, false);
+
+            var typeMult = TypeBase(type, "WeaponDamageFormulaMultiplier", 1.0);
+            var typeInterval = TypeBase(type, "FireRate", 0);
+            var typeReload = TypeBase(type, "ReloadTime", 0);
+            var typeImpulse = TypeBase(type, "PerShotAccuracyImpulse", 0);
+
+            // Edition-keyed type stats (game-verified
+            // 2026-12-06): the tables carry original values;
+            // Enhanced repeater/rocket types differ.
+            if (enhanced == true)
+            {
+                if (type.Path.IndexOf("repeater_pistol", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    typeMult = 1.0;
+                    typeImpulse = 2.4;
+                }
+                else if (type.Path.IndexOf("rocket_launcher", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    typeInterval = 3.0;
+                    typeReload = 3.65;
+                    typeMult = 10.0;
+                }
+            }
+
+            var damage = Math.Ceiling(CombineEffects(
+                WeaponDamageFormula(level) * typeMult,
+                EffectsFor(effects, "WeaponDamage")));
+            var projectiles = Math.Max(1, (int)Math.Floor(CombineEffects(
+                TypeBase(type, "ProjectilesPerShot", 1),
+                EffectsFor(effects, "WeaponProjectilesPerShot", "WeaponProjectiles"))));
+            var interval = CombineEffects(typeInterval, EffectsFor(effects, "WeaponFireRate"));
+            var fireRate = interval > 0 ? 1 / interval : 0;
+            var spread = CombineEffects(
+                TypeBase(type, "Spread", 0), EffectsFor(effects, "WeaponSpread"));
+            var accuracy = Math.Max(0, Math.Min(100, 100 - (100.0 / 12.0) * spread));
+            var magazine = Math.Max(1, (int)Math.Floor(CombineEffects(
+                TypeBase(type, "ClipSize", 0), EffectsFor(effects, "WeaponClipSize"))));
+            var reload = CombineEffects(typeReload, EffectsFor(effects, "WeaponReloadSpeed"));
+            var burst = (int)Math.Round(CombineEffects(
+                TypeBase(type, "AutomaticBurstCount", TypeBase(type, "WeaponBurstCount", 0)),
+                EffectsFor(effects, "WeaponAutomaticBurstCount", "WeaponBurstCount")));
+            var shotCost = (int)Math.Round(CombineEffects(
+                TypeBase(type, "ShotCost", 1), EffectsFor(effects, "WeaponShotCost")));
+            // Crit base carries the type's own crit PreAdd
+            // (revolver +1.0, snipers +2.0/+1.8 in game).
+            var critFinal = CombineEffects(
+                1.0 + TypeBase(type, "PlayerCriticalHitBonus", 0),
+                EffectsFor(effects, "PlayerCriticalHitBonus"));
+
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            var lines = new List<Bl1StatLine>();
+            lines.Add(new Bl1StatLine
+            {
+                Label = "Damage",
+                Value = ((int)damage).ToString("N0", culture) +
+                        (projectiles > 1 ? " x" + projectiles.ToString(culture) : string.Empty),
+                Detail = "level " + level.ToString(culture) + " formula x" +
+                         typeMult.ToString("0.00", culture) + " type",
+            });
+            if (fireRate > 0)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Fire Rate",
+                    Value = fireRate.ToString("0.0", culture),
+                    Detail = "interval " + interval.ToString("0.000", culture) + "s",
+                });
+            }
+
+            lines.Add(new Bl1StatLine
+            {
+                Label = "Accuracy",
+                Value = accuracy.ToString("0.0", culture),
+                Detail = "from spread " + spread.ToString("0.00", culture),
+            });
+            lines.Add(new Bl1StatLine
+            {
+                Label = "Magazine",
+                Value = magazine.ToString(culture),
+                Detail = "type clip " + TypeBase(type, "ClipSize", 0).ToString("0", culture),
+            });
+            if (reload > 0)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Reload",
+                    Value = reload.ToString("0.0", culture) + "s",
+                    Detail = "type " + typeReload.ToString("0.0", culture) + "s",
+                });
+            }
+
+            if (burst > 1)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Burst",
+                    Value = burst.ToString(culture) + " per burst",
+                    Detail = null,
+                });
+            }
+
+            if (Math.Abs(critFinal - 1.0) > 0.001)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Crit bonus",
+                    Value = Percent(critFinal - 1.0),
+                    Detail = "critical hits deal " +
+                             (critFinal * 100).ToString("0", culture) + "% damage",
+                });
+            }
+
+            if (shotCost > 1)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Ammo per shot",
+                    Value = shotCost.ToString(culture),
+                    Detail = null,
+                });
+            }
+
+            var regen = CombineEffects(0,
+                EffectsFor(effects, "PlayerCurrentWeaponAmmoRegenerationMultiplier"));
+            if (regen > 0)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Ammo regen",
+                    Value = "+" + regen.ToString("0.0", culture) + "/s",
+                    Detail = "regenerates ammo while equipped",
+                });
+            }
+
+            var tech = 0.0;
+            foreach (var effect in EffectsFor(effects, "TechLevelIncrease"))
+            {
+                tech += effect.Value;
+            }
+
+            if (tech != 0 && Math.Abs(tech) < 100)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Tech level",
+                    Value = ((int)Math.Round(tech)).ToString(culture),
+                    Detail = "element intensity from parts",
+                });
+            }
+
+            AddCardTail(lines, collected);
+            return lines;
+        }
+
+        // Item cards dispatch on the type part: shields,
+        // grenade mods and command decks each compute from
+        // their extracted formulas.
+        public static List<Bl1StatLine> ComputedItemCard(
+            string[] partPaths, int quality, int levelIndex, bool enhanced)
+        {
+            var collected = CollectCardParts(partPaths);
+            if (collected.Type == null)
+            {
+                return null;
+            }
+
+            var typePath = collected.Type.Path;
+            if (typePath.IndexOf("Shield", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return ComputedShieldCard(collected, levelIndex);
+            }
+
+            if (typePath.IndexOf("Grenade", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return ComputedGrenadeCard(collected, levelIndex);
+            }
+
+            if (typePath.IndexOf("CommandDeck", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                typePath.IndexOf("LoyaltyDeck", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                typePath.IndexOf("ClassDeck", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return ComputedDeckCard(collected);
+            }
+
+            return null;
+        }
+
+        private static int IntRound(double value)
+        {
+            return (int)Math.Round(value, MidpointRounding.AwayFromZero);
+        }
+
+        private static List<Bl1StatLine> ComputedShieldCard(Bl1CardParts collected, int levelIndex)
+        {
+            var level = Math.Max(0, levelIndex);
+            var formula = Math.Max(1, Math.Pow(level, 1.7) + 49);
+            var effects = CardEffects(collected, false);
+
+            double ShieldValue(string key, string formulaKey, double baseValue)
+            {
+                var preAdd = 0.0;
+                var product = 1.0;
+                var postAdd = 0.0;
+                foreach (var effect in effects)
+                {
+                    if (effect.Key == formulaKey && effect.Mt == "MT_PreAdd")
+                    {
+                        preAdd += formula * effect.Value;
+                    }
+                    else if (effect.Key == key)
+                    {
+                        switch (effect.Mt)
+                        {
+                            case "MT_PreAdd":
+                                preAdd += effect.Value;
+                                break;
+                            case "MT_PostAdd":
+                                postAdd += effect.Value;
+                                break;
+                            default:
+                                product *= ScaleFactor(effect.Value);
+                                break;
+                        }
+                    }
+                }
+
+                return (baseValue + preAdd) * product + postAdd;
+            }
+
+            var capacity = ShieldValue("ShieldMaxValue", "ShieldMaxValueF", formula);
+            var rate = ShieldValue(
+                "ShieldOnIdleRegenerationRate", "ShieldRateF", formula * 0.15);
+            var delay = ShieldValue("ShieldOnIdleRegenerationDelay", null, 7.0);
+
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            var lines = new List<Bl1StatLine>();
+            lines.Add(new Bl1StatLine
+            {
+                Label = "Capacity",
+                Value = IntRound(capacity).ToString("N0", culture),
+                Detail = "level " + level.ToString(culture) + " shield formula",
+            });
+            lines.Add(new Bl1StatLine
+            {
+                Label = "Recharge Rate",
+                Value = IntRound(rate).ToString("N0", culture) + "/s",
+                Detail = null,
+            });
+            lines.Add(new Bl1StatLine
+            {
+                Label = "Recharge Delay",
+                Value = IntRound(delay).ToString(culture) + "s",
+                Detail = null,
+            });
+
+            var healthBonus = CombineEffects(1.0, EffectsFor(effects, "HealthMaxValue"));
+            if (Math.Abs(healthBonus - 1.0) > 0.001)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Max Health",
+                    Value = Percent(healthBonus - 1.0),
+                    Detail = "from the material",
+                });
+            }
+
+            var healthRegen = CombineEffects(0,
+                EffectsFor(effects, "HealthOnIdleRegenerationRate"));
+            if (healthRegen > 0)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Health regen",
+                    Value = "+" + healthRegen.ToString("0.0", culture) + "/s",
+                    Detail = "while the shield is equipped",
+                });
+            }
+
+            foreach (var element in new[] { "Shock", "Corrosive", "Incendiary" })
+            {
+                var taken = CombineEffects(1.0, EffectsFor(effects,
+                    element + "ImpactDamageModifier", element + "PassiveDamageModifier"));
+                if (Math.Abs(taken - 1.0) > 0.001)
+                {
+                    lines.Add(new Bl1StatLine
+                    {
+                        Label = element + " damage taken",
+                        Value = Percent(taken - 1.0),
+                        Detail = "elemental resistance from the material",
+                    });
+                }
+            }
+
+            AddCardTail(lines, collected);
+            return lines;
+        }
+
+        private static List<Bl1StatLine> ComputedGrenadeCard(Bl1CardParts collected, int levelIndex)
+        {
+            var level = Math.Max(0, levelIndex);
+            var scale = 15.0;
+            string element = null;
+            foreach (var entry in collected.Parts)
+            {
+                double partScale;
+                if (entry.RawProps != null &&
+                    entry.RawProps.TryGetValue("DamageScale", out var scaleText) == true &&
+                    double.TryParse(scaleText,
+                        System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        out partScale) == true)
+                {
+                    scale = partScale;
+                    break;
+                }
+            }
+
+            foreach (var entry in collected.Parts)
+            {
+                var leaf = entry.Path.Substring(entry.Path.LastIndexOf('.') + 1);
+                foreach (var name in new[] { "incendiary", "corrosive", "shock", "explosive" })
+                {
+                    if (leaf.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        element = char.ToUpperInvariant(name[0]) + name.Substring(1);
+                        break;
+                    }
+                }
+
+                if (element != null)
+                {
+                    break;
+                }
+            }
+
+            var damage = Math.Ceiling(WeaponDamageFormula(level) * scale);
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            var lines = new List<Bl1StatLine>();
+            lines.Add(new Bl1StatLine
+            {
+                Label = "Damage",
+                Value = ((int)damage).ToString("N0", culture),
+                Detail = "level " + level.ToString(culture) + " formula x" +
+                         scale.ToString("0", culture) + " projectile",
+            });
+            if (element != null)
+            {
+                lines.Add(new Bl1StatLine
+                {
+                    Label = "Element",
+                    Value = element,
+                    Detail = null,
+                });
+            }
+
+            AddCardTail(lines, collected);
+            return lines;
+        }
+
+        private static string DeckConstraintText(string constraint)
+        {
+            if (string.IsNullOrEmpty(constraint) == true)
+            {
+                return null;
+            }
+
+            foreach (var prefix in new[]
+            {
+                Tuple.Create("Weapon_Is_", " weapons"),
+                Tuple.Create("Shield_Is_", " shields"),
+                Tuple.Create("GrenadeMod_Is_", " grenades"),
+            })
+            {
+                if (constraint.StartsWith(prefix.Item1, StringComparison.Ordinal) == true)
+                {
+                    return constraint.Substring(prefix.Item1.Length) + prefix.Item2;
+                }
+            }
+
+            return constraint;
+        }
+
+        private static string DeckAttributeLabel(string attribute)
+        {
+            switch (attribute)
+            {
+                case "WeaponDamage":
+                    return "Damage";
+                case "ShieldMaxValue":
+                    return "Shield capacity";
+                case "InstigatedGrenadeDamageModifier":
+                    return "Grenade damage";
+                case "WeaponFireRate":
+                    return "Fire rate";
+                case "WeaponReloadSpeed":
+                    return "Reload time";
+                case "WeaponSpread":
+                    return "Spread";
+                case "WeaponClipSize":
+                    return "Magazine size";
+                case "PlayerCriticalHitBonus":
+                    return "Crit bonus";
+                default:
+                    return PrettifyPath(attribute);
+            }
+        }
+
+        private static List<Bl1StatLine> ComputedDeckCard(Bl1CardParts collected)
+        {
+            var slotGrades = new Dictionary<string, double>(StringComparer.Ordinal);
+            var slotActive = new Dictionary<string, bool>(StringComparer.Ordinal);
+            var slotEffects = new List<string[]>();
+
+            foreach (var entry in collected.Parts)
+            {
+                if (entry.RawProps == null)
+                {
+                    continue;
+                }
+
+                foreach (var pair in entry.RawProps)
+                {
+                    var fields = pair.Value.Split('|');
+                    if (pair.Key.StartsWith("SlotUpgrade_", StringComparison.Ordinal) == true &&
+                        fields.Length >= 3)
+                    {
+                        double current;
+                        slotGrades.TryGetValue(fields[0], out current);
+                        double increase;
+                        if (double.TryParse(fields[1],
+                                System.Globalization.NumberStyles.Float,
+                                System.Globalization.CultureInfo.InvariantCulture,
+                                out increase) == true)
+                        {
+                            slotGrades[fields[0]] = current + increase;
+                        }
+
+                        if (fields[2] == "1")
+                        {
+                            slotActive[fields[0]] = true;
+                        }
+                    }
+                    else if (pair.Key.StartsWith("SlotEffect_", StringComparison.Ordinal) == true &&
+                             fields.Length >= 6)
+                    {
+                        slotEffects.Add(fields);
+                    }
+                }
+            }
+
+            if (slotEffects.Count == 0)
+            {
+                return null;
+            }
+
+            var order = new Dictionary<string, int>(StringComparer.Ordinal)
+            {
+                { "Common", 0 }, { "Uncommon1", 1 }, { "Uncommon2", 2 },
+                { "Aug1", 3 }, { "Aug2", 4 }, { "Aug3", 5 },
+            };
+            slotEffects.Sort((a, b) =>
+            {
+                int oa, ob;
+                order.TryGetValue(a[0], out oa);
+                order.TryGetValue(b[0], out ob);
+                return oa.CompareTo(ob);
+            });
+
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            var lines = new List<Bl1StatLine>();
+            foreach (var fields in slotEffects)
+            {
+                var slot = fields[0];
+                var attribute = fields[1];
+                var mt = fields[2];
+                double baseValue, perGrade;
+                double.TryParse(fields[3], System.Globalization.NumberStyles.Float,
+                    culture, out baseValue);
+                double.TryParse(fields[4], System.Globalization.NumberStyles.Float,
+                    culture, out perGrade);
+                var constraint = DeckConstraintText(fields[5]);
+
+                double grade;
+                slotGrades.TryGetValue(slot, out grade);
+                var value = baseValue + perGrade * grade;
+                bool active;
+                slotActive.TryGetValue(slot, out active);
+
+                string label;
+                string display;
+                if (attribute.StartsWith("SkillGradeModifier_", StringComparison.Ordinal) == true)
+                {
+                    var skill = attribute.Substring("SkillGradeModifier_".Length);
+                    var underscore = skill.IndexOf('_');
+                    if (underscore >= 0)
+                    {
+                        skill = skill.Substring(underscore + 1);
+                    }
+
+                    label = skill;
+                    display = "+" + ((int)Math.Floor(value)).ToString(culture);
+                }
+                else if (mt == "MT_PostAdd")
+                {
+                    label = DeckAttributeLabel(attribute);
+                    display = "+" + value.ToString("0.0", culture);
+                }
+                else if (attribute == "WeaponFireRate")
+                {
+                    label = DeckAttributeLabel(attribute);
+                    display = Percent(1 / ScaleFactor(value) - 1);
+                }
+                else
+                {
+                    label = DeckAttributeLabel(attribute);
+                    display = Percent(ScaleFactor(value) - 1);
+                }
+
+                if (constraint != null)
+                {
+                    label += " (" + constraint + ")";
+                }
+
+                lines.Add(new Bl1StatLine
+                {
+                    Label = label,
+                    Value = display,
+                    Detail = active == true
+                        ? "slot " + slot + ", grade " + grade.ToString("0", culture)
+                        : "slot " + slot + ", grade " + grade.ToString("0", culture) +
+                          " — slot not activated by its parts (pending an in-game check)",
+                });
+            }
+
+            AddCardTail(lines, collected);
             return lines;
         }
 

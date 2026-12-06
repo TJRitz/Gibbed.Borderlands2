@@ -1,273 +1,24 @@
 {
- "dlc3_gd_weap_UniqueParts.A_Item.Item_LoyaltyDeck_Brick": {
+ "Startup_INT.dlc3_gd_item_UniqueParts.Shield.body4_Anshin_Rose": {
   "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.A_Item.Item_LoyaltyDeck_Brick",
+  "path": "Startup_INT.dlc3_gd_item_UniqueParts.Shield.body4_Anshin_Rose",
   "props": {
-   "BaseCashValueModifier": "100"
+   "Rarity": "50"
   },
   "provenance": "data-table",
-  "slot": "type",
+  "rarity": "50",
+  "slot": "shield",
   "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
  },
- "dlc3_gd_weap_UniqueParts.A_Item.Item_LoyaltyDeck_Gearbox": {
+ "Startup_INT.dlc3_gd_item_UniqueParts.Title.Title_P_Anshin_Rose": {
   "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.A_Item.Item_LoyaltyDeck_Gearbox",
+  "path": "Startup_INT.dlc3_gd_item_UniqueParts.Title.Title_P_Anshin_Rose",
   "props": {
-   "BaseCashValueModifier": "100"
+   "Rarity": "50"
   },
   "provenance": "data-table",
-  "slot": "type",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.A_Item.Item_LoyaltyDeck_Lilith": {
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.A_Item.Item_LoyaltyDeck_Lilith",
-  "props": {
-   "BaseCashValueModifier": "100"
-  },
-  "provenance": "data-table",
-  "slot": "type",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.A_Item.Item_LoyaltyDeck_Mordecai": {
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.A_Item.Item_LoyaltyDeck_Mordecai",
-  "props": {
-   "BaseCashValueModifier": "100"
-  },
-  "provenance": "data-table",
-  "slot": "type",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.A_Item.Item_LoyaltyDeck_Roland": {
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.A_Item.Item_LoyaltyDeck_Roland",
-  "props": {
-   "BaseCashValueModifier": "100"
-  },
-  "provenance": "data-table",
-  "slot": "type",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Command.Brick_Torgue_Ogre": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Command.Brick_Torgue_Ogre",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Command.Lilith_Hyperion_Specter": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Command.Lilith_Hyperion_Specter",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Command.Mordecai_SandS_Truxican": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Command.Mordecai_SandS_Truxican",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Command.Roland_Dahl_Marine": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Command.Roland_Dahl_Marine",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_All_Gearbox": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_All_Gearbox",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Brick_Pangolin": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost6_Legendary",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Brick_Pangolin",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost6_Legendary",
-   "Rarity": ""
-  },
-  "provenance": "data-table",
-  "rarity": "",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Brick_Tediore": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Brick_Tediore",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Brick_Torgue": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Brick_Torgue",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Lilith_Dahl": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Lilith_Dahl",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Lilith_Eridian": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Lilith_Eridian",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Lilith_Maliwan": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Lilith_Maliwan",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Mordecai_Anshin": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Mordecai_Anshin",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Mordecai_Hyperion": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Mordecai_Hyperion",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Mordecai_Jakobs": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Mordecai_Jakobs",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Roland_Atlas": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Roland_Atlas",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Roland_SandS": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Roland_SandS",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Roland_Vladof": {
-  "cashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Body_Loyalty.Loyalty_Roland_Vladof",
-  "props": {
-   "CashValueModifier": "gd_Balance_Inventory.Cost_ClassMod.ClassModPartCost2_Uncommon",
-   "Rarity": "2"
-  },
-  "provenance": "data-table",
-  "rarity": "2",
-  "slot": "body",
+  "rarity": "50",
+  "slot": "title",
   "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
  },
  "dlc3_gd_weap_UniqueParts.CombatRifle.TedioreAvenger_Material": {
@@ -275,7 +26,11 @@
   "partName": "-B",
   "path": "dlc3_gd_weap_UniqueParts.CombatRifle.TedioreAvenger_Material",
   "props": {
-   "Rarity": "5"
+   "Rarity": "5",
+   "WeaponDamage": "-0.05,MT_Scale",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponReloadSpeed": "-1,MT_Scale",
+   "WeaponSpread": "0.15,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -287,7 +42,15 @@
   "partName": "AV",
   "path": "dlc3_gd_weap_UniqueParts.CombatRifle.TedioreAvenger_sight5",
   "props": {
-   "Rarity": "50"
+   "PlayerCriticalHitBonus": "0.5,MT_PreAdd",
+   "PlayerCurrentWeaponAmmoRegenerationMultiplier": "3,MT_PostAdd",
+   "Rarity": "50",
+   "WeaponAutomaticBurstCount": "-2,MT_PreAdd",
+   "WeaponClipSize": "8,MT_PreAdd",
+   "WeaponDamage": "0.3,MT_Scale",
+   "WeaponZoomEndFOV": "-4,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-1.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "50",
@@ -299,7 +62,15 @@
   "partName": " U",
   "path": "dlc3_gd_weap_UniqueParts.CombatShotgun.DahlJackal_Material",
   "props": {
-   "Rarity": "3"
+   "AccuracyMaxValue": "-0.6,MT_Scale",
+   "AccuracyMinValue": "0.1,MT_Scale",
+   "AccuracyOnIdleRegenerationRate": "-0.23,MT_Scale",
+   "Rarity": "3",
+   "WeaponDamage": "0.05,MT_Scale",
+   "WeaponLevel": "1,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "-0.4,MT_Scale",
+   "WeaponReloadSpeed": "-0.24,MT_Scale",
+   "WeaponSpread": "0.15,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -310,7 +81,12 @@
   "kind": "uniquePart",
   "path": "dlc3_gd_weap_UniqueParts.CombatShotgun.barrel3_DahlJackal",
   "props": {
-   "Rarity": "50"
+   "AccuracyMaxValue": "-0.3,MT_Scale",
+   "AccuracyMinValue": "-0.3,MT_Scale",
+   "Rarity": "50",
+   "WeaponDamage": "7,MT_Scale",
+   "WeaponProjectilesPerShot": "1,MT_PostAdd",
+   "WeaponSpread": "-1,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "50",
@@ -323,7 +99,10 @@
   "path": "dlc3_gd_weap_UniqueParts.EridanRifle.Cannon.barrel5_MegaCannon",
   "props": {
    "PartNumberAddend": "100",
-   "Rarity": "50"
+   "Rarity": "50",
+   "WeaponDamage": "0.5,MT_Scale",
+   "WeaponFireRate": "1,MT_Scale",
+   "WeaponShotCost": "40,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "50",
@@ -336,7 +115,9 @@
   "path": "dlc3_gd_weap_UniqueParts.EridanRifle.ElementalRifle.barrel2_Fireball",
   "props": {
    "PartNumberAddend": "1",
-   "Rarity": "8"
+   "Rarity": "8",
+   "WeaponFireRate": "0.5,MT_Scale",
+   "WeaponShotCost": "2,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "8",
@@ -349,7 +130,9 @@
   "path": "dlc3_gd_weap_UniqueParts.EridanRifle.ElementalRifle.barrel2_Firebomb",
   "props": {
    "PartNumberAddend": "1",
-   "Rarity": "50"
+   "Rarity": "50",
+   "WeaponFireRate": "1,MT_Scale",
+   "WeaponShotCost": "5,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "50",
@@ -427,7 +210,9 @@
   "path": "dlc3_gd_weap_UniqueParts.EridanRifle.ElementalRifle.barrel3_Rifle",
   "props": {
    "PartNumberAddend": "10",
-   "Rarity": "0"
+   "Rarity": "0",
+   "WeaponShotCost": "-8,MT_PreAdd",
+   "WeaponSpread": "-0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -439,8 +224,13 @@
   "kind": "uniquePart",
   "path": "dlc3_gd_weap_UniqueParts.EridanRifle.WeaponType_Eridan_Elementalgun",
   "props": {
+   "AccuracyMinValue": "-0.5,MT_PreAdd",
    "BaseRarity": "5",
-   "Presentation": "eridian"
+   "Presentation": "eridian",
+   "ZoomAccuracyCurrentValue": "-20,MT_PostAdd",
+   "ZoomAccuracyMaxValue": "-4,MT_PreAdd",
+   "ZoomAccuracyMinValue": "-0.5,MT_PreAdd",
+   "ZoomAccuracyOnIdleRegenerationRate": "2,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "slot": "eridanrifle",
@@ -451,7 +241,12 @@
   "partName": "/V3",
   "path": "dlc3_gd_weap_UniqueParts.MachinePistol.VladofStalker_Material",
   "props": {
-   "Rarity": "5"
+   "Rarity": "5",
+   "WeaponDamage": "0.1,MT_Scale",
+   "WeaponFireRate": "-0.56,MT_Scale",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "-0.4,MT_Scale",
+   "WeaponSpread": "0.32,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "5",
@@ -462,103 +257,27 @@
   "kind": "uniquePart",
   "path": "dlc3_gd_weap_UniqueParts.MachinePistol.barrel4_VladofStalker",
   "props": {
-   "Rarity": "50"
+   "AccuracyMaxValue": "-0.1,MT_Scale",
+   "AccuracyMinValue": "-0.4,MT_Scale",
+   "Rarity": "50",
+   "WeaponClipSize": "0.3,MT_Scale",
+   "WeaponDamage": "0.5,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "0.35,MT_Scale",
+   "WeaponSpread": "-0.5,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "50",
   "slot": "machinepistol",
   "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
  },
- "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Command_Brick_Ogre": {
-  "kind": "uniquePart",
-  "partName": "Ogre",
-  "path": "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Command_Brick_Ogre",
-  "props": {
-   "PartName": "Ogre"
-  },
-  "provenance": "data-table",
-  "slot": "prefix",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Command_Lilith_Specter": {
-  "kind": "uniquePart",
-  "partName": "Specter",
-  "path": "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Command_Lilith_Specter",
-  "props": {
-   "PartName": "Specter"
-  },
-  "provenance": "data-table",
-  "slot": "prefix",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Command_Mordecai_TruxicanWrestler": {
-  "kind": "uniquePart",
-  "partName": "Truxican Wrestler",
-  "path": "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Command_Mordecai_TruxicanWrestler",
-  "props": {
-   "PartName": "Truxican Wrestler"
-  },
-  "provenance": "data-table",
-  "slot": "prefix",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Command_Roland_Marine": {
-  "kind": "uniquePart",
-  "partName": "Marine",
-  "path": "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Command_Roland_Marine",
-  "props": {
-   "PartName": "Marine"
-  },
-  "provenance": "data-table",
-  "slot": "prefix",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Loyalty_Eridian_EridianWarrior": {
-  "kind": "uniquePart",
-  "partName": "Eridian Warrior",
-  "path": "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Loyalty_Eridian_EridianWarrior",
-  "props": {
-   "PartName": "Eridian Warrior"
-  },
-  "provenance": "data-table",
-  "slot": "prefix",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Loyalty_Gearbox": {
-  "kind": "uniquePart",
-  "partName": "Badass",
-  "path": "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Loyalty_Gearbox",
-  "props": {
-   "PartName": "Badass"
-  },
-  "provenance": "data-table",
-  "slot": "prefix",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Loyalty_Gearbox_Lilith": {
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Loyalty_Gearbox_Lilith",
-  "props": {},
-  "provenance": "data-table",
-  "slot": "prefix",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Loyalty_Gearbox_Roland": {
-  "kind": "uniquePart",
-  "partName": "Gearhead",
-  "path": "dlc3_gd_weap_UniqueParts.Prefix.Prefix_Loyalty_Gearbox_Roland",
-  "props": {
-   "PartName": "Gearhead"
-  },
-  "provenance": "data-table",
-  "slot": "prefix",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
  "dlc3_gd_weap_UniqueParts.RepeaterPistol.AthenasWisdom_Material": {
   "kind": "uniquePart",
   "path": "dlc3_gd_weap_UniqueParts.RepeaterPistol.AthenasWisdom_Material",
   "props": {
-   "Rarity": "0"
+   "AccuracyMinValue": "-0.5,MT_Scale",
+   "Rarity": "0",
+   "WeaponPerShotAccuracyImpulse": "-0.7,MT_Scale",
+   "WeaponSpread": "-0.7,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -570,7 +289,13 @@
   "partName": ".N",
   "path": "dlc3_gd_weap_UniqueParts.RepeaterPistol.HyperionNemesis_Material",
   "props": {
-   "Rarity": "5"
+   "AccuracyMinValue": "-0.5,MT_Scale",
+   "Rarity": "5",
+   "WeaponDamage": "0.1,MT_Scale",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "-0.8,MT_Scale",
+   "WeaponReloadSpeed": "-0.3,MT_Scale",
+   "WeaponSpread": "-1,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -582,7 +307,13 @@
   "partName": ".99",
   "path": "dlc3_gd_weap_UniqueParts.RepeaterPistol.KnoxsGold_Material",
   "props": {
-   "Rarity": "3"
+   "AccuracyMaxValue": "-2,MT_Scale",
+   "AccuracyOnIdleRegenerationRate": "-1,MT_Scale",
+   "Rarity": "3",
+   "WeaponClipSize": "0.55,MT_Scale",
+   "WeaponDamage": "0.2,MT_Scale",
+   "WeaponLevel": "1,MT_PreAdd",
+   "WeaponReloadSpeed": "-0.35,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -594,7 +325,11 @@
   "partName": "-B",
   "path": "dlc3_gd_weap_UniqueParts.RepeaterPistol.Material_ChiquitoAmigo_3",
   "props": {
-   "Rarity": "5"
+   "Rarity": "5",
+   "WeaponDamage": "-0.05,MT_Scale",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponReloadSpeed": "-1,MT_Scale",
+   "WeaponSpread": "0.15,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -607,8 +342,11 @@
   "partNumberAddend": "88",
   "path": "dlc3_gd_weap_UniqueParts.RepeaterPistol.acc5_Shock_HyperionNemesis",
   "props": {
+   "AccuracyMinValue": "-0.4,MT_Scale",
    "PartNumberAddend": "88",
-   "Rarity": "50"
+   "Rarity": "50",
+   "WeaponDamage": "0.25,MT_Scale",
+   "WeaponSpread": "-0.6,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "50",
@@ -620,7 +358,13 @@
   "partName": "ChiquitoAmigo",
   "path": "dlc3_gd_weap_UniqueParts.RepeaterPistol.barrel0_ChiquitoAmigo",
   "props": {
-   "Rarity": "1"
+   "AccuracyMaxValue": "-0.5,MT_Scale",
+   "AccuracyMinValue": "-0.12,MT_Scale",
+   "Rarity": "1",
+   "WeaponClipSize": "2.5,MT_Scale",
+   "WeaponDamage": "-0.25,MT_Scale",
+   "WeaponFireRate": "-1,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "-2,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -631,7 +375,13 @@
   "kind": "uniquePart",
   "path": "dlc3_gd_weap_UniqueParts.RepeaterPistol.barrel5_AthenasWisdom",
   "props": {
-   "Rarity": "5"
+   "AccuracyMaxValue": "-1,MT_Scale",
+   "AccuracyMinValue": "-3,MT_Scale",
+   "PlayerCriticalHitBonus": "1.2,MT_PreAdd",
+   "Rarity": "5",
+   "WeaponDamage": "0.2,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "-0.5,MT_Scale",
+   "WeaponSpread": "-2,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -642,7 +392,12 @@
   "kind": "uniquePart",
   "path": "dlc3_gd_weap_UniqueParts.RevolverPistol.Material_Aries_3",
   "props": {
-   "Rarity": "5"
+   "Rarity": "5",
+   "WeaponClipSize": "0.15,MT_Scale",
+   "WeaponDamage": "0.2,MT_Scale",
+   "WeaponFireRate": "-0.05,MT_PreAdd",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "0.11,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "5",
@@ -656,7 +411,8 @@
   "path": "dlc3_gd_weap_UniqueParts.RevolverPistol.acc5_Heal_AtlasAries",
   "props": {
    "PartNumberAddend": "88",
-   "Rarity": "50"
+   "Rarity": "50",
+   "WeaponDamage": "0.3,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "50",
@@ -667,7 +423,12 @@
   "kind": "uniquePart",
   "path": "dlc3_gd_weap_UniqueParts.RocketLauncher.TorgueUndertaker_Material",
   "props": {
-   "Rarity": "5"
+   "Rarity": "5",
+   "WeaponDamage": "0.3,MT_Scale",
+   "WeaponFireRate": "-0.16,MT_Scale",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "0.54,MT_Scale",
+   "WeaponSpread": "0.35,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -680,7 +441,10 @@
   "path": "dlc3_gd_weap_UniqueParts.RocketLauncher.barrel2_TorgueUndertaker",
   "props": {
    "PartNumberAddend": "666",
-   "Rarity": "50"
+   "Rarity": "50",
+   "WeaponClipSize": "6,MT_PreAdd",
+   "WeaponDamage": "0.4,MT_Scale",
+   "WeaponFireRate": "-0.75,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "50",
@@ -692,7 +456,15 @@
   "partName": " U",
   "path": "dlc3_gd_weap_UniqueParts.SMG.DahlTyphoon_Material",
   "props": {
-   "Rarity": "3"
+   "AccuracyMaxValue": "-0.6,MT_Scale",
+   "AccuracyMinValue": "0.1,MT_Scale",
+   "AccuracyOnIdleRegenerationRate": "-0.23,MT_Scale",
+   "Rarity": "3",
+   "WeaponDamage": "0.05,MT_Scale",
+   "WeaponLevel": "1,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "-0.4,MT_Scale",
+   "WeaponReloadSpeed": "-0.24,MT_Scale",
+   "WeaponSpread": "0.15,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -704,7 +476,11 @@
   "partName": " C",
   "path": "dlc3_gd_weap_UniqueParts.SMG.MaliwanTsunami_Material",
   "props": {
-   "Rarity": "5"
+   "Rarity": "5",
+   "WeaponDamage": "0.1,MT_Scale",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponReloadSpeed": "-0.25,MT_Scale",
+   "WeaponSpread": "-0.25,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "5",
@@ -716,7 +492,10 @@
   "partName": "Typhoon",
   "path": "dlc3_gd_weap_UniqueParts.SMG.acc2_Typhoon",
   "props": {
-   "Rarity": "5"
+   "Rarity": "5",
+   "WeaponFireRate": "-0.45,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "-2,MT_Scale",
+   "WeaponReloadSpeed": "-0.53,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -730,7 +509,9 @@
   "path": "dlc3_gd_weap_UniqueParts.SMG.acc3_Maliwan_Tsunami",
   "props": {
    "PartNumberAddend": "88",
-   "Rarity": "50"
+   "Rarity": "50",
+   "WeaponDamage": "0.1,MT_Scale",
+   "WeaponSpread": "-1,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "50",
@@ -741,7 +522,12 @@
   "kind": "uniquePart",
   "path": "dlc3_gd_weap_UniqueParts.SemiAutoSniper.Material_KyrosPower_3",
   "props": {
-   "Rarity": "5"
+   "Rarity": "5",
+   "WeaponClipSize": "0.15,MT_Scale",
+   "WeaponDamage": "0.2,MT_Scale",
+   "WeaponFireRate": "-0.05,MT_PreAdd",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "0.11,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -753,44 +539,12 @@
   "partName": "Explosive",
   "path": "dlc3_gd_weap_UniqueParts.SemiAutoSniper.acc2_KyrosPower",
   "props": {
-   "Rarity": "3"
+   "Rarity": "3",
+   "WeaponDamage": "0.3,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
   "slot": "semiautosniper",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Shield.body3_Pangolin_Ironclad": {
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Shield.body3_Pangolin_Ironclad",
-  "props": {
-   "Rarity": "50"
-  },
-  "provenance": "data-table",
-  "rarity": "50",
-  "slot": "shield",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Shield.body4_Anshin_Rose": {
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Shield.body4_Anshin_Rose",
-  "props": {
-   "Rarity": "50"
-  },
-  "provenance": "data-table",
-  "rarity": "50",
-  "slot": "shield",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Shield.body4_Atlas_Omega": {
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Shield.body4_Atlas_Omega",
-  "props": {
-   "Rarity": "50"
-  },
-  "provenance": "data-table",
-  "rarity": "50",
-  "slot": "shield",
   "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
  },
  "dlc3_gd_weap_UniqueParts.SniperRifle.JakobsBessie_Material": {
@@ -798,7 +552,13 @@
   "partName": " ZZ",
   "path": "dlc3_gd_weap_UniqueParts.SniperRifle.JakobsBessie_Material",
   "props": {
-   "Rarity": "3"
+   "Rarity": "3",
+   "WeaponDamage": "0.25,MT_Scale",
+   "WeaponFireRate": "0.5,MT_Scale",
+   "WeaponLevel": "1,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "0.28,MT_Scale",
+   "WeaponSpread": "-0.5,MT_Scale",
+   "WeaponZoomEndFOV": "-0.15,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -809,7 +569,13 @@
   "kind": "uniquePart",
   "path": "dlc3_gd_weap_UniqueParts.SniperRifle.sight4_Jakobs_Bessie",
   "props": {
-   "Rarity": "50"
+   "PlayerCriticalHitBonus": "1.5,MT_Scale",
+   "Rarity": "50",
+   "WeaponDamage": "0.3,MT_Scale",
+   "WeaponProjectileSpeedMultiplier": "1,MT_Scale",
+   "WeaponZoomEndFOV": "-3.5,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-100,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "50",
@@ -820,7 +586,12 @@
   "kind": "uniquePart",
   "path": "dlc3_gd_weap_UniqueParts.SupportMachineGun.AjaxSpear_Material",
   "props": {
-   "Rarity": "5"
+   "Rarity": "5",
+   "WeaponClipSize": "0.15,MT_Scale",
+   "WeaponDamage": "0.2,MT_Scale",
+   "WeaponFireRate": "-0.05,MT_PreAdd",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "0.11,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "5",
@@ -832,7 +603,12 @@
   "partName": "/V3",
   "path": "dlc3_gd_weap_UniqueParts.SupportMachineGun.Material_TheChopper_3",
   "props": {
-   "Rarity": "5"
+   "Rarity": "5",
+   "WeaponDamage": "0.1,MT_Scale",
+   "WeaponFireRate": "-0.56,MT_Scale",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "-0.4,MT_Scale",
+   "WeaponSpread": "0.32,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -844,7 +620,13 @@
   "partName": ".2",
   "path": "dlc3_gd_weap_UniqueParts.SupportMachineGun.SandSSerpens_Material",
   "props": {
-   "Rarity": "3"
+   "AccuracyMaxValue": "-2,MT_Scale",
+   "AccuracyOnIdleRegenerationRate": "-1,MT_Scale",
+   "Rarity": "3",
+   "WeaponClipSize": "0.42,MT_Scale",
+   "WeaponDamage": "0.05,MT_Scale",
+   "WeaponLevel": "1,MT_PreAdd",
+   "WeaponReloadSpeed": "0.19,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -857,8 +639,13 @@
   "partNumberAddend": "4444",
   "path": "dlc3_gd_weap_UniqueParts.SupportMachineGun.acc4_SandS_Serpens",
   "props": {
+   "AccuracyOnIdleRegenerationRate": "-0.25,MT_Scale",
    "PartNumberAddend": "4444",
-   "Rarity": "50"
+   "Rarity": "50",
+   "WeaponClipSize": "0.8,MT_Scale",
+   "WeaponDamage": "0.15,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "-0.25,MT_Scale",
+   "WeaponSpread": "-1,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "50",
@@ -871,8 +658,16 @@
   "partNumberAddend": "4444",
   "path": "dlc3_gd_weap_UniqueParts.SupportMachineGun.acc4_TheChopper",
   "props": {
+   "AccuracyOnIdleRegenerationRate": "-0.25,MT_Scale",
    "PartNumberAddend": "4444",
-   "Rarity": "8"
+   "Rarity": "8",
+   "WeaponAutomaticBurstCount": "2000,MT_PreAdd",
+   "WeaponClipSize": "500,MT_PreAdd",
+   "WeaponFireRate": "-1,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "1,MT_Scale",
+   "WeaponProjectilesPerShot": "3,MT_PreAdd",
+   "WeaponShotCost": "5,MT_PreAdd",
+   "WeaponSpread": "2,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "8",
@@ -883,7 +678,12 @@
   "kind": "uniquePart",
   "path": "dlc3_gd_weap_UniqueParts.SupportMachineGun.barrel5_AjaxSpear",
   "props": {
-   "Rarity": "5"
+   "AccuracyMaxValue": "-0.4,MT_Scale",
+   "AccuracyMinValue": "-1.5,MT_Scale",
+   "Rarity": "5",
+   "WeaponDamage": "0.25,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "-2,MT_Scale",
+   "WeaponSpread": "-1.3,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "5",
@@ -1082,182 +882,6 @@
   "slot": "title",
   "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
  },
- "dlc3_gd_weap_UniqueParts.Title.Title_AnshinLoyaltyDeck": {
-  "kind": "uniquePart",
-  "partName": "Anshin Enhancement Mod",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_AnshinLoyaltyDeck",
-  "props": {
-   "PartName": "Anshin Enhancement Mod"
-  },
-  "provenance": "data-table",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_AtlasLoyaltyDeck": {
-  "kind": "uniquePart",
-  "partName": "Atlas Enhancement Mod",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_AtlasLoyaltyDeck",
-  "props": {
-   "PartName": "Atlas Enhancement Mod"
-  },
-  "provenance": "data-table",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_DahlLoyaltyDeck": {
-  "kind": "uniquePart",
-  "partName": "Dahl Enhancement Mod",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_DahlLoyaltyDeck",
-  "props": {
-   "PartName": "Dahl Enhancement Mod"
-  },
-  "provenance": "data-table",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_EridianLoyaltyDeck": {
-  "kind": "uniquePart",
-  "partName": "Eridian Enhancement Mod",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_EridianLoyaltyDeck",
-  "props": {
-   "PartName": "Eridian Enhancement Mod"
-  },
-  "provenance": "data-table",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_GearboxLoyaltyDeck": {
-  "kind": "uniquePart",
-  "partName": "Gearbox Enhancement Mod",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_GearboxLoyaltyDeck",
-  "props": {
-   "PartName": "Gearbox Enhancement Mod"
-  },
-  "provenance": "data-table",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_HyperionLoyaltyDeck": {
-  "kind": "uniquePart",
-  "partName": "Hyperion Enhancement Mod",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_HyperionLoyaltyDeck",
-  "props": {
-   "PartName": "Hyperion Enhancement Mod"
-  },
-  "provenance": "data-table",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_JakobsLoyaltyDeck": {
-  "kind": "uniquePart",
-  "partName": "Jakobs Enhancement Mod",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_JakobsLoyaltyDeck",
-  "props": {
-   "PartName": "Jakobs Enhancement Mod"
-  },
-  "provenance": "data-table",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_MaliwanLoyaltyDeck": {
-  "kind": "uniquePart",
-  "partName": "Maliwan Enhancement Mod",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_MaliwanLoyaltyDeck",
-  "props": {
-   "PartName": "Maliwan Enhancement Mod"
-  },
-  "provenance": "data-table",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_P_Anshin_Rose": {
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_P_Anshin_Rose",
-  "props": {
-   "Rarity": "50"
-  },
-  "provenance": "data-table",
-  "rarity": "50",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_P_Pangolin_Ironclad": {
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_P_Pangolin_Ironclad",
-  "props": {
-   "Rarity": "50"
-  },
-  "provenance": "data-table",
-  "rarity": "50",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_PangolinLoyaltyDeck": {
-  "kind": "uniquePart",
-  "partName": "Pangolin Enhancement Mod",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_PangolinLoyaltyDeck",
-  "props": {
-   "PartName": "Pangolin Enhancement Mod"
-  },
-  "provenance": "data-table",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_SandSLoyaltyDeck": {
-  "kind": "uniquePart",
-  "partName": "S and S Enhancement Mod",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_SandSLoyaltyDeck",
-  "props": {
-   "PartName": "S and S Enhancement Mod"
-  },
-  "provenance": "data-table",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_TedioreLoyaltyDeck": {
-  "kind": "uniquePart",
-  "partName": "Tediore Enhancement Mod",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_TedioreLoyaltyDeck",
-  "props": {
-   "PartName": "Tediore Enhancement Mod"
-  },
-  "provenance": "data-table",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_TorgueLoyaltyDeck": {
-  "kind": "uniquePart",
-  "partName": "Torgue Enhancement Mod",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_TorgueLoyaltyDeck",
-  "props": {
-   "PartName": "Torgue Enhancement Mod"
-  },
-  "provenance": "data-table",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_U_Atlas_Omega": {
-  "kind": "uniquePart",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_U_Atlas_Omega",
-  "props": {
-   "Rarity": "50"
-  },
-  "provenance": "data-table",
-  "rarity": "50",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
- "dlc3_gd_weap_UniqueParts.Title.Title_VladofLoyaltyDeck": {
-  "kind": "uniquePart",
-  "partName": "Vladof Enhancement Mod",
-  "path": "dlc3_gd_weap_UniqueParts.Title.Title_VladofLoyaltyDeck",
-  "props": {
-   "PartName": "Vladof Enhancement Mod"
-  },
-  "provenance": "data-table",
-  "slot": "title",
-  "source": "wt-data:dlc3_gd_weap_UniqueParts.txt"
- },
  "dlc3_gd_weap_UniqueParts.Title_Eridan.Title_MegaCannon": {
   "kind": "uniquePart",
   "partName": "Mega Cannon",
@@ -1382,6 +1006,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_alien_rifle.A_Launcher.a_weap.WeaponType_Eridan_Cannon",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "70",
    "BaseRarity": "5",
    "ClipSize": "100",
@@ -1410,6 +1035,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_alien_rifle.A_Rifle.a_weap.WeaponType_Eridan_Elementalgun",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "70",
    "BaseRarity": "5",
    "ClipSize": "100",
@@ -1439,6 +1065,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_alien_rifle.A_SMG.a_weap.WeaponType_Eridan_Acid_Storm",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "70",
    "BaseRarity": "5",
    "ClipSize": "100",
@@ -1469,6 +1096,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_alien_rifle.A_SMG.a_weap.WeaponType_Eridan_Blaster",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "70",
    "BaseRarity": "5",
    "ClipSize": "100",
@@ -1497,6 +1125,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_alien_rifle.A_SMG.a_weap.WeaponType_Eridan_Fire_Storm",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "70",
    "BaseRarity": "5",
    "ClipSize": "100",
@@ -1527,6 +1156,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_alien_rifle.A_Shotgun.a_weap.WeaponType_Eridan_ShockGun",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "70",
    "BaseRarity": "5",
    "ClipSize": "100",
@@ -1556,6 +1186,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_alien_rifle.A_Shotgun.a_weap.WeaponType_Eridan_Thunder_Storm",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "70",
    "BaseRarity": "5",
    "ClipSize": "100",
@@ -1585,9 +1216,11 @@
   "kind": "weaponPart",
   "path": "gd_weap_alien_rifle.A_Sniper.a_weap.WeaponType_Eridan_Lightning",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "70",
    "BaseRarity": "5",
    "ClipSize": "100",
+   "FireRate": "0.4",
    "FireRegenDelay": "1.300000",
    "IdleAccuracyRegenRate": "2.000000",
    "MinAccuracy": "3.000000",
@@ -1631,7 +1264,8 @@
    "CashValueModifier": "WeaponPartCost1_Common",
    "PartNumberAddend": "1",
    "Rarity": "0",
-   "WeaponFireRate": "0.500000"
+   "WeaponFireRate": "0.500000",
+   "WeaponShotCost": "2,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -1648,7 +1282,8 @@
    "CashValueModifier": "WeaponPartCost1_Common",
    "PartNumberAddend": "1",
    "Rarity": "0",
-   "WeaponFireRate": "1.000000"
+   "WeaponFireRate": "1.000000",
+   "WeaponShotCost": "5,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -1829,7 +1464,8 @@
    "PartNumberAddend": "1001",
    "Rarity": "0",
    "WeaponDamage": "1.000000",
-   "WeaponFireRate": "1.000000"
+   "WeaponFireRate": "1.000000",
+   "WeaponShotCost": "4,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -1863,7 +1499,8 @@
    "PartNumberAddend": "100",
    "Rarity": "0",
    "WeaponDamage": "0.300000",
-   "WeaponFireRate": "1.000000"
+   "WeaponFireRate": "1.000000",
+   "WeaponShotCost": "45,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -1978,7 +1615,12 @@
   "path": "gd_weap_alien_rifle.DELETEDELETE.WeaponType_Eridan_Rifle",
   "props": {
    "BaseRarity": "5",
-   "Presentation": "eridian"
+   "Presentation": "eridian",
+   "TotalEncumbrance": "0.2,MT_PreAdd",
+   "ZoomAccuracyCurrentValue": "-20,MT_PostAdd",
+   "ZoomAccuracyMaxValue": "-4,MT_PreAdd",
+   "ZoomAccuracyMinValue": "-3,MT_PreAdd",
+   "ZoomAccuracyOnIdleRegenerationRate": "2,MT_PreAdd"
   },
   "provenance": "data-table",
   "slot": "deleted",
@@ -1991,7 +1633,12 @@
   "path": "gd_weap_alien_rifle.DELETEDELETE.WeaponType_Eridan_Riflede",
   "props": {
    "BaseRarity": "5",
-   "Presentation": "eridian"
+   "Presentation": "eridian",
+   "TotalEncumbrance": "0.2,MT_PreAdd",
+   "ZoomAccuracyCurrentValue": "-20,MT_PostAdd",
+   "ZoomAccuracyMaxValue": "-4,MT_PreAdd",
+   "ZoomAccuracyMinValue": "-3,MT_PreAdd",
+   "ZoomAccuracyOnIdleRegenerationRate": "2,MT_PreAdd"
   },
   "provenance": "data-table",
   "slot": "deleted",
@@ -2003,8 +1650,14 @@
   "kind": "weaponPart",
   "path": "gd_weap_alien_rifle.DELETEDELETE.WeaponType_Eridan_Sniperde",
   "props": {
+   "AccuracyMinValue": "3,MT_PreAdd",
    "BaseRarity": "5",
-   "Presentation": "eridian"
+   "Presentation": "eridian",
+   "TotalEncumbrance": "0.2,MT_PreAdd",
+   "ZoomAccuracyCurrentValue": "-20,MT_PostAdd",
+   "ZoomAccuracyMaxValue": "-4,MT_PreAdd",
+   "ZoomAccuracyMinValue": "-6,MT_PreAdd",
+   "ZoomAccuracyOnIdleRegenerationRate": "2,MT_PreAdd"
   },
   "provenance": "data-table",
   "slot": "deleted",
@@ -2364,6 +2017,8 @@
    "IdleAccuracyRegenRate": "0.200000",
    "PartNumberAddend": "1000",
    "Rarity": "0",
+   "WeaponEquipTime": "-0.2,MT_Scale",
+   "WeaponPutDownTime": "-0.2,MT_Scale",
    "ZoomAccuracyImpuse": "-0.300000",
    "ZoomMaxAccuracy": "-0.300000"
   },
@@ -2386,7 +2041,9 @@
    "MinAccuracy": "-0.400000",
    "PartNumberAddend": "10000",
    "Rarity": "0",
+   "WeaponEquipTime": "0.3,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "-0.400000",
+   "WeaponPutDownTime": "0.3,MT_Scale",
    "WeaponReloadSpeed": "0.300000",
    "ZoomAccuracyImpuse": "-0.300000",
    "ZoomMaxAccuracy": "-0.300000"
@@ -2430,7 +2087,9 @@
    "MinAccuracy": "-1.000000",
    "PartNumberAddend": "100000",
    "Rarity": "0",
+   "WeaponEquipTime": "0.2,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "-0.800000",
+   "WeaponPutDownTime": "0.2,MT_Scale",
    "WeaponReloadSpeed": "0.200000",
    "ZoomAccuracyImpuse": "-0.300000",
    "ZoomMaxAccuracy": "-0.300000"
@@ -2492,7 +2151,9 @@
    "MaxAccuracy": "-0.200000",
    "MinAccuracy": "0.300000",
    "Rarity": "0",
+   "WeaponEquipTime": "-0.4,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "0.400000",
+   "WeaponPutDownTime": "-0.4,MT_Scale",
    "WeaponReloadSpeed": "-0.300000"
   },
   "provenance": "data-table",
@@ -2817,6 +2478,7 @@
   "path": "gd_weap_alien_rifle.mag.mag2",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
+   "CooldownRate": "-0.2,MT_Scale",
    "PartNumberAddend": "10",
    "Rarity": "0",
    "WeaponClipSize": "0.300000,None"
@@ -2835,6 +2497,8 @@
   "path": "gd_weap_alien_rifle.mag.mag3",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
+   "CooldownRate": "0.4,MT_Scale",
+   "OverheatCooldownDelay": "-0.4,MT_Scale",
    "PartNumberAddend": "11",
    "Rarity": "0",
    "WeaponClipSize": "-0.200000,None"
@@ -2853,6 +2517,8 @@
   "path": "gd_weap_alien_rifle.mag.mag4",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
+   "CooldownRate": "-0.2,MT_Scale",
+   "OverheatCooldownDelay": "0.3,MT_Scale",
    "PartNumberAddend": "100",
    "Rarity": "0",
    "WeaponClipSize": "1.000000,None"
@@ -2871,6 +2537,8 @@
   "path": "gd_weap_alien_rifle.mag.mag5",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
+   "CooldownRate": "0.3,MT_Scale",
+   "OverheatCooldownDelay": "-0.2,MT_Scale",
    "PartNumberAddend": "101",
    "Rarity": "0",
    "WeaponClipSize": "0.300000,None"
@@ -2889,6 +2557,8 @@
   "path": "gd_weap_alien_rifle.mag.mag6",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
+   "CooldownRate": "0.4,MT_Scale",
+   "OverheatCooldownDelay": "-0.5,MT_Scale",
    "PartNumberAddend": "110",
    "Rarity": "0",
    "WeaponClipSize": "0.200000,None"
@@ -2903,6 +2573,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_assault_shotgun.A_Weapon.WeaponType_assault_shotgun",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "52",
    "ClipSize": "5",
    "FireRate": "0.800000",
@@ -2931,7 +2602,7 @@
    "PartName": "Butcher",
    "Rarity": "3",
    "TechLevelIncrease": "3",
-   "WeaponBurstCount": "5.000000",
+   "WeaponBurstCount": "5,MT_PreAdd",
    "WeaponFireRate": "-6.000000",
    "WeaponProjectiles": "-1.000000,None",
    "WeaponSpread": "0.200000"
@@ -3057,7 +2728,9 @@
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "PartName": "Angry",
    "Rarity": "3",
+   "WeaponEquipTime": "-0.3,MT_Scale",
    "WeaponFireRate": "-0.200000",
+   "WeaponPutDownTime": "-0.3,MT_Scale",
    "WeaponReloadSpeed": "-0.300000"
   },
   "provenance": "sample-verified",
@@ -3197,9 +2870,9 @@
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "MinAccuracy": "-0.250000",
    "PartName": "Death",
+   "PlayerCriticalHitBonus": "0.15,MT_Scale",
    "Rarity": "1",
-   "TechLevelIncrease": "2",
-   "WeaponCritBonus": "2.000000"
+   "TechLevelIncrease": "2"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -3214,6 +2887,7 @@
   "path": "gd_weap_assault_shotgun.acc.acc1_Spiked",
   "props": {
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
+   "InstigatedMeleeDamageModifier": "1,MT_Scale",
    "Rarity": "3"
   },
   "provenance": "data-table",
@@ -3360,6 +3034,17 @@
   "edition": "enhanced-only",
   "kind": "weaponPart",
   "path": "gd_weap_combat_rifle.A_Weapon.BSG_WeaponType_combat_rifle",
+  "props": {
+   "AutomaticBurstCount": "3",
+   "ClipSize": "12",
+   "FireRate": "0.1",
+   "PerShotAccuracyImpulse": "3.5",
+   "ProjectilesPerShot": "1",
+   "ReloadTime": "2.4",
+   "ShotCost": "1",
+   "Spread": "1.3",
+   "WeaponDamageFormulaMultiplier": "1.2"
+  },
   "provenance": "sample-verified",
   "slot": "type",
   "source": "sample saves (Enhanced golden chest)",
@@ -3369,6 +3054,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_combat_rifle.A_Weapon.WeaponType_combat_rifle",
   "props": {
+   "AutomaticBurstCount": "3",
    "BaseCashValueModifier": "50",
    "ClipSize": "12",
    "FireRate": "0.100000",
@@ -3487,7 +3173,7 @@
    "MinAccuracy": "-0.400000",
    "Rarity": "50",
    "TechLevelIncrease": "3",
-   "WeaponBurstCount": "2.000000",
+   "WeaponBurstCount": "2,MT_PreAdd",
    "WeaponDamage": "0.350000",
    "WeaponPerShotAccuracyImpulse": "0.200000",
    "WeaponSpread": "-0.300000"
@@ -3528,10 +3214,11 @@
    "MinAccuracy": "-0.750000",
    "Rarity": "3",
    "TechLevelIncrease": "5",
-   "WeaponBurstCount": "100.0000",
    "WeaponDamage": "0.180000",
    "WeaponPerShotAccuracyImpulse": "-0.500000",
-   "WeaponSpread": "-1.300000"
+   "WeaponSpread": "-1.300000",
+   "WeaponZoomEndFOV": "-0.5,MT_Scale",
+   "ZoomWeaponAutomaticBurstCount": "100,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -3623,14 +3310,13 @@
   "path": "gd_weap_combat_rifle.Body.body4_Tediore_Guardian",
   "props": {
    "CashValueModifier": "WeaponPartCost6_Legendary",
-   "ExternalRegenRate": "0.300000",
    "PartName": "GRD",
+   "PlayerCurrentWeaponAmmoRegenerationMultiplier": "3,MT_PostAdd",
    "Rarity": "3",
    "TechLevelIncrease": "3",
    "WeaponDamage": "0.250000",
    "WeaponFireRate": "0.300000",
-   "WeaponPerShotAccuracyImpulse": "0.500000",
-   "WeaponRegenRate": "3.000000"
+   "WeaponPerShotAccuracyImpulse": "0.500000"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -3812,12 +3498,11 @@
   "partName": "Short",
   "path": "gd_weap_combat_rifle.Prefix.Prefix_LowDamage1_Short",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "2.000000",
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "PartName": "Short",
    "Rarity": "1",
    "TechLevelIncrease": "3",
-   "WeaponPerShotAccuracyImpulse": "-1.000000",
+   "WeaponPerShotAccuracyImpulse": "-1.000000;-1,MT_Scale",
    "WeaponReloadSpeed": "-0.600000"
   },
   "provenance": "data-table",
@@ -3866,7 +3551,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
    "Rarity": "0",
-   "WeaponSpread": "-0.150000"
+   "WeaponZoomEndFOV": "-0.4,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.15,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -3881,7 +3568,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "Rarity": "1",
-   "WeaponSpread": "-0.200000"
+   "WeaponZoomEndFOV": "-0.7,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.2,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "1",
@@ -3897,7 +3586,9 @@
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "Rarity": "3",
    "TechLevelIncrease": "1",
-   "WeaponSpread": "-0.300000"
+   "WeaponZoomEndFOV": "-1,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.3,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -3913,7 +3604,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost4_Rare",
    "Rarity": "5",
-   "WeaponSpread": "-0.500000"
+   "WeaponZoomEndFOV": "-2,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -3928,7 +3621,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost5_VeryRare",
    "Rarity": "8",
-   "WeaponSpread": "-0.700000"
+   "WeaponZoomEndFOV": "-3,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.7,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "8",
@@ -3944,6 +3639,8 @@
    "CashValueModifier": "WeaponPartCost1_Common",
    "IdleAccuracyRegenRate": "0.200000",
    "Rarity": "0",
+   "WeaponEquipTime": "-0.2,MT_Scale",
+   "WeaponPutDownTime": "-0.2,MT_Scale",
    "ZoomAccuracyImpuse": "-0.300000",
    "ZoomMaxAccuracy": "-0.300000"
   },
@@ -3966,7 +3663,9 @@
    "MinAccuracy": "-0.100000",
    "PartNumberAddend": "20",
    "Rarity": "0",
+   "WeaponEquipTime": "0.3,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "-0.400000",
+   "WeaponPutDownTime": "0.3,MT_Scale",
    "WeaponReloadSpeed": "0.300000",
    "ZoomAccuracyImpuse": "-0.200000",
    "ZoomMaxAccuracy": "-0.300000",
@@ -4015,7 +3714,9 @@
    "MinAccuracy": "-0.300000",
    "PartNumberAddend": "40",
    "Rarity": "3",
+   "WeaponEquipTime": "0.2,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "-0.800000",
+   "WeaponPutDownTime": "0.2,MT_Scale",
    "WeaponReloadSpeed": "0.200000",
    "ZoomAccuracyImpuse": "-0.400000",
    "ZoomMaxAccuracy": "-0.700000",
@@ -4064,7 +3765,9 @@
    "MinAccuracy": "0.500000",
    "PartNumberAddend": "10",
    "Rarity": "0",
+   "WeaponEquipTime": "-0.4,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "0.400000",
+   "WeaponPutDownTime": "-0.4,MT_Scale",
    "WeaponReloadSpeed": "-0.300000"
   },
   "provenance": "data-table",
@@ -4161,11 +3864,10 @@
   "partName": "Cobra",
   "path": "gd_weap_combat_rifle.Title.Title_Accuracy1_Cobra",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "2.000000",
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "PartName": "Cobra",
    "Rarity": "1",
-   "WeaponPerShotAccuracyImpulse": "-0.400000"
+   "WeaponPerShotAccuracyImpulse": "-0.400000;-0.4,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "1",
@@ -4183,7 +3885,8 @@
    "PartName": "Stomper",
    "Rarity": "1",
    "TechLevelIncrease": "2",
-   "WeaponDamage": "0.500000"
+   "WeaponDamage": "0.500000",
+   "WeaponProjectileSpeedMultiplier": "-2,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -4248,7 +3951,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost0_Cheap",
    "Rarity": "0",
-   "WeaponSpread": "-0.500000"
+   "WeaponZoomEndFOV": "-1.5,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -4266,9 +3971,9 @@
    "MaxAccuracy": "-0.400000",
    "MinAccuracy": "-0.400000",
    "PartNumberAddend": "2222",
+   "PlayerCriticalHitBonus": "0.5,MT_PreAdd",
    "Rarity": "3",
    "TechLevelIncrease": "2",
-   "WeaponCritBonus": "3.000000",
    "WeaponSpread": "-0.150000"
   },
   "provenance": "data-table",
@@ -4418,7 +4123,7 @@
   "props": {
    "CashValueModifier": "WeaponPartCost4_Rare",
    "Rarity": "5",
-   "WeaponBurstCount": "-2.000000",
+   "WeaponBurstCount": "-2,MT_PreAdd",
    "WeaponClipSize": "-6.000000,MT_PreAdd",
    "WeaponDamage": "0.520000",
    "WeaponFireRate": "2.000000",
@@ -4441,6 +4146,7 @@
    "PartNumberAddend": "2",
    "Rarity": "3",
    "WeaponClipSize": "6.000000,MT_PreAdd",
+   "WeaponEquipTime": "0.1,MT_Scale",
    "WeaponReloadSpeed": "0.300000"
   },
   "provenance": "sample-verified",
@@ -4462,8 +4168,9 @@
    "PartNumberAddend": "28",
    "Rarity": "3",
    "TechLevelIncrease": "3",
-   "WeaponBurstCount": "2.000000",
+   "WeaponBurstCount": "2,MT_PreAdd",
    "WeaponClipSize": "9.000000,MT_PreAdd",
+   "WeaponEquipTime": "0.1,MT_Scale",
    "WeaponReloadSpeed": "0.300000"
   },
   "provenance": "data-table",
@@ -4473,10 +4180,29 @@
   "techLevelIncrease": "3",
   "weaponType": "Combat Rifle"
  },
+ "gd_weap_combat_shotgun.A_Weapon.BSG_WeaponType_combat_shotgun": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun.A_Weapon.BSG_WeaponType_combat_shotgun",
+  "props": {
+   "AutomaticBurstCount": "0",
+   "ClipSize": "6",
+   "FireRate": "1.35",
+   "PerShotAccuracyImpulse": "8",
+   "ProjectilesPerShot": "9",
+   "ReloadTime": "4",
+   "ShotCost": "1",
+   "Spread": "6.5",
+   "WeaponDamageFormulaMultiplier": "0.8"
+  },
+  "provenance": "game-verified",
+  "slot": "type",
+  "source": "bl1-verification-2026-12-06"
+ },
  "gd_weap_combat_shotgun.A_Weapon.WeaponType_combat_shotgun": {
   "kind": "weaponPart",
   "path": "gd_weap_combat_shotgun.A_Weapon.WeaponType_combat_shotgun",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "50",
    "ClipSize": "6",
    "FireRate": "1.350000",
@@ -4639,8 +4365,8 @@
    "CashValueModifier": "WeaponPartCost6_Legendary",
    "MaxAccuracy": "-0.400000",
    "MinAccuracy": "-1.000000",
+   "PlayerCriticalHitBonus": "0.3,MT_PreAdd",
    "Rarity": "3",
-   "WeaponCritBonus": "3.000000",
    "WeaponPerShotAccuracyImpulse": "-0.500000",
    "WeaponSpread": "-1.000000"
   },
@@ -4714,14 +4440,13 @@
   "path": "gd_weap_combat_shotgun.Body.body3_Tediore_Defender",
   "props": {
    "CashValueModifier": "WeaponPartCost6_Legendary",
-   "ExternalRegenRate": "0.300000",
    "PartName": "DEF",
+   "PlayerCurrentWeaponAmmoRegenerationMultiplier": "3,MT_PostAdd",
    "Rarity": "3",
    "TechLevelIncrease": "3",
    "WeaponDamage": "0.250000",
    "WeaponFireRate": "-0.300000",
-   "WeaponPerShotAccuracyImpulse": "-0.300000",
-   "WeaponRegenRate": "3.000000"
+   "WeaponPerShotAccuracyImpulse": "-0.300000"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -4774,14 +4499,15 @@
   "partName": " XX",
   "path": "gd_weap_combat_shotgun.CustomParts.Material_Sledge",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost1_Common",
    "PartName": " XX",
    "Rarity": "0",
    "WeaponDamage": "0.550000",
    "WeaponFireRate": "0.500000",
    "WeaponKnockback": "6.000000",
-   "WeaponPerShotAccuracyImpulse": "0.450000",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponMeleeDamage": "0.4,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "0.450000;0.45,MT_Scale",
    "WeaponSpread": "0.200000"
   },
   "provenance": "data-table",
@@ -4829,7 +4555,7 @@
   "path": "gd_weap_combat_shotgun.Grip.grip2",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
-   "MinAccuracy": "1.000000",
+   "MinAccuracy": "1,MT_PreAdd",
    "PartName": "Dahl",
    "Rarity": "0",
    "WeaponFireRate": "-0.400000"
@@ -4863,7 +4589,7 @@
   "path": "gd_weap_combat_shotgun.Grip.grip2a_Torgue",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
-   "MinAccuracy": "1.000000",
+   "MinAccuracy": "1,MT_PreAdd",
    "PartName": "Torgue",
    "Rarity": "0",
    "WeaponFireRate": "-0.400000"
@@ -5124,7 +4850,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "Rarity": "1",
-   "WeaponSpread": "-0.150000"
+   "WeaponZoomEndFOV": "-0.4,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.15,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "1",
@@ -5139,7 +4867,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "Rarity": "3",
-   "WeaponSpread": "-0.200000"
+   "WeaponZoomEndFOV": "-0.7,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.2,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -5154,7 +4884,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost4_Rare",
    "Rarity": "5",
-   "WeaponSpread": "-0.300000"
+   "WeaponZoomEndFOV": "-1,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.3,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "5",
@@ -5169,7 +4901,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost4_Rare",
    "Rarity": "5",
-   "WeaponSpread": "-0.500000"
+   "WeaponZoomEndFOV": "-2,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -5184,7 +4918,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost5_VeryRare",
    "Rarity": "8",
-   "WeaponSpread": "-0.700000"
+   "WeaponZoomEndFOV": "-3,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.7,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "8",
@@ -5198,7 +4934,8 @@
   "path": "gd_weap_combat_shotgun.Sight.sightnone",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
-   "Rarity": "0"
+   "Rarity": "0",
+   "ZoomFootSpeed": "-0.5,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "0",
@@ -5214,6 +4951,8 @@
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "IdleAccuracyRegenRate": "0.200000",
    "Rarity": "1",
+   "WeaponEquipTime": "-0.2,MT_Scale",
+   "WeaponPutDownTime": "-0.2,MT_Scale",
    "ZoomAccuracyImpuse": "-0.300000",
    "ZoomMaxAccuracy": "-0.300000"
   },
@@ -5236,7 +4975,9 @@
    "MinAccuracy": "-0.100000",
    "PartNumberAddend": "20",
    "Rarity": "3",
+   "WeaponEquipTime": "0.3,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "-0.400000",
+   "WeaponPutDownTime": "0.3,MT_Scale",
    "WeaponReloadSpeed": "0.300000",
    "ZoomAccuracyImpuse": "-0.200000",
    "ZoomMaxAccuracy": "-0.300000",
@@ -5284,7 +5025,9 @@
    "MaxAccuracy": "-0.200000",
    "PartNumberAddend": "10",
    "Rarity": "0",
+   "WeaponEquipTime": "-0.4,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "0.400000",
+   "WeaponPutDownTime": "-0.4,MT_Scale",
    "WeaponReloadSpeed": "-0.300000"
   },
   "provenance": "sample-verified",
@@ -5545,13 +5288,12 @@
   "kind": "weaponPart",
   "path": "gd_weap_combat_shotgun.UniqueParts.Blister_Material",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost0_Cheap",
    "IdleAccuracyRegenRate": "-0.230000",
    "MaxAccuracy": "-0.600000",
    "MinAccuracy": "0.150000",
    "Rarity": "0",
-   "WeaponPerShotAccuracyImpulse": "-0.200000",
+   "WeaponPerShotAccuracyImpulse": "-0.200000;-0.2,MT_Scale",
    "WeaponSpread": "0.200000"
   },
   "provenance": "data-table",
@@ -5589,6 +5331,7 @@
    "Rarity": "3",
    "WeaponDamage": "0.240000",
    "WeaponFireRate": "-0.160000",
+   "WeaponLevel": "1,MT_PreAdd",
    "WeaponPerShotAccuracyImpulse": "0.540000",
    "WeaponSpread": "0.350000"
   },
@@ -5608,7 +5351,7 @@
    "MinAccuracy": "-0.300000",
    "Rarity": "0",
    "TechLevelIncrease": "-500",
-   "WeaponBurstCount": "6.000000",
+   "WeaponBurstCount": "6,MT_PreAdd",
    "WeaponDamage": "6.000000",
    "WeaponFireRate": "-4.000000",
    "WeaponProjectiles": "1.000000,MT_PostAdd",
@@ -5634,6 +5377,7 @@
    "WeaponDamage": "0.550000",
    "WeaponFireRate": "0.500000",
    "WeaponKnockback": "6.000000",
+   "WeaponLevel": "2,MT_PreAdd",
    "WeaponPerShotAccuracyImpulse": "0.450000",
    "WeaponSpread": "0.600000"
   },
@@ -5652,7 +5396,7 @@
    "MaxAccuracy": "1.000000",
    "MinAccuracy": "0.200000",
    "Rarity": "0",
-   "WeaponBurstCount": "100.0000",
+   "WeaponBurstCount": "100,MT_PreAdd",
    "WeaponDamage": "-0.350000",
    "WeaponFireRate": "-7.000000",
    "WeaponKnockback": "6.000000",
@@ -5673,14 +5417,14 @@
   "partName": " U",
   "path": "gd_weap_combat_shotgun.UniqueParts.TKsWave_Material",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "IdleAccuracyRegenRate": "-0.230000",
    "MaxAccuracy": "-0.600000",
    "MinAccuracy": "0.100000",
    "PartName": " U",
    "Rarity": "3",
-   "WeaponPerShotAccuracyImpulse": "-0.200000",
+   "WeaponLevel": "1,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "-0.200000;-0.2,MT_Scale",
    "WeaponReloadSpeed": "-0.240000",
    "WeaponSpread": "0.150000"
   },
@@ -5698,8 +5442,8 @@
    "CashValueModifier": "WeaponPartCost1_Common",
    "MaxAccuracy": "-0.200000",
    "MinAccuracy": "0.200000",
+   "PlayerCriticalHitBonus": "0.5,MT_PreAdd",
    "Rarity": "0",
-   "WeaponCritBonus": "1.000000",
    "WeaponDamage": "0.300000",
    "WeaponPerShotAccuracyImpulse": "0.100000",
    "WeaponSpread": "0.200000"
@@ -5716,6 +5460,7 @@
   "path": "gd_weap_combat_shotgun.acc.acc1_Jagged",
   "props": {
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
+   "InstigatedMeleeDamageModifier": "1.5,MT_PreAdd",
    "Rarity": "3"
   },
   "provenance": "sample-verified",
@@ -5924,6 +5669,7 @@
    "PartNumberAddend": "1",
    "Rarity": "0",
    "WeaponDamage": "-0.180000",
+   "WeaponEquipTime": "-0.5,MT_Scale",
    "WeaponReloadSpeed": "-0.400000"
   },
   "provenance": "sample-verified",
@@ -5943,6 +5689,7 @@
    "PartNumberAddend": "90",
    "Rarity": "5",
    "WeaponClipSize": "6.000000,MT_PreAdd",
+   "WeaponEquipTime": "0.5,MT_Scale",
    "WeaponReloadSpeed": "0.600000"
   },
   "provenance": "sample-verified",
@@ -6018,6 +5765,7 @@
    "Rarity": "3",
    "WeaponClipSize": "-4.000000,MT_PreAdd",
    "WeaponDamage": "1.020000",
+   "WeaponEquipTime": "-0.3,MT_Scale",
    "WeaponReloadSpeed": "-0.500000"
   },
   "provenance": "sample-verified",
@@ -6026,18 +5774,301 @@
   "source": "wt-data:gd_weap_combat_shotgun.txt",
   "weaponType": "Combat Shotgun"
  },
+ "gd_weap_combat_shotgun_toon.Barrel.Barrel_PartList": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Barrel.Barrel_PartList",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "barrel",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Barrel.barrel1": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Barrel.barrel1",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "barrel",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Barrel.barrel2": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Barrel.barrel2",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "barrel",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Barrel.barrel3": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Barrel.barrel3",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "barrel",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Barrel.barrel4": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Barrel.barrel4",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "barrel",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Barrel.barrel5": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Barrel.barrel5",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "barrel",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Body.Body_PartList": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Body.Body_PartList",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "body",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Body.body1": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Body.body1",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "body",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Body.body2": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Body.body2",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "body",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Body.body3": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Body.body3",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "body",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Body.body4": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Body.body4",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "body",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Body.body5": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Body.body5",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "body",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Grip.Grip_PartList": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Grip.Grip_PartList",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "grip",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Grip.grip1": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Grip.grip1",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "grip",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Grip.grip2": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Grip.grip2",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "grip",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Grip.grip3": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Grip.grip3",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "grip",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Grip.grip4": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Grip.grip4",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "grip",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Grip.grip5": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Grip.grip5",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "grip",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Sight.Sight_PartList": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Sight.Sight_PartList",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "sight",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Sight.sight1": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Sight.sight1",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "sight",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Sight.sight2": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Sight.sight2",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "sight",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Sight.sight3": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Sight.sight3",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "sight",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Sight.sight4": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Sight.sight4",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "sight",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Sight.sight5": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Sight.sight5",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "sight",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.Sight.sightnone": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.Sight.sightnone",
+  "props": {
+   "ZoomFootSpeed": "-0.5,MT_Scale"
+  },
+  "provenance": "game-verified",
+  "slot": "sight",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.acc.Acc_PartList": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.acc.Acc_PartList",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "accessory",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.acc.acc4": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.acc.acc4",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "accessory",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.acc.accnone": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.acc.accnone",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "accessory",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.mag.Mag_PartList": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.mag.Mag_PartList",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "magazine",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.mag.mag1": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.mag.mag1",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "magazine",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.mag.mag2": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.mag.mag2",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "magazine",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.mag.mag3": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.mag.mag3",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "magazine",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.mag.mag4": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.mag.mag4",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "magazine",
+  "source": "bl1-verification-2026-12-06"
+ },
+ "gd_weap_combat_shotgun_toon.mag.mag5": {
+  "kind": "weaponPart",
+  "path": "gd_weap_combat_shotgun_toon.mag.mag5",
+  "props": {},
+  "provenance": "game-verified",
+  "slot": "magazine",
+  "source": "bl1-verification-2026-12-06"
+ },
  "gd_weap_grenade_launcher.A_Weapon.WeaponType_grenade_launcher": {
   "kind": "weaponPart",
   "noManufacturerName": "Generic",
   "path": "gd_weap_grenade_launcher.A_Weapon.WeaponType_grenade_launcher",
   "props": {
+   "AutomaticBurstCount": "0",
+   "ClipSize": "4",
+   "FireRate": "1.5",
    "NoManufacturerName": "Generic",
+   "PerShotAccuracyImpulse": "4",
    "PickupMessage": "You got %s",
    "PickupMessageWithLevel": "You got %s (Level %d)",
    "Presentation": "rocket",
+   "ProjectilesPerShot": "1",
+   "ReloadTime": "4",
+   "ShotCost": "1",
+   "Spread": "1.5",
    "TypeName": "Grenade Launcher",
    "UseFailureConstraintsMessage": "You cannot use this item.",
-   "UseFailureLevelMessage": "You must be at least level %d to use this item."
+   "UseFailureLevelMessage": "You must be at least level %d to use this item.",
+   "WeaponDamageFormulaMultiplier": "9"
   },
   "provenance": "data-table",
   "slot": "type",
@@ -6052,7 +6083,10 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "10",
-   "Rarity": "0"
+   "Rarity": "0",
+   "WeaponClipSize": "2,MT_PreAdd",
+   "WeaponDamage": "-0.4,MT_Scale",
+   "WeaponFireRate": "-0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -6068,7 +6102,11 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "10",
-   "Rarity": "50"
+   "Rarity": "50",
+   "WeaponAutomaticBurstCount": "6,MT_PreAdd",
+   "WeaponClipSize": "2,MT_PreAdd",
+   "WeaponDamage": "-0.2,MT_Scale",
+   "WeaponFireRate": "-3.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "50",
@@ -6084,7 +6122,11 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "10",
-   "Rarity": "1"
+   "Rarity": "1",
+   "WeaponClipSize": "2,MT_PreAdd",
+   "WeaponDamage": "-0.4,MT_Scale",
+   "WeaponFireRate": "-0.5,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "0.17,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -6100,7 +6142,11 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "10",
-   "Rarity": "1"
+   "Rarity": "1",
+   "WeaponClipSize": "2,MT_PreAdd",
+   "WeaponDamage": "-0.4,MT_Scale",
+   "WeaponFireRate": "-0.5,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "0.17,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -6116,7 +6162,11 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "10",
-   "Rarity": "1"
+   "Rarity": "1",
+   "WeaponClipSize": "2,MT_PreAdd",
+   "WeaponDamage": "-0.4,MT_Scale",
+   "WeaponFireRate": "-0.5,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "0.17,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -6130,7 +6180,9 @@
   "path": "gd_weap_grenade_launcher.Barrel.barrel4_Atlas_Leviathan",
   "props": {
    "PartName": "",
-   "Rarity": "3"
+   "Rarity": "3",
+   "WeaponDamage": "2,MT_Scale",
+   "WeaponShotCost": "3,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -6144,7 +6196,9 @@
   "path": "gd_weap_grenade_launcher.Barrel.barrel4_Mortar",
   "props": {
    "PartName": "",
-   "Rarity": "3"
+   "Rarity": "3",
+   "WeaponClipSize": "-3,MT_PreAdd",
+   "WeaponDamage": "1,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -6160,7 +6214,8 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "20",
-   "Rarity": "0"
+   "Rarity": "0",
+   "WeaponProjectileSpeedMultiplier": "4,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -6174,7 +6229,8 @@
   "path": "gd_weap_grenade_launcher.Barrel.barrel5_SandS_Rainmaker",
   "props": {
    "PartName": "",
-   "Rarity": "3"
+   "Rarity": "3",
+   "WeaponDamage": "-0.4,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -6190,7 +6246,8 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "20",
-   "Rarity": "1"
+   "Rarity": "1",
+   "WeaponProjectileSpeedMultiplier": "4,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -6206,7 +6263,8 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "20",
-   "Rarity": "1"
+   "Rarity": "1",
+   "WeaponProjectileSpeedMultiplier": "4,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -6222,7 +6280,8 @@
   "props": {
    "PartName": "",
    "PartNumberAddend": "20",
-   "Rarity": "1"
+   "Rarity": "1",
+   "WeaponProjectileSpeedMultiplier": "4,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -6236,7 +6295,10 @@
   "path": "gd_weap_grenade_launcher.Body.body2",
   "props": {
    "PartName": "BGL",
-   "Rarity": "1"
+   "Rarity": "1",
+   "WeaponDamage": "0.1,MT_Scale",
+   "WeaponFireRate": "0.2,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "0.3,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -6250,7 +6312,10 @@
   "path": "gd_weap_grenade_launcher.Body.body4",
   "props": {
    "PartName": "VLK",
-   "Rarity": "3"
+   "Rarity": "3",
+   "WeaponDamage": "0.2,MT_Scale",
+   "WeaponFireRate": "0.3,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -6264,7 +6329,12 @@
   "path": "gd_weap_grenade_launcher.Body.body4_Jakobs_Terror",
   "props": {
    "PartName": "JKB",
-   "Rarity": "3"
+   "Rarity": "3",
+   "WeaponDamage": "0.35,MT_Scale",
+   "WeaponFireRate": "0.4,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "0.5,MT_Scale",
+   "WeaponProjectileSpeedMultiplier": "-1,MT_Scale",
+   "WeaponSpread": "-1,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -6376,7 +6446,8 @@
   "path": "gd_weap_grenade_launcher.Prefix.Prefix_Quality1_Fat",
   "props": {
    "PartName": "Fat",
-   "Rarity": "0"
+   "Rarity": "0",
+   "WeaponDamage": "0.06,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -6390,7 +6461,8 @@
   "path": "gd_weap_grenade_launcher.Prefix.Prefix_Quality2_Jumbo",
   "props": {
    "PartName": "Jumbo",
-   "Rarity": "0"
+   "Rarity": "0",
+   "WeaponDamage": "0.09,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -6404,7 +6476,8 @@
   "path": "gd_weap_grenade_launcher.Prefix.Prefix_Quality3_Mammoth",
   "props": {
    "PartName": "Mammoth",
-   "Rarity": "0"
+   "Rarity": "0",
+   "WeaponDamage": "0.12,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -6417,8 +6490,13 @@
   "partName": "",
   "path": "gd_weap_grenade_launcher.Stock.stock1",
   "props": {
+   "AccuracyOnIdleRegenerationRate": "0.2,MT_Scale",
    "PartName": "",
-   "Rarity": "0"
+   "Rarity": "0",
+   "WeaponEquipTime": "-0.2,MT_Scale",
+   "WeaponPutDownTime": "-0.2,MT_Scale",
+   "ZoomAccuracyMaxValue": "-0.3,MT_Scale",
+   "ZoomWeaponPerShotAccuracyImpulse": "-0.3,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -6536,7 +6614,9 @@
   "path": "gd_weap_grenade_launcher.Title.Title_Damage1_Trauma",
   "props": {
    "PartName": "Trauma",
-   "Rarity": "0"
+   "Rarity": "0",
+   "WeaponDamage": "0.12,MT_Scale",
+   "WeaponKnockback": "0.3,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -6550,7 +6630,9 @@
   "path": "gd_weap_grenade_launcher.Title.Title_Firerate1_Raider",
   "props": {
    "PartName": "Raider",
-   "Rarity": "0"
+   "Rarity": "0",
+   "WeaponFireRate": "-0.15,MT_Scale",
+   "WeaponReloadSpeed": "-0.15,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -6577,8 +6659,13 @@
   "partName": "",
   "path": "gd_weap_grenade_launcher.UniqueParts.TheBigToe_Material",
   "props": {
+   "AccuracyMaxValue": "-0.6,MT_Scale",
+   "AccuracyMinValue": "0.15,MT_Scale",
+   "AccuracyOnIdleRegenerationRate": "-0.23,MT_Scale",
    "PartName": "",
-   "Rarity": "0"
+   "Rarity": "0",
+   "WeaponPerShotAccuracyImpulse": "-0.2,MT_Scale",
+   "WeaponSpread": "0.2,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -6591,8 +6678,11 @@
   "partName": "Divine",
   "path": "gd_weap_grenade_launcher.acc.acc1_Divine",
   "props": {
+   "AccuracyMinValue": "-1,MT_Scale",
    "PartName": "Divine",
-   "Rarity": "3"
+   "Rarity": "3",
+   "WeaponPerShotAccuracyImpulse": "-3,MT_Scale",
+   "WeaponSpread": "-3,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -6605,8 +6695,11 @@
   "partName": "Blitz",
   "path": "gd_weap_grenade_launcher.acc.acc2_Blitz",
   "props": {
+   "AccuracyMinValue": "-1,MT_Scale",
    "PartName": "Blitz",
-   "Rarity": "3"
+   "Rarity": "3",
+   "WeaponFireRate": "-0.5,MT_Scale",
+   "WeaponProjectileSpeedMultiplier": "0.3,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -6620,7 +6713,10 @@
   "path": "gd_weap_grenade_launcher.acc.acc4_Mad",
   "props": {
    "PartName": "Mad",
-   "Rarity": "3"
+   "Rarity": "3",
+   "WeaponDamage": "0.5,MT_Scale",
+   "WeaponFireRate": "-2,MT_Scale",
+   "WeaponSpread": "2,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -6634,7 +6730,9 @@
   "path": "gd_weap_grenade_launcher.mag.mag1",
   "props": {
    "PartName": "",
-   "Rarity": "0"
+   "Rarity": "0",
+   "WeaponEquipTime": "0.1,MT_Scale",
+   "WeaponReloadSpeed": "-0.1,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -6642,10 +6740,29 @@
   "source": "wt-data:gd_weap_grenade_launcher.txt",
   "weaponType": "Grenade Launcher"
  },
+ "gd_weap_machine_pistol.A_Weapon.BSG_WeaponType_machine_pistol": {
+  "kind": "weaponPart",
+  "path": "gd_weap_machine_pistol.A_Weapon.BSG_WeaponType_machine_pistol",
+  "props": {
+   "AutomaticBurstCount": "0",
+   "ClipSize": "16",
+   "FireRate": "0.12",
+   "PerShotAccuracyImpulse": "1.5",
+   "ProjectilesPerShot": "1",
+   "ReloadTime": "2.25",
+   "ShotCost": "1",
+   "Spread": "2",
+   "WeaponDamageFormulaMultiplier": "0.9"
+  },
+  "provenance": "game-verified",
+  "slot": "type",
+  "source": "bl1-verification-2026-12-06"
+ },
  "gd_weap_machine_pistol.A_Weapon.WeaponType_machine_pistol": {
   "kind": "weaponPart",
   "path": "gd_weap_machine_pistol.A_Weapon.WeaponType_machine_pistol",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "38",
    "ClipSize": "16",
    "FireRate": "0.120000",
@@ -6671,6 +6788,7 @@
    "CashValueModifier": "WeaponPartCost6_Legendary",
    "MaxAccuracy": "-0.400000",
    "MinAccuracy": "-0.750000",
+   "PercentChanceInstigatedBulletDmgIgnoresShields": "50,MT_PostAdd",
    "Rarity": "1",
    "TechLevelIncrease": "1",
    "WeaponClipSize": "1.000000,MT_PreAdd",
@@ -6768,7 +6886,6 @@
   "partName": "Cold",
   "path": "gd_weap_machine_pistol.Prefix.Prefix_Cold",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "2.000000",
    "CashValueModifier": "WeaponPartCost1_Common",
    "PartName": "Cold",
    "Rarity": "0"
@@ -6993,7 +7110,7 @@
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "PartName": "Rage",
    "Rarity": "1",
-   "WeaponBurstCount": "5.000000",
+   "WeaponBurstCount": "5,MT_PreAdd",
    "WeaponFireRate": "-1.000000",
    "WeaponPerShotAccuracyImpulse": "1.000000"
   },
@@ -7043,6 +7160,7 @@
   "path": "gd_weap_machine_pistol.UniqueParts.TheClipper_acc5_Incendiary",
   "props": {
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
+   "InstigatedMeleeDamageModifier": "1,MT_PreAdd",
    "PartName": "The Clipper",
    "PartNumberAddend": "88",
    "Rarity": "3",
@@ -7062,6 +7180,8 @@
   "path": "gd_weap_machine_pistol.acc.acc1_Hyperion_Reaper",
   "props": {
    "CashValueModifier": "WeaponPartCost6_Legendary",
+   "InstigatedMeleeDamageModifier": "3,MT_PreAdd",
+   "MeleeHealthStealPercent": "0.4,MT_PreAdd",
    "Rarity": "3",
    "WeaponFireRate": "-0.250000",
    "WeaponSpread": "-0.250000"
@@ -7087,7 +7207,8 @@
    "TechLevelIncrease": "4",
    "WeaponDamage": "0.700000",
    "WeaponKnockback": "2.000000",
-   "WeaponPerShotAccuracyImpulse": "-1.000000"
+   "WeaponPerShotAccuracyImpulse": "-1.000000",
+   "WeaponProjectileSpeedMultiplier": "-3,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -8162,6 +8283,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_patrol_smg.A_Weapon.WeaponType_patrol_smg",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "50",
    "ClipSize": "28",
    "FireRate": "0.120000",
@@ -8169,6 +8291,7 @@
    "MaxAccuracy": "-2.000000",
    "PerShotAccuracyImpulse": "1.500000",
    "Presentation": "smg",
+   "ReloadTime": "2.1",
    "Spread": "2.000000",
    "WeaponDamageFormulaMultiplier": "0.800000",
    "ZoomMaxAccuracy": "-2.000000",
@@ -8223,7 +8346,7 @@
    "MinAccuracy": "0.200000",
    "Rarity": "3",
    "TechLevelIncrease": "1",
-   "WeaponBurstCount": "3.000000",
+   "WeaponBurstCount": "3,MT_PreAdd",
    "WeaponClipSize": "4.000000,MT_PreAdd",
    "WeaponDamage": "0.500000",
    "WeaponFireRate": "-0.500000",
@@ -8323,9 +8446,9 @@
    "CashValueModifier": "WeaponPartCost6_Legendary",
    "MaxAccuracy": "-0.800000",
    "MinAccuracy": "-1.000000",
+   "PlayerCriticalHitBonus": "0.5,MT_Scale",
    "Rarity": "3",
    "TechLevelIncrease": "6",
-   "WeaponCritBonus": "2.000000",
    "WeaponDamage": "0.150000",
    "WeaponPerShotAccuracyImpulse": "-0.500000",
    "WeaponSpread": "-1.300000"
@@ -8401,14 +8524,13 @@
   "path": "gd_weap_patrol_smg.Body.body3_Tediore_Savior",
   "props": {
    "CashValueModifier": "WeaponPartCost6_Legendary",
-   "ExternalRegenRate": "0.300000",
    "PartName": "SV",
+   "PlayerCurrentWeaponAmmoRegenerationMultiplier": "3,MT_PostAdd",
    "Rarity": "3",
    "TechLevelIncrease": "4",
    "WeaponDamage": "0.250000",
    "WeaponFireRate": "-0.300000",
-   "WeaponPerShotAccuracyImpulse": "-0.300000",
-   "WeaponRegenRate": "3.000000"
+   "WeaponPerShotAccuracyImpulse": "-0.300000"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -8685,7 +8807,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "Rarity": "1",
-   "WeaponSpread": "-0.150000"
+   "WeaponZoomEndFOV": "-0.4,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.15,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -8700,7 +8824,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "Rarity": "1",
-   "WeaponSpread": "-0.200000"
+   "WeaponZoomEndFOV": "-0.7,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.2,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "1",
@@ -8715,7 +8841,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "Rarity": "3",
-   "WeaponSpread": "-0.300000"
+   "WeaponZoomEndFOV": "-1,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.3,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -8730,7 +8858,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost4_Rare",
    "Rarity": "5",
-   "WeaponSpread": "-0.500000"
+   "WeaponZoomEndFOV": "-2,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -8745,7 +8875,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost5_VeryRare",
    "Rarity": "8",
-   "WeaponSpread": "-0.700000"
+   "WeaponZoomEndFOV": "-3,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.7,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "8",
@@ -8759,7 +8891,8 @@
   "path": "gd_weap_patrol_smg.Sight.sight_none",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
-   "Rarity": "0"
+   "Rarity": "0",
+   "ZoomFootSpeed": "-0.5,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "0",
@@ -8775,6 +8908,8 @@
    "CashValueModifier": "WeaponPartCost1_Common",
    "IdleAccuracyRegenRate": "0.200000",
    "Rarity": "0",
+   "WeaponEquipTime": "-0.2,MT_Scale",
+   "WeaponPutDownTime": "-0.2,MT_Scale",
    "ZoomAccuracyImpuse": "-0.300000",
    "ZoomMaxAccuracy": "-0.300000"
   },
@@ -8797,7 +8932,9 @@
    "MinAccuracy": "-0.100000",
    "PartNumberAddend": "20",
    "Rarity": "1",
+   "WeaponEquipTime": "0.3,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "-0.400000",
+   "WeaponPutDownTime": "0.3,MT_Scale",
    "WeaponReloadSpeed": "0.300000",
    "ZoomAccuracyImpuse": "-0.200000",
    "ZoomMaxAccuracy": "-0.300000",
@@ -8848,7 +8985,9 @@
    "MinAccuracy": "-0.300000",
    "PartNumberAddend": "40",
    "Rarity": "5",
+   "WeaponEquipTime": "0.2,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "-0.800000",
+   "WeaponPutDownTime": "0.2,MT_Scale",
    "WeaponReloadSpeed": "0.200000",
    "ZoomAccuracyImpuse": "-0.400000",
    "ZoomMaxAccuracy": "-0.700000",
@@ -8899,7 +9038,9 @@
    "MinAccuracy": "0.500000",
    "PartNumberAddend": "10",
    "Rarity": "3",
+   "WeaponEquipTime": "-0.4,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "0.400000",
+   "WeaponPutDownTime": "-0.4,MT_Scale",
    "WeaponReloadSpeed": "-0.300000"
   },
   "provenance": "sample-verified",
@@ -9077,12 +9218,11 @@
   "partName": "Stinger",
   "path": "gd_weap_patrol_smg.Title.Title_Firerate1_Stinger",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "2.000000",
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "PartName": "Stinger",
    "Rarity": "1",
    "WeaponClipSize": "3.000000,MT_PreAdd",
-   "WeaponPerShotAccuracyImpulse": "-0.150000"
+   "WeaponPerShotAccuracyImpulse": "-0.150000;-0.15,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -9151,6 +9291,7 @@
    "PartName": "-A",
    "Rarity": "3",
    "WeaponDamage": "-0.140000",
+   "WeaponLevel": "1,MT_PreAdd",
    "WeaponReloadSpeed": "-1.000000",
    "WeaponSpread": "0.250000"
   },
@@ -9171,6 +9312,7 @@
    "Rarity": "0",
    "TechLevelIncrease": "1",
    "WeaponClipSize": "22.00000,MT_PreAdd",
+   "WeaponEquipTime": "0.2,MT_Scale",
    "WeaponReloadSpeed": "0.400000"
   },
   "provenance": "data-table",
@@ -9185,13 +9327,12 @@
   "kind": "weaponPart",
   "path": "gd_weap_patrol_smg.UniqueParts.TheSpy_Material",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost0_Cheap",
    "IdleAccuracyRegenRate": "-0.230000",
    "MaxAccuracy": "-0.600000",
    "MinAccuracy": "0.150000",
    "Rarity": "0",
-   "WeaponPerShotAccuracyImpulse": "-0.200000",
+   "WeaponPerShotAccuracyImpulse": "-0.200000;-0.2,MT_Scale",
    "WeaponSpread": "0.200000"
   },
   "provenance": "data-table",
@@ -9206,9 +9347,11 @@
   "path": "gd_weap_patrol_smg.UniqueParts.TheSpy_sight4",
   "props": {
    "CashValueModifier": "WeaponPartCost0_Cheap",
+   "PlayerCriticalHitBonus": "0.35,MT_PreAdd",
    "Rarity": "0",
-   "WeaponCritBonus": "4.000000",
-   "WeaponSpread": "-0.500000"
+   "WeaponZoomEndFOV": "-2,MT_Scale",
+   "ZoomFootSpeed": "-4,MT_Scale",
+   "ZoomWeaponSpread": "-0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -9239,11 +9382,10 @@
   "partName": "Ruthless",
   "path": "gd_weap_patrol_smg.acc.acc2_Ruthless",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "2.000000",
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "PartName": "Ruthless",
    "Rarity": "3",
-   "WeaponPerShotAccuracyImpulse": "-0.450000",
+   "WeaponPerShotAccuracyImpulse": "-0.450000;-0.45,MT_Scale",
    "WeaponReloadSpeed": "-0.530000"
   },
   "provenance": "sample-verified",
@@ -9325,6 +9467,7 @@
    "WeaponClipSize": "0.200000,None",
    "WeaponDamage": "-0.180000",
    "WeaponProjectiles": "1.000000,MT_PreAdd",
+   "WeaponShotCost": "1,MT_PreAdd",
    "WeaponSpread": "0.750000"
   },
   "provenance": "sample-verified",
@@ -9418,6 +9561,7 @@
    "Rarity": "5",
    "WeaponClipSize": "-10.00000,MT_PreAdd",
    "WeaponDamage": "0.700000",
+   "WeaponEquipTime": "-0.2,MT_Scale",
    "WeaponFireRate": "2.000000",
    "WeaponReloadSpeed": "-0.250000"
   },
@@ -9457,6 +9601,7 @@
    "Rarity": "1",
    "TechLevelIncrease": "2",
    "WeaponClipSize": "8.000000,MT_PreAdd",
+   "WeaponEquipTime": "0.1,MT_Scale",
    "WeaponReloadSpeed": "-0.200000"
   },
   "provenance": "sample-verified",
@@ -9477,6 +9622,7 @@
    "PartNumberAddend": "4",
    "Rarity": "5",
    "WeaponClipSize": "27.00000,MT_PreAdd",
+   "WeaponEquipTime": "0.5,MT_Scale",
    "WeaponReloadSpeed": "0.600000"
   },
   "provenance": "data-table",
@@ -9498,6 +9644,7 @@
    "Rarity": "3",
    "TechLevelIncrease": "4",
    "WeaponClipSize": "42.00000,MT_PreAdd",
+   "WeaponEquipTime": "0.5,MT_Scale",
    "WeaponReloadSpeed": "0.650000",
    "WeaponSpread": "2.000000"
   },
@@ -9520,6 +9667,7 @@
    "Rarity": "3",
    "TechLevelIncrease": "1",
    "WeaponClipSize": "18.00000,MT_PreAdd",
+   "WeaponEquipTime": "0.2,MT_Scale",
    "WeaponReloadSpeed": "0.400000"
   },
   "provenance": "sample-verified",
@@ -9533,6 +9681,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_repeater_pistol.A_Weapon.WeaponType_repeater_pistol",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "30",
    "ClipSize": "12",
    "FireRate": "0.300000",
@@ -9595,7 +9744,7 @@
    "Rarity": "1",
    "TechLevelIncrease": "2",
    "WeaponFireRate": "-0.120000",
-   "WeaponPerShotAccuracyImpulse": "-0.200000"
+   "WeaponPerShotAccuracyImpulse": "-0.2,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "1",
@@ -9615,7 +9764,7 @@
    "Rarity": "3",
    "WeaponDamage": "0.110000",
    "WeaponFireRate": "0.090000",
-   "WeaponPerShotAccuracyImpulse": "0.450000"
+   "WeaponPerShotAccuracyImpulse": "0.45,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -9749,7 +9898,7 @@
    "PartNumberAddend": "68",
    "Rarity": "3",
    "TechLevelIncrease": "2",
-   "WeaponBurstCount": "3.000000",
+   "WeaponBurstCount": "3,MT_PreAdd",
    "WeaponDamage": "-1.000000",
    "WeaponFireRate": "-2.000000",
    "WeaponPerShotAccuracyImpulse": "2.000000",
@@ -9845,14 +9994,13 @@
   "path": "gd_weap_repeater_pistol.Body.body3_Tediore_Protector",
   "props": {
    "CashValueModifier": "WeaponPartCost6_Legendary",
-   "ExternalRegenRate": "0.300000",
    "PartName": "PRO",
+   "PlayerCurrentWeaponAmmoRegenerationMultiplier": "3,MT_PostAdd",
    "Rarity": "3",
    "TechLevelIncrease": "3",
    "WeaponDamage": "0.250000",
    "WeaponFireRate": "-0.300000",
-   "WeaponPerShotAccuracyImpulse": "-0.300000",
-   "WeaponRegenRate": "3.000000"
+   "WeaponPerShotAccuracyImpulse": "-0.300000"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -10067,7 +10215,6 @@
   "partName": "Stabilized",
   "path": "gd_weap_repeater_pistol.Prefix.Prefix_Acc2_Stabilized",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "2.000000",
    "CashValueModifier": "WeaponPartCost1_Common",
    "PartName": "Stabilized",
    "Rarity": "0"
@@ -10107,7 +10254,7 @@
    "WeaponClipSize": "2.000000,MT_PreAdd",
    "WeaponDamage": "0.120000",
    "WeaponKnockback": "0.600000",
-   "WeaponReloadSpeed": "-0.100000"
+   "WeaponReloadSpeed": "-0.1,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "1",
@@ -10122,13 +10269,14 @@
   "partName": "Noble",
   "path": "gd_weap_repeater_pistol.Prefix.Prefix_Noble",
   "props": {
+   "AccuracyMinValue": "-0.25,MT_Scale",
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "PartName": "Noble",
    "Rarity": "1",
    "TechLevelIncrease": "3",
    "WeaponClipSize": "2.000000,MT_PreAdd",
    "WeaponDamage": "0.120000",
-   "WeaponReloadSpeed": "-0.100000"
+   "WeaponReloadSpeed": "-0.1,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -10201,7 +10349,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "Rarity": "1",
-   "WeaponSpread": "-0.150000"
+   "WeaponZoomEndFOV": "-0.4,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.15,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -10216,7 +10366,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "Rarity": "1",
-   "WeaponSpread": "-0.200000"
+   "WeaponZoomEndFOV": "-0.7,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.2,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "1",
@@ -10231,7 +10383,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "Rarity": "3",
-   "WeaponSpread": "-0.300000"
+   "WeaponZoomEndFOV": "-1,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.3,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -10246,7 +10400,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost4_Rare",
    "Rarity": "5",
-   "WeaponSpread": "-0.500000"
+   "WeaponZoomEndFOV": "-2,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.5,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "5",
@@ -10264,7 +10420,9 @@
    "PartName": "Scope",
    "Rarity": "8",
    "TechLevelIncrease": "1",
-   "WeaponSpread": "-0.700000"
+   "WeaponZoomEndFOV": "-3,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.7,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "8",
@@ -10283,9 +10441,11 @@
    "PartName": "Scope",
    "Rarity": "50",
    "TechLevelIncrease": "1",
-   "WeaponBurstCount": "100.0000",
-   "WeaponFireRate": "-2.500000",
-   "WeaponSpread": "-1.000000"
+   "WeaponZoomEndFOV": "-3,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponAutomaticBurstCount": "100,MT_PreAdd",
+   "ZoomWeaponFireRate": "-2.5,MT_Scale",
+   "ZoomWeaponSpread": "-1,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "50",
@@ -10300,7 +10460,8 @@
   "path": "gd_weap_repeater_pistol.Sight.sight_none",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
-   "Rarity": "0"
+   "Rarity": "0",
+   "ZoomFootSpeed": "-0.5,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "0",
@@ -10548,7 +10709,7 @@
    "PartName": "Peashooter",
    "Rarity": "1",
    "WeaponClipSize": "0.400000,None",
-   "WeaponDamage": "-0.050000",
+   "WeaponDamageNormalized": "-0.05,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "-2.000000"
   },
   "provenance": "data-table",
@@ -10612,14 +10773,15 @@
   "kind": "weaponPart",
   "path": "gd_weap_repeater_pistol.UniqueParts.KromsSidearm_Material",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "Rarity": "3",
    "TechLevelIncrease": "1",
    "WeaponClipSize": "0.150000,None",
    "WeaponDamage": "0.190000",
-   "WeaponFireRate": "-0.050000",
-   "WeaponPerShotAccuracyImpulse": "0.110000"
+   "WeaponFireRate": "-0.05,MT_PreAdd",
+   "WeaponLevel": "1,MT_PreAdd",
+   "WeaponMeleeDamage": "0.22,MT_Scale",
+   "WeaponPerShotAccuracyImpulse": "0.11,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -10638,9 +10800,9 @@
    "MinAccuracy": "-0.750000",
    "Rarity": "5",
    "TechLevelIncrease": "5",
-   "WeaponBurstCount": "3.000000",
-   "WeaponFireRate": "-2.000000",
-   "WeaponSpread": "-1.300000"
+   "WeaponSpread": "-1.300000",
+   "ZoomWeaponAutomaticBurstCount": "3,MT_PreAdd",
+   "ZoomWeaponFireRate": "-2,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -10654,12 +10816,11 @@
   "kind": "weaponPart",
   "path": "gd_weap_repeater_pistol.UniqueParts.LadyFinger_Material",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost1_Common",
    "MinAccuracy": "-0.500000",
    "Rarity": "0",
    "TechLevelIncrease": "1",
-   "WeaponPerShotAccuracyImpulse": "-0.700000",
+   "WeaponPerShotAccuracyImpulse": "-0.700000;-0.7,MT_Scale",
    "WeaponSpread": "-0.700000"
   },
   "provenance": "data-table",
@@ -10676,8 +10837,8 @@
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
    "MinAccuracy": "-0.200000",
+   "PlayerCriticalHitBonus": "1,MT_PreAdd",
    "Rarity": "0",
-   "WeaponCritBonus": "4.000000",
    "WeaponDamage": "0.150000",
    "WeaponSpread": "-0.200000"
   },
@@ -10714,6 +10875,7 @@
    "Rarity": "3",
    "TechLevelIncrease": "1",
    "WeaponPerShotAccuracyImpulse": "0.100000",
+   "WeaponShotCost": "-1,MT_PreAdd",
    "WeaponSpread": "-0.300000"
   },
   "provenance": "data-table",
@@ -10729,6 +10891,7 @@
   "path": "gd_weap_repeater_pistol.acc.acc1_Fanged",
   "props": {
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
+   "InstigatedMeleeDamageModifier": "1,MT_PreAdd",
    "Rarity": "3"
   },
   "provenance": "sample-verified",
@@ -10743,7 +10906,10 @@
   "path": "gd_weap_repeater_pistol.acc.acc1_Lacerator",
   "props": {
    "CashValueModifier": "WeaponPartCost5_VeryRare",
-   "Rarity": "8"
+   "InstigatedMeleeDamageModifier": "2,MT_PreAdd",
+   "Rarity": "8",
+   "WeaponEquipTime": "-1,MT_Scale",
+   "WeaponPutDownTime": "-1,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "8",
@@ -10759,6 +10925,7 @@
   "path": "gd_weap_repeater_pistol.acc.acc2_Atlas_Troll",
   "props": {
    "CashValueModifier": "WeaponPartCost6_Legendary",
+   "HealthActiveRegenerationRate": "1,MT_PostAdd",
    "IdleAccuracyRegenRate": "1.000000",
    "PartName": "Troll",
    "PartNumberAddend": "1000",
@@ -10804,7 +10971,7 @@
    "PartName": "laser sight",
    "PartNumberAddend": "13",
    "Rarity": "3",
-   "WeaponSpread": "-1.000000"
+   "ZoomWeaponSpread": "-1,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -10824,6 +10991,7 @@
    "WeaponClipSize": "0.200000,None",
    "WeaponDamage": "-0.180000",
    "WeaponProjectiles": "1.000000,MT_PreAdd",
+   "WeaponShotCost": "1,MT_PreAdd",
    "WeaponSpread": "0.750000"
   },
   "provenance": "sample-verified",
@@ -10843,7 +11011,7 @@
    "PartName": "Gemini",
    "PartNumberAddend": "55",
    "Rarity": "3",
-   "WeaponBurstCount": "2.000000",
+   "WeaponBurstCount": "2,MT_PreAdd",
    "WeaponClipSize": "0.600000,None",
    "WeaponProjectiles": "1.000000,MT_PreAdd"
   },
@@ -10907,7 +11075,7 @@
    "PartNumberAddend": "88",
    "Rarity": "3",
    "TechLevelIncrease": "10",
-   "WeaponBurstCount": "2.000000",
+   "WeaponBurstCount": "2,MT_PreAdd",
    "WeaponDamage": "0.150000",
    "WeaponFireRate": "-1.500000",
    "WeaponPerShotAccuracyImpulse": "1.000000"
@@ -11019,6 +11187,7 @@
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
    "Rarity": "0",
+   "WeaponEquipTime": "-0.2,MT_Scale",
    "WeaponReloadSpeed": "-0.300000"
   },
   "provenance": "sample-verified",
@@ -11074,7 +11243,8 @@
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "PartNumberAddend": "6",
    "Rarity": "3",
-   "WeaponClipSize": "12.00000,MT_PreAdd"
+   "WeaponClipSize": "12.00000,MT_PreAdd",
+   "WeaponEquipTime": "0.12,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -11103,16 +11273,37 @@
   "source": "wt-data:gd_weap_repeater_pistol.txt",
   "weaponType": "Repeater Pistol"
  },
+ "gd_weap_revolver_pistol.A_Weapon.BSG_WeaponType_revolver_pistol": {
+  "kind": "weaponPart",
+  "path": "gd_weap_revolver_pistol.A_Weapon.BSG_WeaponType_revolver_pistol",
+  "props": {
+   "AutomaticBurstCount": "0",
+   "ClipSize": "6",
+   "FireRate": "0.8",
+   "PerShotAccuracyImpulse": "3",
+   "PlayerCriticalHitBonus": "1,MT_PreAdd",
+   "ProjectilesPerShot": "1",
+   "ReloadTime": "2.5",
+   "ShotCost": "1",
+   "Spread": "1",
+   "WeaponDamageFormulaMultiplier": "2.4"
+  },
+  "provenance": "game-verified",
+  "slot": "type",
+  "source": "bl1-verification-2026-12-06"
+ },
  "gd_weap_revolver_pistol.A_Weapon.WeaponType_revolver_pistol": {
   "kind": "weaponPart",
   "path": "gd_weap_revolver_pistol.A_Weapon.WeaponType_revolver_pistol",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "35",
    "ClipSize": "6",
    "FireRate": "0.800000",
    "IdleAccuracyRegenRate": "1.000000",
    "MinAccuracy": "-0.500000",
    "PerShotAccuracyImpulse": "3.000000",
+   "PlayerCriticalHitBonus": "1,MT_PreAdd",
    "Presentation": "revolver",
    "ReloadTime": "2.500000",
    "Spread": "1.000000",
@@ -11251,8 +11442,8 @@
    "MaxAccuracy": "-0.400000",
    "MinAccuracy": "-2.000000",
    "PartNumberAddend": "1",
+   "PlayerCriticalHitBonus": "1,MT_PreAdd",
    "Rarity": "3",
-   "WeaponCritBonus": "3.000000",
    "WeaponDamage": "0.500000",
    "WeaponFireRate": "0.350000",
    "WeaponPerShotAccuracyImpulse": "0.500000",
@@ -11328,14 +11519,13 @@
   "path": "gd_weap_revolver_pistol.Body.body3_tediore_Equalizer",
   "props": {
    "CashValueModifier": "WeaponPartCost6_Legendary",
-   "ExternalRegenRate": "0.300000",
    "PartName": "EQ",
+   "PlayerCurrentWeaponAmmoRegenerationMultiplier": "3,MT_PostAdd",
    "Rarity": "3",
    "TechLevelIncrease": "4",
    "WeaponDamage": "0.250000",
    "WeaponFireRate": "-0.300000",
-   "WeaponPerShotAccuracyImpulse": "-0.300000",
-   "WeaponRegenRate": "3.000000"
+   "WeaponPerShotAccuracyImpulse": "-0.300000"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -11618,7 +11808,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "Rarity": "3",
-   "WeaponSpread": "-0.150000"
+   "WeaponZoomEndFOV": "-0.4,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.15,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -11633,7 +11825,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "Rarity": "3",
-   "WeaponSpread": "-0.200000"
+   "WeaponZoomEndFOV": "-0.7,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.2,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -11648,7 +11842,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "Rarity": "3",
-   "WeaponSpread": "-0.300000"
+   "WeaponZoomEndFOV": "-1,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.3,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -11663,7 +11859,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost4_Rare",
    "Rarity": "5",
-   "WeaponSpread": "-0.500000"
+   "WeaponZoomEndFOV": "-2,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.5,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "5",
@@ -11678,7 +11876,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost5_VeryRare",
    "Rarity": "8",
-   "WeaponSpread": "-0.700000"
+   "WeaponZoomEndFOV": "-3,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.7,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "8",
@@ -11692,7 +11892,8 @@
   "path": "gd_weap_revolver_pistol.Sight.sight_none",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
-   "Rarity": "0"
+   "Rarity": "0",
+   "ZoomFootSpeed": "-0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -11707,7 +11908,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "Rarity": "1",
-   "ZoomAccuracyImpuse": "tributeT",
+   "WeaponEquipTime": "-0.2,MT_Scale",
+   "WeaponPutDownTime": "-0.2,MT_Scale",
+   "ZoomAccuracyImpuse": "tributeT;0,MT_Scale",
    "ZoomMaxAccuracy": "-0.300000",
    "ZoomMinAccuracy": "-0.300000"
   },
@@ -11730,7 +11933,9 @@
    "MinAccuracy": "-0.100000",
    "PartNumberAddend": "20",
    "Rarity": "3",
+   "WeaponEquipTime": "0.3,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "-0.400000",
+   "WeaponPutDownTime": "0.3,MT_Scale",
    "WeaponReloadSpeed": "0.300000",
    "ZoomAccuracyImpuse": "-0.200000",
    "ZoomMaxAccuracy": "-0.300000",
@@ -11779,7 +11984,9 @@
    "MinAccuracy": "0.500000",
    "PartNumberAddend": "10",
    "Rarity": "0",
+   "WeaponEquipTime": "-0.4,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "0.400000",
+   "WeaponPutDownTime": "-0.4,MT_Scale",
    "WeaponReloadSpeed": "-0.300000"
   },
   "provenance": "sample-verified",
@@ -12036,6 +12243,7 @@
    "PartName": " B",
    "Rarity": "3",
    "TechLevelIncrease": "4",
+   "WeaponLevel": "1,MT_PreAdd",
    "WeaponReloadSpeed": "-0.110000",
    "WeaponSpread": "-0.110000"
   },
@@ -12127,6 +12335,7 @@
   "path": "gd_weap_revolver_pistol.acc.acc1_Bladed",
   "props": {
    "CashValueModifier": "WeaponPartCost5_VeryRare",
+   "InstigatedMeleeDamageModifier": "1,MT_PreAdd",
    "Rarity": "3"
   },
   "provenance": "data-table",
@@ -12140,7 +12349,10 @@
   "kind": "weaponPart",
   "path": "gd_weap_revolver_pistol.acc.acc1_Razor",
   "props": {
-   "CashValueModifier": "WeaponPartCost3_Uncommoner"
+   "CashValueModifier": "WeaponPartCost3_Uncommoner",
+   "InstigatedMeleeDamageModifier": "2,MT_PreAdd",
+   "WeaponEquipTime": "-1,MT_Scale",
+   "WeaponPutDownTime": "-1,MT_Scale"
   },
   "provenance": "data-table",
   "slot": "accessory",
@@ -12337,6 +12549,7 @@
    "PartNumberAddend": "2",
    "Rarity": "1",
    "WeaponDamage": "-0.180000",
+   "WeaponEquipTime": "-0.5,MT_Scale",
    "WeaponReloadSpeed": "-0.300000"
   },
   "provenance": "sample-verified",
@@ -12393,6 +12606,7 @@
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "PartName": "0",
    "Rarity": "1",
+   "WeaponEquipTime": "-0.15,MT_Scale",
    "WeaponFireRate": "-0.210000",
    "WeaponReloadSpeed": "-0.100000"
   },
@@ -12414,6 +12628,7 @@
    "TechLevelIncrease": "2",
    "WeaponClipSize": "-4.000000,MT_PreAdd",
    "WeaponDamage": "1.020000",
+   "WeaponEquipTime": "-0.3,MT_Scale",
    "WeaponReloadSpeed": "-0.500000"
   },
   "provenance": "sample-verified",
@@ -12427,6 +12642,17 @@
   "edition": "enhanced-only",
   "kind": "weaponPart",
   "path": "gd_weap_rocket_launcher.A_Weapon.BSG_WeaponType_rocket_launcher",
+  "props": {
+   "AutomaticBurstCount": "0",
+   "ClipSize": "2",
+   "FireRate": "3",
+   "PerShotAccuracyImpulse": "6",
+   "ProjectilesPerShot": "1",
+   "ReloadTime": "3.65",
+   "ShotCost": "1",
+   "Spread": "1",
+   "WeaponDamageFormulaMultiplier": "10"
+  },
   "provenance": "sample-verified",
   "slot": "type",
   "source": "sample saves (Enhanced golden chest)",
@@ -12436,6 +12662,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_rocket_launcher.A_Weapon.WeaponType_rocket_launcher",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "60",
    "ClipSize": "2",
    "FireRate": "1.500000",
@@ -12478,7 +12705,8 @@
    "Rarity": "1",
    "TechLevelIncrease": "2",
    "WeaponClipSize": "7.000000,MT_PreAdd",
-   "WeaponDamage": "-0.200000"
+   "WeaponDamage": "-0.200000",
+   "WeaponShotCost": "2,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -12511,7 +12739,7 @@
   "props": {
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "Rarity": "3",
-   "WeaponBurstCount": "5.000000",
+   "WeaponBurstCount": "5,MT_PreAdd",
    "WeaponClipSize": "3.000000,MT_PreAdd",
    "WeaponDamage": "-0.200000",
    "WeaponFireRate": "-6.000000"
@@ -12529,7 +12757,7 @@
   "props": {
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "Rarity": "1",
-   "WeaponBurstCount": "3.000000",
+   "WeaponBurstCount": "3,MT_PreAdd",
    "WeaponClipSize": "1.000000,MT_PreAdd",
    "WeaponDamage": "-0.200000",
    "WeaponFireRate": "-3.000000",
@@ -12620,7 +12848,8 @@
    "Rarity": "3",
    "TechLevelIncrease": "2",
    "WeaponClipSize": "2.000000,MT_PreAdd",
-   "WeaponDamage": "1.200000"
+   "WeaponDamage": "1.200000",
+   "WeaponShotCost": "3,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -12960,7 +13189,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
    "Rarity": "0",
-   "WeaponSpread": "-0.150000"
+   "WeaponZoomEndFOV": "-0.4,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.15,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -12975,7 +13206,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "Rarity": "1",
-   "WeaponSpread": "-0.200000"
+   "WeaponZoomEndFOV": "-0.7,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.2,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "1",
@@ -12991,7 +13224,9 @@
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "Rarity": "3",
    "TechLevelIncrease": "1",
-   "WeaponSpread": "-0.300000"
+   "WeaponZoomEndFOV": "-1,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.3,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -13007,7 +13242,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost4_Rare",
    "Rarity": "5",
-   "WeaponSpread": "-0.500000"
+   "WeaponZoomEndFOV": "-2,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -13022,7 +13259,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost5_VeryRare",
    "Rarity": "8",
-   "WeaponSpread": "-0.700000"
+   "WeaponZoomEndFOV": "-3,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.7,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "8",
@@ -13052,6 +13291,8 @@
    "CashValueModifier": "WeaponPartCost1_Common",
    "IdleAccuracyRegenRate": "0.200000",
    "Rarity": "0",
+   "WeaponEquipTime": "-0.2,MT_Scale",
+   "WeaponPutDownTime": "-0.2,MT_Scale",
    "ZoomAccuracyImpuse": "-0.300000",
    "ZoomMaxAccuracy": "-0.300000"
   },
@@ -13074,7 +13315,9 @@
    "MinAccuracy": "-0.100000",
    "PartNumberAddend": "10",
    "Rarity": "0",
+   "WeaponEquipTime": "0.3,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "-0.400000",
+   "WeaponPutDownTime": "0.3,MT_Scale",
    "WeaponReloadSpeed": "0.300000",
    "ZoomAccuracyImpuse": "-0.200000",
    "ZoomMaxAccuracy": "-0.300000",
@@ -13123,7 +13366,9 @@
    "MinAccuracy": "-0.300000",
    "PartNumberAddend": "50",
    "Rarity": "3",
+   "WeaponEquipTime": "0.2,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "-0.800000",
+   "WeaponPutDownTime": "0.2,MT_Scale",
    "WeaponReloadSpeed": "0.200000",
    "ZoomAccuracyImpuse": "-0.400000",
    "ZoomMaxAccuracy": "-0.700000",
@@ -13287,6 +13532,7 @@
    "MinAccuracy": "-0.200000",
    "PartName": "Harpoon",
    "Rarity": "0",
+   "WeaponProjectileSpeedMultiplier": "1,MT_Scale",
    "WeaponSpread": "-0.300000"
   },
   "provenance": "data-table",
@@ -13391,6 +13637,7 @@
    "PartName": " C",
    "Rarity": "5",
    "TechLevelIncrease": "5",
+   "WeaponLevel": "2,MT_PreAdd",
    "WeaponReloadSpeed": "-0.230000",
    "WeaponSpread": "-0.230000"
   },
@@ -13450,7 +13697,9 @@
    "MinAccuracy": "-1.000000",
    "PartName": "Evil",
    "Rarity": "3",
-   "TechLevelIncrease": "2"
+   "TechLevelIncrease": "2",
+   "WeaponFireRate": "-0.3,MT_Scale",
+   "WeaponProjectileSpeedMultiplier": "0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -13577,6 +13826,7 @@
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
    "Rarity": "0",
+   "WeaponEquipTime": "0.1,MT_Scale",
    "WeaponReloadSpeed": "-0.100000"
   },
   "provenance": "sample-verified",
@@ -13594,7 +13844,8 @@
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
    "PartNumberAddend": "1",
-   "Rarity": "0"
+   "Rarity": "0",
+   "WeaponEquipTime": "-0.2,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -13612,6 +13863,7 @@
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "PartNumberAddend": "2",
    "Rarity": "1",
+   "WeaponEquipTime": "-0.25,MT_Scale",
    "WeaponReloadSpeed": "-0.300000"
   },
   "provenance": "data-table",
@@ -13631,6 +13883,7 @@
    "PartNumberAddend": "6",
    "Rarity": "3",
    "WeaponDamage": "0.150000",
+   "WeaponEquipTime": "0.2,MT_Scale",
    "WeaponReloadSpeed": "0.300000"
   },
   "provenance": "data-table",
@@ -13650,6 +13903,7 @@
    "PartNumberAddend": "7",
    "Rarity": "5",
    "WeaponClipSize": "0.250000,None",
+   "WeaponEquipTime": "-0.2,MT_Scale",
    "WeaponReloadSpeed": "-0.400000"
   },
   "provenance": "sample-verified",
@@ -13935,14 +14189,13 @@
   "kind": "weaponPart",
   "path": "gd_weap_shared_materialparts.ManufacturerMaterials.Material_Atlas_1",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost1_Common",
    "Rarity": "0",
    "TechLevelIncrease": "1",
    "WeaponClipSize": "0.150000,None",
    "WeaponDamage": "0.100000",
-   "WeaponFireRate": "-0.050000",
-   "WeaponPerShotAccuracyImpulse": "0.110000"
+   "WeaponFireRate": "-0.05,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "0.11,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -13956,14 +14209,14 @@
   "kind": "weaponPart",
   "path": "gd_weap_shared_materialparts.ManufacturerMaterials.Material_Atlas_2",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "Rarity": "3",
    "TechLevelIncrease": "1",
    "WeaponClipSize": "0.150000,None",
    "WeaponDamage": "0.150000",
-   "WeaponFireRate": "-0.050000",
-   "WeaponPerShotAccuracyImpulse": "0.110000"
+   "WeaponFireRate": "-0.05,MT_PreAdd",
+   "WeaponLevel": "1,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "0.11,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -13977,14 +14230,14 @@
   "kind": "weaponPart",
   "path": "gd_weap_shared_materialparts.ManufacturerMaterials.Material_Atlas_3",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost4_Rare",
    "Rarity": "5",
    "TechLevelIncrease": "2",
    "WeaponClipSize": "0.150000,None",
    "WeaponDamage": "0.200000",
-   "WeaponFireRate": "-0.050000",
-   "WeaponPerShotAccuracyImpulse": "0.110000"
+   "WeaponFireRate": "-0.05,MT_PreAdd",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "0.11,MT_PreAdd"
   },
   "provenance": "sample-verified",
   "rarity": "5",
@@ -14012,13 +14265,12 @@
   "kind": "weaponPart",
   "path": "gd_weap_shared_materialparts.ManufacturerMaterials.Material_Dahl_0_starter",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost0_Cheap",
    "MaxAccuracy": "-0.300000",
    "MinAccuracy": "0.150000",
    "Rarity": "0",
    "WeaponDamage": "-0.150000",
-   "WeaponPerShotAccuracyImpulse": "-0.200000"
+   "WeaponPerShotAccuracyImpulse": "-0.200000;-0.2,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "0",
@@ -14031,13 +14283,12 @@
   "kind": "weaponPart",
   "path": "gd_weap_shared_materialparts.ManufacturerMaterials.Material_Dahl_1",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost1_Common",
    "IdleAccuracyRegenRate": "-0.230000",
    "MaxAccuracy": "-0.600000",
    "MinAccuracy": "0.150000",
    "Rarity": "0",
-   "WeaponPerShotAccuracyImpulse": "-0.300000",
+   "WeaponPerShotAccuracyImpulse": "-0.300000;-0.3,MT_Scale",
    "WeaponSpread": "0.200000"
   },
   "provenance": "sample-verified",
@@ -14052,7 +14303,6 @@
   "partName": " U",
   "path": "gd_weap_shared_materialparts.ManufacturerMaterials.Material_Dahl_2",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "IdleAccuracyRegenRate": "-0.230000",
    "MaxAccuracy": "-0.600000",
@@ -14060,7 +14310,8 @@
    "PartName": " U",
    "Rarity": "3",
    "WeaponDamage": "0.050000",
-   "WeaponPerShotAccuracyImpulse": "-0.400000",
+   "WeaponLevel": "1,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "-0.400000;-0.4,MT_Scale",
    "WeaponReloadSpeed": "-0.240000",
    "WeaponSpread": "0.150000"
   },
@@ -14076,14 +14327,14 @@
   "partName": "D",
   "path": "gd_weap_shared_materialparts.ManufacturerMaterials.Material_Dahl_3",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost4_Rare",
    "IdleAccuracyRegenRate": "-0.230000",
    "MaxAccuracy": "-0.600000",
    "PartName": "D",
    "Rarity": "5",
    "WeaponDamage": "0.100000",
-   "WeaponPerShotAccuracyImpulse": "-0.800000",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "-0.800000;-0.8,MT_Scale",
    "WeaponSpread": "0.150000"
   },
   "provenance": "sample-verified",
@@ -14171,12 +14422,11 @@
   "kind": "weaponPart",
   "path": "gd_weap_shared_materialparts.ManufacturerMaterials.Material_Hyperion_0_starter",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost0_Cheap",
    "MinAccuracy": "-0.500000",
    "Rarity": "0",
    "TechLevelIncrease": "1",
-   "WeaponPerShotAccuracyImpulse": "-0.700000",
+   "WeaponPerShotAccuracyImpulse": "-0.700000;-0.7,MT_Scale",
    "WeaponSpread": "-0.700000"
   },
   "provenance": "sample-verified",
@@ -14191,12 +14441,11 @@
   "kind": "weaponPart",
   "path": "gd_weap_shared_materialparts.ManufacturerMaterials.Material_Hyperion_1",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost1_Common",
    "MinAccuracy": "-0.500000",
    "Rarity": "0",
    "TechLevelIncrease": "1",
-   "WeaponPerShotAccuracyImpulse": "-0.700000",
+   "WeaponPerShotAccuracyImpulse": "-0.700000;-0.7,MT_Scale",
    "WeaponSpread": "-0.700000"
   },
   "provenance": "data-table",
@@ -14212,7 +14461,6 @@
   "partName": ".W",
   "path": "gd_weap_shared_materialparts.ManufacturerMaterials.Material_Hyperion_2",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "MinAccuracy": "-0.500000",
    "PartName": ".W",
@@ -14220,7 +14468,8 @@
    "TechLevelIncrease": "1",
    "WeaponDamage": "0.050000",
    "WeaponFireRate": "-0.300000",
-   "WeaponPerShotAccuracyImpulse": "-0.700000",
+   "WeaponLevel": "1,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "-0.700000;-0.7,MT_Scale",
    "WeaponSpread": "-0.850000"
   },
   "provenance": "data-table",
@@ -14236,14 +14485,14 @@
   "partName": ".G",
   "path": "gd_weap_shared_materialparts.ManufacturerMaterials.Material_Hyperion_3",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost4_Rare",
    "MinAccuracy": "-0.500000",
    "PartName": ".G",
    "Rarity": "5",
    "TechLevelIncrease": "1",
    "WeaponDamage": "0.100000",
-   "WeaponPerShotAccuracyImpulse": "-0.800000",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "-0.800000;-0.8,MT_Scale",
    "WeaponReloadSpeed": "-0.300000",
    "WeaponSpread": "-1.000000"
   },
@@ -14298,8 +14547,10 @@
    "Rarity": "3",
    "WeaponDamage": "0.250000",
    "WeaponFireRate": "0.500000",
+   "WeaponLevel": "1,MT_PreAdd",
    "WeaponPerShotAccuracyImpulse": "0.280000",
-   "WeaponSpread": "-0.500000"
+   "WeaponSpread": "-0.500000",
+   "WeaponZoomEndFOV": "-0.15,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -14319,6 +14570,7 @@
    "WeaponDamage": "0.500000",
    "WeaponFireRate": "0.500000",
    "WeaponKnockback": "6.000000",
+   "WeaponLevel": "2,MT_PreAdd",
    "WeaponPerShotAccuracyImpulse": "0.450000",
    "WeaponSpread": "0.600000"
   },
@@ -14371,6 +14623,7 @@
    "Rarity": "3",
    "TechLevelIncrease": "4",
    "WeaponDamage": "0.050000",
+   "WeaponLevel": "1,MT_PreAdd",
    "WeaponReloadSpeed": "-0.110000",
    "WeaponSpread": "-0.110000"
   },
@@ -14392,6 +14645,7 @@
    "Rarity": "5",
    "TechLevelIncrease": "5",
    "WeaponDamage": "0.100000",
+   "WeaponLevel": "2,MT_PreAdd",
    "WeaponReloadSpeed": "-0.250000",
    "WeaponSpread": "-0.250000"
   },
@@ -14465,6 +14719,7 @@
    "TechLevelIncrease": "1",
    "WeaponClipSize": "0.420000,None",
    "WeaponDamage": "0.050000",
+   "WeaponLevel": "1,MT_PreAdd",
    "WeaponReloadSpeed": "0.190000"
   },
   "provenance": "data-table",
@@ -14485,7 +14740,8 @@
    "Rarity": "5",
    "TechLevelIncrease": "2",
    "WeaponClipSize": "0.500000,None",
-   "WeaponDamage": "0.100000"
+   "WeaponDamage": "0.100000",
+   "WeaponLevel": "2,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -14537,6 +14793,7 @@
    "PartName": "-A",
    "Rarity": "3",
    "WeaponDamage": "-0.100000",
+   "WeaponLevel": "1,MT_PreAdd",
    "WeaponReloadSpeed": "-0.850000",
    "WeaponSpread": "0.250000"
   },
@@ -14556,6 +14813,7 @@
    "PartName": "-B",
    "Rarity": "5",
    "WeaponDamage": "-0.050000",
+   "WeaponLevel": "2,MT_PreAdd",
    "WeaponReloadSpeed": "-1.000000",
    "WeaponSpread": "0.150000"
   },
@@ -14609,6 +14867,7 @@
    "Rarity": "3",
    "WeaponDamage": "0.250000",
    "WeaponFireRate": "-0.160000",
+   "WeaponLevel": "1,MT_PreAdd",
    "WeaponPerShotAccuracyImpulse": "0.540000",
    "WeaponSpread": "0.350000"
   },
@@ -14627,6 +14886,7 @@
    "Rarity": "5",
    "WeaponDamage": "0.300000",
    "WeaponFireRate": "-0.160000",
+   "WeaponLevel": "2,MT_PreAdd",
    "WeaponPerShotAccuracyImpulse": "0.540000",
    "WeaponSpread": "0.350000"
   },
@@ -14680,6 +14940,7 @@
    "Rarity": "3",
    "WeaponDamage": "0.050000",
    "WeaponFireRate": "-0.500000",
+   "WeaponLevel": "1,MT_PreAdd",
    "WeaponPerShotAccuracyImpulse": "-0.200000",
    "WeaponSpread": "0.320000"
   },
@@ -14700,6 +14961,7 @@
    "Rarity": "5",
    "WeaponDamage": "0.100000",
    "WeaponFireRate": "-0.560000",
+   "WeaponLevel": "2,MT_PreAdd",
    "WeaponPerShotAccuracyImpulse": "-0.400000",
    "WeaponSpread": "0.320000"
   },
@@ -14866,6 +15128,7 @@
    "PartName": " Chaos",
    "Rarity": "0",
    "WeaponProjectiles": "1.000000,None",
+   "WeaponShotCost": "1,MT_Scale",
    "WeaponSpread": "1.500000"
   },
   "provenance": "data-table",
@@ -15030,6 +15293,7 @@
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
    "PartName": " Ice",
+   "PlayerCriticalHitBonus": "0.25,MT_PreAdd",
    "Rarity": "0",
    "WeaponSpread": "-0.330000"
   },
@@ -15047,6 +15311,7 @@
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
    "PartName": " Striker",
+   "PlayerCriticalHitBonus": "0.5,MT_PreAdd",
    "Rarity": "0"
   },
   "provenance": "data-table",
@@ -15241,16 +15506,37 @@
   "source": "wt-data:gd_weap_shared_materialparts.txt",
   "weaponType": "Shared"
  },
+ "gd_weap_sniper_rifle.A_Weapon.BSG_WeaponType_sniper_rifle": {
+  "kind": "weaponPart",
+  "path": "gd_weap_sniper_rifle.A_Weapon.BSG_WeaponType_sniper_rifle",
+  "props": {
+   "AutomaticBurstCount": "1",
+   "ClipSize": "6",
+   "FireRate": "1.65",
+   "PerShotAccuracyImpulse": "15",
+   "PlayerCriticalHitBonus": "2,MT_PreAdd",
+   "ProjectilesPerShot": "1",
+   "ReloadTime": "4",
+   "ShotCost": "1",
+   "Spread": "0.4",
+   "WeaponDamageFormulaMultiplier": "3.6"
+  },
+  "provenance": "game-verified",
+  "slot": "type",
+  "source": "bl1-verification-2026-12-06"
+ },
  "gd_weap_sniper_rifle.A_Weapon.WeaponType_sniper_rifle": {
   "kind": "weaponPart",
   "path": "gd_weap_sniper_rifle.A_Weapon.WeaponType_sniper_rifle",
   "props": {
+   "AutomaticBurstCount": "1",
    "BaseCashValueModifier": "55",
    "ClipSize": "6",
    "FireRate": "1.650000",
    "IdleAccuracyRegenRate": "3.000000",
    "MinAccuracy": "3.000000",
    "PerShotAccuracyImpulse": "15.000000",
+   "PlayerCriticalHitBonus": "2,MT_PreAdd",
    "Presentation": "sniper",
    "ReloadTime": "4.000000",
    "Spread": "0.400000",
@@ -15310,8 +15596,10 @@
    "Rarity": "1",
    "TechLevelIncrease": "1",
    "WeaponDamage": "0.250000",
+   "WeaponEquipTime": "-0.75,MT_Scale",
    "WeaponFireRate": "-0.750000",
    "WeaponPerShotAccuracyImpulse": "0.100000",
+   "WeaponPutDownTime": "-0.75,MT_Scale",
    "WeaponReloadSpeed": "-0.750000",
    "WeaponSpread": "0.200000"
   },
@@ -15737,7 +16025,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
    "Rarity": "0",
-   "WeaponSpread": "-0.150000"
+   "WeaponZoomEndFOV": "-0.4,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.15,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "0",
@@ -15752,7 +16042,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "Rarity": "1",
-   "WeaponSpread": "-0.200000"
+   "WeaponZoomEndFOV": "-0.7,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.2,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "1",
@@ -15768,7 +16060,9 @@
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "Rarity": "3",
    "TechLevelIncrease": "1",
-   "WeaponSpread": "-0.300000"
+   "WeaponZoomEndFOV": "-1,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.3,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -15784,7 +16078,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost4_Rare",
    "Rarity": "5",
-   "WeaponSpread": "-0.500000"
+   "WeaponZoomEndFOV": "-2,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "5",
@@ -15799,7 +16095,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost5_VeryRare",
    "Rarity": "8",
-   "WeaponSpread": "-0.700000"
+   "WeaponZoomEndFOV": "-3,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.7,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "8",
@@ -15816,7 +16114,11 @@
    "MinAccuracy": "-1.000000",
    "Rarity": "50",
    "TechLevelIncrease": "3",
-   "WeaponSpread": "-1.000000"
+   "WeaponProjectileSpeedMultiplier": "1,MT_Scale",
+   "WeaponZoomEndFOV": "-8,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomPlayerCriticalHitBonus": "0.8,MT_PreAdd",
+   "ZoomWeaponSpread": "-1,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "50",
@@ -15831,7 +16133,8 @@
   "path": "gd_weap_sniper_rifle.Sight.sight_none",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
-   "Rarity": "0"
+   "Rarity": "0",
+   "ZoomFootSpeed": "-0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -15847,6 +16150,8 @@
    "CashValueModifier": "WeaponPartCost1_Common",
    "IdleAccuracyRegenRate": "0.200000",
    "Rarity": "0",
+   "WeaponEquipTime": "-0.2,MT_Scale",
+   "WeaponPutDownTime": "-0.2,MT_Scale",
    "ZoomAccuracyImpuse": "-0.300000",
    "ZoomMaxAccuracy": "-0.300000"
   },
@@ -15869,7 +16174,9 @@
    "MinAccuracy": "-0.100000",
    "PartNumberAddend": "20",
    "Rarity": "0",
+   "WeaponEquipTime": "0.3,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "-0.400000",
+   "WeaponPutDownTime": "0.3,MT_Scale",
    "WeaponReloadSpeed": "0.300000",
    "ZoomAccuracyImpuse": "-0.200000",
    "ZoomMaxAccuracy": "-0.300000",
@@ -15920,7 +16227,9 @@
    "MinAccuracy": "-0.300000",
    "PartNumberAddend": "40",
    "Rarity": "3",
+   "WeaponEquipTime": "0.2,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "-0.800000",
+   "WeaponPutDownTime": "0.2,MT_Scale",
    "WeaponReloadSpeed": "0.200000",
    "ZoomAccuracyImpuse": "-0.400000",
    "ZoomMaxAccuracy": "-0.700000",
@@ -15969,7 +16278,9 @@
    "MinAccuracy": "0.500000",
    "PartNumberAddend": "10",
    "Rarity": "0",
+   "WeaponEquipTime": "-0.4,MT_Scale",
    "WeaponPerShotAccuracyImpulse": "0.400000",
+   "WeaponPutDownTime": "-0.4,MT_Scale",
    "WeaponReloadSpeed": "-0.300000"
   },
   "provenance": "data-table",
@@ -16113,7 +16424,8 @@
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "PartName": "Hawkeye",
    "Rarity": "1",
-   "WeaponSpread": "-0.100000"
+   "WeaponSpread": "-0.100000",
+   "WeaponZoomEndFOV": "-0.25,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "1",
@@ -16145,6 +16457,7 @@
   "props": {
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "PartName": "Gamble",
+   "PlayerCriticalHitBonus": "0.5,MT_PreAdd",
    "Rarity": "1",
    "TechLevelIncrease": "5",
    "WeaponSpread": "2.000000"
@@ -16177,13 +16490,12 @@
   "kind": "weaponPart",
   "path": "gd_weap_sniper_rifle.UniqueParts.Nailer_Material",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost0_Cheap",
    "IdleAccuracyRegenRate": "-0.230000",
    "MaxAccuracy": "-0.600000",
    "MinAccuracy": "0.150000",
    "Rarity": "0",
-   "WeaponPerShotAccuracyImpulse": "-0.200000",
+   "WeaponPerShotAccuracyImpulse": "-0.200000;-0.2,MT_Scale",
    "WeaponSpread": "0.200000"
   },
   "provenance": "data-table",
@@ -16221,8 +16533,10 @@
    "Rarity": "3",
    "WeaponDamage": "0.200000",
    "WeaponFireRate": "0.500000",
+   "WeaponLevel": "1,MT_PreAdd",
    "WeaponPerShotAccuracyImpulse": "0.280000",
-   "WeaponSpread": "-0.500000"
+   "WeaponSpread": "-0.500000",
+   "WeaponZoomEndFOV": "-0.15,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -16239,7 +16553,9 @@
    "Rarity": "0",
    "WeaponDamage": "1.000000",
    "WeaponFireRate": "-0.350000",
-   "WeaponKnockback": "4.000000"
+   "WeaponKnockback": "4.000000",
+   "WeaponZoomEndFOV": "0.5,MT_Scale",
+   "ZoomFootSpeed": "-0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -16458,6 +16774,7 @@
    "CashValueModifier": "WeaponPartCost4_Rare",
    "PartNumberAddend": "5",
    "Rarity": "5",
+   "WeaponEquipTime": "-0.15,MT_Scale",
    "WeaponFireRate": "-0.210000",
    "WeaponReloadSpeed": "-0.400000"
   },
@@ -16471,12 +16788,14 @@
   "kind": "weaponPart",
   "path": "gd_weap_sniper_rifle_semiauto.A_Weapon.WeaponType_sniper_rifle_semiauto",
   "props": {
+   "AutomaticBurstCount": "1",
    "BaseCashValueModifier": "56",
    "ClipSize": "5",
    "FireRate": "0.700000",
    "IdleAccuracyRegenRate": "4.000000",
    "MinAccuracy": "3.000000",
    "PerShotAccuracyImpulse": "12.000000",
+   "PlayerCriticalHitBonus": "1.8,MT_PreAdd",
    "Presentation": "sniper",
    "ReloadTime": "3.500000",
    "Spread": "0.600000",
@@ -16501,7 +16820,7 @@
    "PartNumberAddend": "69",
    "Rarity": "3",
    "TechLevelIncrease": "2",
-   "WeaponBurstCount": "-1.000000",
+   "WeaponBurstCount": "-1,MT_PreAdd",
    "WeaponClipSize": "3.000000,MT_PreAdd",
    "WeaponFireRate": "-1.500000",
    "WeaponPerShotAccuracyImpulse": "-1.500000"
@@ -16792,13 +17111,13 @@
   "partName": "D",
   "path": "gd_weap_sniper_rifle_semiauto.UniqueParts.ReaversEdge_Material",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "3.000000",
    "CashValueModifier": "WeaponPartCost4_Rare",
    "IdleAccuracyRegenRate": "-0.230000",
    "MaxAccuracy": "-0.600000",
    "PartName": "D",
    "Rarity": "5",
-   "WeaponPerShotAccuracyImpulse": "-0.200000",
+   "WeaponLevel": "2,MT_PreAdd",
+   "WeaponPerShotAccuracyImpulse": "-0.200000;-0.2,MT_Scale",
    "WeaponSpread": "0.150000"
   },
   "provenance": "data-table",
@@ -16816,7 +17135,9 @@
    "Rarity": "0",
    "TechLevelIncrease": "4",
    "WeaponClipSize": "2.000000,MT_PreAdd",
-   "WeaponSpread": "-0.500000"
+   "WeaponZoomEndFOV": "-4,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.5,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -16848,12 +17169,13 @@
   "path": "gd_weap_sniper_rifle_semiauto.UniqueParts.Ryder_mag5",
   "props": {
    "CashValueModifier": "WeaponPartCost4_Rare",
-   "IdleAccuracyRegenRate": "-3.000000",
+   "IdleAccuracyRegenRate": "-3,MT_PreAdd",
    "MaxAccuracy": "-0.500000",
    "PartNumberAddend": "7",
    "Rarity": "5",
    "WeaponClipSize": "15.00000,MT_PreAdd",
    "WeaponDamage": "-2.000000",
+   "WeaponEquipTime": "-0.3,MT_Scale",
    "WeaponFireRate": "-1.000000",
    "WeaponPerShotAccuracyImpulse": "-4.000000",
    "WeaponReloadSpeed": "-0.500000"
@@ -16873,7 +17195,9 @@
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "PartNumberAddend": "90",
    "Rarity": "3",
+   "WeaponEquipTime": "-0.5,MT_Scale",
    "WeaponFireRate": "-0.500000",
+   "WeaponPutDownTime": "-0.5,MT_Scale",
    "WeaponReloadSpeed": "-0.500000"
   },
   "provenance": "data-table",
@@ -16942,6 +17266,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_sniper_rifle_semiauto.acc.acc5_Sober",
   "props": {
+   "AccuracyActiveRegenerationRate": "0.5,MT_Scale",
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "MaxAccuracy": "-0.400000",
    "MinAccuracy": "-0.400000",
@@ -16981,6 +17306,7 @@
    "PartNumberAddend": "7",
    "Rarity": "3",
    "WeaponClipSize": "2.000000,MT_PreAdd",
+   "WeaponEquipTime": "-0.15,MT_Scale",
    "WeaponFireRate": "-0.210000",
    "WeaponReloadSpeed": "-0.500000"
   },
@@ -17002,11 +17328,11 @@
    "PartNumberAddend": "77",
    "Rarity": "3",
    "TechLevelIncrease": "1",
-   "WeaponBurstCount": "4.000000",
    "WeaponClipSize": "10.00000,MT_PreAdd",
    "WeaponDamage": "-1.000000",
-   "WeaponFireRate": "-5.000000",
-   "WeaponReloadSpeed": "-0.500000"
+   "WeaponReloadSpeed": "-0.500000",
+   "ZoomWeaponAutomaticBurstCount": "4,MT_PreAdd",
+   "ZoomWeaponFireRate": "-5,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "3",
@@ -17019,6 +17345,7 @@
   "kind": "weaponPart",
   "path": "gd_weap_support_machinegun.A_Weapon.WeaponType_support_machinegun",
   "props": {
+   "AutomaticBurstCount": "0",
    "BaseCashValueModifier": "50",
    "ClipSize": "24",
    "FireRate": "0.170000",
@@ -17026,8 +17353,9 @@
    "MaxAccuracy": "2.000000",
    "PerShotAccuracyImpulse": "2.200000",
    "Presentation": "ar",
-   "ReloadTime": "3.000000",
+   "ReloadTime": "3",
    "Spread": "2.400000",
+   "WeaponDamageFormulaMultiplier": "1",
    "ZoomMaxAccuracy": "-6.000000",
    "ZoomMinAccuracy": "-1.000000"
   },
@@ -17120,14 +17448,13 @@
   "partName": "Glorious",
   "path": "gd_weap_support_machinegun.Prefix.Prefix_Kick1_Glorious",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "2.000000",
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "IdleAccuracyRegenRate": "1.000000",
    "PartName": "Glorious",
    "Rarity": "1",
    "TechLevelIncrease": "1",
    "WeaponClipSize": "0.300000,None",
-   "WeaponPerShotAccuracyImpulse": "-1.000000"
+   "WeaponPerShotAccuracyImpulse": "-1.000000;-1,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "1",
@@ -17216,7 +17543,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost4_Rare",
    "Rarity": "5",
-   "WeaponSpread": "-0.350000"
+   "WeaponZoomEndFOV": "-0.8,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.35,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "5",
@@ -17231,7 +17560,9 @@
   "props": {
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "Rarity": "1",
-   "WeaponSpread": "-0.200000"
+   "WeaponZoomEndFOV": "-0.4,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.2,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "1",
@@ -17247,7 +17578,9 @@
    "CashValueModifier": "WeaponPartCost3_Uncommoner",
    "Rarity": "3",
    "TechLevelIncrease": "1",
-   "WeaponSpread": "-0.300000"
+   "WeaponZoomEndFOV": "-1,MT_Scale",
+   "ZoomFootSpeed": "-2,MT_Scale",
+   "ZoomWeaponSpread": "-0.3,MT_Scale"
   },
   "provenance": "data-table",
   "rarity": "3",
@@ -17262,7 +17595,8 @@
   "path": "gd_weap_support_machinegun.Sight.sight_none",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
-   "Rarity": "0"
+   "Rarity": "0",
+   "ZoomFootSpeed": "-0.5,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "0",
@@ -17366,11 +17700,10 @@
   "partName": "Massacre",
   "path": "gd_weap_support_machinegun.Title.Title_Accuracy1_Massacre",
   "props": {
-   "CardWeaponPerShotAccuracyImpulse": "2.000000",
    "CashValueModifier": "WeaponPartCost2_Uncommon",
    "PartName": "Massacre",
    "Rarity": "1",
-   "WeaponPerShotAccuracyImpulse": "-0.400000"
+   "WeaponPerShotAccuracyImpulse": "-0.400000;-0.4,MT_Scale"
   },
   "provenance": "sample-verified",
   "rarity": "1",
@@ -17437,6 +17770,7 @@
    "Rarity": "3",
    "WeaponDamage": "0.240000",
    "WeaponFireRate": "-0.160000",
+   "WeaponLevel": "1,MT_PreAdd",
    "WeaponPerShotAccuracyImpulse": "0.540000",
    "WeaponSpread": "0.350000"
   },
@@ -17454,15 +17788,16 @@
   "path": "gd_weap_support_machinegun.UniqueParts.TheMeatGringer_mag5",
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
-   "MaxAccuracy": "-8.000000",
+   "MaxAccuracy": "-8,MT_PostAdd",
    "PartNumberAddend": "9",
    "Rarity": "0",
    "TechLevelIncrease": "1",
    "WeaponClipSize": "62.00000,MT_PreAdd",
    "WeaponDamage": "0.200000",
+   "WeaponEquipTime": "0.5,MT_Scale",
    "WeaponFireRate": "-0.200000",
    "WeaponReloadSpeed": "0.600000",
-   "WeaponSpread": "3.000000"
+   "WeaponSpread": "3,MT_PreAdd"
   },
   "provenance": "data-table",
   "rarity": "0",
@@ -17559,6 +17894,7 @@
   "props": {
    "CashValueModifier": "WeaponPartCost1_Common",
    "Rarity": "0",
+   "WeaponEquipTime": "-0.25,MT_Scale",
    "WeaponReloadSpeed": "-0.150000"
   },
   "provenance": "sample-verified",
@@ -17579,6 +17915,7 @@
    "Rarity": "1",
    "WeaponClipSize": "12.00000,MT_PreAdd",
    "WeaponDamage": "0.150000",
+   "WeaponEquipTime": "0.3,MT_Scale",
    "WeaponReloadSpeed": "0.250000"
   },
   "provenance": "sample-verified",
@@ -17600,6 +17937,7 @@
    "TechLevelIncrease": "1",
    "WeaponClipSize": "24.00000,MT_PreAdd",
    "WeaponDamage": "0.180000",
+   "WeaponEquipTime": "0.5,MT_Scale",
    "WeaponReloadSpeed": "0.350000"
   },
   "provenance": "sample-verified",
@@ -17621,9 +17959,10 @@
    "PartNumberAddend": "60",
    "Rarity": "1",
    "TechLevelIncrease": "1",
-   "WeaponBurstCount": "-3.000000",
+   "WeaponBurstCount": "-3,MT_PreAdd",
    "WeaponClipSize": "56.00000,MT_PreAdd",
    "WeaponDamage": "0.180000",
+   "WeaponEquipTime": "0.5,MT_Scale",
    "WeaponFireRate": "0.500000",
    "WeaponPerShotAccuracyImpulse": "-1.000000",
    "WeaponReloadSpeed": "0.400000"

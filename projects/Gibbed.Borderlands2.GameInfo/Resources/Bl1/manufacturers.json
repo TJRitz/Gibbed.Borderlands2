@@ -23,6 +23,18 @@
   "slot": "manufacturers",
   "source": "wt-data:gd_manufacturers.txt"
  },
+ "gd_manufacturers.Manufacturers.Cash_Manufacturer": {
+  "kind": "manufacturer",
+  "manufacturer": "Cash",
+  "partName": "Cash",
+  "path": "gd_manufacturers.Manufacturers.Cash_Manufacturer",
+  "props": {
+   "Manufacturer": "Cash"
+  },
+  "provenance": "game-verified",
+  "slot": "manufacturers",
+  "source": "bl1-verification-2026-12-06"
+ },
  "gd_manufacturers.Manufacturers.Corraza": {
   "kind": "manufacturer",
   "manufacturer": "Corraza",
@@ -130,6 +142,18 @@
   "provenance": "sample-verified",
   "slot": "manufacturers",
   "source": "wt-data:gd_manufacturers.txt"
+ },
+ "gd_manufacturers.Manufacturers.StartingWeapon": {
+  "kind": "manufacturer",
+  "manufacturer": "Starting Weapon",
+  "partName": "Starting Weapon",
+  "path": "gd_manufacturers.Manufacturers.StartingWeapon",
+  "props": {
+   "Manufacturer": "Starting Weapon"
+  },
+  "provenance": "game-verified",
+  "slot": "manufacturers",
+  "source": "bl1-verification-2026-12-06"
  },
  "gd_manufacturers.Manufacturers.Stock": {
   "kind": "manufacturer",
