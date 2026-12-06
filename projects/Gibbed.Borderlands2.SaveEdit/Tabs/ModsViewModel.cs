@@ -2086,7 +2086,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "• \"Restore original\" puts the backup back at any time\n\n" +
                 "Quit " + gameName + " first if it is running. Steam's \"verify integrity of game files\" will undo this — just disable it again here.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2097,7 +2097,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var result = GamePatcher.DisableSanityCheck(this.GameExePath, this.GamePatchGame);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information
@@ -2112,7 +2112,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "The newest backup is copied back over the game exe and checked byte-for-byte. The sanity check will be back on, so the game will delete hybrid and modded gear on load again.\n\n" +
                 "Quit the game first if it is running.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2123,7 +2123,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var result = GamePatcher.RestoreOriginal(this.GameExePath, this.GamePatchGame);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information
@@ -2142,7 +2142,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "• \"Restore console\" puts both back at any time\n\n" +
                 "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo the exe edits — just enable the console again here.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2154,7 +2154,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.GameExePath, this.GamePatchGame, this.SelectedConsoleKey);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information
@@ -2169,7 +2169,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "The `set` command and the auto-`say` prefix go back to stock, and WillowInput.ini is restored from its backup (the console key goes back to what it was). The sanity check patches are not touched.\n\n" +
                 "Quit the game first if it is running.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2180,7 +2180,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var result = GamePatcher.RestoreConsole(this.GameExePath, this.GamePatchGame);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information
@@ -2199,7 +2199,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "• \"Restore array limit\" puts the cap back at any time\n\n" +
                 "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just remove the limit again here.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2210,7 +2210,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var result = GamePatcher.EnableArrayLimit(this.GameExePath, this.GamePatchGame);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information
@@ -2225,7 +2225,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "The cap and its truncation warning go back to stock, so big text mods get cut off at 100 entries again. The sanity check and console patches are not touched.\n\n" +
                 "Quit the game first if it is running.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2236,7 +2236,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var result = GamePatcher.RestoreArrayLimit(this.GameExePath, this.GamePatchGame);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information
@@ -2256,7 +2256,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "• \"Restore infinite ammo\" puts stock ammo behaviour back at any time\n\n" +
                 "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just turn it on again here.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2267,7 +2267,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var result = GamePatcher.EnableInfiniteAmmo(this.GameExePath, this.GamePatchGame);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information
@@ -2282,7 +2282,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "Ammo pools go down when you fire again, exactly like stock. The sanity check, console and array-limit patches are not touched.\n\n" +
                 "Quit the game first if it is running.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2293,7 +2293,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var result = GamePatcher.RestoreInfiniteAmmo(this.GameExePath, this.GamePatchGame);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information
@@ -2321,7 +2321,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         FormatCapValue(stocks[i]) + " and " +
                         FormatCapValue(maxes[i]) +
                         ". Nothing was changed.",
-                        "game patches",
+                        "Game Patches",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);
                     return;
@@ -2342,7 +2342,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "New caps:\n" + string.Join("\n", lines.ToArray()) + "\n\n" +
                 "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just apply the caps again here.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2354,7 +2354,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.GameExePath, this.GamePatchGame, values);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information
@@ -2369,7 +2369,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "The caps go back to the numbers that were in the exe before this editor first changed them (or the stock caps, if those weren't recorded). Anything a character is holding above the restored cap stays in the save — the game just stops adding more until it drops below the cap. The sanity check, console and array-limit patches are not touched.\n\n" +
                 "Quit the game first if it is running.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2380,7 +2380,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var result = GamePatcher.RestoreCurrencyCaps(this.GameExePath, this.GamePatchGame);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information
@@ -2411,7 +2411,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     FormatCapValue(GamePatcher.VaultStockSpace(this.GamePatchGame)) +
                     " and " + FormatCapValue(GamePatcher.MaxSpaceValue) +
                     ". Nothing was changed.",
-                    "game patches",
+                    "Game Patches",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 return;
@@ -2427,7 +2427,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "• \"Restore space\" puts the original numbers back at any time\n\n" +
                 "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just apply the space again here.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2439,7 +2439,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.GameExePath, this.GamePatchGame, backpack, vault);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information
@@ -2454,7 +2454,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "The space goes back to the numbers that were in the exe before this editor first changed them (or the stock space, if those weren't recorded). Gear already in an oversized backpack or bank stays there — you just can't add more until it's under the restored space. The sanity check, console and array-limit patches are not touched.\n\n" +
                 "Quit the game first if it is running.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2465,7 +2465,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var result = GamePatcher.RestoreBackpackSpace(this.GameExePath, this.GamePatchGame);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information
@@ -2488,7 +2488,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     " (stock) and " +
                     FormatCapValue(GamePatcher.MaxLevelMaxValue) +
                     ". Nothing was changed.",
-                    "game patches",
+                    "Game Patches",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 return;
@@ -2507,7 +2507,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     : opWarning + "\n\n") +
                 "Quit the game first if it is running. Steam's \"verify integrity of game files\" will undo this — just apply the max level again here.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2519,7 +2519,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.GameExePath, this.GamePatchGame, maxLevel);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information
@@ -2534,7 +2534,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "The cap goes back to the stock " + FormatCapValue(this._MaxLevelStock) + ". Characters already above it keep their level and gear — they just stop gaining levels until the cap is raised again. The sanity check, console, array-limit, currency and space patches are not touched.\n\n" +
                 "Quit the game first if it is running.\n\n" +
                 "Game exe:\n" + this.GameExePath,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
@@ -2545,7 +2545,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var result = GamePatcher.RestoreMaxLevel(this.GameExePath, this.GamePatchGame);
             ThemedMessageBox.Show(
                 result.Message,
-                "game patches",
+                "Game Patches",
                 MessageBoxButton.OK,
                 result.Success == true
                     ? MessageBoxImage.Information

@@ -858,7 +858,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         ThemedMessageBox.Show(
                             GameRunningCheck.SaveWarning(
                                 GameModules.Current.DisplayName, path),
-                            GameModules.Current.DisplayName + " is running",
+                            GameModules.Current.DisplayName + " Is Running",
                             MessageBoxButton.YesNo,
                             MessageBoxImage.Warning,
                             MessageBoxResult.No) != MessageBoxResult.Yes)
@@ -889,7 +889,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         ThemedMessageBox.Show(
                             GameRunningCheck.SaveWarning(
                                 GameModules.Current.DisplayName, path),
-                            GameModules.Current.DisplayName + " is running",
+                            GameModules.Current.DisplayName + " Is Running",
                             MessageBoxButton.YesNo,
                             MessageBoxImage.Warning,
                             MessageBoxResult.No) != MessageBoxResult.Yes)
@@ -2360,7 +2360,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (ThemedMessageBox.Show(
                         GameRunningCheck.SaveWarning(
                             GameModules.Current.DisplayName, this.SavePath),
-                        GameModules.Current.DisplayName + " is running",
+                        GameModules.Current.DisplayName + " Is Running",
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Warning,
                         MessageBoxResult.No) != MessageBoxResult.Yes)
@@ -2497,7 +2497,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     new ThemedMessageBoxResult(
                         GameRunningCheck.SaveWarning(
                             GameModules.Current.DisplayName, savePath),
-                        GameModules.Current.DisplayName + " is running")
+                        GameModules.Current.DisplayName + " Is Running")
                         .WithButton(MessageBoxButton.YesNo)
                         .WithDefaultResult(MessageBoxResult.No)
                         .WithResultDo(r => saveAnyway = r)
@@ -2580,7 +2580,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     new ThemedMessageBoxResult(
                         GameRunningCheck.SaveWarning(
                             GameModules.Current.DisplayName, savePath),
-                        GameModules.Current.DisplayName + " is running")
+                        GameModules.Current.DisplayName + " Is Running")
                         .WithButton(MessageBoxButton.YesNo)
                         .WithDefaultResult(MessageBoxResult.No)
                         .WithResultDo(r => saveAnyway = r)
@@ -2685,7 +2685,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     new ThemedMessageBoxResult(
                         GameRunningCheck.SaveWarning(
                             GameModules.Current.DisplayName, savePath),
-                        GameModules.Current.DisplayName + " is running")
+                        GameModules.Current.DisplayName + " Is Running")
                         .WithButton(MessageBoxButton.YesNo)
                         .WithDefaultResult(MessageBoxResult.No)
                         .WithResultDo(r => saveAnyway = r)
@@ -3088,7 +3088,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     new ThemedMessageBoxResult(
                         GameRunningCheck.ProfileWarning(
                             profileModule.DisplayName, profilePath),
-                        profileModule.DisplayName + " is running")
+                        profileModule.DisplayName + " Is Running")
                         .WithButton(MessageBoxButton.YesNo)
                         .WithDefaultResult(MessageBoxResult.No)
                         .WithResultDo(r => saveAnyway = r)

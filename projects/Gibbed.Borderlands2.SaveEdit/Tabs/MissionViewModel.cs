@@ -977,8 +977,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (this.SelectedPlaythrough == null)
             {
                 ThemedMessageBox.Show(
-                    "open a save first.",
-                    "add mission",
+                    "Open a save first.",
+                    "Add Mission",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 return;
@@ -987,8 +987,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (string.IsNullOrEmpty(this.SelectedMissingMissionCode) == true)
             {
                 ThemedMessageBox.Show(
-                    "there is nothing missing in this playthrough — every mission is already here.",
-                    "add mission",
+                    "There is nothing missing in this playthrough — every mission is already here.",
+                    "Add Mission",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 return;
@@ -998,8 +998,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (TryGetInfo(this.SelectedMissingMissionCode, out info) == false)
             {
                 ThemedMessageBox.Show(
-                    "that mission is not in the mission list.",
-                    "add mission",
+                    "That mission is not in the mission list.",
+                    "Add Mission",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 return;
@@ -1012,8 +1012,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (added == false)
             {
                 ThemedMessageBox.Show(
-                    "that mission is already in this playthrough.",
-                    "add mission",
+                    "That mission is already in this playthrough.",
+                    "Add Mission",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 return;
@@ -1548,8 +1548,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (ticked.Count == 0)
             {
                 ThemedMessageBox.Show(
-                    "nothing is ticked — tick a mission first, then delete.",
-                    "delete missions",
+                    "Nothing is ticked — tick a mission first, then delete.",
+                    "Delete Missions",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 return;
@@ -1557,11 +1557,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var result = ThemedMessageBox.Show(
                 string.Format(
-                    "delete {0} ticked mission{1} from {2}? this cannot be undone.",
+                    "Delete {0} ticked mission{1} from {2}? This cannot be undone.",
                     ticked.Count,
                     ticked.Count == 1 ? string.Empty : "s",
                     this.Name),
-                "delete missions",
+                "Delete Missions",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (result != MessageBoxResult.Yes)
@@ -1595,8 +1595,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (this.PendingRewardCount == 0)
             {
                 ThemedMessageBox.Show(
-                    "there are no pending rewards in this playthrough.",
-                    "clear pending rewards",
+                    "There are no pending rewards in this playthrough.",
+                    "Clear Pending Rewards",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 return;
@@ -1604,11 +1604,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var result = ThemedMessageBox.Show(
                 string.Format(
-                    "clear all {0} pending reward{1} from {2}? the missions stay, only their waiting rewards go.",
+                    "Clear all {0} pending reward{1} from {2}? The missions stay, only their waiting rewards go.",
                     this.PendingRewardCount,
                     this.PendingRewardCount == 1 ? string.Empty : "s",
                     this.Name),
-                "clear pending rewards",
+                "Clear Pending Rewards",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (result != MessageBoxResult.Yes)
