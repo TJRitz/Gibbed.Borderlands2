@@ -8,7 +8,12 @@ those lines into that version's section.
 
 ## [Unreleased]
 
-## [1.4.1] - Unreleased
+## [1.4.2] - Unreleased
+
+### Fixed
+- **Patch notes show the five most recent versions again — no duplicates, no extras.** The Updates page listed seven versions with 1.3.0 twice: the 1.4.0 notes had landed under a second copy of the 1.3.0 heading, and 1.1.1 and 1.1.0 never rolled down. The two 1.3.0 entries are merged into one, the stranded 1.4.0 notes are back under 1.4.0 (with the dropdown-scrolling, themed title bars and stat-card recheck notes that were missing), 1.4.1 sits on top, and 1.1.1 and 1.1.0 live under Older Versions where they belong. Five up front, everything older one dropdown away — the way it was always meant to read.
+
+## [1.4.1] - 2026-12-06
 
 ### Fixed
 - **Panels load again**: 1.4.0 broke every panel containing a dropdown — the General panel failed to load with "PropertyMetadata is already registered for type 'ComboBox'", and picking an item in Backpack or Bank left the detail pane empty. The dropdown height cap (the change that made lists open downward) was registered on the wrong type and crashed the dropdown control itself. Fixed, and dropdowns still open downward everywhere. If a detail pane ever fails to build now, it shows the themed error card and logs it instead of throwing a raw Windows error dialog.
