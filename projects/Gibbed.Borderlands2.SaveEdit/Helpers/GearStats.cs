@@ -98,6 +98,15 @@ namespace Gibbed.Borderlands2.SaveEdit
         public string Init;
         public double Scale = 1;
         public double PerGrade;
+
+        // Per-grade initialization (game-verified 2026-12-06):
+        // some stats' per-grade term is an init curve evaluated
+        // at item level (Eridian Vanquisher shield recharge:
+        // Medium per grade), not a flat constant. When set, the
+        // per-grade value is InitValue(PerGradeInit) x
+        // PerGradeScale.
+        public string PerGradeInit;
+        public double PerGradeScale = 1;
         public double DefinitionIncrease;
         public bool DefinitionActivated;
     }
@@ -155,6 +164,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         // the modifier type (MT_Scale / MT_PreAdd / MT_PostAdd).
         public string Init;
         public string ModifierType;
+
+        // Per-grade scale/init (TPS Oz kits, game-verified
+        // 2026-12-06): the per-grade term can be the init curve
+        // itself scaled (Astrotech shield bonus: init x
+        // (0.2 + 0.01 x grade)) or a different init curve
+        // (SystemsPurge Attribute1: Strong x 22 + Weak x grade).
+        public double PerGradeScale = 1;
+        public string PerGradeInit;
     }
 
     internal sealed class RelicDefinition
@@ -756,6 +773,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                                 Init = GetString(itemObj, "init"),
                                 Scale = scale.HasValue == true ? scale.Value : 1,
                                 PerGrade = GetNumber(itemObj, "perGrade"),
+                                PerGradeInit = GetString(itemObj, "perGradeInit"),
+                                PerGradeScale = GetNullableNumber(itemObj, "perGradeScale") ?? 1,
                                 DefinitionIncrease = GetNumber(itemObj, "definitionIncrease"),
                                 DefinitionActivated = GetBool(itemObj, "definitionActivated"),
                             });
@@ -899,6 +918,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                                 Flat = GetBool(itemObj, "flat"),
                                 Init = GetString(itemObj, "init"),
                                 ModifierType = GetString(itemObj, "modifierType"),
+                                PerGradeScale = GetNullableNumber(itemObj, "perGradeScale") ?? 1,
+                                PerGradeInit = GetString(itemObj, "perGradeInit"),
                             });
                         }
                     }
@@ -1159,6 +1180,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             public double Base;
             public double PreAdd;
+
+            // Normalized PreAdd sum (game-verified 2026-12-06):
+            // WeaponDamage/SED manuflag PreAdds normalize
+            // against the base value (Base x (1 + sum)) and
+            // apply BEFORE the scale stage, so they cross-multiply
+            // with scales instead of adding into them.
+            public double NormPreAdd;
             public double PositiveScale;
             public double NegativeScale;
             public double PostAdd;
@@ -1189,13 +1217,16 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            // Final = [(Base + PreAdd) * (1 + PositiveScale) /
-            // (1 - NegativeScale)] + PostAdd, NegativeScale being the
-            // signed (negative) sum — so a -0.2 element scale divides
-            // damage by 1.2, per the verified math.
+            // Final = [(Base + PreAdd) * (1 + NormPreAdd) *
+            // (1 + PositiveScale) / (1 - NegativeScale)] + PostAdd,
+            // NegativeScale being the signed (negative) sum — so a
+            // -0.2 element scale divides damage by 1.2, per the
+            // verified math. The normalized PreAdd stage (WD/SED
+            // manuflags) multiplies the base before scales.
             public double Final()
             {
                 var value = (this.Base + this.PreAdd) *
+                            (1 + this.NormPreAdd) *
                             (1 + this.PositiveScale) / (1 - this.NegativeScale) +
                             this.PostAdd;
                 value = value * (1 + this.PostInitPositiveScale) /
@@ -1211,7 +1242,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             double beta,
             int effectiveLevel,
             string constraintContext,
-            List<string> zoomNotes)
+            List<string> zoomNotes,
+            double rarityGrade = 0)
         {
             var attributes = new Dictionary<string, Accumulator>(StringComparer.Ordinal);
             var grades = new Dictionary<string, double>(StringComparer.Ordinal);
@@ -1301,6 +1333,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                     case "pre-add":
                         acc.PreAdd += value;
                         break;
+                    case "norm-pre-add":
+                        acc.NormPreAdd += value;
+                        break;
                     case "scale":
                         acc.AddScale(value, false);
                         break;
@@ -1320,7 +1355,14 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 double count;
                 var hasGrades = grades.TryGetValue(grade.Slot, out count);
-                if (hasGrades == false && grade.Base == 0)
+
+                // Shield rarity grade (game-verified 2026-12-06):
+                // every shield grade slot's count includes the
+                // balance rarity tier x 2 (Common 0 .. Effervescent
+                // 12) on top of the parts' GradeIncrease sum.
+                // Weapons and grenades pass 0.
+                count += rarityGrade;
+                if (hasGrades == false && grade.Base == 0 && count == 0)
                 {
                     continue;
                 }
@@ -1362,6 +1404,41 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             return attributes;
+        }
+
+        // Shield grade counts include the balance rarity tier x 2
+        // (game-verified 2026-12-06: WillowShield gradeCount =
+        // sum(GradeIncrease) + rarity x 2; tier Common 0,
+        // Uncommon 1, Rare 2, Epic/VeryRare 3, Legendary 4,
+        // Seraph 5, Effervescent 6). Pearlescent balances carry
+        // no game tier in the extracted data; they read as
+        // tier 5 (Seraph) until an in-game card settles it.
+        private static double ShieldRarityGrade(string balance)
+        {
+            if (string.IsNullOrEmpty(balance) == false &&
+                balance.IndexOf("Seraph", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return 10;
+            }
+
+            switch (PickerBuilder.RarityForBalance(balance))
+            {
+                case "Uncommon":
+                    return 2;
+                case "Rare":
+                    return 4;
+                case "Epic":
+                    return 6;
+                case "Legendary":
+                    return 8;
+                case "Seraph":
+                case "Pearlescent":
+                    return 10;
+                case "Effervescent":
+                    return 12;
+                default:
+                    return 0;
+            }
         }
 
         private static bool ConstraintMatches(string constraint, string context)
@@ -1476,7 +1553,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (attributes.TryGetValue(AttrCrit, out critAcc) == true)
             {
                 result.CritMultiplier =
-                    (2 + critAcc.PreAdd) * (1 + critAcc.PositiveScale) /
+                    (2 + critAcc.PreAdd) * (1 + critAcc.NormPreAdd) *
+                    (1 + critAcc.PositiveScale) /
                     (1 - critAcc.NegativeScale) + critAcc.PostAdd;
             }
 
@@ -1491,7 +1569,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 var chanceMod = 1.0;
                 if (attributes.TryGetValue(AttrChanceMod, out chanceAcc) == true)
                 {
-                    chanceMod = (1 + chanceAcc.PreAdd) * (1 + chanceAcc.PositiveScale) /
+                    chanceMod = (1 + chanceAcc.PreAdd) * (1 + chanceAcc.NormPreAdd) *
+                                (1 + chanceAcc.PositiveScale) /
                                 (1 - chanceAcc.NegativeScale) + chanceAcc.PostAdd;
                 }
 
@@ -1688,9 +1767,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 result.PartEffects.Add(DescribePart(slot.Item1, part));
             }
 
+            var rarityGrade = definition.Kind == "Shield"
+                ? ShieldRarityGrade(item.Balance)
+                : 0;
             var attributes = ComputeAttributes(
                 definition, effects, manufacturerName, beta, level + overpower,
-                item.DeltaPart, null);
+                item.DeltaPart, null, rarityGrade);
             result.HasData = true;
 
             if (definition.Kind == "Shield")
@@ -2007,8 +2089,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         public static double ClassModStatValue(
             ClassModStat stat, int effectiveLevel, double gradeCount)
         {
+            var perGrade = stat.PerGradeInit != null
+                ? ClassModInitValue(stat.PerGradeInit, effectiveLevel) * stat.PerGradeScale
+                : stat.PerGrade;
             return ClassModInitValue(stat.Init, effectiveLevel) * stat.Scale +
-                   stat.PerGrade * Math.Max(0, gradeCount);
+                   perGrade * Math.Max(0, gradeCount);
         }
 
         // Flat health/shield/regen value:
@@ -2513,18 +2598,74 @@ namespace Gibbed.Borderlands2.SaveEdit
             return item != null && GearStatsData.TpsRelics.ContainsKey(item.Item);
         }
 
+        // Oz-kit init curves (game-verified 2026-12-06 against
+        // the extracted TPS packages). Returns null for inits
+        // with no extracted formula.
+        private static double? OzInitValue(string init, int itemLevel)
+        {
+            var constants = GearStatsData.TpsBalanceConstants;
+            switch (init)
+            {
+                case "Weak":
+                case "Medium":
+                case "Strong":
+                case "WeakNegative":
+                case "MediumNegative":
+                case "StrongNegative":
+                case "AmmoRegen":
+                    return ClassModInitValue(init, itemLevel);
+                case "Init_StatBonus_HyperventilatorBonus":
+                    return 0.0002 + 0.00005 * itemLevel;
+                case "Init_StatBonus_TranqDamage":
+                    return 0.0008 + 0.000003 * itemLevel;
+                case "Init_ShieldCapacityBonus":
+                    if (constants.HasHealthShieldConstants == false)
+                    {
+                        return null;
+                    }
+
+                    return constants.UniversalBalanceMultiplierHealthShields.Value * 0.8 *
+                           Math.Pow(constants.UniversalBalanceScaler.Value, itemLevel);
+                case "Init_MoonLightSaga_LifeSteal":
+                    return 0.01 * (1 + 0.03 * itemLevel);
+                case "Init_HealthRegenerationBonusFromMoonItems_Formula":
+                    if (constants.UniversalBalanceScaler.HasValue == false ||
+                        constants.HealthRegenerationScaler.HasValue == false)
+                    {
+                        return null;
+                    }
+
+                    return constants.HealthRegenerationScaler.Value *
+                           Math.Pow(constants.UniversalBalanceScaler.Value, itemLevel);
+                case "Init_MoonItemDamage":
+                    if (constants.UniversalBalanceScaler.HasValue == false)
+                    {
+                        return null;
+                    }
+
+                    return 8 * Math.Pow(constants.UniversalBalanceScaler.Value, itemLevel);
+                case "Init_SpringsOxygen":
+                    // Playthrough 1 value; playthrough 2 reads 150
+                    // in game. The card shows the PT1 number.
+                    return 100;
+                default:
+                    return null;
+            }
+        }
+
         public static double? OzEffectValue(RelicEffect effect, int level, double gradeCount)
         {
             var itemLevel = EffectiveItemLevel(level);
+            var grade = Math.Max(0, gradeCount);
             if (effect.Init == null)
             {
-                return effect.BaseConstant + effect.PerGrade * Math.Max(0, gradeCount);
+                return effect.BaseConstant + effect.PerGrade * grade;
             }
 
             if (effect.Init == "Init_ModifierBase_Linear")
             {
                 return effect.ScaleConstant * itemLevel +
-                       effect.PerGrade * Math.Max(0, gradeCount);
+                       effect.PerGrade * grade;
             }
 
             if (effect.Init.StartsWith("Init_PlayerSlamMaxDamage", StringComparison.Ordinal) == true)
@@ -2534,13 +2675,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // GD_Balance_HealthAndDamage.Init_PlayerSlamDamage):
                 //   SlamDamage = 0.00005 * Scaler^itemLevel
                 //   MaxSlam    = SlamDamage * 1400^2.1
-                //   Juggernaut = MaxSlam * (1 + 0.012 * itemLevel) + 1
+                //   Juggernaut = MaxSlam * (1 + 0.012 * itemLevel)
                 // The BalanceFormula Power attribute wins over its
                 // Constant 1.0 (proven in game 2026-12-06: level 24
-                // elemental kit card reads 2390 = 202.23 * 1.10^24
-                // * 1.2, not the 1+L value 2629). The effect's
-                // ScaleConstant (1.0 elemental, 1.2 non-elemental)
-                // applies on top.
+                // kit card reads 2390 = 202.23 * 1.10^24 * 1.2).
+                // The slot value is MaxSlam x (ScaleConstant +
+                // PerGradeScale x max(0, Theta - 1)): elemental
+                // 1.0/0.035, non-elemental 1.2/0.042, Juggernaut
+                // 1.0/1.2 per 0.04/0.048 (game-verified 2026-12-06).
                 var constants = GearStatsData.TpsBalanceConstants;
                 if (constants.HasHealthShieldConstants == false)
                 {
@@ -2552,26 +2694,45 @@ namespace Gibbed.Borderlands2.SaveEdit
                               Math.Pow(1400.0, 2.1);
                 if (effect.Init == "Init_PlayerSlamMaxDamage_Juggernaut")
                 {
-                    maxSlam = maxSlam * (1.0 + 0.012 * itemLevel) + 1.0;
+                    maxSlam = maxSlam * (1.0 + 0.012 * itemLevel);
                 }
 
-                return maxSlam * effect.ScaleConstant;
+                return maxSlam * (effect.ScaleConstant +
+                                  effect.PerGradeScale * Math.Max(0, grade - 1));
             }
 
-            switch (effect.Init)
+            var baseValue = OzInitValue(effect.Init, itemLevel);
+            if (baseValue.HasValue == false)
             {
-                case "Weak":
-                case "Medium":
-                case "Strong":
-                case "WeakNegative":
-                case "MediumNegative":
-                case "StrongNegative":
-                case "AmmoRegen":
-                    return ClassModInitValue(effect.Init, itemLevel) * effect.ScaleConstant +
-                           effect.PerGrade * Math.Max(0, gradeCount);
-                default:
-                    return null;
+                return null;
             }
+
+            // Per-grade AID evaluation (game-verified 2026-12-06):
+            // value = Init(L) x ScaleConstant + PerGradeValue(L) x
+            // grade, where the per-grade value is a second init
+            // curve when PerGradeInit is set, the same init scaled
+            // when PerGradeScale != 1, else the flat PerGrade.
+            double perGradeValue;
+            if (effect.PerGradeInit != null)
+            {
+                var perInit = OzInitValue(effect.PerGradeInit, itemLevel);
+                if (perInit.HasValue == false)
+                {
+                    return null;
+                }
+
+                perGradeValue = perInit.Value * effect.PerGradeScale;
+            }
+            else if (effect.PerGradeScale != 1)
+            {
+                perGradeValue = baseValue.Value * effect.PerGradeScale;
+            }
+            else
+            {
+                perGradeValue = effect.PerGrade;
+            }
+
+            return baseValue.Value * effect.ScaleConstant + perGradeValue * grade;
         }
 
         // Effect value for either game's artifact: Oz kits use
@@ -2797,7 +2958,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return "Absorb Chance";
             }
 
-            if (attribute.IndexOf("BoosterChance", StringComparison.OrdinalIgnoreCase) >= 0)
+            if (attribute.IndexOf("IEDDamage", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "Booster IED Damage";
+            }
+
+            if (attribute.IndexOf("BoosterChance", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                attribute.IndexOf("BoosterShield_ProcChance", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 return "Booster Chance";
             }
@@ -2877,6 +3044,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     text = target + " " + Signed(effect.Value) + " grades";
                     break;
                 case "scale":
+                case "norm-pre-add":
                     text = target + " " + Percent(effect.Value);
                     break;
                 case "pre-add":
@@ -3304,6 +3472,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     text = DescribeGradeEffect(effect, partPath);
                     break;
                 case "scale":
+                case "norm-pre-add":
                     text = DescribeScaleEffect(effect);
                     break;
                 case "pre-add":
@@ -3420,6 +3589,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case "ExplosiveDamageResist":
                 case "ExplosiveDamageResistance":
                     return grades > 0 ? "explosive resistance" : "explosive weakness";
+                case "CorrosiveImpactResistance":
+                case "CorrosivePassiveResistance":
+                    return grades > 0 ? "corrosive resistance" : "corrosive weakness";
+                case "IncendiaryImpactResistance":
+                case "IncendiaryPassiveResistance":
+                    return grades > 0 ? "fire resistance" : "fire weakness";
+                case "ShockImpactResistance":
+                case "ShockPassiveResistance":
+                    return grades > 0 ? "shock resistance" : "shock weakness";
                 case "NormalDamageResist":
                     return grades > 0 ? "bullet resistance" : "bullet weakness";
                 case "IceResist":

@@ -3606,7 +3606,7 @@
      "init": "Weak",
      "label": "Gun Damage",
      "perGrade": 0.01,
-     "scale": 0.33,
+     "scale": 0.5,
      "slot": "PrimaryStatBonus02"
     }
    ]
@@ -7930,7 +7930,7 @@
      "constraint": null,
      "levelScaled": false,
      "perGrade": 0,
-     "shieldLevelOffset": -0.075,
+     "shieldLevelOffset": 15,
      "slot": "NormalDamageResist",
      "type": "scale"
     },
@@ -7940,7 +7940,7 @@
      "constraint": null,
      "levelScaled": false,
      "perGrade": 0,
-     "shieldLevelOffset": -0.075,
+     "shieldLevelOffset": 15,
      "slot": "FireDamageResist",
      "type": "scale"
     },
@@ -7950,7 +7950,7 @@
      "constraint": null,
      "levelScaled": false,
      "perGrade": 0,
-     "shieldLevelOffset": -0.075,
+     "shieldLevelOffset": 15,
      "slot": "ShockDamageResist",
      "type": "scale"
     },
@@ -7960,7 +7960,7 @@
      "constraint": null,
      "levelScaled": false,
      "perGrade": 0,
-     "shieldLevelOffset": -0.075,
+     "shieldLevelOffset": 15,
      "slot": "CorrosiveDamageResist",
      "type": "scale"
     },
@@ -7970,7 +7970,7 @@
      "constraint": null,
      "levelScaled": false,
      "perGrade": 0,
-     "shieldLevelOffset": -0.075,
+     "shieldLevelOffset": 15,
      "slot": "ExplosiveDamageResist",
      "type": "scale"
     },
@@ -7980,7 +7980,7 @@
      "constraint": null,
      "levelScaled": false,
      "perGrade": 0,
-     "shieldLevelOffset": -0.075,
+     "shieldLevelOffset": 15,
      "slot": "SlagDamageResist",
      "type": "scale"
     }
@@ -8172,46 +8172,6 @@
      "shieldLevelOffset": null,
      "slot": "StatusEffectDamage_Shock",
      "type": "pre-add"
-    },
-    {
-     "attribute": "D_Attributes.GrenadeMod.GrenadeDamage",
-     "base": 0,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IsIce",
-     "type": "scale"
-    },
-    {
-     "attribute": "D_Attributes.GrenadeMod.GrenadeModStatusEffectChanceModifier",
-     "base": 0,
-     "constraint": "Cryo",
-     "levelScaled": false,
-     "perGrade": 0.1,
-     "shieldLevelOffset": null,
-     "slot": "StatusEffectChanceModifier_Ice",
-     "type": "scale"
-    },
-    {
-     "attribute": "D_Attributes.GrenadeMod.GrenadeModStatusEffectDamage",
-     "base": 20,
-     "constraint": "Cryo",
-     "levelScaled": true,
-     "perGrade": 1,
-     "shieldLevelOffset": null,
-     "slot": "StatusEffectDamage_Ice",
-     "type": "pre-add"
-    },
-    {
-     "attribute": "D_Attributes.GrenadeMod.GrenadeModOxygenDamage",
-     "base": 0,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0.03,
-     "shieldLevelOffset": null,
-     "slot": "OxygenDamage",
-     "type": "scale"
     }
    ],
    "kind": "GrenadeMod",
@@ -8416,7 +8376,7 @@
     {
      "attribute": "D_Attributes.GrenadeMod.BlastRadius",
      "levelScaled": false,
-     "value": 1100
+     "value": 550
     },
     {
      "attribute": "D_Attributes.GrenadeMod.GrenadeModBaseStatusEffectChanceModifier",
@@ -9403,36 +9363,6 @@
      "perGrade": 1.4,
      "shieldLevelOffset": null,
      "slot": "StatusEffectDamage_Shock",
-     "type": "pre-add"
-    },
-    {
-     "attribute": "D_Attributes.GrenadeMod.GrenadeDamage",
-     "base": 0,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IsIce",
-     "type": "scale"
-    },
-    {
-     "attribute": "D_Attributes.GrenadeMod.GrenadeModStatusEffectChanceModifier",
-     "base": 0,
-     "constraint": "Cryo",
-     "levelScaled": false,
-     "perGrade": 0.15,
-     "shieldLevelOffset": null,
-     "slot": "StatusEffectChanceModifier_Ice",
-     "type": "scale"
-    },
-    {
-     "attribute": "D_Attributes.GrenadeMod.GrenadeModStatusEffectDamage",
-     "base": 20,
-     "constraint": "Cryo",
-     "levelScaled": true,
-     "perGrade": 1,
-     "shieldLevelOffset": null,
-     "slot": "StatusEffectDamage_Ice",
      "type": "pre-add"
     }
    ],
@@ -11216,16 +11146,6 @@
      "shieldLevelOffset": null,
      "slot": "Special02",
      "type": "pre-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     }
    ],
    "kind": "Shield",
@@ -11339,16 +11259,6 @@
      "perGrade": 0,
      "shieldLevelOffset": null,
      "slot": "Special02",
-     "type": "pre-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
      "type": "pre-add"
     }
    ],
@@ -11801,16 +11711,6 @@
      "shieldLevelOffset": null,
      "slot": "Special01",
      "type": "post-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     }
    ],
    "kind": "Shield",
@@ -11832,6 +11732,11 @@
      "attribute": "D_Attributes.ShieldResourcePool.ShieldOnIdleRegenerationRate",
      "levelScaled": true,
      "value": 10.24
+    },
+    {
+     "attribute": "GD_Shields.Misc.Att_BoosterShield_IEDDamage",
+     "levelScaled": true,
+     "value": 64
     }
    ],
    "bonuses": [],
@@ -11905,26 +11810,6 @@
      "shieldLevelOffset": null,
      "slot": "ExplosiveDamageResistance",
      "type": "scale"
-    },
-    {
-     "attribute": "GD_Shields.Misc.Att_BoosterShield_ProcChance",
-     "base": 0.05,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0.00275,
-     "shieldLevelOffset": null,
-     "slot": "Special01",
-     "type": "post-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     },
     {
      "attribute": "GD_Shields.Misc.Att_BoosterShield_ProcChance",
@@ -12790,16 +12675,6 @@
      "shieldLevelOffset": null,
      "slot": "Special02",
      "type": "pre-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     }
    ],
    "kind": "Shield",
@@ -12913,16 +12788,6 @@
      "perGrade": 28,
      "shieldLevelOffset": null,
      "slot": "Special02",
-     "type": "pre-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
      "type": "pre-add"
     }
    ],
@@ -13038,16 +12903,6 @@
      "shieldLevelOffset": null,
      "slot": "Special02",
      "type": "pre-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     }
    ],
    "kind": "Shield",
@@ -13161,16 +13016,6 @@
      "perGrade": 28,
      "shieldLevelOffset": null,
      "slot": "Special02",
-     "type": "pre-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
      "type": "pre-add"
     }
    ],
@@ -13400,16 +13245,6 @@
      "shieldLevelOffset": null,
      "slot": "Special02",
      "type": "pre-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     }
    ],
    "kind": "Shield",
@@ -13524,16 +13359,6 @@
      "shieldLevelOffset": null,
      "slot": "Special02",
      "type": "pre-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     }
    ],
    "kind": "Shield",
@@ -13638,16 +13463,6 @@
      "shieldLevelOffset": null,
      "slot": "Special01",
      "type": "post-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     }
    ],
    "kind": "Shield",
@@ -14084,16 +13899,6 @@
      "shieldLevelOffset": null,
      "slot": "Special01",
      "type": "pre-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     }
    ],
    "kind": "Shield",
@@ -14197,16 +14002,6 @@
      "perGrade": 1.6,
      "shieldLevelOffset": null,
      "slot": "Special01",
-     "type": "pre-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
      "type": "pre-add"
     }
    ],
@@ -14312,16 +14107,6 @@
      "shieldLevelOffset": null,
      "slot": "Special01",
      "type": "pre-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     }
    ],
    "kind": "Shield",
@@ -14415,16 +14200,6 @@
      "perGrade": 1.6,
      "shieldLevelOffset": null,
      "slot": "Special01",
-     "type": "pre-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
      "type": "pre-add"
     }
    ],
@@ -14530,16 +14305,6 @@
      "shieldLevelOffset": null,
      "slot": "Special01",
      "type": "pre-add"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     }
    ],
    "kind": "Shield",
@@ -14634,16 +14399,6 @@
      "shieldLevelOffset": null,
      "slot": "ExplosiveDamageResistance",
      "type": "scale"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     }
    ],
    "kind": "Shield",
@@ -14769,16 +14524,6 @@
      "shieldLevelOffset": null,
      "slot": "ExplosiveDamageResistance",
      "type": "scale"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     }
    ],
    "kind": "Shield",
@@ -14873,16 +14618,6 @@
      "shieldLevelOffset": null,
      "slot": "ExplosiveDamageResistance",
      "type": "scale"
-    },
-    {
-     "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
-     "base": -1,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0,
-     "shieldLevelOffset": null,
-     "slot": "IceResist",
-     "type": "pre-add"
     }
    ],
    "kind": "Shield",
@@ -16768,6 +16503,76 @@
      "slot": "Special02",
      "type": "grade",
      "value": 8
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "CorrosiveImpactResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "CorrosivePassiveResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "ExplosiveDamageResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "IncendiaryImpactResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "IncendiaryPassiveResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "ShockImpactResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "ShockPassiveResistance",
+     "type": "grade",
+     "value": 2
     }
    ],
    "name": "Maliwan (Anemone)",
@@ -18577,16 +18382,6 @@
      "slot": null,
      "type": "scale",
      "value": -0.8
-    },
-    {
-     "attribute": null,
-     "levelScaled": false,
-     "postInit": false,
-     "restrictManu": null,
-     "restrictZoom": false,
-     "slot": "StatusEffectChanceModifier_Ice",
-     "type": "grade",
-     "value": 1
     }
    ],
    "name": "Area Effect",
@@ -18944,16 +18739,6 @@
      "slot": "StatusEffectDamage_Shock",
      "type": "grade",
      "value": 1
-    },
-    {
-     "attribute": null,
-     "levelScaled": false,
-     "postInit": false,
-     "restrictManu": null,
-     "restrictZoom": false,
-     "slot": "StatusEffectDamage_Ice",
-     "type": "grade",
-     "value": 1
     }
    ],
    "name": "Grade 1",
@@ -18988,16 +18773,6 @@
      "restrictManu": null,
      "restrictZoom": false,
      "slot": "StatusEffectDamage_Shock",
-     "type": "grade",
-     "value": 2
-    },
-    {
-     "attribute": null,
-     "levelScaled": false,
-     "postInit": false,
-     "restrictManu": null,
-     "restrictZoom": false,
-     "slot": "StatusEffectDamage_Ice",
      "type": "grade",
      "value": 2
     }
@@ -19036,16 +18811,6 @@
      "slot": "StatusEffectDamage_Shock",
      "type": "grade",
      "value": 3
-    },
-    {
-     "attribute": null,
-     "levelScaled": false,
-     "postInit": false,
-     "restrictManu": null,
-     "restrictZoom": false,
-     "slot": "StatusEffectDamage_Ice",
-     "type": "grade",
-     "value": 3
     }
    ],
    "name": "Grade 3",
@@ -19082,16 +18847,6 @@
      "slot": "StatusEffectDamage_Shock",
      "type": "grade",
      "value": 4
-    },
-    {
-     "attribute": null,
-     "levelScaled": false,
-     "postInit": false,
-     "restrictManu": null,
-     "restrictZoom": false,
-     "slot": "StatusEffectDamage_Ice",
-     "type": "grade",
-     "value": 4
     }
    ],
    "name": "Grade 4",
@@ -19126,16 +18881,6 @@
      "restrictManu": null,
      "restrictZoom": false,
      "slot": "StatusEffectDamage_Shock",
-     "type": "grade",
-     "value": 5
-    },
-    {
-     "attribute": null,
-     "levelScaled": false,
-     "postInit": false,
-     "restrictManu": null,
-     "restrictZoom": false,
-     "slot": "StatusEffectDamage_Ice",
      "type": "grade",
      "value": 5
     }
@@ -20425,6 +20170,76 @@
      "slot": "Special02",
      "type": "grade",
      "value": 8
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "CorrosiveImpactResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "CorrosivePassiveResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "ExplosiveDamageResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "IncendiaryImpactResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "IncendiaryPassiveResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "ShockImpactResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "ShockPassiveResistance",
+     "type": "grade",
+     "value": 2
     }
    ],
    "name": "Maliwan",
@@ -21587,6 +21402,16 @@
      "slot": "Special02",
      "type": "grade",
      "value": -5
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "ExplosiveDamageResistance",
+     "type": "grade",
+     "value": 0
     }
    ],
    "name": "Torgue",
@@ -23812,7 +23637,7 @@
     },
     {
      "attribute": "D_Attributes.Weapon.WeaponReloadSpeed",
-     "baseConstant": -0.025,
+     "baseConstant": 0,
      "flat": true,
      "label": "Bandit Reload Speed",
      "perGrade": -0.025,
@@ -23821,7 +23646,7 @@
     },
     {
      "attribute": "D_Attributes.Weapon.WeaponFireInterval",
-     "baseConstant": -0.015,
+     "baseConstant": 0,
      "flat": true,
      "label": "Bandit Fire Rate",
      "perGrade": -0.015,
@@ -23886,7 +23711,7 @@
     },
     {
      "attribute": "D_Attributes.Weapon.WeaponReloadSpeed",
-     "baseConstant": -0.025,
+     "baseConstant": 0,
      "flat": true,
      "label": "Hyperion Reload Speed",
      "perGrade": -0.025,
@@ -23943,7 +23768,7 @@
     },
     {
      "attribute": "D_Attributes.Weapon.WeaponReloadSpeed",
-     "baseConstant": -0.025,
+     "baseConstant": 0,
      "flat": true,
      "label": "Maliwan Reload Speed",
      "perGrade": -0.025,
@@ -23952,7 +23777,7 @@
     },
     {
      "attribute": "D_Attributes.Weapon.WeaponFireInterval",
-     "baseConstant": -0.015,
+     "baseConstant": 0,
      "flat": true,
      "label": "Maliwan Fire Rate",
      "perGrade": -0.015,
@@ -24017,7 +23842,7 @@
     },
     {
      "attribute": "D_Attributes.Weapon.WeaponFireInterval",
-     "baseConstant": -0.015,
+     "baseConstant": 0,
      "flat": true,
      "label": "Torgue Fire Rate",
      "perGrade": -0.015,
@@ -24410,12 +24235,23 @@
     },
     {
      "attribute": "D_Attributes.Weapon.WeaponReloadSpeed",
-     "baseConstant": -0.04,
+     "baseConstant": 0,
      "flat": true,
      "label": "Shotgun Reload Speed",
      "perGrade": -0.04,
      "scaleConstant": 0,
      "slot": "WeaponReloadSpeed"
+    },
+    {
+     "attribute": "GD_Artifacts.BalanceAttributes.Attribute_DeputyCount",
+     "baseConstant": 1.0,
+     "flat": true,
+     "init": null,
+     "label": "Deputy Count",
+     "modifierType": "MT_PostAdd",
+     "perGrade": 0,
+     "scaleConstant": 0,
+     "slot": "Effect6"
     }
    ]
   },
@@ -24479,7 +24315,7 @@
     },
     {
      "attribute": "D_Attributes.Weapon.WeaponFireInterval",
-     "baseConstant": -0.035,
+     "baseConstant": 0,
      "flat": true,
      "label": "Pistol Fire Rate",
      "perGrade": -0.035,
@@ -24492,11 +24328,11 @@
    "effects": [
     {
      "attribute": "GD_Artifacts.BalanceAttributes.Attribute_ArtifactHealthRegenPercent",
-     "baseConstant": 1,
-     "flat": false,
+     "baseConstant": 0.005,
+     "flat": true,
      "label": "Health Regeneration (% of Max Health)",
      "perGrade": 0,
-     "scaleConstant": 0.0002,
+     "scaleConstant": 0,
      "slot": "Effect1"
     }
    ]
@@ -25018,20 +24854,20 @@
    "effects": [
     {
      "attribute": "GD_Sage_Artifacts.Attributes.Attr_SeraphBreathDamageBonus",
-     "baseConstant": 1,
-     "flat": false,
+     "baseConstant": 0.25,
+     "flat": true,
      "label": "Damage Bonus",
      "perGrade": 0.02,
-     "scaleConstant": 0.005,
+     "scaleConstant": 0,
      "slot": "Effect1"
     },
     {
      "attribute": "GD_Artifacts.BalanceAttributes.Attribute_ArtifactHealthRegenPercent",
-     "baseConstant": 1,
-     "flat": false,
+     "baseConstant": 0.05,
+     "flat": true,
      "label": "Health Regeneration (% of Max Health)",
      "perGrade": 0.002,
-     "scaleConstant": 0.0008,
+     "scaleConstant": 0,
      "slot": "Effect2"
     }
    ]
@@ -32502,7 +32338,7 @@
      "restrictManu": null,
      "restrictZoom": false,
      "slot": null,
-     "type": "pre-add",
+     "type": "norm-pre-add",
      "value": 0.2
     },
     {
@@ -33599,6 +33435,80 @@
    "name": "Vladof (Anemone)",
    "slot": "Barrel"
   },
+  "GD_Anemone_Weap_SniperRifles.Body.SR_Body_Dahl": {
+   "effects": []
+  },
+  "GD_Anemone_Weap_SniperRifles.Body.SR_Body_Hyperion": {
+   "effects": []
+  },
+  "GD_Anemone_Weap_SniperRifles.Body.SR_Body_Hyperion_2": {
+   "effects": [
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "WeaponDamage",
+     "type": "grade",
+     "value": 8
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "WeaponMagSize",
+     "type": "grade",
+     "value": 3
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "WeaponSpread",
+     "type": "grade",
+     "value": 3
+    }
+   ]
+  },
+  "GD_Anemone_Weap_SniperRifles.Body.SR_Body_Hyperion_3": {
+   "effects": [
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "WeaponDamage",
+     "type": "grade",
+     "value": 16
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "WeaponMagSize",
+     "type": "grade",
+     "value": 5
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "WeaponSpread",
+     "type": "grade",
+     "value": 5
+    }
+   ]
+  },
   "GD_Anemone_Weap_SniperRifles.Body.SR_Body_Jakobs": {
    "effects": [
     {
@@ -33752,6 +33662,12 @@
    ],
    "name": "Jakobs (Very Rare, Anemone)",
    "slot": "Body"
+  },
+  "GD_Anemone_Weap_SniperRifles.Body.SR_Body_Maliwan": {
+   "effects": []
+  },
+  "GD_Anemone_Weap_SniperRifles.Body.SR_Body_Vladof": {
+   "effects": []
   },
   "GD_Anemone_Weap_SniperRifles.Grip.SR_Grip_Dahl": {
    "effects": [
@@ -37875,7 +37791,7 @@
      "restrictManu": "Jakobs",
      "restrictZoom": false,
      "slot": null,
-     "type": "pre-add",
+     "type": "norm-pre-add",
      "value": 0.15
     },
     {
@@ -41490,16 +41406,6 @@
      "value": 8
     },
     {
-     "attribute": null,
-     "levelScaled": false,
-     "postInit": false,
-     "restrictManu": null,
-     "restrictZoom": false,
-     "slot": "WeaponZoomFOV",
-     "type": "grade",
-     "value": 10
-    },
-    {
      "attribute": "D_Attributes.Weapon.WeaponClipSize",
      "levelScaled": false,
      "postInit": false,
@@ -41528,6 +41434,16 @@
      "slot": null,
      "type": "scale",
      "value": 4.2
+    },
+    {
+     "attribute": "D_Attributes.Weapon.WeaponZoomEndFOV",
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": null,
+     "type": "pre-add",
+     "value": -10
     }
    ],
    "name": "Hawk Eye",
@@ -42760,7 +42676,7 @@
      "restrictManu": "Bandit",
      "restrictZoom": false,
      "slot": null,
-     "type": "scale",
+     "type": "norm-pre-add",
      "value": 0.05
     },
     {
@@ -42796,7 +42712,7 @@
      "restrictManu": null,
      "restrictZoom": false,
      "slot": null,
-     "type": "scale",
+     "type": "norm-pre-add",
      "value": 1
     },
     {
@@ -42892,7 +42808,7 @@
      "restrictManu": "Dahl",
      "restrictZoom": false,
      "slot": null,
-     "type": "scale",
+     "type": "norm-pre-add",
      "value": 0.1
     },
     {
@@ -43140,7 +43056,7 @@
      "restrictManu": "Dahl",
      "restrictZoom": false,
      "slot": null,
-     "type": "scale",
+     "type": "norm-pre-add",
      "value": 0.3
     },
     {
@@ -43192,6 +43108,16 @@
      "slot": null,
      "type": "pre-add",
      "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "WeaponSpread",
+     "type": "grade",
+     "value": -7
     }
    ],
    "name": "Veruc",
@@ -43256,7 +43182,7 @@
      "restrictManu": "Jakobs",
      "restrictZoom": false,
      "slot": null,
-     "type": "scale",
+     "type": "norm-pre-add",
      "value": 0.15
     },
     {
@@ -43398,7 +43324,7 @@
      "restrictManu": "Jakobs",
      "restrictZoom": false,
      "slot": null,
-     "type": "scale",
+     "type": "norm-pre-add",
      "value": 0.1
     },
     {
@@ -43860,7 +43786,7 @@
      "restrictManu": "Vladof",
      "restrictZoom": false,
      "slot": null,
-     "type": "scale",
+     "type": "norm-pre-add",
      "value": 0.1
     },
     {
@@ -43890,7 +43816,7 @@
      "restrictManu": "Dahl",
      "restrictZoom": false,
      "slot": null,
-     "type": "pre-add",
+     "type": "norm-pre-add",
      "value": -0.1
     },
     {
@@ -44072,7 +43998,7 @@
      "restrictManu": "Vladof",
      "restrictZoom": false,
      "slot": null,
-     "type": "scale",
+     "type": "norm-pre-add",
      "value": 0.1
     },
     {
@@ -44288,7 +44214,7 @@
      "restrictManu": "Vladof",
      "restrictZoom": false,
      "slot": null,
-     "type": "scale",
+     "type": "norm-pre-add",
      "value": 0.15
     },
     {
@@ -45718,6 +45644,50 @@
    ],
    "name": "Jakobs",
    "slot": "Stock"
+  },
+  "GD_Weap_AssaultRifle.Stock.AR_Stock_None": {
+   "effects": [
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "AccuracyMin",
+     "type": "grade",
+     "value": -4
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "AccuracyMax",
+     "type": "grade",
+     "value": 4
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "AccuracyRegen",
+     "type": "grade",
+     "value": 8
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "WeaponAccuracyImpulse",
+     "type": "grade",
+     "value": -6
+    }
+   ]
   },
   "GD_Weap_AssaultRifle.Stock.AR_Stock_Torgue": {
    "effects": [
@@ -47987,6 +47957,9 @@
    "effects": [],
    "name": "Torgue (Uncommon)",
    "slot": "Material"
+  },
+  "GD_Weap_Launchers.ManufacturerMaterials.Mat_Torgue_3": {
+   "effects": []
   },
   "GD_Weap_Launchers.ManufacturerMaterials.Mat_Torgue_3_Creamer": {
    "effects": [],
@@ -56427,6 +56400,16 @@
      "slot": null,
      "type": "pre-add",
      "value": 2
+    },
+    {
+     "attribute": "D_Attributes.Weapon.WeaponDamage",
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": "Bandit",
+     "restrictZoom": false,
+     "slot": null,
+     "type": "norm-pre-add",
+     "value": -0.5
     }
    ],
    "name": "E-Tech",
@@ -59952,6 +59935,16 @@
      "slot": null,
      "type": "scale",
      "value": 0.75
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "WeaponSpread",
+     "type": "grade",
+     "value": -4
     }
    ],
    "name": "Fremington's Edge",
@@ -60308,7 +60301,7 @@
      "value": 0.02
     }
    ],
-   "name": "Chère-amie",
+   "name": "Ch\u00e8re-amie",
    "slot": "Barrel"
   },
   "GD_Weap_SniperRifles.Barrel.SR_Barrel_Hyperion_Invader": {
@@ -62120,7 +62113,7 @@
   },
   "GD_Weap_SniperRifles.ManufacturerMaterials.Material_Maliwan_3_ChereAmie": {
    "effects": [],
-   "name": "Chère-amie",
+   "name": "Ch\u00e8re-amie",
    "slot": "Material"
   },
   "GD_Weap_SniperRifles.ManufacturerMaterials.Material_Maliwan_4": {

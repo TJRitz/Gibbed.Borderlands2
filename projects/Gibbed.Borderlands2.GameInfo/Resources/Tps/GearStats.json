@@ -595,7 +595,7 @@
      "base": 0,
      "definitionActivated": true,
      "definitionIncrease": 0,
-     "kind": "other",
+     "kind": "healthRegen",
      "label": "Team Health Passive Regeneration Rate",
      "perGrade": 0.01,
      "scale": 1,
@@ -663,7 +663,7 @@
      "attribute": "D_Attributes.Weapon.WeaponReloadSpeed",
      "definitionActivated": true,
      "definitionIncrease": 0,
-     "init": "WeakNegative",
+     "init": "Weak",
      "label": "Reload Speed",
      "perGrade": 0.01,
      "scale": 1,
@@ -887,7 +887,7 @@
      "definitionIncrease": 0,
      "kind": "shield",
      "label": "Shield Capacity",
-     "perGrade": 0.0001,
+     "perGrade": 0.01,
      "scale": 0.18,
      "scalesWithLevel": false,
      "slot": "StatPenalty"
@@ -1013,7 +1013,9 @@
      "definitionIncrease": 0,
      "init": "Medium",
      "label": "Shield Recharge Rate",
-     "perGrade": 1,
+     "perGrade": 0,
+     "perGradeInit": "Medium",
+     "perGradeScale": 1,
      "scale": 1,
      "slot": "PrimaryStatBonus"
     },
@@ -1745,7 +1747,7 @@
      "base": 0,
      "definitionActivated": true,
      "definitionIncrease": 0,
-     "kind": "other",
+     "kind": "healthRegen",
      "label": "Health Passive Regeneration Rate",
      "perGrade": 0.01,
      "scale": 1,
@@ -2769,7 +2771,7 @@
      "base": 1,
      "definitionActivated": true,
      "definitionIncrease": 0,
-     "kind": "other",
+     "kind": "healthRegen",
      "label": "Team Health Passive Regeneration Rate",
      "perGrade": 0.05,
      "scale": 0.8,
@@ -3415,7 +3417,7 @@
      "definitionIncrease": 0,
      "kind": "shield",
      "label": "Shield Capacity",
-     "perGrade": 0.0001,
+     "perGrade": 0.01,
      "scale": 0.18,
      "scalesWithLevel": false,
      "slot": "StatPenalty"
@@ -3542,7 +3544,7 @@
      "definitionIncrease": 0,
      "kind": "shield",
      "label": "Shield Capacity",
-     "perGrade": 0.0001,
+     "perGrade": 0.01,
      "scale": 0.18,
      "scalesWithLevel": false,
      "slot": "StatPenalty"
@@ -3679,7 +3681,7 @@
      "definitionIncrease": 0,
      "kind": "shield",
      "label": "Shield Capacity",
-     "perGrade": 0.0001,
+     "perGrade": 0.01,
      "scale": 0.18,
      "scalesWithLevel": false,
      "slot": "StatPenalty"
@@ -3806,7 +3808,7 @@
      "definitionIncrease": 0,
      "kind": "shield",
      "label": "Shield Capacity",
-     "perGrade": 0.0001,
+     "perGrade": 0.01,
      "scale": 0.18,
      "scalesWithLevel": false,
      "slot": "StatPenalty"
@@ -3943,7 +3945,7 @@
      "definitionIncrease": 0,
      "kind": "shield",
      "label": "Shield Capacity",
-     "perGrade": 0.0001,
+     "perGrade": 0.01,
      "scale": 0.18,
      "scalesWithLevel": false,
      "slot": "StatPenalty"
@@ -4427,7 +4429,7 @@
      "base": 1,
      "definitionActivated": true,
      "definitionIncrease": 0,
-     "kind": "other",
+     "kind": "healthRegen",
      "label": "Health Passive Regeneration Rate",
      "perGrade": 0.06,
      "scale": 0.8,
@@ -4576,7 +4578,9 @@
      "definitionIncrease": 0,
      "init": "Medium",
      "label": "Shield Recharge Rate",
-     "perGrade": 1,
+     "perGrade": 0,
+     "perGradeInit": "Medium",
+     "perGradeScale": 1,
      "scale": 1,
      "slot": "PrimaryStatBonus"
     },
@@ -8343,6 +8347,11 @@
      "attribute": "D_Attributes.ShieldResourcePool.ShieldOnIdleRegenerationRate",
      "levelScaled": true,
      "value": 10.496
+    },
+    {
+     "attribute": "GD_Shields.Misc.Att_BoosterShield_IEDDamage",
+     "levelScaled": true,
+     "value": 64
     }
    ],
    "bonuses": [],
@@ -8416,16 +8425,6 @@
      "shieldLevelOffset": null,
      "slot": "ExplosiveDamageResistance",
      "type": "scale"
-    },
-    {
-     "attribute": "GD_Shields.Misc.Att_BoosterShield_ProcChance",
-     "base": 0.05,
-     "constraint": null,
-     "levelScaled": false,
-     "perGrade": 0.00275,
-     "shieldLevelOffset": null,
-     "slot": "Special01",
-     "type": "post-add"
     },
     {
      "attribute": "D_Cork_Attributes.StatusEffectModifiers.FreezeChanceResistanceModifier",
@@ -8563,7 +8562,7 @@
     },
     {
      "attribute": "GD_Shields.Attributes.Attr_AsteroidBeltDamage",
-     "base": 17,
+     "base": 16,
      "constraint": null,
      "levelScaled": true,
      "perGrade": 1.6,
@@ -14521,6 +14520,76 @@
      "slot": "Special02",
      "type": "grade",
      "value": 8
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "CorrosiveImpactResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "CorrosivePassiveResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "ExplosiveDamageResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "IncendiaryImpactResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "IncendiaryPassiveResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "ShockImpactResistance",
+     "type": "grade",
+     "value": 2
+    },
+    {
+     "attribute": null,
+     "levelScaled": false,
+     "postInit": false,
+     "restrictManu": null,
+     "restrictZoom": false,
+     "slot": "ShockPassiveResistance",
+     "type": "grade",
+     "value": 2
     }
    ],
    "name": "Maliwan",
@@ -17485,7 +17554,7 @@
      "restrictZoom": false,
      "slot": "Special01",
      "type": "grade",
-     "value": 44
+     "value": 400
     }
    ],
    "name": "Avalanche / Bigg Thumppr",
@@ -17531,7 +17600,7 @@
      "restrictZoom": false,
      "slot": "Special01",
      "type": "grade",
-     "value": 25
+     "value": 400
     }
    ],
    "name": "Shooting Star",
@@ -17793,7 +17862,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -17809,7 +17878,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -17825,7 +17894,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -17841,7 +17910,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -17947,7 +18016,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -17963,7 +18032,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -17979,7 +18048,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -17995,7 +18064,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -18101,7 +18170,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -18117,7 +18186,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -18133,7 +18202,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -18149,7 +18218,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -18289,7 +18358,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -18305,7 +18374,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -18321,7 +18390,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -18337,7 +18406,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -18477,7 +18546,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -18493,7 +18562,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -18509,7 +18578,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -18525,7 +18594,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -18665,7 +18734,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -18681,7 +18750,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -18697,7 +18766,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -18713,7 +18782,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -18853,7 +18922,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -18869,7 +18938,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -18885,7 +18954,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -18901,7 +18970,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -19041,7 +19110,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -19057,7 +19126,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -19073,7 +19142,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -19089,7 +19158,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -19229,7 +19298,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -19245,7 +19314,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -19261,7 +19330,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -19277,7 +19346,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -19417,7 +19486,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -19433,7 +19502,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -19449,7 +19518,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -19465,7 +19534,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -19605,7 +19674,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -19621,7 +19690,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -19637,7 +19706,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -19653,7 +19722,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -19793,7 +19862,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -19809,7 +19878,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -19825,7 +19894,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -19841,7 +19910,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -19981,7 +20050,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -19997,7 +20066,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -20013,7 +20082,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -20029,7 +20098,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -20135,7 +20204,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -20151,7 +20220,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -20167,7 +20236,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -20183,7 +20252,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -20240,7 +20309,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.04,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -20256,7 +20325,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.04,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -20272,7 +20341,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.04,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -20288,7 +20357,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.04,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -20556,7 +20625,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -20572,7 +20641,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -20588,7 +20657,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -20604,7 +20673,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -20710,7 +20779,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -20726,7 +20795,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -20742,7 +20811,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -20758,7 +20827,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -20847,7 +20916,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -20863,7 +20932,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -20879,7 +20948,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -20895,7 +20964,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -21052,7 +21121,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -21068,7 +21137,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -21084,7 +21153,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -21100,7 +21169,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -21223,7 +21292,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -21239,7 +21308,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -21255,7 +21324,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -21271,7 +21340,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -21427,7 +21496,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -21443,7 +21512,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -21459,7 +21528,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -21475,7 +21544,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -21596,7 +21665,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -21612,7 +21681,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -21628,7 +21697,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -21644,7 +21713,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -21801,7 +21870,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -21817,7 +21886,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -21833,7 +21902,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -21849,7 +21918,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -21988,7 +22057,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -22004,7 +22073,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -22020,7 +22089,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -22036,7 +22105,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -22142,7 +22211,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -22158,7 +22227,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -22174,7 +22243,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -22190,7 +22259,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -22296,7 +22365,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -22312,7 +22381,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -22328,7 +22397,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -22344,7 +22413,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -22467,7 +22536,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -22483,7 +22552,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -22499,7 +22568,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -22515,7 +22584,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -22621,7 +22690,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -22637,7 +22706,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -22653,7 +22722,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -22669,7 +22738,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -22724,7 +22793,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -22740,7 +22809,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -22756,7 +22825,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -22772,7 +22841,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -22861,7 +22930,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -22877,7 +22946,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -22893,7 +22962,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -22909,7 +22978,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -23049,7 +23118,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -23065,7 +23134,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -23081,7 +23150,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -23097,7 +23166,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -23154,7 +23223,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.04,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -23170,7 +23239,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.04,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -23186,7 +23255,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.04,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -23202,7 +23271,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.04,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -23543,7 +23612,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -23559,7 +23628,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -23575,7 +23644,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -23591,7 +23660,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -23649,6 +23718,7 @@
      "modifierType": "MT_PostAdd",
      "perGrade": 0,
      "perGradeConstant": 0,
+     "perGradeInit": "Weak",
      "perGradeScale": 1,
      "scaleConstant": 22,
      "slot": "Attribute1"
@@ -23714,7 +23784,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element1"
     },
     {
@@ -23730,7 +23800,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element2"
     },
     {
@@ -23746,7 +23816,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element3"
     },
     {
@@ -23762,7 +23832,7 @@
      "perGrade": 0,
      "perGradeConstant": 0,
      "perGradeScale": 0.035,
-     "scaleConstant": 1.2,
+     "scaleConstant": 1.0,
      "slot": "Element4"
     },
     {
@@ -26083,11 +26153,6 @@
      "attribute": "D_Attributes.Weapon.WeaponBaseStatusEffectChanceModifier",
      "levelScaled": false,
      "value": 0.3
-    },
-    {
-     "attribute": "D_Attributes.Weapon.WeaponDamage",
-     "levelScaled": false,
-     "value": 1.06
     }
    ],
    "bonuses": [
@@ -49084,7 +49149,7 @@
      "restrictManu": "Dahl",
      "restrictZoom": false,
      "slot": null,
-     "type": "pre-add",
+     "type": "norm-pre-add",
      "value": -0.1
     },
     {
@@ -63641,7 +63706,7 @@
      "restrictManu": "Vladof",
      "restrictZoom": false,
      "slot": null,
-     "type": "pre-add",
+     "type": "norm-pre-add",
      "value": 0.1
     },
     {
