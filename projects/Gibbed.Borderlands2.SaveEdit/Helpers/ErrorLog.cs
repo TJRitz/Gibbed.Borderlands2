@@ -187,7 +187,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         string.Format(
                             "[{0}] SESSION - TJ Ritz's Borderlands Save Editor v{1} started{2}",
                             DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                            AppInfo.CurrentVersion,
+                            AppInfo.EffectiveVersion,
                             Environment.NewLine));
                 }
                 catch
@@ -251,7 +251,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         string.Format(
                             "[{0}] SESSION - log cleared by hand; TJ Ritz's Borderlands Save Editor v{1}{2}",
                             DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                            AppInfo.CurrentVersion,
+                            AppInfo.EffectiveVersion,
                             Environment.NewLine));
                 }
                 catch
@@ -666,7 +666,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             var sb = new StringBuilder();
             sb.AppendLine("------------------------------------------------------------");
-            sb.AppendLine(string.Format("[{0}] {1} - TJ Ritz's Borderlands Save Editor v" + AppInfo.CurrentVersion,
+            sb.AppendLine(string.Format("[{0}] {1} - TJ Ritz's Borderlands Save Editor v" + AppInfo.EffectiveVersion,
                 DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), kind));
 
             if (string.IsNullOrEmpty(message) == false)

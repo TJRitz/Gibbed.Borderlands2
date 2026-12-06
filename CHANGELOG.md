@@ -8,9 +8,10 @@ those lines into that version's section.
 
 ## [Unreleased]
 
-## [1.4.1] - Unreleased
+## [1.4.1] - 2026-12-06
 
 ### Fixed
+- **Fixed an update loop**: this build still called itself 1.4.0 inside, so the updater kept offering 1.4.1 forever. It now knows its version, and also reads it from its own file name so a forgotten bump can never loop again.
 - **Panels load again**: 1.4.0 broke every panel containing a dropdown — the General panel failed to load with "PropertyMetadata is already registered for type 'ComboBox'", and picking an item in Backpack or Bank left the detail pane empty. The dropdown height cap (the change that made lists open downward) was registered on the wrong type and crashed the dropdown control itself. Fixed, and dropdowns still open downward everywhere. If a detail pane ever fails to build now, it shows the themed error card and logs it instead of throwing a raw Windows error dialog.
 - **Number boxes focus in your theme's colour**: the focused number box (Experience Level and friends) drew a stock Windows blue border that clashed with every theme. The focus border is your theme's accent now — After Hours focuses red, every theme focuses its own colour.
 - **Borderlands 1 missions read properly**: the Current Quest picker showed raw internal ids ("Z2_Missions.Missions.M_FindEcho") instead of mission names. It shows real names now (the raw id lives in the tooltip), and missions group by DLC — Base Game, Zombie Island, Underdome, Knoxx, Claptrap — in the mission list, the Current Quest picker and the Add Mission catalog. Groups start closed, headers carry their quest counts, and search still filters across groups.
