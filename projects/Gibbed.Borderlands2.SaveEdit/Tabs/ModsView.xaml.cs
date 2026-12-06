@@ -11,8 +11,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         public ModsView()
         {
             this.InitializeComponent();
-            // 1.4.3: the wheel scrolls the page, not the inner lists.
-            WheelScrolling.SetPageFirst(this, true);
+            // 1.4.3 fix8: no page-first wheel capture — the
+            // area under the pointer scrolls first (see
+            // WheelScrolling); the page takes the wheel only
+            // when inner areas are at their limit.
         }
     }
 

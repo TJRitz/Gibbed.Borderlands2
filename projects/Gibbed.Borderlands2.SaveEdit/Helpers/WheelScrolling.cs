@@ -18,9 +18,23 @@
 // its limit the wheel falls through to the page. Popups (open
 // dropdowns, menus) live in their own visual tree and never
 // reach this handler, so they keep their native scrolling.
+//
+// 1.4.3 fix8 (Terry, 2026-12-06 18:04 EST): the area under the
+// pointer wins, always. The PageFirst mode added earlier in
+// 1.4.3 made the page consume the wheel even while the pointer
+// sat over the SDK mod list or its settings editor — "it still
+// scrolls the entire page instead of just the area you're on."
+// PageFirst is removed: routing is innermost-first, and the
+// page scrolls only when every inner area under the pointer is
+// at its limit in the wheel's direction (or there is no inner
+// area). Whole-page scrolling from anywhere still works — it
+// just stops stealing the wheel from areas that can use it.
+// An open dropdown popup keeps the wheel entirely (guard
+// below; TjComboBox also swallows it class-wide).
 
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -28,33 +42,6 @@ namespace Gibbed.Borderlands2.SaveEdit
 {
     internal static class WheelScrolling
     {
-        // Added 2026-12-06 (1.4.3): page-first scrolling for
-        // the inventory pages. Terry: "you should be able to
-        // scroll up and down the page entirely" — nested lists
-        // (bank list, editor pane) were trapping the wheel until
-        // they hit their own limits. A view marked PageFirst
-        // makes the wheel scroll the PAGE (the outermost
-        // ScrollViewer) whenever the page can move; inner lists
-        // keep their scrollbars for dragging and keyboard, and
-        // still wheel-scroll once the page is at its limit.
-        // Dropdown popups live in their own visual tree and
-        // never reach this handler, so they keep capturing the
-        // wheel (standing rule).
-        public static readonly DependencyProperty PageFirstProperty =
-            DependencyProperty.RegisterAttached(
-                "PageFirst", typeof(bool), typeof(WheelScrolling),
-                new PropertyMetadata(false));
-
-        public static bool GetPageFirst(DependencyObject element)
-        {
-            return (bool)element.GetValue(PageFirstProperty);
-        }
-
-        public static void SetPageFirst(DependencyObject element, bool value)
-        {
-            element.SetValue(PageFirstProperty, value);
-        }
-
         public static void Enable(FrameworkElement root)
         {
             if (root == null)
@@ -73,13 +60,23 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var scrollers = new System.Collections.Generic.List<ScrollViewer>();
-            var pageFirst = false;
             var current = e.OriginalSource as DependencyObject;
             while (current != null)
             {
-                if (GetPageFirst(current) == true)
+                // An open dropdown popup owns the wheel: never
+                // scroll the page behind it. Popups live in
+                // their own visual tree, but a ComboBox with
+                // its dropdown open can still appear in the
+                // walk when the pointer is over the box itself.
+                if (current is Popup)
                 {
-                    pageFirst = true;
+                    return;
+                }
+
+                var comboBox = current as ComboBox;
+                if (comboBox != null && comboBox.IsDropDownOpen == true)
+                {
+                    return;
                 }
 
                 var scrollViewer = current as ScrollViewer;
@@ -91,12 +88,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 current = GetParent(current);
             }
 
-            // scrollers[0] is innermost. Page-first walks from
-            // the outermost (the page) inward; otherwise the
-            // innermost scrollable viewer wins, as before.
-            var start = pageFirst == true ? scrollers.Count - 1 : 0;
-            var step = pageFirst == true ? -1 : 1;
-            for (var i = start; i >= 0 && i < scrollers.Count; i += step)
+            // scrollers[0] is innermost. The first area that
+            // can still move in the wheel's direction takes
+            // it; areas at their limit fall through outward,
+            // ending at the page. Nothing movable: leave the
+            // event alone.
+            for (var i = 0; i < scrollers.Count; i++)
             {
                 var scrollViewer = scrollers[i];
                 if (CanScroll(scrollViewer, e.Delta) == true)

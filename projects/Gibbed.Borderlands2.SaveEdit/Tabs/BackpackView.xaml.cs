@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -37,8 +37,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         public BackpackView()
         {
             this.InitializeComponent();
-            // 1.4.3: the wheel scrolls the page, not the inner lists.
-            WheelScrolling.SetPageFirst(this, true);
+            // 1.4.3 fix8: no page-first wheel capture — the
+            // area under the pointer scrolls first (see
+            // WheelScrolling); the page takes the wheel only
+            // when inner areas are at their limit.
 
             // Fixed 2026-12-01: the virtualization attach and the
             // keyboard shortcuts run on Loaded instead of in this
