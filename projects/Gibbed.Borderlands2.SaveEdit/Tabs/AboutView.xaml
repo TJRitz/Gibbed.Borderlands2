@@ -89,7 +89,19 @@
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Pop-up boxes are one clean box now" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                        <Run Text="— The themed dialogs had a doubled frame and a black strip under the buttons: a title bar in one colour, the message boxed inside another frame, and a black band below the buttons. Prompts now wear a simple dialog frame — one title bar in the same colour as the message, a close button only (no minimize/maximize on a pop-up), and the window fits its message exactly, so no black strip." />
+                        <Run Text="— The themed dialogs had a doubled frame and a black strip under the buttons: a title bar in one colour, a divider line under it, the message boxed inside another frame, and a black band below the buttons. Prompts are a single surface now — the title sits on the same background as the message with no divider line, a close button only (no minimize/maximize on a pop-up), and the window hugs its message exactly. The black band was the window sizing counting the title bar twice; it measures the prompt itself now, so no strip." />
+                    </TextBlock>
+                    <TextBlock Text="Borderlands 1 ammo edits save now — big numbers welcome" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Typing a large ammo count (9999999999 and friends) used to break the ammo grid on the Character page: the box showed the number in scientific shorthand, the edit could not be read back, and the grid trapped you in the cell — no moving to the next pool, no saving the change. Ammo numbers display as plain digits now, edits commit cleanly and save, and huge counts round-trip: the save stores ammo as a float, so past ~16 million the stored value rounds — 9999999999 saves as 10000000000 and shows exactly that, never shorthand. All eight pools show now, including ones your character has not picked up ammo for yet — type a number into a 0 pool to give yourself that ammo. Pools you leave at 0 stay out of the save, so untouched saves still write back byte-identical." />
+                    </TextBlock>
+                    <TextBlock Text="Backpack size can't crash the game anymore" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— A Borderlands 1 backpack size of 9,999,999,999 overflowed the save's number field and crashed the game on load. Capacity boxes (backpack size, equip slots, cash, bank size) now clamp typed numbers into the field's real range instead of wrapping, and past the tested-safe sizes the editor cautions in plain words while still saving: 1000 backpack slots and $9,999,999 cash are tested safe in game, and much larger backpack values warn that they are untested and can crash the game." />
+                    </TextBlock>
+                    <TextBlock Text="Grid edit boxes wear your theme" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Clicking into an editable grid cell (ammo pools, skill levels, challenge values) opened a stock Windows white text box on every theme. The editor box matches your theme now, like every other text box, with an accent border so the live cell is obvious." />
                     </TextBlock>
                     <TextBlock Text="Scrollbars you can actually see" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
