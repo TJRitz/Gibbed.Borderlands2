@@ -11,6 +11,9 @@
 
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
 using Gibbed.Gearbox.WPF;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -29,6 +32,87 @@ namespace Gibbed.Borderlands2.SaveEdit
             ComboBox.MaxDropDownHeightProperty.OverrideMetadata(
                 typeof(ComboBox),
                 new FrameworkPropertyMetadata(300.0));
+
+            // Terry, Dec 5 2026: scrolling an open dropdown (the theme
+            // picker in Settings) also scrolled the page behind it.
+            // While a dropdown is open, the wheel belongs to the
+            // dropdown list alone: scroll the popup's own scroller and
+            // swallow the event so it never chains to the background.
+            // Registered for every ComboBox in the app.
+            EventManager.RegisterClassHandler(
+                typeof(ComboBox),
+                UIElement.PreviewMouseWheelEvent,
+                new MouseWheelEventHandler(OnComboPreviewMouseWheel),
+                true);
+        }
+
+        private static void OnComboPreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            ComboBox combo = sender as ComboBox;
+            if (combo == null || combo.IsDropDownOpen == false)
+            {
+                return;
+            }
+
+            ScrollViewer scroller = FindPopupScroller(combo);
+            if (scroller != null)
+            {
+                int lines = System.Math.Abs(e.Delta) / 40;
+                if (lines < 1)
+                {
+                    lines = 1;
+                }
+
+                for (int i = 0; i < lines; i++)
+                {
+                    if (e.Delta > 0)
+                    {
+                        scroller.LineUp();
+                    }
+                    else
+                    {
+                        scroller.LineDown();
+                    }
+                }
+            }
+
+            // Handled even at the list's edge: the wheel stops here
+            // instead of scrolling whatever sits behind the dropdown.
+            e.Handled = true;
+        }
+
+        private static ScrollViewer FindPopupScroller(ComboBox combo)
+        {
+            Popup popup = combo.Template == null
+                ? null
+                : combo.Template.FindName("PART_Popup", combo) as Popup;
+            if (popup == null || popup.Child == null)
+            {
+                return null;
+            }
+
+            return FindScrollViewer(popup.Child);
+        }
+
+        private static ScrollViewer FindScrollViewer(DependencyObject node)
+        {
+            ScrollViewer scroller = node as ScrollViewer;
+            if (scroller != null)
+            {
+                return scroller;
+            }
+
+            int count = VisualTreeHelper.GetChildrenCount(node);
+            for (int i = 0; i < count; i++)
+            {
+                ScrollViewer found = FindScrollViewer(VisualTreeHelper.GetChild(node, i));
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+
+            return null;
         }
 
         public override void OnApplyTemplate()

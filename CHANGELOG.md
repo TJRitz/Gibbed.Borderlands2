@@ -26,6 +26,7 @@ those lines into that version's section.
 - **Part effects read cleanly**: effect lists in part, Type and Manufacturer rows are separated with pipes — "Damage +72% | Magazine size +35% | Spread -35%" — instead of running together like a sentence.
 - **Dropdowns open downward**: lists near the bottom of the window (Prefix and Title in the Hybrid builder) used to flip upward when their tall lists did not fit below. Dropdown height is capped now, so every list opens downward and scrolls inside itself.
 - **Save Library rows follow your theme**: hovering a save in the Save Library used to flash the row white — the rows were buttons wearing Windows' default face instead of the editor's one button face. They use the themed button style now, so the hover highlight matches your theme like every other button.
+- **Dropdown scrolling stays in the dropdown**: scrolling an open dropdown (picking a theme in Settings was the case that showed it) also scrolled the page behind it. While a dropdown is open the mouse wheel now belongs to the dropdown list alone — it scrolls the list and stops there, even at the list's top and bottom edges.
 - **Borderlands 1 challenge records read correctly**: the old reader split each challenge record as a two-byte id plus a type byte, which mislabeled every challenge (Shots Fired read as "1621"). Records now split the game's way — byte id, short, value — so names, levels and values all line up, and untouched saves still write back byte-for-byte identical.
 
 ## [1.3.0] - 2026-12-05
