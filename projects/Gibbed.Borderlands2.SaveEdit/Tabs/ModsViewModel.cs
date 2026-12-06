@@ -2627,7 +2627,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private static void RunOnUiThread(Action action)
+        private static void RunOnUiThread(System.Action action)
         {
             var dispatcher = Application.Current == null ? null : Application.Current.Dispatcher;
             if (dispatcher == null || dispatcher.CheckAccess() == true)

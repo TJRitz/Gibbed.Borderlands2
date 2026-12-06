@@ -100,7 +100,6 @@
                              ItemsSource="{Binding Source={StaticResource GroupedVisibleQuests}}"
                              SelectedItem="{Binding Path=SelectedQuest}"
                              VirtualizingStackPanel.IsVirtualizing="True"
-                             VirtualizingStackPanel.IsVirtualizingWhenGrouping="True"
                              VirtualizingStackPanel.VirtualizationMode="Recycling"
                              ScrollViewer.CanContentScroll="True">
                         <ListBox.GroupStyle>
