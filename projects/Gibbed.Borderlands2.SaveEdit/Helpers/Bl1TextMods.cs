@@ -472,7 +472,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             var target = DeployedPath(exePath);
             if (target == null)
             {
-                error = "Borderlands 1 was not found on this PC — install it (Steam), then deploy.";
+                error = GamePatcher.Bl1EditionName(
+                    GamePatcher.Bl1EditionFromExePath(exePath)) +
+                    " was not found on this PC — install it (Steam), then deploy.";
                 return null;
             }
 
@@ -502,22 +504,18 @@ namespace Gibbed.Borderlands2.SaveEdit
                 int expectedLines;
                 var merged = BuildMergedText(enabled, out expectedLines);
 
-                // The Game Patches fall-damage switch lives
-                // in this same file as a marked block. A
-                // redeploy carries the block over with its
+                // The Game Patches switches (fall damage,
+                // infinite ammo, bottomless ammo pools,
+                // calm inventory flourish) live
+                // in this same file as marked blocks. A
+                // redeploy carries every block over with its
                 // current value, so deploying text mods
-                // never silently undoes the switch.
+                // never silently undoes a switch.
                 if (File.Exists(target) == true &&
                     IsOursDeployed(exePath) == true)
                 {
-                    var fallState = GamePatcher.Bl1FallDamageFromText(
-                        File.ReadAllText(target));
-                    if (fallState != null)
-                    {
-                        merged = GamePatcher.EditBl1FallDamageText(
-                            merged, fallState.Value);
-                        expectedLines++;
-                    }
+                    expectedLines += GamePatcher.CarryBl1PatchSwitches(
+                        File.ReadAllText(target), ref merged);
                 }
 
                 // Back up a foreign patch.txt (someone else's

@@ -407,43 +407,66 @@ namespace Gibbed.Borderlands2.SaveEdit
         //   je  skip-validation
         // and the patch flips it to cmp -1 / jne, so the skip is
         // always taken (a part field is never -1) and the slot's
-        // legality test never runs. Only bytes 3 and 7 change.
-        // Stock and Material carry the jump displacement (0x11)
-        // in the strict variant to stay unique; the loose variant
-        // wildcards it and is only used when it still matches
-        // exactly once.
+        // legality test never runs. Only the compare immediate
+        // and the jump opcode change.
+        //
+        // The 8-byte core idiom is NOT unique in the exe: the
+        // Stock core (off 0x20) occurs at three other places
+        // and the Material core (off 0x30) at one other place
+        // in the verified Borderlands2.exe. An earlier form
+        // of this site carried a loose variant (core +
+        // wildcard displacement) as a fallback, and that
+        // fallback poisoned classification of an already-
+        // patched exe: the stock search missed the real
+        // (patched) site, fell through to the loose variant,
+        // matched the stray copies, and the whole weapons
+        // group read "unknown — matched more than once" on
+        // an exe whose weapons patch was correctly in place
+        // (Terry's Dec 6, 2026 field report: items OFF,
+        // weapons unknown, backup from the successful patch
+        // beside the exe).
+        //
+        // Both variants are therefore anchored in the code
+        // that surrounds every real site — the part-load
+        // call before it (lea ecx, [ebp-x] / mov byte
+        // [ebp-4], 1 / call) and the validation call after
+        // it (push eax / lea ecx, [ebp-0x24] / call) — so a
+        // stray copy of the bare idiom can never match:
+        //   full:  prefix + core + tail (26 bytes)
+        //   tail:  core + tail, prefix wildcarded (26 bytes)
+        // The jump displacement is wildcarded in both (it
+        // differs per slot and build: 0x30 Body, 0x0D Grip,
+        // 0x11 the rest on the verified build); the anchors
+        // carry the uniqueness. Verified against the real
+        // Borderlands2.exe: every site matches exactly once
+        // stock, exactly once in patched form after patching,
+        // and zero times in stock form after patching.
         private static PatchSite WeaponSite(string name, byte offset, bool needsDisplacement)
         {
-            var strict = new byte?[]
+            // needsDisplacement is kept in the signature for
+            // call-site stability; the anchored variants
+            // wildcard the displacement for every slot.
+            var full = new byte?[]
             {
-                0x83, 0x7F, offset, 0x00, 0x8D, 0x47, offset, 0x74,
+                // lea ecx, [ebp-x]; mov byte ptr [ebp-4], 1; call rel32
+                0x8D, 0x4D, null, 0xC6, 0x45, 0xFC, 0x01, 0xE8,
+                null, null, null, null,
+                // cmp dword ptr [edi+off], 0; lea eax, [edi+off]; je disp
+                0x83, 0x7F, offset, 0x00, 0x8D, 0x47, offset, 0x74, null,
+                // push eax; lea ecx, [ebp-0x24]; call
+                0x50, 0x8D, 0x4D, 0xDC, 0xE8,
             };
-            var variants = new List<byte?[]>();
-            if (needsDisplacement == true)
-            {
-                var strictWithDisplacement = new byte?[9];
-                Array.Copy(strict, strictWithDisplacement, 8);
-                strictWithDisplacement[8] = 0x11;
-                variants.Add(strictWithDisplacement);
+            var tail = new byte?[full.Length];
+            Array.Copy(full, 12, tail, 12, full.Length - 12);
 
-                var loose = new byte?[9];
-                Array.Copy(strict, loose, 8);
-                loose[8] = null;
-                variants.Add(loose);
-            }
-            else
-            {
-                variants.Add(strict);
-            }
-
-            var patched = new byte?[variants[0].Length];
-            patched[3] = 0xFF;
-            patched[7] = 0x75;
+            var patched = new byte?[full.Length];
+            patched[15] = 0xFF;
+            patched[19] = 0x75;
 
             return new PatchSite()
             {
                 Name = name,
-                OriginalVariants = variants.ToArray(),
+                OriginalVariants = new[] { full, tail },
                 Patched = patched,
             };
         }
@@ -550,31 +573,50 @@ namespace Gibbed.Borderlands2.SaveEdit
         // ----------------------------------------------------------------
 
         // TPS weapons: the same ValidateWeaponDefinition idiom
-        // with esi instead of edi, and each site carries its jump
-        // displacement plus the shared tail (push eax; lea ecx,
-        // [ebp-0x24]) that keeps the pattern unique. Patterns
-        // verified against OpenBLCMM's published TPS Windows hex
-        // edits (byte patterns are format facts; the patching
-        // engine here is this editor's own). Only bytes 3 and 7
-        // change, exactly like Borderlands 2.
+        // with esi instead of edi. Patterns verified against
+        // OpenBLCMM's published TPS Windows hex edits (byte
+        // patterns are format facts; the patching engine here
+        // is this editor's own). Only the compare immediate
+        // and the jump opcode change, exactly like Borderlands 2.
+        //
+        // The bare idiom is not unique here either — every
+        // slot's core occurs once more elsewhere in the
+        // verified BorderlandsPreSequel.exe — so, to the same
+        // standard as Borderlands 2, both variants are
+        // anchored in the surrounding code (the part-load
+        // call before the site, the validation call after
+        // it) and the jump displacement is wildcarded: the
+        // anchors carry the uniqueness, stray copies of the
+        // bare idiom match neither variant, and a patched
+        // exe classifies cleanly instead of falling through
+        // to a loose search that can match strays.
         private static PatchSite TpsWeaponSite(string name, byte offset, byte displacement)
         {
-            var strict = new byte?[]
+            // displacement is kept in the signature for
+            // call-site stability; the anchored variants
+            // wildcard it (0x30 Body, 0x0D Grip, 0x11 the
+            // rest on the verified build).
+            var full = new byte?[]
             {
-                0x83, 0x7E, offset, 0x00, 0x8D, 0x46, offset, 0x74,
-                displacement, 0x50, 0x8D, 0x4D, 0xDC,
+                // lea ecx, [ebp-x]; mov byte ptr [ebp-4], 1; call rel32
+                0x8D, 0x4D, null, 0xC6, 0x45, 0xFC, 0x01, 0xE8,
+                null, null, null, null,
+                // cmp dword ptr [esi+off], 0; lea eax, [esi+off]; je disp
+                0x83, 0x7E, offset, 0x00, 0x8D, 0x46, offset, 0x74, null,
+                // push eax; lea ecx, [ebp-0x24]
+                0x50, 0x8D, 0x4D, 0xDC,
             };
-            var loose = (byte?[])strict.Clone();
-            loose[8] = null;
+            var tail = new byte?[full.Length];
+            Array.Copy(full, 12, tail, 12, full.Length - 12);
 
-            var patched = new byte?[strict.Length];
-            patched[3] = 0xFF;
-            patched[7] = 0x75;
+            var patched = new byte?[full.Length];
+            patched[15] = 0xFF;
+            patched[19] = 0x75;
 
             return new PatchSite()
             {
                 Name = name,
-                OriginalVariants = new[] { strict, loose },
+                OriginalVariants = new[] { full, tail },
                 Patched = patched,
             };
         }
@@ -1753,6 +1795,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             public string ProcessName;
             public int SteamAppId;
             public string SteamFolderName;
+
+            // Extra steamapps\common folder names probed
+            // after SteamFolderName (older or alternate
+            // install folder spellings). May be null.
+            public string[] SteamFolderAliases;
             public string EpicFolderName;
             public PatchGroup WeaponGroup;
             public PatchGroup ItemGroup;
@@ -1955,7 +2002,22 @@ namespace Gibbed.Borderlands2.SaveEdit
             ExeFileName = "BorderlandsGOTY.exe",
             ProcessName = "BorderlandsGOTY",
             SteamAppId = 729040,
-            SteamFolderName = "Borderlands Game of the Year Enhanced",
+
+            // The real steamapps\common folder is
+            // "BorderlandsGOTYEnhanced" (Terry's Dec 6,
+            // 2026 field report: the spaced name probed a
+            // folder that does not exist, so every library
+            // scan missed and the BL1 switches read "not
+            // found" on a PC where the game was installed
+            // and playable). The spaced spelling stays as
+            // a probed alias; the appmanifest route below
+            // reads Steam's own installdir and needs no
+            // folder-name guess at all.
+            SteamFolderName = "BorderlandsGOTYEnhanced",
+            SteamFolderAliases = new[]
+            {
+                "Borderlands Game of the Year Enhanced",
+            },
             EpicFolderName = "",
             IniFolderName = "Borderlands Game of the Year",
         };
@@ -1965,6 +2027,59 @@ namespace Gibbed.Borderlands2.SaveEdit
             return edition == Bl1Edition.Enhanced
                 ? _Bl1EnhancedProfile
                 : _Bl1OriginalProfile;
+        }
+
+        // Which edition an exe path belongs to, by exe
+        // file name — for callers that hold a path
+        // rather than an edition (deploy errors).
+        internal static Bl1Edition Bl1EditionFromExePath(string exePath)
+        {
+            return string.IsNullOrEmpty(exePath) == false &&
+                    string.Equals(
+                        Path.GetFileName(exePath), "BorderlandsGOTY.exe",
+                        StringComparison.OrdinalIgnoreCase) == true
+                ? Bl1Edition.Enhanced
+                : Bl1Edition.Original;
+        }
+
+        // The edition's display name, used by every BL1
+        // status line so the card always names the
+        // edition it is acting on.
+        public static string Bl1EditionName(Bl1Edition edition)
+        {
+            return edition == Bl1Edition.Enhanced
+                ? "Borderlands 1 GOTY Enhanced"
+                : "Borderlands 1 (Original GOTY)";
+        }
+
+        // First-run edition default: the edition whose
+        // exe detection finds installed (Enhanced first
+        // when both are), then the edition whose config
+        // folder exists, else Enhanced. The toolbar
+        // dropdown overrides and persists the choice.
+        public static Bl1Edition ResolveBl1EditionDefault()
+        {
+            if (FindBl1Exe(Bl1Edition.Enhanced) != null)
+            {
+                return Bl1Edition.Enhanced;
+            }
+
+            if (FindBl1Exe(Bl1Edition.Original) != null)
+            {
+                return Bl1Edition.Original;
+            }
+
+            if (Bl1IniFolderExists(Bl1Edition.Enhanced) == true)
+            {
+                return Bl1Edition.Enhanced;
+            }
+
+            if (Bl1IniFolderExists(Bl1Edition.Original) == true)
+            {
+                return Bl1Edition.Original;
+            }
+
+            return Bl1Edition.Enhanced;
         }
 
         // The exe's version-enum value from its PE FileVersion
@@ -2096,18 +2211,36 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            // Steam libraries.
+            // Steam libraries: Steam's own appmanifest
+            // installdir first (authoritative — no folder
+            // name is guessed), then the known folder
+            // names.
             foreach (var steamRoot in SteamRoots())
             {
                 foreach (var library in SteamLibraries(steamRoot))
                 {
-                    var path = Path.Combine(
-                        library,
-                        "steamapps", "common", profile.SteamFolderName,
-                        "Binaries", "Win32", profile.ExeFileName);
-                    if (seen.Add(path) == true)
+                    foreach (var installDir in SteamAppManifestInstallDirs(
+                        profile, new[] { library }))
                     {
-                        yield return path;
+                        var manifestPath = Path.Combine(
+                            installDir,
+                            "Binaries", "Win32", profile.ExeFileName);
+                        if (seen.Add(manifestPath) == true)
+                        {
+                            yield return manifestPath;
+                        }
+                    }
+
+                    foreach (var folderName in SteamFolderNames(profile))
+                    {
+                        var path = Path.Combine(
+                            library,
+                            "steamapps", "common", folderName,
+                            "Binaries", "Win32", profile.ExeFileName);
+                        if (seen.Add(path) == true)
+                        {
+                            yield return path;
+                        }
                     }
                 }
             }
@@ -2238,7 +2371,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // The Steam root itself plus every library in
         // steamapps\libraryfolders.vdf.
-        private static IEnumerable<string> SteamLibraries(string steamRoot)
+        internal static IEnumerable<string> SteamLibraries(string steamRoot)
         {
             var libraries = new List<string>();
             libraries.Add(steamRoot);
@@ -2288,6 +2421,110 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             return libraries;
+        }
+
+        // The profile's steamapps\common folder names:
+        // the primary name, then any aliases.
+        private static IEnumerable<string> SteamFolderNames(
+            PatchProfile profile)
+        {
+            var names = new List<string>();
+            if (string.IsNullOrEmpty(profile.SteamFolderName) == false)
+            {
+                names.Add(profile.SteamFolderName);
+            }
+
+            if (profile.SteamFolderAliases != null)
+            {
+                foreach (var alias in profile.SteamFolderAliases)
+                {
+                    if (string.IsNullOrEmpty(alias) == false &&
+                        names.Contains(alias) == false)
+                    {
+                        names.Add(alias);
+                    }
+                }
+            }
+
+            return names;
+        }
+
+        // Steam's own record of where a game is installed:
+        // steamapps\appmanifest_<appid>.acf carries
+        // "installdir" — the folder under
+        // steamapps\common. Reading it needs no
+        // folder-name guess, so a renamed or unexpected
+        // install folder still resolves (the BL1 GOTY
+        // Enhanced folder is "BorderlandsGOTYEnhanced",
+        // not the spaced spelling an earlier build
+        // probed — Terry's Dec 6, 2026 field report).
+        private static IEnumerable<string> SteamAppManifestInstallDirs(
+            PatchProfile profile, IEnumerable<string> steamLibraries)
+        {
+            var dirs = new List<string>();
+            if (steamLibraries == null)
+            {
+                return dirs;
+            }
+
+            foreach (var library in steamLibraries)
+            {
+                try
+                {
+                    var manifestPath = Path.Combine(
+                        library, "steamapps",
+                        "appmanifest_" + profile.SteamAppId + ".acf");
+                    if (File.Exists(manifestPath) == false)
+                    {
+                        continue;
+                    }
+
+                    var installDir = ParseAppManifestInstallDir(
+                        File.ReadAllText(manifestPath));
+                    if (string.IsNullOrEmpty(installDir) == false)
+                    {
+                        dirs.Add(Path.Combine(
+                            library, "steamapps", "common", installDir));
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            return dirs;
+        }
+
+        internal static string ParseAppManifestInstallDir(string text)
+        {
+            if (string.IsNullOrEmpty(text) == true)
+            {
+                return null;
+            }
+
+            int keyIndex = text.IndexOf(
+                "\"installdir\"", StringComparison.OrdinalIgnoreCase);
+            if (keyIndex < 0)
+            {
+                return null;
+            }
+
+            int valueStart = text.IndexOf('"', keyIndex + 12);
+            if (valueStart < 0)
+            {
+                return null;
+            }
+
+            int valueEnd = text.IndexOf('"', valueStart + 1);
+            if (valueEnd < 0)
+            {
+                return null;
+            }
+
+            var value = text.Substring(
+                valueStart + 1, valueEnd - valueStart - 1)
+                .Replace("\\\\", "\\").Trim();
+            return string.IsNullOrEmpty(value) == true ? null : value;
         }
 
         // Epic manifests are JSON .item files under
@@ -2410,6 +2647,75 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             var profile = ProfileFor(game);
             return GetGroupState(exePath, profile, profile.ItemGroup);
+        }
+
+        // True when the exe already carries a console hex
+        // edit from the BLCMM / Hex Multitool family: the
+        // `set`-command test flip (test eax, eax -> test
+        // eax, edi encoding, C0 -> FF), the auto-`say`
+        // removal, or an array-limit edit in either its
+        // modern or legacy form. This editor's own console
+        // and array-limit patches write the same bytes as
+        // those tools, so the bytes alone cannot prove which
+        // tool made the edit — and do not need to: the
+        // variant is recognized either way, every patch
+        // here classifies around those sites, and no patch
+        // in this editor ever writes over them except the
+        // console/array sections that own them. The status
+        // line names the variant so a BLCMM-edited exe reads
+        // as known and patchable, never as an unknown build.
+        public static bool HasBlcmmHexEdit(string exePath, GameKind game)
+        {
+            var profile = ProfileFor(game);
+            if (string.IsNullOrEmpty(exePath) == true ||
+                File.Exists(exePath) == false)
+            {
+                return false;
+            }
+
+            byte[] bytes;
+            try
+            {
+                bytes = ReadExeBytes(exePath);
+            }
+            catch
+            {
+                return false;
+            }
+
+            int version = GetExeVersion(exePath, profile);
+            return HasBlcmmHexEditFromBytes(bytes, profile, version);
+        }
+
+        private static bool HasBlcmmHexEditFromBytes(
+            byte[] bytes, PatchProfile profile, int version)
+        {
+            var groups = new List<PatchGroup>();
+            if (profile.ConsoleGroup != null)
+            {
+                groups.Add(profile.ConsoleGroup);
+            }
+
+            if (profile.ArrayLimitGroup != null)
+            {
+                groups.Add(profile.ArrayLimitGroup);
+            }
+
+            foreach (var group in groups)
+            {
+                foreach (var site in group.Sites)
+                {
+                    int offset;
+                    var form = ClassifySite(bytes, site, version, out offset);
+                    if (form == SiteForm.Patched ||
+                        form == SiteForm.LegacyPatched)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         private static PatchState GetGroupState(
@@ -7567,6 +7873,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             public bool MoviesCanRestore;
             public bool? LauncherDisabled;
             public bool? FallDamageRemoved;
+            public bool? InfiniteAmmoOn;
+            public bool? BottomlessPoolsOn;
+            public bool? CalmFlourishOn;
             public string FallDamageExecKey;
             public string ExePath;
         }
@@ -7595,6 +7904,9 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             state.LauncherDisabled = GetBl1LauncherDisabled();
             state.FallDamageRemoved = GetBl1FallDamageRemoved(edition);
+            state.InfiniteAmmoOn = GetBl1InfiniteAmmoOn(edition);
+            state.BottomlessPoolsOn = GetBl1BottomlessPoolsOn(edition);
+            state.CalmFlourishOn = GetBl1CalmFlourishOn(edition);
             state.FallDamageExecKey = GetBl1ExecBindingKey(edition);
             state.ExePath = FindBl1Exe(edition);
             return state;
@@ -8405,6 +8717,27 @@ namespace Gibbed.Borderlands2.SaveEdit
         // first backs the foreign file up, after which the
         // switch can work).
 
+        // One marked patch.txt block per switch. The three
+        // switches (fall damage, infinite ammo, bottomless
+        // ammo pools) share the block machinery below: read
+        // state from the block, edit the block's set lines,
+        // write with the INI patches' discipline. Only the
+        // marked block counts — a set line the user wrote
+        // elsewhere in the file is theirs and is never read
+        // as a switch's state or rewritten.
+        private sealed class Bl1PatchSwitchDef
+        {
+            public string Header;
+            public string[] OnLines;
+            public string[] OffLines;
+            public string[] Prefixes;
+            public string Noun;
+            public string AlreadyOn;
+            public string AlreadyOff;
+            public Func<Bl1Edition, string> OnMessage;
+            public Func<Bl1Edition, string> OffMessage;
+        }
+
         internal const string Bl1FallDamageBlockHeader =
             "### TJ Game Patch: Remove Fall Damage";
 
@@ -8414,87 +8747,227 @@ namespace Gibbed.Borderlands2.SaveEdit
         internal const string Bl1FallDamageSetOff =
             "set WillowGame.WillowPlayerPawn MaxFallSpeed 1200";
 
-        private const string _Bl1FallDamageSetPrefix =
-            "set WillowGame.WillowPlayerPawn MaxFallSpeed";
+        internal const string Bl1InfiniteAmmoBlockHeader =
+            "### TJ Game Patch: Infinite Ammo";
 
-        // Reads the fall-damage block state from patch.txt
-        // text: true = removed (100000), false = restored
-        // (1200), null = no readable block (absent, or the
-        // header is there without a set line under it).
-        // Only the marked block counts — a set line the
-        // user wrote elsewhere in the file is theirs and is
-        // never read as this switch's state.
-        internal static bool? Bl1FallDamageFromText(string text)
+        internal const string Bl1BottomlessPoolsBlockHeader =
+            "### TJ Game Patch: Bottomless Ammo Pools";
+
+        internal const string Bl1CalmFlourishBlockHeader =
+            "### TJ Game Patch: Calm Inventory Flourish";
+
+        internal const string Bl1CalmFlourishSetOn =
+            "set WillowGame.StatusMenuExGFxMovie CachedMaxCapacity 2147483647";
+
+        internal const string Bl1CalmFlourishSetOff =
+            "set WillowGame.StatusMenuExGFxMovie CachedMaxCapacity 0";
+
+        private static readonly Bl1PatchSwitchDef _Bl1FallDamageSwitch =
+            new Bl1PatchSwitchDef
+            {
+                Header = Bl1FallDamageBlockHeader,
+                OnLines = new[] { Bl1FallDamageSetOn },
+                OffLines = new[] { Bl1FallDamageSetOff },
+                Prefixes = new[]
+                {
+                    "set WillowGame.WillowPlayerPawn MaxFallSpeed",
+                },
+                Noun = "fall damage",
+                AlreadyOn =
+                    "Fall damage is already removed in patch.txt. Nothing was changed.",
+                AlreadyOff =
+                    "Fall damage is already restored in patch.txt. Nothing was changed.",
+                OnMessage = edition =>
+                    "Fall damage removed — patch.txt now raises your fall-speed limit (MaxFallSpeed 100000) so falls never reach damaging speed. In game, " + Bl1PatchExecHint(edition) + " once per session to apply it.",
+                OffMessage = edition =>
+                    "Fall damage restored — patch.txt sets the fall-speed limit back to the game's 1200. In game, " + Bl1PatchExecHint(edition) + " (or restart the game) to apply it.",
+            };
+
+        // The game's own infinite-ammo flag
+        // (Engine.InventoryManager.bInfiniteAmmo — the same
+        // flag the Loaded cheat toggles). ConsumeAmmo skips
+        // the pool drain, grenade cost is forced to 0, and
+        // the Eridan battery never decrements. Catch:
+        // InventoryManager.SetupFor sets the flag False for
+        // human pawns on every spawn, so the exec must run
+        // in game after loading in, and again after travel
+        // or respawn — the card and status say so plainly.
+        // Both class lines ship (the concrete Willow class
+        // mirrors the fall-damage precedent; either alone
+        // may suffice, both together are harmless).
+        private static readonly Bl1PatchSwitchDef _Bl1InfiniteAmmoSwitch =
+            new Bl1PatchSwitchDef
+            {
+                Header = Bl1InfiniteAmmoBlockHeader,
+                OnLines = new[]
+                {
+                    "set Engine.InventoryManager bInfiniteAmmo True",
+                    "set WillowGame.WillowInventoryManager bInfiniteAmmo True",
+                },
+                OffLines = new[]
+                {
+                    "set Engine.InventoryManager bInfiniteAmmo False",
+                    "set WillowGame.WillowInventoryManager bInfiniteAmmo False",
+                },
+                Prefixes = new[]
+                {
+                    "set Engine.InventoryManager bInfiniteAmmo",
+                    "set WillowGame.WillowInventoryManager bInfiniteAmmo",
+                },
+                Noun = "infinite ammo",
+                AlreadyOn =
+                    "Infinite ammo is already on in patch.txt. Nothing was changed.",
+                AlreadyOff =
+                    "Infinite ammo is already off in patch.txt. Nothing was changed.",
+                OnMessage = edition =>
+                    "Infinite ammo on — patch.txt sets the game's own infinite-ammo flag, so guns, grenades and Eridan weapons never drain. In game, " + Bl1PatchExecHint(edition) + " AFTER you load in: the game resets this flag every time your character spawns, so run it again after fast travel or respawn. One honest edge: a pool at exactly 0 still needs one ammo pickup before its clip refills.",
+                OffMessage = edition =>
+                    "Infinite ammo off — patch.txt sets the flag back to False, so ammo drains like the base game. In game, " + Bl1PatchExecHint(edition) + " after loading in (or restart the game) to apply it.",
+            };
+
+        // Both capacity clamps read
+        // ResourcePoolDefinition.TotalUpgradeCount live
+        // (stock 6): GetUpgradeLevel takes
+        // Min(level, TotalUpgradeCount) and SetUpgradeLevel
+        // rejects anything past it, which is why save-side
+        // SDU levels above 6 buy nothing. Raising the count
+        // to 1000 raises both clamps, so editor-written SDU
+        // levels hold their capacity (SMG 180,360 at SDU
+        // 1000). Title-screen exec persists (definitions
+        // load at boot); with the switch off the next load
+        // clamps pools back to legit sizes, ammo
+        // full-at-cap — no save damage either way.
+        private static readonly Bl1PatchSwitchDef _Bl1BottomlessPoolsSwitch =
+            new Bl1PatchSwitchDef
+            {
+                Header = Bl1BottomlessPoolsBlockHeader,
+                OnLines = new[]
+                {
+                    "set Engine.ResourcePoolDefinition TotalUpgradeCount 1000",
+                },
+                OffLines = new[]
+                {
+                    "set Engine.ResourcePoolDefinition TotalUpgradeCount 6",
+                },
+                Prefixes = new[]
+                {
+                    "set Engine.ResourcePoolDefinition TotalUpgradeCount",
+                },
+                Noun = "bottomless ammo pools",
+                AlreadyOn =
+                    "Bottomless ammo pools are already on in patch.txt. Nothing was changed.",
+                AlreadyOff =
+                    "Bottomless ammo pools are already off in patch.txt. Nothing was changed.",
+                OnMessage = edition =>
+                    "Bottomless ammo pools on — patch.txt raises the SDU upgrade cap from 6 to 1000, so high SDU levels hold their capacity instead of clamping to 6. In game, " + Bl1PatchExecHint(edition) + " once per session (the title screen is fine), then use Fill Bottomless Ammo on the Character page to fill every pool.",
+                OffMessage = edition =>
+                    "Bottomless ammo pools off — patch.txt sets the SDU upgrade cap back to the game's 6. In game, " + Bl1PatchExecHint(edition) + " (or restart the game) to apply it; pools above SDU 6 clamp back to their normal sizes on the next load, ammo full-at-cap.",
+            };
+
+        // Huge-backpack menu crash, flourish half (study:
+        // bl1-inventory-virtualization-study.md). On first
+        // inventory open, FlourishNewSlots fires one
+        // ActionScript invoke per slot for
+        // (MaxCapacity - CachedMaxCapacity) slots — 200,000
+        // invokes at the crashing size. Setting
+        // CachedMaxCapacity to int.MaxValue makes that
+        // count negative, so the flourish never runs. The
+        // native per-slot list build is the other half of
+        // the crash and no set command reaches it — the
+        // Huge Backpack Fix SDK mod (SDK Mods card) is the
+        // full cure; this switch is the diagnostic +
+        // partial mitigation, and the card says so.
+        // GOTY Enhanced only in effect (the original game
+        // has no StatusMenuExGFxMovie; the set is inert
+        // there), so the switch is offered for both
+        // editions with the wording naming Enhanced.
+        private static readonly Bl1PatchSwitchDef _Bl1CalmFlourishSwitch =
+            new Bl1PatchSwitchDef
+            {
+                Header = Bl1CalmFlourishBlockHeader,
+                OnLines = new[] { Bl1CalmFlourishSetOn },
+                OffLines = new[] { Bl1CalmFlourishSetOff },
+                Prefixes = new[]
+                {
+                    "set WillowGame.StatusMenuExGFxMovie CachedMaxCapacity",
+                },
+                Noun = "calm inventory flourish",
+                AlreadyOn =
+                    "Calm Inventory Flourish is already on in patch.txt. Nothing was changed.",
+                AlreadyOff =
+                    "Calm Inventory Flourish is already off in patch.txt. Nothing was changed.",
+                OnMessage = edition =>
+                    "Calm Inventory Flourish on — patch.txt stops the new-slot flourish animation storm that huge backpacks trigger on first inventory open. In game, " + Bl1PatchExecHint(edition) + " once per session, before opening the inventory. Honest scope: this calms the animation half of the huge-backpack menu crash; the full cure is the Huge Backpack Fix mod on the SDK Mods card.",
+                OffMessage = edition =>
+                    "Calm Inventory Flourish off — patch.txt sets the flourish counter back to the game's 0, so the new-slot animation plays like stock. In game, " + Bl1PatchExecHint(edition) + " (or restart the game) to apply it.",
+            };
+
+        private static readonly Bl1PatchSwitchDef[] _Bl1PatchSwitches =
         {
-            if (string.IsNullOrEmpty(text) == true)
+            _Bl1FallDamageSwitch,
+            _Bl1InfiniteAmmoSwitch,
+            _Bl1BottomlessPoolsSwitch,
+            _Bl1CalmFlourishSwitch,
+        };
+
+        private static bool Bl1LineMatchesPrefix(
+            string line, string[] prefixes)
+        {
+            for (int i = 0; i < prefixes.Length; i++)
             {
-                return null;
+                if (line.StartsWith(
+                        prefixes[i],
+                        StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return true;
+                }
             }
 
-            var lines = SplitIniLines(text);
-            for (int i = 0; i < lines.Length; i++)
-            {
-                if (string.Equals(
-                        lines[i].Trim(), Bl1FallDamageBlockHeader,
-                        StringComparison.Ordinal) == false)
-                {
-                    continue;
-                }
-
-                for (int j = i + 1; j < lines.Length; j++)
-                {
-                    var line = lines[j].Trim();
-                    if (line.Length == 0)
-                    {
-                        continue;
-                    }
-
-                    if (string.Equals(
-                            line, Bl1FallDamageSetOn,
-                            StringComparison.OrdinalIgnoreCase) == true)
-                    {
-                        return true;
-                    }
-
-                    if (string.Equals(
-                            line, Bl1FallDamageSetOff,
-                            StringComparison.OrdinalIgnoreCase) == true)
-                    {
-                        return false;
-                    }
-
-                    return null;
-                }
-
-                return null;
-            }
-
-            return null;
+            return false;
         }
 
-        // Ensures the fall-damage block is present with the
-        // wanted value. Everything outside the block's set
-        // line is preserved; the file's newline style is
-        // kept. A missing block is appended (with a blank
-        // separator line when the file has content); a
-        // header without a set line gains one under it.
-        internal static string EditBl1FallDamageText(
-            string text, bool remove)
+        private static bool Bl1LinesEqual(
+            List<string> actual, string[] expected)
         {
-            var wanted = remove == true
-                ? Bl1FallDamageSetOn
-                : Bl1FallDamageSetOff;
-            var newline = text != null && text.Contains("\r\n") == true
-                ? "\r\n"
-                : "\n";
-            var lines = new List<string>(
-                SplitIniLines(text ?? ""));
+            if (actual.Count != expected.Length)
+            {
+                return false;
+            }
 
-            int headerIndex = -1;
+            var remaining = new List<string>(expected);
+            foreach (var line in actual)
+            {
+                int index = remaining.FindIndex(candidate =>
+                    string.Equals(
+                        candidate, line,
+                        StringComparison.OrdinalIgnoreCase) == true);
+                if (index < 0)
+                {
+                    return false;
+                }
+
+                remaining.RemoveAt(index);
+            }
+
+            return remaining.Count == 0;
+        }
+
+        // Finds a switch's block in patch.txt lines: the
+        // header index (-1 when absent) and the indices of
+        // the block's set lines (prefix matches under the
+        // header, blank lines skipped, stopping at the
+        // next ### header or the first non-blank line that
+        // is not one of the switch's set lines).
+        private static void FindBl1PatchBlock(
+            List<string> lines, Bl1PatchSwitchDef def,
+            out int headerIndex, out List<int> setLineIndices)
+        {
+            headerIndex = -1;
+            setLineIndices = new List<int>();
             for (int i = 0; i < lines.Count; i++)
             {
                 if (string.Equals(
-                        lines[i].Trim(), Bl1FallDamageBlockHeader,
+                        lines[i].Trim(), def.Header,
                         StringComparison.Ordinal) == true)
                 {
                     headerIndex = i;
@@ -8502,31 +8975,104 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            if (headerIndex >= 0)
+            if (headerIndex < 0)
             {
-                for (int j = headerIndex + 1; j < lines.Count; j++)
+                return;
+            }
+
+            for (int j = headerIndex + 1; j < lines.Count; j++)
+            {
+                var line = lines[j].Trim();
+                if (line.Length == 0)
                 {
-                    var line = lines[j].Trim();
-                    if (line.Length == 0)
-                    {
-                        continue;
-                    }
-
-                    if (line.StartsWith(
-                            _Bl1FallDamageSetPrefix,
-                            StringComparison.OrdinalIgnoreCase) == true)
-                    {
-                        lines[j] = wanted;
-                    }
-                    else
-                    {
-                        lines.Insert(headerIndex + 1, wanted);
-                    }
-
-                    return string.Join(newline, lines.ToArray());
+                    continue;
                 }
 
-                lines.Insert(headerIndex + 1, wanted);
+                if (Bl1LineMatchesPrefix(line, def.Prefixes) == true)
+                {
+                    setLineIndices.Add(j);
+                    continue;
+                }
+
+                break;
+            }
+        }
+
+        // Reads a switch's block state from patch.txt text:
+        // true = on lines present, false = off lines
+        // present, null = no readable block (absent, a
+        // header without its set lines, or a mixed block).
+        private static bool? Bl1PatchSwitchFromText(
+            string text, Bl1PatchSwitchDef def)
+        {
+            if (string.IsNullOrEmpty(text) == true)
+            {
+                return null;
+            }
+
+            var lines = new List<string>(SplitIniLines(text));
+            int headerIndex;
+            List<int> setLineIndices;
+            FindBl1PatchBlock(lines, def, out headerIndex, out setLineIndices);
+            if (headerIndex < 0 || setLineIndices.Count == 0)
+            {
+                return null;
+            }
+
+            var actual = new List<string>();
+            foreach (var index in setLineIndices)
+            {
+                actual.Add(lines[index].Trim());
+            }
+
+            if (Bl1LinesEqual(actual, def.OnLines) == true)
+            {
+                return true;
+            }
+
+            if (Bl1LinesEqual(actual, def.OffLines) == true)
+            {
+                return false;
+            }
+
+            return null;
+        }
+
+        // Ensures a switch's block is present with the
+        // wanted lines. Everything outside the block's set
+        // lines is preserved; the file's newline style is
+        // kept. A missing block is appended (with a blank
+        // separator line when the file has content); a
+        // header without set lines gains them under it.
+        private static string EditBl1PatchSwitchText(
+            string text, Bl1PatchSwitchDef def, bool on)
+        {
+            var wanted = on == true ? def.OnLines : def.OffLines;
+            var newline = text != null && text.Contains("\r\n") == true
+                ? "\r\n"
+                : "\n";
+            var lines = new List<string>(
+                SplitIniLines(text ?? ""));
+
+            int headerIndex;
+            List<int> setLineIndices;
+            FindBl1PatchBlock(lines, def, out headerIndex, out setLineIndices);
+
+            if (headerIndex >= 0)
+            {
+                int insertAt = setLineIndices.Count > 0
+                    ? setLineIndices[0]
+                    : headerIndex + 1;
+                for (int i = setLineIndices.Count - 1; i >= 0; i--)
+                {
+                    lines.RemoveAt(setLineIndices[i]);
+                }
+
+                for (int i = wanted.Length - 1; i >= 0; i--)
+                {
+                    lines.Insert(insertAt, wanted[i]);
+                }
+
                 return string.Join(newline, lines.ToArray());
             }
 
@@ -8545,13 +9091,62 @@ namespace Gibbed.Borderlands2.SaveEdit
                 lines.Add("");
             }
 
-            lines.Add(Bl1FallDamageBlockHeader);
-            lines.Add(wanted);
+            lines.Add(def.Header);
+            foreach (var line in wanted)
+            {
+                lines.Add(line);
+            }
+
             lines.Add("");
             return string.Join(newline, lines.ToArray());
         }
 
-        public static bool? GetBl1FallDamageRemoved(Bl1Edition edition)
+        internal static bool? Bl1FallDamageFromText(string text)
+        {
+            return Bl1PatchSwitchFromText(text, _Bl1FallDamageSwitch);
+        }
+
+        internal static string EditBl1FallDamageText(
+            string text, bool remove)
+        {
+            return EditBl1PatchSwitchText(text, _Bl1FallDamageSwitch, remove);
+        }
+
+        internal static bool? Bl1InfiniteAmmoFromText(string text)
+        {
+            return Bl1PatchSwitchFromText(text, _Bl1InfiniteAmmoSwitch);
+        }
+
+        internal static string EditBl1InfiniteAmmoText(
+            string text, bool on)
+        {
+            return EditBl1PatchSwitchText(text, _Bl1InfiniteAmmoSwitch, on);
+        }
+
+        internal static bool? Bl1BottomlessPoolsFromText(string text)
+        {
+            return Bl1PatchSwitchFromText(text, _Bl1BottomlessPoolsSwitch);
+        }
+
+        internal static string EditBl1BottomlessPoolsText(
+            string text, bool on)
+        {
+            return EditBl1PatchSwitchText(text, _Bl1BottomlessPoolsSwitch, on);
+        }
+
+        internal static bool? Bl1CalmFlourishFromText(string text)
+        {
+            return Bl1PatchSwitchFromText(text, _Bl1CalmFlourishSwitch);
+        }
+
+        internal static string EditBl1CalmFlourishText(
+            string text, bool on)
+        {
+            return EditBl1PatchSwitchText(text, _Bl1CalmFlourishSwitch, on);
+        }
+
+        private static bool? GetBl1PatchSwitchOn(
+            Bl1Edition edition, Bl1PatchSwitchDef def)
         {
             try
             {
@@ -8570,7 +9165,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 bool utf8Bom;
                 var text = DecodeIniText(
                     File.ReadAllBytes(patchPath), out utf8Bom);
-                var state = Bl1FallDamageFromText(text);
+                var state = Bl1PatchSwitchFromText(text, def);
                 return state ?? false;
             }
             catch
@@ -8579,7 +9174,27 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private static string Bl1FallDamageExecHint(Bl1Edition edition)
+        public static bool? GetBl1FallDamageRemoved(Bl1Edition edition)
+        {
+            return GetBl1PatchSwitchOn(edition, _Bl1FallDamageSwitch);
+        }
+
+        public static bool? GetBl1InfiniteAmmoOn(Bl1Edition edition)
+        {
+            return GetBl1PatchSwitchOn(edition, _Bl1InfiniteAmmoSwitch);
+        }
+
+        public static bool? GetBl1BottomlessPoolsOn(Bl1Edition edition)
+        {
+            return GetBl1PatchSwitchOn(edition, _Bl1BottomlessPoolsSwitch);
+        }
+
+        public static bool? GetBl1CalmFlourishOn(Bl1Edition edition)
+        {
+            return GetBl1PatchSwitchOn(edition, _Bl1CalmFlourishSwitch);
+        }
+
+        private static string Bl1PatchExecHint(Bl1Edition edition)
         {
             var key = GetBl1ExecBindingKey(edition);
             return key != null
@@ -8587,8 +9202,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 : "open the console in game and run: exec " + Bl1ExecFileName;
         }
 
-        public static PatchResult SetBl1FallDamage(
-            Bl1Edition edition, bool remove)
+        private static PatchResult SetBl1PatchSwitch(
+            Bl1Edition edition, Bl1PatchSwitchDef def, bool on)
         {
             var profile = Bl1ProfileFor(edition);
             var guard = Bl1RunningGuard(profile);
@@ -8601,7 +9216,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (exePath == null)
             {
                 return Bl1Fail(
-                    profile.DisplayName + " was not found on this PC, so the fall damage switch could not be written. Install it (Steam), then try again. Nothing was changed.");
+                    profile.DisplayName + " was not found on this PC, so the " + def.Noun + " switch could not be written. Install it (Steam), then try again. Nothing was changed.");
             }
 
             var patchPath = Bl1TextMods.DeployedPath(exePath);
@@ -8627,7 +9242,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     // not merge and does not already carry
                     // our block.
                     if (Bl1TextMods.IsOursDeployed(exePath) == false &&
-                        Bl1FallDamageFromText(text) == null)
+                        Bl1PatchSwitchFromText(text, def) == null)
                     {
                         return Bl1Fail(
                             "the patch.txt beside the exe was not merged by this editor, so it was left alone. Deploy your text mods first (that backs the existing patch.txt up), then flip this switch. Nothing was changed.");
@@ -8640,15 +9255,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                         new List<Bl1TextModEntry>(), out ignored);
                 }
 
-                var edited = EditBl1FallDamageText(text, remove);
+                var edited = EditBl1PatchSwitchText(text, def, on);
                 if (exists == true && edited == text &&
-                    Bl1FallDamageFromText(text) == remove)
+                    Bl1PatchSwitchFromText(text, def) == on)
                 {
                     var already = new PatchResult();
                     already.Success = true;
-                    already.Message = remove == true
-                        ? "Fall damage is already removed in patch.txt. Nothing was changed."
-                        : "Fall damage is already restored in patch.txt. Nothing was changed.";
+                    already.Message = on == true
+                        ? def.AlreadyOn
+                        : def.AlreadyOff;
                     return already;
                 }
 
@@ -8672,7 +9287,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 bool checkBom;
                 var checkText = DecodeIniText(
                     File.ReadAllBytes(patchPath), out checkBom);
-                if (Bl1FallDamageFromText(checkText) != remove)
+                if (Bl1PatchSwitchFromText(checkText, def) != on)
                 {
                     try
                     {
@@ -8690,14 +9305,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
 
                     return Bl1Fail(
-                        "the fall damage change did not verify after writing, so patch.txt was put back as it was.");
+                        "the " + def.Noun + " change did not verify after writing, so patch.txt was put back as it was.");
                 }
 
                 var result = new PatchResult();
                 result.Success = true;
-                result.Message = remove == true
-                    ? "Fall damage removed — patch.txt now raises your fall-speed limit (MaxFallSpeed 100000) so falls never reach damaging speed. In game, " + Bl1FallDamageExecHint(edition) + " once per session to apply it."
-                    : "Fall damage restored — patch.txt sets the fall-speed limit back to the game's 1200. In game, " + Bl1FallDamageExecHint(edition) + " (or restart the game) to apply it.";
+                result.Message = on == true
+                    ? def.OnMessage(edition)
+                    : def.OffMessage(edition);
                 if (backupPath != null)
                 {
                     result.Message += " (backup: " + backupPath + ").";
@@ -8714,7 +9329,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     {
                         File.Copy(backupPath, patchPath, true);
                         return Bl1Fail(
-                            "writing the fall damage switch failed (" + ex.Message +
+                            "writing the " + def.Noun + " switch failed (" + ex.Message +
                             "), so patch.txt was put back from its backup.");
                     }
                     catch
@@ -8723,43 +9338,163 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 return Bl1Fail(
-                    "writing the fall damage switch failed (" + ex.Message + "). Nothing was changed.");
+                    "writing the " + def.Noun + " switch failed (" + ex.Message + "). Nothing was changed.");
             }
+        }
+
+        public static PatchResult SetBl1FallDamage(
+            Bl1Edition edition, bool remove)
+        {
+            return SetBl1PatchSwitch(edition, _Bl1FallDamageSwitch, remove);
+        }
+
+        public static PatchResult SetBl1InfiniteAmmo(
+            Bl1Edition edition, bool on)
+        {
+            return SetBl1PatchSwitch(edition, _Bl1InfiniteAmmoSwitch, on);
+        }
+
+        public static PatchResult SetBl1BottomlessPools(
+            Bl1Edition edition, bool on)
+        {
+            return SetBl1PatchSwitch(edition, _Bl1BottomlessPoolsSwitch, on);
+        }
+
+        public static PatchResult SetBl1CalmFlourish(
+            Bl1Edition edition, bool on)
+        {
+            return SetBl1PatchSwitch(edition, _Bl1CalmFlourishSwitch, on);
+        }
+
+        // Text Mods deploy carry-over: every switch block
+        // present in the current patch.txt is re-applied to
+        // the freshly merged text with its current value,
+        // so deploying text mods never silently undoes a
+        // switch. Returns how many deployable set lines the
+        // carried blocks add (for deploy verification).
+        internal static int CarryBl1PatchSwitches(
+            string currentText, ref string merged)
+        {
+            int carriedLines = 0;
+            foreach (var def in _Bl1PatchSwitches)
+            {
+                var state = Bl1PatchSwitchFromText(currentText, def);
+                if (state != null)
+                {
+                    merged = EditBl1PatchSwitchText(
+                        merged, def, state.Value);
+                    carriedLines += state.Value == true
+                        ? def.OnLines.Length
+                        : def.OffLines.Length;
+                }
+            }
+
+            return carriedLines;
         }
 
         // ---- BL1 exe locator (installed label only) ----
 
-        // Best-effort: Steam's uninstall registry entry, then
-        // Steam libraries, then the usual fixed folders. BL1
-        // installs put the exe under Binaries\Win64 (Enhanced)
-        // or Binaries\Win32 / Binaries (original), so every
-        // candidate folder is tried with each layout. INI
-        // presence stays the real status signal; this only
-        // feeds the "installed" label.
+        // Best-effort: Steam's uninstall registry entry,
+        // Steam's appmanifest installdir, Steam library
+        // folder scans, then the usual fixed folders. BL1
+        // installs put the exe under Binaries\Win64
+        // (Enhanced) or Binaries (original), so every
+        // candidate folder is tried with each layout.
+        // The returned path carries the edition (its
+        // Binaries folder is where patch.txt lands), so
+        // every consumer — fall-damage switch, Text Mods
+        // deploy, SDK install — targets the edition the
+        // user picked.
         public static string FindBl1Exe(Bl1Edition edition)
         {
             var profile = Bl1ProfileFor(edition);
-            foreach (var candidate in Bl1CandidateExePaths(profile))
+            var libraries = new List<string>();
+            foreach (var steamRoot in SteamRoots())
             {
-                try
+                libraries.AddRange(SteamLibraries(steamRoot));
+            }
+
+            var roots = Bl1InstallRoots(
+                profile, libraries, SteamInstallLocations(profile));
+            return FindBl1ExeIn(edition, roots);
+        }
+
+        // Candidate install folders for one BL1 edition,
+        // in trust order: registry InstallLocations,
+        // appmanifest installdirs, library folder-name
+        // scans (primary name + aliases), fixed folders.
+        internal static IEnumerable<string> Bl1InstallRoots(
+            Bl1Edition edition,
+            IEnumerable<string> steamLibraries,
+            IEnumerable<string> registryLocations)
+        {
+            return Bl1InstallRoots(
+                Bl1ProfileFor(edition), steamLibraries, registryLocations);
+        }
+
+        private static IEnumerable<string> Bl1InstallRoots(
+            PatchProfile profile,
+            IEnumerable<string> steamLibraries,
+            IEnumerable<string> registryLocations)
+        {
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var roots = new List<string>();
+            Action<string> add = root =>
+            {
+                if (string.IsNullOrEmpty(root) == false &&
+                    seen.Add(root) == true)
                 {
-                    if (File.Exists(candidate) == true)
-                    {
-                        return candidate;
-                    }
+                    roots.Add(root);
                 }
-                catch
+            };
+
+            if (registryLocations != null)
+            {
+                foreach (var location in registryLocations)
                 {
+                    add(location);
                 }
             }
 
-            return null;
+            foreach (var dir in SteamAppManifestInstallDirs(
+                profile, steamLibraries))
+            {
+                add(dir);
+            }
+
+            if (steamLibraries != null)
+            {
+                foreach (var library in steamLibraries)
+                {
+                    foreach (var folderName in SteamFolderNames(profile))
+                    {
+                        add(Path.Combine(
+                            library, "steamapps", "common", folderName));
+                    }
+                }
+            }
+
+            foreach (var folderName in SteamFolderNames(profile))
+            {
+                add(@"C:\Program Files (x86)\Steam\steamapps\common\" +
+                    folderName);
+                add(@"C:\Program Files\Steam\steamapps\common\" +
+                    folderName);
+            }
+
+            return roots;
         }
 
-        private static IEnumerable<string> Bl1CandidateExePaths(
-            PatchProfile profile)
+        // The exe search over explicit install folders —
+        // split out so harness fixtures can drive it with
+        // fake Steam trees. Layouts: Enhanced ships
+        // Binaries\Win64\BorderlandsGOTY.exe, Original
+        // ships Binaries\Borderlands.exe; Win32 and the
+        // folder root stay probed for odd installs.
+        internal static string FindBl1ExeIn(
+            Bl1Edition edition, IEnumerable<string> installRoots)
         {
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var profile = Bl1ProfileFor(edition);
             var layouts = new[]
             {
                 new[] { "Binaries", "Win64" },
@@ -8768,28 +9503,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 new string[0],
             };
 
-            var roots = new List<string>();
-            foreach (var installLocation in SteamInstallLocations(profile))
+            if (installRoots == null)
             {
-                roots.Add(installLocation);
+                return null;
             }
 
-            foreach (var steamRoot in SteamRoots())
-            {
-                foreach (var library in SteamLibraries(steamRoot))
-                {
-                    roots.Add(Path.Combine(
-                        library, "steamapps", "common",
-                        profile.SteamFolderName));
-                }
-            }
-
-            roots.Add(@"C:\Program Files (x86)\Steam\steamapps\common\" +
-                profile.SteamFolderName);
-            roots.Add(@"C:\Program Files\Steam\steamapps\common\" +
-                profile.SteamFolderName);
-
-            foreach (var root in roots)
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var root in installRoots)
             {
                 foreach (var layout in layouts)
                 {
@@ -8798,12 +9518,25 @@ namespace Gibbed.Borderlands2.SaveEdit
                     parts.AddRange(layout);
                     parts.Add(profile.ExeFileName);
                     var path = Path.Combine(parts.ToArray());
-                    if (seen.Add(path) == true)
+                    if (seen.Add(path) == false)
                     {
-                        yield return path;
+                        continue;
+                    }
+
+                    try
+                    {
+                        if (File.Exists(path) == true)
+                        {
+                            return path;
+                        }
+                    }
+                    catch
+                    {
                     }
                 }
             }
+
+            return null;
         }
 
         private static IEnumerable<string> SteamInstallLocations(
