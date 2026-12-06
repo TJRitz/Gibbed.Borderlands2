@@ -555,6 +555,11 @@
                                    Margin="0,6,0,0"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="Scanning your Borderlands 1 text mods…"
+                                   Visibility="{Binding Path=Bl1TextModsLoadingVisibility}"
+                                   Margin="0,6,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
                         <ListBox ItemsSource="{Binding Path=Bl1TextModEntries}"
                                  SelectedItem="{Binding Path=SelectedBl1TextMod}"
                                  MaxHeight="220"
@@ -727,16 +732,33 @@
                                    Margin="0,2,0,0"
                                    TextWrapping="Wrap"
                                    Foreground="{DynamicResource TjTextMuted}" />
-                        <ListBox ItemsSource="{Binding Path=TextModCategoryRows}"
-                                 MaxHeight="260"
-                                 Margin="0,4,0,0"
-                                 Background="{DynamicResource TjSurface}"
-                                 Foreground="{DynamicResource TjText}"
-                                 BorderBrush="{DynamicResource TjBorder}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal"
-                                                Margin="{Binding Path=Depth, Converter={StaticResource DepthToIndentConverter}}">
+                        <!-- 1.4.1: a real tree with virtualization.
+                             The flat list realized every row of a
+                             big pack (UCP: 3,055 categories) and
+                             lagged; tick state lives in the row
+                             view models, so recycled containers
+                             cannot lose a tick. Top level starts
+                             expanded, deeper categories collapsed. -->
+                        <TreeView ItemsSource="{Binding Path=TextModCategoryRows}"
+                                  MaxHeight="260"
+                                  Margin="0,4,0,0"
+                                  Background="{DynamicResource TjSurface}"
+                                  Foreground="{DynamicResource TjText}"
+                                  BorderBrush="{DynamicResource TjBorder}"
+                                  VirtualizingStackPanel.IsVirtualizing="True"
+                                  VirtualizingStackPanel.VirtualizationMode="Recycling"
+                                  ScrollViewer.CanContentScroll="True">
+                            <TreeView.ItemContainerStyle>
+                                <Style TargetType="{x:Type TreeViewItem}">
+                                    <Setter Property="IsExpanded"
+                                            Value="{Binding Path=IsExpanded, Mode=TwoWay}" />
+                                    <Setter Property="Foreground"
+                                            Value="{DynamicResource TjText}" />
+                                </Style>
+                            </TreeView.ItemContainerStyle>
+                            <TreeView.ItemTemplate>
+                                <HierarchicalDataTemplate ItemsSource="{Binding Path=Children}">
+                                    <StackPanel Orientation="Horizontal">
                                         <CheckBox IsChecked="{Binding Path=IsChecked, Mode=OneWay}"
                                                   IsThreeState="True"
                                                   VerticalAlignment="Center"
@@ -746,9 +768,9 @@
                                                    VerticalAlignment="Center"
                                                    Foreground="{DynamicResource TjText}" />
                                     </StackPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
+                                </HierarchicalDataTemplate>
+                            </TreeView.ItemTemplate>
+                        </TreeView>
                         <TextBlock Text="A half-ticked category has some of its parts off. (Pick one) categories keep one part on at a time, like BLCMM. Commands the mod file itself switched off stay off."
                                    Margin="0,4,0,0"
                                    TextWrapping="Wrap"
@@ -781,6 +803,11 @@
                                 Height="32"
                                 cal:Message.Attach="RefreshTextMods()" />
                     </StackPanel>
+                    <TextBlock Text="Scanning your text mods…"
+                               Visibility="{Binding Path=TextModsLoadingVisibility}"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
                     <TextBlock Text="{Binding Path=TextModsStatusText}"
                                Margin="0,6,0,0"
                                TextWrapping="Wrap"
@@ -877,6 +904,11 @@
                                 Height="32"
                                 cal:Message.Attach="OpenSdkModsFolder()" />
                     </StackPanel>
+                    <TextBlock Text="Scanning your SDK mods…"
+                               Visibility="{Binding Path=SdkLoadingVisibility}"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
                     <TextBlock Text="{Binding Path=SdkStatusText}"
                                Margin="0,6,0,0"
                                TextWrapping="Wrap"
@@ -1028,6 +1060,11 @@
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
+                        <TextBlock Text="{Binding Path=SdkEmptySettingsText}"
+                                   Visibility="{Binding Path=SdkEmptySettingsVisibility}"
+                                   Margin="0,6,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
                         <StackPanel Style="{StaticResource ModsRowStyle}"
                                     Margin="0,8,0,0">
                             <Button Content="Save Settings"

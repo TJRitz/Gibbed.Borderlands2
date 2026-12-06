@@ -121,20 +121,41 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return;
                 }
 
-                this._GamePatchGameIndex = value;
-                this.NotifyOfPropertyChange(nameof(GamePatchGameIndex));
-                this.NotifyOfPropertyChange(nameof(GameExePath));
-                this.NotifyOfPropertyChange(nameof(GamePatchExeName));
-                this.NotifyOfPropertyChange(nameof(BytePatchVisibility));
-                this.NotifyOfPropertyChange(nameof(Bl1Visibility));
-                this.NotifyOfPropertyChange(nameof(TextModsNormalVisibility));
-                this.NotifyOfPropertyChange(nameof(TextModsBl1Visibility));
-                this.NotifyOfPropertyChange(nameof(SdkNormalVisibility));
-                this.NotifyOfPropertyChange(nameof(SdkBl1Visibility));
-                this.InitializeGamePatch();
-                this.RefreshTextMods();
-                this.RefreshSdkMods();
-                this.NotifyOfPropertyChange(nameof(ModsConsoleStatusText));
+                this.ApplyGameIndex(value);
+            }
+        }
+
+        private void ApplyGameIndex(int value)
+        {
+            this._GamePatchGameIndex = value;
+            this.NotifyOfPropertyChange(nameof(GamePatchGameIndex));
+            this.NotifyOfPropertyChange(nameof(GameExePath));
+            this.NotifyOfPropertyChange(nameof(GamePatchExeName));
+            this.NotifyOfPropertyChange(nameof(BytePatchVisibility));
+            this.NotifyOfPropertyChange(nameof(Bl1Visibility));
+            this.NotifyOfPropertyChange(nameof(TextModsNormalVisibility));
+            this.NotifyOfPropertyChange(nameof(TextModsBl1Visibility));
+            this.NotifyOfPropertyChange(nameof(SdkNormalVisibility));
+            this.NotifyOfPropertyChange(nameof(SdkBl1Visibility));
+            this.InitializeGamePatch();
+            this.EnsureTextModsLoaded();
+            this.EnsureSdkModsLoaded();
+            this.NotifyOfPropertyChange(nameof(ModsConsoleStatusText));
+        }
+
+        // 1.4.1: the Mods cards follow the shell's game. The
+        // index used to initialize once from the open save's
+        // game and never follow shell switches, so picking
+        // Borderlands 1 in the shell still showed Borderlands 2
+        // mods. The shell calls this after every game switch.
+        public void FollowCurrentGame()
+        {
+            var index =
+                GameModules.Current.Kind == GameKind.Borderlands1 ? 0 :
+                GameModules.Current.Kind == GameKind.PreSequel ? 2 : 1;
+            if (this._GamePatchGameIndex != index)
+            {
+                this.ApplyGameIndex(index);
             }
         }
 
@@ -325,8 +346,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(ModsConsoleStatusText));
                 // The BL1 Text Mods and SDK Mods cards follow
                 // the same edition selector.
-                this.RefreshBl1TextMods();
-                this.RefreshSdkMods();
+                this.EnsureBl1TextModsLoaded();
+                this.EnsureSdkModsLoaded();
             }
         }
 
@@ -2056,7 +2077,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var gameName = this.GamePatchGame == GameKind.PreSequel
                 ? "Borderlands: The Pre-Sequel"
                 : "Borderlands 2";
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Disable the sanity check in " + exeName + "?\n\n" +
                 "What happens:\n" +
                 "• a timestamped backup of " + exeName + " is made first (next to the game exe and in your AppData folder)\n" +
@@ -2074,7 +2095,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.DisableSanityCheck(this.GameExePath, this.GamePatchGame);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2086,7 +2107,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void RestoreGameExe()
         {
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Restore the original " + this.GamePatchExeName + "?\n\n" +
                 "The newest backup is copied back over the game exe and checked byte-for-byte. The sanity check will be back on, so the game will delete hybrid and modded gear on load again.\n\n" +
                 "Quit the game first if it is running.\n\n" +
@@ -2100,7 +2121,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.RestoreOriginal(this.GameExePath, this.GamePatchGame);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2112,7 +2133,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void EnableConsole()
         {
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Enable the in-game console in " + this.GamePatchExeName + "?\n\n" +
                 "What happens:\n" +
                 "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
@@ -2131,7 +2152,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var result = GamePatcher.EnableConsole(
                 this.GameExePath, this.GamePatchGame, this.SelectedConsoleKey);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2143,7 +2164,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void RestoreConsole()
         {
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Restore the console patches in " + this.GamePatchExeName + "?\n\n" +
                 "The `set` command and the auto-`say` prefix go back to stock, and WillowInput.ini is restored from its backup (the console key goes back to what it was). The sanity check patches are not touched.\n\n" +
                 "Quit the game first if it is running.\n\n" +
@@ -2157,7 +2178,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.RestoreConsole(this.GameExePath, this.GamePatchGame);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2169,7 +2190,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void RemoveArrayLimit()
         {
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Remove the 100-entry array limit in " + this.GamePatchExeName + "?\n\n" +
                 "What happens:\n" +
                 "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
@@ -2187,7 +2208,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.EnableArrayLimit(this.GameExePath, this.GamePatchGame);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2199,7 +2220,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void RestoreArrayLimit()
         {
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Restore the 100-entry array limit in " + this.GamePatchExeName + "?\n\n" +
                 "The cap and its truncation warning go back to stock, so big text mods get cut off at 100 entries again. The sanity check and console patches are not touched.\n\n" +
                 "Quit the game first if it is running.\n\n" +
@@ -2213,7 +2234,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.RestoreArrayLimit(this.GameExePath, this.GamePatchGame);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2225,7 +2246,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void EnableInfiniteAmmo()
         {
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Turn on infinite ammo in " + this.GamePatchExeName + "?\n\n" +
                 "What happens:\n" +
                 "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
@@ -2244,7 +2265,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.EnableInfiniteAmmo(this.GameExePath, this.GamePatchGame);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2256,7 +2277,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void RestoreInfiniteAmmo()
         {
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Restore stock ammo behaviour in " + this.GamePatchExeName + "?\n\n" +
                 "Ammo pools go down when you fire again, exactly like stock. The sanity check, console and array-limit patches are not touched.\n\n" +
                 "Quit the game first if it is running.\n\n" +
@@ -2270,7 +2291,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.RestoreInfiniteAmmo(this.GameExePath, this.GamePatchGame);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2294,7 +2315,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         this.CurrencyInputFor(names[i]),
                         stocks[i], maxes[i], out value) == false)
                 {
-                    MessageBox.Show(
+                    ThemedMessageBox.Show(
                         "The " + names[i].ToLowerInvariant() +
                         " must be a whole number between " +
                         FormatCapValue(stocks[i]) + " and " +
@@ -2311,7 +2332,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     FormatCapValue(value));
             }
 
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Change the currency caps in " + this.GamePatchExeName + "?\n\n" +
                 "What happens:\n" +
                 "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
@@ -2331,7 +2352,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var result = GamePatcher.ApplyCurrencyCaps(
                 this.GameExePath, this.GamePatchGame, values);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2343,7 +2364,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void RestoreCurrencyCaps()
         {
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Restore the currency caps in " + this.GamePatchExeName + "?\n\n" +
                 "The caps go back to the numbers that were in the exe before this editor first changed them (or the stock caps, if those weren't recorded). Anything a character is holding above the restored cap stays in the save — the game just stops adding more until it drops below the cap. The sanity check, console and array-limit patches are not touched.\n\n" +
                 "Quit the game first if it is running.\n\n" +
@@ -2357,7 +2378,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.RestoreCurrencyCaps(this.GameExePath, this.GamePatchGame);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2382,7 +2403,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     GamePatcher.MaxSpaceValue,
                     out vault) == false)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "Backpack space must be a whole number between " +
                     FormatCapValue(GamePatcher.BackpackStockSpace(this.GamePatchGame)) +
                     " and " + FormatCapValue(GamePatcher.MaxSpaceValue) +
@@ -2396,7 +2417,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Change the backpack and bank space in " + this.GamePatchExeName + "?\n\n" +
                 "What happens:\n" +
                 "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
@@ -2416,7 +2437,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var result = GamePatcher.ApplyBackpackSpace(
                 this.GameExePath, this.GamePatchGame, backpack, vault);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2428,7 +2449,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void RestoreBackpackSpace()
         {
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Restore the backpack and bank space in " + this.GamePatchExeName + "?\n\n" +
                 "The space goes back to the numbers that were in the exe before this editor first changed them (or the stock space, if those weren't recorded). Gear already in an oversized backpack or bank stays there — you just can't add more until it's under the restored space. The sanity check, console and array-limit patches are not touched.\n\n" +
                 "Quit the game first if it is running.\n\n" +
@@ -2442,7 +2463,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.RestoreBackpackSpace(this.GameExePath, this.GamePatchGame);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2461,7 +2482,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     GamePatcher.MaxLevelMaxValue,
                     out maxLevel) == false)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     "Max level must be a whole number between " +
                     FormatCapValue(this._MaxLevelStock) +
                     " (stock) and " +
@@ -2474,7 +2495,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var opWarning = this.MaxLevelOpWarningText;
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Raise the max level in " + this.GamePatchExeName + " to " + maxLevel + "?\n\n" +
                 "What happens:\n" +
                 "• a timestamped backup of " + this.GamePatchExeName + " is made first (next to the game exe and in your AppData folder)\n" +
@@ -2496,7 +2517,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var result = GamePatcher.ApplyMaxLevel(
                 this.GameExePath, this.GamePatchGame, maxLevel);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2508,7 +2529,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void RestoreMaxLevel()
         {
-            var confirm = MessageBox.Show(
+            var confirm = ThemedMessageBox.Show(
                 "Restore the max level in " + this.GamePatchExeName + "?\n\n" +
                 "The cap goes back to the stock " + FormatCapValue(this._MaxLevelStock) + ". Characters already above it keep their level and gear — they just stop gaining levels until the cap is raised again. The sanity check, console, array-limit, currency and space patches are not touched.\n\n" +
                 "Quit the game first if it is running.\n\n" +
@@ -2522,7 +2543,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = GamePatcher.RestoreMaxLevel(this.GameExePath, this.GamePatchGame);
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 result.Message,
                 "game patches",
                 MessageBoxButton.OK,
@@ -2543,6 +2564,95 @@ namespace Gibbed.Borderlands2.SaveEdit
             new ObservableCollection<TextModEntry>();
         private string _TextModsStatusText = "";
         private bool _TextModsLoaded;
+
+        // 1.4.1: mod scans run in the background (kicked off at
+        // app startup, Terry's approach) and cache per game for
+        // the session, so the Mods section opens instantly
+        // instead of freezing for seconds on big mod packs.
+        // Refresh buttons clear the current game's cache and
+        // rescan. A card shows its loading line only while its
+        // own scan is still running.
+        private readonly Dictionary<GameKind, List<TextModEntry>> _TextModsCache =
+            new Dictionary<GameKind, List<TextModEntry>>();
+        private List<Bl1TextModEntry> _Bl1TextModsCache;
+        private readonly Dictionary<string, List<SdkModInfo>> _SdkModsCache =
+            new Dictionary<string, List<SdkModInfo>>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<GameKind> _TextModsScanning = new HashSet<GameKind>();
+        private bool _Bl1TextModsScanning;
+        private readonly HashSet<string> _SdkScanning =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private bool _TextModsLoading;
+        private bool _Bl1TextModsLoading;
+        private bool _SdkLoading;
+
+        public Visibility TextModsLoadingVisibility
+        {
+            get { return this._TextModsLoading == true ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
+        public Visibility Bl1TextModsLoadingVisibility
+        {
+            get { return this._Bl1TextModsLoading == true ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
+        public Visibility SdkLoadingVisibility
+        {
+            get { return this._SdkLoading == true ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
+        private void SetTextModsLoading(bool value)
+        {
+            if (this._TextModsLoading != value)
+            {
+                this._TextModsLoading = value;
+                this.NotifyOfPropertyChange(nameof(TextModsLoadingVisibility));
+            }
+        }
+
+        private void SetBl1TextModsLoading(bool value)
+        {
+            if (this._Bl1TextModsLoading != value)
+            {
+                this._Bl1TextModsLoading = value;
+                this.NotifyOfPropertyChange(nameof(Bl1TextModsLoadingVisibility));
+            }
+        }
+
+        private void SetSdkLoading(bool value)
+        {
+            if (this._SdkLoading != value)
+            {
+                this._SdkLoading = value;
+                this.NotifyOfPropertyChange(nameof(SdkLoadingVisibility));
+            }
+        }
+
+        private static void RunOnUiThread(Action action)
+        {
+            var dispatcher = Application.Current == null ? null : Application.Current.Dispatcher;
+            if (dispatcher == null || dispatcher.CheckAccess() == true)
+            {
+                action();
+            }
+            else
+            {
+                dispatcher.BeginInvoke(action);
+            }
+        }
+
+        // Called once at app startup (AppBootstrapper): scan
+        // every game's mod libraries in the background so the
+        // Mods section is already populated when Terry opens
+        // it. Nothing here blocks the main window.
+        public void BeginBackgroundScans()
+        {
+            this.LoadTextModsAsync(GameKind.Borderlands2);
+            this.LoadTextModsAsync(GameKind.PreSequel);
+            this.LoadBl1TextModsAsync();
+            this.LoadSdkModsAsyncForGame(GameKind.Borderlands2);
+            this.LoadSdkModsAsyncForGame(GameKind.PreSequel);
+            this.LoadSdkModsAsyncForGame(GameKind.Borderlands1);
+        }
         private TextModEntry _SelectedTextMod;
         private readonly ObservableCollection<TextModCategoryRow> _TextModCategoryRows =
             new ObservableCollection<TextModCategoryRow>();
@@ -2553,7 +2663,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (this._TextModsLoaded == false)
                 {
-                    this.RefreshTextMods();
+                    this.EnsureTextModsLoaded();
                 }
 
                 return this._TextModEntries;
@@ -2676,34 +2786,119 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Refresh button / after library file changes: drop
+        // the current game's cache and rescan in the
+        // background (the card shows its loading line).
         public void RefreshTextMods()
         {
             this._TextModsLoaded = true;
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                this.RefreshBl1TextMods();
+                this.ShowBl1TextModsCard();
+                return;
+            }
+
+            this._TextModsCache.Remove(this.GamePatchGame);
+            this.LoadTextModsAsync(this.GamePatchGame);
+        }
+
+        private void EnsureTextModsLoaded()
+        {
+            this._TextModsLoaded = true;
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                this.ShowBl1TextModsCard();
+                return;
+            }
+
+            List<TextModEntry> cached;
+            if (this._TextModsCache.TryGetValue(this.GamePatchGame, out cached) == true)
+            {
+                this.ApplyTextMods(cached);
+            }
+            else
+            {
+                this.LoadTextModsAsync(this.GamePatchGame);
+            }
+        }
+
+        // Borderlands 1 text mods are console exec files with
+        // their own engine (Bl1TextMods) and library. Never
+        // load another game's library under BL1.
+        private void ShowBl1TextModsCard()
+        {
             foreach (var old in this._TextModEntries)
             {
                 old.PropertyChanged -= this.OnTextModEntryChanged;
             }
 
             this._TextModEntries.Clear();
+            this._SelectedTextMod = null;
+            this.RebuildCategoryRows();
+            this.EnsureBl1TextModsLoaded();
+            this.NotifyOfPropertyChange(nameof(TextModsLibraryPath));
+            this.NotifyOfPropertyChange(nameof(TextModsDeployedText));
+            this.NotifyOfPropertyChange(nameof(TextModsConsoleText));
+            this.NotifyOfPropertyChange(nameof(TextModsGameNote));
+            this.NotifyOfPropertyChange(nameof(SelectedTextMod));
+            this.NotifyOfPropertyChange(nameof(HasSelectedTextMod));
+            this.NotifyOfPropertyChange(nameof(SelectedTextModTickedSummary));
+        }
 
-            // Borderlands 1 text mods are console exec files
-            // with their own engine (Bl1TextMods) and library.
-            // Never load another game's library under BL1.
-            if (this.GamePatchGame == GameKind.Borderlands1)
+        private void LoadTextModsAsync(GameKind game)
+        {
+            if (this._TextModsScanning.Contains(game) == true)
             {
-                this._SelectedTextMod = null;
-                this.RebuildCategoryRows();
-                this.RefreshBl1TextMods();
-                this.NotifyOfPropertyChange(nameof(TextModsLibraryPath));
-                this.NotifyOfPropertyChange(nameof(TextModsDeployedText));
-                this.NotifyOfPropertyChange(nameof(TextModsConsoleText));
-                this.NotifyOfPropertyChange(nameof(TextModsGameNote));
-                this.NotifyOfPropertyChange(nameof(SelectedTextMod));
-                this.NotifyOfPropertyChange(nameof(HasSelectedTextMod));
-                this.NotifyOfPropertyChange(nameof(SelectedTextModTickedSummary));
+                if (this.GamePatchGame == game)
+                {
+                    this.SetTextModsLoading(true);
+                }
+
                 return;
             }
-            foreach (var entry in TextMods.LoadLibrary(this.GamePatchGame))
+
+            this._TextModsScanning.Add(game);
+            if (this.GamePatchGame == game)
+            {
+                this.SetTextModsLoading(true);
+            }
+
+            System.Threading.Tasks.Task.Factory.StartNew(() =>
+            {
+                List<TextModEntry> entries;
+                try
+                {
+                    entries = TextMods.LoadLibrary(game);
+                }
+                catch (Exception ex)
+                {
+                    ErrorLog.Log("Text Mods background scan failed: " + game, ex);
+                    entries = new List<TextModEntry>();
+                }
+
+                RunOnUiThread(() =>
+                {
+                    this._TextModsScanning.Remove(game);
+                    this._TextModsCache[game] = entries;
+                    if (this.GamePatchGame == game)
+                    {
+                        this.SetTextModsLoading(false);
+                        this.ApplyTextMods(entries);
+                    }
+                });
+            });
+        }
+
+        private void ApplyTextMods(List<TextModEntry> entries)
+        {
+            foreach (var old in this._TextModEntries)
+            {
+                old.PropertyChanged -= this.OnTextModEntryChanged;
+            }
+
+            this._TextModEntries.Clear();
+            foreach (var entry in entries)
             {
                 entry.PropertyChanged += this.OnTextModEntryChanged;
                 this._TextModEntries.Add(entry);
@@ -2748,6 +2943,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(TextModsStatusText));
         }
 
+        // 1.4.1: categories are a real hierarchy now (TreeView
+        // with virtualization). The old flat list realized all
+        // 3,055 rows of a big pack at once and lagged; tick
+        // state lives in these row view models (backed by the
+        // entry's cached category states), never in containers,
+        // so virtualization cannot lose a tick. Top-level
+        // categories start expanded, deeper ones collapsed.
         private void RebuildCategoryRows()
         {
             this._TextModCategoryRows.Clear();
@@ -2756,20 +2958,28 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            AddCategoryRows(this._SelectedTextMod, this._SelectedTextMod.Root, 0, this._TextModCategoryRows);
+            foreach (var child in this._SelectedTextMod.Root.Children)
+            {
+                this._TextModCategoryRows.Add(
+                    BuildCategoryRow(this._SelectedTextMod, child, 0));
+            }
         }
 
-        private static void AddCategoryRows(
+        private static TextModCategoryRow BuildCategoryRow(
             TextModEntry entry,
             TextModCategory category,
-            int depth,
-            ObservableCollection<TextModCategoryRow> rows)
+            int depth)
         {
+            var row = new TextModCategoryRow(entry, category, depth)
+            {
+                IsExpanded = depth == 0,
+            };
             foreach (var child in category.Children)
             {
-                rows.Add(new TextModCategoryRow(entry, child, depth));
-                AddCategoryRows(entry, child, depth + 1, rows);
+                row.Children.Add(BuildCategoryRow(entry, child, depth + 1));
             }
+
+            return row;
         }
 
         public void ToggleTextModCategory(TextModCategoryRow row)
@@ -2784,7 +2994,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             TextMods.SaveState(this.GamePatchGame, this._TextModEntries);
             foreach (var other in this._TextModCategoryRows)
             {
-                other.RefreshState();
+                other.RefreshStateRecursive();
             }
 
             this.NotifyOfPropertyChange(nameof(SelectedTextModTickedSummary));
@@ -3068,13 +3278,67 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void RefreshBl1TextMods()
         {
+            this._Bl1TextModsCache = null;
+            this.LoadBl1TextModsAsync();
+        }
+
+        private void EnsureBl1TextModsLoaded()
+        {
+            if (this._Bl1TextModsCache != null)
+            {
+                this.ApplyBl1TextMods(this._Bl1TextModsCache);
+            }
+            else
+            {
+                this.LoadBl1TextModsAsync();
+            }
+        }
+
+        private void LoadBl1TextModsAsync()
+        {
+            if (this._Bl1TextModsScanning == true)
+            {
+                this.SetBl1TextModsLoading(true);
+                return;
+            }
+
+            this._Bl1TextModsScanning = true;
+            this.SetBl1TextModsLoading(true);
+            System.Threading.Tasks.Task.Factory.StartNew(() =>
+            {
+                List<Bl1TextModEntry> entries;
+                try
+                {
+                    entries = Bl1TextMods.LoadLibrary();
+                }
+                catch (Exception ex)
+                {
+                    ErrorLog.Log("BL1 Text Mods background scan failed", ex);
+                    entries = new List<Bl1TextModEntry>();
+                }
+
+                RunOnUiThread(() =>
+                {
+                    this._Bl1TextModsScanning = false;
+                    this._Bl1TextModsCache = entries;
+                    this.SetBl1TextModsLoading(false);
+                    if (this.GamePatchGame == GameKind.Borderlands1)
+                    {
+                        this.ApplyBl1TextMods(entries);
+                    }
+                });
+            });
+        }
+
+        private void ApplyBl1TextMods(List<Bl1TextModEntry> entries)
+        {
             foreach (var old in this._Bl1TextModEntries)
             {
                 old.PropertyChanged -= this.OnBl1TextModEntryChanged;
             }
 
             this._Bl1TextModEntries.Clear();
-            foreach (var entry in Bl1TextMods.LoadLibrary())
+            foreach (var entry in entries)
             {
                 entry.PropertyChanged += this.OnBl1TextModEntryChanged;
                 this._Bl1TextModEntries.Add(entry);
@@ -3352,7 +3616,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (this._SdkLoaded == false)
                 {
-                    this.RefreshSdkMods();
+                    this.EnsureSdkModsLoaded();
                 }
 
                 return this._SdkMods;
@@ -3380,6 +3644,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(SelectedSdkMod));
                 this.NotifyOfPropertyChange(nameof(SdkRawEditOpen));
                 this.RebuildSdkOptionRows();
+                this.NotifySdkEmptySettings();
                 this.NotifyOfPropertyChange(nameof(HasSelectedSdkMod));
                 this.NotifyOfPropertyChange(nameof(SdkSelectedHeaderText));
                 this.NotifyOfPropertyChange(nameof(SdkSelectedNoteText));
@@ -3392,6 +3657,47 @@ namespace Gibbed.Borderlands2.SaveEdit
         public bool HasSelectedSdkMod
         {
             get { return this._SelectedSdkMod != null; }
+        }
+
+        // 1.4.1: selecting a mod never shows a blank body.
+        // When no settings controls could be built, the raw
+        // editor opens by itself if a settings file exists;
+        // otherwise this plain-words line explains why there
+        // is nothing to edit.
+        public Visibility SdkEmptySettingsVisibility
+        {
+            get
+            {
+                return this._SelectedSdkMod != null &&
+                       this._AllSdkOptionRows.Count == 0 &&
+                       this._SdkRawEditOpen == false
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
+        public string SdkEmptySettingsText
+        {
+            get
+            {
+                if (this._SelectedSdkMod == null)
+                {
+                    return "";
+                }
+
+                if (this._SelectedSdkMod.SettingsPathKnown == false)
+                {
+                    return "This mod's settings path isn't known from its code, so there's nothing to edit here — change its settings in game.";
+                }
+
+                return "This mod has no editable settings yet — it hasn't written a settings file. Run it in game once so it creates one, or use Edit Raw Settings to write one by hand.";
+            }
+        }
+
+        private void NotifySdkEmptySettings()
+        {
+            this.NotifyOfPropertyChange(nameof(SdkEmptySettingsVisibility));
+            this.NotifyOfPropertyChange(nameof(SdkEmptySettingsText));
         }
 
         public string SdkSelectedHeaderText
@@ -3552,27 +3858,120 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Refresh button / after install or removal: drop
+        // this root's cache and rescan in the background.
         public void RefreshSdkMods()
         {
             this._SdkLoaded = true;
+            var root = this.ResolveSdkRoot(this.GamePatchGame);
+            if (root != null)
+            {
+                this._SdkModsCache.Remove(root);
+            }
 
-            // Borderlands 1: the root follows the edition
-            // selector (or a browsed override); enumeration
-            // and settings editing are the shared SdkMods
-            // engine — BL1's SDK uses the same mods_base
-            // settings format.
-            string exePath;
-            string root;
-            if (this.GamePatchGame == GameKind.Borderlands1)
+            this.EnsureSdkModsLoaded();
+        }
+
+        // Borderlands 1: the root follows the edition selector
+        // (or a browsed override); enumeration and settings
+        // editing are the shared SdkMods engine — BL1's SDK
+        // uses the same mods_base settings format.
+        private string ResolveSdkRoot(GameKind game)
+        {
+            if (this._SdkGameRoot != null)
             {
-                exePath = GamePatcher.FindBl1Exe(this.Bl1Edition);
-                root = this._SdkGameRoot ?? SdkMods.GameRootFromExe(exePath);
+                return this._SdkGameRoot;
             }
-            else
+
+            var exePath = game == GameKind.Borderlands1
+                ? GamePatcher.FindBl1Exe(this.Bl1Edition)
+                : SettingsViewModel.CurrentGameExePath(game);
+            return SdkMods.GameRootFromExe(exePath);
+        }
+
+        private void EnsureSdkModsLoaded()
+        {
+            this._SdkLoaded = true;
+            var root = this.ResolveSdkRoot(this.GamePatchGame);
+            List<SdkModInfo> cached;
+            if (root != null && this._SdkModsCache.TryGetValue(root, out cached) == true)
             {
-                exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
-                root = this._SdkGameRoot ?? SdkMods.GameRootFromExe(exePath);
+                this.ApplySdkMods(root, cached);
+                return;
             }
+
+            if (root == null ||
+                System.IO.Directory.Exists(SdkMods.SdkModsFolder(root)) == false)
+            {
+                this.ApplySdkMods(root, null);
+                return;
+            }
+
+            this.LoadSdkModsAsync(root);
+        }
+
+        private void LoadSdkModsAsyncForGame(GameKind game)
+        {
+            var root = this.ResolveSdkRoot(game);
+            if (root == null ||
+                System.IO.Directory.Exists(SdkMods.SdkModsFolder(root)) == false ||
+                this._SdkModsCache.ContainsKey(root) == true)
+            {
+                return;
+            }
+
+            this.LoadSdkModsAsync(root);
+        }
+
+        private void LoadSdkModsAsync(string root)
+        {
+            if (this._SdkScanning.Contains(root) == true)
+            {
+                if (string.Equals(this.ResolveSdkRoot(this.GamePatchGame), root, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    this.SetSdkLoading(true);
+                }
+
+                return;
+            }
+
+            this._SdkScanning.Add(root);
+            if (string.Equals(this.ResolveSdkRoot(this.GamePatchGame), root, StringComparison.OrdinalIgnoreCase) == true)
+            {
+                this.SetSdkLoading(true);
+            }
+
+            System.Threading.Tasks.Task.Factory.StartNew(() =>
+            {
+                List<SdkModInfo> mods;
+                try
+                {
+                    mods = SdkMods.EnumerateMods(root);
+                }
+                catch (Exception ex)
+                {
+                    ErrorLog.Log("SDK Mods background scan failed: " + root, ex);
+                    mods = new List<SdkModInfo>();
+                }
+
+                RunOnUiThread(() =>
+                {
+                    this._SdkScanning.Remove(root);
+                    this._SdkModsCache[root] = mods;
+                    if (string.Equals(this.ResolveSdkRoot(this.GamePatchGame), root, StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        this.SetSdkLoading(false);
+                        this.ApplySdkMods(root, mods);
+                    }
+                });
+            });
+        }
+
+        // mods == null means "no scan result" (no root, or no
+        // sdk_mods folder): the status line explains, the list
+        // stays empty.
+        private void ApplySdkMods(string root, List<SdkModInfo> mods)
+        {
             this._SdkMods.Clear();
             if (root == null)
             {
@@ -3580,26 +3979,22 @@ namespace Gibbed.Borderlands2.SaveEdit
                     ? "No game folder yet — Borderlands 1 was not found on this PC (Steam), or browse for the folder here."
                     : "No game folder yet — set the exe in the Game Patches card above, or browse for the folder here.";
             }
+            else if (mods == null)
+            {
+                this._SdkStatusText = this.GamePatchGame == GameKind.Borderlands1
+                    ? "No sdk_mods folder in " + root + " yet — use Install SDK above, then Refresh."
+                    : "No sdk_mods folder in " + root + " — install the SDK (bl-sdk) in the game first, then Refresh.";
+            }
             else
             {
-                var folder = SdkMods.SdkModsFolder(root);
-                if (System.IO.Directory.Exists(folder) == false)
+                foreach (var mod in mods)
                 {
-                    this._SdkStatusText = this.GamePatchGame == GameKind.Borderlands1
-                        ? "No sdk_mods folder in " + root + " yet — use Install SDK above, then Refresh."
-                        : "No sdk_mods folder in " + root + " — install the SDK (bl-sdk) in the game first, then Refresh.";
+                    this._SdkMods.Add(mod);
                 }
-                else
-                {
-                    foreach (var mod in SdkMods.EnumerateMods(root))
-                    {
-                        this._SdkMods.Add(mod);
-                    }
 
-                    this._SdkStatusText = this._SdkMods.Count == 0
-                        ? "sdk_mods found, but no mods in it yet."
-                        : "Found " + this._SdkMods.Count + " mod(s). Pick one to edit its settings.";
-                }
+                this._SdkStatusText = this._SdkMods.Count == 0
+                    ? "sdk_mods found, but no mods in it yet."
+                    : "Found " + this._SdkMods.Count + " mod(s). Pick one to edit its settings.";
             }
 
             if (this._SelectedSdkMod != null && this._SdkMods.Contains(this._SelectedSdkMod) == false)
@@ -3615,6 +4010,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(Bl1SdkStateText));
             this.NotifyOfPropertyChange(nameof(SelectedSdkMod));
             this.NotifyOfPropertyChange(nameof(HasSelectedSdkMod));
+            this.NotifySdkEmptySettings();
         }
 
         public void BrowseSdkGameFolder()
@@ -3659,6 +4055,30 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.ApplySdkSearchFilter();
+
+            // 1.4.1: no controls could be built — if the mod
+            // has a settings file, open the raw editor on it
+            // instead of leaving a blank body.
+            if (this._AllSdkOptionRows.Count == 0 &&
+                this._SelectedSdkMod.SettingsPathKnown == true &&
+                this._SelectedSdkMod.SettingsPath != null &&
+                System.IO.File.Exists(this._SelectedSdkMod.SettingsPath) == true)
+            {
+                this._SdkRawEditOpen = true;
+                try
+                {
+                    this._SdkRawText = System.IO.File.ReadAllText(this._SelectedSdkMod.SettingsPath);
+                }
+                catch
+                {
+                    this._SdkRawText = "";
+                }
+
+                this.NotifyOfPropertyChange(nameof(SdkRawText));
+                this.NotifyOfPropertyChange(nameof(SdkRawEditOpen));
+            }
+
+            this.NotifySdkEmptySettings();
         }
 
         private void AddSdkOptionRows(SdkOption option, JsonObject settings, int depth)
@@ -3741,6 +4161,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.NotifyOfPropertyChange(nameof(SdkRawEditOpen));
+            this.NotifySdkEmptySettings();
         }
 
         public void SaveSdkRawSettings()
@@ -3878,6 +4299,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     internal sealed class TextModCategoryRow : PropertyChangedBase
     {
         private readonly TextModEntry _Entry;
+        private bool _IsExpanded;
 
         public TextModCategoryRow(TextModEntry entry, TextModCategory category, int depth)
         {
@@ -3889,6 +4311,22 @@ namespace Gibbed.Borderlands2.SaveEdit
         public TextModCategory Category { get; private set; }
 
         public int Depth { get; private set; }
+
+        public ObservableCollection<TextModCategoryRow> Children { get; } =
+            new ObservableCollection<TextModCategoryRow>();
+
+        public bool IsExpanded
+        {
+            get { return this._IsExpanded; }
+            set
+            {
+                if (this._IsExpanded != value)
+                {
+                    this._IsExpanded = value;
+                    this.NotifyOfPropertyChange(nameof(IsExpanded));
+                }
+            }
+        }
 
         public string DisplayText
         {
@@ -3928,6 +4366,15 @@ namespace Gibbed.Borderlands2.SaveEdit
         public void RefreshState()
         {
             this.NotifyOfPropertyChange(nameof(IsChecked));
+        }
+
+        public void RefreshStateRecursive()
+        {
+            this.RefreshState();
+            foreach (var child in this.Children)
+            {
+                child.RefreshStateRecursive();
+            }
         }
     }
 
@@ -4205,6 +4652,15 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                     return new JsonString(this._TextValue);
                 default:
+                    // 1.4.1: an untouched string stays a string
+                    // (raw-text parsing would turn "5" into a
+                    // number and mark the row dirty).
+                    var loadedString = this._LoadedValue as JsonString;
+                    if (loadedString != null && loadedString.Value == this._TextValue)
+                    {
+                        return this._LoadedValue;
+                    }
+
                     return ParseRawTextValue(this._TextValue, this._LoadedValue);
             }
         }

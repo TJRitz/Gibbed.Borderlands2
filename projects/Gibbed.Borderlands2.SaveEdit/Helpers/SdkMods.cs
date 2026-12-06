@@ -241,6 +241,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                     info.IsLegacy = Regex.IsMatch(head, @"from (\.\.ModMenu|Mods(\.\S+)?) import|BL2MOD\):");
                 }
 
+                // 1.4.1: legacy detection above reads only the
+                // head of __init__.py. A legacy mod whose import
+                // sits deeper (or is spelled differently) was
+                // parsed as modern, yielded zero options, and
+                // showed a blank settings body. Calling the
+                // ModMenu option classes anywhere in the sources
+                // is legacy enough.
+                if (info.IsLegacy == false &&
+                    Regex.IsMatch(text, @"Options\.(Boolean|Slider|Spinner|Keybind)\s*\(") == true)
+                {
+                    info.IsLegacy = true;
+                }
+
                 ParseMetadata(text, sources, info);
                 ParseSettingsOverride(text, info, gameRoot);
                 if (info.IsLegacy == true)
@@ -252,9 +265,26 @@ namespace Gibbed.Borderlands2.SaveEdit
                     ParseOptions(text, info);
                 }
 
+                if (info.Options.Count == 0 && info.Keybinds.Count == 0)
+                {
+                    // Detection is a guess either way; try the
+                    // other parser before giving up on controls.
+                    if (info.IsLegacy == true)
+                    {
+                        ParseOptions(text, info);
+                    }
+                    else
+                    {
+                        ParseLegacyOptions(text, info);
+                    }
+                }
+
                 if (info.Options.Count == 0 && info.Keybinds.Count == 0 && info.IsInfrastructure == false)
                 {
-                    info.ParseNote = "No options could be read from the mod's code (some mods build theirs at runtime) — use raw settings editing below.";
+                    if (SynthesizeOptionsFromSettings(info) == false)
+                    {
+                        info.ParseNote = "No options could be read from the mod's code (some mods build theirs at runtime) — use raw settings editing below.";
+                    }
                 }
             }
             catch (Exception ex)
@@ -1029,6 +1059,121 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 option.Path.Add(option.Identifier);
             }
+        }
+
+        // 1.4.1: last resort for mods whose options neither
+        // parser could read (runtime-built options, unusual
+        // code shapes): build editable controls from the
+        // settings file itself. Kinds come from the JSON
+        // values; saves merge by path exactly like parsed
+        // options, so unknown keys still survive.
+        private static bool SynthesizeOptionsFromSettings(SdkModInfo info)
+        {
+            string note;
+            var settings = LoadSettings(info, out note);
+            if (settings == null)
+            {
+                return false;
+            }
+
+            JsonValue section;
+            if (settings.TryGetValue("options", out section) == true)
+            {
+                var optionsObject = section as JsonObject;
+                if (optionsObject != null)
+                {
+                    foreach (var member in optionsObject.Members)
+                    {
+                        info.Options.Add(SynthesizeOption(member.Key, member.Value, false));
+                    }
+                }
+            }
+
+            if (settings.TryGetValue("keybinds", out section) == true)
+            {
+                var keybindsObject = section as JsonObject;
+                if (keybindsObject != null)
+                {
+                    foreach (var member in keybindsObject.Members)
+                    {
+                        info.Keybinds.Add(SynthesizeOption(member.Key, member.Value, true));
+                    }
+                }
+            }
+
+            if (info.Options.Count == 0 && info.Keybinds.Count == 0)
+            {
+                return false;
+            }
+
+            foreach (var option in info.Options)
+            {
+                AssignOptionPaths(option, new List<string>());
+            }
+
+            foreach (var keybind in info.Keybinds)
+            {
+                keybind.Path.Add(keybind.Identifier);
+            }
+
+            info.ParseNote = "Options read from the mod's settings file (its code didn't declare options the editor could read). Slider ranges are guessed — the number box beside each slider takes exact values.";
+            return true;
+        }
+
+        private static SdkOption SynthesizeOption(string key, JsonValue value, bool isKeybind)
+        {
+            var option = new SdkOption
+            {
+                Identifier = key,
+                DisplayName = key.Replace('_', ' '),
+                DefaultValue = value,
+                IsKeybind = isKeybind,
+            };
+
+            if (isKeybind == true)
+            {
+                option.Kind = SdkOptionKind.Keybind;
+                return option;
+            }
+
+            var boolean = value as JsonBool;
+            if (boolean != null)
+            {
+                option.Kind = SdkOptionKind.Bool;
+                return option;
+            }
+
+            var number = value as JsonNumber;
+            if (number != null)
+            {
+                option.Kind = SdkOptionKind.Slider;
+                option.IsInteger = number.Raw == null ||
+                    (number.Raw.IndexOf('.') < 0 &&
+                     number.Raw.IndexOf('e') < 0 &&
+                     number.Raw.IndexOf('E') < 0);
+                option.MinValue = number.Value < 0 ? number.Value * 2 : 0;
+                option.MaxValue = number.Value > 0 ? Math.Max(number.Value * 2, number.Value + 1) : 100;
+                option.Step = option.IsInteger == true ? 1 : 0.01;
+                return option;
+            }
+
+            var group = value as JsonObject;
+            if (group != null)
+            {
+                option.Kind = SdkOptionKind.Grouped;
+                foreach (var member in group.Members)
+                {
+                    option.Children.Add(SynthesizeOption(member.Key, member.Value, false));
+                }
+
+                return option;
+            }
+
+            // Strings, arrays and anything else edit as raw
+            // text; saving parses the text back to JSON, so
+            // the value's shape survives.
+            option.Kind = SdkOptionKind.Unknown;
+            return option;
         }
 
         // ---- Python literal helpers ----

@@ -813,7 +813,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var name = string.IsNullOrEmpty(path) == true
                 ? "this save"
                 : Path.GetFileName(path);
-            var result = MessageBox.Show(
+            var result = ThemedMessageBox.Show(
                 "You have unsaved changes to " + name + ".\n\nSave them before " + action + "?",
                 "Unsaved changes",
                 MessageBoxButton.YesNoCancel,
@@ -855,7 +855,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     if (GameRunningCheck.IsGameExeRunning(
                             Path.GetFileNameWithoutExtension(
                                 GameModules.Current.ExeFileName)) == true &&
-                        MessageBox.Show(
+                        ThemedMessageBox.Show(
                             GameRunningCheck.SaveWarning(
                                 GameModules.Current.DisplayName, path),
                             GameModules.Current.DisplayName + " is running",
@@ -886,7 +886,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     if (GameRunningCheck.IsGameExeRunning(
                             Path.GetFileNameWithoutExtension(
                                 GameModules.Current.ExeFileName)) == true &&
-                        MessageBox.Show(
+                        ThemedMessageBox.Show(
                             GameRunningCheck.SaveWarning(
                                 GameModules.Current.DisplayName, path),
                             GameModules.Current.DisplayName + " is running",
@@ -911,7 +911,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             catch (Exception e)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     $"An exception was thrown (press Ctrl+C to copy):\n\n{e}",
                     "Error",
                     MessageBoxButton.OK,
@@ -997,6 +997,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 GameModules.SetCurrent(kind);
+                // 1.4.1: Mods cards follow the shell's game
+                // (they used to keep showing the previous
+                // game's mods after a switch).
+                if (this._Mods != null)
+                {
+                    this._Mods.FollowCurrentGame();
+                }
+
                 this.NotifyOfPropertyChange(nameof(GameIndex));
                 this.NotifyOfPropertyChange(nameof(CurrentGameName));
                 this.NotifyOfPropertyChange(nameof(PlayerClasses));
@@ -1031,6 +1039,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         private void ApplyDetectedGame(SaveFile saveFile)
         {
             GameModules.SetCurrent(saveFile.Game);
+            if (this._Mods != null)
+            {
+                this._Mods.FollowCurrentGame();
+            }
+
             this.NotifyOfPropertyChange(nameof(GameIndex));
             this.NotifyOfPropertyChange(nameof(CurrentGameName));
             this.NotifyOfPropertyChange(nameof(PlayerClasses));
@@ -1907,6 +1920,54 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        private bool IsCurrentlyOpenSave(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName) == true)
+            {
+                return false;
+            }
+
+            string openPath = null;
+            if (this._Bl1SaveGame != null)
+            {
+                openPath = this._Bl1SavePath;
+            }
+            else if (this.SaveFile != null)
+            {
+                openPath = this.SavePath;
+            }
+
+            if (string.IsNullOrEmpty(openPath) == true)
+            {
+                return false;
+            }
+
+            try
+            {
+                return string.Equals(
+                    Path.GetFullPath(openPath),
+                    Path.GetFullPath(fileName),
+                    StringComparison.OrdinalIgnoreCase) == true;
+            }
+            catch
+            {
+                return string.Equals(openPath, fileName, StringComparison.OrdinalIgnoreCase) == true;
+            }
+        }
+
+        // "Bring to front" for the already-open save: if a
+        // non-save section (Mods, Updates, Settings, Error
+        // Log) is showing, jump back to the save's Character
+        // section. Save sections stay exactly where they are —
+        // the editing session is untouched.
+        private void BringOpenSaveToFront()
+        {
+            if (this._SelectedSectionIndex > SectionProfile)
+            {
+                this.IsGeneralSelected = true;
+            }
+        }
+
         public IEnumerable<IResult> ReadSave()
         {
             string fileName = null;
@@ -1922,7 +1983,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 yield break;
             }
 
-            foreach (var result in this.OpenSaveFromPath(fileName, platform))
+            foreach (var result in this.OpenSaveFromPath(fileName, platform, explicitReopen: true))
             {
                 yield return result;
             }
@@ -1939,9 +2000,53 @@ namespace Gibbed.Borderlands2.SaveEdit
         // identically.
         public IEnumerable<IResult> OpenSaveFromPath(string fileName, Platform platform)
         {
+            foreach (var result in this.OpenSaveFromPath(fileName, platform, explicitReopen: false))
+            {
+                yield return result;
+            }
+        }
+
+        private IEnumerable<IResult> OpenSaveFromPath(string fileName, Platform platform, bool explicitReopen)
+        {
+            // 1.4.1: opening the save that is already open used
+            // to reload it from disk, discarding the editing
+            // session — and any unsaved changes with it, without
+            // the user meaning to. Now it just brings the open
+            // save to front. Picking the same file in the Open
+            // dialog is an explicit reopen: with unsaved changes
+            // it goes through the guard first, and only a
+            // Save/Discard answer reloads.
+            var guardDone = false;
+            if (this.IsCurrentlyOpenSave(fileName) == true)
+            {
+                if (explicitReopen == true && this.IsSaveDirty == true)
+                {
+                    if (this.ConfirmDiscardChanges("reopening this save") == false)
+                    {
+                        yield break;
+                    }
+
+                    guardDone = true;
+                }
+                else
+                {
+                    if (this.IsSaveDirty == true)
+                    {
+                        yield return new ThemedMessageBoxResult(
+                            Path.GetFileName(fileName) + " is already open with unsaved changes — showing it now instead of reloading it and losing them.",
+                            "Already open")
+                            .WithIcon(MessageBoxImage.Information);
+                    }
+
+                    this.BringOpenSaveToFront();
+                    yield break;
+                }
+            }
+
             // Opening replaces whatever is open; unsaved
             // changes get their save/discard/cancel first.
-            if (this.ConfirmDiscardChanges("opening another save") == false)
+            if (guardDone == false &&
+                this.ConfirmDiscardChanges("opening another save") == false)
             {
                 yield break;
             }
@@ -2008,17 +2113,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                 })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveFormatException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveCorruptionException>().Execute(
-                    x => new MyMessageBox($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -2033,7 +2138,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // with it instead of prompting on close.
                 this.CaptureSaveBaseline();
                 yield return
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         "Your save file was set as 'Badass Mode', and this has now been cleared.\n\n" +
                         "See http://bit.ly/graveyardsav for more details.",
                         "Information")
@@ -2069,7 +2174,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     if (preservedCount == 0)
                     {
                         yield return
-                            new MyMessageBox(message, "Safe Load — modded content")
+                            new ThemedMessageBoxResult(message, "Safe Load — modded content")
                                 .WithIcon(MessageBoxImage.Information);
                     }
                     else
@@ -2078,7 +2183,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         do
                         {
                             yield return
-                                new MyMessageBox(
+                                new ThemedMessageBoxResult(
                                     message +
                                     "\n\nRemove the custom gear from your save? No (the default) keeps it exactly as stored; Yes removes it." +
                                     (result != MessageBoxResult.Cancel
@@ -2122,7 +2227,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                                 if (MyClipboard.SetText(sb.ToString()) != MyClipboard.Result.Success)
                                 {
-                                    MessageBox.Show("Clipboard failure.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                                    ThemedMessageBox.Show("Clipboard failure.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                                 }
                             }
                         }
@@ -2140,13 +2245,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             if (this.SaveFile == null || string.IsNullOrEmpty(this.SavePath) == true)
             {
-                yield return new MyMessageBox("No save file is open to reload.", "Reload")
+                yield return new ThemedMessageBoxResult("No save file is open to reload.", "Reload")
                     .WithIcon(MessageBoxImage.Information);
                 yield break;
             }
 
             var result = MessageBoxResult.No;
-            yield return new MyMessageBox(
+            yield return new ThemedMessageBoxResult(
                     "Reload the save from disk? Any unsaved changes will be lost.",
                     "Reload")
                 .WithButton(MessageBoxButton.YesNo)
@@ -2196,24 +2301,24 @@ namespace Gibbed.Borderlands2.SaveEdit
                     reloaded = true;
                 })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new MyMessageBox($"Failed to reload save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to reload save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveFormatException>().Execute(
-                    x => new MyMessageBox($"Failed to reload save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to reload save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveCorruptionException>().Execute(
-                    x => new MyMessageBox($"Failed to reload save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to reload save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
 
             if (reloaded == true)
             {
-                yield return new MyMessageBox("Save reloaded from disk.", "Reload")
+                yield return new ThemedMessageBoxResult("Save reloaded from disk.", "Reload")
                     .WithIcon(MessageBoxImage.Information);
             }
         }
@@ -2232,7 +2337,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             // save" - the Hybrid tab's Save button asks too.
             if (SettingsViewModel.CurrentConfirmBeforeOverwrite == true)
             {
-                if (MessageBox.Show(
+                if (ThemedMessageBox.Show(
                         "Save over this file?\n\n" + this.SavePath,
                         "Save",
                         MessageBoxButton.YesNo,
@@ -2252,7 +2357,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     Path.GetFileNameWithoutExtension(
                         GameModules.Current.ExeFileName)) == true)
             {
-                if (MessageBox.Show(
+                if (ThemedMessageBox.Show(
                         GameRunningCheck.SaveWarning(
                             GameModules.Current.DisplayName, this.SavePath),
                         GameModules.Current.DisplayName + " is running",
@@ -2275,7 +2380,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             catch (Exception e)
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     $"An exception was thrown (press Ctrl+C to copy):\n\n{e}",
                     "Error",
                     MessageBoxButton.OK,
@@ -2301,6 +2406,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             try
             {
                 GameModules.SetCurrent(GameKind.Borderlands1);
+                if (this._Mods != null)
+                {
+                    this._Mods.FollowCurrentGame();
+                }
+
                 this.NotifyOfPropertyChange(nameof(GameIndex));
                 this.NotifyOfPropertyChange(nameof(CurrentGameName));
                 this.NotifyOfPropertyChange(nameof(PlayerClasses));
@@ -2364,7 +2474,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var result = MessageBoxResult.No;
                 yield return
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         "Save over this file?\n\n" + savePath,
                         "Save")
                         .WithButton(MessageBoxButton.YesNo)
@@ -2384,7 +2494,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var saveAnyway = MessageBoxResult.No;
                 yield return
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         GameRunningCheck.SaveWarning(
                             GameModules.Current.DisplayName, savePath),
                         GameModules.Current.DisplayName + " is running")
@@ -2407,7 +2517,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue()
                 .Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -2445,7 +2555,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var result = MessageBoxResult.No;
                 yield return
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         "Save over this file?\n\n" + savePath,
                         "Save")
                         .WithButton(MessageBoxButton.YesNo)
@@ -2467,7 +2577,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var saveAnyway = MessageBoxResult.No;
                 yield return
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         GameRunningCheck.SaveWarning(
                             GameModules.Current.DisplayName, savePath),
                         GameModules.Current.DisplayName + " is running")
@@ -2491,7 +2601,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue()
                 .Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -2548,7 +2658,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var result = MessageBoxResult.No;
                 yield return
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         "Save over this file?\n\n" + savePath,
                         "Save")
                         .WithButton(MessageBoxButton.YesNo)
@@ -2572,7 +2682,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var saveAnyway = MessageBoxResult.No;
                 yield return
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         GameRunningCheck.SaveWarning(
                             GameModules.Current.DisplayName, savePath),
                         GameModules.Current.DisplayName + " is running")
@@ -2600,7 +2710,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue()
                 .Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -2681,7 +2791,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     .Rescue()
                     .Execute(
                         x =>
-                        new MyMessageBox(
+                        new ThemedMessageBoxResult(
                             $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                             "Error")
                             .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -2772,7 +2882,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue()
                 .Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -2936,17 +3046,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.ProfileFile = profileFile;
                 })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new MyMessageBox($"Failed to load profile: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load profile: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveFormatException>().Execute(
-                    x => new MyMessageBox($"Failed to load profile: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load profile: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<FileFormats.SaveCorruptionException>().Execute(
-                    x => new MyMessageBox($"Failed to load profile: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult($"Failed to load profile: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -2975,7 +3085,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var saveAnyway = MessageBoxResult.No;
                 yield return
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         GameRunningCheck.ProfileWarning(
                             profileModule.DisplayName, profilePath),
                         profileModule.DisplayName + " is running")
@@ -3023,7 +3133,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue()
                 .Execute(
                     x =>
-                    new MyMessageBox(
+                    new ThemedMessageBoxResult(
                         $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
                         "Error")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
@@ -3048,7 +3158,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 SteamCloudCheck.CloudWarning(),
                 "Steam Cloud can undo this save",
                 MessageBoxButton.OK,
@@ -3155,7 +3265,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "unused slot on the General tab so it does not " +
                 "clash with a character already on that console.");
 
-            return MessageBox.Show(
+            return ThemedMessageBox.Show(
                        sb.ToString(),
                        "DLC this console never got",
                        MessageBoxButton.YesNo,

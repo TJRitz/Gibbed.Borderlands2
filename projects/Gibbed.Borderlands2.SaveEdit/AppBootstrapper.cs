@@ -130,6 +130,25 @@ namespace Gibbed.Borderlands2.SaveEdit
                 base.OnStartup(sender, e);
                 GameInfo.InfoManager.Touch();
 
+                // Added 2026-12-06 (1.4.1): scan the mod
+                // libraries in the background at startup
+                // (Terry's approach) so the Mods section opens
+                // instantly instead of freezing while it parses
+                // big mod packs. The scans run off the UI
+                // thread and never delay the main window.
+                try
+                {
+                    var mods = this._Container.GetExportedValue<ModsViewModel>();
+                    if (mods != null)
+                    {
+                        mods.BeginBackgroundScans();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ErrorLog.Log("Mods background scan startup failed", ex);
+                }
+
                 // Added 2026-11-30 (TJRitz fork): silent update check
                 // on launch. It only ever speaks up on the Updates tab,
                 // and only when a new version is actually available - a
@@ -154,7 +173,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 Execute.OnUIThread(() =>
                 {
-                    if (MessageBox.Show(
+                    if (ThemedMessageBox.Show(
                     @"A compositon exception has occured during startup.
 
 This generally indicates you have run the save editor from a
@@ -166,7 +185,7 @@ Choose Cancel to show the error information.",
                     MessageBoxButton.OKCancel,
                     MessageBoxImage.Error) == MessageBoxResult.Cancel)
                     {
-                        MessageBox.Show(
+                        ThemedMessageBox.Show(
                             $"An exception was thrown during startup (press Ctrl+C to copy):\n\n{ex}",
                             "Error",
                             MessageBoxButton.OK,
@@ -179,7 +198,7 @@ Choose Cancel to show the error information.",
             {
                 Execute.OnUIThread(() =>
                 {
-                    MessageBox.Show(
+                    ThemedMessageBox.Show(
                     $"An exception was thrown during startup (press Ctrl+C to copy):\n\n{ex}",
                     "Error",
                     MessageBoxButton.OK,
@@ -193,7 +212,7 @@ Choose Cancel to show the error information.",
         {
             Execute.OnUIThread(() =>
             {
-                MessageBox.Show(
+                ThemedMessageBox.Show(
                     $"An unhandled exception was thrown (press Ctrl+C to copy):\n\n{e.Exception}",
                     "Error",
                     MessageBoxButton.OK,

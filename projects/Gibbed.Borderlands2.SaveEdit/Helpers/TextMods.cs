@@ -201,43 +201,77 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // 0 = off, 1 = partial, 2 = on (derived from the
         // disabled set, BLCMM-style).
+        //
+        // 1.4.1: states are computed once per tick change in a
+        // single bottom-up pass and cached by path. The old
+        // per-call subtree walk made every row bind (and every
+        // toggle refresh) O(categories x commands) — the lag
+        // Terry felt on UCP's 3,055 categories. Semantics are
+        // identical: off when the category or an ancestor is
+        // disabled; on when nothing in the subtree is disabled;
+        // partial when something deploys but part is off.
+        private Dictionary<string, int> _CategoryStateCache;
+
         public int CategoryState(TextModCategory category)
         {
-            if (this.IsCategoryDisabled(category.Path) == true)
+            if (this._CategoryStateCache == null)
             {
-                return 0;
+                this._CategoryStateCache = new Dictionary<string, int>();
+                if (this.Root != null)
+                {
+                    bool anyDisabled, anyDeployable;
+                    this.ComputeCategoryStates(this.Root, false, out anyDisabled, out anyDeployable);
+                }
             }
 
-            var anyDisabled = false;
-            var anyDeployable = false;
-            foreach (var node in category.SelfAndDescendants())
-            {
-                if (this.DisabledCategories.Contains(node.Path) == true)
-                {
-                    anyDisabled = true;
-                }
+            int state;
+            return this._CategoryStateCache.TryGetValue(category.Path ?? string.Empty, out state) == true
+                ? state
+                : 0;
+        }
 
-                if (this.IsCategoryDisabled(node.Path) == false)
+        private void ComputeCategoryStates(
+            TextModCategory node,
+            bool ancestorDisabled,
+            out bool anyDisabled,
+            out bool anyDeployable)
+        {
+            var disabledHere = ancestorDisabled ||
+                this.DisabledCategories.Contains(node.Path);
+            anyDisabled = this.DisabledCategories.Contains(node.Path);
+            anyDeployable = false;
+            if (disabledHere == false)
+            {
+                foreach (var command in node.Commands)
                 {
-                    foreach (var command in node.Commands)
+                    if (command.EnabledInFile == true &&
+                        (command.Kind == TextModCommandKind.Set ||
+                         command.Kind == TextModCommandKind.SetCmp ||
+                         command.Kind == TextModCommandKind.Hotfix))
                     {
-                        if (command.EnabledInFile == true &&
-                            (command.Kind == TextModCommandKind.Set ||
-                             command.Kind == TextModCommandKind.SetCmp ||
-                             command.Kind == TextModCommandKind.Hotfix))
-                        {
-                            anyDeployable = true;
-                        }
+                        anyDeployable = true;
+                        break;
                     }
                 }
             }
 
-            if (anyDisabled == false)
+            foreach (var child in node.Children)
             {
-                return 2;
+                bool childDisabled, childDeployable;
+                this.ComputeCategoryStates(child, disabledHere, out childDisabled, out childDeployable);
+                anyDisabled = anyDisabled || childDisabled;
+                anyDeployable = anyDeployable || childDeployable;
             }
 
-            return anyDeployable == true ? 1 : 0;
+            this._CategoryStateCache[node.Path ?? string.Empty] =
+                disabledHere == true ? 0 :
+                anyDisabled == false ? 2 :
+                anyDeployable == true ? 1 : 0;
+        }
+
+        private void InvalidateCategoryStates()
+        {
+            this._CategoryStateCache = null;
         }
 
         public bool IsCategoryDisabled(string path)
@@ -297,6 +331,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.DisabledCategories.Add(category.Path);
             }
 
+            this.InvalidateCategoryStates();
             this.NotifyOfPropertyChange(nameof(TickedSummary));
         }
     }
