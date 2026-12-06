@@ -84,7 +84,19 @@
         </TextBlock>
         <StackPanel Grid.Row="3"
                     Margin="4">
-                                                <Expander Header="What's new in v1.4.1" IsExpanded="True" Margin="0,4,0,4">
+                                                <Expander Header="What's new in v1.4.2" IsExpanded="True" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="Update loop fixed" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Fixed an update loop: the 1.4.1 build still called itself 1.4.0 inside, so the updater kept offering 1.4.1 forever. The editor now also reads its version from its own file name, so a forgotten version bump can never loop again." />
+                    </TextBlock>
+                    <TextBlock Text="Patch notes show the five most recent versions again" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— This page listed seven versions with 1.3.0 twice: the 1.4.0 notes had landed under a second copy of the 1.3.0 heading, and 1.1.1 and 1.1.0 never rolled down. The two 1.3.0 entries are merged into one, the stranded 1.4.0 notes are back under 1.4.0, and everything older than the five most recent lives under Older Versions — no duplicates, no extras." />
+                    </TextBlock>
+                </StackPanel>
+            </Expander>
+                                                <Expander Header="What's new in v1.4.1" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Panels load again" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
@@ -257,7 +269,9 @@
                     </TextBlock>
                 </StackPanel>
             </Expander>
-                        <Expander Header="What's new in v1.1.2" IsExpanded="False" Margin="0,4,0,4">
+                        <Expander Header="Older Versions" IsExpanded="False" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+<Expander Header="What's new in v1.1.2" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="The stat card works again" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
@@ -265,8 +279,6 @@
                     </TextBlock>
                 </StackPanel>
             </Expander>
-                        <Expander Header="Older Versions" IsExpanded="False" Margin="0,4,0,4">
-                <StackPanel Margin="4,2,0,0">
 <Expander Header="What's new in v1.1.1" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Enhanced BL1 saves in the library" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />

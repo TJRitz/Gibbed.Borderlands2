@@ -11,6 +11,7 @@ those lines into that version's section.
 ## [1.4.2] - Unreleased
 
 ### Fixed
+- **Fixed an update loop**: the 1.4.1 build still called itself 1.4.0 inside, so the updater kept offering 1.4.1 forever. The editor now also reads its version from its own file name, so a forgotten version bump can never loop again.
 - **Patch notes show the five most recent versions again — no duplicates, no extras.** The Updates page listed seven versions with 1.3.0 twice: the 1.4.0 notes had landed under a second copy of the 1.3.0 heading, and 1.1.1 and 1.1.0 never rolled down. The two 1.3.0 entries are merged into one, the stranded 1.4.0 notes are back under 1.4.0 (with the dropdown-scrolling, themed title bars and stat-card recheck notes that were missing), 1.4.1 sits on top, and 1.1.1 and 1.1.0 live under Older Versions where they belong. Five up front, everything older one dropdown away — the way it was always meant to read.
 
 ## [1.4.1] - 2026-12-06

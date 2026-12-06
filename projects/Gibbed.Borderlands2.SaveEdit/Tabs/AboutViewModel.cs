@@ -56,7 +56,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public string CurrentVersionText
         {
-            get { return "You are on version " + AppInfo.CurrentVersion; }
+            get { return "You are on version " + AppInfo.EffectiveVersion; }
         }
 
         public string UpdateStatus

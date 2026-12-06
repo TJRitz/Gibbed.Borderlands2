@@ -22,7 +22,9 @@
 
 // Added 2026-11-29 (TJRitz fork): the auto updater. It asks the GitHub
 // Releases API for the latest release, compares its tag (v1.0, v1.1, ...)
-// against AppInfo.CurrentVersion, and if a newer release exists it
+// against AppInfo.EffectiveVersion (the bumped constant, or the version
+// in the exe's own file name when that is higher — see AppInfo), and if
+// a newer release exists it
 // downloads the release exe and swaps it in with a small batch file — a
 // running exe cannot replace itself, so the batch file does the swap
 // after the app exits, then restarts the new exe. Only the exe is ever
@@ -169,7 +171,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         public static bool IsNewer(string latestTag)
         {
             int[] latest = ParseVersionParts(latestTag);
-            int[] current = ParseVersionParts(AppInfo.CurrentVersion);
+            int[] current = ParseVersionParts(AppInfo.EffectiveVersion);
             if (latest == null || current == null)
             {
                 return false;
@@ -487,7 +489,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return false;
                 }
 
-                string version = AppInfo.CurrentVersion;
+                string version = AppInfo.EffectiveVersion;
                 string renameLines = BuildRenameLines(exePath, folder, version);
                 if (renameLines.Contains("ren \"") == false)
                 {
