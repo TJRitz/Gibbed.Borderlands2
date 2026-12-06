@@ -246,8 +246,19 @@ namespace Gibbed.Borderlands2.SaveEdit
             // ExportData), so an untouched save still writes
             // back byte-identical. Any non-canonical pool a
             // modded save carries is kept after the eight.
+            //
+            // One row per pool name, first record wins: a
+            // save can carry duplicate records for one pool
+            // (build #595 multiplied them — see ExportData),
+            // and each duplicate used to become its own grid
+            // row (Terry's screenshot: Revolver, Rocket,
+            // Grenade repeating under the eight). Duplicate
+            // records stay in the save untouched — the row
+            // edits the first record only — so an untouched
+            // save still writes back byte-identical.
             this.AmmoPools.Clear();
             var shown = new HashSet<Bl1AmmoPool>();
+            var shownNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var definition in Bl1Data.AmmoPools)
             {
                 Bl1AmmoPool existing = null;
@@ -263,6 +274,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (existing != null)
                 {
                     shown.Add(existing);
+                    shownNames.Add(definition.Value);
                     this.AmmoPools.Add(new Bl1AmmoPoolRow(existing, true));
                 }
                 else
@@ -281,10 +293,21 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             foreach (var pool in save.AmmoPools)
             {
-                if (shown.Contains(pool) == false)
+                if (shown.Contains(pool) == true)
                 {
-                    this.AmmoPools.Add(new Bl1AmmoPoolRow(pool, true));
+                    continue;
                 }
+
+                if (shownNames.Add(pool.Pool ?? string.Empty) == false)
+                {
+                    // A duplicate record for a pool already
+                    // on the grid: no second row, and the
+                    // record itself is left exactly as the
+                    // save carries it.
+                    continue;
+                }
+
+                this.AmmoPools.Add(new Bl1AmmoPoolRow(pool, true));
             }
 
             this.EditionText = save.IsEnhanced == true
@@ -327,13 +350,24 @@ namespace Gibbed.Borderlands2.SaveEdit
             foreach (var row in this.AmmoPools)
             {
                 row.ExportData();
-                if (row.InSave == false && row.ShouldMaterialize == true)
+                if (row.InSave == false && row.ShouldMaterialize == true &&
+                    save.AmmoPools.Contains(row.PoolRecord) == false)
                 {
                     // A pool the save did not carry, edited by
                     // the user: it becomes a real record now.
                     // Untouched missing pools stay out, so an
                     // unedited save round-trips byte-identical.
+                    //
+                    // Materializing must be idempotent: this
+                    // export runs on every serialize, dirty
+                    // checks included, so the row is marked
+                    // in-save the moment its record lands.
+                    // Without the mark, every export appended
+                    // another copy of each edited missing pool
+                    // — build #595 wrote Terry's save full of
+                    // duplicate pool records.
                     save.AmmoPools.Add(row.PoolRecord);
+                    row.MarkMaterialized();
                 }
             }
         }
@@ -394,6 +428,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         // character has not picked up that ammo yet.
         public bool InSave { get; private set; }
 
+        // Called by ExportData the moment this row's record
+        // is added to the save, so a later export (the
+        // dirty check serializes too) never adds it twice.
+        public void MarkMaterialized()
+        {
+            this.InSave = true;
+        }
+
         public Bl1AmmoPool PoolRecord
         {
             get { return this._Pool; }
@@ -438,6 +480,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this._Remaining = value;
                     this.NotifyOfPropertyChange(nameof(Remaining));
                     this.NotifyOfPropertyChange(nameof(RemainingText));
+                    this.NotifyCapacity();
                 }
             }
         }
@@ -452,8 +495,92 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this._SduLevel = value;
                     this.NotifyOfPropertyChange(nameof(SduLevel));
                     this.NotifyOfPropertyChange(nameof(SduLevelText));
+                    this.NotifyCapacity();
                 }
             }
+        }
+
+        // How much this pool can hold at its SDU level
+        // (Bl1Data.TryGetAmmoCapacity, from the game's own
+        // pool definitions). "—" for a pool the game data
+        // does not name; no capacity is invented for those.
+        public string CapacityText
+        {
+            get
+            {
+                int capacity;
+                int maxCapacity;
+                return Bl1Data.TryGetAmmoCapacity(
+                    this._Pool.Pool, this._SduLevel, out capacity, out maxCapacity) == true
+                    ? GridNumberText.FormatCount(capacity)
+                    : "—";
+            }
+        }
+
+        // Plain-words clamp note, shown exactly when the
+        // typed amount is past what the pool holds. The
+        // game clamps Remaining to capacity on load
+        // (Terry's field test: 9999 at SDU 0 showed 200);
+        // the editor still writes the typed number — the
+        // note explains, it never rewrites.
+        public string CapacityNote
+        {
+            get
+            {
+                int capacity;
+                int maxCapacity;
+                if (Bl1Data.TryGetAmmoCapacity(
+                    this._Pool.Pool, this._SduLevel, out capacity, out maxCapacity) == false)
+                {
+                    return string.Empty;
+                }
+
+                if (this._Remaining <= capacity)
+                {
+                    return string.Empty;
+                }
+
+                var needed = Bl1Data.AmmoSduLevelNeeded(this._Pool.Pool, this._Remaining);
+                if (needed >= 0 && needed <= Bl1Data.AmmoSduMaxLevel)
+                {
+                    return "The game will clamp this to " + GridNumberText.FormatCount(capacity) +
+                        ". Raise the SDU level to " + GridNumberText.FormatCount(needed) +
+                        " to hold " + GridNumberText.FormatAmount(this._Remaining) + ".";
+                }
+
+                return "The game will clamp this to " + GridNumberText.FormatCount(capacity) +
+                    ". " + this.ShortName + " holds at most " +
+                    GridNumberText.FormatCount(maxCapacity) + ", at SDU level " +
+                    GridNumberText.FormatCount(Bl1Data.AmmoSduMaxLevel) + ".";
+            }
+        }
+
+        // "Ammo Repeater Pistol Pool" -> "Repeater Pistol"
+        // for note sentences; DisplayName keeps the full
+        // grid name.
+        private string ShortName
+        {
+            get
+            {
+                var name = this.DisplayName ?? string.Empty;
+                if (name.StartsWith("Ammo ", StringComparison.Ordinal) == true)
+                {
+                    name = name.Substring(5);
+                }
+
+                if (name.EndsWith(" Pool", StringComparison.Ordinal) == true)
+                {
+                    name = name.Substring(0, name.Length - 5);
+                }
+
+                return name;
+            }
+        }
+
+        private void NotifyCapacity()
+        {
+            this.NotifyOfPropertyChange(nameof(CapacityText));
+            this.NotifyOfPropertyChange(nameof(CapacityNote));
         }
 
         // The grid binds to text, never the raw float: the
@@ -476,6 +603,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 this.NotifyOfPropertyChange(nameof(RemainingText));
                 this.NotifyOfPropertyChange(nameof(Remaining));
+                this.NotifyCapacity();
             }
         }
 
@@ -492,6 +620,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 this.NotifyOfPropertyChange(nameof(SduLevelText));
                 this.NotifyOfPropertyChange(nameof(SduLevel));
+                this.NotifyCapacity();
             }
         }
 

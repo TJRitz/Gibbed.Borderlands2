@@ -176,6 +176,101 @@ namespace Gibbed.Borderlands2.GameInfo.Bl1
             return value > testedMax;
         }
 
+        // Ammo pool capacities, read from the game's own
+        // ResourcePoolDefinition data (Startup_INT.upk,
+        // verified 2026-12-06 against Terry's field test:
+        // his SDU-0 pools held exactly the base values).
+        // Each pool holds BaseMaxValue plus its per-SDU
+        // upgrade amount times the SDU level, and the game
+        // clamps the level to TotalUpgradeCount (6) when it
+        // computes capacity — ResourcePool.GetUpgradeLevel
+        // takes Min(level, TotalUpgradeCount), and
+        // SetUpgradeLevel rejects anything past it — so an
+        // SDU level above 6 buys nothing. The game also
+        // clamps Remaining down to capacity when a save
+        // loads: type 9999 at SDU 0 and the pool shows its
+        // base (200, 60, ...), not 9999. The editor never
+        // rewrites the typed number; it shows the capacity
+        // and explains the clamp (warn-only).
+        public const int AmmoSduMaxLevel = 6;
+
+        // (base, per-SDU-level amount), aligned with
+        // AmmoPools above: Repeater 200+100, Revolver
+        // 60+20, Patrol SMG 360+180, Combat Shotgun 80+20,
+        // Combat Rifle 280+140, Sniper Rifle 48+12, Rocket
+        // Launcher 24+8, Grenade 3+1. SDU-6 ceilings: 800,
+        // 180, 1440, 200, 1120, 120, 72, 9.
+        private static readonly int[][] _AmmoPoolCapacities =
+        {
+            new[] { 200, 100 },
+            new[] { 60, 20 },
+            new[] { 360, 180 },
+            new[] { 80, 20 },
+            new[] { 280, 140 },
+            new[] { 48, 12 },
+            new[] { 24, 8 },
+            new[] { 3, 1 },
+        };
+
+        // Capacity of a canonical pool at an SDU level
+        // (the level clamps to 0..6 the way the game
+        // clamps it), plus the pool's SDU-6 ceiling.
+        // False for a pool the game data does not name
+        // (modded saves) — no capacity is invented for
+        // those.
+        public static bool TryGetAmmoCapacity(
+            string poolPath, int sduLevel, out int capacity, out int maxCapacity)
+        {
+            capacity = 0;
+            maxCapacity = 0;
+            if (poolPath == null)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < AmmoPools.Length; i++)
+            {
+                if (string.Equals(poolPath, AmmoPools[i].Value, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    var level = ClampCapacity(sduLevel, AmmoSduMaxLevel);
+                    capacity = _AmmoPoolCapacities[i][0] + level * _AmmoPoolCapacities[i][1];
+                    maxCapacity = _AmmoPoolCapacities[i][0] + AmmoSduMaxLevel * _AmmoPoolCapacities[i][1];
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // The SDU level a pool needs to hold an amount:
+        // 0 when the base already covers it, otherwise
+        // the level whose capacity reaches it (which may
+        // be past 6 — the caller words that case with the
+        // pool's ceiling). -1 for an unknown pool.
+        public static int AmmoSduLevelNeeded(string poolPath, float remaining)
+        {
+            if (poolPath == null)
+            {
+                return -1;
+            }
+
+            for (var i = 0; i < AmmoPools.Length; i++)
+            {
+                if (string.Equals(poolPath, AmmoPools[i].Value, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    var over = (double)remaining - _AmmoPoolCapacities[i][0];
+                    if (over <= 0.0)
+                    {
+                        return 0;
+                    }
+
+                    return (int)Math.Ceiling(over / _AmmoPoolCapacities[i][1]);
+                }
+            }
+
+            return -1;
+        }
+
         // The four classes as New-character menu entries (the
         // shell's New dropdown binds PlayerClassDefinition).
         private static PlayerClassDefinition[] _NewCharacterClasses;
