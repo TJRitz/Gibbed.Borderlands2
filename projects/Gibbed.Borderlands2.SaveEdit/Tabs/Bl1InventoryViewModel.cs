@@ -123,6 +123,85 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.StatCardNote = computed != null
                 ? "Computed from the game's own formulas and the parts — verified against the extracted game code."
                 : "Totals of what the parts add.";
+
+            this.RefreshGodRoll(row, parts, obj);
+        }
+
+        // BL1 God-Roll verdict (1.4.3): scored off the computed
+        // card against the best legal build, refreshed with
+        // every part change like the BL2/TPS card.
+        private Bl1GodRollResult _GodRollResult;
+        private string _GodRollCacheKey;
+
+        private bool _ShowGodRoll;
+
+        public bool ShowGodRoll
+        {
+            get { return this._ShowGodRoll; }
+            private set
+            {
+                if (this._ShowGodRoll != value)
+                {
+                    this._ShowGodRoll = value;
+                    this.NotifyOfPropertyChange(nameof(ShowGodRoll));
+                }
+            }
+        }
+
+        private void RefreshGodRoll(Bl1ObjectRow row, string[] parts, Bl1Object obj)
+        {
+            try
+            {
+                var key = string.Join("|", parts) + "#" + obj.Quality + "#" +
+                    obj.LevelIndex + "#" + this.IsEnhanced + "#" + row.IsWeapon;
+                if (key != this._GodRollCacheKey)
+                {
+                    this._GodRollCacheKey = key;
+                    this._GodRollResult = Bl1GodRoll.Analyze(
+                        parts, row.IsWeapon == true, obj.Quality, obj.LevelIndex, this.IsEnhanced);
+                }
+
+                var result = this._GodRollResult;
+                if (result == null || result.Rated == false)
+                {
+                    this.ShowGodRoll = false;
+                    return;
+                }
+
+                this.StatLines.Add(new GearStatLine
+                {
+                    Label = "God Roll",
+                    Value = result.Rating + " — " +
+                        result.Percent.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "%",
+                    Detail = result.Detail,
+                });
+                this.ShowGodRoll = true;
+            }
+            catch
+            {
+                // A rating failure must never take the card down.
+                this.ShowGodRoll = false;
+            }
+        }
+
+        // One click gives the selected gear its best legal
+        // parts (1.4.3), same promise as the BL2/TPS button.
+        public void ApplyBestLegalBuild()
+        {
+            var result = this._GodRollResult;
+            if (result == null || result.Rated == false || result.BestPaths == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < result.BestPaths.Length && i < this.SlotEditors.Count; i++)
+            {
+                if (result.BestPaths[i] != null)
+                {
+                    this.SlotEditors[i].SelectedPath = result.BestPaths[i];
+                }
+            }
+
         }
 
         private void OnStatCardRowChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -673,31 +752,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         // from the manifest pools — every part stays changeable
         // afterwards in the slot editors below.
 
-        private bool _IsPickerOpen;
         private bool _PickerIsWeapon = true;
         private Bl1PickerEntryRow _SelectedPickerEntryRow;
         private Bl1PartEntry _SelectedPickerManufacturer;
         private int _PickerQuality;
         private int _PickerLevel = 1;
         private string _PickerStatusText = string.Empty;
-        private List<Bl1PickerGroup> _PickerWeaponGroups;
-        private List<Bl1PickerGroup> _PickerItemGroups;
-
-        public bool IsPickerOpen
-        {
-            get { return this._IsPickerOpen; }
-
-            set
-            {
-                if (this._IsPickerOpen == value)
-                {
-                    return;
-                }
-
-                this._IsPickerOpen = value;
-                this.NotifyOfPropertyChange(nameof(IsPickerOpen));
-            }
-        }
+        private List<Bl1PickerDlcGroup> _PickerWeaponDlcGroups;
+        private List<Bl1PickerDlcGroup> _PickerItemDlcGroups;
 
         public bool PickerIsWeapon
         {
@@ -712,59 +774,73 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 this._PickerIsWeapon = value;
                 this.NotifyOfPropertyChange(nameof(PickerIsWeapon));
-                this.NotifyOfPropertyChange(nameof(PickerGroups));
+                this.NotifyOfPropertyChange(nameof(PickerDlcGroups));
                 this.NotifyOfPropertyChange(nameof(PickerManufacturers));
                 this.SelectDefaultPickerEntry();
             }
         }
 
-        public List<Bl1PickerGroup> PickerGroups
+        // DLC-first grouping (1.4.3, Terry: like BL2's New
+        // Weapon picker — pick a DLC, see that DLC's gear).
+        // Weapon-type groups live inside each DLC group.
+        public List<Bl1PickerDlcGroup> PickerDlcGroups
         {
-            get { return this._PickerIsWeapon == true ? this.PickerWeaponGroups : this.PickerItemGroups; }
+            get { return this._PickerIsWeapon == true ? this.PickerWeaponDlcGroups : this.PickerItemDlcGroups; }
         }
 
-        private List<Bl1PickerGroup> PickerWeaponGroups
+        private List<Bl1PickerDlcGroup> PickerWeaponDlcGroups
         {
             get
             {
-                if (this._PickerWeaponGroups == null)
+                if (this._PickerWeaponDlcGroups == null)
                 {
-                    this._PickerWeaponGroups = BuildPickerGroups(Bl1PickerBuilder.GetWeaponEntries());
+                    this._PickerWeaponDlcGroups = BuildPickerDlcGroups(Bl1PickerBuilder.GetWeaponEntries());
                 }
 
-                return this._PickerWeaponGroups;
+                return this._PickerWeaponDlcGroups;
             }
         }
 
-        private List<Bl1PickerGroup> PickerItemGroups
+        private List<Bl1PickerDlcGroup> PickerItemDlcGroups
         {
             get
             {
-                if (this._PickerItemGroups == null)
+                if (this._PickerItemDlcGroups == null)
                 {
-                    this._PickerItemGroups = BuildPickerGroups(Bl1PickerBuilder.GetItemEntries());
+                    this._PickerItemDlcGroups = BuildPickerDlcGroups(Bl1PickerBuilder.GetItemEntries());
                 }
 
-                return this._PickerItemGroups;
+                return this._PickerItemDlcGroups;
             }
         }
 
-        private static List<Bl1PickerGroup> BuildPickerGroups(List<Bl1PickerBuilder.PickerEntry> entries)
+        private static List<Bl1PickerDlcGroup> BuildPickerDlcGroups(List<Bl1PickerBuilder.PickerEntry> entries)
         {
-            var groups = new List<Bl1PickerGroup>();
+            var dlcGroups = new List<Bl1PickerDlcGroup>();
             foreach (var entry in entries)
             {
-                var group = groups.FirstOrDefault(g => g.Name == entry.Group);
+                var dlcGroup = dlcGroups.FirstOrDefault(g => g.Name == entry.Dlc);
+                if (dlcGroup == null)
+                {
+                    dlcGroup = new Bl1PickerDlcGroup
+                    {
+                        Name = entry.Dlc,
+                        Order = entry.DlcOrder,
+                    };
+                    dlcGroups.Add(dlcGroup);
+                }
+
+                var group = dlcGroup.TypeGroups.FirstOrDefault(g => g.Name == entry.Group);
                 if (group == null)
                 {
                     group = new Bl1PickerGroup { Name = entry.Group };
-                    groups.Add(group);
+                    dlcGroup.TypeGroups.Add(group);
                 }
 
                 group.Entries.Add(new Bl1PickerEntryRow(entry));
             }
 
-            return groups;
+            return dlcGroups;
         }
 
         public Bl1PickerEntryRow SelectedPickerEntryRow
@@ -870,7 +946,10 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void SelectDefaultPickerEntry()
         {
-            var first = this.PickerGroups.SelectMany(g => g.Entries).FirstOrDefault();
+            var first = this.PickerDlcGroups
+                .SelectMany(d => d.TypeGroups)
+                .SelectMany(g => g.Entries)
+                .FirstOrDefault();
             this.SelectedPickerEntryRow = first;
         }
 
@@ -901,6 +980,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 manufacturers.FirstOrDefault();
         }
 
+        // 1.4.3 (Terry): the picker used to live in an
+        // "Add Weapon Or Item" expander under the toolbar — a
+        // second add route doing the toolbar buttons' job and
+        // pushing his gear down the page. The expander is gone;
+        // the toolbar buttons open the picker as a dialog, the
+        // way BL2's New Weapon flow opens its picker.
         public void AddWeapon()
         {
             this.PickerIsWeapon = true;
@@ -909,8 +994,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.SelectDefaultPickerEntry();
             }
 
-            this.IsPickerOpen = true;
-            this.PickerStatusText = "Pick a weapon type, then Add To Backpack.";
+            this.PickerStatusText = "Pick a DLC, then a weapon type, then Add To Backpack.";
+            this.ShowPickerDialog();
         }
 
         public void AddItem()
@@ -921,18 +1006,29 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.SelectDefaultPickerEntry();
             }
 
-            this.IsPickerOpen = true;
-            this.PickerStatusText = "Pick an item type, then Add To Backpack.";
+            this.PickerStatusText = "Pick a DLC, then an item type, then Add To Backpack.";
+            this.ShowPickerDialog();
         }
 
-        public void AddFromPicker()
+        private void ShowPickerDialog()
+        {
+            var window = new Bl1PickerWindow(this)
+            {
+                Owner = System.Windows.Application.Current.MainWindow,
+            };
+            window.ShowDialog();
+        }
+
+        // Returns true when gear was added (the dialog closes);
+        // false keeps the dialog open with the reason showing.
+        public bool AddFromPicker()
         {
             var row = this._SelectedPickerEntryRow;
             var manufacturer = this._SelectedPickerManufacturer;
             if (row == null || manufacturer == null)
             {
                 this.PickerStatusText = "Pick a type and a manufacturer first.";
-                return;
+                return false;
             }
 
             if (row.Entry.IsWeapon == true)
@@ -943,7 +1039,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.Weapons.Add(weaponRow);
                 this.SelectedRow = weaponRow;
                 this.PickerStatusText = "Added " + weaponRow.DisplayName + " to the backpack. " +
-                    "Every part can still be changed below.";
+                    "Every part can still be changed in the slot editors.";
             }
             else
             {
@@ -953,10 +1049,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.Items.Add(itemRow);
                 this.SelectedRow = itemRow;
                 this.PickerStatusText = "Added " + itemRow.DisplayName + " to the backpack. " +
-                    "Every part can still be changed below.";
+                    "Every part can still be changed in the slot editors.";
             }
 
             this.RefreshCounts();
+            return true;
         }
 
         private void RefreshCounts()
@@ -1258,6 +1355,35 @@ namespace Gibbed.Borderlands2.SaveEdit
     {
         public string Name { get; set; }
         public List<Bl1PickerEntryRow> Entries { get; } = new List<Bl1PickerEntryRow>();
+
+        public string HeaderText
+        {
+            get { return this.Name + " (" + this.Entries.Count + ")"; }
+        }
+    }
+
+    // Top level of the BL1 picker (1.4.3): one group per DLC,
+    // weapon/item type groups inside it — BL2's picker shape.
+    internal class Bl1PickerDlcGroup : PropertyChangedBase
+    {
+        public string Name { get; set; }
+        public int Order { get; set; }
+        public List<Bl1PickerGroup> TypeGroups { get; } = new List<Bl1PickerGroup>();
+
+        public string HeaderText
+        {
+            get
+            {
+                var count = this.TypeGroups.Sum(g => g.Entries.Count);
+                return this.Name + " (" + count + ")";
+            }
+        }
+
+        // Base Game opens expanded; DLCs start closed.
+        public bool StartsExpanded
+        {
+            get { return this.Order == 0; }
+        }
     }
 
     internal class Bl1PickerEntryRow : PropertyChangedBase

@@ -37,6 +37,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             public string Detail { get; set; }
             public string Group { get; set; }
             public int GroupOrder { get; set; }
+            // DLC grouping (1.4.3, Terry: group like BL2's New
+            // Weapon picker — pick a DLC, see that DLC's gear).
+            // Derived from the dlcN_ package prefix on the
+            // entry's grade/type path; names and order match the
+            // BL1 missions DLC grouping.
+            public string Dlc { get; set; }
+            public int DlcOrder { get; set; }
             public bool IsWeapon { get; set; }
         }
 
@@ -99,6 +106,43 @@ namespace Gibbed.Borderlands2.SaveEdit
                 { "assault_shotgun", new[] { "combat_shotgun" } },
                 { "combat_shotgun", new[] { "assault_shotgun" } },
             };
+
+        // DLC names/order match the BL1 missions grouping
+        // (Bl1QuestRow.GroupOrderFor): release order, Base Game
+        // first. Gear paths carry the DLC as a dlcN_ package
+        // prefix (dlc3_gd_customweapons = Knoxx); anything else
+        // is base game. DLCs with no gear in the manifest simply
+        // produce no group.
+        internal static string DlcForPath(string path, out int order)
+        {
+            var first = (path ?? string.Empty).Split('.')[0];
+            if (first.StartsWith("dlc1", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                order = 1;
+                return "The Zombie Island of Dr. Ned";
+            }
+
+            if (first.StartsWith("dlc2", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                order = 2;
+                return "Mad Moxxi's Underdome Riot";
+            }
+
+            if (first.StartsWith("dlc3", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                order = 3;
+                return "The Secret Armory of General Knoxx";
+            }
+
+            if (first.StartsWith("dlc4", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                order = 4;
+                return "Claptrap's New Robot Revolution";
+            }
+
+            order = 0;
+            return "Base Game";
+        }
 
         private static int GroupOrder(string group)
         {
@@ -173,6 +217,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     continue;
                 }
 
+                int dlcOrder;
+                var dlc = DlcForPath(type.Path, out dlcOrder);
                 entries.Add(new PickerEntry
                 {
                     TypePath = type.Path,
@@ -180,6 +226,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     Detail = group,
                     Group = group,
                     GroupOrder = GroupOrder(group),
+                    Dlc = dlc,
+                    DlcOrder = dlcOrder,
                     IsWeapon = true,
                 });
             }
@@ -200,6 +248,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     continue;
                 }
 
+                int dlcOrder;
+                var dlc = DlcForPath(stock.Path, out dlcOrder);
                 entries.Add(new PickerEntry
                 {
                     TypePath = typePath,
@@ -209,12 +259,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                     Detail = "Unique Weapon",
                     Group = "Unique Weapons",
                     GroupOrder = GroupOrder("Unique Weapons"),
+                    Dlc = dlc,
+                    DlcOrder = dlcOrder,
                     IsWeapon = true,
                 });
             }
 
             entries.Sort((a, b) =>
             {
+                var dlc = a.DlcOrder.CompareTo(b.DlcOrder);
+                if (dlc != 0)
+                {
+                    return dlc;
+                }
+
                 var group = a.GroupOrder.CompareTo(b.GroupOrder);
                 return group != 0
                     ? group
@@ -310,20 +368,31 @@ namespace Gibbed.Borderlands2.SaveEdit
             foreach (var type in Bl1Data.PartsForSlot("Type", false))
             {
                 var group = ItemGroupForType(type.Path);
+                var grade = GradeForItemType(type.Path);
+                int dlcOrder;
+                var dlc = DlcForPath(grade ?? type.Path, out dlcOrder);
                 entries.Add(new PickerEntry
                 {
                     TypePath = type.Path,
-                    GradeOverride = GradeForItemType(type.Path),
+                    GradeOverride = grade,
                     DisplayName = FriendlyItemName(type.Path),
                     Detail = group,
                     Group = group,
                     GroupOrder = GroupOrder(group),
+                    Dlc = dlc,
+                    DlcOrder = dlcOrder,
                     IsWeapon = false,
                 });
             }
 
             entries.Sort((a, b) =>
             {
+                var dlc = a.DlcOrder.CompareTo(b.DlcOrder);
+                if (dlc != 0)
+                {
+                    return dlc;
+                }
+
                 var group = a.GroupOrder.CompareTo(b.GroupOrder);
                 return group != 0
                     ? group
