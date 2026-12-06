@@ -76,7 +76,8 @@
                     Value="Wrap" />
         </Style>
         <Style x:Key="LibraryRowButtonStyle"
-               TargetType="{x:Type Button}">
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background"
                     Value="{DynamicResource TjControlBackground}" />
             <Setter Property="Foreground"

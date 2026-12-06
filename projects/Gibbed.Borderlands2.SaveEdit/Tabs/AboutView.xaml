@@ -130,6 +130,10 @@
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— Lists near the bottom of the window used to flip upward when they were too tall to fit below; dropdown height is capped now, so every list opens downward and scrolls inside itself. And part effect lists are separated with pipes — Damage +72% | Magazine size +35% | Spread -35% — so each effect stands apart instead of running together like a sentence." />
                     </TextBlock>
+                    <TextBlock Text="Save Library rows follow your theme" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Hovering a save in the Save Library used to flash the row white, Windows' default button face, instead of your theme's hover colour. The library rows use the editor's one button face now, so the highlight matches your theme like every other button." />
+                    </TextBlock>
                 </StackPanel>
             </Expander>
                         <Expander Header="What's new in v1.3.0" IsExpanded="False" Margin="0,4,0,4">
