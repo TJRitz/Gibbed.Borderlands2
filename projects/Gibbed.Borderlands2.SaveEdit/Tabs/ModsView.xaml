@@ -538,11 +538,136 @@
                     <TextBlock Text="{Binding Path=TextModsGameNote}"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
-                    <TextBlock Text="Borderlands 1 text mods run as console exec files — support for them is on the way."
-                               Visibility="{Binding Path=TextModsBl1NoteVisibility}"
-                               Margin="0,4,0,0"
-                               TextWrapping="Wrap"
-                               Foreground="{DynamicResource TjText}" />
+                    <!-- BL1 exec text mods (2026-12-05): enabled mods merge
+                         in list order into Binaries\patch.txt (later lines
+                         win); in game: console, exec patch.txt. Warning
+                         lines never deploy; deploy never blocks on them. -->
+                    <StackPanel Visibility="{Binding Path=TextModsBl1Visibility}">
+                        <TextBlock Text="Borderlands 1 text mods are plain files of set commands — no categories, no hotfixes. Add .txt mod files, tick the ones you want (order matters — later mods win where two set the same thing), then Deploy. Deploy merges the ticked mods into one patch.txt in the game's Binaries folder. In game, open the console and run exec patch.txt — re-run it each session, text mods don't persist. Lines that aren't set, exec, say, or comments are flagged as warnings and left out of the deploy, never blocking it. Deploy backs up any patch.txt it replaces, and Remove puts that backup back."
+                                   Margin="0,4,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Text="{Binding Path=Bl1TextModsConsoleText}"
+                                   Margin="0,6,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="{Binding Path=Bl1TextModsDeployedText}"
+                                   Margin="0,6,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                        <ListBox ItemsSource="{Binding Path=Bl1TextModEntries}"
+                                 SelectedItem="{Binding Path=SelectedBl1TextMod}"
+                                 MaxHeight="220"
+                                 Margin="0,6,0,0"
+                                 Background="{DynamicResource TjSurface}"
+                                 Foreground="{DynamicResource TjText}"
+                                 BorderBrush="{DynamicResource TjBorder}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox IsChecked="{Binding Path=Enabled}"
+                                                  VerticalAlignment="Center"
+                                                  ToolTip="Ticked mods deploy (in list order)" />
+                                        <TextBlock Text="{Binding Path=DisplayName}"
+                                                   Margin="6,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TjText}" />
+                                        <TextBlock Text="{Binding Path=CountsText}"
+                                                   Margin="8,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TjTextMuted}" />
+                                        <TextBlock Text="{Binding Path=FirstWarning, StringFormat='First warning: {0}'}"
+                                                   Margin="8,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TjTextMuted}" />
+                                        <Button Content="Up"
+                                                Margin="8,0,0,0"
+                                                Padding="8,0"
+                                                Height="32"
+                                                cal:Message.Attach="MoveBl1TextModUp($dataContext)" />
+                                        <Button Content="Down"
+                                                Margin="4,0,0,0"
+                                                Padding="8,0"
+                                                Height="32"
+                                                cal:Message.Attach="MoveBl1TextModDown($dataContext)" />
+                                        <Button Content="Edit"
+                                                Margin="4,0,0,0"
+                                                Padding="8,0"
+                                                Height="32"
+                                                ToolTip="Edit this mod's text (auto-backup, then re-read)"
+                                                cal:Message.Attach="EditBl1TextMod($dataContext)" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Style="{StaticResource ModsRowStyle}"
+                                    Margin="0,8,0,0">
+                            <Button Content="Add Mod File"
+                                    Padding="10,0"
+                                    Height="32"
+                                    cal:Message.Attach="AddBl1TextMod()" />
+                            <Button Content="Deploy"
+                                    Margin="6,0,0,0"
+                                    Padding="10,0"
+                                    Height="32"
+                                    cal:Message.Attach="DeployBl1TextMods()" />
+                            <Button Content="Remove Deployed"
+                                    Margin="6,0,0,0"
+                                    Padding="10,0"
+                                    Height="32"
+                                    cal:Message.Attach="RemoveBl1DeployedTextMods()" />
+                            <Button Content="Open Library Folder"
+                                    Margin="6,0,0,0"
+                                    Padding="10,0"
+                                    Height="32"
+                                    cal:Message.Attach="OpenBl1TextModsFolder()" />
+                            <Button Content="Refresh"
+                                    Margin="6,0,0,0"
+                                    Padding="10,0"
+                                    Height="32"
+                                    cal:Message.Attach="RefreshBl1TextMods()" />
+                        </StackPanel>
+                        <TextBlock Text="Exec Key Binding (Optional)"
+                                   Margin="0,12,0,0"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="{Binding Path=Bl1ExecBindingText}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <StackPanel Style="{StaticResource ModsRowStyle}"
+                                    Margin="0,6,0,0">
+                            <TextBlock Text="Key:"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TjText}" />
+                            <ComboBox Width="160"
+                                      Margin="6,0,0,0"
+                                      VerticalAlignment="Center"
+                                      ItemsSource="{Binding Path=Bl1ExecKeyOptions}"
+                                      SelectedIndex="{Binding Path=Bl1ExecKeyIndex, Mode=TwoWay}"
+                                      Background="{DynamicResource TjControlBackground}"
+                                      Foreground="{DynamicResource TjText}" />
+                            <Button Content="Bind Exec Key"
+                                    Margin="8,0,0,0"
+                                    Padding="10,0"
+                                    Height="32"
+                                    cal:Message.Attach="SetBl1ExecBinding()" />
+                            <Button Content="Remove Exec Binding"
+                                    Margin="6,0,0,0"
+                                    Padding="10,0"
+                                    Height="32"
+                                    Visibility="{Binding Path=HasBl1ExecBinding, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                    cal:Message.Attach="RemoveBl1ExecBinding()" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Path=Bl1TextModsStatusText}"
+                                   Margin="0,6,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="{Binding Path=TextModsLibraryPath, StringFormat='Library folder: {0}'}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
                     <StackPanel Visibility="{Binding Path=TextModsNormalVisibility}">
                     <TextBlock Text="Add .txt or .blcm mod files, tick the mods you want (order matters — later mods win where two set the same thing), then pick a mod to tick its categories. Deploy merges only the ticked categories into TJMods.txt beside the game exe. Exec and say lines always deploy, exactly like BLCMM. In game, open the console at the title screen and run exec TJMods.txt — re-run it each session, text mods don't persist. Deploy backs up any TJMods.txt it replaces, and Remove puts that backup back."
                                Margin="0,4,0,0"
@@ -677,11 +802,45 @@
                 <StackPanel>
                     <TextBlock Text="SDK Mods"
                                Style="{StaticResource ModsCardHeadingStyle}" />
-                    <TextBlock Text="Borderlands 1 has its own PythonSDK mods — support for them is on the way."
-                               Visibility="{Binding Path=SdkBl1NoteVisibility}"
-                               Margin="0,4,0,0"
-                               TextWrapping="Wrap"
-                               Foreground="{DynamicResource TjText}" />
+                    <!-- BL1 SDK install/manage (2026-12-05): pinned
+                         bl-sdk v2.3 download, SHA-256 verified,
+                         overwrites backed up. The settings editor
+                         below is shared with BL2/TPS. -->
+                    <StackPanel Visibility="{Binding Path=SdkBl1Visibility}">
+                        <TextBlock Text="Borderlands 1 runs PythonSDK mods from bl-sdk (the Willow1 Mod Manager). Install SDK downloads the pinned v2.3 &quot;Firehawk&quot; release for your edition, verifies it, and merges it into the game folder — anything it replaces is backed up first. The game then shows a MODS entry on the main menu, where mods are switched on and off; mods marked auto-enable can also be switched on in their settings below. Restart the game after installing or adding mods. The SDK also needs the Microsoft Visual C++ Redistributable (x86 for the original, x64 for GOTY Enhanced) — if MODS doesn't appear, that's the first thing to check."
+                                   Margin="0,4,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Text="{Binding Path=Bl1SdkStateText}"
+                                   Margin="0,6,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                        <StackPanel Style="{StaticResource ModsRowStyle}"
+                                    Margin="0,8,0,0">
+                            <Button Content="Install SDK"
+                                    Padding="10,0"
+                                    Height="32"
+                                    cal:Message.Attach="InstallBl1Sdk()" />
+                            <Button Content="Get Infinite Ammo"
+                                    Margin="6,0,0,0"
+                                    Padding="10,0"
+                                    Height="32"
+                                    ToolTip="Downloads the Infinite Ammo mod (by eeriegoesd) into sdk_mods"
+                                    cal:Message.Attach="GetBl1InfiniteAmmo()" />
+                            <Button Content="Add Mod File"
+                                    Margin="6,0,0,0"
+                                    Padding="10,0"
+                                    Height="32"
+                                    ToolTip="Adds a .sdkmod or mod .zip you downloaded"
+                                    cal:Message.Attach="AddBl1SdkMod()" />
+                            <Button Content="Remove Selected Mod"
+                                    Margin="6,0,0,0"
+                                    Padding="10,0"
+                                    Height="32"
+                                    ToolTip="Moves the selected mod to a backup folder (not deleted)"
+                                    cal:Message.Attach="RemoveBl1SdkMod()" />
+                        </StackPanel>
+                    </StackPanel>
                     <StackPanel Visibility="{Binding Path=SdkNormalVisibility}">
                     <TextBlock Text="Settings for bl-sdk mods (the Python mods in the game's sdk_mods folder). Changes merge into each mod's settings file — anything the editor can't read from the mod's code stays untouched, and the previous file is backed up as .tjbak. The game rewrites settings while it runs, so close the game before saving."
                                TextWrapping="Wrap"

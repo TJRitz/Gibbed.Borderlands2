@@ -7803,6 +7803,298 @@ namespace Gibbed.Borderlands2.SaveEdit
             return result;
         }
 
+        // ---- BL1 exec key binding (Text Mods helper) ----
+        //
+        // BL1 text mods run with `exec patch.txt` from the
+        // console each session. This optional helper binds
+        // that command to a key in WillowInput.ini so one
+        // keypress at the title screen loads the mods:
+        //   Bindings=(Name="F9",Command="exec patch.txt")
+        // The binding lives with the other key bindings —
+        // [WillowGame.WillowPlayerInput] when present (the
+        // original's section), else [Engine.PlayerInput]
+        // (Enhanced), else a fresh [Engine.PlayerInput]
+        // section is appended. Our binding is recognized by
+        // its exec patch.txt command, so set/remove touch
+        // only that line and every other binding keeps its
+        // exact bytes.
+
+        public const string Bl1ExecFileName = "patch.txt";
+
+        private static readonly string[] _Bl1BindingSections =
+        {
+            "[WillowGame.WillowPlayerInput]",
+            "[Engine.PlayerInput]",
+        };
+
+        // The key currently bound to exec patch.txt, or null
+        // when WillowInput.ini has no such binding.
+        public static string GetBl1ExecBindingKey(Bl1Edition edition)
+        {
+            try
+            {
+                var path = ConsoleIniPath(Bl1ProfileFor(edition));
+                if (path == null || File.Exists(path) == false)
+                {
+                    return null;
+                }
+
+                bool utf8Bom;
+                var text = DecodeIniText(File.ReadAllBytes(path), out utf8Bom);
+                return ParseExecBindingKey(text);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        public static PatchResult SetBl1ExecBinding(
+            Bl1Edition edition, string key)
+        {
+            var canonical = CanonicalConsoleKey(key);
+            if (canonical == null)
+            {
+                return Bl1Fail(
+                    "\"" + key + "\" is not a key name the editor knows, so the exec binding was not set.");
+            }
+
+            return ApplyIniEdit(
+                Bl1ProfileFor(edition), "WillowInput.ini",
+                text => EditExecBindingText(text, canonical),
+                text => string.Equals(
+                    ParseExecBindingKey(text), canonical,
+                    StringComparison.OrdinalIgnoreCase),
+                "Exec binding set — pressing " + canonical +
+                    " in game now runs exec " + Bl1ExecFileName + ".",
+                "Exec binding is already on " + canonical +
+                    " in WillowInput.ini. Nothing was changed.",
+                "The exec binding could not be written to WillowInput.ini. Nothing was changed.");
+        }
+
+        public static PatchResult RemoveBl1ExecBinding(Bl1Edition edition)
+        {
+            return ApplyIniEdit(
+                Bl1ProfileFor(edition), "WillowInput.ini",
+                text => EditExecBindingText(text, null),
+                text => ParseExecBindingKey(text) == null,
+                "Exec binding removed — no key runs exec " +
+                    Bl1ExecFileName + " anymore.",
+                "No exec binding was found in WillowInput.ini. Nothing was changed.",
+                "The exec binding could not be removed from WillowInput.ini. Nothing was changed.");
+        }
+
+        // Finds our binding's key: a Bindings= line inside a
+        // bindings section whose Command is exec patch.txt.
+        internal static string ParseExecBindingKey(string text)
+        {
+            string found = null;
+            bool inBindings = false;
+            foreach (var rawLine in SplitIniLines(text))
+            {
+                var line = rawLine.Trim();
+                if (line.StartsWith("[") == true)
+                {
+                    inBindings = IsBl1BindingSection(line);
+                    continue;
+                }
+
+                if (inBindings == true && IsExecBindingLine(line) == true)
+                {
+                    found = ParseBindingName(line) ?? found;
+                }
+            }
+
+            return found;
+        }
+
+        private static bool IsBl1BindingSection(string trimmedLine)
+        {
+            foreach (var section in _Bl1BindingSections)
+            {
+                if (string.Equals(
+                        trimmedLine, section,
+                        StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool IsExecBindingLine(string trimmedLine)
+        {
+            if (IsIniKeyLine(trimmedLine, "Bindings") == false)
+            {
+                return false;
+            }
+
+            var compact = trimmedLine.Replace(" ", "").Replace("\t", "");
+            return compact.IndexOf(
+                "Command=\"exec" + Bl1ExecFileName + "\"",
+                StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static string ParseBindingName(string trimmedLine)
+        {
+            var at = trimmedLine.IndexOf(
+                "Name=\"", StringComparison.OrdinalIgnoreCase);
+            if (at < 0)
+            {
+                return null;
+            }
+
+            var start = at + "Name=\"".Length;
+            var end = trimmedLine.IndexOf('"', start);
+            if (end <= start)
+            {
+                return null;
+            }
+
+            return trimmedLine.Substring(start, end - start);
+        }
+
+        // Sets (key != null) or removes (key == null) the
+        // exec binding. Existing exec-binding lines in the
+        // bindings sections are dropped first; a set then
+        // appends the binding at the end of the preferred
+        // section present ([WillowGame.WillowPlayerInput]
+        // before [Engine.PlayerInput]), or appends a fresh
+        // [Engine.PlayerInput] section when neither exists.
+        // Every other line keeps its exact bytes.
+        internal static string EditExecBindingText(string text, string key)
+        {
+            var newline = text.Contains("\r\n") == true ? "\r\n" : "\n";
+            var lines = new List<string>(SplitIniLines(text));
+
+            // Locate the bindings sections (index + end).
+            var sectionStarts = new Dictionary<string, int>(
+                StringComparer.OrdinalIgnoreCase);
+            var sectionEnds = new Dictionary<string, int>(
+                StringComparer.OrdinalIgnoreCase);
+            string currentSection = null;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                var line = lines[i].Trim();
+                if (line.StartsWith("[") == false)
+                {
+                    continue;
+                }
+
+                if (currentSection != null &&
+                    sectionEnds.ContainsKey(currentSection) == false)
+                {
+                    sectionEnds[currentSection] = i;
+                }
+
+                currentSection = IsBl1BindingSection(line) == true
+                    ? line
+                    : null;
+                if (currentSection != null &&
+                    sectionStarts.ContainsKey(currentSection) == false)
+                {
+                    sectionStarts[currentSection] = i;
+                }
+            }
+
+            if (currentSection != null &&
+                sectionEnds.ContainsKey(currentSection) == false)
+            {
+                sectionEnds[currentSection] = lines.Count;
+            }
+
+            // Drop existing exec-binding lines.
+            var kept = new List<string>();
+            bool inBindings = false;
+            foreach (var rawLine in lines)
+            {
+                var line = rawLine.Trim();
+                if (line.StartsWith("[") == true)
+                {
+                    inBindings = IsBl1BindingSection(line);
+                }
+                else if (inBindings == true &&
+                    IsExecBindingLine(line) == true)
+                {
+                    continue;
+                }
+
+                kept.Add(rawLine);
+            }
+
+            lines = kept;
+            if (key == null)
+            {
+                return string.Join(newline, lines.ToArray());
+            }
+
+            var bindingLine =
+                "Bindings=(Name=\"" + key + "\",Command=\"exec " +
+                Bl1ExecFileName + "\")";
+
+            // Re-locate the preferred section in the kept
+            // lines and append at its end (before trailing
+            // blank lines of the section).
+            string preferred = null;
+            foreach (var section in _Bl1BindingSections)
+            {
+                if (sectionStarts.ContainsKey(section) == true)
+                {
+                    preferred = section;
+                    break;
+                }
+            }
+
+            if (preferred == null)
+            {
+                if (lines.Count > 0 && lines[lines.Count - 1] != "")
+                {
+                    lines.Add("");
+                }
+
+                lines.Add("[Engine.PlayerInput]");
+                lines.Add(bindingLine);
+                lines.Add("");
+                return string.Join(newline, lines.ToArray());
+            }
+
+            int start = -1;
+            int end = lines.Count;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                var line = lines[i].Trim();
+                if (line.StartsWith("[") == false)
+                {
+                    continue;
+                }
+
+                if (start < 0)
+                {
+                    if (string.Equals(
+                            line, preferred,
+                            StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        start = i;
+                    }
+                }
+                else
+                {
+                    end = i;
+                    break;
+                }
+            }
+
+            int insertAt = end;
+            while (insertAt > start + 1 && lines[insertAt - 1].Trim() == "")
+            {
+                insertAt--;
+            }
+
+            lines.Insert(insertAt, bindingLine);
+            return string.Join(newline, lines.ToArray());
+        }
+
         private static string CapitalizeFirst(string text)
         {
             if (string.IsNullOrEmpty(text) == true)

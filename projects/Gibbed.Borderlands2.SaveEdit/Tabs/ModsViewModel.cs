@@ -128,9 +128,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(BytePatchVisibility));
                 this.NotifyOfPropertyChange(nameof(Bl1Visibility));
                 this.NotifyOfPropertyChange(nameof(TextModsNormalVisibility));
-                this.NotifyOfPropertyChange(nameof(TextModsBl1NoteVisibility));
+                this.NotifyOfPropertyChange(nameof(TextModsBl1Visibility));
                 this.NotifyOfPropertyChange(nameof(SdkNormalVisibility));
-                this.NotifyOfPropertyChange(nameof(SdkBl1NoteVisibility));
+                this.NotifyOfPropertyChange(nameof(SdkBl1Visibility));
                 this.InitializeGamePatch();
                 this.RefreshTextMods();
                 this.RefreshSdkMods();
@@ -323,6 +323,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(Bl1LauncherNoteVisibility));
                 this.RefreshBl1StateInternal();
                 this.NotifyOfPropertyChange(nameof(ModsConsoleStatusText));
+                // The BL1 Text Mods and SDK Mods cards follow
+                // the same edition selector.
+                this.RefreshBl1TextMods();
+                this.RefreshSdkMods();
             }
         }
 
@@ -2571,7 +2575,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public Visibility TextModsBl1NoteVisibility
+        public Visibility TextModsBl1Visibility
         {
             get
             {
@@ -2586,7 +2590,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             get
             {
                 return this.GamePatchGame == GameKind.Borderlands1
-                    ? ""
+                    ? Bl1TextMods.LibraryFolder()
                     : TextMods.LibraryFolder(this.GamePatchGame);
             }
         }
@@ -2597,7 +2601,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (this.GamePatchGame == GameKind.Borderlands1)
                 {
-                    return "";
+                    return this.Bl1TextModsDeployedText;
                 }
 
                 var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
@@ -2624,7 +2628,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (this.GamePatchGame == GameKind.Borderlands1)
                 {
-                    return "Borderlands 1 text mods run as console exec files — support for them is on the way.";
+                    return "Text mods for Borderlands 1 — exec files of set commands, merged into one patch.txt. The edition follows the Game Patches card above; the mod library is shared by both editions.";
                 }
 
                 return this.GamePatchGame == GameKind.PreSequel
@@ -2682,16 +2686,14 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             this._TextModEntries.Clear();
 
-            // Borderlands 1 text mods are console exec files;
-            // support is a follow-on. Never load another
-            // game's library under Borderlands 1.
+            // Borderlands 1 text mods are console exec files
+            // with their own engine (Bl1TextMods) and library.
+            // Never load another game's library under BL1.
             if (this.GamePatchGame == GameKind.Borderlands1)
             {
                 this._SelectedTextMod = null;
                 this.RebuildCategoryRows();
-                this._TextModsStatusText =
-                    "Borderlands 1 text mods run as console exec files — support for them is on the way.";
-                this.NotifyOfPropertyChange(nameof(TextModsStatusText));
+                this.RefreshBl1TextMods();
                 this.NotifyOfPropertyChange(nameof(TextModsLibraryPath));
                 this.NotifyOfPropertyChange(nameof(TextModsDeployedText));
                 this.NotifyOfPropertyChange(nameof(TextModsConsoleText));
@@ -2918,6 +2920,327 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.OpenFolder(TextMods.LibraryFolder(this.GamePatchGame), true);
         }
 
+        // ---- BL1 Text Mods (2026-12-05) ----
+        // Console exec files of set commands. Enabled mods
+        // merge in list order into Binaries\patch.txt (later
+        // lines win); in game: console -> exec patch.txt, or
+        // the optional key binding below. Bl1TextMods does
+        // the work; the edition follows the Game Patches
+        // selector, the library is shared by both editions.
+
+        private readonly ObservableCollection<Bl1TextModEntry> _Bl1TextModEntries =
+            new ObservableCollection<Bl1TextModEntry>();
+        private Bl1TextModEntry _SelectedBl1TextMod;
+        private string _Bl1TextModsStatusText = "";
+        private int _Bl1ExecKeyIndex = 9; // F9 in ConsoleKeyNames
+
+        public ObservableCollection<Bl1TextModEntry> Bl1TextModEntries
+        {
+            get { return this._Bl1TextModEntries; }
+        }
+
+        public Bl1TextModEntry SelectedBl1TextMod
+        {
+            get { return this._SelectedBl1TextMod; }
+
+            set
+            {
+                if (this._SelectedBl1TextMod == value)
+                {
+                    return;
+                }
+
+                this._SelectedBl1TextMod = value;
+                this.NotifyOfPropertyChange(nameof(SelectedBl1TextMod));
+                this.NotifyOfPropertyChange(nameof(HasSelectedBl1TextMod));
+            }
+        }
+
+        public bool HasSelectedBl1TextMod
+        {
+            get { return this._SelectedBl1TextMod != null; }
+        }
+
+        public string Bl1TextModsStatusText
+        {
+            get { return this._Bl1TextModsStatusText; }
+        }
+
+        public string Bl1TextModsDeployedText
+        {
+            get
+            {
+                var exePath = GamePatcher.FindBl1Exe(this.Bl1Edition);
+                if (exePath == null)
+                {
+                    return "Borderlands 1 was not found on this PC — install it (Steam) first.";
+                }
+
+                var deployed = Bl1TextMods.DeployedPath(exePath);
+                if (Bl1TextMods.IsOursDeployed(exePath) == true)
+                {
+                    var backup = Bl1TextMods.HasDeployBackup(exePath) == true
+                        ? " The patch.txt that was there before is backed up and comes back on Remove."
+                        : "";
+                    return "Deployed: " + deployed + " — in game, open the console and run: exec patch.txt (each session)." + backup;
+                }
+
+                if (Bl1TextMods.HasForeignPatch(exePath) == true)
+                {
+                    return "A patch.txt already sits at " + deployed + " (not written by this editor). Deploy backs it up first; Remove puts it back.";
+                }
+
+                return "Not deployed yet. Deploy writes " + deployed + "; in game, run: exec patch.txt";
+            }
+        }
+
+        public string Bl1TextModsConsoleText
+        {
+            get
+            {
+                var state = GamePatcher.GetBl1State(this.Bl1Edition);
+                var consoleKey = state.ConsoleKey;
+                if (state.ConsoleIniFound == false)
+                {
+                    return "Console: Borderlands 1 config not found yet — launch the game once, then set the console key in the Game Patches card above. Text mods need the console.";
+                }
+
+                var text = consoleKey == null
+                    ? "Console: no key set yet — set one in the Game Patches card above. Text mods need the console."
+                    : "Console key: " + consoleKey + ". At the main menu or in game, open the console and run: exec patch.txt";
+                if (this.Bl1Edition == GamePatcher.Bl1Edition.Original)
+                {
+                    text += " On the original 2009 game, typed console commands can come out as chat unless the game's console is fully unlocked (an Engine.u patch modders use) — if exec patch.txt seems to do nothing there, that is why. The Enhanced edition takes console commands normally.";
+                }
+
+                return text;
+            }
+        }
+
+        public List<string> Bl1ExecKeyOptions
+        {
+            get { return new List<string>(GamePatcher.ConsoleKeyNames); }
+        }
+
+        public int Bl1ExecKeyIndex
+        {
+            get { return this._Bl1ExecKeyIndex; }
+
+            set
+            {
+                if (value < 0 || value >= GamePatcher.ConsoleKeyNames.Length ||
+                    this._Bl1ExecKeyIndex == value)
+                {
+                    return;
+                }
+
+                this._Bl1ExecKeyIndex = value;
+                this.NotifyOfPropertyChange(nameof(Bl1ExecKeyIndex));
+            }
+        }
+
+        private string Bl1ExecKeySelected
+        {
+            get
+            {
+                return this._Bl1ExecKeyIndex >= 0 &&
+                    this._Bl1ExecKeyIndex < GamePatcher.ConsoleKeyNames.Length
+                    ? GamePatcher.ConsoleKeyNames[this._Bl1ExecKeyIndex]
+                    : "F9";
+            }
+        }
+
+        public string Bl1ExecBindingText
+        {
+            get
+            {
+                var bound = GamePatcher.GetBl1ExecBindingKey(this.Bl1Edition);
+                return bound == null
+                    ? "No exec key bound. Optional: bind a key so one press runs exec patch.txt in game (writes one Bindings line to WillowInput.ini, backed up first)."
+                    : "Exec key bound: " + bound + " runs exec patch.txt in game.";
+            }
+        }
+
+        public bool HasBl1ExecBinding
+        {
+            get { return GamePatcher.GetBl1ExecBindingKey(this.Bl1Edition) != null; }
+        }
+
+        public void RefreshBl1TextMods()
+        {
+            foreach (var old in this._Bl1TextModEntries)
+            {
+                old.PropertyChanged -= this.OnBl1TextModEntryChanged;
+            }
+
+            this._Bl1TextModEntries.Clear();
+            foreach (var entry in Bl1TextMods.LoadLibrary())
+            {
+                entry.PropertyChanged += this.OnBl1TextModEntryChanged;
+                this._Bl1TextModEntries.Add(entry);
+            }
+
+            if (this._SelectedBl1TextMod != null &&
+                this._Bl1TextModEntries.Contains(this._SelectedBl1TextMod) == false)
+            {
+                this._SelectedBl1TextMod = null;
+            }
+
+            this.NotifyOfPropertyChange(nameof(Bl1TextModsStatusText));
+            this.NotifyOfPropertyChange(nameof(Bl1TextModsDeployedText));
+            this.NotifyOfPropertyChange(nameof(Bl1TextModsConsoleText));
+            this.NotifyOfPropertyChange(nameof(Bl1ExecBindingText));
+            this.NotifyOfPropertyChange(nameof(HasBl1ExecBinding));
+            this.NotifyOfPropertyChange(nameof(SelectedBl1TextMod));
+            this.NotifyOfPropertyChange(nameof(HasSelectedBl1TextMod));
+        }
+
+        private void OnBl1TextModEntryChanged(
+            object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == "Enabled")
+            {
+                Bl1TextMods.SaveState(this._Bl1TextModEntries);
+                this._Bl1TextModsStatusText = "";
+                this.NotifyOfPropertyChange(nameof(Bl1TextModsStatusText));
+            }
+        }
+
+        public void Bl1TextModToggled()
+        {
+            Bl1TextMods.SaveState(this._Bl1TextModEntries);
+            this._Bl1TextModsStatusText = "";
+            this.NotifyOfPropertyChange(nameof(Bl1TextModsStatusText));
+        }
+
+        public void MoveBl1TextModUp(Bl1TextModEntry entry)
+        {
+            var index = this._Bl1TextModEntries.IndexOf(entry);
+            if (index > 0)
+            {
+                this._Bl1TextModEntries.Move(index, index - 1);
+                Bl1TextMods.SaveState(this._Bl1TextModEntries);
+            }
+        }
+
+        public void MoveBl1TextModDown(Bl1TextModEntry entry)
+        {
+            var index = this._Bl1TextModEntries.IndexOf(entry);
+            if (index >= 0 && index < this._Bl1TextModEntries.Count - 1)
+            {
+                this._Bl1TextModEntries.Move(index, index + 1);
+                Bl1TextMods.SaveState(this._Bl1TextModEntries);
+            }
+        }
+
+        public void EditBl1TextMod(Bl1TextModEntry entry)
+        {
+            if (entry == null)
+            {
+                return;
+            }
+
+            var window = new TextModEditorWindow(entry);
+            if (window.ShowDialog() == true && window.UpdatedBl1Entry != null)
+            {
+                var updated = window.UpdatedBl1Entry;
+                var index = this._Bl1TextModEntries.IndexOf(entry);
+                if (index >= 0)
+                {
+                    entry.PropertyChanged -= this.OnBl1TextModEntryChanged;
+                    updated.PropertyChanged += this.OnBl1TextModEntryChanged;
+                    this._Bl1TextModEntries[index] = updated;
+                    Bl1TextMods.SaveState(this._Bl1TextModEntries);
+                    this.SelectedBl1TextMod = updated;
+                    this._Bl1TextModsStatusText = "Saved " + updated.FileName + " — now " + updated.CountsText + ". Deploy again to apply it in game.";
+                    this.NotifyOfPropertyChange(nameof(Bl1TextModsStatusText));
+                }
+            }
+        }
+
+        public void AddBl1TextMod()
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = "Add a Borderlands 1 text mod",
+                Filter = "Text mods (*.txt)|*.txt|All files (*.*)|*.*",
+                Multiselect = true,
+            };
+
+            if (dialog.ShowDialog() != true)
+            {
+                return;
+            }
+
+            var added = 0;
+            string lastError = null;
+            foreach (var file in dialog.FileNames)
+            {
+                string error;
+                if (Bl1TextMods.AddModFile(file, out error) != null)
+                {
+                    added++;
+                }
+                else
+                {
+                    lastError = error;
+                }
+            }
+
+            this.RefreshBl1TextMods();
+            this._Bl1TextModsStatusText = added > 0
+                ? "Added " + added + " mod(s) to the library. Tick the ones you want, order them (later wins), then Deploy."
+                : "Nothing added: " + (lastError ?? "unknown error");
+            this.NotifyOfPropertyChange(nameof(Bl1TextModsStatusText));
+        }
+
+        public void DeployBl1TextMods()
+        {
+            var exePath = GamePatcher.FindBl1Exe(this.Bl1Edition);
+            string error;
+            var target = Bl1TextMods.Deploy(exePath, this._Bl1TextModEntries, out error);
+            this._Bl1TextModsStatusText = target != null
+                ? "Deployed to " + target + ". In game: console → exec patch.txt (re-run it each session — text mods don't persist)."
+                : "Deploy failed: " + error;
+            this.NotifyOfPropertyChange(nameof(Bl1TextModsStatusText));
+            this.NotifyOfPropertyChange(nameof(Bl1TextModsDeployedText));
+        }
+
+        public void RemoveBl1DeployedTextMods()
+        {
+            var exePath = GamePatcher.FindBl1Exe(this.Bl1Edition);
+            string error;
+            var removed = Bl1TextMods.RemoveDeployed(exePath, out error);
+            this._Bl1TextModsStatusText = removed == true
+                ? "Removed the deployed patch.txt. Mods already exec'd this session stay until the game restarts."
+                : "Nothing removed: " + error;
+            this.NotifyOfPropertyChange(nameof(Bl1TextModsStatusText));
+            this.NotifyOfPropertyChange(nameof(Bl1TextModsDeployedText));
+        }
+
+        public void OpenBl1TextModsFolder()
+        {
+            this.OpenFolder(Bl1TextMods.LibraryFolder(), true);
+        }
+
+        public void SetBl1ExecBinding()
+        {
+            var result = GamePatcher.SetBl1ExecBinding(this.Bl1Edition, this.Bl1ExecKeySelected);
+            this._Bl1TextModsStatusText = result.Message;
+            this.NotifyOfPropertyChange(nameof(Bl1TextModsStatusText));
+            this.NotifyOfPropertyChange(nameof(Bl1ExecBindingText));
+            this.NotifyOfPropertyChange(nameof(HasBl1ExecBinding));
+        }
+
+        public void RemoveBl1ExecBinding()
+        {
+            var result = GamePatcher.RemoveBl1ExecBinding(this.Bl1Edition);
+            this._Bl1TextModsStatusText = result.Message;
+            this.NotifyOfPropertyChange(nameof(Bl1TextModsStatusText));
+            this.NotifyOfPropertyChange(nameof(Bl1ExecBindingText));
+            this.NotifyOfPropertyChange(nameof(HasBl1ExecBinding));
+        }
+
         // ---- SDK Mods (2026-12-05) ----
         // bl-sdk settings editing: enumerate sdk_mods next to
         // the game exe, parse options from the mod's Python,
@@ -2939,17 +3262,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             new ObservableCollection<SdkOptionRow>();
         private readonly List<SdkOptionRow> _AllSdkOptionRows = new List<SdkOptionRow>();
 
+        // The mod list + settings editor serve all three
+        // games (BL1's SDK uses the same mods_base settings
+        // format); BL1 adds its install/manage block above.
         public Visibility SdkNormalVisibility
         {
-            get
-            {
-                return this.GamePatchGame == GameKind.Borderlands1
-                    ? Visibility.Collapsed
-                    : Visibility.Visible;
-            }
+            get { return Visibility.Visible; }
         }
 
-        public Visibility SdkBl1NoteVisibility
+        public Visibility SdkBl1Visibility
         {
             get
             {
@@ -2963,19 +3284,30 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                if (this.GamePatchGame == GameKind.Borderlands1)
-                {
-                    return "";
-                }
-
                 if (this._SdkGameRoot != null)
                 {
                     return this._SdkGameRoot;
                 }
 
+                if (this.GamePatchGame == GameKind.Borderlands1)
+                {
+                    return Bl1SdkMods.GameRoot(this.Bl1Edition) ??
+                        "Not found yet — Borderlands 1 was not found on this PC (Steam), or browse for the game folder.";
+                }
+
                 var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
                 var root = SdkMods.GameRootFromExe(exePath);
                 return root ?? "Not found yet — pick your game exe in the Game Patches card above, or browse for the game folder.";
+            }
+        }
+
+        public string Bl1SdkStateText
+        {
+            get
+            {
+                string detail;
+                Bl1SdkMods.Detect(this.Bl1Edition, out detail);
+                return detail;
             }
         }
 
@@ -2988,12 +3320,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                if (this.GamePatchGame == GameKind.Borderlands1)
-                {
-                    return "";
-                }
-
-                var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
+                var exePath = this.GamePatchGame == GameKind.Borderlands1
+                    ? GamePatcher.FindBl1Exe(this.Bl1Edition)
+                    : SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
                 return SdkMods.IsGameRunning(exePath) == true
                     ? "The game is running right now — it rewrites mod settings while it runs, so saves here can be overwritten. Close the game first for changes to stick."
                     : "";
@@ -3227,38 +3556,38 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             this._SdkLoaded = true;
 
-            // Borderlands 1 has its own PythonSDK scene;
-            // support is a follow-on. Never enumerate another
-            // game's sdk_mods under Borderlands 1.
+            // Borderlands 1: the root follows the edition
+            // selector (or a browsed override); enumeration
+            // and settings editing are the shared SdkMods
+            // engine — BL1's SDK uses the same mods_base
+            // settings format.
+            string exePath;
+            string root;
             if (this.GamePatchGame == GameKind.Borderlands1)
             {
-                this._SdkMods.Clear();
-                this._SelectedSdkMod = null;
-                this._SdkOptionRows.Clear();
-                this._AllSdkOptionRows.Clear();
-                this._SdkStatusText =
-                    "Borderlands 1 has its own PythonSDK mods — support for them is on the way.";
-                this.NotifyOfPropertyChange(nameof(SdkGameRootText));
-                this.NotifyOfPropertyChange(nameof(SdkStatusText));
-                this.NotifyOfPropertyChange(nameof(SdkGameRunningText));
-                this.NotifyOfPropertyChange(nameof(SelectedSdkMod));
-                this.NotifyOfPropertyChange(nameof(HasSelectedSdkMod));
-                return;
+                exePath = GamePatcher.FindBl1Exe(this.Bl1Edition);
+                root = this._SdkGameRoot ?? SdkMods.GameRootFromExe(exePath);
             }
-
-            var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
-            var root = this._SdkGameRoot ?? SdkMods.GameRootFromExe(exePath);
+            else
+            {
+                exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
+                root = this._SdkGameRoot ?? SdkMods.GameRootFromExe(exePath);
+            }
             this._SdkMods.Clear();
             if (root == null)
             {
-                this._SdkStatusText = "No game folder yet — set the exe in the Game Patches card above, or browse for the folder here.";
+                this._SdkStatusText = this.GamePatchGame == GameKind.Borderlands1
+                    ? "No game folder yet — Borderlands 1 was not found on this PC (Steam), or browse for the folder here."
+                    : "No game folder yet — set the exe in the Game Patches card above, or browse for the folder here.";
             }
             else
             {
                 var folder = SdkMods.SdkModsFolder(root);
                 if (System.IO.Directory.Exists(folder) == false)
                 {
-                    this._SdkStatusText = "No sdk_mods folder in " + root + " — install the SDK (bl-sdk) in the game first, then Refresh.";
+                    this._SdkStatusText = this.GamePatchGame == GameKind.Borderlands1
+                        ? "No sdk_mods folder in " + root + " yet — use Install SDK above, then Refresh."
+                        : "No sdk_mods folder in " + root + " — install the SDK (bl-sdk) in the game first, then Refresh.";
                 }
                 else
                 {
@@ -3283,16 +3612,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(SdkGameRootText));
             this.NotifyOfPropertyChange(nameof(SdkStatusText));
             this.NotifyOfPropertyChange(nameof(SdkGameRunningText));
+            this.NotifyOfPropertyChange(nameof(Bl1SdkStateText));
             this.NotifyOfPropertyChange(nameof(SelectedSdkMod));
             this.NotifyOfPropertyChange(nameof(HasSelectedSdkMod));
         }
 
         public void BrowseSdkGameFolder()
         {
-            if (this.GamePatchGame == GameKind.Borderlands1)
-            {
-                return;
-            }
 
             using (var dialog = new System.Windows.Forms.FolderBrowserDialog
             {
@@ -3368,6 +3694,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
+            if (this.Bl1SdkWriteBlocked() == true)
+            {
+                return;
+            }
+
             var changes = new List<KeyValuePair<SdkOption, JsonValue>>();
             foreach (var row in this._AllSdkOptionRows)
             {
@@ -3419,6 +3750,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
+            if (this.Bl1SdkWriteBlocked() == true)
+            {
+                return;
+            }
+
             string error;
             var ok = SdkMods.SaveRawSettings(this._SelectedSdkMod, this._SdkRawText, out error);
             this._SdkStatusText = ok == true
@@ -3435,18 +3771,106 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void OpenSdkModsFolder()
         {
-            if (this.GamePatchGame == GameKind.Borderlands1)
-            {
-                return;
-            }
-
-            var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
+            var exePath = this.GamePatchGame == GameKind.Borderlands1
+                ? GamePatcher.FindBl1Exe(this.Bl1Edition)
+                : SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
             var root = this._SdkGameRoot ?? SdkMods.GameRootFromExe(exePath);
             var folder = SdkMods.SdkModsFolder(root);
             if (folder != null)
             {
                 this.OpenFolder(folder, false);
             }
+        }
+
+        // BL1 settings writes refuse while the game runs:
+        // the game rewrites settings on exit and would undo
+        // them. (BL2/TPS keep their warn-only text.)
+        private bool Bl1SdkWriteBlocked()
+        {
+            if (this.GamePatchGame != GameKind.Borderlands1)
+            {
+                return false;
+            }
+
+            var exePath = GamePatcher.FindBl1Exe(this.Bl1Edition);
+            if (SdkMods.IsGameRunning(exePath) == false)
+            {
+                return false;
+            }
+
+            this._SdkStatusText = "Borderlands 1 is running. Quit the game first — it rewrites mod settings when it exits, which would undo this save. Nothing was changed.";
+            this.NotifyOfPropertyChange(nameof(SdkStatusText));
+            return true;
+        }
+
+        // ---- BL1 SDK install/manage (2026-12-05) ----
+        // Bl1SdkMods does the work (pinned bl-sdk v2.3
+        // download, SHA-256 verified, overwrites backed up,
+        // game-running guard). These are the card actions.
+
+        public void InstallBl1Sdk()
+        {
+            string error;
+            var backup = Bl1SdkMods.InstallSdk(this.Bl1Edition, out error);
+            this._SdkStatusText = backup != null
+                ? "PythonSDK " + Bl1SdkMods.SdkVersionName + " installed and verified. Launch the game — a MODS entry appears on the main menu. Files the install replaced are backed up in " + backup + "."
+                : "SDK install failed: " + error;
+            this.RefreshSdkMods();
+            this.NotifyOfPropertyChange(nameof(SdkStatusText));
+        }
+
+        public void GetBl1InfiniteAmmo()
+        {
+            string sha256;
+            string error;
+            var installed = Bl1SdkMods.InstallInfiniteAmmo(this.Bl1Edition, out sha256, out error);
+            this._SdkStatusText = installed != null
+                ? "Infinite Ammo installed to " + installed + " (SHA-256 " + sha256 + "). Launch the game, open MODS on the main menu, and switch Infinite Ammo on — it remembers that. Its \"No Reload\" option lives in the settings below."
+                : "Infinite Ammo failed: " + error;
+            this.RefreshSdkMods();
+            this.NotifyOfPropertyChange(nameof(SdkStatusText));
+        }
+
+        public void AddBl1SdkMod()
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = "Add a Borderlands 1 SDK mod",
+                Filter = "SDK mods (*.sdkmod;*.zip)|*.sdkmod;*.zip|All files (*.*)|*.*",
+                Multiselect = false,
+            };
+
+            if (dialog.ShowDialog() != true)
+            {
+                return;
+            }
+
+            string error;
+            var added = Bl1SdkMods.AddModFile(this.Bl1Edition, dialog.FileName, out error);
+            this._SdkStatusText = added != null
+                ? "Added " + System.IO.Path.GetFileName(dialog.FileName) + ". Launch the game and switch it on under MODS on the main menu (auto-enable mods can also be switched on below)."
+                : "Nothing added: " + error;
+            this.RefreshSdkMods();
+            this.NotifyOfPropertyChange(nameof(SdkStatusText));
+        }
+
+        public void RemoveBl1SdkMod()
+        {
+            if (this._SelectedSdkMod == null)
+            {
+                this._SdkStatusText = "Pick a mod in the list first, then Remove Mod.";
+                this.NotifyOfPropertyChange(nameof(SdkStatusText));
+                return;
+            }
+
+            var name = this._SelectedSdkMod.DisplayName;
+            string error;
+            var moved = Bl1SdkMods.RemoveMod(this.Bl1Edition, this._SelectedSdkMod, out error);
+            this._SdkStatusText = moved != null
+                ? "Removed " + name + " — its files were moved to " + moved + ", not deleted, so copying them back undoes this."
+                : "Remove failed: " + error;
+            this.RefreshSdkMods();
+            this.NotifyOfPropertyChange(nameof(SdkStatusText));
         }
     }
 

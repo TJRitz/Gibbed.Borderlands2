@@ -211,9 +211,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 DisplayName = name,
                 SourcePath = sourcePath,
                 IsSdkmod = isSdkmod,
-                IsInfrastructure =
-                    string.Equals(name, "mods_base", StringComparison.OrdinalIgnoreCase) == true ||
-                    string.Equals(name, "legacy_compat", StringComparison.OrdinalIgnoreCase) == true,
+                IsInfrastructure = IsInfrastructureMod(name),
                 SettingsPath = Path.Combine(gameRoot, "sdk_mods", "settings", name + ".json"),
             };
 
@@ -268,6 +266,23 @@ namespace Gibbed.Borderlands2.SaveEdit
             return info;
         }
 
+        // Mods that ship with the SDK itself (libraries and
+        // the mod menu), across games: BL2/TPS carry mods_base
+        // + legacy_compat; BL1 carries mods_base plus its menu
+        // stack. They are listed like any mod (their settings
+        // are editable) but flagged so the card can say what
+        // they are.
+        private static bool IsInfrastructureMod(string name)
+        {
+            return string.Equals(name, "mods_base", StringComparison.OrdinalIgnoreCase) == true ||
+                string.Equals(name, "legacy_compat", StringComparison.OrdinalIgnoreCase) == true ||
+                string.Equals(name, "console_mod_menu", StringComparison.OrdinalIgnoreCase) == true ||
+                string.Equals(name, "keybinds", StringComparison.OrdinalIgnoreCase) == true ||
+                string.Equals(name, "ui_utils", StringComparison.OrdinalIgnoreCase) == true ||
+                string.Equals(name, "willow1_mod_menu", StringComparison.OrdinalIgnoreCase) == true ||
+                string.Equals(name, "willow2_mod_menu", StringComparison.OrdinalIgnoreCase) == true;
+        }
+
         private static Dictionary<string, string> ReadPythonSources(string sourcePath, bool isSdkmod)
         {
             var sources = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -289,6 +304,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                     sources[Path.GetFileName(file)] = File.ReadAllText(file);
                 }
 
+                // BL1 mods (and newer BL2 ones) carry their
+                // metadata in pyproject.toml; read it too.
+                var pyproject = Path.Combine(sourcePath, "pyproject.toml");
+                if (File.Exists(pyproject) == true &&
+                    new FileInfo(pyproject).Length <= 512 * 1024)
+                {
+                    sources["pyproject.toml"] = File.ReadAllText(pyproject);
+                }
+
                 return sources;
             }
 
@@ -303,7 +327,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                     break;
                 }
 
-                if (entry.Key.EndsWith(".py", StringComparison.OrdinalIgnoreCase) == false ||
+                var isPython = entry.Key.EndsWith(".py", StringComparison.OrdinalIgnoreCase) == true;
+                var isPyproject = string.Equals(
+                    Path.GetFileName(entry.Key), "pyproject.toml",
+                    StringComparison.OrdinalIgnoreCase) == true;
+                if ((isPython == false && isPyproject == false) ||
                     entry.Value.Length > 512 * 1024)
                 {
                     continue;
@@ -428,6 +456,17 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private static void ParseMetadata(string text, Dictionary<string, string> sources, SdkModInfo info)
         {
+            // pyproject.toml metadata (BL1 mods and newer BL2
+            // ones): [tool.sdkmod] name/auto_enable win over
+            // [project] name; version and authors come from
+            // [project]. build_mod kwargs below still win over
+            // both, matching mods_base's own priority.
+            string pyproject;
+            if (sources.TryGetValue("pyproject.toml", out pyproject) == true)
+            {
+                ParsePyprojectMetadata(pyproject, info);
+            }
+
             var author = MatchString(text, @"__author__\s*=\s*""([^""]*)""|__author__\s*=\s*'([^']*)'");
             if (author != null)
             {
@@ -470,6 +509,89 @@ namespace Gibbed.Borderlands2.SaveEdit
                     info.AutoEnable = false;
                 }
             }
+        }
+
+        // Line-based TOML scan for the few keys the card
+        // shows. Section headers switch context; only
+        // [project] and [tool.sdkmod] are read.
+        private static void ParsePyprojectMetadata(string pyproject, SdkModInfo info)
+        {
+            string section = null;
+            string projectName = null;
+            string sdkmodName = null;
+            foreach (var rawLine in pyproject.Split('\n'))
+            {
+                var line = rawLine.Trim();
+                if (line.StartsWith("[") == true && line.EndsWith("]") == true)
+                {
+                    section = line.Substring(1, line.Length - 2).Trim();
+                    continue;
+                }
+
+                if (section == "tool.sdkmod")
+                {
+                    var name = TomlStringValue(line, "name");
+                    if (name != null)
+                    {
+                        sdkmodName = name;
+                    }
+
+                    if (Regex.IsMatch(line, @"^auto_enable\s*=\s*true\b") == true)
+                    {
+                        info.AutoEnable = true;
+                    }
+                    else if (Regex.IsMatch(line, @"^auto_enable\s*=\s*false\b") == true)
+                    {
+                        info.AutoEnable = false;
+                    }
+                }
+                else if (section == "project")
+                {
+                    var name = TomlStringValue(line, "name");
+                    if (name != null)
+                    {
+                        projectName = name;
+                    }
+
+                    var version = TomlStringValue(line, "version");
+                    if (version != null)
+                    {
+                        info.Version = version;
+                    }
+
+                    if (line.StartsWith("authors", StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        var authorName = MatchString(
+                            line, @"name\s*=\s*""([^""]*)""|name\s*=\s*'([^']*)'");
+                        if (authorName != null)
+                        {
+                            info.Author = authorName;
+                        }
+                    }
+                }
+            }
+
+            var display = sdkmodName ?? projectName;
+            if (display != null)
+            {
+                info.DisplayName = display;
+            }
+        }
+
+        private static string TomlStringValue(string line, string key)
+        {
+            var match = Regex.Match(
+                line,
+                @"^" + Regex.Escape(key) + @"\s*=\s*""([^""]*)""|^" +
+                Regex.Escape(key) + @"\s*=\s*'([^']*)'");
+            if (match.Success == false)
+            {
+                return null;
+            }
+
+            return match.Groups[1].Success == true
+                ? match.Groups[1].Value
+                : match.Groups[2].Value;
         }
 
         private static void ParseSettingsOverride(string text, SdkModInfo info, string gameRoot)
