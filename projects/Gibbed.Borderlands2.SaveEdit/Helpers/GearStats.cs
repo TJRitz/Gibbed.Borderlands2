@@ -147,6 +147,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         public double PerGrade;
         public double BaseConstant = 1;
         public bool Flat;
+
+        // TPS Oz-kit extensions (absent in the BL2 file): the
+        // attribute resolver init that produces the value
+        // (Init_ModifierBase_Linear, a stat-init curve name,
+        // Init_PlayerSlamMaxDamage, or a kit-specific init) and
+        // the modifier type (MT_Scale / MT_PreAdd / MT_PostAdd).
+        public string Init;
+        public string ModifierType;
     }
 
     internal sealed class RelicDefinition
@@ -212,6 +220,155 @@ namespace Gibbed.Borderlands2.SaveEdit
         public static readonly GearGradeTables GradeTables = new GearGradeTables();
         public static readonly GearBalanceConstants BalanceConstants = new GearBalanceConstants();
 
+        // Pre-Sequel tables (2026-12-05): TPS definitions carry
+        // TPS-selected bonuses for paths both games share, so
+        // definitions and parts live per game instead of merged
+        // (the old merge let TPS rows overwrite BL2 rows for the
+        // 33 shared weapon types). Lookups prefer the current
+        // game's table and fall back to the other game's for
+        // parts, whose shared rows are identical in the source
+        // except a handful of per-game twins the current game's
+        // row wins. Class mods share no paths between games and
+        // stay in the merged ClassMods/ClassModParts tables.
+        public static readonly Dictionary<string, GearDefinition> TpsWeaponDefinitions =
+            new Dictionary<string, GearDefinition>(StringComparer.Ordinal);
+        public static readonly Dictionary<string, GearPart> TpsWeaponParts =
+            new Dictionary<string, GearPart>(StringComparer.Ordinal);
+        public static readonly Dictionary<string, GearDefinition> TpsItemDefinitions =
+            new Dictionary<string, GearDefinition>(StringComparer.Ordinal);
+        public static readonly Dictionary<string, GearPart> TpsItemParts =
+            new Dictionary<string, GearPart>(StringComparer.Ordinal);
+        public static readonly Dictionary<string, RelicDefinition> TpsRelics =
+            new Dictionary<string, RelicDefinition>(StringComparer.Ordinal);
+        public static readonly Dictionary<string, List<string>> TpsRelicEnableParts =
+            new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        public static readonly GearGradeTables TpsGradeTables = new GearGradeTables();
+        public static readonly GearBalanceConstants TpsBalanceConstants = new GearBalanceConstants();
+
+        public static bool IsTps
+        {
+            get { return GameModules.Current.Kind == GameKind.PreSequel; }
+        }
+
+        public static GearDefinition WeaponDefinitionFor(string weaponType)
+        {
+            GearDefinition definition;
+            if (weaponType == null)
+            {
+                return null;
+            }
+
+            if (IsTps == true &&
+                TpsWeaponDefinitions.TryGetValue(weaponType, out definition) == true)
+            {
+                return definition;
+            }
+
+            return WeaponDefinitions.TryGetValue(weaponType, out definition) == true
+                ? definition
+                : null;
+        }
+
+        public static GearDefinition ItemDefinitionFor(string item)
+        {
+            GearDefinition definition;
+            if (item == null)
+            {
+                return null;
+            }
+
+            if (IsTps == true &&
+                TpsItemDefinitions.TryGetValue(item, out definition) == true)
+            {
+                return definition;
+            }
+
+            return ItemDefinitions.TryGetValue(item, out definition) == true
+                ? definition
+                : null;
+        }
+
+        public static GearPart WeaponPartFor(string path)
+        {
+            GearPart part;
+            if (path == null)
+            {
+                return null;
+            }
+
+            if (IsTps == true &&
+                TpsWeaponParts.TryGetValue(path, out part) == true)
+            {
+                return part;
+            }
+
+            if (WeaponParts.TryGetValue(path, out part) == true)
+            {
+                return part;
+            }
+
+            return TpsWeaponParts.TryGetValue(path, out part) == true ? part : null;
+        }
+
+        public static GearPart ItemPartFor(string path)
+        {
+            GearPart part;
+            if (path == null)
+            {
+                return null;
+            }
+
+            if (IsTps == true &&
+                TpsItemParts.TryGetValue(path, out part) == true)
+            {
+                return part;
+            }
+
+            if (ItemParts.TryGetValue(path, out part) == true)
+            {
+                return part;
+            }
+
+            return TpsItemParts.TryGetValue(path, out part) == true ? part : null;
+        }
+
+        // Part lookup for descriptions: weapon parts first, then
+        // item parts, current game's rows winning.
+        public static GearPart AnyPartFor(string path)
+        {
+            return WeaponPartFor(path) ?? ItemPartFor(path);
+        }
+
+        public static Dictionary<string, GearDefinition> WeaponDefinitionsForCurrentGame
+        {
+            get { return IsTps == true ? TpsWeaponDefinitions : WeaponDefinitions; }
+        }
+
+        public static Dictionary<string, GearDefinition> ItemDefinitionsForCurrentGame
+        {
+            get { return IsTps == true ? TpsItemDefinitions : ItemDefinitions; }
+        }
+
+        public static IEnumerable<GearPart> PartsForCurrentGame
+        {
+            get
+            {
+                return IsTps == true
+                    ? TpsWeaponParts.Values.Concat(TpsItemParts.Values)
+                    : WeaponParts.Values.Concat(ItemParts.Values);
+            }
+        }
+
+        public static GearGradeTables GradeTablesForCurrentGame
+        {
+            get { return IsTps == true ? TpsGradeTables : GradeTables; }
+        }
+
+        public static GearBalanceConstants BalanceConstantsForCurrentGame
+        {
+            get { return IsTps == true ? TpsBalanceConstants : BalanceConstants; }
+        }
+
         public static string LoadError
         {
             get { EnsureLoaded(); return _LoadError; }
@@ -256,10 +413,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                     LoadParts(root, "itemParts", ItemParts);
                     LoadClassMods(root);
                     LoadClassModParts(root);
-                    LoadRelics(root);
-                    LoadRelicEnableParts(root);
-                    LoadGradeTables(root);
-                    LoadBalanceConstants(root);
+                    LoadRelics(root, Relics);
+                    LoadRelicEnableParts(root, RelicEnableParts);
+                    LoadGradeTables(root, GradeTables);
+                    LoadBalanceConstants(root, BalanceConstants);
                 }
 
                 LoadTpsDataset(assembly);
@@ -270,14 +427,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        // Pre-Sequel dataset (2026-12-04): same schema, TPS
-        // paths (GD_Cork_/Crocus_/Quince_) never collide with
-        // BL2's, so parts and definitions merge into the shared
-        // tables with a collision guard. Oz kits ride in the TPS
-        // file's relics section with different grade math, so
-        // they stay out of the BL2 relic engine for now — their
-        // parts still describe. TPS part paths are remembered
-        // so descriptions can present Bandit as Scav.
+        // Pre-Sequel dataset (2026-12-04, per-game tables
+        // 2026-12-05): same schema. Definitions and parts load
+        // into the TPS tables (shared paths carry per-game
+        // bonuses, so merging would overwrite BL2 rows). Oz
+        // kits ride in the TPS file's relics section and
+        // compute through ComputeOzKit with the TPS grade
+        // rules. TPS part paths are remembered so descriptions
+        // can present Bandit as Scav.
         public static readonly HashSet<string> TpsPartPaths =
             new HashSet<string>(StringComparer.Ordinal);
 
@@ -305,14 +462,18 @@ namespace Gibbed.Borderlands2.SaveEdit
                         return;
                     }
 
-                    LoadDefinitions(root, "weaponDefinitions", WeaponDefinitions);
-                    LoadDefinitions(root, "itemDefinitions", ItemDefinitions);
-                    LoadParts(root, "weaponParts", WeaponParts);
-                    LoadParts(root, "itemParts", ItemParts);
+                    LoadDefinitions(root, "weaponDefinitions", TpsWeaponDefinitions);
+                    LoadDefinitions(root, "itemDefinitions", TpsItemDefinitions);
+                    LoadParts(root, "weaponParts", TpsWeaponParts);
+                    LoadParts(root, "itemParts", TpsItemParts);
                     LoadClassMods(root);
                     LoadClassModParts(root);
+                    LoadRelics(root, TpsRelics);
+                    LoadRelicEnableParts(root, TpsRelicEnableParts);
+                    LoadGradeTables(root, TpsGradeTables);
+                    LoadBalanceConstants(root, TpsBalanceConstants);
 
-                    foreach (var path in WeaponParts.Keys)
+                    foreach (var path in TpsWeaponParts.Keys)
                     {
                         if (IsTpsPath(path) == true)
                         {
@@ -320,7 +481,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         }
                     }
 
-                    foreach (var path in ItemParts.Keys)
+                    foreach (var path in TpsItemParts.Keys)
                     {
                         if (IsTpsPath(path) == true)
                         {
@@ -688,7 +849,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private static void LoadRelics(JsonObject root)
+        private static void LoadRelics(
+            JsonObject root, Dictionary<string, RelicDefinition> target)
         {
             JsonValue value;
             if (root.TryGetValue("relics", out value) == false)
@@ -735,6 +897,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                                 PerGrade = GetNumber(itemObj, "perGrade"),
                                 BaseConstant = baseConstant.HasValue == true ? baseConstant.Value : 1,
                                 Flat = GetBool(itemObj, "flat"),
+                                Init = GetString(itemObj, "init"),
+                                ModifierType = GetString(itemObj, "modifierType"),
                             });
                         }
                     }
@@ -757,11 +921,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                 }
 
-                Relics[member.Key] = definition;
+                target[member.Key] = definition;
             }
         }
 
-        private static void LoadRelicEnableParts(JsonObject root)
+        private static void LoadRelicEnableParts(
+            JsonObject root, Dictionary<string, List<string>> target)
         {
             JsonValue value;
             if (root.TryGetValue("relicEnableParts", out value) == false)
@@ -793,11 +958,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                 }
 
-                RelicEnableParts[member.Key] = slots;
+                target[member.Key] = slots;
             }
         }
 
-        private static void LoadGradeTables(JsonObject root)
+        private static void LoadGradeTables(JsonObject root, GearGradeTables target)
         {
             JsonValue value;
             if (root.TryGetValue("gradeTables", out value) == false)
@@ -811,18 +976,18 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            GradeTables.RelicGradeMin = (int)Math.Round(GetNumber(obj, "relicGradeMin"));
+            target.RelicGradeMin = (int)Math.Round(GetNumber(obj, "relicGradeMin"));
             var relicMax = GetNullableNumber(obj, "relicGradeMax");
             if (relicMax.HasValue == true)
             {
-                GradeTables.RelicGradeMax = (int)Math.Round(relicMax.Value);
+                target.RelicGradeMax = (int)Math.Round(relicMax.Value);
             }
 
             var cap = GetNullableNumber(obj, "skillPointCap");
-            GradeTables.SkillPointCap = cap.HasValue == true
+            target.SkillPointCap = cap.HasValue == true
                 ? (int?)((int)Math.Round(cap.Value))
                 : null;
-            GradeTables.CombinationRule = GetString(obj, "combinationRule");
+            target.CombinationRule = GetString(obj, "combinationRule");
 
             JsonValue bandsValue;
             if (obj.TryGetValue("classModItemGrade", out bandsValue) == true)
@@ -838,7 +1003,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                             continue;
                         }
 
-                        GradeTables.ClassModItemGrade.Add(new ItemGradeBand()
+                        target.ClassModItemGrade.Add(new ItemGradeBand()
                         {
                             MinLevel = (int)Math.Round(GetNumber(itemObj, "minLevel")),
                             MaxLevel = (int)Math.Round(GetNumber(itemObj, "maxLevel")),
@@ -849,7 +1014,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private static void LoadBalanceConstants(JsonObject root)
+        private static void LoadBalanceConstants(
+            JsonObject root, GearBalanceConstants target)
         {
             JsonValue value;
             if (root.TryGetValue("balanceConstants", out value) == false)
@@ -863,11 +1029,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            BalanceConstants.UniversalBalanceScaler =
+            target.UniversalBalanceScaler =
                 GetNullableNumber(obj, "universalBalanceScaler");
-            BalanceConstants.UniversalBalanceMultiplierHealthShields =
+            target.UniversalBalanceMultiplierHealthShields =
                 GetNullableNumber(obj, "universalBalanceMultiplierHealthShields");
-            BalanceConstants.HealthRegenerationScaler =
+            target.HealthRegenerationScaler =
                 GetNullableNumber(obj, "healthRegenerationScaler");
         }
 
@@ -1243,9 +1409,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return result;
             }
 
-            GearDefinition definition;
-            if (weapon == null ||
-                GearStatsData.WeaponDefinitions.TryGetValue(weapon.WeaponType, out definition) == false)
+            GearDefinition definition = weapon == null
+                ? null
+                : GearStatsData.WeaponDefinitionFor(weapon.WeaponType);
+            if (definition == null)
             {
                 result.Message = "No stat data for this weapon type yet.";
                 return result;
@@ -1277,8 +1444,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     continue;
                 }
 
-                GearPart part;
-                if (GearStatsData.WeaponParts.TryGetValue(path, out part) == false)
+                GearPart part = GearStatsData.WeaponPartFor(path);
+                if (part == null)
                 {
                     result.MissingData.Add(slot.Item1 + ": " + HybridViewModel.FriendlyPartName(path));
                     continue;
@@ -1350,7 +1517,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 : 0;
             result.Score = result.SustainedDps * critFactor * accuracyFactor + elementalDps;
 
-            var damageText = FormatNumber(result.Damage);
+            // TPS lasers are continuous beams: the data's damage
+            // is per beam tick and the fire interval is the tick
+            // rate, so the card's Damage number is damage per
+            // second (per-tick damage x ticks per second), the
+            // same figure the in-game card leads with. The score
+            // math above already treats Damage as per-tick.
+            var isLaser = GearStatsData.IsTps == true &&
+                weapon.WeaponType != null &&
+                weapon.WeaponType.IndexOf("Laser", StringComparison.OrdinalIgnoreCase) >= 0;
+            var displayDamage = isLaser == true
+                ? result.Damage * result.FireRate
+                : result.Damage;
+
+            var damageText = FormatNumber(displayDamage);
             if (result.Projectiles > 1)
             {
                 damageText += " × " + result.Projectiles.ToString(CultureInfo.InvariantCulture);
@@ -1360,7 +1540,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 Label = "Damage",
                 Value = damageText,
-                Detail = "Level " + level + (overpower > 0 ? " OP" + overpower : string.Empty),
+                Detail = isLaser == true
+                    ? "Per second — continuous beam, level " + level
+                    : "Level " + level + (overpower > 0 && GearStatsData.IsTps == false
+                        ? " OP" + overpower
+                        : string.Empty),
             });
             result.Lines.Add(new GearStatLine()
             {
@@ -1372,6 +1556,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 Label = "Fire Rate",
                 Value = result.FireRate.ToString("0.00", CultureInfo.InvariantCulture) + "/s",
+                Detail = isLaser == true ? "Beam ticks per second" : null,
             });
             result.Lines.Add(new GearStatLine()
             {
@@ -1452,8 +1637,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return ComputeRelic(item, relic, level, overpower);
             }
 
-            GearDefinition definition;
-            if (GearStatsData.ItemDefinitions.TryGetValue(item.Item, out definition) == false)
+            RelicDefinition ozKit;
+            if (GearStatsData.TpsRelics.TryGetValue(item.Item, out ozKit) == true)
+            {
+                return ComputeOzKit(item, ozKit, level);
+            }
+
+            GearDefinition definition = GearStatsData.ItemDefinitionFor(item.Item);
+            if (definition == null)
             {
                 result.Message = "No stat data for this item yet. " +
                                  "Stat cards cover weapons, shields, grenade mods, " +
@@ -1486,8 +1677,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     continue;
                 }
 
-                GearPart part;
-                if (GearStatsData.ItemParts.TryGetValue(path, out part) == false)
+                GearPart part = GearStatsData.ItemPartFor(path);
+                if (part == null)
                 {
                     result.MissingData.Add(slot.Item1 + ": " + HybridViewModel.FriendlyPartName(path));
                     continue;
@@ -1615,22 +1806,34 @@ namespace Gibbed.Borderlands2.SaveEdit
             return item != null && GearStatsData.ClassMods.ContainsKey(item.Item);
         }
 
+        // Relics in BL2, Oz kits in the Pre-Sequel — both ride
+        // the artifact slot and rate the same way.
         public static bool IsRelic(BaseItem item)
         {
             GearStatsData.EnsureLoaded();
-            return item != null && GearStatsData.Relics.ContainsKey(item.Item);
+            return item != null &&
+                   (GearStatsData.Relics.ContainsKey(item.Item) == true ||
+                    GearStatsData.TpsRelics.ContainsKey(item.Item) == true);
         }
 
         // Relic level and class-mod skill-point level: item
-        // level only, OP excluded.
+        // level only, OP excluded. The cap is the game's own
+        // (80 in BL2, 70 in the Pre-Sequel).
         public static int EffectiveItemLevel(int level)
         {
-            return Math.Max(1, Math.Min(80, level));
+            return Math.Max(1, Math.Min(GameModules.Current.LevelCap, level));
         }
 
-        // Class-mod stat/flat level: OP counts, up to 90.
+        // Class-mod stat/flat level: OP counts in BL2 (up to
+        // 90); the Pre-Sequel has no overpower, so its class
+        // mods read at item level, capped at 70.
         public static int ClassModEffectiveLevel(int level, int overpower)
         {
+            if (GearStatsData.IsTps == true)
+            {
+                return EffectiveItemLevel(level);
+            }
+
             return Math.Max(1, Math.Min(80, level)) + Math.Max(0, Math.Min(10, overpower));
         }
 
@@ -1765,7 +1968,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         public static int NextSkillPointLevel(int level, double gradeCount)
         {
             var current = SkillPoints(level, gradeCount);
-            for (var next = EffectiveItemLevel(level) + 1; next <= 80; next++)
+            for (var next = EffectiveItemLevel(level) + 1; next <= GameModules.Current.LevelCap; next++)
             {
                 if (SkillPoints(next, gradeCount) > current)
                 {
@@ -1815,7 +2018,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         public static double? ClassModFlatValue(
             ClassModFlat flat, int effectiveLevel, double gradeCount)
         {
-            var constants = GearStatsData.BalanceConstants;
+            var constants = GearStatsData.BalanceConstantsForCurrentGame;
             var level = Math.Max(1, Math.Min(90, effectiveLevel));
             var bracket = flat.Scale + flat.PerGrade * Math.Max(0, gradeCount);
             switch (flat.Kind)
@@ -1893,6 +2096,10 @@ namespace Gibbed.Borderlands2.SaveEdit
         public static List<RelicEffect> EnabledRelicEffects(
             BaseItem item, RelicDefinition definition)
         {
+            var enableParts = item != null &&
+                              GearStatsData.TpsRelics.ContainsKey(item.Item) == true
+                ? GearStatsData.TpsRelicEnableParts
+                : GearStatsData.RelicEnableParts;
             var enabledSlots = new List<string>(definition.DefinitionActivatedSlots);
             if (item != null)
             {
@@ -1900,7 +2107,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     List<string> slots;
                     if (string.IsNullOrEmpty(partPath) == false &&
-                        GearStatsData.RelicEnableParts.TryGetValue(partPath, out slots) == true)
+                        enableParts.TryGetValue(partPath, out slots) == true)
                     {
                         enabledSlots.AddRange(slots);
                     }
@@ -2016,7 +2223,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             DescribeClassModParts(item, definition, result);
 
-            if (overpower > 0)
+            if (overpower > 0 && GearStatsData.IsTps == false)
             {
                 result.Message = "Class-mod stats scale with OP (effective level " +
                                  effectiveLevel + "); skill points use item level only.";
@@ -2282,6 +2489,190 @@ namespace Gibbed.Borderlands2.SaveEdit
             return result;
         }
 
+        // ---- Oz kits (Pre-Sequel artifacts) ----
+        // Grade rules from the TPS data's combinationRule:
+        // gradeCount is the Theta Upgrade_Grade index (0-15)
+        // for Attribute/Effect slots; Element (slam) slots are
+        // switched on only by EnableSpecial parts and carry no
+        // per-grade term; the Oxygen slot's gradeCount is 0.
+        // Values by resolver init: Init_ModifierBase_Linear ->
+        // scaleConstant x level + perGrade x gradeCount; stat
+        // inits (Weak/Medium/Strong/...) -> the class-mod init
+        // curve at item level x scaleConstant + perGrade x
+        // gradeCount; Init_PlayerSlamMaxDamage -> the TPS
+        // health/shield balance anchor (multiplier x
+        // scaler^level) x scaleConstant; no init -> flat
+        // baseConstant + perGrade x gradeCount. Kit-specific
+        // inits keep their raw constants in the data but their
+        // formulas are not expanded there, so those lines say
+        // so instead of showing an invented number.
+
+        public static bool IsOzKit(BaseItem item)
+        {
+            GearStatsData.EnsureLoaded();
+            return item != null && GearStatsData.TpsRelics.ContainsKey(item.Item);
+        }
+
+        public static double? OzEffectValue(RelicEffect effect, int level, double gradeCount)
+        {
+            var itemLevel = EffectiveItemLevel(level);
+            if (effect.Init == null)
+            {
+                return effect.BaseConstant + effect.PerGrade * Math.Max(0, gradeCount);
+            }
+
+            if (effect.Init == "Init_ModifierBase_Linear")
+            {
+                return effect.ScaleConstant * itemLevel +
+                       effect.PerGrade * Math.Max(0, gradeCount);
+            }
+
+            if (effect.Init.StartsWith("Init_PlayerSlamMaxDamage", StringComparison.Ordinal) == true)
+            {
+                var constants = GearStatsData.TpsBalanceConstants;
+                if (constants.HasHealthShieldConstants == false)
+                {
+                    return null;
+                }
+
+                return constants.UniversalBalanceMultiplierHealthShields.Value *
+                       Math.Pow(constants.UniversalBalanceScaler.Value, itemLevel) *
+                       effect.ScaleConstant;
+            }
+
+            switch (effect.Init)
+            {
+                case "Weak":
+                case "Medium":
+                case "Strong":
+                case "WeakNegative":
+                case "MediumNegative":
+                case "StrongNegative":
+                case "AmmoRegen":
+                    return ClassModInitValue(effect.Init, itemLevel) * effect.ScaleConstant +
+                           effect.PerGrade * Math.Max(0, gradeCount);
+                default:
+                    return null;
+            }
+        }
+
+        // Effect value for either game's artifact: Oz kits use
+        // the TPS init rules, BL2 relics the BL2 formula.
+        public static double? ArtifactEffectValue(
+            BaseItem item, RelicEffect effect, int level, double gradeCount)
+        {
+            if (IsOzKit(item) == true)
+            {
+                return OzEffectValue(effect, level, gradeCount);
+            }
+
+            return RelicEffectValue(effect, level, gradeCount);
+        }
+
+        private static GearStatResult ComputeOzKit(
+            BaseItem item, RelicDefinition definition, int level)
+        {
+            var result = new GearStatResult();
+            var itemLevel = EffectiveItemLevel(level);
+            result.HasData = true;
+
+            var grade = RelicGrade(item);
+            var gradeMax = GearStatsData.TpsGradeTables.RelicGradeMax;
+            if (grade < 0)
+            {
+                grade = GearStatsData.TpsGradeTables.RelicGradeMin;
+                result.MissingData.Add("Theta grade part");
+            }
+
+            result.Lines.Add(new GearStatLine()
+            {
+                Label = "Oz Kit Grade",
+                Value = grade.ToString(CultureInfo.InvariantCulture),
+                Detail = "Grade " + grade + " of " + gradeMax +
+                         " (Theta part), at level " + itemLevel,
+            });
+
+            var enabled = EnabledRelicEffects(item, definition);
+
+            // Oxygen capacity is the sum of the OxygenMaxValue
+            // effects: the Oxygen slot's flat base tank plus
+            // the kit's level/grade bonus.
+            var oxygenTotal = 0.0;
+            var oxygenSeen = false;
+            foreach (var effect in enabled)
+            {
+                if (effect.Attribute != null &&
+                    effect.Attribute.IndexOf("OxygenMaxValue", StringComparison.Ordinal) >= 0)
+                {
+                    var oxygenValue = OzEffectValue(effect, itemLevel, grade);
+                    if (oxygenValue.HasValue == true)
+                    {
+                        oxygenTotal += oxygenValue.Value;
+                        oxygenSeen = true;
+                    }
+                }
+            }
+
+            if (oxygenSeen == true)
+            {
+                result.Lines.Add(new GearStatLine()
+                {
+                    Label = "Oxygen Capacity",
+                    Value = FormatNumber(oxygenTotal),
+                    Detail = "Base tank plus kit bonus at grade " + grade,
+                });
+            }
+
+            foreach (var effect in enabled)
+            {
+                if (effect.Attribute != null &&
+                    effect.Attribute.IndexOf("OxygenMaxValue", StringComparison.Ordinal) >= 0)
+                {
+                    continue;
+                }
+
+                var label = RelicEffectLabel(effect, 0);
+                var value = OzEffectValue(effect, itemLevel, grade);
+                if (value.HasValue == false)
+                {
+                    result.Lines.Add(new GearStatLine()
+                    {
+                        Label = label,
+                        Value = "—",
+                        Detail = "Scales with level (kit-specific formula isn't in the data)",
+                    });
+                    continue;
+                }
+
+                var isSlam = effect.Init != null &&
+                    effect.Init.StartsWith("Init_PlayerSlamMaxDamage", StringComparison.Ordinal) == true;
+                result.Lines.Add(new GearStatLine()
+                {
+                    Label = label,
+                    Value = isSlam == true
+                        ? FormatNumber(value.Value)
+                        : FormatRelicEffectValue(effect, value.Value),
+                    Detail = isSlam == true
+                        ? "Maximum slam damage at level " + itemLevel
+                        : RelicEffectDetail(effect, value.Value),
+                });
+            }
+
+            if (enabled.Count < definition.Effects.Count)
+            {
+                result.PartEffects.Add("Enable parts switch on " + enabled.Count +
+                    " of " + definition.Effects.Count + " effect slots.");
+            }
+
+            if (result.MissingData.Count > 0)
+            {
+                result.Message = "The Theta part carries no grade index, so grade " +
+                                 grade + " is assumed.";
+            }
+
+            return result;
+        }
+
         private static string RelicEffectLabel(RelicEffect effect, double value)
         {
             var label = string.IsNullOrEmpty(effect.Label) == false
@@ -2506,14 +2897,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return null;
             }
 
+            // Per-game rows can differ for shared paths, so the
+            // cache key carries the game.
+            var cacheKey = (GearStatsData.IsTps == true ? "TPS|" : "BL2|") + path;
             string cached;
-            if (_PartEffectsCache.TryGetValue(path, out cached) == true)
+            if (_PartEffectsCache.TryGetValue(cacheKey, out cached) == true)
             {
                 return cached;
             }
 
             var result = DescribePartEffectsUncached(path);
-            _PartEffectsCache[path] = result;
+            _PartEffectsCache[cacheKey] = result;
             return result;
         }
 
@@ -2521,9 +2915,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
 
             GearStatsData.EnsureLoaded();
-            GearPart part;
-            if (GearStatsData.WeaponParts.TryGetValue(path, out part) == false &&
-                GearStatsData.ItemParts.TryGetValue(path, out part) == false)
+            GearPart part = GearStatsData.AnyPartFor(path);
+            if (part == null)
             {
                 ClassModPart classModPart;
                 if (GearStatsData.ClassModParts.TryGetValue(path, out classModPart) == true)
@@ -2599,12 +2992,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             GearStatsData.EnsureLoaded();
-            GearDefinition definition;
-            var isWeapon = GearStatsData.WeaponDefinitions.TryGetValue(path, out definition);
-            if (isWeapon == false &&
-                GearStatsData.ItemDefinitions.TryGetValue(path, out definition) == false)
+            GearDefinition definition = GearStatsData.WeaponDefinitionFor(path);
+            var isWeapon = definition != null;
+            if (isWeapon == false)
             {
-                return null;
+                definition = GearStatsData.ItemDefinitionFor(path);
+                if (definition == null)
+                {
+                    return null;
+                }
             }
 
             var texts = new List<string>();
@@ -2716,8 +3112,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return null;
             }
 
+            var cacheKey = (GearStatsData.IsTps == true ? "TPS|" : "BL2|") + path;
             string cached;
-            if (_ManufacturerTexts.TryGetValue(path, out cached) == true)
+            if (_ManufacturerTexts.TryGetValue(cacheKey, out cached) == true)
             {
                 return cached;
             }
@@ -2726,7 +3123,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var manu = LastSegment(path);
 
             var definitions = new List<GearDefinition>();
-            foreach (var pair in GearStatsData.WeaponDefinitions)
+            foreach (var pair in GearStatsData.WeaponDefinitionsForCurrentGame)
             {
                 if (PathHasToken(pair.Key, manu) == true)
                 {
@@ -2734,7 +3131,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            foreach (var pair in GearStatsData.ItemDefinitions)
+            foreach (var pair in GearStatsData.ItemDefinitionsForCurrentGame)
             {
                 if (PathHasToken(pair.Key, manu) == true)
                 {
@@ -2796,7 +3193,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .ToList();
 
             var makerParts = 0;
-            foreach (var part in GearStatsData.WeaponParts.Values.Concat(GearStatsData.ItemParts.Values))
+            foreach (var part in GearStatsData.PartsForCurrentGame)
             {
                 if (part.Effects.Any(e =>
                         string.Equals(e.RestrictManu, manu, StringComparison.OrdinalIgnoreCase) == true) == true)
@@ -2811,7 +3208,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var result = traits.Count == 0 ? null : string.Join(" | ", traits.ToArray());
-            _ManufacturerTexts[path] = result;
+            _ManufacturerTexts[cacheKey] = result;
             return result;
         }
 

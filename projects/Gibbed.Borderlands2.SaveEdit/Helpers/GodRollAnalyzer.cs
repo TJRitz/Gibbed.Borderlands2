@@ -236,7 +236,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             RelicDefinition relic = null;
             var isClassMod = GearStatsData.ClassMods.TryGetValue(item.Item, out classMod);
             var isRelic = isClassMod == false &&
-                          GearStatsData.Relics.TryGetValue(item.Item, out relic);
+                          (GearStatsData.Relics.TryGetValue(item.Item, out relic) == true ||
+                           GearStatsData.TpsRelics.TryGetValue(item.Item, out relic) == true);
             if (isClassMod == false && isRelic == false)
             {
                 result.Message = "God-roll rating covers weapons, class mods and relics.";
@@ -420,19 +421,25 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private static double RelicScore(BaseItem item, RelicDefinition definition)
         {
+            var gradeTables = GearStatEngine.IsOzKit(item) == true
+                ? GearStatsData.TpsGradeTables
+                : GearStatsData.GradeTables;
             var grade = GearStatEngine.RelicGrade(item);
             if (grade < 0)
             {
-                grade = GearStatsData.GradeTables.RelicGradeMin;
+                grade = gradeTables.RelicGradeMin;
             }
 
-            var gradeMax = Math.Max(1, GearStatsData.GradeTables.RelicGradeMax);
+            var gradeMax = Math.Max(1, gradeTables.RelicGradeMax);
             var gradeRatio = Math.Min(1, (double)grade / gradeMax);
 
+            var enableParts = GearStatEngine.IsOzKit(item) == true
+                ? GearStatsData.TpsRelicEnableParts
+                : GearStatsData.RelicEnableParts;
             var hasEnableParts = definition.DefinitionActivatedSlots.Count > 0 ||
                 GearStatEngine.ItemPartPaths(item).Any(p =>
                     string.IsNullOrEmpty(p) == false &&
-                    GearStatsData.RelicEnableParts.ContainsKey(p));
+                    enableParts.ContainsKey(p));
             if (hasEnableParts == false || definition.Effects.Count == 0)
             {
                 return gradeRatio;
@@ -446,11 +453,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static string RelicShortfallNote(
             BaseItem item, RelicDefinition definition, int level)
         {
+            var gradeTables = GearStatEngine.IsOzKit(item) == true
+                ? GearStatsData.TpsGradeTables
+                : GearStatsData.GradeTables;
             var grade = GearStatEngine.RelicGrade(item);
-            var gradeMax = GearStatsData.GradeTables.RelicGradeMax;
+            var gradeMax = gradeTables.RelicGradeMax;
             if (grade < 0)
             {
-                grade = GearStatsData.GradeTables.RelicGradeMin;
+                grade = gradeTables.RelicGradeMin;
             }
 
             if (grade >= gradeMax)
@@ -462,8 +472,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             var worstShortfall = 0.0;
             foreach (var effect in GearStatEngine.EnabledRelicEffects(item, definition))
             {
-                var current = GearStatEngine.RelicEffectValue(effect, level, grade);
-                var max = GearStatEngine.RelicEffectValue(effect, level, gradeMax);
+                var currentValue = GearStatEngine.ArtifactEffectValue(item, effect, level, grade);
+                var maxValue = GearStatEngine.ArtifactEffectValue(item, effect, level, gradeMax);
+                if (currentValue.HasValue == false || maxValue.HasValue == false)
+                {
+                    continue;
+                }
+
+                var current = currentValue.Value;
+                var max = maxValue.Value;
                 if (Math.Abs(max) < 0.000001)
                 {
                     continue;
@@ -521,6 +538,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 case "Launchers":
                     typeKey = "Rocket Launcher";
                     break;
+                case "Lasers":
+                    typeKey = "Laser";
+                    break;
                 default:
                     return null;
             }
@@ -548,6 +568,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                         break;
                     case "Accessory #1":
                         current = weapon.Accessory1Part;
+                        break;
+                    case "Accessory #2":
+                        // TPS Perfect always carries Piercing
+                        // Rounds here (30% chance to ignore
+                        // shields); BL2 presets never name it.
+                        current = weapon.Accessory2Part;
                         break;
                     default:
                         continue;

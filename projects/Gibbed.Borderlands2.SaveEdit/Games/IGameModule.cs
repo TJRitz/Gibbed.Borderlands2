@@ -80,9 +80,9 @@ namespace Gibbed.Borderlands2.SaveEdit.Games
         public string ThemePackCategory { get { return "Pre-Sequel"; } }
         public string ArtifactLabel { get { return "Oz Kits"; } }
 
-        // TPS stat data lands in a follow-up batch; the browser
-        // says so plainly instead of showing BL2 numbers.
-        public bool HasGearStats { get { return false; } }
+        // TPS stat cards compute from the TPS dataset
+        // (1.10-per-level scaling, lasers, cryo, Oz kits).
+        public bool HasGearStats { get { return true; } }
     }
 
     internal sealed class Borderlands1Module : IGameModule
