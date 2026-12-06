@@ -29,7 +29,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.Title = string.IsNullOrEmpty(caption) == true
                 ? "TJ Ritz's Borderlands Save Editor"
                 : caption;
-            ThemedWindowChrome.Apply(this, this.Title);
+            ThemedWindowChrome.ApplyDialog(this, this.Title);
 
             this.MessageText.Text = text ?? string.Empty;
             this.ApplyIcon(icon);

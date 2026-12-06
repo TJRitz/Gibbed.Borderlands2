@@ -83,6 +83,28 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public static void Apply(Window window, string appTitle)
         {
+            ApplyCore(window, appTitle, false);
+        }
+
+        // Added 2026-12-06 (1.4.3): dialog variant for message
+        // prompts (ThemedMessageBoxWindow). The full shell chrome
+        // made prompts read as two stacked boxes — a TjSurface
+        // caption over TjBackground content inside the root border
+        // — and its resize border + glass frame made
+        // SizeToContent over-size the window, leaving a black
+        // strip under the buttons. Dialog mode: close button
+        // only (prompts don't minimize or maximize), caption
+        // painted TjBackground so title and content are one
+        // surface inside the single 1px frame, and zero resize
+        // border / glass frame so SizeToContent measures the
+        // content exactly.
+        public static void ApplyDialog(Window window, string appTitle)
+        {
+            ApplyCore(window, appTitle, true);
+        }
+
+        private static void ApplyCore(Window window, string appTitle, bool dialog)
+        {
             if (window == null)
             {
                 return;
@@ -98,7 +120,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 retry = (sender, args) =>
                 {
                     window.Loaded -= retry;
-                    Apply(window, appTitle);
+                    ApplyCore(window, appTitle, dialog);
                 };
                 window.Loaded += retry;
                 return;
@@ -118,7 +140,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // compiles against net40, so the chrome is built by
                 // reflection. On a true 4.0 runtime the type is
                 // missing and the window keeps its OS caption.
-                var chrome = CreateWindowChrome();
+                var chrome = CreateWindowChrome(dialog);
                 if (chrome == null)
                 {
                     return;
@@ -195,8 +217,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                     Orientation = Orientation.Horizontal,
                     VerticalAlignment = VerticalAlignment.Center,
                 };
-                buttonsPanel.Children.Add(minimizeButton);
-                buttonsPanel.Children.Add(maximizeButton);
+                if (dialog == false)
+                {
+                    buttonsPanel.Children.Add(minimizeButton);
+                    buttonsPanel.Children.Add(maximizeButton);
+                }
+
                 buttonsPanel.Children.Add(closeButton);
                 Grid.SetColumn(buttonsPanel, 2);
                 captionGrid.Children.Add(buttonsPanel);
@@ -206,7 +232,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                     BorderThickness = new Thickness(0.0, 0.0, 0.0, 1.0),
                     Child = captionGrid,
                 };
-                caption.SetResourceReference(Border.BackgroundProperty, "TjSurface");
+                // Dialog captions paint TjBackground, the same
+                // surface as the content, so the prompt reads as
+                // one box instead of a title box stacked on a
+                // content box (Terry's 1.4.2 report).
+                caption.SetResourceReference(
+                    Border.BackgroundProperty, dialog == true ? "TjBackground" : "TjSurface");
                 caption.SetResourceReference(Border.BorderBrushProperty, "TjBorder");
 
                 // Root: caption row over the original shell content,
@@ -338,7 +369,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static readonly Type _WindowChromeType =
             typeof(Window).Assembly.GetType("System.Windows.Shell.WindowChrome");
 
-        private static object CreateWindowChrome()
+        private static object CreateWindowChrome(bool dialog)
         {
             if (_WindowChromeType == null)
             {
@@ -347,8 +378,17 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var chrome = Activator.CreateInstance(_WindowChromeType);
             SetChromeProperty(chrome, "CaptionHeight", _CaptionHeight);
-            SetChromeProperty(chrome, "ResizeBorderThickness", new Thickness(_ResizeBorder));
-            SetChromeProperty(chrome, "GlassFrameThickness", new Thickness(1.0));
+            // Dialogs: no resize border and no glass frame. With
+            // either present, SizeToContent over-sizes the window
+            // past its content and the leftover strip renders as
+            // a black band under the buttons (Terry's 1.4.2
+            // report). Zero frame = the window measures exactly
+            // its content. The shell keeps its resize border and
+            // 1px glass (drop shadow).
+            SetChromeProperty(chrome, "ResizeBorderThickness",
+                new Thickness(dialog == true ? 0.0 : _ResizeBorder));
+            SetChromeProperty(chrome, "GlassFrameThickness",
+                new Thickness(dialog == true ? 0.0 : 1.0));
             SetChromeProperty(chrome, "CornerRadius", new CornerRadius(0.0));
             SetChromeProperty(chrome, "UseAeroCaptionButtons", false);
             return chrome;
