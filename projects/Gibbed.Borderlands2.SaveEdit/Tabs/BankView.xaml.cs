@@ -37,6 +37,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         public BankView()
         {
             this.InitializeComponent();
+            // 1.4.3: the wheel scrolls the page, not the inner lists.
+            WheelScrolling.SetPageFirst(this, true);
 
             // Fixed 2026-12-01: the virtualization attach and the
             // keyboard shortcuts run on Loaded instead of in this

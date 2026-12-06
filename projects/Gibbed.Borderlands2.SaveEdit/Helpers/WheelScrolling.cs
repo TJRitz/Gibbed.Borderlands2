@@ -28,6 +28,33 @@ namespace Gibbed.Borderlands2.SaveEdit
 {
     internal static class WheelScrolling
     {
+        // Added 2026-12-06 (1.4.3): page-first scrolling for
+        // the inventory pages. Terry: "you should be able to
+        // scroll up and down the page entirely" — nested lists
+        // (bank list, editor pane) were trapping the wheel until
+        // they hit their own limits. A view marked PageFirst
+        // makes the wheel scroll the PAGE (the outermost
+        // ScrollViewer) whenever the page can move; inner lists
+        // keep their scrollbars for dragging and keyboard, and
+        // still wheel-scroll once the page is at its limit.
+        // Dropdown popups live in their own visual tree and
+        // never reach this handler, so they keep capturing the
+        // wheel (standing rule).
+        public static readonly DependencyProperty PageFirstProperty =
+            DependencyProperty.RegisterAttached(
+                "PageFirst", typeof(bool), typeof(WheelScrolling),
+                new PropertyMetadata(false));
+
+        public static bool GetPageFirst(DependencyObject element)
+        {
+            return (bool)element.GetValue(PageFirstProperty);
+        }
+
+        public static void SetPageFirst(DependencyObject element, bool value)
+        {
+            element.SetValue(PageFirstProperty, value);
+        }
+
         public static void Enable(FrameworkElement root)
         {
             if (root == null)
@@ -45,19 +72,40 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
+            var scrollers = new System.Collections.Generic.List<ScrollViewer>();
+            var pageFirst = false;
             var current = e.OriginalSource as DependencyObject;
             while (current != null)
             {
+                if (GetPageFirst(current) == true)
+                {
+                    pageFirst = true;
+                }
+
                 var scrollViewer = current as ScrollViewer;
-                if (scrollViewer != null && CanScroll(scrollViewer, e.Delta) == true)
+                if (scrollViewer != null)
+                {
+                    scrollers.Add(scrollViewer);
+                }
+
+                current = GetParent(current);
+            }
+
+            // scrollers[0] is innermost. Page-first walks from
+            // the outermost (the page) inward; otherwise the
+            // innermost scrollable viewer wins, as before.
+            var start = pageFirst == true ? scrollers.Count - 1 : 0;
+            var step = pageFirst == true ? -1 : 1;
+            for (var i = start; i >= 0 && i < scrollers.Count; i += step)
+            {
+                var scrollViewer = scrollers[i];
+                if (CanScroll(scrollViewer, e.Delta) == true)
                 {
                     scrollViewer.ScrollToVerticalOffset(
                         scrollViewer.VerticalOffset - e.Delta);
                     e.Handled = true;
                     return;
                 }
-
-                current = GetParent(current);
             }
         }
 
