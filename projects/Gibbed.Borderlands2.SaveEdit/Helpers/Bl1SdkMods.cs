@@ -55,6 +55,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -86,6 +87,24 @@ namespace Gibbed.Borderlands2.SaveEdit
             "https://github.com/EerieGoesD/borderlands-1-goty-mods/raw/refs/heads/main/InfiniteAmmo/InfiniteAmmo.sdkmod";
         public const string InfiniteAmmoFileName = "InfiniteAmmo.sdkmod";
 
+        // Huge Backpack Fix (TJ's own mod, 1.4.3): stops
+        // huge backpacks from crashing the inventory menu.
+        // The menu builds one native list entry per slot
+        // (empties included) plus a flourish invoke per
+        // slot; past ~160,000 slots that native work gives
+        // out (field-proven: a 200,000 save is stable until
+        // the inventory opens). The mod trims the menu's
+        // slot array to items + a 64-empty tail and clamps
+        // the flourish, so entries scale with items, not
+        // capacity; normal backpacks pass through
+        // unchanged. GOTY Enhanced only — the original
+        // game's grid is item-scaled and never had the
+        // crash. The .sdkmod is built at install time from
+        // sources embedded in the editor (no download).
+        public const string HugeBackpackFixModule = "TJHugeBackpackFix";
+        public const string HugeBackpackFixFileName = "TJHugeBackpackFix.sdkmod";
+        public const string HugeBackpackFixVersion = "1.0.0";
+
         // ---- Locations ----
 
         public static string GameRoot(GamePatcher.Bl1Edition edition)
@@ -114,7 +133,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var root = GameRoot(edition);
             if (root == null)
             {
-                detail = "Borderlands 1 was not found on this PC — install it (Steam) first.";
+                detail = GamePatcher.Bl1EditionName(edition) + " was not found on this PC — install it (Steam) first.";
                 return Bl1SdkState.GameNotFound;
             }
 
@@ -538,7 +557,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var root = SdkMods.GameRootFromExe(exe);
             if (root == null)
             {
-                error = "Borderlands 1 was not found on this PC — install it (Steam) first.";
+                error = GamePatcher.Bl1EditionName(edition) + " was not found on this PC — install it (Steam) first.";
                 return null;
             }
 
@@ -638,7 +657,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var root = SdkMods.GameRootFromExe(exe);
             if (root == null)
             {
-                error = "Borderlands 1 was not found on this PC — install it (Steam) first.";
+                error = GamePatcher.Bl1EditionName(edition) + " was not found on this PC — install it (Steam) first.";
                 return null;
             }
 
@@ -861,7 +880,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var root = SdkMods.GameRootFromExe(exe);
             if (root == null)
             {
-                error = "Borderlands 1 was not found on this PC — install it (Steam) first.";
+                error = GamePatcher.Bl1EditionName(edition) + " was not found on this PC — install it (Steam) first.";
                 return null;
             }
 
@@ -967,6 +986,391 @@ namespace Gibbed.Borderlands2.SaveEdit
                 ErrorLog.Log("BL1 Infinite Ammo install failed", ex);
                 return null;
             }
+        }
+
+        // ---- Huge Backpack Fix (TJ's own mod) ----
+
+        internal enum HugeBackpackState
+        {
+            GameNotFound,
+            OriginalNotNeeded,
+            NotInstalled,
+            InstalledOff,
+            InstalledOn,
+        }
+
+        // Builds the .sdkmod (a zip holding
+        // TJHugeBackpackFix/__init__.py + pyproject.toml)
+        // from the sources embedded in the editor. Stored
+        // (uncompressed) entries with a fixed timestamp, so
+        // the same editor build always produces the same
+        // bytes — the install can verify what it wrote
+        // against a rebuild.
+        internal static byte[] BuildHugeBackpackFixSdkmod(out string error)
+        {
+            error = null;
+            try
+            {
+                var init = ReadEmbeddedText(
+                    "Gibbed.Borderlands2.SaveEdit.Resources.HugeBackpackFix.__init__.py");
+                var toml = ReadEmbeddedText(
+                    "Gibbed.Borderlands2.SaveEdit.Resources.HugeBackpackFix.pyproject.toml");
+                if (init == null || toml == null)
+                {
+                    error = "the Huge Backpack Fix sources are missing from this editor build, so nothing was installed.";
+                    return null;
+                }
+
+                var entries = new List<ZipEntryData>()
+                {
+                    new ZipEntryData()
+                    {
+                        Name = HugeBackpackFixModule + "/__init__.py",
+                        Data = new UTF8Encoding(false).GetBytes(init),
+                    },
+                    new ZipEntryData()
+                    {
+                        Name = HugeBackpackFixModule + "/pyproject.toml",
+                        Data = new UTF8Encoding(false).GetBytes(toml),
+                    },
+                };
+                return BuildStoredZip(entries);
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                ErrorLog.Log("Huge Backpack Fix build failed", ex);
+                return null;
+            }
+        }
+
+        private static string ReadEmbeddedText(string logicalName)
+        {
+            var assembly = Assembly.GetExecutingAssembly();
+            using (var stream = assembly.GetManifestResourceStream(logicalName))
+            {
+                if (stream == null)
+                {
+                    return null;
+                }
+
+                using (var reader = new StreamReader(stream, Encoding.UTF8))
+                {
+                    return reader.ReadToEnd();
+                }
+            }
+        }
+
+        // Minimal stored-entry zip writer (local headers +
+        // central directory, CRC-32). The SDK's reader and
+        // this file's ReadZip both accept stored entries;
+        // fixed DOS timestamp (1980-01-01) keeps the output
+        // deterministic.
+        internal static byte[] BuildStoredZip(List<ZipEntryData> entries)
+        {
+            using (var output = new MemoryStream())
+            {
+                var central = new List<KeyValuePair<ZipEntryData, int>>();
+                foreach (var entry in entries)
+                {
+                    var nameBytes = Encoding.UTF8.GetBytes(entry.Name);
+                    var crc = Crc32(entry.Data);
+                    central.Add(new KeyValuePair<ZipEntryData, int>(
+                        entry, (int)output.Position));
+
+                    WriteUInt32(output, 0x04034B50);
+                    WriteUInt16(output, 20);
+                    WriteUInt16(output, 0x0800);
+                    WriteUInt16(output, 0);
+                    WriteUInt16(output, 0);
+                    WriteUInt16(output, 0x21);
+                    WriteUInt32(output, crc);
+                    WriteUInt32(output, (uint)entry.Data.Length);
+                    WriteUInt32(output, (uint)entry.Data.Length);
+                    WriteUInt16(output, (ushort)nameBytes.Length);
+                    WriteUInt16(output, 0);
+                    output.Write(nameBytes, 0, nameBytes.Length);
+                    output.Write(entry.Data, 0, entry.Data.Length);
+                }
+
+                var directoryStart = (int)output.Position;
+                foreach (var pair in central)
+                {
+                    var nameBytes = Encoding.UTF8.GetBytes(pair.Key.Name);
+                    WriteUInt32(output, 0x02014B50);
+                    WriteUInt16(output, 20);
+                    WriteUInt16(output, 20);
+                    WriteUInt16(output, 0x0800);
+                    WriteUInt16(output, 0);
+                    WriteUInt16(output, 0);
+                    WriteUInt16(output, 0x21);
+                    WriteUInt32(output, Crc32(pair.Key.Data));
+                    WriteUInt32(output, (uint)pair.Key.Data.Length);
+                    WriteUInt32(output, (uint)pair.Key.Data.Length);
+                    WriteUInt16(output, (ushort)nameBytes.Length);
+                    WriteUInt16(output, 0);
+                    WriteUInt16(output, 0);
+                    WriteUInt16(output, 0);
+                    WriteUInt16(output, 0);
+                    WriteUInt32(output, 0);
+                    WriteUInt32(output, (uint)pair.Value);
+                    output.Write(nameBytes, 0, nameBytes.Length);
+                }
+
+                var directorySize = (int)output.Position - directoryStart;
+                WriteUInt32(output, 0x06054B50);
+                WriteUInt16(output, 0);
+                WriteUInt16(output, 0);
+                WriteUInt16(output, (ushort)central.Count);
+                WriteUInt16(output, (ushort)central.Count);
+                WriteUInt32(output, (uint)directorySize);
+                WriteUInt32(output, (uint)directoryStart);
+                WriteUInt16(output, 0);
+                return output.ToArray();
+            }
+        }
+
+        private static void WriteUInt16(Stream stream, ushort value)
+        {
+            stream.WriteByte((byte)(value & 0xFF));
+            stream.WriteByte((byte)((value >> 8) & 0xFF));
+        }
+
+        private static void WriteUInt32(Stream stream, uint value)
+        {
+            stream.WriteByte((byte)(value & 0xFF));
+            stream.WriteByte((byte)((value >> 8) & 0xFF));
+            stream.WriteByte((byte)((value >> 16) & 0xFF));
+            stream.WriteByte((byte)((value >> 24) & 0xFF));
+        }
+
+        private static uint Crc32(byte[] data)
+        {
+            uint crc = 0xFFFFFFFF;
+            foreach (var b in data)
+            {
+                crc ^= b;
+                for (int i = 0; i < 8; i++)
+                {
+                    crc = (crc & 1) != 0
+                        ? (crc >> 1) ^ 0xEDB88320
+                        : crc >> 1;
+                }
+            }
+
+            return crc ^ 0xFFFFFFFF;
+        }
+
+        // Installs Huge Backpack Fix into sdk_mods and
+        // switches it on (settings enabled=true, merged so
+        // option choices survive). Enhanced only: the
+        // original game's inventory grid only does work per
+        // actual item, so it never had the huge-backpack
+        // crash and the mod's hooks do not exist there.
+        public static string InstallHugeBackpackFix(
+            GamePatcher.Bl1Edition edition, out string error)
+        {
+            error = null;
+            if (edition != GamePatcher.Bl1Edition.Enhanced)
+            {
+                error = "Huge Backpack Fix is for GOTY Enhanced only — the original game's inventory only does work per actual item, so huge backpacks never crashed it and there is nothing to fix there.";
+                return null;
+            }
+
+            var exe = GamePatcher.FindBl1Exe(edition);
+            var root = SdkMods.GameRootFromExe(exe);
+            if (root == null)
+            {
+                error = "Borderlands 1 GOTY Enhanced was not found on this PC — install it (Steam) first.";
+                return null;
+            }
+
+            if (SdkMods.IsGameRunning(exe) == true)
+            {
+                error = "Borderlands 1 is running. Quit the game first, then get Huge Backpack Fix — nothing was changed.";
+                return null;
+            }
+
+            string buildError;
+            var data = BuildHugeBackpackFixSdkmod(out buildError);
+            if (data == null)
+            {
+                error = buildError;
+                return null;
+            }
+
+            return InstallHugeBackpackFixFromBytes(root, data, out error);
+        }
+
+        internal static string InstallHugeBackpackFixFromBytes(
+            string gameRoot, byte[] data, out string error)
+        {
+            error = null;
+
+            List<ZipEntryData> entries;
+            try
+            {
+                entries = ReadZip(data);
+            }
+            catch (Exception ex)
+            {
+                error = "the built Huge Backpack Fix file is not a readable .sdkmod (" +
+                    ex.Message + "), so nothing was installed.";
+                return null;
+            }
+
+            var hasInit = false;
+            var identityOk = false;
+            foreach (var entry in entries)
+            {
+                var normalized = entry.Name.Replace('\\', '/');
+                if (string.Equals(
+                        normalized, HugeBackpackFixModule + "/__init__.py",
+                        StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    hasInit = true;
+                }
+
+                if (string.Equals(
+                        normalized, HugeBackpackFixModule + "/pyproject.toml",
+                        StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    var toml = Encoding.UTF8.GetString(entry.Data);
+                    identityOk =
+                        toml.IndexOf("Huge Backpack Fix", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                        toml.IndexOf(HugeBackpackFixModule, StringComparison.OrdinalIgnoreCase) >= 0;
+                }
+            }
+
+            if (hasInit == false || identityOk == false)
+            {
+                error = "the built file does not identify as the Huge Backpack Fix mod, so nothing was installed.";
+                return null;
+            }
+
+            try
+            {
+                var sdkFolder = SdkMods.SdkModsFolder(gameRoot);
+                Directory.CreateDirectory(sdkFolder);
+                var target = Path.Combine(sdkFolder, HugeBackpackFixFileName);
+                if (File.Exists(target) == true)
+                {
+                    var backupFolder = NewBackupFolder("mod-add");
+                    Directory.CreateDirectory(backupFolder);
+                    File.Copy(target, Path.Combine(backupFolder, HugeBackpackFixFileName), true);
+                }
+
+                File.WriteAllBytes(target, data);
+                if (BytesEqual(File.ReadAllBytes(target), data) == false)
+                {
+                    error = "Huge Backpack Fix did not verify after writing, so it was not installed.";
+                    try
+                    {
+                        File.Delete(target);
+                    }
+                    catch
+                    {
+                    }
+
+                    return null;
+                }
+
+                // Switch it on: merge enabled=true into the
+                // mod's settings (option choices survive;
+                // SaveSettings backs the previous file up as
+                // .tjbak). If the enable merge cannot run,
+                // the mod is still installed — the status
+                // line then tells the user to switch it on
+                // under MODS.
+                var info = FindHugeBackpackFix(gameRoot);
+                if (info != null)
+                {
+                    string settingsError;
+                    SdkMods.SaveSettings(
+                        info,
+                        new List<KeyValuePair<SdkOption, JsonValue>>(),
+                        true,
+                        out settingsError);
+                }
+
+                return target;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                ErrorLog.Log("BL1 Huge Backpack Fix install failed", ex);
+                return null;
+            }
+        }
+
+        private static SdkModInfo FindHugeBackpackFix(string gameRoot)
+        {
+            foreach (var info in SdkMods.EnumerateMods(gameRoot))
+            {
+                if (string.Equals(
+                        info.Name, HugeBackpackFixModule,
+                        StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return info;
+                }
+            }
+
+            return null;
+        }
+
+        public static HugeBackpackState GetHugeBackpackFixState(
+            GamePatcher.Bl1Edition edition, out string detail)
+        {
+            if (edition != GamePatcher.Bl1Edition.Enhanced)
+            {
+                detail = "Huge Backpack Fix: not needed on the original game — its inventory only does work per actual item, so huge backpacks never crashed it. The fix is for GOTY Enhanced.";
+                return HugeBackpackState.OriginalNotNeeded;
+            }
+
+            var root = GameRoot(edition);
+            if (root == null)
+            {
+                detail = "Huge Backpack Fix: Borderlands 1 GOTY Enhanced was not found on this PC yet.";
+                return HugeBackpackState.GameNotFound;
+            }
+
+            return GetHugeBackpackFixStateInRoot(root, out detail);
+        }
+
+        internal static HugeBackpackState GetHugeBackpackFixStateInRoot(
+            string gameRoot, out string detail)
+        {
+            var info = FindHugeBackpackFix(gameRoot);
+            if (info == null)
+            {
+                detail = "Huge Backpack Fix: not installed. Get Huge Backpack Fix installs TJ's mod so backpacks of 200,000+ slots open in the inventory without crashing (the menu builds one row per item plus a short empty tail instead of one row per slot).";
+                return HugeBackpackState.NotInstalled;
+            }
+
+            bool? enabled = null;
+            try
+            {
+                if (info.SettingsPath != null &&
+                    File.Exists(info.SettingsPath) == true)
+                {
+                    var settings = JsonParser.Parse(
+                        File.ReadAllText(info.SettingsPath)) as JsonObject;
+                    enabled = SdkMods.GetEnabled(settings);
+                }
+            }
+            catch
+            {
+                enabled = null;
+            }
+
+            if (enabled == true)
+            {
+                detail = "Huge Backpack Fix: on — backpacks up to 200,000+ slots open in the inventory without crashing. Its settings (empty slots shown, flourish) are in the mod list below.";
+                return HugeBackpackState.InstalledOn;
+            }
+
+            detail = "Huge Backpack Fix: installed but off — switch it on in the mod list below (or under MODS in game) so backpacks of 200,000+ slots open without crashing.";
+            return HugeBackpackState.InstalledOff;
         }
     }
 }

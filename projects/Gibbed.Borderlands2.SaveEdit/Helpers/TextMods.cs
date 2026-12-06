@@ -141,6 +141,56 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // 1.4.3 (Terry's ask): "Also deploy commands the
+        // file switched off." Off (the default) keeps
+        // BLCMM's behavior — commands the mod file itself
+        // muted (BLCMM profiles, FT <off>) stay off. On
+        // deploys them too, still gated by the category
+        // ticks. One value per game, persisted in the
+        // state file; the view model mirrors it onto every
+        // entry of the current game.
+        private bool _IncludeFileOffCommands;
+
+        public bool IncludeFileOffCommands
+        {
+            get { return this._IncludeFileOffCommands; }
+            set
+            {
+                if (this._IncludeFileOffCommands != value)
+                {
+                    this._IncludeFileOffCommands = value;
+                    this.InvalidateCategoryStates();
+                    this.NotifyOfPropertyChange(nameof(IncludeFileOffCommands));
+                    this.NotifyOfPropertyChange(nameof(TickedSummary));
+                }
+            }
+        }
+
+        // Commands in this category's subtree that count
+        // toward deploy under the current file-off toggle
+        // (the number the category row shows, so it never
+        // contradicts the deploy line).
+        public int CategoryCommandCount(TextModCategory category)
+        {
+            var count = 0;
+            foreach (var node in category.SelfAndDescendants())
+            {
+                foreach (var command in node.Commands)
+                {
+                    if ((command.Kind == TextModCommandKind.Set ||
+                         command.Kind == TextModCommandKind.SetCmp ||
+                         command.Kind == TextModCommandKind.Hotfix) &&
+                        (command.EnabledInFile == true ||
+                         this._IncludeFileOffCommands == true))
+                    {
+                        count++;
+                    }
+                }
+            }
+
+            return count;
+        }
+
         public string CountsText
         {
             get
@@ -183,6 +233,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 var commands = 0;
+                var fileOff = 0;
                 foreach (var command in TextMods.DeployableCommands(this))
                 {
                     if (command.Kind == TextModCommandKind.Set ||
@@ -190,12 +241,22 @@ namespace Gibbed.Borderlands2.SaveEdit
                         command.Kind == TextModCommandKind.Hotfix)
                     {
                         commands++;
+                        if (command.EnabledInFile == false)
+                        {
+                            fileOff++;
+                        }
                     }
                 }
 
+                var deployText = commands + " commands will deploy";
+                if (this._IncludeFileOffCommands == true && fileOff > 0)
+                {
+                    deployText += " (including " + fileOff + " the file switched off)";
+                }
+
                 return total == 0
-                    ? commands + " commands will deploy"
-                    : on + " of " + total + " categories on · " + commands + " commands will deploy";
+                    ? deployText
+                    : on + " of " + total + " categories on · " + deployText;
             }
         }
 
@@ -244,7 +305,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 foreach (var command in node.Commands)
                 {
-                    if (command.EnabledInFile == true &&
+                    if ((command.EnabledInFile == true ||
+                         this._IncludeFileOffCommands == true) &&
                         (command.Kind == TextModCommandKind.Set ||
                          command.Kind == TextModCommandKind.SetCmp ||
                          command.Kind == TextModCommandKind.Hotfix))
@@ -413,6 +475,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             foreach (var entry in entries)
             {
+                entry.IncludeFileOffCommands = state.IncludeFileOff;
                 List<string> off;
                 if (state.DisabledByFile.TryGetValue(entry.FileName, out off) == true)
                 {
@@ -426,9 +489,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             return entries;
         }
 
+        // The per-game "deploy file-switched-off commands"
+        // toggle as saved (false when never saved).
+        public static bool LoadIncludeFileOff(GameKind game)
+        {
+            return LoadState(game).IncludeFileOff;
+        }
+
         // State file: line-based so it stays hand-editable.
         //   <filename>            (enabled, in deploy order)
         //   off <filename>|<category path>
+        //   fileoff               (deploy file-muted commands)
         // The pre-category format was bare filenames only, so
         // old state files keep working.
         public static void SaveState(GameKind game, IEnumerable<TextModEntry> entries)
@@ -439,6 +510,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 Directory.CreateDirectory(folder);
                 var lines = new List<string>();
                 var list = new List<TextModEntry>(entries);
+                foreach (var entry in list)
+                {
+                    if (entry.IncludeFileOffCommands == true)
+                    {
+                        lines.Add("fileoff");
+                        break;
+                    }
+                }
                 foreach (var entry in list)
                 {
                     if (entry.Enabled == true)
@@ -468,6 +547,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             public readonly List<string> EnabledOrder = new List<string>();
             public readonly Dictionary<string, List<string>> DisabledByFile =
                 new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            public bool IncludeFileOff;
         }
 
         private static StateData LoadState(GameKind game)
@@ -486,7 +566,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                             continue;
                         }
 
-                        if (trimmed.StartsWith("off ", StringComparison.OrdinalIgnoreCase) == true)
+                        if (string.Equals(trimmed, "fileoff", StringComparison.OrdinalIgnoreCase) == true)
+                        {
+                            state.IncludeFileOff = true;
+                        }
+                        else if (trimmed.StartsWith("off ", StringComparison.OrdinalIgnoreCase) == true)
                         {
                             var rest = trimmed.Substring(4);
                             var bar = rest.IndexOf('|');
@@ -1522,8 +1606,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                         // BLCMM always emits these, tick or no tick.
                         result.Add(command);
                     }
-                    else if (categoryOn == true && command.EnabledInFile == true)
+                    else if (categoryOn == true &&
+                             (command.EnabledInFile == true ||
+                              entry.IncludeFileOffCommands == true))
                     {
+                        // Category ticks still gate; the file-off
+                        // toggle only lifts the file's own mute.
                         result.Add(command);
                     }
                 }
@@ -1587,6 +1675,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                 var builder = new StringBuilder();
                 builder.AppendLine("### TJMods.txt — merged by TJ Ritz's Borderlands Save Editor");
                 builder.AppendLine("### " + enabled.Count + " mod(s), in order. Run with: exec " + DeployedFileName);
+                foreach (var entry in enabled)
+                {
+                    if (entry.IncludeFileOffCommands == true)
+                    {
+                        builder.AppendLine("### Includes commands the mod files switched off (editor toggle on).");
+                        break;
+                    }
+                }
+
                 builder.AppendLine();
 
                 var expectedSetLines = 0;

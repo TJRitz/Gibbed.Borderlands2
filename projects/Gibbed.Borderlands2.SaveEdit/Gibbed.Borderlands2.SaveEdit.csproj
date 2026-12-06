@@ -65,6 +65,18 @@
     <Resource Include="Resources\TJRitz.png" />
     <Resource Include="Resources\seraph crystal.png" />
     <Resource Include="Resources\torgue token.png" />
+    <!-- Added 2026-12-06 (1.4.3): Huge Backpack Fix, TJ's own
+         BL1 PythonSDK mod. The .sdkmod is built at install
+         time from these two embedded sources (stored-entry
+         zip, deterministic), so the mod ships inside the
+         editor with no download and stays reviewable as
+         plain text in the repo. -->
+    <EmbeddedResource Include="Resources\HugeBackpackFix\__init__.py">
+      <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.HugeBackpackFix.__init__.py</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\HugeBackpackFix\pyproject.toml">
+      <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.HugeBackpackFix.pyproject.toml</LogicalName>
+    </EmbeddedResource>
     <!-- Added 2026-11-29: Weeknd album themes — bundled fonts and
          era backgrounds (Themes/Weeknd/). The theme .xaml files are
          globbed as Page automatically (SDK-style), but fonts and

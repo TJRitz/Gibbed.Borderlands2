@@ -66,20 +66,43 @@ namespace Gibbed.Borderlands2.SaveEdit
 
     internal sealed class SdkModInfo
     {
-        public string Name = "";          // folder name / .sdkmod stem (module name)
-        public string DisplayName = "";
-        public string Author = "";
-        public string Version = "";
-        public bool IsLegacy;
-        public bool IsSdkmod;
-        public bool IsInfrastructure;
-        public string SourcePath = "";    // folder or .sdkmod file
-        public string SettingsPath;       // resolved; null when not statically known
-        public bool SettingsPathKnown = true;
-        public bool? AutoEnable;
+        // Properties, not fields (1.4.3 fix8): the Mods card's
+        // SDK list binds DisplayName/Author/Version, and WPF
+        // binding reads CLR properties only — as fields these
+        // rendered as blank rows while selection and the
+        // detail header (plain C# reads) worked (Terry's
+        // Dec 6, 2026 screenshot: 112 mods, empty bars).
+        public string Name { get; set; }          // folder name / .sdkmod stem (module name)
+        public string DisplayName { get; set; }
+        public string Author { get; set; }
+        public string Version { get; set; }
+        public bool IsLegacy { get; set; }
+        public bool IsSdkmod { get; set; }
+        public bool IsInfrastructure { get; set; }
+        public string SourcePath { get; set; }    // folder or .sdkmod file
+        public string SettingsPath { get; set; }  // resolved; null when not statically known
+        public bool SettingsPathKnown { get; set; }
+        public bool? AutoEnable { get; set; }
         public readonly List<SdkOption> Options = new List<SdkOption>();
         public readonly List<SdkOption> Keybinds = new List<SdkOption>();
-        public string ParseNote = "";
+        public string ParseNote { get; set; }
+
+        // Row tag matching the detail header's wording.
+        public string LegacySuffix
+        {
+            get { return this.IsLegacy == true ? "  (legacy ModMenu mod)" : ""; }
+        }
+
+        public SdkModInfo()
+        {
+            this.Name = "";
+            this.DisplayName = "";
+            this.Author = "";
+            this.Version = "";
+            this.SourcePath = "";
+            this.SettingsPathKnown = true;
+            this.ParseNote = "";
+        }
     }
 
     internal static class SdkMods
