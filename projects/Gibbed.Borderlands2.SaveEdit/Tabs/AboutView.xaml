@@ -106,6 +106,10 @@
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— Add Weapon and Add Item open a picker instead of building a blank gun from the first part in every pool. Pick a type — revolvers, SMGs, launchers, Eridian guns, shields, class mods, grenade mods, artifacts — or pick a unique by name (the Serpens, the Nemesis, the rest of the pearlescents and uniques), choose the manufacturer, rarity and level, and the gear is built legitimate from the game's part tables: family-matched body and barrel, the right grade. Every part stays changeable afterwards in the slot editors, same as always." />
                     </TextBlock>
+                    <TextBlock Text="Game Patches for Borderlands 1" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The Game Patches card covers Borderlands 1 now, the original and GOTY Enhanced both. These patches edit the game's config files, never its exe: set the console key, skip the startup movies so the game goes straight to the menu, and on GOTY Enhanced, disable the launcher window. Every change backs the file up first, verifies after writing, and restores just as easily. One honest note: on the original Borderlands 1, console commands act as chat unless the game files are patched further — the key still opens the console window, and the card says so plainly. Borderlands 1 text mods and PythonSDK support are on the way; the cards say so instead of pretending." />
+                    </TextBlock>
                     <TextBlock Text="Real skill pictures" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— Every skill tile shows the skill's actual in-game icon now — all 509 across Borderlands 1, Borderlands 2 and The Pre-Sequel, action skills included. A modded skill the editor doesn't know shows no picture rather than a wrong one." />

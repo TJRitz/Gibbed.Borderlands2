@@ -34,6 +34,18 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
+                if (this.GamePatchGame == GameKind.Borderlands1)
+                {
+                    if (this._Bl1ConsoleIniFound == false)
+                    {
+                        return "In-game console: Borderlands 1 config not found yet — launch the game once, then set the console key in the Game Patches card below.";
+                    }
+
+                    return this._Bl1ConsoleKey == null
+                        ? "In-game console: no key set yet — set one in the Game Patches card below. Borderlands 1 patches here are config-file edits, each backed up first."
+                        : "In-game console key: " + this._Bl1ConsoleKey + " — Borderlands 1 patches here are config-file edits (console key, startup movies, launcher), each backed up first.";
+                }
+
                 var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
                 if (string.IsNullOrEmpty(exePath) == true)
                 {
@@ -80,9 +92,12 @@ namespace Gibbed.Borderlands2.SaveEdit
         // backup/restore path is spelled out in the card so it is
         // obvious where the original exe went.
 
-        // Phase 1: which game's exe this card is showing
-        // (0 = Borderlands 2, 1 = The Pre-Sequel). Defaults to
-        // the game of the open save.
+        // Which game this card is showing, in release order
+        // (0 = Borderlands 1, 1 = Borderlands 2, 2 = The
+        // Pre-Sequel). Defaults to the game of the open save.
+        // Borderlands 1 patches are INI-only (console key,
+        // startup movies, Enhanced launcher); the byte-patch
+        // rows below belong to Borderlands 2 / The Pre-Sequel.
         private int _GamePatchGameIndex = -1;
 
         public int GamePatchGameIndex
@@ -92,7 +107,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (this._GamePatchGameIndex < 0)
                 {
                     this._GamePatchGameIndex =
-                        GameModules.Current.Kind == GameKind.PreSequel ? 1 : 0;
+                        GameModules.Current.Kind == GameKind.Borderlands1 ? 0 :
+                        GameModules.Current.Kind == GameKind.PreSequel ? 2 : 1;
                 }
 
                 return this._GamePatchGameIndex;
@@ -100,7 +116,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             set
             {
-                if (value < 0 || value > 1 || this._GamePatchGameIndex == value)
+                if (value < 0 || value > 2 || this._GamePatchGameIndex == value)
                 {
                     return;
                 }
@@ -109,6 +125,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this.NotifyOfPropertyChange(nameof(GamePatchGameIndex));
                 this.NotifyOfPropertyChange(nameof(GameExePath));
                 this.NotifyOfPropertyChange(nameof(GamePatchExeName));
+                this.NotifyOfPropertyChange(nameof(BytePatchVisibility));
+                this.NotifyOfPropertyChange(nameof(Bl1Visibility));
+                this.NotifyOfPropertyChange(nameof(TextModsNormalVisibility));
+                this.NotifyOfPropertyChange(nameof(TextModsBl1NoteVisibility));
+                this.NotifyOfPropertyChange(nameof(SdkNormalVisibility));
+                this.NotifyOfPropertyChange(nameof(SdkBl1NoteVisibility));
                 this.InitializeGamePatch();
                 this.RefreshTextMods();
                 this.RefreshSdkMods();
@@ -120,9 +142,15 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                return this.GamePatchGameIndex == 1
-                    ? GameKind.PreSequel
-                    : GameKind.Borderlands2;
+                switch (this.GamePatchGameIndex)
+                {
+                    case 0:
+                        return GameKind.Borderlands1;
+                    case 2:
+                        return GameKind.PreSequel;
+                    default:
+                        return GameKind.Borderlands2;
+                }
             }
         }
 
@@ -130,9 +158,37 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                return this.GamePatchGame == GameKind.PreSequel
-                    ? "BorderlandsPreSequel.exe"
-                    : "Borderlands2.exe";
+                switch (this.GamePatchGame)
+                {
+                    case GameKind.Borderlands1:
+                        return this.Bl1Edition == GamePatcher.Bl1Edition.Enhanced
+                            ? "BorderlandsGOTY.exe"
+                            : "Borderlands.exe";
+                    case GameKind.PreSequel:
+                        return "BorderlandsPreSequel.exe";
+                    default:
+                        return "Borderlands2.exe";
+                }
+            }
+        }
+
+        public Visibility BytePatchVisibility
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.Borderlands1
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
+        }
+
+        public Visibility Bl1Visibility
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.Borderlands1
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
             }
         }
 
@@ -215,11 +271,406 @@ namespace Gibbed.Borderlands2.SaveEdit
         private string _MaxLevelStatusText = "";
         private string _MaxLevelInput = "";
 
+        // Borderlands 1 card state (INI-only patches),
+        // refreshed whenever Borderlands 1 is the shown game
+        // or its edition changes. The edition defaults to
+        // whichever edition's config folder exists (Enhanced
+        // first when both do).
+        private int _Bl1EditionIndex = 1;
+        private bool _Bl1EditionChosen;
+        private string _Bl1ConsoleKey;
+        private bool _Bl1ConsoleIniFound;
+        private bool _Bl1ConsoleBackupExists;
+        private bool? _Bl1MoviesSkipped;
+        private string _Bl1MoviesNote = "";
+        private bool _Bl1MoviesCanSkip;
+        private bool _Bl1MoviesCanRestore;
+        private bool? _Bl1LauncherDisabled;
+        private string _Bl1ExePath;
+        private string _Bl1StatusText = "";
+        private List<string> _Bl1ConsoleKeyOptions =
+            new List<string>(GamePatcher.ConsoleKeyNames);
+        private int _Bl1SelectedConsoleKeyIndex;
+        private bool _Bl1ConsoleKeySelectionInitialized;
+
+        private GamePatcher.Bl1Edition Bl1Edition
+        {
+            get
+            {
+                return this._Bl1EditionIndex == 0
+                    ? GamePatcher.Bl1Edition.Original
+                    : GamePatcher.Bl1Edition.Enhanced;
+            }
+        }
+
+        public int Bl1EditionIndex
+        {
+            get { return this._Bl1EditionIndex; }
+
+            set
+            {
+                if (value < 0 || value > 1 || this._Bl1EditionIndex == value)
+                {
+                    return;
+                }
+
+                this._Bl1EditionIndex = value;
+                this._Bl1EditionChosen = true;
+                this._Bl1ConsoleKeySelectionInitialized = false;
+                this.NotifyOfPropertyChange(nameof(Bl1EditionIndex));
+                this.NotifyOfPropertyChange(nameof(GamePatchExeName));
+                this.NotifyOfPropertyChange(nameof(Bl1LauncherVisibility));
+                this.NotifyOfPropertyChange(nameof(Bl1LauncherNoteVisibility));
+                this.RefreshBl1StateInternal();
+                this.NotifyOfPropertyChange(nameof(ModsConsoleStatusText));
+            }
+        }
+
+        public string Bl1InstalledText
+        {
+            get
+            {
+                return this._Bl1ExePath != null
+                    ? "Installed: " + this._Bl1ExePath
+                    : "Game exe not found by auto-detect — the patches below work from the config files, so they still apply once the game has run once.";
+            }
+        }
+
+        public string Bl1ConsoleStatusText
+        {
+            get
+            {
+                if (this._Bl1ConsoleIniFound == false)
+                {
+                    return "console key: WillowInput.ini not found — launch Borderlands 1 once so it creates its config files, then set the key here.";
+                }
+
+                if (this._Bl1ConsoleKey == null)
+                {
+                    return "console key: not set in WillowInput.ini yet — pick a key below and set it.";
+                }
+
+                return "console key: " + this._Bl1ConsoleKey + " (in WillowInput.ini).";
+            }
+        }
+
+        public List<string> Bl1ConsoleKeyOptions
+        {
+            get { return this._Bl1ConsoleKeyOptions; }
+        }
+
+        public int Bl1SelectedConsoleKeyIndex
+        {
+            get { return this._Bl1SelectedConsoleKeyIndex; }
+
+            set
+            {
+                if (value < 0 || value >= this._Bl1ConsoleKeyOptions.Count ||
+                    this._Bl1SelectedConsoleKeyIndex == value)
+                {
+                    return;
+                }
+
+                this._Bl1SelectedConsoleKeyIndex = value;
+                this.NotifyOfPropertyChange(nameof(Bl1SelectedConsoleKeyIndex));
+                this.NotifyOfPropertyChange(nameof(CanBl1SetConsoleKey));
+            }
+        }
+
+        private string Bl1SelectedConsoleKey
+        {
+            get
+            {
+                return this._Bl1SelectedConsoleKeyIndex >= 0 &&
+                    this._Bl1SelectedConsoleKeyIndex < this._Bl1ConsoleKeyOptions.Count
+                    ? this._Bl1ConsoleKeyOptions[this._Bl1SelectedConsoleKeyIndex]
+                    : "Tilde";
+            }
+        }
+
+        public bool CanBl1SetConsoleKey
+        {
+            get
+            {
+                return this._Bl1ConsoleIniFound == true &&
+                    string.Equals(
+                        this._Bl1ConsoleKey, this.Bl1SelectedConsoleKey,
+                        StringComparison.OrdinalIgnoreCase) == false;
+            }
+        }
+
+        public bool CanBl1RestoreConsoleKey
+        {
+            get { return this._Bl1ConsoleBackupExists; }
+        }
+
+        public string Bl1MoviesStatusText
+        {
+            get
+            {
+                if (this._Bl1MoviesSkipped == null)
+                {
+                    return "startup movies: WillowEngine.ini not found — launch Borderlands 1 once so it creates its config files.";
+                }
+
+                var text = this._Bl1MoviesSkipped == true
+                    ? "startup movies: skipped — the game goes straight to the menu."
+                    : "startup movies: on — the intro movies play at launch.";
+                if (string.IsNullOrEmpty(this._Bl1MoviesNote) == false)
+                {
+                    text += "\n" + this._Bl1MoviesNote;
+                }
+
+                return text;
+            }
+        }
+
+        public bool CanBl1SkipStartupMovies
+        {
+            get { return this._Bl1MoviesCanSkip; }
+        }
+
+        public bool CanBl1RestoreStartupMovies
+        {
+            get { return this._Bl1MoviesCanRestore; }
+        }
+
+        public Visibility Bl1LauncherVisibility
+        {
+            get
+            {
+                return this.Bl1Edition == GamePatcher.Bl1Edition.Enhanced
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
+        public Visibility Bl1LauncherNoteVisibility
+        {
+            get
+            {
+                return this.Bl1Edition == GamePatcher.Bl1Edition.Enhanced
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
+        }
+
+        public string Bl1LauncherStatusText
+        {
+            get
+            {
+                if (this._Bl1LauncherDisabled == null)
+                {
+                    return "launcher: WillowGame.ini not found — launch Borderlands 1 (GOTY Enhanced) once so it creates its config files.";
+                }
+
+                return this._Bl1LauncherDisabled == true
+                    ? "launcher: disabled — the game starts straight into Borderlands 1."
+                    : "launcher: on — the launcher window shows before the game.";
+            }
+        }
+
+        public bool CanBl1DisableLauncher
+        {
+            get
+            {
+                return this.Bl1Edition == GamePatcher.Bl1Edition.Enhanced &&
+                    this._Bl1LauncherDisabled == false;
+            }
+        }
+
+        public bool CanBl1RestoreLauncher
+        {
+            get
+            {
+                return this.Bl1Edition == GamePatcher.Bl1Edition.Enhanced &&
+                    this._Bl1LauncherDisabled == true;
+            }
+        }
+
+        public string Bl1StatusText
+        {
+            get { return this._Bl1StatusText; }
+        }
+
+        private void InitializeBl1EditionDefault()
+        {
+            if (this._Bl1EditionChosen == true)
+            {
+                return;
+            }
+
+            this._Bl1EditionChosen = true;
+            if (GamePatcher.Bl1IniFolderExists(GamePatcher.Bl1Edition.Enhanced) == true)
+            {
+                this._Bl1EditionIndex = 1;
+            }
+            else if (GamePatcher.Bl1IniFolderExists(GamePatcher.Bl1Edition.Original) == true)
+            {
+                this._Bl1EditionIndex = 0;
+            }
+            else
+            {
+                this._Bl1EditionIndex = 1;
+            }
+
+            this.NotifyOfPropertyChange(nameof(Bl1EditionIndex));
+            this.NotifyOfPropertyChange(nameof(GamePatchExeName));
+            this.NotifyOfPropertyChange(nameof(Bl1LauncherVisibility));
+            this.NotifyOfPropertyChange(nameof(Bl1LauncherNoteVisibility));
+        }
+
+        private void RefreshBl1StateInternal()
+        {
+            // The byte-patch rows are hidden for Borderlands 1;
+            // park their states at ExeMissing so no Borderlands
+            // 2 / Pre-Sequel action can stay enabled under it.
+            this._WeaponPatchState = GamePatcher.PatchState.ExeMissing;
+            this._ItemPatchState = GamePatcher.PatchState.ExeMissing;
+            this._ConsoleSetState = GamePatcher.PatchState.ExeMissing;
+            this._ConsoleSayState = GamePatcher.PatchState.ExeMissing;
+            this._ArrayLimitState = GamePatcher.PatchState.ExeMissing;
+            this._ArrayMessageState = GamePatcher.PatchState.ExeMissing;
+            this._InfiniteAmmoClampState = GamePatcher.PatchState.ExeMissing;
+            this._InfiniteAmmoCaveState = GamePatcher.PatchState.ExeMissing;
+            this._CurrencyState = GamePatcher.PatchState.ExeMissing;
+            this._BackpackState = GamePatcher.PatchState.ExeMissing;
+            this._MaxLevelState = GamePatcher.PatchState.ExeMissing;
+            this._GameBackupExists = false;
+            this._ConsoleIniBackupExists = false;
+            this._DragonKeepStandalone = false;
+            this.NotifyOfPropertyChange(nameof(CanDisableSanityCheck));
+            this.NotifyOfPropertyChange(nameof(CanRestoreGameExe));
+            this.NotifyOfPropertyChange(nameof(CanEnableConsole));
+            this.NotifyOfPropertyChange(nameof(CanRestoreConsole));
+            this.NotifyOfPropertyChange(nameof(CanRemoveArrayLimit));
+            this.NotifyOfPropertyChange(nameof(CanRestoreArrayLimit));
+            this.NotifyOfPropertyChange(nameof(CanEnableInfiniteAmmo));
+            this.NotifyOfPropertyChange(nameof(CanRestoreInfiniteAmmo));
+            this.NotifyOfPropertyChange(nameof(CanApplyCurrencyCaps));
+            this.NotifyOfPropertyChange(nameof(CanRestoreCurrencyCaps));
+            this.NotifyOfPropertyChange(nameof(CanApplyBackpackSpace));
+            this.NotifyOfPropertyChange(nameof(CanRestoreBackpackSpace));
+            this.NotifyOfPropertyChange(nameof(CanApplyMaxLevel));
+            this.NotifyOfPropertyChange(nameof(CanRestoreMaxLevel));
+
+            var previousKey = this.Bl1SelectedConsoleKey;
+            try
+            {
+                var state = GamePatcher.GetBl1State(this.Bl1Edition);
+                this._Bl1ConsoleKey = state.ConsoleKey;
+                this._Bl1ConsoleIniFound = state.ConsoleIniFound;
+                this._Bl1ConsoleBackupExists = state.ConsoleBackupExists;
+                this._Bl1MoviesSkipped = state.MoviesSkipped;
+                this._Bl1MoviesNote = state.MoviesNote ?? "";
+                this._Bl1MoviesCanSkip = state.MoviesCanSkip;
+                this._Bl1MoviesCanRestore = state.MoviesCanRestore;
+                this._Bl1LauncherDisabled = state.LauncherDisabled;
+                this._Bl1ExePath = state.ExePath;
+            }
+            catch
+            {
+                this._Bl1ConsoleIniFound = false;
+                this._Bl1MoviesSkipped = null;
+                this._Bl1LauncherDisabled = null;
+            }
+
+            // Key picker: the standard list, with the INI's
+            // current key first when it is not a standard name
+            // (same rule as the Borderlands 2 picker).
+            var options = new List<string>(GamePatcher.ConsoleKeyNames);
+            if (this._Bl1ConsoleKey != null &&
+                options.Exists(name => string.Equals(
+                    name, this._Bl1ConsoleKey,
+                    StringComparison.OrdinalIgnoreCase)) == false)
+            {
+                options.Insert(0, this._Bl1ConsoleKey);
+            }
+
+            this._Bl1ConsoleKeyOptions = options;
+            var selectKey = this._Bl1ConsoleKeySelectionInitialized == false &&
+                this._Bl1ConsoleKey != null
+                ? this._Bl1ConsoleKey
+                : previousKey;
+            int index = options.FindIndex(name => string.Equals(
+                name, selectKey, StringComparison.OrdinalIgnoreCase));
+            if (index < 0 && this._Bl1ConsoleKey != null)
+            {
+                index = options.FindIndex(name => string.Equals(
+                    name, this._Bl1ConsoleKey,
+                    StringComparison.OrdinalIgnoreCase));
+            }
+
+            this._Bl1SelectedConsoleKeyIndex = index >= 0 ? index : 0;
+            this._Bl1ConsoleKeySelectionInitialized = true;
+
+            this.NotifyOfPropertyChange(nameof(Bl1InstalledText));
+            this.NotifyOfPropertyChange(nameof(Bl1ConsoleStatusText));
+            this.NotifyOfPropertyChange(nameof(Bl1ConsoleKeyOptions));
+            this.NotifyOfPropertyChange(nameof(Bl1SelectedConsoleKeyIndex));
+            this.NotifyOfPropertyChange(nameof(CanBl1SetConsoleKey));
+            this.NotifyOfPropertyChange(nameof(CanBl1RestoreConsoleKey));
+            this.NotifyOfPropertyChange(nameof(Bl1MoviesStatusText));
+            this.NotifyOfPropertyChange(nameof(CanBl1SkipStartupMovies));
+            this.NotifyOfPropertyChange(nameof(CanBl1RestoreStartupMovies));
+            this.NotifyOfPropertyChange(nameof(Bl1LauncherStatusText));
+            this.NotifyOfPropertyChange(nameof(CanBl1DisableLauncher));
+            this.NotifyOfPropertyChange(nameof(CanBl1RestoreLauncher));
+            this.NotifyOfPropertyChange(nameof(Bl1StatusText));
+            this.NotifyOfPropertyChange(nameof(ModsConsoleStatusText));
+        }
+
+        private void ApplyBl1Result(GamePatcher.PatchResult result)
+        {
+            this._Bl1StatusText = result.Message;
+            this.RefreshBl1StateInternal();
+        }
+
+        public void Bl1SetConsoleKey()
+        {
+            this.ApplyBl1Result(GamePatcher.SetBl1ConsoleKey(
+                this.Bl1Edition, this.Bl1SelectedConsoleKey));
+        }
+
+        public void Bl1RestoreConsoleKey()
+        {
+            this.ApplyBl1Result(GamePatcher.RestoreBl1ConsoleKey(this.Bl1Edition));
+        }
+
+        public void Bl1SkipStartupMovies()
+        {
+            this.ApplyBl1Result(GamePatcher.SetBl1SkipStartupMovies(
+                this.Bl1Edition, true));
+        }
+
+        public void Bl1RestoreStartupMovies()
+        {
+            this.ApplyBl1Result(GamePatcher.SetBl1SkipStartupMovies(
+                this.Bl1Edition, false));
+        }
+
+        public void Bl1DisableLauncher()
+        {
+            this.ApplyBl1Result(GamePatcher.SetBl1DisableLauncher(true));
+        }
+
+        public void Bl1RestoreLauncher()
+        {
+            this.ApplyBl1Result(GamePatcher.SetBl1DisableLauncher(false));
+        }
+
         // Runs once when the Settings tab is built: resolve the
         // exe path (remembered, else auto-detect) and read the
         // current patch state.
         private void InitializeGamePatch()
         {
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                this.InitializeBl1EditionDefault();
+                this.RefreshBl1StateInternal();
+                return;
+            }
+
             try
             {
                 var game = this.GamePatchGame;
@@ -246,11 +697,26 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
+                // Borderlands 1 patches work from the config
+                // files; the detected exe is shown for the
+                // installed label only, and the remembered
+                // Borderlands 2 / Pre-Sequel paths are never
+                // read or written for it.
+                if (this.GamePatchGame == GameKind.Borderlands1)
+                {
+                    return this._Bl1ExePath ?? "";
+                }
+
                 return SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
             }
 
             set
             {
+                if (this.GamePatchGame == GameKind.Borderlands1)
+                {
+                    return;
+                }
+
                 if (value == null)
                 {
                     value = "";
@@ -886,6 +1352,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void BrowseForGameExe()
         {
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                return;
+            }
+
             var exeName = this.GamePatchExeName;
             var dialog = new OpenFileDialog();
             dialog.Title = "find " + exeName;
@@ -917,6 +1388,12 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void RefreshGamePatchState()
         {
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                this.RefreshBl1StateInternal();
+                return;
+            }
+
             // Re-detect when the remembered path is gone (game
             // moved, new Steam library, ...).
             try
@@ -941,6 +1418,14 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void RefreshGamePatchStateInternal()
         {
+            // Borderlands 1 never reaches the byte-patch state
+            // reads below; its rows refresh from the INI state.
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                this.RefreshBl1StateInternal();
+                return;
+            }
+
             try
             {
                 this._WeaponPatchState = GamePatcher.GetWeaponPatchState(this.GameExePath, this.GamePatchGame);
@@ -2076,15 +2561,45 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._TextModsStatusText; }
         }
 
+        public Visibility TextModsNormalVisibility
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.Borderlands1
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
+        }
+
+        public Visibility TextModsBl1NoteVisibility
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.Borderlands1
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
         public string TextModsLibraryPath
         {
-            get { return TextMods.LibraryFolder(this.GamePatchGame); }
+            get
+            {
+                return this.GamePatchGame == GameKind.Borderlands1
+                    ? ""
+                    : TextMods.LibraryFolder(this.GamePatchGame);
+            }
         }
 
         public string TextModsDeployedText
         {
             get
             {
+                if (this.GamePatchGame == GameKind.Borderlands1)
+                {
+                    return "";
+                }
+
                 var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
                 if (string.IsNullOrEmpty(exePath) == true)
                 {
@@ -2107,6 +2622,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
+                if (this.GamePatchGame == GameKind.Borderlands1)
+                {
+                    return "Borderlands 1 text mods run as console exec files — support for them is on the way.";
+                }
+
                 return this.GamePatchGame == GameKind.PreSequel
                     ? "Text mods for Borderlands: The Pre-Sequel (they deploy beside the Pre-Sequel exe)."
                     : "Text mods for Borderlands 2 (they deploy beside the Borderlands 2 exe). Switch the game in the Game Patches card above for Pre-Sequel mods.";
@@ -2161,6 +2681,26 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this._TextModEntries.Clear();
+
+            // Borderlands 1 text mods are console exec files;
+            // support is a follow-on. Never load another
+            // game's library under Borderlands 1.
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                this._SelectedTextMod = null;
+                this.RebuildCategoryRows();
+                this._TextModsStatusText =
+                    "Borderlands 1 text mods run as console exec files — support for them is on the way.";
+                this.NotifyOfPropertyChange(nameof(TextModsStatusText));
+                this.NotifyOfPropertyChange(nameof(TextModsLibraryPath));
+                this.NotifyOfPropertyChange(nameof(TextModsDeployedText));
+                this.NotifyOfPropertyChange(nameof(TextModsConsoleText));
+                this.NotifyOfPropertyChange(nameof(TextModsGameNote));
+                this.NotifyOfPropertyChange(nameof(SelectedTextMod));
+                this.NotifyOfPropertyChange(nameof(HasSelectedTextMod));
+                this.NotifyOfPropertyChange(nameof(SelectedTextModTickedSummary));
+                return;
+            }
             foreach (var entry in TextMods.LoadLibrary(this.GamePatchGame))
             {
                 entry.PropertyChanged += this.OnTextModEntryChanged;
@@ -2185,7 +2725,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void OnTextModEntryChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == "Enabled")
+            if (e.PropertyName == "Enabled" &&
+                this.GamePatchGame != GameKind.Borderlands1)
             {
                 TextMods.SaveState(this.GamePatchGame, this._TextModEntries);
                 this._TextModsStatusText = "";
@@ -2195,6 +2736,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void TextModToggled()
         {
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                return;
+            }
+
             TextMods.SaveState(this.GamePatchGame, this._TextModEntries);
             this._TextModsStatusText = "";
             this.NotifyOfPropertyChange(nameof(TextModsStatusText));
@@ -2289,6 +2835,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void AddTextMod()
         {
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                return;
+            }
+
             var dialog = new OpenFileDialog
             {
                 Title = "Add a text mod",
@@ -2325,6 +2876,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void DeployTextMods()
         {
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                return;
+            }
+
             var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
             string error;
             var target = TextMods.Deploy(this.GamePatchGame, exePath, this._TextModEntries, out error);
@@ -2337,6 +2893,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void RemoveDeployedTextMods()
         {
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                return;
+            }
+
             var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
             string removeError;
             var removed = TextMods.RemoveDeployed(exePath, out removeError);
@@ -2349,6 +2910,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void OpenTextModsFolder()
         {
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                return;
+            }
+
             this.OpenFolder(TextMods.LibraryFolder(this.GamePatchGame), true);
         }
 
@@ -2373,10 +2939,35 @@ namespace Gibbed.Borderlands2.SaveEdit
             new ObservableCollection<SdkOptionRow>();
         private readonly List<SdkOptionRow> _AllSdkOptionRows = new List<SdkOptionRow>();
 
+        public Visibility SdkNormalVisibility
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.Borderlands1
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
+        }
+
+        public Visibility SdkBl1NoteVisibility
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.Borderlands1
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
         public string SdkGameRootText
         {
             get
             {
+                if (this.GamePatchGame == GameKind.Borderlands1)
+                {
+                    return "";
+                }
+
                 if (this._SdkGameRoot != null)
                 {
                     return this._SdkGameRoot;
@@ -2397,6 +2988,11 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
+                if (this.GamePatchGame == GameKind.Borderlands1)
+                {
+                    return "";
+                }
+
                 var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
                 return SdkMods.IsGameRunning(exePath) == true
                     ? "The game is running right now — it rewrites mod settings while it runs, so saves here can be overwritten. Close the game first for changes to stick."
@@ -2630,6 +3226,26 @@ namespace Gibbed.Borderlands2.SaveEdit
         public void RefreshSdkMods()
         {
             this._SdkLoaded = true;
+
+            // Borderlands 1 has its own PythonSDK scene;
+            // support is a follow-on. Never enumerate another
+            // game's sdk_mods under Borderlands 1.
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                this._SdkMods.Clear();
+                this._SelectedSdkMod = null;
+                this._SdkOptionRows.Clear();
+                this._AllSdkOptionRows.Clear();
+                this._SdkStatusText =
+                    "Borderlands 1 has its own PythonSDK mods — support for them is on the way.";
+                this.NotifyOfPropertyChange(nameof(SdkGameRootText));
+                this.NotifyOfPropertyChange(nameof(SdkStatusText));
+                this.NotifyOfPropertyChange(nameof(SdkGameRunningText));
+                this.NotifyOfPropertyChange(nameof(SelectedSdkMod));
+                this.NotifyOfPropertyChange(nameof(HasSelectedSdkMod));
+                return;
+            }
+
             var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
             var root = this._SdkGameRoot ?? SdkMods.GameRootFromExe(exePath);
             this._SdkMods.Clear();
@@ -2673,6 +3289,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void BrowseSdkGameFolder()
         {
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                return;
+            }
+
             using (var dialog = new System.Windows.Forms.FolderBrowserDialog
             {
                 Description = "Pick the game folder (the one containing sdk_mods)",
@@ -2814,6 +3435,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public void OpenSdkModsFolder()
         {
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                return;
+            }
+
             var exePath = SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
             var root = this._SdkGameRoot ?? SdkMods.GameRootFromExe(exePath);
             var folder = SdkMods.SdkModsFolder(root);

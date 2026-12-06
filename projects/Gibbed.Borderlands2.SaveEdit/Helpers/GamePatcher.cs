@@ -1899,9 +1899,72 @@ namespace Gibbed.Borderlands2.SaveEdit
                 "1.0.182.2863302=512"),
         };
 
+        // Byte-patch profiles exist for Borderlands 2 and The
+        // Pre-Sequel only. Borderlands 1 is INI-only in Game
+        // Patches (see the Bl1* APIs further down): it has no
+        // byte-patch profile, and byte-patch APIs must never
+        // act on it. Asking for one is a programming error,
+        // refused loudly instead of silently patching the
+        // wrong game's exe.
         private static PatchProfile ProfileFor(GameKind game)
         {
+            if (game == GameKind.Borderlands1)
+            {
+                throw new InvalidOperationException(
+                    "Borderlands 1 has no byte-patch profile; use the Bl1* INI APIs.");
+            }
+
             return game == GameKind.PreSequel ? _TpsProfile : _Bl2Profile;
+        }
+
+        // ----------------------------------------------------------------
+        // Borderlands 1 (INI-only patches)
+        // ----------------------------------------------------------------
+
+        // Added 2026-12-05 (TJRitz fork): Borderlands 1 Game
+        // Patches. BL1 gets config-file edits only — console
+        // key, skip startup movies, and (GOTY Enhanced) the
+        // launcher switch. No exe bytes are ever touched: the
+        // original's console commands act as chat unless
+        // Engine.u is hex-patched, and with no verified sample
+        // on hand the editor does not ship that patch. The two
+        // editions keep separate INI folders and exe names, so
+        // their backups can never collide.
+        public enum Bl1Edition
+        {
+            Original,
+            Enhanced,
+        }
+
+        private static readonly PatchProfile _Bl1OriginalProfile = new PatchProfile()
+        {
+            Game = GameKind.Borderlands1,
+            DisplayName = "Borderlands 1",
+            ExeFileName = "Borderlands.exe",
+            ProcessName = "Borderlands",
+            SteamAppId = 8980,
+            SteamFolderName = "Borderlands",
+            EpicFolderName = "",
+            IniFolderName = "Borderlands",
+        };
+
+        private static readonly PatchProfile _Bl1EnhancedProfile = new PatchProfile()
+        {
+            Game = GameKind.Borderlands1,
+            DisplayName = "Borderlands 1 (GOTY Enhanced)",
+            ExeFileName = "BorderlandsGOTY.exe",
+            ProcessName = "BorderlandsGOTY",
+            SteamAppId = 729040,
+            SteamFolderName = "Borderlands Game of the Year Enhanced",
+            EpicFolderName = "",
+            IniFolderName = "Borderlands Game of the Year",
+        };
+
+        private static PatchProfile Bl1ProfileFor(Bl1Edition edition)
+        {
+            return edition == Bl1Edition.Enhanced
+                ? _Bl1EnhancedProfile
+                : _Bl1OriginalProfile;
         }
 
         // The exe's version-enum value from its PE FileVersion
@@ -1995,6 +2058,13 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public static string FindGameExe(GameKind game)
         {
+            // Borderlands 1 has no byte-patch profile; its
+            // best-effort locator is FindBl1Exe.
+            if (game == GameKind.Borderlands1)
+            {
+                return null;
+            }
+
             foreach (var candidate in CandidateExePaths(ProfileFor(game)))
             {
                 try
@@ -2459,6 +2529,14 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public static bool IsSanityCheckDisabledFor(bool weapon, GameKind game)
         {
+            // Borderlands 1 has no sanity-check byte patch in
+            // this editor (INI-only), so there is nothing to
+            // report as disabled.
+            if (game == GameKind.Borderlands1)
+            {
+                return false;
+            }
+
             var cache = weapon == true ? _WeaponDisabledCache : _ItemDisabledCache;
             bool cached;
             if (cache.TryGetValue(game, out cached) == true)
@@ -6949,7 +7027,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             "Pause", "ScrollLock",
         };
 
-        private static string CanonicalConsoleKey(string key)
+        internal static string CanonicalConsoleKey(string key)
         {
             if (string.IsNullOrEmpty(key) == true)
             {
@@ -6970,6 +7048,12 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private static string ConsoleIniPath(PatchProfile profile)
         {
+            return IniFilePath(profile, "WillowInput.ini");
+        }
+
+        // Documents\My Games\<IniFolderName>\WillowGame\Config\<fileName>
+        private static string IniFilePath(PatchProfile profile, string fileName)
+        {
             try
             {
                 var documents = Environment.GetFolderPath(
@@ -6981,7 +7065,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 return Path.Combine(
                     documents, "My Games", profile.IniFolderName,
-                    "WillowGame", "Config", "WillowInput.ini");
+                    "WillowGame", "Config", fileName);
             }
             catch
             {
@@ -6989,10 +7073,23 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        private static string IniConfigFolder(PatchProfile profile)
+        {
+            var path = IniFilePath(profile, "WillowInput.ini");
+            return path == null ? null : Path.GetDirectoryName(path);
+        }
+
         // The ConsoleKey currently in WillowInput.ini, or null
         // when the file, section, or key is absent.
         public static string GetConsoleKey(GameKind game)
         {
+            // Borderlands 1 reads its key per edition via
+            // GetBl1ConsoleKey.
+            if (game == GameKind.Borderlands1)
+            {
+                return null;
+            }
+
             return GetConsoleKey(ProfileFor(game));
         }
 
@@ -7018,6 +7115,15 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private static string ParseConsoleKey(string text)
         {
+            return ParseIniKey(text, "[Engine.Console]", "ConsoleKey");
+        }
+
+        // The last value of keyName inside [section] (the game
+        // reads the last one), or null when the section or key
+        // is absent. Commented lines (';' first) never count.
+        internal static string ParseIniKey(
+            string text, string section, string keyName)
+        {
             string value = null;
             bool inSection = false;
             foreach (var rawLine in SplitIniLines(text))
@@ -7026,12 +7132,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (line.StartsWith("[") == true)
                 {
                     inSection = string.Equals(
-                        line, "[Engine.Console]",
+                        line, section,
                         StringComparison.OrdinalIgnoreCase);
                     continue;
                 }
 
-                if (inSection == true && IsConsoleKeyLine(line) == true)
+                if (inSection == true && IsIniKeyLine(line, keyName) == true)
                 {
                     int equals = line.IndexOf('=');
                     value = line.Substring(equals + 1).Trim();
@@ -7043,13 +7149,18 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private static bool IsConsoleKeyLine(string trimmedLine)
         {
+            return IsIniKeyLine(trimmedLine, "ConsoleKey");
+        }
+
+        internal static bool IsIniKeyLine(string trimmedLine, string keyName)
+        {
             if (trimmedLine.StartsWith(
-                    "ConsoleKey", StringComparison.OrdinalIgnoreCase) == false)
+                    keyName, StringComparison.OrdinalIgnoreCase) == false)
             {
                 return false;
             }
 
-            var rest = trimmedLine.Substring("ConsoleKey".Length).TrimStart();
+            var rest = trimmedLine.Substring(keyName.Length).TrimStart();
             return rest.StartsWith("=") == true;
         }
 
@@ -7065,7 +7176,20 @@ namespace Gibbed.Borderlands2.SaveEdit
         // result is the same whichever one the game reads);
         // a missing key is inserted under the section header;
         // a missing section is appended.
-        private static string EditConsoleKeyText(string text, string key)
+        internal static string EditConsoleKeyText(string text, string key)
+        {
+            return EditIniKeyText(text, "[Engine.Console]", "ConsoleKey", key);
+        }
+
+        // The generic section/key editor behind EditConsoleKeyText
+        // (Borderlands 1's DisableLauncher reuses it): every
+        // existing key line in the section gets the new value,
+        // a missing key is inserted under the section header,
+        // a missing section is appended. Untouched lines keep
+        // their exact bytes — lines are split and rejoined on
+        // the file's own newline, never reformatted.
+        internal static string EditIniKeyText(
+            string text, string section, string keyName, string value)
         {
             var newline = text.Contains("\r\n") == true ? "\r\n" : "\n";
             var lines = new List<string>(SplitIniLines(text));
@@ -7083,7 +7207,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (sectionIndex < 0)
                 {
                     if (string.Equals(
-                            line, "[Engine.Console]",
+                            line, section,
                             StringComparison.OrdinalIgnoreCase) == true)
                     {
                         sectionIndex = i;
@@ -7103,8 +7227,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                     lines.Add("");
                 }
 
-                lines.Add("[Engine.Console]");
-                lines.Add("ConsoleKey=" + key);
+                lines.Add(section);
+                lines.Add(keyName + "=" + value);
                 lines.Add("");
                 return string.Join(newline, lines.ToArray());
             }
@@ -7112,16 +7236,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             int replaced = 0;
             for (int i = sectionIndex + 1; i < sectionEnd; i++)
             {
-                if (IsConsoleKeyLine(lines[i].Trim()) == true)
+                if (IsIniKeyLine(lines[i].Trim(), keyName) == true)
                 {
-                    lines[i] = "ConsoleKey=" + key;
+                    lines[i] = keyName + "=" + value;
                     replaced++;
                 }
             }
 
             if (replaced == 0)
             {
-                lines.Insert(sectionIndex + 1, "ConsoleKey=" + key);
+                lines.Insert(sectionIndex + 1, keyName + "=" + value);
             }
 
             return string.Join(newline, lines.ToArray());
@@ -7131,7 +7255,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // anything else is decoded as ISO-8859-1, which maps
         // bytes 1:1, so untouched lines re-encode to the exact
         // original bytes whatever encoding the game used.
-        private static string DecodeIniText(byte[] bytes, out bool utf8Bom)
+        internal static string DecodeIniText(byte[] bytes, out bool utf8Bom)
         {
             utf8Bom = bytes.Length >= 3 &&
                 bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
@@ -7143,7 +7267,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             return Encoding.GetEncoding(28591).GetString(bytes);
         }
 
-        private static byte[] EncodeIniText(string text, bool utf8Bom)
+        internal static byte[] EncodeIniText(string text, bool utf8Bom)
         {
             if (utf8Bom == false)
             {
@@ -7291,9 +7415,10 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Timestamped INI backup beside the INI, plus a second
         // copy in the AppData game-backups folder (named per
-        // game so the two WillowInput.ini files never collide
-        // there). Same rule as exe backups: at least one copy
-        // must write and verify, or nothing is changed.
+        // game exe + INI file so same-named INIs from
+        // different games/editions never collide there). Same
+        // rule as exe backups: at least one copy must write
+        // and verify, or nothing is changed.
         private static bool TryCreateIniBackup(
             PatchProfile profile, string iniPath, byte[] originalBytes,
             out string backupPath, out string error)
@@ -7301,6 +7426,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             backupPath = null;
             error = null;
 
+            var fileName = Path.GetFileName(iniPath);
             var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
             var errors = new List<string>();
 
@@ -7311,13 +7437,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 File.WriteAllBytes(besidePath, originalBytes);
                 if (BytesEqual(File.ReadAllBytes(besidePath), originalBytes) == false)
                 {
-                    errors.Add("the backup next to WillowInput.ini did not verify");
+                    errors.Add("the backup next to " + fileName + " did not verify");
                     besidePath = null;
                 }
             }
             catch (Exception ex)
             {
-                errors.Add("backup next to WillowInput.ini failed: " + ex.Message);
+                errors.Add("backup next to " + fileName + " failed: " + ex.Message);
                 besidePath = null;
             }
 
@@ -7328,7 +7454,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (folder != null)
                 {
                     appDataPath = Path.Combine(
-                        folder, IniBackupAppDataName(profile, stamp));
+                        folder, IniBackupAppDataName(profile, fileName, stamp));
                     File.WriteAllBytes(appDataPath, originalBytes);
                     if (BytesEqual(File.ReadAllBytes(appDataPath), originalBytes) == false)
                     {
@@ -7354,26 +7480,32 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         private static string IniBackupAppDataName(
-            PatchProfile profile, string stamp)
+            PatchProfile profile, string fileName, string stamp)
         {
             return Path.GetFileNameWithoutExtension(profile.ExeFileName) +
-                ".WillowInput.ini" + _BackupMarker + stamp;
+                "." + fileName + _BackupMarker + stamp;
         }
 
         private static string FindNewestIniBackup(PatchProfile profile)
+        {
+            return FindNewestIniBackup(profile, "WillowInput.ini");
+        }
+
+        private static string FindNewestIniBackup(
+            PatchProfile profile, string fileName)
         {
             var candidates = new List<string>();
 
             try
             {
-                var iniPath = ConsoleIniPath(profile);
+                var iniPath = IniFilePath(profile, fileName);
                 if (iniPath != null)
                 {
                     var folder = Path.GetDirectoryName(iniPath);
                     if (Directory.Exists(folder) == true)
                     {
                         candidates.AddRange(Directory.GetFiles(
-                            folder, "WillowInput.ini" + _BackupMarker + "*"));
+                            folder, fileName + _BackupMarker + "*"));
                     }
                 }
             }
@@ -7389,7 +7521,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     candidates.AddRange(Directory.GetFiles(
                         folder,
                         Path.GetFileNameWithoutExtension(profile.ExeFileName) +
-                            ".WillowInput.ini" + _BackupMarker + "*"));
+                            "." + fileName + _BackupMarker + "*"));
                 }
             }
             catch
@@ -7410,6 +7542,644 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             return newest;
+        }
+
+
+        // ----------------------------------------------------------------
+        // Borderlands 1 INI patches (console key, startup
+        // movies, Enhanced launcher). Every write follows the
+        // console-key discipline: refuse while the game runs,
+        // back the file up first (at least one verified copy
+        // or nothing changes), edit text preserving every
+        // untouched line byte-exact, re-read and verify the
+        // intended state, and put the backup back when the
+        // verify fails.
+        // ----------------------------------------------------------------
+
+        internal sealed class Bl1State
+        {
+            public string ConsoleKey;
+            public bool ConsoleIniFound;
+            public bool ConsoleBackupExists;
+            public bool? MoviesSkipped;
+            public string MoviesNote;
+            public bool MoviesCanSkip;
+            public bool MoviesCanRestore;
+            public bool? LauncherDisabled;
+            public string ExePath;
+        }
+
+        public static Bl1State GetBl1State(Bl1Edition edition)
+        {
+            var profile = Bl1ProfileFor(edition);
+            var state = new Bl1State();
+            state.ConsoleKey = GetConsoleKey(profile);
+            var consolePath = ConsoleIniPath(profile);
+            state.ConsoleIniFound =
+                consolePath != null && File.Exists(consolePath) == true;
+            state.ConsoleBackupExists = FindNewestIniBackup(profile) != null;
+
+            bool sectionFound;
+            int activeMovies;
+            int commentedMovies;
+            int skippableMovies;
+            state.MoviesSkipped = GetBl1StartupMoviesSkipped(
+                edition, out sectionFound, out activeMovies,
+                out commentedMovies, out skippableMovies);
+            state.MoviesNote = Bl1StartupMoviesNote(
+                sectionFound, activeMovies, commentedMovies, skippableMovies);
+            state.MoviesCanSkip = activeMovies > 0;
+            state.MoviesCanRestore = commentedMovies > 0;
+
+            state.LauncherDisabled = GetBl1LauncherDisabled();
+            state.ExePath = FindBl1Exe(edition);
+            return state;
+        }
+
+        public static bool Bl1IniFolderExists(Bl1Edition edition)
+        {
+            try
+            {
+                var folder = IniConfigFolder(Bl1ProfileFor(edition));
+                return folder != null && Directory.Exists(folder) == true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static PatchResult Bl1Fail(string message)
+        {
+            var result = new PatchResult();
+            result.Success = false;
+            result.Message = message;
+            return result;
+        }
+
+        private static PatchResult Bl1RunningGuard(PatchProfile profile)
+        {
+            if (GameRunningCheck.IsGameRunning(profile.ProcessName) == true)
+            {
+                return Bl1Fail(
+                    profile.DisplayName + " is running. Quit the game first — it rewrites its config files when it exits, which would undo this change. Nothing was changed.");
+            }
+
+            return null;
+        }
+
+        // The shared INI edit runner. edit maps the file's
+        // text to its new text; verify says whether a text is
+        // in the intended end state. When the file is already
+        // in that state, nothing is written (alreadyMessage).
+        // When edit cannot reach the state (verify still
+        // false on the edited text), nothing is written
+        // (unreachableMessage). Otherwise: backup first,
+        // write, re-read, verify — a failed verify puts the
+        // backup back.
+        private static PatchResult ApplyIniEdit(
+            PatchProfile profile, string fileName,
+            Func<string, string> edit, Func<string, bool> verify,
+            string doneMessage, string alreadyMessage,
+            string unreachableMessage)
+        {
+            var guard = Bl1RunningGuard(profile);
+            if (guard != null)
+            {
+                return guard;
+            }
+
+            var iniPath = IniFilePath(profile, fileName);
+            if (iniPath == null)
+            {
+                return Bl1Fail(
+                    "the " + fileName + " path could not be worked out, so nothing was changed.");
+            }
+
+            if (File.Exists(iniPath) == false)
+            {
+                return Bl1Fail(
+                    fileName + " was not found (" + iniPath + "). Launch " +
+                    profile.DisplayName + " once so it creates its config files, then try again. Nothing was changed.");
+            }
+
+            string backupPath = null;
+            try
+            {
+                var originalBytes = File.ReadAllBytes(iniPath);
+                bool utf8Bom;
+                var text = DecodeIniText(originalBytes, out utf8Bom);
+                var edited = edit(text);
+
+                if (edited == text)
+                {
+                    if (verify(text) == true)
+                    {
+                        var already = new PatchResult();
+                        already.Success = true;
+                        already.Message = alreadyMessage;
+                        return already;
+                    }
+
+                    return Bl1Fail(unreachableMessage);
+                }
+
+                string backupError;
+                if (TryCreateIniBackup(
+                        profile, iniPath, originalBytes,
+                        out backupPath, out backupError) == false)
+                {
+                    return Bl1Fail(
+                        "a backup of " + fileName + " could not be written (" +
+                        backupError + "), so nothing was changed.");
+                }
+
+                ClearReadOnly(iniPath);
+                File.WriteAllBytes(iniPath, EncodeIniText(edited, utf8Bom));
+
+                bool checkBom;
+                var checkText = DecodeIniText(
+                    File.ReadAllBytes(iniPath), out checkBom);
+                if (verify(checkText) == false)
+                {
+                    try
+                    {
+                        File.Copy(backupPath, iniPath, true);
+                    }
+                    catch
+                    {
+                    }
+
+                    return Bl1Fail(
+                        "the change did not verify after writing, so " +
+                        fileName + " was put back from its backup.");
+                }
+
+                var result = new PatchResult();
+                result.Success = true;
+                result.Message = doneMessage + " (backup: " + backupPath + ").";
+                result.BackupPath = backupPath;
+                return result;
+            }
+            catch (Exception ex)
+            {
+                // If the write itself failed partway, put the
+                // backup back before reporting.
+                if (backupPath != null)
+                {
+                    try
+                    {
+                        File.Copy(backupPath, iniPath, true);
+                        return Bl1Fail(
+                            "editing " + fileName + " failed (" + ex.Message +
+                            "), so it was put back from its backup.");
+                    }
+                    catch
+                    {
+                    }
+                }
+
+                return Bl1Fail(
+                    "editing " + fileName + " failed (" + ex.Message + "). Nothing was changed.");
+            }
+        }
+
+        // ---- BL1 console key ----
+
+        public static string GetBl1ConsoleKey(Bl1Edition edition)
+        {
+            return GetConsoleKey(Bl1ProfileFor(edition));
+        }
+
+        public static PatchResult SetBl1ConsoleKey(
+            Bl1Edition edition, string key)
+        {
+            var profile = Bl1ProfileFor(edition);
+            var canonical = CanonicalConsoleKey(key);
+            if (canonical == null)
+            {
+                return Bl1Fail(
+                    "\"" + key + "\" is not a console key name the editor knows, so the console key was not set.");
+            }
+
+            var guard = Bl1RunningGuard(profile);
+            if (guard != null)
+            {
+                return guard;
+            }
+
+            string note;
+            bool ok = TrySetConsoleKey(profile, canonical, out note);
+            var result = new PatchResult();
+            result.Success = ok;
+            result.Message = CapitalizeFirst(note);
+            if (ok == true)
+            {
+                result.BackupPath = FindNewestIniBackup(profile);
+            }
+
+            return result;
+        }
+
+        public static PatchResult RestoreBl1ConsoleKey(Bl1Edition edition)
+        {
+            var profile = Bl1ProfileFor(edition);
+            var guard = Bl1RunningGuard(profile);
+            if (guard != null)
+            {
+                return guard;
+            }
+
+            string note;
+            int code = TryRestoreConsoleKey(profile, out note);
+            var result = new PatchResult();
+            result.Success = code == 0;
+            result.Message = CapitalizeFirst(note);
+            if (code == 0)
+            {
+                result.BackupPath = FindNewestIniBackup(profile);
+            }
+
+            return result;
+        }
+
+        private static string CapitalizeFirst(string text)
+        {
+            if (string.IsNullOrEmpty(text) == true)
+            {
+                return text;
+            }
+
+            return char.ToUpperInvariant(text[0]) + text.Substring(1);
+        }
+
+        // ---- BL1 startup movies ----
+
+        // Counts the [FullScreenMovie] lines that matter:
+        // active StartupMovies= (the game plays these),
+        // commented ;StartupMovies= (skipped by an earlier
+        // edit), and SkippableMovies= (left alone always).
+        internal static void AnalyzeStartupMovies(
+            string text,
+            out bool sectionFound, out int activeMovies,
+            out int commentedMovies, out int skippableMovies)
+        {
+            sectionFound = false;
+            activeMovies = 0;
+            commentedMovies = 0;
+            skippableMovies = 0;
+            bool inSection = false;
+            foreach (var rawLine in SplitIniLines(text))
+            {
+                var line = rawLine.Trim();
+                if (line.StartsWith("[") == true)
+                {
+                    inSection = string.Equals(
+                        line, "[FullScreenMovie]",
+                        StringComparison.OrdinalIgnoreCase);
+                    if (inSection == true)
+                    {
+                        sectionFound = true;
+                    }
+
+                    continue;
+                }
+
+                if (inSection == false)
+                {
+                    continue;
+                }
+
+                if (IsIniKeyLine(line, "StartupMovies") == true)
+                {
+                    activeMovies++;
+                }
+                else if (IsCommentedStartupMoviesLine(line) == true)
+                {
+                    commentedMovies++;
+                }
+                else if (IsIniKeyLine(line, "SkippableMovies") == true)
+                {
+                    skippableMovies++;
+                }
+            }
+        }
+
+        private static bool IsCommentedStartupMoviesLine(string trimmedLine)
+        {
+            if (trimmedLine.StartsWith(";") == false)
+            {
+                return false;
+            }
+
+            var rest = trimmedLine.Substring(1).TrimStart();
+            return IsIniKeyLine(rest, "StartupMovies");
+        }
+
+        // Skipped means: the section is there, no active
+        // StartupMovies lines remain, and there is evidence
+        // of skipping — commented StartupMovies lines, or a
+        // section holding only SkippableMovies lines. An
+        // empty section or a missing section is not
+        // "skipped"; the note text explains those cases.
+        internal static bool StartupMoviesSkippedFromText(string text)
+        {
+            bool sectionFound;
+            int activeMovies;
+            int commentedMovies;
+            int skippableMovies;
+            AnalyzeStartupMovies(
+                text, out sectionFound, out activeMovies,
+                out commentedMovies, out skippableMovies);
+            return sectionFound == true && activeMovies == 0 &&
+                (commentedMovies > 0 || skippableMovies > 0);
+        }
+
+        private static string Bl1StartupMoviesNote(
+            bool sectionFound, int activeMovies,
+            int commentedMovies, int skippableMovies)
+        {
+            if (sectionFound == false)
+            {
+                return "WillowEngine.ini has no [FullScreenMovie] section, so there are no startup movie lines to skip.";
+            }
+
+            if (activeMovies == 0 && commentedMovies == 0 &&
+                skippableMovies == 0)
+            {
+                return "No startup movie lines found in [FullScreenMovie], so there is nothing to skip.";
+            }
+
+            return "";
+        }
+
+        // Comments (skip) or uncomments (restore) the
+        // StartupMovies= lines inside [FullScreenMovie].
+        // Commenting prefixes the whole original line with
+        // ';' and restoring removes exactly that one ';', so
+        // a skip + restore round-trip returns the file to
+        // its exact original bytes. SkippableMovies lines
+        // and everything outside the section are untouched.
+        internal static string EditStartupMoviesText(string text, bool skip)
+        {
+            var newline = text.Contains("\r\n") == true ? "\r\n" : "\n";
+            var lines = new List<string>(SplitIniLines(text));
+            bool inSection = false;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                var line = lines[i].Trim();
+                if (line.StartsWith("[") == true)
+                {
+                    inSection = string.Equals(
+                        line, "[FullScreenMovie]",
+                        StringComparison.OrdinalIgnoreCase);
+                    continue;
+                }
+
+                if (inSection == false)
+                {
+                    continue;
+                }
+
+                if (skip == true &&
+                    IsIniKeyLine(line, "StartupMovies") == true)
+                {
+                    lines[i] = ";" + lines[i];
+                }
+                else if (skip == false &&
+                    IsCommentedStartupMoviesLine(line) == true)
+                {
+                    int semi = lines[i].IndexOf(';');
+                    if (semi >= 0)
+                    {
+                        lines[i] = lines[i].Remove(semi, 1);
+                    }
+                }
+            }
+
+            return string.Join(newline, lines.ToArray());
+        }
+
+        public static bool? GetBl1StartupMoviesSkipped(Bl1Edition edition)
+        {
+            bool sectionFound;
+            int activeMovies;
+            int commentedMovies;
+            int skippableMovies;
+            return GetBl1StartupMoviesSkipped(
+                edition, out sectionFound, out activeMovies,
+                out commentedMovies, out skippableMovies);
+        }
+
+        private static bool? GetBl1StartupMoviesSkipped(
+            Bl1Edition edition,
+            out bool sectionFound, out int activeMovies,
+            out int commentedMovies, out int skippableMovies)
+        {
+            sectionFound = false;
+            activeMovies = 0;
+            commentedMovies = 0;
+            skippableMovies = 0;
+            try
+            {
+                var path = IniFilePath(
+                    Bl1ProfileFor(edition), "WillowEngine.ini");
+                if (path == null || File.Exists(path) == false)
+                {
+                    return null;
+                }
+
+                bool utf8Bom;
+                var text = DecodeIniText(File.ReadAllBytes(path), out utf8Bom);
+                AnalyzeStartupMovies(
+                    text, out sectionFound, out activeMovies,
+                    out commentedMovies, out skippableMovies);
+                return sectionFound == true && activeMovies == 0 &&
+                    (commentedMovies > 0 || skippableMovies > 0);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        public static PatchResult SetBl1SkipStartupMovies(
+            Bl1Edition edition, bool skip)
+        {
+            var profile = Bl1ProfileFor(edition);
+            return ApplyIniEdit(
+                profile, "WillowEngine.ini",
+                text => EditStartupMoviesText(text, skip),
+                text => StartupMoviesSkippedFromText(text) == skip,
+                skip == true
+                    ? "Startup movies skipped — the StartupMovies lines in WillowEngine.ini are commented out, so the game goes straight to the menu."
+                    : "Startup movies restored — the StartupMovies lines in WillowEngine.ini are active again.",
+                skip == true
+                    ? "Startup movies are already skipped in WillowEngine.ini. Nothing was changed."
+                    : "Startup movies are already on in WillowEngine.ini. Nothing was changed.",
+                skip == true
+                    ? "No startup movie lines found in WillowEngine.ini's [FullScreenMovie] section, so there is nothing to skip. Nothing was changed."
+                    : "No commented StartupMovies lines were found to restore in WillowEngine.ini. Nothing was changed.");
+        }
+
+        // ---- BL1 launcher (GOTY Enhanced only) ----
+
+        public static bool? GetBl1LauncherDisabled()
+        {
+            try
+            {
+                var path = IniFilePath(
+                    _Bl1EnhancedProfile, "WillowGame.ini");
+                if (path == null || File.Exists(path) == false)
+                {
+                    return null;
+                }
+
+                bool utf8Bom;
+                var text = DecodeIniText(File.ReadAllBytes(path), out utf8Bom);
+                var value = ParseIniKey(text, "[Engine.GameInfo]", "DisableLauncher");
+                return string.Equals(
+                    value, "True", StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        public static PatchResult SetBl1DisableLauncher(bool disable)
+        {
+            return ApplyIniEdit(
+                _Bl1EnhancedProfile, "WillowGame.ini",
+                text => EditIniKeyText(
+                    text, "[Engine.GameInfo]", "DisableLauncher",
+                    disable == true ? "True" : "False"),
+                text => string.Equals(
+                    ParseIniKey(text, "[Engine.GameInfo]", "DisableLauncher"),
+                    disable == true ? "True" : "False",
+                    StringComparison.OrdinalIgnoreCase),
+                disable == true
+                    ? "Launcher disabled — DisableLauncher=True is set in WillowGame.ini, so the game starts straight into Borderlands 1."
+                    : "Launcher restored — DisableLauncher=False is set in WillowGame.ini, so the launcher window shows again.",
+                disable == true
+                    ? "The launcher is already disabled in WillowGame.ini. Nothing was changed."
+                    : "The launcher is already on in WillowGame.ini. Nothing was changed.",
+                "DisableLauncher could not be set in WillowGame.ini. Nothing was changed.");
+        }
+
+        // ---- BL1 exe locator (installed label only) ----
+
+        // Best-effort: Steam's uninstall registry entry, then
+        // Steam libraries, then the usual fixed folders. BL1
+        // installs put the exe under Binaries\Win64 (Enhanced)
+        // or Binaries\Win32 / Binaries (original), so every
+        // candidate folder is tried with each layout. INI
+        // presence stays the real status signal; this only
+        // feeds the "installed" label.
+        public static string FindBl1Exe(Bl1Edition edition)
+        {
+            var profile = Bl1ProfileFor(edition);
+            foreach (var candidate in Bl1CandidateExePaths(profile))
+            {
+                try
+                {
+                    if (File.Exists(candidate) == true)
+                    {
+                        return candidate;
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            return null;
+        }
+
+        private static IEnumerable<string> Bl1CandidateExePaths(
+            PatchProfile profile)
+        {
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var layouts = new[]
+            {
+                new[] { "Binaries", "Win64" },
+                new[] { "Binaries", "Win32" },
+                new[] { "Binaries" },
+                new string[0],
+            };
+
+            var roots = new List<string>();
+            foreach (var installLocation in SteamInstallLocations(profile))
+            {
+                roots.Add(installLocation);
+            }
+
+            foreach (var steamRoot in SteamRoots())
+            {
+                foreach (var library in SteamLibraries(steamRoot))
+                {
+                    roots.Add(Path.Combine(
+                        library, "steamapps", "common",
+                        profile.SteamFolderName));
+                }
+            }
+
+            roots.Add(@"C:\Program Files (x86)\Steam\steamapps\common\" +
+                profile.SteamFolderName);
+            roots.Add(@"C:\Program Files\Steam\steamapps\common\" +
+                profile.SteamFolderName);
+
+            foreach (var root in roots)
+            {
+                foreach (var layout in layouts)
+                {
+                    var parts = new List<string>();
+                    parts.Add(root);
+                    parts.AddRange(layout);
+                    parts.Add(profile.ExeFileName);
+                    var path = Path.Combine(parts.ToArray());
+                    if (seen.Add(path) == true)
+                    {
+                        yield return path;
+                    }
+                }
+            }
+        }
+
+        private static IEnumerable<string> SteamInstallLocations(
+            PatchProfile profile)
+        {
+            var locations = new List<string>();
+            var keyNames = new[]
+            {
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App " + profile.SteamAppId,
+                @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Steam App " + profile.SteamAppId,
+            };
+
+            foreach (var keyName in keyNames)
+            {
+                try
+                {
+                    using (var key = Registry.LocalMachine.OpenSubKey(keyName))
+                    {
+                        if (key == null)
+                        {
+                            continue;
+                        }
+
+                        var installLocation = key.GetValue("InstallLocation") as string;
+                        if (string.IsNullOrEmpty(installLocation) == false)
+                        {
+                            locations.Add(installLocation);
+                        }
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            return locations;
         }
 
 

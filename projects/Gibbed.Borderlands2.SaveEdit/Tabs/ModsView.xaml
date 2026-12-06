@@ -102,7 +102,7 @@
                 <StackPanel>
                     <TextBlock Text="Game Patches"
                                Style="{StaticResource ModsCardHeadingStyle}" />
-                    <TextBlock Text="Patch the game itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. Borderlands 2: weapons and items (shields, grenades, class mods, relics) are both covered. The Pre-Sequel: weapons and items (shields, grenades, class mods, Oz kits) are both covered too — the item check uses the same call-site pattern as Borderlands 2, and the editor only patches when that pattern matches your exe exactly once. the console section below turns on the in-game console for both games — the `set` command, no auto-`say`, and your choice of console key. the array limit section removes the game's 100-entry array cap, so big text mods load whole. the infinite ammo section stops ammo pools (grenades included) from going down when you fire, so your reserve never empties. the currency caps section raises how much cash, eridium and tokens a character can hold, the backpack &amp; bank space section raises how many slots the game allows once the matching SDUs are bought, and the max level section raises the level cap past the stock 80 (Borderlands 2) / 70 (The Pre-Sequel), with enemies scaling along."
+                    <TextBlock Text="Patch the game itself, right from here. the sanity check is the part of the game that deletes hybrid and modded gear when it loads — turn it off and your Custom Items hybrids stay put. this makes the same edit OpenBLCMM and the Hex Multitool make, with a backup first and a restore button, so you never need a separate tool. Borderlands 2: weapons and items (shields, grenades, class mods, relics) are both covered. The Pre-Sequel: weapons and items (shields, grenades, class mods, Oz kits) are both covered too — the item check uses the same call-site pattern as Borderlands 2, and the editor only patches when that pattern matches your exe exactly once. the console section below turns on the in-game console for both games — the `set` command, no auto-`say`, and your choice of console key. the array limit section removes the game's 100-entry array cap, so big text mods load whole. the infinite ammo section stops ammo pools (grenades included) from going down when you fire, so your reserve never empties. the currency caps section raises how much cash, eridium and tokens a character can hold, the backpack &amp; bank space section raises how many slots the game allows once the matching SDUs are bought, and the max level section raises the level cap past the stock 80 (Borderlands 2) / 70 (The Pre-Sequel), with enemies scaling along. Borderlands 1 (the original and GOTY Enhanced) gets config-file patches instead: console key, skip startup movies, and on Enhanced, disable the launcher — no exe bytes touched, every change backed up first."
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -116,10 +116,12 @@
                                   SelectedIndex="{Binding Path=GamePatchGameIndex, Mode=TwoWay}"
                                   Background="{DynamicResource TjControlBackground}"
                                   Foreground="{DynamicResource TjText}">
+                            <ComboBoxItem Content="Borderlands 1" />
                             <ComboBoxItem Content="Borderlands 2" />
                             <ComboBoxItem Content="Borderlands: The Pre-Sequel" />
                         </ComboBox>
                     </StackPanel>
+                    <StackPanel Visibility="{Binding Path=BytePatchVisibility}">
                     <StackPanel Style="{StaticResource ModsRowStyle}">
                         <Label Content="Game EXE:"
                                Width="110"
@@ -402,6 +404,126 @@
                                Margin="0,8,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
+                    <!-- Added 2026-12-05 (TJRitz fork): Borderlands 1
+                         Game Patches — config-file edits only
+                         (console key, skip startup movies, and on
+                         GOTY Enhanced the launcher switch). No exe
+                         bytes are touched; every write backs the
+                         INI up first and verifies after. -->
+                    <StackPanel Visibility="{Binding Path=Bl1Visibility}">
+                        <TextBlock Text="Borderlands 1 patches are config-file edits — the game's own .ini files, never its exe. every change backs the file up first (next to the file and in your AppData folder), verifies after writing, and puts the backup back if anything looks wrong. quit the game first: it rewrites its config files when it exits."
+                                   Margin="0,4,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <StackPanel Style="{StaticResource ModsRowStyle}">
+                            <Label Content="Edition:"
+                                   Width="110"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjText}" />
+                            <ComboBox Width="220"
+                                      VerticalAlignment="Center"
+                                      SelectedIndex="{Binding Path=Bl1EditionIndex, Mode=TwoWay}"
+                                      Background="{DynamicResource TjControlBackground}"
+                                      Foreground="{DynamicResource TjText}">
+                                <ComboBoxItem Content="Borderlands 1 (Original)" />
+                                <ComboBoxItem Content="Borderlands 1 (GOTY Enhanced)" />
+                            </ComboBox>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Path=Bl1InstalledText}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Text="Console"
+                                   Margin="0,12,0,2"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="Set the key that opens the in-game console (written to WillowInput.ini). honest note: on the original Borderlands 1, console commands act as chat unless the game files are patched further — this editor doesn't ship that patch, so the key opens the console window, but commands may just talk. GOTY Enhanced takes commands normally."
+                                   Margin="0,0,0,4"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Text="{Binding Path=Bl1ConsoleStatusText}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                        <StackPanel Style="{StaticResource ModsRowStyle}">
+                            <Label Content="Console Key:"
+                                   Width="110"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjText}" />
+                            <ComboBox Width="160"
+                                      VerticalAlignment="Center"
+                                      ItemsSource="{Binding Path=Bl1ConsoleKeyOptions}"
+                                      SelectedIndex="{Binding Path=Bl1SelectedConsoleKeyIndex, Mode=TwoWay}"
+                                      Background="{DynamicResource TjControlBackground}"
+                                      Foreground="{DynamicResource TjText}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource ModsRowStyle}"
+                                    Margin="0,8,0,0">
+                            <Button x:Name="Bl1SetConsoleKey"
+                                    Content="Set Console Key"
+                                    Padding="8,4" />
+                            <Button x:Name="Bl1RestoreConsoleKey"
+                                    Content="Restore Console Key"
+                                    Margin="8,0,0,0"
+                                    Padding="8,4" />
+                        </StackPanel>
+                        <TextBlock Text="Startup Movies"
+                                   Margin="0,12,0,2"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="Skip the intro movies at launch: the StartupMovies lines in WillowEngine.ini get commented out, so the game goes straight to the menu. Restore uncomments them. lines the game already lets you skip (SkippableMovies) are never touched."
+                                   Margin="0,0,0,4"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Text="{Binding Path=Bl1MoviesStatusText}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                        <StackPanel Style="{StaticResource ModsRowStyle}"
+                                    Margin="0,8,0,0">
+                            <Button x:Name="Bl1SkipStartupMovies"
+                                    Content="Skip Startup Movies"
+                                    Padding="8,4" />
+                            <Button x:Name="Bl1RestoreStartupMovies"
+                                    Content="Restore Startup Movies"
+                                    Margin="8,0,0,0"
+                                    Padding="8,4" />
+                        </StackPanel>
+                        <TextBlock Text="Launcher"
+                                   Margin="0,12,0,2"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <StackPanel Visibility="{Binding Path=Bl1LauncherVisibility}">
+                            <TextBlock Text="GOTY Enhanced shows a launcher window before the game. disable it (DisableLauncher=True in WillowGame.ini) and the game starts straight away. Restore turns the launcher back on."
+                                       Margin="0,0,0,4"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjTextMuted}" />
+                            <TextBlock Text="{Binding Path=Bl1LauncherStatusText}"
+                                       Margin="0,2,0,0"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjText}" />
+                            <StackPanel Style="{StaticResource ModsRowStyle}"
+                                        Margin="0,8,0,0">
+                                <Button x:Name="Bl1DisableLauncher"
+                                        Content="Disable Launcher"
+                                        Padding="8,4" />
+                                <Button x:Name="Bl1RestoreLauncher"
+                                        Content="Restore Launcher"
+                                        Margin="8,0,0,0"
+                                        Padding="8,4" />
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Text="The launcher switch is GOTY Enhanced only — the original Borderlands 1 has no launcher to disable."
+                                   Visibility="{Binding Path=Bl1LauncherNoteVisibility}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Text="{Binding Path=Bl1StatusText}"
+                                   Margin="0,10,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
             <!-- Added 2026-12-05 (TJRitz fork): Text Mods with real
@@ -416,6 +538,12 @@
                     <TextBlock Text="{Binding Path=TextModsGameNote}"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="Borderlands 1 text mods run as console exec files — support for them is on the way."
+                               Visibility="{Binding Path=TextModsBl1NoteVisibility}"
+                               Margin="0,4,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <StackPanel Visibility="{Binding Path=TextModsNormalVisibility}">
                     <TextBlock Text="Add .txt or .blcm mod files, tick the mods you want (order matters — later mods win where two set the same thing), then pick a mod to tick its categories. Deploy merges only the ticked categories into TJMods.txt beside the game exe. Exec and say lines always deploy, exactly like BLCMM. In game, open the console at the title screen and run exec TJMods.txt — re-run it each session, text mods don't persist. Deploy backs up any TJMods.txt it replaces, and Remove puts that backup back."
                                Margin="0,4,0,0"
                                TextWrapping="Wrap"
@@ -536,6 +664,7 @@
                                Margin="0,2,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
@@ -548,6 +677,12 @@
                 <StackPanel>
                     <TextBlock Text="SDK Mods"
                                Style="{StaticResource ModsCardHeadingStyle}" />
+                    <TextBlock Text="Borderlands 1 has its own PythonSDK mods — support for them is on the way."
+                               Visibility="{Binding Path=SdkBl1NoteVisibility}"
+                               Margin="0,4,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <StackPanel Visibility="{Binding Path=SdkNormalVisibility}">
                     <TextBlock Text="Settings for bl-sdk mods (the Python mods in the game's sdk_mods folder). Changes merge into each mod's settings file — anything the editor can't read from the mod's code stays untouched, and the previous file is backed up as .tjbak. The game rewrites settings while it runs, so close the game before saving."
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
@@ -770,6 +905,7 @@
                                     HorizontalAlignment="Left"
                                     cal:Message.Attach="SaveSdkRawSettings()" />
                         </StackPanel>
+                    </StackPanel>
                     </StackPanel>
                 </StackPanel>
             </Border>
