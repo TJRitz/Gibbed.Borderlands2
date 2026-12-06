@@ -797,6 +797,8 @@
          buttons, so the sync-parts dropdowns read as part of
          the same row instead of leftovers from the old UI. -->
     <Style TargetType="{x:Type ComboBox}">
+        <Setter Property="MaxDropDownHeight"
+                Value="300" />
         <Setter Property="Background"
                 Value="{DynamicResource TjControlBackground}" />
         <Setter Property="Foreground"

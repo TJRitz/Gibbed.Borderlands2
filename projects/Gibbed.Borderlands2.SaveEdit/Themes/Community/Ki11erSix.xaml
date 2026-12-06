@@ -653,6 +653,8 @@
         </Setter>
     </Style>
     <Style TargetType="{x:Type ComboBox}">
+        <Setter Property="MaxDropDownHeight"
+                Value="300" />
         <Setter Property="Background"
                 Value="{StaticResource TjControlBackground}" />
         <Setter Property="Foreground"
