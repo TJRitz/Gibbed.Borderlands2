@@ -65,6 +65,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Reflection;
 using System.Windows.Shapes;
@@ -98,6 +99,24 @@ namespace Gibbed.Borderlands2.SaveEdit
         // surface inside the single 1px frame, and zero resize
         // border / glass frame so SizeToContent measures the
         // content exactly.
+        //
+        // Terry's build #591 test showed that was not enough:
+        // the prompt still read as double-boxed (a divider
+        // line under the title inside the outer frame) with
+        // the black band still under the buttons. Two causes
+        // remained. (1) The caption kept its 1px bottom
+        // border — a line across the surface that splits the
+        // prompt into a title box and a message box. Dialog
+        // captions now carry no border at all: one surface,
+        // one outer frame. (2) WindowChrome's CaptionHeight
+        // is counted twice by SizeToContent (once as content,
+        // once as frame), so the window came out one caption
+        // height too tall and the leftover strip at the
+        // bottom rendered black. Dialog chrome now reserves
+        // zero caption height — the caption row is ordinary
+        // content, SizeToContent measures the visual tree
+        // exactly, and the window hugs its message. Dragging
+        // still works: the caption row calls DragMove.
         public static void ApplyDialog(Window window, string appTitle)
         {
             ApplyCore(window, appTitle, true);
@@ -229,7 +248,15 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 var caption = new Border
                 {
-                    BorderThickness = new Thickness(0.0, 0.0, 0.0, 1.0),
+                    // Dialog captions carry no bottom border:
+                    // the divider line split the prompt into a
+                    // title box over a message box inside the
+                    // outer frame (Terry's build #591 report:
+                    // "still double boxed"). One surface, one
+                    // frame. The shell keeps its divider.
+                    BorderThickness = dialog == true
+                        ? new Thickness(0.0)
+                        : new Thickness(0.0, 0.0, 0.0, 1.0),
                     Child = captionGrid,
                 };
                 // Dialog captions paint TjBackground, the same
@@ -239,6 +266,32 @@ namespace Gibbed.Borderlands2.SaveEdit
                 caption.SetResourceReference(
                     Border.BackgroundProperty, dialog == true ? "TjBackground" : "TjSurface");
                 caption.SetResourceReference(Border.BorderBrushProperty, "TjBorder");
+
+                if (dialog == true)
+                {
+                    // Dialog chrome reserves zero caption
+                    // height (see CreateWindowChrome), so the
+                    // OS no longer drags the window by this
+                    // row. DragMove restores it; button clicks
+                    // mark the event handled before it bubbles
+                    // here, so the close button still clicks.
+                    caption.MouseLeftButtonDown += (sender, args) =>
+                    {
+                        if (args.LeftButton == MouseButtonState.Pressed)
+                        {
+                            try
+                            {
+                                window.DragMove();
+                            }
+                            catch
+                            {
+                                // DragMove throws if the button
+                                // was released mid-gesture; a
+                                // missed drag is harmless.
+                            }
+                        }
+                    };
+                }
 
                 // Root: caption row over the original shell content,
                 // wrapped in a themed 1px window border.
@@ -377,7 +430,18 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var chrome = Activator.CreateInstance(_WindowChromeType);
-            SetChromeProperty(chrome, "CaptionHeight", _CaptionHeight);
+            // Dialogs reserve zero caption height. With a
+            // caption height set, SizeToContent counts it
+            // twice (content plus frame), the window comes
+            // out one caption too tall, and the leftover
+            // strip under the buttons renders black (Terry's
+            // build #591 screenshot). Zero caption height =
+            // the caption row is plain content and the window
+            // measures exactly its visual tree; the row
+            // drags via DragMove instead. The shell keeps
+            // its real caption height.
+            SetChromeProperty(chrome, "CaptionHeight",
+                dialog == true ? 0.0 : _CaptionHeight);
             // Dialogs: no resize border and no glass frame. With
             // either present, SizeToContent over-sizes the window
             // past its content and the leftover strip renders as
