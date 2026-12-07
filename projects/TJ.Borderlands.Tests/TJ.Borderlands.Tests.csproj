@@ -1,0 +1,109 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- TJ's test harness (modernization Phase 0).
+       Console runner: exit code 0 = all checks passed.
+       Targets net8.0 so CI needs no net40 reference
+       assemblies; the editor sources under test are pulled
+       in as Compile items and stay net40/C# 7.3 code — the
+       harness proves behavior, the editor build proves the
+       net40 compile. LangVersion stays 7.3 so test code
+       never drifts past what the editor sources allow. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>Gibbed.Borderlands2.GameInfo</AssemblyName>
+    <RootNamespace>TJ.Borderlands.Tests</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <LangVersion>7.3</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <PropertyGroup Condition="Exists('../Gibbed.Borderlands2.SaveEdit/Helpers/PartsGuideViewModel.cs')">
+    <DefineConstants>$(DefineConstants);PARTSGUIDE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="protobuf-net" Version="3.2.26" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="ICSharpCode.SharpZipLib" Version="0.86.0.518" />
+    <PackageReference Include="Microsoft.Win32.Registry" Version="5.0.0" />
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="MiniLZO">
+      <HintPath>../../other/MiniLZO.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Phase0Tests.cs" />
+    <Compile Include="Fix11Tests.cs" />
+    <Compile Include="RepoPaths.cs" />
+    <Compile Include="Stubs.cs" />
+    <Compile Include="LayoutLint.cs" />
+    <!-- TJ's engine (synthetic subset runs here; the full
+         84-save corpus run stays in the Gate1 harness). -->
+    <Compile Include="../TJ.Borderlands.SaveFormats/**/*.cs" Exclude="../TJ.Borderlands.SaveFormats/obj/**/*.cs;../TJ.Borderlands.SaveFormats/bin/**/*.cs" LinkBase="SaveFormats" />
+    <!-- Editor + format sources under test. -->
+    <Compile Include="../Gibbed.IO/**/*.cs" Exclude="../Gibbed.IO/**/AssemblyInfo.cs;../Gibbed.IO/**/obj/**/*.cs;../Gibbed.IO/**/bin/**/*.cs" LinkBase="GibbedIO" />
+    <Compile Include="../Gearbox/Gibbed.Gearbox.Common/**/*.cs" Exclude="../Gearbox/Gibbed.Gearbox.Common/**/AssemblyInfo.cs;../Gearbox/Gibbed.Gearbox.Common/**/obj/**/*.cs;../Gearbox/Gibbed.Gearbox.Common/**/bin/**/*.cs" LinkBase="GearboxCommon" />
+    <Compile Include="../Gibbed.Borderlands2.GameInfo/**/*.cs" Exclude="../Gibbed.Borderlands2.GameInfo/**/AssemblyInfo.cs;../Gibbed.Borderlands2.GameInfo/**/obj/**/*.cs;../Gibbed.Borderlands2.GameInfo/**/bin/**/*.cs" LinkBase="GameInfo" />
+    <Compile Include="../Gibbed.Borderlands2.ProtoBufFormats/**/*.cs" Exclude="../Gibbed.Borderlands2.ProtoBufFormats/**/AssemblyInfo.cs;../Gibbed.Borderlands2.ProtoBufFormats/**/obj/**/*.cs;../Gibbed.Borderlands2.ProtoBufFormats/**/bin/**/*.cs" LinkBase="ProtoBufFormats" />
+    <Compile Include="../Gibbed.Borderlands2.FileFormats/**/*.cs" Exclude="../Gibbed.Borderlands2.FileFormats/**/AssemblyInfo.cs;../Gibbed.Borderlands2.FileFormats/**/obj/**/*.cs;../Gibbed.Borderlands2.FileFormats/**/bin/**/*.cs" LinkBase="FileFormats" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Tabs/MissionViewModel.cs" Link="SaveEdit/MissionViewModel.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/AssetDisplay.cs" Link="SaveEdit/AssetDisplay.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/Json.cs" Link="SaveEdit/Json.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/TextMods.cs" Link="SaveEdit/TextMods.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/Bl1TextMods.cs" Link="SaveEdit/Bl1TextMods.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/SdkMods.cs" Link="SaveEdit/SdkMods.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/Bl1SdkMods.cs" Link="SaveEdit/Bl1SdkMods.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/SdkCatalog.cs" Link="SaveEdit/SdkCatalog.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/SdkCatalogInstall.cs" Link="SaveEdit/SdkCatalogInstall.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/GearStats.cs" Link="SaveEdit/GearStats.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/GodRollAnalyzer.cs" Link="SaveEdit/GodRollAnalyzer.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/TJPerfect.cs" Link="SaveEdit/TJPerfect.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Games/GameCodes.cs" Link="SaveEdit/GameCodes.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Games/IGameModule.cs" Link="SaveEdit/IGameModule.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/CustomItems.cs" Link="SaveEdit/CustomItems.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/PickerBuilder.cs" Link="SaveEdit/PickerBuilder.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/GamePatcher.cs" Link="SaveEdit/GamePatcher.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/GameRunningCheck.cs" Link="SaveEdit/GameRunningCheck.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/GridNumberText.cs" Link="SaveEdit/GridNumberText.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Tabs/Bl1CharacterViewModel.cs" Link="SaveEdit/Bl1CharacterViewModel.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Tabs/Bl1InventoryViewModel.cs" Link="SaveEdit/Bl1InventoryViewModel.cs" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/Bl1PickerBuilder.cs" Link="SaveEdit/Bl1PickerBuilder.cs" />
+    <!-- Parts Guide sources land with their own stream;
+         until then they compile only where present (local
+         worktree), and CI builds without them. -->
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/PartsGuideCatalog.cs" Link="SaveEdit/PartsGuideCatalog.cs" Condition="Exists('../Gibbed.Borderlands2.SaveEdit/Helpers/PartsGuideCatalog.cs')" />
+    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/PartsGuideViewModel.cs" Link="SaveEdit/PartsGuideViewModel.cs" Condition="Exists('../Gibbed.Borderlands2.SaveEdit/Helpers/PartsGuideViewModel.cs')" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../Gibbed.Borderlands2.GameInfo/Resources/*.json">
+      <LogicalName>Gibbed.Borderlands2.GameInfo.Resources.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="../Gibbed.Borderlands2.GameInfo/Resources/Dumps/*.json">
+      <LogicalName>Gibbed.Borderlands2.GameInfo.Resources.Dumps.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="../Gibbed.Borderlands2.GameInfo/Resources/Tps/*.json">
+      <LogicalName>Gibbed.Borderlands2.GameInfo.Resources.Tps.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="../Gibbed.Borderlands2.GameInfo/Resources/Tps/Dumps/*.json">
+      <LogicalName>Gibbed.Borderlands2.GameInfo.Resources.Tps.Dumps.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="../Gibbed.Borderlands2.GameInfo/Resources/Bl1/*.json">
+      <LogicalName>Gibbed.Borderlands2.GameInfo.Resources.Bl1.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="../Gibbed.Borderlands2.SaveEdit/Resources/HugeBackpackFix/__init__.py">
+      <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.HugeBackpackFix.__init__.py</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="../Gibbed.Borderlands2.SaveEdit/Resources/HugeBackpackFix/pyproject.toml">
+      <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.HugeBackpackFix.pyproject.toml</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="../Gibbed.Borderlands2.SaveEdit/Resources/MoveInFFYL/__init__.py">
+      <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.MoveInFFYL.__init__.py</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="../Gibbed.Borderlands2.SaveEdit/Resources/MoveInFFYL/pyproject.toml">
+      <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.MoveInFFYL.pyproject.toml</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>
