@@ -20,9 +20,11 @@ namespace TJ.Borderlands.SaveFormats.Gate1Harness
     internal static class Program
     {
         private static int _Failures;
+        private static int _Checks;
 
         private static void Check(bool condition, string label)
         {
+            _Checks++;
             if (condition == false)
             {
                 _Failures++;
@@ -432,9 +434,89 @@ namespace TJ.Borderlands.SaveFormats.Gate1Harness
             Console.WriteLine("SafeSaveWriter tests done");
         }
 
+        private static void SyntheticEngineTests()
+        {
+            var random = new Random(4321);
+            var zlibOk = true;
+            foreach (var size in new[] { 1, 17, 1000, 65536 })
+            {
+                var data = new byte[size];
+                random.NextBytes(data);
+                var zipped = TJ.Borderlands.SaveFormats.ZlibCodec.Compress(data, 0, data.Length);
+                var unzipped = TJ.Borderlands.SaveFormats.ZlibCodec.Decompress(
+                    zipped, 0, zipped.Length, data.Length);
+                zlibOk &= Equal(unzipped, data);
+            }
+
+            Check(zlibOk, "synthetic: Zlib round-trips generated buffers");
+            Check(
+                TJ.Borderlands.SaveFormats.Crc32.Hash(
+                    System.Text.Encoding.ASCII.GetBytes("123456789")) == 0xCBF43926u,
+                "synthetic: CRC32 matches the standard check value");
+            Check(
+                TJ.Borderlands.SaveFormats.SaveDetector.Detect(new byte[] { 1, 2, 3 }) ==
+                    TJ.Borderlands.SaveFormats.SaveKind.Unknown,
+                "synthetic: detector rejects garbage as Unknown");
+
+            foreach (var revision in new[] { 35, 39 })
+            {
+                var game = new TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame
+                {
+                    Revision = revision,
+                    PlayerClass = "gd_Roland.PlayerClass_Roland",
+                    Level = 5,
+                    Cash = 12345,
+                    BackpackSize = 39,
+                    EquipSlots = 2,
+                    CharacterName = "TJ Test",
+                    CurrentLocation = "Fyrestone",
+                    LastPlayedDate = "2026-12-06",
+                };
+                if (revision >= TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame.EnhancedRevision)
+                {
+                    game.EnhancedUnknown2 = new byte[85];
+                    game.EnhancedTrailing = new byte[80];
+                }
+
+                byte[] bytes;
+                using (var ms = new MemoryStream())
+                {
+                    TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, game);
+                    bytes = ms.ToArray();
+                }
+
+                Check(
+                    TJ.Borderlands.SaveFormats.SaveDetector.Detect(bytes) ==
+                        TJ.Borderlands.SaveFormats.SaveKind.WillowOne,
+                    "synthetic: constructed BL1 rev " + revision + " save detects as WillowOne");
+                var parsed = TJ.Borderlands.SaveFormats.SaveDetector.ParseAny(bytes);
+                var reserialized = TJ.Borderlands.SaveFormats.SaveDetector.SerializeAny(parsed);
+                Check(
+                    Equal(reserialized, bytes),
+                    "synthetic: BL1 rev " + revision + " save round-trips byte-identical");
+            }
+        }
+
         private static int Main(string[] args)
         {
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
+            // CI mode (modernization Phase 0): the corpus is
+            // 84 real saves that never ship in the repo, so CI
+            // runs the synthetic subset — codec round-trips on
+            // generated buffers, detector rejection, and a
+            // constructed BL1 save round-trip. The full corpus
+            // run stays the local Gate 1 (no --synthetic flag).
+            if (args.Length > 0 && args[0] == "--synthetic")
+            {
+                LzoTests();
+                HuffmanTests();
+                SyntheticEngineTests();
+                Console.WriteLine(
+                    "=== synthetic: " + (_Checks - _Failures) + "/" + _Checks + " checks passed ===");
+                return _Failures == 0 ? 0 : 1;
+            }
+
             string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             string workspaceRoot = args.Length > 1 ? args[1] : Path.Combine(home, "workspace");
             string manifestPath = args.Length > 0
