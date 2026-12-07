@@ -1,0 +1,11 @@
+[project]
+name = "TJMoveInFFYL"
+version = "1.0.0"
+description = "Lets you crawl while in Fight For Your Life instead of being locked in place. Downed movement runs at a crawl (175 by default, about crouch speed — adjustable in the mod settings); normal movement, Second Wind and respawn are untouched. Works on Original GOTY and GOTY Enhanced."
+authors = [{ name = "TJ Ritz" }]
+
+[tool.sdkmod]
+name = "Move In Fight For Your Life"
+version = "1.0.0"
+auto_enable = true
+supported_games = ["BL1", "BL1E"]

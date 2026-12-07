@@ -77,6 +77,16 @@
     <EmbeddedResource Include="Resources\HugeBackpackFix\pyproject.toml">
       <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.HugeBackpackFix.pyproject.toml</LogicalName>
     </EmbeddedResource>
+    <!-- Move In Fight For Your Life (TJ's BL1 FFYL crawl mod):
+         same pattern as HugeBackpackFix above — the .sdkmod
+         is built at install time from these two embedded
+         sources, reviewable as plain text in the repo. -->
+    <EmbeddedResource Include="Resources\MoveInFFYL\__init__.py">
+      <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.MoveInFFYL.__init__.py</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\MoveInFFYL\pyproject.toml">
+      <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.MoveInFFYL.pyproject.toml</LogicalName>
+    </EmbeddedResource>
     <!-- Added 2026-11-29: Weeknd album themes — bundled fonts and
          era backgrounds (Themes/Weeknd/). The theme .xaml files are
          globbed as Page automatically (SDK-style), but fonts and

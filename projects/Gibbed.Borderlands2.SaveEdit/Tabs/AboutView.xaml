@@ -1,4 +1,4 @@
-<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.AboutView"
+﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.AboutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:gbx="clr-namespace:Gibbed.Gearbox.WPF;assembly=Gibbed.Gearbox.WPF"
@@ -183,7 +183,11 @@
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— The &quot;Add Weapon Or Item&quot; panel under the toolbar duplicated the toolbar's Add Weapon and Add Item buttons and pushed your gear down the page. It's gone — the toolbar buttons open the picker as its own window, the way Borderlands 2 does it. Inside, gear groups by DLC first (Base Game, Zombie Island, Underdome, Knoxx, Claptrap), with weapon and item types inside each DLC: pick a DLC, see that DLC's gear. Manufacturer, rarity and level choice work the same as before, and double-clicking a type adds it straight away." />
                     </TextBlock>
-                <TextBlock Text="Huge Backpack Fix for Borderlands 1 GOTY Enhanced" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                                    <TextBlock Text="Move In Fight For Your Life for Borderlands 1" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Downed no longer means locked in place: you crawl at 175 (about crouch speed, adjustable in the mod's settings) until Second Wind, a revive, or respawn puts you back to stock movement. The lock is one line in the game's code — entering Fight For Your Life zeroes your acceleration, after any console command could run — so the switch installs TJ's SDK mod, which restores acceleration and caps speed at a crawl while you're down. Needs the SDK and a restart; co-op movement follows the host. Works on Original GOTY and GOTY Enhanced." />
+                    </TextBlock>
+<TextBlock Text="Huge Backpack Fix for Borderlands 1 GOTY Enhanced" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— Backpacks of 200,000+ slots open in the inventory without crashing. The game never caps backpack size, but its inventory menu builds one list row per slot — empty ones included — and plays a new-slot flourish animation once per slot on first open; past ~160,000 slots that menu work gives out (a 200,000-slot save walks around fine and dies the moment the inventory opens). Get Huge Backpack Fix on the SDK Mods card installs TJ's own PythonSDK mod — built into the editor, no download — which trims the menu's slot list to the items you carry plus a short tail of empty slots (64 by default, adjustable in the mod's settings) and clamps the flourish to the visible window. Every item stays reachable by scrolling, the capacity readout still shows your real numbers, the bank deposit page gets the same treatment, and ordinary backpacks pass through completely unchanged. GOTY Enhanced only — the original game's inventory only does work per actual item, so it never had this crash." />
                     </TextBlock>

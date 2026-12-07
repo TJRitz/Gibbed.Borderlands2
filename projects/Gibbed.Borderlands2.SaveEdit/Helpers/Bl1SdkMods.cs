@@ -105,6 +105,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         public const string HugeBackpackFixFileName = "TJHugeBackpackFix.sdkmod";
         public const string HugeBackpackFixVersion = "1.0.0";
 
+        // Move In Fight For Your Life (TJ's BL1 crawl mod):
+        // both editions, .sdkmod built at install time from
+        // embedded sources, same pattern as HugeBackpackFix.
+        public const string MoveInFfylModule = "TJMoveInFFYL";
+        public const string MoveInFfylFileName = "TJMoveInFFYL.sdkmod";
+        public const string MoveInFfylVersion = "1.0.0";
+
         // ---- Locations ----
 
         public static string GameRoot(GamePatcher.Bl1Edition edition)
@@ -1382,6 +1389,313 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             detail = "Huge Backpack Fix: installed but off — switch it on in the mod list below (or under MODS in game) so backpacks of 200,000+ slots open without crashing.";
             return HugeBackpackState.InstalledOff;
+        }
+
+        // ---- Move In Fight For Your Life (TJ's own mod) ----
+
+        internal enum MoveInFfylState
+        {
+            GameNotFound,
+            NotInstalled,
+            InstalledOff,
+            InstalledOn,
+        }
+
+        // Builds the .sdkmod (TJMoveInFFYL/__init__.py +
+        // pyproject.toml) from the sources embedded in the
+        // editor, stored entries with a fixed timestamp so
+        // the bytes are deterministic — same pattern as
+        // BuildHugeBackpackFixSdkmod.
+        internal static byte[] BuildMoveInFfylSdkmod(out string error)
+        {
+            error = null;
+            try
+            {
+                var init = ReadEmbeddedText(
+                    "Gibbed.Borderlands2.SaveEdit.Resources.MoveInFFYL.__init__.py");
+                var toml = ReadEmbeddedText(
+                    "Gibbed.Borderlands2.SaveEdit.Resources.MoveInFFYL.pyproject.toml");
+                if (init == null || toml == null)
+                {
+                    error = "the Move In Fight For Your Life sources are missing from this editor build, so nothing was installed.";
+                    return null;
+                }
+
+                var entries = new List<ZipEntryData>()
+                {
+                    new ZipEntryData()
+                    {
+                        Name = MoveInFfylModule + "/__init__.py",
+                        Data = new UTF8Encoding(false).GetBytes(init),
+                    },
+                    new ZipEntryData()
+                    {
+                        Name = MoveInFfylModule + "/pyproject.toml",
+                        Data = new UTF8Encoding(false).GetBytes(toml),
+                    },
+                };
+                return BuildStoredZip(entries);
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                ErrorLog.Log("Move In Fight For Your Life build failed", ex);
+                return null;
+            }
+        }
+
+        // Installs Move In Fight For Your Life into
+        // sdk_mods and switches it on. Both editions: the
+        // injured-state acceleration lock is the same one
+        // line of game code in Original GOTY and GOTY
+        // Enhanced, and it runs after any console command
+        // could, so an SDK mod is the only route.
+        public static string InstallMoveInFfyl(
+            GamePatcher.Bl1Edition edition, out string error)
+        {
+            error = null;
+
+            var exe = GamePatcher.FindBl1Exe(edition);
+            var root = SdkMods.GameRootFromExe(exe);
+            if (root == null)
+            {
+                error = "Borderlands 1 (" + GamePatcher.Bl1EditionName(edition) + ") was not found on this PC — install it (Steam) first.";
+                return null;
+            }
+
+            if (SdkMods.IsGameRunning(exe) == true)
+            {
+                error = "Borderlands 1 is running. Quit the game first, then enable Move In Fight For Your Life — nothing was changed.";
+                return null;
+            }
+
+            string buildError;
+            var data = BuildMoveInFfylSdkmod(out buildError);
+            if (data == null)
+            {
+                error = buildError;
+                return null;
+            }
+
+            return InstallMoveInFfylFromBytes(root, data, out error);
+        }
+
+        internal static string InstallMoveInFfylFromBytes(
+            string gameRoot, byte[] data, out string error)
+        {
+            error = null;
+
+            List<ZipEntryData> entries;
+            try
+            {
+                entries = ReadZip(data);
+            }
+            catch (Exception ex)
+            {
+                error = "the built Move In Fight For Your Life file is not a readable .sdkmod (" +
+                    ex.Message + "), so nothing was installed.";
+                return null;
+            }
+
+            var hasInit = false;
+            var identityOk = false;
+            foreach (var entry in entries)
+            {
+                var normalized = entry.Name.Replace('\\', '/');
+                if (string.Equals(
+                        normalized, MoveInFfylModule + "/__init__.py",
+                        StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    hasInit = true;
+                }
+
+                if (string.Equals(
+                        normalized, MoveInFfylModule + "/pyproject.toml",
+                        StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    var toml = Encoding.UTF8.GetString(entry.Data);
+                    identityOk =
+                        toml.IndexOf("Move In Fight For Your Life", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                        toml.IndexOf(MoveInFfylModule, StringComparison.OrdinalIgnoreCase) >= 0;
+                }
+            }
+
+            if (hasInit == false || identityOk == false)
+            {
+                error = "the built file does not identify as the Move In Fight For Your Life mod, so nothing was installed.";
+                return null;
+            }
+
+            try
+            {
+                var sdkFolder = SdkMods.SdkModsFolder(gameRoot);
+                Directory.CreateDirectory(sdkFolder);
+                var target = Path.Combine(sdkFolder, MoveInFfylFileName);
+                if (File.Exists(target) == true)
+                {
+                    var backupFolder = NewBackupFolder("mod-add");
+                    Directory.CreateDirectory(backupFolder);
+                    File.Copy(target, Path.Combine(backupFolder, MoveInFfylFileName), true);
+                }
+
+                File.WriteAllBytes(target, data);
+                if (BytesEqual(File.ReadAllBytes(target), data) == false)
+                {
+                    error = "Move In Fight For Your Life did not verify after writing, so it was not installed.";
+                    try
+                    {
+                        File.Delete(target);
+                    }
+                    catch
+                    {
+                    }
+
+                    return null;
+                }
+
+                // Switch it on (settings merge keeps the
+                // crawl-speed choice).
+                var info = FindMoveInFfyl(gameRoot);
+                if (info != null)
+                {
+                    string settingsError;
+                    SdkMods.SaveSettings(
+                        info,
+                        new List<KeyValuePair<SdkOption, JsonValue>>(),
+                        true,
+                        out settingsError);
+                }
+
+                return target;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                ErrorLog.Log("BL1 Move In Fight For Your Life install failed", ex);
+                return null;
+            }
+        }
+
+        // Enable = install (when missing) + settings merge
+        // enabled=true. Restore = enabled=false; the mod
+        // files stay installed and the crawl-speed choice
+        // survives (full removal remains Remove Selected
+        // Mod on the SDK Mods card).
+        public static bool SetMoveInFfylEnabled(
+            GamePatcher.Bl1Edition edition, bool on, out string error)
+        {
+            error = null;
+
+            var exe = GamePatcher.FindBl1Exe(edition);
+            var root = SdkMods.GameRootFromExe(exe);
+            if (root == null)
+            {
+                error = "Borderlands 1 (" + GamePatcher.Bl1EditionName(edition) + ") was not found on this PC yet.";
+                return false;
+            }
+
+            if (SdkMods.IsGameRunning(exe) == true)
+            {
+                error = "Borderlands 1 is running. Quit the game first — nothing was changed.";
+                return false;
+            }
+
+            return SetMoveInFfylEnabledInRoot(root, on, out error);
+        }
+
+        internal static bool SetMoveInFfylEnabledInRoot(
+            string gameRoot, bool on, out string error)
+        {
+            error = null;
+            var info = FindMoveInFfyl(gameRoot);
+            if (info == null)
+            {
+                if (on == false)
+                {
+                    error = "Move In Fight For Your Life is not installed, so there is nothing to restore.";
+                    return false;
+                }
+
+                string buildError;
+                var data = BuildMoveInFfylSdkmod(out buildError);
+                if (data == null)
+                {
+                    error = buildError;
+                    return false;
+                }
+
+                return InstallMoveInFfylFromBytes(gameRoot, data, out error) != null;
+            }
+
+            return SdkMods.SaveSettings(
+                info,
+                new List<KeyValuePair<SdkOption, JsonValue>>(),
+                on,
+                out error);
+        }
+
+        private static SdkModInfo FindMoveInFfyl(string gameRoot)
+        {
+            foreach (var info in SdkMods.EnumerateMods(gameRoot))
+            {
+                if (string.Equals(
+                        info.Name, MoveInFfylModule,
+                        StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return info;
+                }
+            }
+
+            return null;
+        }
+
+        public static MoveInFfylState GetMoveInFfylState(
+            GamePatcher.Bl1Edition edition, out string detail)
+        {
+            var root = GameRoot(edition);
+            if (root == null)
+            {
+                detail = "Move In Fight For Your Life: Borderlands 1 (" + GamePatcher.Bl1EditionName(edition) + ") was not found on this PC yet.";
+                return MoveInFfylState.GameNotFound;
+            }
+
+            return GetMoveInFfylStateInRoot(root, out detail);
+        }
+
+        internal static MoveInFfylState GetMoveInFfylStateInRoot(
+            string gameRoot, out string detail)
+        {
+            var info = FindMoveInFfyl(gameRoot);
+            if (info == null)
+            {
+                detail = "Move In Fight For Your Life: not installed. Enable installs TJ's mod so you can crawl while downed instead of being locked in place.";
+                return MoveInFfylState.NotInstalled;
+            }
+
+            bool? enabled = null;
+            try
+            {
+                if (info.SettingsPath != null &&
+                    File.Exists(info.SettingsPath) == true)
+                {
+                    var settings = JsonParser.Parse(
+                        File.ReadAllText(info.SettingsPath)) as JsonObject;
+                    enabled = SdkMods.GetEnabled(settings);
+                }
+            }
+            catch
+            {
+                enabled = null;
+            }
+
+            if (enabled == true)
+            {
+                detail = "Move In Fight For Your Life: on — while downed you crawl at 175 (about crouch speed; adjustable in the mod's settings below). Normal movement, Second Wind and respawn are untouched.";
+                return MoveInFfylState.InstalledOn;
+            }
+
+            detail = "Move In Fight For Your Life: installed but off — Enable switches it on so you can crawl while downed.";
+            return MoveInFfylState.InstalledOff;
         }
     }
 }

@@ -367,6 +367,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(Bl1LauncherVisibility));
             this.NotifyOfPropertyChange(nameof(Bl1LauncherNoteVisibility));
             this.NotifyOfPropertyChange(nameof(Bl1HugeBackpackFixStatusText));
+            this.NotifyOfPropertyChange(nameof(Bl1MoveInFfylStatusText));
             this.NotifyOfPropertyChange(nameof(CanGetBl1HugeBackpackFix));
             this.RefreshBl1StateInternal();
             this.NotifyOfPropertyChange(nameof(ModsConsoleStatusText));
@@ -979,6 +980,30 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.RunBl1Switch("calm", "calm inventory flourish", false,
                 () => GamePatcher.SetBl1CalmFlourish(this.Bl1Edition, false),
                 () => GamePatcher.SetBl1CalmFlourishAdopting(this.Bl1Edition, false));
+        }
+
+        public void Bl1EnableMoveInFfyl()
+        {
+            string error;
+            var ok = Bl1SdkMods.SetMoveInFfylEnabled(this.Bl1Edition, true, out error);
+            this._Bl1StatusText = ok == true
+                ? "Move In Fight For Your Life on — launch the game and get downed: you'll crawl at 175 (about crouch speed) instead of sitting locked in place. Second Wind, revives and respawn move like stock."
+                : "Move In Fight For Your Life failed: " + error;
+            this.RefreshSdkMods();
+            this.NotifyOfPropertyChange(nameof(Bl1MoveInFfylStatusText));
+            this.NotifyOfPropertyChange(nameof(Bl1StatusText));
+        }
+
+        public void Bl1RestoreMoveInFfyl()
+        {
+            string error;
+            var ok = Bl1SdkMods.SetMoveInFfylEnabled(this.Bl1Edition, false, out error);
+            this._Bl1StatusText = ok == true
+                ? "Move In Fight For Your Life off — downed means locked in place again, like stock. The mod stays installed; Enable switches it back on."
+                : "Move In Fight For Your Life failed: " + error;
+            this.RefreshSdkMods();
+            this.NotifyOfPropertyChange(nameof(Bl1MoveInFfylStatusText));
+            this.NotifyOfPropertyChange(nameof(Bl1StatusText));
         }
 
         // Runs once when the Settings tab is built: resolve the
@@ -3954,6 +3979,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        public string Bl1MoveInFfylStatusText
+        {
+            get
+            {
+                string detail;
+                Bl1SdkMods.GetMoveInFfylState(this.Bl1Edition, out detail);
+                return detail;
+            }
+        }
+
         public bool CanGetBl1HugeBackpackFix
         {
             get
@@ -4995,6 +5030,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(SdkGameRunningText));
             this.NotifyOfPropertyChange(nameof(Bl1SdkStateText));
             this.NotifyOfPropertyChange(nameof(Bl1HugeBackpackFixStatusText));
+            this.NotifyOfPropertyChange(nameof(Bl1MoveInFfylStatusText));
             this.NotifyOfPropertyChange(nameof(CanGetBl1HugeBackpackFix));
             this.NotifyOfPropertyChange(nameof(SelectedSdkMod));
             this.NotifyOfPropertyChange(nameof(HasSelectedSdkMod));

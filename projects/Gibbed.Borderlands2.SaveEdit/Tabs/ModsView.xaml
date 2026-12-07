@@ -596,6 +596,28 @@
                                     Margin="8,0,0,0"
                                     Padding="8,4" />
                         </StackPanel>
+                        <TextBlock Text="Move In Fight For Your Life"
+                                   Margin="0,12,0,2"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBlock Text="Borderlands 1 locks you in place while you're downed — Borderlands 2 lets you crawl, Borderlands 1 doesn't. The lock is one line in the game's own code: entering Fight For Your Life sets your acceleration to zero, and it happens after any console command could run, so no set command can undo it. This switch installs TJ's SDK mod instead: while you're downed it restores your acceleration and caps your speed at a crawl — 175, about crouch speed, adjustable in the mod's settings on the SDK Mods card. The moment you're back up (Second Wind, a revive, or respawn) movement is exactly stock. Needs the SDK installed (SDK Mods card below) and a game restart after enabling. Co-op note: movement is decided by the host, so the crawl works fully when the host runs the mod; a guest running it alone still gets local help. Restore switches the mod off — downed means locked in place again, like stock. Works on Original GOTY and GOTY Enhanced."
+                                   Margin="0,0,0,4"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <TextBlock Text="{Binding Path=Bl1MoveInFfylStatusText}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                        <StackPanel Style="{StaticResource ModsRowStyle}"
+                                    Margin="0,8,0,0">
+                            <Button x:Name="Bl1EnableMoveInFfyl"
+                                    Content="Enable Move In Fight For Your Life"
+                                    Padding="8,4" />
+                            <Button x:Name="Bl1RestoreMoveInFfyl"
+                                    Content="Restore Fight For Your Life"
+                                    Margin="8,0,0,0"
+                                    Padding="8,4" />
+                        </StackPanel>
                         <TextBlock Text="{Binding Path=Bl1StatusText}"
                                    Margin="0,10,0,0"
                                    TextWrapping="Wrap"
