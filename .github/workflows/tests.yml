@@ -1,0 +1,35 @@
+name: Tests
+
+# Modernization Phase 0: the harness runs on every push so
+# a regression fails CI instead of reaching Terry's test
+# lap. Two suites:
+#   1. TJ.Borderlands.Tests — editor behavior checks.
+#      Local-only fixtures (Terry's exe copies, real saves)
+#      print SKIP and never fail; everything else must pass.
+#   2. Gate1 harness --synthetic — engine codec + synthetic
+#      save checks. The full 84-save corpus Gate 1 stays a
+#      local run (the corpus never ships in the repo).
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Editor behavior tests
+        run: dotnet run --project "projects/TJ.Borderlands.Tests/TJ.Borderlands.Tests.csproj" -c Release
+      - name: Engine synthetic tests (Gate 1 CI subset)
+        run: dotnet run --project "projects/TJ.Borderlands.SaveFormats.Gate1Harness/TJ.Borderlands.SaveFormats.Gate1Harness.csproj" -c Release -- --synthetic
