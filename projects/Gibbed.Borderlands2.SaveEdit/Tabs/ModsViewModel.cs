@@ -4330,6 +4330,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             set
             {
+                if (this._SelectedSdkBrowseRow == value)
+                {
+                    return;
+                }
+
                 this._SelectedSdkBrowseRow = value;
                 this.NotifyOfPropertyChange(nameof(SelectedSdkBrowseRow));
                 this.NotifyOfPropertyChange(nameof(SdkBrowseDetailText));
@@ -4576,6 +4581,15 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void ApplySdkBrowse()
         {
+            // Rebuilding the rows must not eat the user's
+            // selection (Terry's video: Browse Mods clicks
+            // never stuck — a catalog refresh rebuilt the
+            // list and the picked row vanished). Remember
+            // the picked mod and re-select its new row.
+            var selectedKey = this._SelectedSdkBrowseRow == null
+                ? null
+                : this._SelectedSdkBrowseRow.Entry.Db + "/" +
+                  this._SelectedSdkBrowseRow.Entry.EntryFile;
             var catalog = SdkCatalog.CachedEntries;
             this._SdkBrowseRows.Clear();
             if (catalog == null)
@@ -4609,6 +4623,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             this.NotifyOfPropertyChange(nameof(SdkBrowseRows));
+            if (selectedKey != null)
+            {
+                foreach (var row in this._SdkBrowseRows)
+                {
+                    if (row.Entry.Db + "/" + row.Entry.EntryFile == selectedKey)
+                    {
+                        this.SelectedSdkBrowseRow = row;
+                        break;
+                    }
+                }
+            }
         }
 
         public void InstallSdkBrowseMod()
@@ -5555,6 +5580,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this.Entry.Version; }
         }
 
+        public string VersionText
+        {
+            get { return this.Entry.Version.Length > 0 ? "  v" + this.Entry.Version : ""; }
+        }
+
+        public string AuthorText
+        {
+            get { return this.Entry.Author.Length > 0 ? "  by " + this.Entry.Author : ""; }
+        }
+
         public string GamesText
         {
             get { return this.Entry.GamesText; }
@@ -5795,6 +5830,64 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this.Option.Choices; }
         }
 
+        // Plain display names for the dropdown (enum
+        // choices read "Standard", never
+        // "SpawnLimitType.Standard"); the stored values
+        // in Choices are untouched — selection is by
+        // index, saving writes Choices[ChoiceIndex].
+        public List<string> DisplayChoices
+        {
+            get
+            {
+                var display = new List<string>();
+                foreach (var choice in this.Option.Choices)
+                {
+                    display.Add(PlainChoiceName(choice));
+                }
+
+                return display;
+            }
+        }
+
+        private static string PlainChoiceName(string choice)
+        {
+            if (choice == null)
+            {
+                return "";
+            }
+
+            var dot = choice.LastIndexOf('.');
+            return dot >= 0 && dot + 1 < choice.Length
+                ? choice.Substring(dot + 1)
+                : choice;
+        }
+
+        private int FindChoiceIndex(string value)
+        {
+            if (value == null)
+            {
+                return -1;
+            }
+
+            var exact = this.Option.Choices.IndexOf(value);
+            if (exact >= 0)
+            {
+                return exact;
+            }
+
+            var plain = PlainChoiceName(value);
+            for (var i = 0; i < this.Option.Choices.Count; i++)
+            {
+                if (string.Equals(PlainChoiceName(this.Option.Choices[i]), plain,
+                        StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
         public int ChoiceIndex
         {
             get { return this._ChoiceIndex; }
@@ -5917,26 +6010,29 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void ResetFromLoaded()
         {
-            var boolean = this._LoadedValue as JsonBool;
+            // No saved value: the mod's declared default is
+            // the starting point, never a bare 0/blank.
+            var effective = this._LoadedValue ?? this.Option.DefaultValue;
+            var boolean = effective as JsonBool;
             if (boolean != null)
             {
                 this._BoolValue = boolean.Value;
             }
 
-            var number = this._LoadedValue as JsonNumber;
+            var number = effective as JsonNumber;
             if (number != null)
             {
                 this._NumberValue = number.Value;
             }
 
-            var str = this._LoadedValue as JsonString;
+            var str = effective as JsonString;
             if (str != null)
             {
                 this._TextValue = str.Value;
-                this._ChoiceIndex = this.Option.Choices.IndexOf(str.Value);
+                this._ChoiceIndex = this.FindChoiceIndex(str.Value);
             }
 
-            var obj = this._LoadedValue as JsonObject;
+            var obj = effective as JsonObject;
             if (obj != null)
             {
                 JsonValue keyValue;
@@ -5948,9 +6044,21 @@ namespace Gibbed.Borderlands2.SaveEdit
                     : JsonWriter.Write(this._LoadedValue);
             }
 
-            if (this._LoadedValue != null && str == null && number == null && boolean == null && obj == null)
+            if (effective != null && str == null && number == null && boolean == null && obj == null)
             {
-                this._TextValue = JsonWriter.Write(this._LoadedValue);
+                this._TextValue = JsonWriter.Write(effective);
+            }
+
+            // A choice with no resolvable saved value shows
+            // its default (or first choice), never blank.
+            if (this.IsChoice == true && this._ChoiceIndex < 0 &&
+                this.Option.Choices.Count > 0)
+            {
+                var defaultString = this.Option.DefaultValue as JsonString;
+                var defaultIndex = defaultString == null
+                    ? -1
+                    : this.FindChoiceIndex(defaultString.Value);
+                this._ChoiceIndex = defaultIndex >= 0 ? defaultIndex : 0;
             }
         }
 

@@ -191,6 +191,26 @@
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— EnemyBalancer (and any mod in both databases) appeared twice; duplicates now merge into one row carrying every game the mod supports." />
                     </TextBlock>
+                    <TextBlock Text="SDK mod settings show their real values" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Spawn Multiplier's sliders read 0 and its Spawn Limit dropdown was blank: mods that declare options in decorator form (value=4, min_value=1, max_value=25, choices=list(SpawnLimitType)) had only their positional arguments read, so defaults, ranges and enum choices never loaded. Keyword values, ranges and enum choice lists now parse, a saved settings value still wins over the declared default, and a missing saved value falls back to that default instead of 0 or blank. Enum choices read as plain names (Standard, Linear, Unlimited, Custom) and descriptions no longer leak raw enum names like SpawnLimitType.Standard." />
+                    </TextBlock>
+                    <TextBlock Text="Clicking a mod row no longer yanks the page" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Selecting a mod in Browse Mods or the installed list dragged the whole Mods page up to Browse Mods instead of staying at the settings. The page now keeps its scroll position across selection changes, and a row already on screen never pulls the page to itself." />
+                    </TextBlock>
+                    <TextBlock Text="Browse Mods rows keep their selection" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— A catalog refresh rebuilt the Browse list and silently dropped the picked row, so clicks looked inert. The picked mod is re-selected after every rebuild, selection binds both ways, and selected-row text stays readable on the selection color." />
+                    </TextBlock>
+                    <TextBlock Text="Slider tracks are visible on every theme" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— The track under a slider thumb blended into the card on most themes. Tracks now carry a muted fill with a border outline, and the filled portion up to the thumb shows on the settings sliders." />
+                    </TextBlock>
+                    <TextBlock Text="SDK settings details read cleanly" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Descriptions written with \n show real line breaks instead of the literal escape; a custom settings file written as an f-string ({SETTINGS_DIR}/Mod.json) resolves to the real path instead of showing the placeholder; mod rows no longer dangle a bare &quot;v by&quot; when a mod has no version or author; and mods that declare no settings options at all (Unlocked Vehicles, Unofficial Patch SDK) say so plainly instead of implying a read failure." />
+                    </TextBlock>
 <TextBlock Text="Move In Fight For Your Life for Borderlands 1" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— Downed no longer means locked in place: you crawl at 175 (about crouch speed, adjustable in the mod's settings) until Second Wind, a revive, or respawn puts you back to stock movement. The lock is one line in the game's code — entering Fight For Your Life zeroes your acceleration, after any console command could run — so the switch installs TJ's SDK mod, which restores acceleration and caps speed at a crawl while you're down. Needs the SDK and a restart; co-op movement follows the host. Works on Original GOTY and GOTY Enhanced." />

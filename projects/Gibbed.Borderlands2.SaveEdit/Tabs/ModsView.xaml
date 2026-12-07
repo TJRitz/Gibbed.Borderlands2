@@ -74,7 +74,8 @@
                     Value="{DynamicResource TjAccent}" />
         </Style>
     </UserControl.Resources>
-    <ScrollViewer Background="{DynamicResource TjBackground}"
+    <ScrollViewer x:Name="ModsPageScroller"
+                  Background="{DynamicResource TjBackground}"
                   VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="12,8,12,12">
             <TextBlock Text="Mods"
@@ -1087,8 +1088,9 @@
                                Margin="0,6,0,0"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjText}" />
-                    <ListBox ItemsSource="{Binding Path=SdkBrowseRows}"
-                             SelectedItem="{Binding Path=SelectedSdkBrowseRow}"
+                    <ListBox x:Name="SdkBrowseList"
+                             ItemsSource="{Binding Path=SdkBrowseRows}"
+                             SelectedItem="{Binding Path=SelectedSdkBrowseRow, Mode=TwoWay}"
                              MaxHeight="220"
                              Margin="0,6,0,0"
                              Background="{DynamicResource TjSurface}"
@@ -1098,10 +1100,36 @@
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{Binding Path=DisplayName}" />
-                                    <TextBlock Text="{Binding Path=Version, StringFormat='  v{0}'}"
-                                               Foreground="{DynamicResource TjTextMuted}" />
-                                    <TextBlock Text="{Binding Path=Author, StringFormat='  by {0}'}"
-                                               Foreground="{DynamicResource TjTextMuted}" />
+                                    <TextBlock Text="{Binding Path=VersionText}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="{x:Type TextBlock}">
+                                                <Setter Property="Foreground"
+                                                        Value="{DynamicResource TjTextMuted}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}, Path=IsSelected}"
+                                                                 Value="True">
+                                                        <Setter Property="Foreground"
+                                                                Value="{DynamicResource TjSelectionText}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Path=AuthorText}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="{x:Type TextBlock}">
+                                                <Setter Property="Foreground"
+                                                        Value="{DynamicResource TjTextMuted}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}, Path=IsSelected}"
+                                                                 Value="True">
+                                                        <Setter Property="Foreground"
+                                                                Value="{DynamicResource TjSelectionText}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                     <TextBlock Text="{Binding Path=GamesText, StringFormat='  ({0})'}"
                                                Foreground="{DynamicResource TjTextMuted}" />
                                     <TextBlock Text="{Binding Path=StateText, StringFormat='  — {0}'}"
@@ -1142,8 +1170,9 @@
                                FontSize="15"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource TjText}" />
-                    <ListBox ItemsSource="{Binding Path=SdkModsList}"
-                             SelectedItem="{Binding Path=SelectedSdkMod}"
+                    <ListBox x:Name="SdkInstalledList"
+                             ItemsSource="{Binding Path=SdkModsList}"
+                             SelectedItem="{Binding Path=SelectedSdkMod, Mode=TwoWay}"
                              MaxHeight="180"
                              Margin="0,6,0,0"
                              Background="{DynamicResource TjSurface}"
@@ -1165,7 +1194,7 @@
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{Binding Path=DisplayName}"
                                                VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Path=Version, StringFormat='  v{0}'}"
+                                    <TextBlock Text="{Binding Path=VersionText}"
                                                VerticalAlignment="Center">
                                         <TextBlock.Style>
                                             <Style TargetType="{x:Type TextBlock}">
@@ -1181,7 +1210,7 @@
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
-                                    <TextBlock Text="{Binding Path=Author, StringFormat='  by {0}'}"
+                                    <TextBlock Text="{Binding Path=AuthorText}"
                                                VerticalAlignment="Center">
                                         <TextBlock.Style>
                                             <Style TargetType="{x:Type TextBlock}">
@@ -1300,6 +1329,9 @@
                                             <Slider Value="{Binding Path=NumberValue}"
                                                     Minimum="{Binding Path=SliderMin}"
                                                     Maximum="{Binding Path=SliderMax}"
+                                                    IsSelectionRangeEnabled="True"
+                                                    SelectionStart="{Binding Path=SliderMin}"
+                                                    SelectionEnd="{Binding Path=NumberValue}"
                                                     TickFrequency="{Binding Path=SliderStep}"
                                                     IsSnapToTickEnabled="True"
                                                     Width="180"
@@ -1314,7 +1346,7 @@
                                                      Foreground="{DynamicResource TjText}"
                                                      BorderBrush="{DynamicResource TjBorder}"
                                                      Visibility="{Binding Path=IsSlider, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                                            <ComboBox ItemsSource="{Binding Path=Choices}"
+                                            <ComboBox ItemsSource="{Binding Path=DisplayChoices}"
                                                       SelectedIndex="{Binding Path=ChoiceIndex}"
                                                       Width="220"
                                                       Height="32"

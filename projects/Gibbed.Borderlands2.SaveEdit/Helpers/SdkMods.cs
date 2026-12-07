@@ -87,6 +87,20 @@ namespace Gibbed.Borderlands2.SaveEdit
         public readonly List<SdkOption> Keybinds = new List<SdkOption>();
         public string ParseNote { get; set; }
 
+        // Preformatted row segments: XAML StringFormat
+        // formats even when empty, which dangled "v by" on
+        // mods without a version or author (Terry's #611
+        // screenshot: "ui_utils v by").
+        public string VersionText
+        {
+            get { return this.Version.Length > 0 ? "  v" + this.Version : ""; }
+        }
+
+        public string AuthorText
+        {
+            get { return this.Author.Length > 0 ? "  by " + this.Author : ""; }
+        }
+
         // Row tag matching the detail header's wording.
         public string LegacySuffix
         {
@@ -306,7 +320,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     if (SynthesizeOptionsFromSettings(info) == false)
                     {
-                        info.ParseNote = "No options could be read from the mod's code (some mods build theirs at runtime) — use raw settings editing below.";
+                        info.ParseNote = "This mod declares no settings options in its code (some mods build theirs at runtime) — raw settings editing below still works.";
                     }
                 }
             }
@@ -686,10 +700,24 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (rest.Contains("SETTINGS_DIR") == true && parts.Count > 0 &&
                 parts[parts.Count - 1].EndsWith(".json", StringComparison.OrdinalIgnoreCase) == true)
             {
+                // f"{SETTINGS_DIR}/Mod.json" arrives as one
+                // part carrying the placeholder literally —
+                // substitute it (and split path segments)
+                // instead of leaking "{SETTINGS_DIR}" into
+                // the displayed path.
                 var path = Path.Combine(gameRoot, "sdk_mods", "settings");
                 foreach (var part in parts)
                 {
-                    path = Path.Combine(path, part);
+                    foreach (var segment in part.Replace('\\', '/').Split('/'))
+                    {
+                        if (segment.Length == 0 || segment == "." ||
+                            segment == "{SETTINGS_DIR}" || segment == "SETTINGS_DIR")
+                        {
+                            continue;
+                        }
+
+                        path = Path.Combine(path, segment);
+                    }
                 }
 
                 info.SettingsPath = path;
@@ -712,6 +740,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private static void ParseOptions(string text, SdkModInfo info)
         {
+            var enums = ParseEnumClasses(text);
             var byVar = new Dictionary<string, SdkOption>(StringComparer.Ordinal);
             var byIdentifier = new Dictionary<string, SdkOption>(StringComparer.Ordinal);
             var grouped = new List<SdkOption>();
@@ -727,7 +756,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     continue;
                 }
 
-                var option = ParseOptionCall(match.Groups[2].Value, call, byVar);
+                var option = ParseOptionCall(match.Groups[2].Value, call, byVar, enums);
                 if (option == null)
                 {
                     continue;
@@ -754,7 +783,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     continue;
                 }
 
-                var option = ParseOptionCall(match.Groups[1].Value, call, byVar);
+                var option = ParseOptionCall(match.Groups[1].Value, call, byVar, enums);
                 if (option == null || byIdentifier.ContainsKey(option.Identifier) == true)
                 {
                     continue;
@@ -871,7 +900,162 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private static SdkOption ParseOptionCall(string className, string callArgs, Dictionary<string, SdkOption> byVar)
+        // Enum classes declared in the mod file
+        // (class SpawnLimitType(StrEnum): ...), name ->
+        // (member, choice value). Choice value is the
+        // string literal when the member carries one
+        // (StrEnum), else the member name — matching what
+        // the game writes into the settings JSON.
+        private static Dictionary<string, List<KeyValuePair<string, string>>> ParseEnumClasses(string text)
+        {
+            var enums = new Dictionary<string, List<KeyValuePair<string, string>>>(StringComparer.Ordinal);
+            foreach (Match match in Regex.Matches(text,
+                @"(?m)^class\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)\s*:"))
+            {
+                var bases = match.Groups[2].Value;
+                if (bases.Contains("Enum") == false)
+                {
+                    continue;
+                }
+
+                var members = new List<KeyValuePair<string, string>>();
+                var bodyStart = match.Index + match.Length;
+                // The class body ends at the first dedent
+                // (a non-blank line starting at column 0) —
+                // scanning to the next class would swallow
+                // following function bodies and read their
+                // "pass" lines as enum members.
+                var bodyBuilder = new StringBuilder();
+                foreach (var line in text.Substring(bodyStart).Split('\n'))
+                {
+                    if (line.Trim().Length > 0 && line[0] != ' ' && line[0] != '\t')
+                    {
+                        break;
+                    }
+
+                    bodyBuilder.AppendLine(line);
+                }
+
+                var body = bodyBuilder.ToString();
+                foreach (Match member in Regex.Matches(body,
+                    @"(?m)^[ \t]+([A-Za-z_][A-Za-z0-9_]*)\s*(?:=\s*""([^""]*)""|=\s*'([^']*)'|=\s*(-?\d+))?\s*(?:#.*)?$"))
+                {
+                    var name = member.Groups[1].Value;
+                    if (name.StartsWith("_") == true || name == "pass" ||
+                        name == "def" || name == "return" || name == "class")
+                    {
+                        continue;
+                    }
+
+                    var value = member.Groups[2].Success == true
+                        ? member.Groups[2].Value
+                        : member.Groups[3].Success == true
+                            ? member.Groups[3].Value
+                            : name;
+                    members.Add(new KeyValuePair<string, string>(name, value));
+                }
+
+                if (members.Count > 0)
+                {
+                    enums[match.Groups[1].Value] = members;
+                }
+            }
+
+            return enums;
+        }
+
+        private static string EnumChoiceValue(
+            Dictionary<string, List<KeyValuePair<string, string>>> enums,
+            string typeName, string memberName)
+        {
+            List<KeyValuePair<string, string>> members;
+            if (enums != null && enums.TryGetValue(typeName, out members) == true)
+            {
+                foreach (var pair in members)
+                {
+                    if (pair.Key == memberName)
+                    {
+                        return pair.Value;
+                    }
+                }
+            }
+
+            return memberName;
+        }
+
+        // Choices from a raw choices expression: string
+        // literals, list(EnumName), a bare EnumName, or a
+        // list mixing strings and Enum.Member items.
+        private static void ParseChoicesInto(
+            SdkOption option, string raw,
+            Dictionary<string, List<KeyValuePair<string, string>>> enums)
+        {
+            if (raw == null)
+            {
+                return;
+            }
+
+            var trimmed = raw.Trim();
+            var listMatch = Regex.Match(trimmed, @"^list\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)$");
+            var bareMatch = Regex.Match(trimmed, @"^([A-Za-z_][A-Za-z0-9_]*)$");
+            var enumName = listMatch.Success == true
+                ? listMatch.Groups[1].Value
+                : bareMatch.Success == true ? bareMatch.Groups[1].Value : null;
+            List<KeyValuePair<string, string>> members;
+            if (enumName != null && enums != null &&
+                enums.TryGetValue(enumName, out members) == true)
+            {
+                foreach (var pair in members)
+                {
+                    option.Choices.Add(pair.Value);
+                }
+
+                return;
+            }
+
+            foreach (var item in SplitArgs(trimmed.Trim('[', ']', '(', ')')))
+            {
+                var literal = ParseStringLiteral(item);
+                if (literal != null)
+                {
+                    option.Choices.Add(literal);
+                    continue;
+                }
+
+                var memberMatch = Regex.Match(item.Trim(),
+                    @"^([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)$");
+                if (memberMatch.Success == true)
+                {
+                    option.Choices.Add(EnumChoiceValue(
+                        enums, memberMatch.Groups[1].Value, memberMatch.Groups[2].Value));
+                }
+            }
+        }
+
+        // Description cleanup: f-string enum references
+        // ("{SpawnLimitType.Standard}: ..." and the
+        // parenthesized form) read as the plain member name.
+        internal static string CleanOptionDescription(string description)
+        {
+            if (description == null)
+            {
+                return null;
+            }
+
+            var cleaned = Regex.Replace(description,
+                @"\{\s*[A-Za-z_][A-Za-z0-9_]*\.([A-Za-z_][A-Za-z0-9_]*)[^}]*\}",
+                "$1");
+            cleaned = Regex.Replace(cleaned,
+                @"\(\s*[A-Za-z_][A-Za-z0-9_]*\.([A-Za-z_][A-Za-z0-9_]*)\s*\)",
+                "$1");
+            cleaned = Regex.Replace(cleaned,
+                @"\{\s*([A-Za-z_][A-Za-z0-9_]*)[^}]*\}",
+                "$1");
+            return cleaned;
+        }
+
+        private static SdkOption ParseOptionCall(string className, string callArgs, Dictionary<string, SdkOption> byVar,
+            Dictionary<string, List<KeyValuePair<string, string>>> enums = null)
         {
             var args = SplitArgs(callArgs);
             if (args.Count == 0)
@@ -900,10 +1084,27 @@ namespace Gibbed.Borderlands2.SaveEdit
                 default: option.Kind = SdkOptionKind.Unknown; break;
             }
 
-            // Positional value (arg 1) for value options.
-            if (args.Count > 1 && option.Kind != SdkOptionKind.Grouped && option.Kind != SdkOptionKind.Nested)
+            // Value: positional arg 1, or the value= kwarg
+            // (decorator-style options pass everything by
+            // keyword — Spawn Multiplier's sliders read 0
+            // because only positionals were read).
+            if (option.Kind != SdkOptionKind.Grouped && option.Kind != SdkOptionKind.Nested)
             {
-                option.DefaultValue = ParsePythonLiteral(args[1]);
+                if (args.Count > 1 && args[1].IndexOf('=') < 0)
+                {
+                    option.DefaultValue = ParsePythonLiteral(args[1]);
+                }
+
+                var valueKwarg = MatchKwargRaw(callArgs, "value");
+                if (valueKwarg != null)
+                {
+                    var memberMatch = Regex.Match(valueKwarg.Trim(),
+                        @"^([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)$");
+                    option.DefaultValue = memberMatch.Success == true
+                        ? (JsonValue)new JsonString(EnumChoiceValue(
+                            enums, memberMatch.Groups[1].Value, memberMatch.Groups[2].Value))
+                        : ParsePythonLiteral(valueKwarg);
+                }
             }
 
             if (option.Kind == SdkOptionKind.Slider)
@@ -917,6 +1118,18 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (args.Count > 3 && TryParseNumber(args[3], out max) == true)
                 {
                     option.MaxValue = max;
+                }
+
+                var minKwarg = MatchKwargNumber(callArgs, "min_value");
+                if (minKwarg != null)
+                {
+                    option.MinValue = minKwarg.Value;
+                }
+
+                var maxKwarg = MatchKwargNumber(callArgs, "max_value");
+                if (maxKwarg != null)
+                {
+                    option.MaxValue = maxKwarg.Value;
                 }
 
                 var step = MatchKwargNumber(callArgs, "step");
@@ -933,21 +1146,15 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (option.Kind == SdkOptionKind.Spinner || option.Kind == SdkOptionKind.Dropdown)
             {
-                if (args.Count > 2)
+                if (args.Count > 2 && args[2].IndexOf('=') < 0)
                 {
-                    foreach (var choice in ParseStringList(args[2]))
-                    {
-                        option.Choices.Add(choice);
-                    }
+                    ParseChoicesInto(option, args[2], enums);
                 }
 
                 var choicesKwarg = MatchKwargRaw(callArgs, "choices");
                 if (choicesKwarg != null && option.Choices.Count == 0)
                 {
-                    foreach (var choice in ParseStringList(choicesKwarg))
-                    {
-                        option.Choices.Add(choice);
-                    }
+                    ParseChoicesInto(option, choicesKwarg, enums);
                 }
             }
 
@@ -971,7 +1178,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var description = MatchKwargString(callArgs, "description");
             if (description != null)
             {
-                option.Description = description;
+                option.Description = CleanOptionDescription(description);
             }
 
             option.TrueText = MatchKwargString(callArgs, "true_text");
@@ -1027,7 +1234,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     var description = ParseStringLiteral(args[1]);
                     if (description != null)
                     {
-                        option.Description = description;
+                        option.Description = CleanOptionDescription(description);
                     }
                 }
 
@@ -1351,7 +1558,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             foreach (Match match in matches)
             {
                 var raw = match.Groups[1].Success == true ? match.Groups[1].Value : match.Groups[2].Value;
-                builder.Append(raw.Replace("\\\"", "\"").Replace("\\'", "'").Replace("\\\\", "\\"));
+                builder.Append(UnescapePythonString(raw));
             }
 
             return builder.ToString();
@@ -1435,10 +1642,73 @@ namespace Gibbed.Borderlands2.SaveEdit
             var result = new List<string>();
             foreach (Match match in Regex.Matches(text ?? "", @"""((?:\\.|[^""\\])*)""|'((?:\\.|[^'\\])*)'"))
             {
-                result.Add(match.Groups[1].Success == true ? match.Groups[1].Value : match.Groups[2].Value);
+                var raw = match.Groups[1].Success == true ? match.Groups[1].Value : match.Groups[2].Value;
+                result.Add(UnescapePythonString(raw));
             }
 
             return result;
+        }
+
+        // Proper Python string unescape: the old three-Replace
+        // chain left \n, \t and friends literal in setting
+        // descriptions (Terry's Item Lights screenshot:
+        // "lights.\nDefault Value: 5"). Unknown escapes stay
+        // literal, like Python (\d stays \d).
+        private static string UnescapePythonString(string raw)
+        {
+            var builder = new StringBuilder(raw.Length);
+            for (int i = 0; i < raw.Length; i++)
+            {
+                var c = raw[i];
+                if (c != '\\' || i + 1 >= raw.Length)
+                {
+                    builder.Append(c);
+                    continue;
+                }
+
+                var next = raw[++i];
+                switch (next)
+                {
+                    case 'n': builder.Append('\n'); break;
+                    case 'r': builder.Append('\r'); break;
+                    case 't': builder.Append('\t'); break;
+                    case '0': builder.Append('\0'); break;
+                    case '\\': builder.Append('\\'); break;
+                    case '\'': builder.Append('\''); break;
+                    case '"': builder.Append('"'); break;
+                    case 'x':
+                        if (i + 2 < raw.Length && IsHexDigit(raw[i + 1]) && IsHexDigit(raw[i + 2]))
+                        {
+                            builder.Append((char)Convert.ToInt32(raw.Substring(i + 1, 2), 16));
+                            i += 2;
+                        }
+                        else { builder.Append("\\x"); }
+                        break;
+                    case 'u':
+                        if (i + 4 < raw.Length &&
+                            IsHexDigit(raw[i + 1]) && IsHexDigit(raw[i + 2]) &&
+                            IsHexDigit(raw[i + 3]) && IsHexDigit(raw[i + 4]))
+                        {
+                            builder.Append((char)Convert.ToInt32(raw.Substring(i + 1, 4), 16));
+                            i += 4;
+                        }
+                        else { builder.Append("\\u"); }
+                        break;
+                    default:
+                        builder.Append('\\');
+                        builder.Append(next);
+                        break;
+                }
+            }
+
+            return builder.ToString();
+        }
+
+        private static bool IsHexDigit(char c)
+        {
+            return (c >= '0' && c <= '9') ||
+                (c >= 'a' && c <= 'f') ||
+                (c >= 'A' && c <= 'F');
         }
 
         private static List<string> ParseNameList(string text)
