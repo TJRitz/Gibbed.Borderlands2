@@ -106,21 +106,16 @@
                                Margin="0,0,0,4"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjTextMuted}" />
-                    <StackPanel Style="{StaticResource ModsRowStyle}">
-                        <Label Content="Game:"
-                               Width="110"
-                               VerticalAlignment="Center"
+                    <!-- No in-card game selector (Terry, Dec 6,
+                         2026): the toolbar's game + edition
+                         selection drives every card on this
+                         page. This line names the current
+                         target and the exe it will touch. -->
+                    <TextBlock Text="{Binding Path=PatchTargetText}"
+                               Margin="0,2,0,2"
+                               FontWeight="Bold"
+                               TextWrapping="Wrap"
                                Foreground="{DynamicResource TjText}" />
-                        <ComboBox Width="220"
-                                  VerticalAlignment="Center"
-                                  SelectedIndex="{Binding Path=GamePatchGameIndex, Mode=TwoWay}"
-                                  Background="{DynamicResource TjControlBackground}"
-                                  Foreground="{DynamicResource TjText}">
-                            <ComboBoxItem Content="Borderlands 1" />
-                            <ComboBoxItem Content="Borderlands 2" />
-                            <ComboBoxItem Content="Borderlands: The Pre-Sequel" />
-                        </ComboBox>
-                    </StackPanel>
                     <StackPanel Visibility="{Binding Path=BytePatchVisibility}">
                     <StackPanel Style="{StaticResource ModsRowStyle}">
                         <Label Content="Game EXE:"
@@ -1014,6 +1009,116 @@
                     <TextBlock Text="{Binding Path=SdkStatusText}"
                                Margin="0,6,0,0"
                                TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <!-- Browse Mods (1.4.3 fix10): the bl-sdk mod
+                         database, searchable, one-click install. -->
+                    <TextBlock x:Name="SdkBrowseHeading"
+                               Text="Browse Mods"
+                               Margin="0,12,0,0"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TjText}" />
+                    <TextBlock Text="Every SDK mod in the bl-sdk database for this game. Pick one, hit Install, and it downloads and lands in sdk_mods ready to load. Mods marked Manual download live on pages the editor can't fetch for you — Open Download Page takes you there."
+                               Margin="0,4,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <StackPanel Visibility="{Binding Path=SdkWillow2Visibility}"
+                                Margin="0,6,0,0">
+                        <TextBlock Text="{Binding Path=SdkWillow2StateText}"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TjText}" />
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,6,0,0">
+                            <Button Content="Install SDK"
+                                    Padding="10,0"
+                                    Height="32"
+                                    IsEnabled="{Binding Path=CanInstallWillow2Sdk}"
+                                    cal:Message.Attach="InstallWillow2Sdk()" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,8,0,0">
+                        <TextBlock Text="Search Mods:"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjText}" />
+                        <TextBox Text="{Binding Path=SdkBrowseSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Width="220"
+                                 Height="32"
+                                 Margin="6,0,0,0"
+                                 VerticalContentAlignment="Center"
+                                 Background="{DynamicResource TjSurface}"
+                                 Foreground="{DynamicResource TjText}"
+                                 BorderBrush="{DynamicResource TjBorder}" />
+                        <Button Content="Refresh Catalog"
+                                Margin="6,0,0,0"
+                                Padding="10,0"
+                                Height="32"
+                                IsEnabled="{Binding Path=CanRefreshSdkCatalog}"
+                                cal:Message.Attach="RefreshSdkCatalog()" />
+                    </StackPanel>
+                    <TextBlock Text="Fetching the mod list…"
+                               Visibility="{Binding Path=SdkBrowseLoadingVisibility}"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjTextMuted}" />
+                    <TextBlock Text="{Binding Path=SdkBrowseStatusText}"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <ListBox ItemsSource="{Binding Path=SdkBrowseRows}"
+                             SelectedItem="{Binding Path=SelectedSdkBrowseRow}"
+                             MaxHeight="220"
+                             Margin="0,6,0,0"
+                             Background="{DynamicResource TjSurface}"
+                             Foreground="{DynamicResource TjText}"
+                             BorderBrush="{DynamicResource TjBorder}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Path=DisplayName}" />
+                                    <TextBlock Text="{Binding Path=Version, StringFormat='  v{0}'}"
+                                               Foreground="{DynamicResource TjTextMuted}" />
+                                    <TextBlock Text="{Binding Path=Author, StringFormat='  by {0}'}"
+                                               Foreground="{DynamicResource TjTextMuted}" />
+                                    <TextBlock Text="{Binding Path=GamesText, StringFormat='  ({0})'}"
+                                               Foreground="{DynamicResource TjTextMuted}" />
+                                    <TextBlock Text="{Binding Path=StateText, StringFormat='  — {0}'}"
+                                               Foreground="{DynamicResource TjTextMuted}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="{Binding Path=SdkBrowseDetailText}"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,6,0,0">
+                        <Button Content="{Binding Path=SdkBrowseInstallText}"
+                                Padding="10,0"
+                                Height="32"
+                                Visibility="{Binding Path=SdkBrowseInstallVisibility}"
+                                IsEnabled="{Binding Path=CanInstallSdkBrowseMod}"
+                                cal:Message.Attach="InstallSdkBrowseMod()" />
+                        <Button Content="Uninstall"
+                                Margin="6,0,0,0"
+                                Padding="10,0"
+                                Height="32"
+                                Visibility="{Binding Path=SdkBrowseUninstallVisibility}"
+                                IsEnabled="{Binding Path=CanUninstallSdkBrowseMod}"
+                                cal:Message.Attach="UninstallSdkBrowseMod()" />
+                        <Button Content="Open Download Page"
+                                Margin="6,0,0,0"
+                                Padding="10,0"
+                                Height="32"
+                                Visibility="{Binding Path=SdkBrowsePageVisibility}"
+                                IsEnabled="{Binding Path=CanOpenSdkBrowsePage}"
+                                cal:Message.Attach="OpenSdkBrowsePage()" />
+                    </StackPanel>
+                    <TextBlock Text="Installed Mods"
+                               Margin="0,12,0,0"
+                               FontSize="15"
+                               FontWeight="SemiBold"
                                Foreground="{DynamicResource TjText}" />
                     <ListBox ItemsSource="{Binding Path=SdkModsList}"
                              SelectedItem="{Binding Path=SelectedSdkMod}"

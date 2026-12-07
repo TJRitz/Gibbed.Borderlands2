@@ -100,28 +100,58 @@ namespace Gibbed.Borderlands2.SaveEdit
         // rows below belong to Borderlands 2 / The Pre-Sequel.
         private int _GamePatchGameIndex = -1;
 
+        // The toolbar's game selection is the one source
+        // of truth for every Mods card (Terry, Dec 6,
+        // 2026: "just use the one up top in the toolbar
+        // for the selection for both and get rid of the
+        // game selection in the patches altogether"). The
+        // index is derived from the toolbar game; there
+        // is no in-card selector to diverge.
+        private static int ToolbarGameIndex()
+        {
+            return GameModules.Current.Kind == GameKind.Borderlands1 ? 0 :
+                GameModules.Current.Kind == GameKind.PreSequel ? 2 : 1;
+        }
+
         public int GamePatchGameIndex
         {
-            get
-            {
-                if (this._GamePatchGameIndex < 0)
-                {
-                    this._GamePatchGameIndex =
-                        GameModules.Current.Kind == GameKind.Borderlands1 ? 0 :
-                        GameModules.Current.Kind == GameKind.PreSequel ? 2 : 1;
-                }
-
-                return this._GamePatchGameIndex;
-            }
+            get { return ToolbarGameIndex(); }
 
             set
             {
-                if (value < 0 || value > 2 || this._GamePatchGameIndex == value)
-                {
-                    return;
-                }
+                // No in-card selector binds this any more;
+                // a stray set just re-syncs to the toolbar.
+                this.FollowCurrentGame();
+            }
+        }
 
-                this.ApplyGameIndex(value);
+        // The Game Patches card's target line: which game
+        // (and BL1 edition) every switch, deploy and
+        // install on this page acts on, with the exe it
+        // will touch. Follows the toolbar live.
+        public string PatchTargetText
+        {
+            get
+            {
+                switch (this.GamePatchGame)
+                {
+                    case GameKind.Borderlands1:
+                        return "Patching: " +
+                            GamePatcher.Bl1EditionName(this.Bl1Edition) +
+                            (this._Bl1ExePath != null
+                                ? " — " + this._Bl1ExePath
+                                : " — not found on this PC (install it in Steam, then Check Again)");
+                    case GameKind.PreSequel:
+                        return "Patching: Borderlands: The Pre-Sequel" +
+                            (string.IsNullOrEmpty(this.GameExePath) == false
+                                ? " — " + this.GameExePath
+                                : " — exe not found yet");
+                    default:
+                        return "Patching: Borderlands 2" +
+                            (string.IsNullOrEmpty(this.GameExePath) == false
+                                ? " — " + this.GameExePath
+                                : " — exe not found yet");
+                }
             }
         }
 
@@ -129,6 +159,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             this._GamePatchGameIndex = value;
             this.NotifyOfPropertyChange(nameof(GamePatchGameIndex));
+            this.NotifyOfPropertyChange(nameof(PatchTargetText));
             this.NotifyOfPropertyChange(nameof(GameExePath));
             this.NotifyOfPropertyChange(nameof(GamePatchExeName));
             this.NotifyOfPropertyChange(nameof(BytePatchVisibility));
@@ -150,12 +181,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         // mods. The shell calls this after every game switch.
         public void FollowCurrentGame()
         {
-            var index =
-                GameModules.Current.Kind == GameKind.Borderlands1 ? 0 :
-                GameModules.Current.Kind == GameKind.PreSequel ? 2 : 1;
+            var index = ToolbarGameIndex();
             if (this._GamePatchGameIndex != index)
             {
                 this.ApplyGameIndex(index);
+            }
+            else
+            {
+                this.NotifyOfPropertyChange(nameof(PatchTargetText));
             }
         }
 
@@ -343,16 +376,17 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.EnsureSdkModsLoaded();
         }
 
-        // Names the edition the toolbar dropdown picked,
-        // shown on the Game Patches card where the old
-        // in-card edition selector sat.
+        // Names the edition the toolbar dropdown picked.
+        // The card's target line (PatchTargetText) is the
+        // main surface; this stays as the edition echo
+        // inside the BL1 section.
         public string Bl1EditionNameText
         {
             get
             {
                 return "Edition: " +
                     GamePatcher.Bl1EditionName(this.Bl1Edition) +
-                    " — pick the edition in the toolbar dropdown beside the game selector.";
+                    " (the toolbar selection — every card on this page follows it).";
             }
         }
 
@@ -534,13 +568,35 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // A one-line note pinned to the switch Terry just
+        // clicked (Terry, Dec 6, 2026: a refusal at the
+        // card's bottom read as a dead button). Every
+        // switch click ends with its outcome named at the
+        // switch itself.
+        private string _Bl1SwitchNoteKey;
+        private string _Bl1SwitchNoteText;
+
+        private string WithSwitchNote(string key, string text)
+        {
+            return this._Bl1SwitchNoteKey == key &&
+                   this._Bl1SwitchNoteText != null
+                ? text + " " + this._Bl1SwitchNoteText
+                : text;
+        }
+
+        private void SetSwitchNote(string key, string note)
+        {
+            this._Bl1SwitchNoteKey = key;
+            this._Bl1SwitchNoteText = note;
+        }
+
         public string Bl1FallDamageStatusText
         {
             get
             {
                 if (this._Bl1FallDamageRemoved == null)
                 {
-                    return "fall damage: " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC — install it (Steam), then this switch can work.";
+                    return this.WithSwitchNote("fall", "fall damage: " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC — install it (Steam), then this switch can work.");
                 }
 
                 if (this._Bl1FallDamageRemoved == true)
@@ -548,10 +604,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                     var apply = this._Bl1FallDamageExecKey != null
                         ? "press " + this._Bl1FallDamageExecKey + " in game to apply it"
                         : "run exec patch.txt from the console in game to apply it";
-                    return "fall damage: removed — patch.txt raises your fall-speed limit so falls never reach damaging speed; " + apply + ", once per session.";
+                    return this.WithSwitchNote("fall", "fall damage: removed — patch.txt raises your fall-speed limit so falls never reach damaging speed; " + apply + ", once per session.");
                 }
 
-                return "fall damage: on — falls hurt like the base game.";
+                return this.WithSwitchNote("fall", "fall damage: on — falls hurt like the base game.");
             }
         }
 
@@ -571,7 +627,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (this._Bl1InfiniteAmmoOn == null)
                 {
-                    return "infinite ammo: " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC — install it (Steam), then this switch can work.";
+                    return this.WithSwitchNote("ammo", "infinite ammo: " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC — install it (Steam), then this switch can work.");
                 }
 
                 if (this._Bl1InfiniteAmmoOn == true)
@@ -579,10 +635,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                     var apply = this._Bl1FallDamageExecKey != null
                         ? "press " + this._Bl1FallDamageExecKey + " in game after loading in to apply it"
                         : "run exec patch.txt from the console in game after loading in to apply it";
-                    return "infinite ammo: on — guns, grenades and Eridan weapons never drain; " + apply + ", and again after fast travel or respawn (the game resets the flag on spawn).";
+                    return this.WithSwitchNote("ammo", "infinite ammo: on — guns, grenades and Eridan weapons never drain; " + apply + ", and again after fast travel or respawn (the game resets the flag on spawn).");
                 }
 
-                return "infinite ammo: off — ammo drains like the base game.";
+                return this.WithSwitchNote("ammo", "infinite ammo: off — ammo drains like the base game.");
             }
         }
 
@@ -602,7 +658,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (this._Bl1BottomlessPoolsOn == null)
                 {
-                    return "bottomless ammo pools: " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC — install it (Steam), then this switch can work.";
+                    return this.WithSwitchNote("pools", "bottomless ammo pools: " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC — install it (Steam), then this switch can work.");
                 }
 
                 if (this._Bl1BottomlessPoolsOn == true)
@@ -610,10 +666,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                     var apply = this._Bl1FallDamageExecKey != null
                         ? "press " + this._Bl1FallDamageExecKey + " in game to apply it"
                         : "run exec patch.txt from the console in game to apply it";
-                    return "bottomless ammo pools: on — the SDU upgrade cap is raised from 6 to 1000; " + apply + ", once per session (the title screen is fine), then use Fill Bottomless Ammo on the Character page.";
+                    return this.WithSwitchNote("pools", "bottomless ammo pools: on — the SDU upgrade cap is raised from 6 to 1000; " + apply + ", once per session (the title screen is fine), then use Fill Bottomless Ammo on the Character page.");
                 }
 
-                return "bottomless ammo pools: off — SDU levels cap at 6 like the base game.";
+                return this.WithSwitchNote("pools", "bottomless ammo pools: off — SDU levels cap at 6 like the base game.");
             }
         }
 
@@ -633,7 +689,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (this._Bl1CalmFlourishOn == null)
                 {
-                    return "calm inventory flourish: " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC — install it (Steam), then this switch can work.";
+                    return this.WithSwitchNote("calm", "calm inventory flourish: " + GamePatcher.Bl1EditionName(this.Bl1Edition) + " was not found on this PC — install it (Steam), then this switch can work.");
                 }
 
                 if (this._Bl1CalmFlourishOn == true)
@@ -641,10 +697,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                     var apply = this._Bl1FallDamageExecKey != null
                         ? "press " + this._Bl1FallDamageExecKey + " in game to apply it"
                         : "run exec patch.txt from the console in game to apply it";
-                    return "calm inventory flourish: on — the new-slot animation storm is stopped; " + apply + ", once per session before opening the inventory. Partial help for huge backpacks — the full cure is the Huge Backpack Fix mod on the SDK Mods card.";
+                    return this.WithSwitchNote("calm", "calm inventory flourish: on — the new-slot animation storm is stopped; " + apply + ", once per session before opening the inventory. Partial help for huge backpacks — the full cure is the Huge Backpack Fix mod on the SDK Mods card.");
                 }
 
-                return "calm inventory flourish: off — the new-slot animation plays like stock (and fires once per slot on first open, which is half of why huge backpacks crash the menu).";
+                return this.WithSwitchNote("calm", "calm inventory flourish: off — the new-slot animation plays like stock (and fires once per slot on first open, which is half of why huge backpacks crash the menu).");
             }
         }
 
@@ -665,6 +721,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void RefreshBl1StateInternal()
         {
+            this.NotifyOfPropertyChange(nameof(PatchTargetText));
+
             // The byte-patch rows are hidden for Borderlands 1;
             // park their states at ExeMissing so no Borderlands
             // 2 / Pre-Sequel action can stay enabled under it.
@@ -824,52 +882,103 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.ApplyBl1Result(GamePatcher.SetBl1DisableLauncher(false));
         }
 
+        // Every switch click ends visibly at the switch
+        // (Terry, Dec 6, 2026): a foreign patch.txt opens
+        // the adoption dialog right there instead of a
+        // refusal buried at the card's bottom, and the
+        // outcome is pinned to the switch's own status
+        // line either way.
+        private void RunBl1Switch(
+            string noteKey, string noun, bool turningOn,
+            Func<GamePatcher.PatchResult> run,
+            Func<GamePatcher.PatchResult> runAdopting)
+        {
+            var result = run();
+            if (result.NeedsAdoption == true)
+            {
+                var choice = ThemedMessageBox.ShowChoice(
+                    "A patch.txt this editor didn't write is beside the game exe. Back it up and let the editor manage it? Your existing lines are kept — the " +
+                    noun + " switch is written after them, and the backup (patch.txt.tjbak) can put your file back.",
+                    "Back Up Patch.txt?",
+                    "Back Up And " + (turningOn == true ? "Enable" : "Restore"),
+                    "Cancel");
+                if (choice == 0)
+                {
+                    result = runAdopting();
+                    this.SetSwitchNote(noteKey, result.Success == true
+                        ? "Done — your patch.txt was backed up and its lines kept."
+                        : "Not done: " + result.Message);
+                }
+                else
+                {
+                    this.SetSwitchNote(noteKey,
+                        "Nothing was changed — your patch.txt was left exactly as it was.");
+                }
+            }
+            else
+            {
+                this.SetSwitchNote(noteKey, result.Success == true
+                    ? "Done."
+                    : "Not done: " + result.Message);
+            }
+
+            this.ApplyBl1Result(result);
+        }
+
         public void Bl1RemoveFallDamage()
         {
-            this.ApplyBl1Result(GamePatcher.SetBl1FallDamage(
-                this.Bl1Edition, true));
+            this.RunBl1Switch("fall", "fall damage", true,
+                () => GamePatcher.SetBl1FallDamage(this.Bl1Edition, true),
+                () => GamePatcher.SetBl1FallDamageAdopting(this.Bl1Edition, true));
         }
 
         public void Bl1RestoreFallDamage()
         {
-            this.ApplyBl1Result(GamePatcher.SetBl1FallDamage(
-                this.Bl1Edition, false));
+            this.RunBl1Switch("fall", "fall damage", false,
+                () => GamePatcher.SetBl1FallDamage(this.Bl1Edition, false),
+                () => GamePatcher.SetBl1FallDamageAdopting(this.Bl1Edition, false));
         }
 
         public void Bl1EnableInfiniteAmmo()
         {
-            this.ApplyBl1Result(GamePatcher.SetBl1InfiniteAmmo(
-                this.Bl1Edition, true));
+            this.RunBl1Switch("ammo", "infinite ammo", true,
+                () => GamePatcher.SetBl1InfiniteAmmo(this.Bl1Edition, true),
+                () => GamePatcher.SetBl1InfiniteAmmoAdopting(this.Bl1Edition, true));
         }
 
         public void Bl1RestoreInfiniteAmmo()
         {
-            this.ApplyBl1Result(GamePatcher.SetBl1InfiniteAmmo(
-                this.Bl1Edition, false));
+            this.RunBl1Switch("ammo", "infinite ammo", false,
+                () => GamePatcher.SetBl1InfiniteAmmo(this.Bl1Edition, false),
+                () => GamePatcher.SetBl1InfiniteAmmoAdopting(this.Bl1Edition, false));
         }
 
         public void Bl1EnableBottomlessPools()
         {
-            this.ApplyBl1Result(GamePatcher.SetBl1BottomlessPools(
-                this.Bl1Edition, true));
+            this.RunBl1Switch("pools", "bottomless ammo pools", true,
+                () => GamePatcher.SetBl1BottomlessPools(this.Bl1Edition, true),
+                () => GamePatcher.SetBl1BottomlessPoolsAdopting(this.Bl1Edition, true));
         }
 
         public void Bl1RestoreBottomlessPools()
         {
-            this.ApplyBl1Result(GamePatcher.SetBl1BottomlessPools(
-                this.Bl1Edition, false));
+            this.RunBl1Switch("pools", "bottomless ammo pools", false,
+                () => GamePatcher.SetBl1BottomlessPools(this.Bl1Edition, false),
+                () => GamePatcher.SetBl1BottomlessPoolsAdopting(this.Bl1Edition, false));
         }
 
         public void Bl1EnableCalmFlourish()
         {
-            this.ApplyBl1Result(GamePatcher.SetBl1CalmFlourish(
-                this.Bl1Edition, true));
+            this.RunBl1Switch("calm", "calm inventory flourish", true,
+                () => GamePatcher.SetBl1CalmFlourish(this.Bl1Edition, true),
+                () => GamePatcher.SetBl1CalmFlourishAdopting(this.Bl1Edition, true));
         }
 
         public void Bl1RestoreCalmFlourish()
         {
-            this.ApplyBl1Result(GamePatcher.SetBl1CalmFlourish(
-                this.Bl1Edition, false));
+            this.RunBl1Switch("calm", "calm inventory flourish", false,
+                () => GamePatcher.SetBl1CalmFlourish(this.Bl1Edition, false),
+                () => GamePatcher.SetBl1CalmFlourishAdopting(this.Bl1Edition, false));
         }
 
         // Runs once when the Settings tab is built: resolve the
@@ -3770,6 +3879,18 @@ namespace Gibbed.Borderlands2.SaveEdit
         private string _SdkRawText = "";
         private readonly ObservableCollection<SdkModInfo> _SdkMods =
             new ObservableCollection<SdkModInfo>();
+
+        // Browse Mods (1.4.3 fix10): the bl-sdk mod database,
+        // fetched and cached by SdkCatalog; installs run through
+        // SdkCatalogInstall.
+        private readonly ObservableCollection<SdkBrowseRow> _SdkBrowseRows =
+            new ObservableCollection<SdkBrowseRow>();
+        private string _SdkBrowseSearchText = "";
+        private SdkBrowseRow _SelectedSdkBrowseRow;
+        private string _SdkBrowseStatusText = "";
+        private bool _SdkBrowseLoading;
+        private bool _SdkBrowseBusy;
+        private bool _SdkCatalogStarted;
         private readonly ObservableCollection<SdkOptionRow> _SdkOptionRows =
             new ObservableCollection<SdkOptionRow>();
         private readonly List<SdkOptionRow> _AllSdkOptionRows = new List<SdkOptionRow>();
@@ -4138,6 +4259,605 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.EnsureSdkModsLoaded();
         }
 
+        // ------------------------------------------------------------
+        // Browse Mods (bl-sdk mod database)
+        // ------------------------------------------------------------
+
+        public ObservableCollection<SdkBrowseRow> SdkBrowseRows
+        {
+            get
+            {
+                this.EnsureSdkCatalogStarted();
+                return this._SdkBrowseRows;
+            }
+        }
+
+        public string SdkBrowseSearchText
+        {
+            get { return this._SdkBrowseSearchText; }
+
+            set
+            {
+                if (this._SdkBrowseSearchText == value)
+                {
+                    return;
+                }
+
+                this._SdkBrowseSearchText = value ?? "";
+                this.NotifyOfPropertyChange(nameof(SdkBrowseSearchText));
+                this.ApplySdkBrowse();
+            }
+        }
+
+        public SdkBrowseRow SelectedSdkBrowseRow
+        {
+            get { return this._SelectedSdkBrowseRow; }
+
+            set
+            {
+                this._SelectedSdkBrowseRow = value;
+                this.NotifyOfPropertyChange(nameof(SelectedSdkBrowseRow));
+                this.NotifyOfPropertyChange(nameof(SdkBrowseDetailText));
+                this.NotifyOfPropertyChange(nameof(SdkBrowseInstallText));
+                this.NotifyOfPropertyChange(nameof(CanInstallSdkBrowseMod));
+                this.NotifyOfPropertyChange(nameof(CanUninstallSdkBrowseMod));
+                this.NotifyOfPropertyChange(nameof(CanOpenSdkBrowsePage));
+                this.NotifyOfPropertyChange(nameof(SdkBrowseInstallVisibility));
+                this.NotifyOfPropertyChange(nameof(SdkBrowseUninstallVisibility));
+                this.NotifyOfPropertyChange(nameof(SdkBrowsePageVisibility));
+            }
+        }
+
+        public string SdkBrowseStatusText
+        {
+            get { return this._SdkBrowseStatusText; }
+        }
+
+        public Visibility SdkBrowseLoadingVisibility
+        {
+            get { return this._SdkBrowseLoading == true ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
+        public string SdkBrowseDetailText
+        {
+            get
+            {
+                var row = this._SelectedSdkBrowseRow;
+                if (row == null)
+                {
+                    return "Pick a mod in the list to see what it does.";
+                }
+
+                return row.DetailText;
+            }
+        }
+
+        public string SdkBrowseInstallText
+        {
+            get
+            {
+                var row = this._SelectedSdkBrowseRow;
+                return row != null && row.UpdateAvailable == true ? "Update" : "Install";
+            }
+        }
+
+        public Visibility SdkBrowseInstallVisibility
+        {
+            get
+            {
+                var row = this._SelectedSdkBrowseRow;
+                return row != null && row.IsManual == false
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
+        public Visibility SdkBrowseUninstallVisibility
+        {
+            get
+            {
+                var row = this._SelectedSdkBrowseRow;
+                return row != null && row.IsInstalled == true
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
+        public Visibility SdkBrowsePageVisibility
+        {
+            get
+            {
+                var row = this._SelectedSdkBrowseRow;
+                return row != null && row.IsManual == true
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
+        public bool CanInstallSdkBrowseMod
+        {
+            get
+            {
+                var row = this._SelectedSdkBrowseRow;
+                return this._SdkBrowseBusy == false && row != null && row.IsManual == false &&
+                    (row.IsInstalled == false || row.UpdateAvailable == true);
+            }
+        }
+
+        public bool CanUninstallSdkBrowseMod
+        {
+            get
+            {
+                var row = this._SelectedSdkBrowseRow;
+                return this._SdkBrowseBusy == false && row != null && row.IsInstalled == true;
+            }
+        }
+
+        public bool CanOpenSdkBrowsePage
+        {
+            get
+            {
+                var row = this._SelectedSdkBrowseRow;
+                return row != null && row.IsManual == true;
+            }
+        }
+
+        public bool CanRefreshSdkCatalog
+        {
+            get { return this._SdkBrowseBusy == false && this._SdkBrowseLoading == false; }
+        }
+
+        // BL2/TPS SDK manager block (BL1 has its own above).
+        public Visibility SdkWillow2Visibility
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.Borderlands1
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
+        }
+
+        public string SdkWillow2StateText
+        {
+            get
+            {
+                var root = this.ResolveSdkRoot(this.GamePatchGame);
+                string detail;
+                SdkCatalogInstall.DetectWillow2(root, out detail);
+                return "SDK: " + detail;
+            }
+        }
+
+        public bool CanInstallWillow2Sdk
+        {
+            get
+            {
+                if (this._SdkBrowseBusy == true || this.GamePatchGame == GameKind.Borderlands1)
+                {
+                    return false;
+                }
+
+                var root = this.ResolveSdkRoot(this.GamePatchGame);
+                string detail;
+                return SdkCatalogInstall.DetectWillow2(root, out detail) != SdkManagerState.Installed;
+            }
+        }
+
+        private string SdkBrowseGameCode()
+        {
+            switch (this.GamePatchGame)
+            {
+                case GameKind.Borderlands1:
+                    return this.Bl1Edition == GamePatcher.Bl1Edition.Enhanced ? "BL1E" : "BL1";
+                case GameKind.Borderlands2:
+                    return "BL2";
+                default:
+                    return "TPS";
+            }
+        }
+
+        private bool SdkInstalledForCurrentGame()
+        {
+            if (this.GamePatchGame == GameKind.Borderlands1)
+            {
+                string detail;
+                return Bl1SdkMods.Detect(this.Bl1Edition, out detail) == Bl1SdkState.Installed;
+            }
+
+            var root = this.ResolveSdkRoot(this.GamePatchGame);
+            string willow2Detail;
+            return SdkCatalogInstall.DetectWillow2(root, out willow2Detail) == SdkManagerState.Installed;
+        }
+
+        private void EnsureSdkCatalogStarted()
+        {
+            if (this._SdkCatalogStarted == true)
+            {
+                return;
+            }
+
+            this._SdkCatalogStarted = true;
+            if (SdkCatalog.LoadCache() == true)
+            {
+                this.ApplySdkBrowse();
+                var fetched = SdkCatalog.FetchedUtc;
+                this.SetSdkBrowseStatus(
+                    "Showing the saved mod list from " +
+                    fetched.ToLocalTime().ToString("MMM d, h:mm tt") +
+                    " — Refresh Catalog gets the newest.");
+            }
+            else
+            {
+                this.RefreshSdkCatalog();
+            }
+        }
+
+        public void RefreshSdkCatalog()
+        {
+            if (this._SdkBrowseLoading == true)
+            {
+                return;
+            }
+
+            this._SdkBrowseLoading = true;
+            this.NotifyOfPropertyChange(nameof(SdkBrowseLoadingVisibility));
+            this.NotifyOfPropertyChange(nameof(CanRefreshSdkCatalog));
+            this.SetSdkBrowseStatus("Fetching the mod list from the bl-sdk database…");
+            System.Threading.Tasks.Task.Factory.StartNew(() =>
+            {
+                string error;
+                string note;
+                var entries = SdkCatalog.FetchCatalog(out error, out note);
+                RunOnUiThread(() =>
+                {
+                    this._SdkBrowseLoading = false;
+                    this.NotifyOfPropertyChange(nameof(SdkBrowseLoadingVisibility));
+                    this.NotifyOfPropertyChange(nameof(CanRefreshSdkCatalog));
+                    if (entries == null)
+                    {
+                        var haveCache = SdkCatalog.CachedEntries != null;
+                        this.SetSdkBrowseStatus(
+                            "Couldn't refresh the mod list (" + (error ?? "no connection") + "). " +
+                            (haveCache == true
+                                ? "Showing the saved list — nothing was changed."
+                                : "Check your connection and Refresh again — nothing was changed."));
+                        return;
+                    }
+
+                    this.ApplySdkBrowse();
+                    this.SetSdkBrowseStatus(
+                        "Mod list updated: " + entries.Count + " mods in the database." +
+                        (note != null ? " " + note : ""));
+                });
+            });
+        }
+
+        private void SetSdkBrowseStatus(string text)
+        {
+            this._SdkBrowseStatusText = text ?? "";
+            this.NotifyOfPropertyChange(nameof(SdkBrowseStatusText));
+        }
+
+        private void ApplySdkBrowse()
+        {
+            var catalog = SdkCatalog.CachedEntries;
+            this._SdkBrowseRows.Clear();
+            if (catalog == null)
+            {
+                return;
+            }
+
+            var gameCode = this.SdkBrowseGameCode();
+            var search = (this._SdkBrowseSearchText ?? "").Trim();
+            var installed = new List<SdkModInfo>(this._SdkMods);
+            var states = SdkCatalogInstall.MatchInstalled(catalog, installed);
+            foreach (var entry in catalog)
+            {
+                if (entry.SupportsGame(gameCode) == false)
+                {
+                    continue;
+                }
+
+                if (search.Length > 0 &&
+                    entry.DisplayName.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0 &&
+                    entry.Author.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0 &&
+                    entry.Description.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0 &&
+                    entry.ModuleName.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    continue;
+                }
+
+                SdkCatalogInstall.SdkInstallState state;
+                states.TryGetValue(entry.Db + "/" + entry.EntryFile, out state);
+                this._SdkBrowseRows.Add(new SdkBrowseRow(entry, state));
+            }
+
+            this.NotifyOfPropertyChange(nameof(SdkBrowseRows));
+        }
+
+        public void InstallSdkBrowseMod()
+        {
+            var row = this._SelectedSdkBrowseRow;
+            if (row == null || this._SdkBrowseBusy == true)
+            {
+                return;
+            }
+
+            var game = this.GamePatchGame;
+            var root = this.ResolveSdkRoot(game);
+            if (root == null)
+            {
+                this.SetSdkBrowseStatus(
+                    "Install failed: the game folder was not found — set the exe in the Game Patches card above, or browse for the folder here. Nothing was installed.");
+                return;
+            }
+
+            var exePath = game == GameKind.Borderlands1
+                ? GamePatcher.FindBl1Exe(this.Bl1Edition)
+                : SettingsViewModel.CurrentGameExePath(game);
+            if (SdkMods.IsGameRunning(exePath) == true)
+            {
+                this.SetSdkBrowseStatus(
+                    "Install failed: the game is running. Quit the game first, then install — nothing was changed.");
+                return;
+            }
+
+            var catalog = SdkCatalog.CachedEntries;
+            var plan = SdkCatalog.PlanInstall(
+                catalog, row.Entry,
+                SdkCatalogInstall.InstalledNameSet(new List<SdkModInfo>(this._SdkMods)),
+                this.SdkInstalledForCurrentGame());
+            if (plan.Blocker != null)
+            {
+                this.SetSdkBrowseStatus("Install failed: " + plan.Blocker + " Nothing was installed.");
+                return;
+            }
+
+            this._SdkBrowseBusy = true;
+            this.NotifySdkBrowseBusy();
+            this.SetSdkBrowseStatus("Installing " + row.Entry.DisplayName + "…");
+            var edition = this.Bl1Edition;
+            System.Threading.Tasks.Task.Factory.StartNew(() =>
+            {
+                // Terry's install flow (Dec 6, 2026): every
+                // download happens BEFORE the game folder is
+                // touched — base SDK first in the install
+                // order, dependencies auto-installed
+                // transitively, and a dependency that can't
+                // be fetched stops the whole install with
+                // the game folder untouched, naming the
+                // dependency that failed.
+                var lines = new List<string>();
+                var failed = false;
+
+                byte[] managerBytes = null;
+                if (plan.NeedsManager == true)
+                {
+                    string managerError;
+                    managerBytes = game == GameKind.Borderlands1
+                        ? Bl1SdkMods.DownloadSdkZip(edition, out managerError)
+                        : SdkCatalog.DownloadBytes(
+                            SdkCatalogInstall.Willow2SdkUrl,
+                            SdkCatalog.MaxDownloadBytes, out managerError);
+                    if (managerBytes == null)
+                    {
+                        failed = true;
+                        lines.Add("Install stopped before changing anything: the SDK download failed (" +
+                            managerError + "). Check your connection and try again.");
+                    }
+                }
+
+                var stepBytes = new List<byte[]>();
+                if (failed == false)
+                {
+                    foreach (var step in plan.Steps)
+                    {
+                        string downloadError;
+                        var bytes = SdkCatalog.DownloadBytes(
+                            step.DownloadUrl, SdkCatalog.MaxDownloadBytes, out downloadError);
+                        if (bytes == null)
+                        {
+                            failed = true;
+                            lines.Add("Install stopped before changing anything: " +
+                                step.DisplayName + " couldn't be downloaded (" + downloadError +
+                                "). Check your connection and try again, or install it by hand from " +
+                                step.DownloadUrl + ".");
+                            break;
+                        }
+
+                        stepBytes.Add(bytes);
+                    }
+                }
+
+                if (failed == false && plan.NeedsManager == true)
+                {
+                    string managerError;
+                    string managerLine;
+                    if (game == GameKind.Borderlands1)
+                    {
+                        var backup = Bl1SdkMods.InstallSdkZipBytes(
+                            edition, root, managerBytes, out managerError);
+                        managerLine = backup != null
+                            ? "PythonSDK " + Bl1SdkMods.SdkVersionName + " installed first (replaced files backed up in " + backup + ")."
+                            : null;
+                    }
+                    else
+                    {
+                        managerLine = SdkCatalogInstall.InstallWillow2SdkFromBytes(
+                            root, managerBytes, out managerError);
+                    }
+
+                    if (managerLine == null)
+                    {
+                        failed = true;
+                        lines.Add("SDK install failed: " + managerError);
+                    }
+                    else
+                    {
+                        lines.Add(managerLine);
+                    }
+                }
+
+                if (failed == false)
+                {
+                    for (int i = 0; i < plan.Steps.Count; i++)
+                    {
+                        var step = plan.Steps[i];
+                        string installError;
+                        var line = SdkCatalogInstall.InstallModFromBytes(root, step, stepBytes[i], out installError);
+                        if (line == null)
+                        {
+                            failed = true;
+                            lines.Add(step.DisplayName + " install failed: " + installError);
+                            break;
+                        }
+
+                        lines.Add(line);
+                    }
+                }
+
+                foreach (var planNote in plan.Notes)
+                {
+                    lines.Add("Note: " + planNote);
+                }
+
+                RunOnUiThread(() =>
+                {
+                    this._SdkBrowseBusy = false;
+                    this.NotifySdkBrowseBusy();
+                    this.SetSdkBrowseStatus(string.Join(" ", lines.ToArray()));
+                    this.RefreshSdkMods();
+                    this.NotifyOfPropertyChange(nameof(SdkWillow2StateText));
+                    this.NotifyOfPropertyChange(nameof(CanInstallWillow2Sdk));
+                });
+            });
+        }
+
+        private string InstallSdkManager(
+            GameKind game, GamePatcher.Bl1Edition edition, string root, out string error)
+        {
+            error = null;
+            if (game == GameKind.Borderlands1)
+            {
+                return Bl1SdkMods.InstallSdk(edition, out error);
+            }
+
+            var bytes = SdkCatalog.DownloadBytes(
+                SdkCatalogInstall.Willow2SdkUrl, SdkCatalog.MaxDownloadBytes, out error);
+            if (bytes == null)
+            {
+                error = "the SDK download failed (" + error +
+                    "). Check your connection and try again, or install it by hand: download willow2-sdk.zip from " +
+                    SdkCatalogInstall.Willow2SdkUrl + " and extract it into " + root + ".";
+                return null;
+            }
+
+            return SdkCatalogInstall.InstallWillow2SdkFromBytes(root, bytes, out error);
+        }
+
+        public void InstallWillow2Sdk()
+        {
+            if (this._SdkBrowseBusy == true || this.GamePatchGame == GameKind.Borderlands1)
+            {
+                return;
+            }
+
+            var game = this.GamePatchGame;
+            var root = this.ResolveSdkRoot(game);
+            if (root == null)
+            {
+                this.SetSdkBrowseStatus(
+                    "SDK install failed: the game folder was not found — set the exe in the Game Patches card above, or browse for the folder here. Nothing was installed.");
+                return;
+            }
+
+            var exePath = SettingsViewModel.CurrentGameExePath(game);
+            if (SdkMods.IsGameRunning(exePath) == true)
+            {
+                this.SetSdkBrowseStatus(
+                    "SDK install failed: the game is running. Quit the game first, then install — nothing was changed.");
+                return;
+            }
+
+            this._SdkBrowseBusy = true;
+            this.NotifySdkBrowseBusy();
+            this.SetSdkBrowseStatus("Installing the SDK…");
+            System.Threading.Tasks.Task.Factory.StartNew(() =>
+            {
+                string error;
+                var line = this.InstallSdkManager(game, this.Bl1Edition, root, out error);
+                RunOnUiThread(() =>
+                {
+                    this._SdkBrowseBusy = false;
+                    this.NotifySdkBrowseBusy();
+                    this.SetSdkBrowseStatus(line != null
+                        ? line + " Now pick mods in Browse Mods below — dependencies install automatically."
+                        : "SDK install failed: " + error);
+                    if (line != null)
+                    {
+                        this.EnsureSdkCatalogStarted();
+                        var handler = this.ScrollToSdkBrowseRequested;
+                        if (handler != null)
+                        {
+                            handler();
+                        }
+                    }
+
+                    this.RefreshSdkMods();
+                    this.NotifyOfPropertyChange(nameof(SdkWillow2StateText));
+                    this.NotifyOfPropertyChange(nameof(CanInstallWillow2Sdk));
+                });
+            });
+        }
+
+        public void UninstallSdkBrowseMod()
+        {
+            var row = this._SelectedSdkBrowseRow;
+            if (row == null || row.InstalledInfo == null || this._SdkBrowseBusy == true)
+            {
+                return;
+            }
+
+            var root = this.ResolveSdkRoot(this.GamePatchGame);
+            string error;
+            var line = SdkCatalogInstall.UninstallMod(root, row.InstalledInfo, out error);
+            this.SetSdkBrowseStatus(line ?? ("Remove failed: " + error));
+            this.RefreshSdkMods();
+        }
+
+        public void OpenSdkBrowsePage()
+        {
+            var row = this._SelectedSdkBrowseRow;
+            if (row == null)
+            {
+                return;
+            }
+
+            var url = row.Entry.DownloadUrl.Length > 0 ? row.Entry.DownloadUrl : row.Entry.SourceUrl;
+            if (url.Length == 0)
+            {
+                return;
+            }
+
+            try
+            {
+                System.Diagnostics.Process.Start(url);
+            }
+            catch (Exception ex)
+            {
+                this.SetSdkBrowseStatus("Couldn't open the download page (" + ex.Message + "). The address is: " + url);
+            }
+        }
+
+        private void NotifySdkBrowseBusy()
+        {
+            this.NotifyOfPropertyChange(nameof(CanInstallSdkBrowseMod));
+            this.NotifyOfPropertyChange(nameof(CanUninstallSdkBrowseMod));
+            this.NotifyOfPropertyChange(nameof(CanRefreshSdkCatalog));
+            this.NotifyOfPropertyChange(nameof(CanInstallWillow2Sdk));
+        }
+
         // Borderlands 1: the root follows the edition selector
         // (or a browsed override); enumeration and settings
         // editing are the shared SdkMods engine — BL1's SDK
@@ -4279,6 +4999,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifyOfPropertyChange(nameof(SelectedSdkMod));
             this.NotifyOfPropertyChange(nameof(HasSelectedSdkMod));
             this.NotifySdkEmptySettings();
+            this.NotifyOfPropertyChange(nameof(SdkWillow2Visibility));
+            this.NotifyOfPropertyChange(nameof(SdkWillow2StateText));
+            this.NotifyOfPropertyChange(nameof(CanInstallWillow2Sdk));
+            if (this._SdkCatalogStarted == true)
+            {
+                this.ApplySdkBrowse();
+            }
         }
 
         public void BrowseSdkGameFolder()
@@ -4497,27 +5224,107 @@ namespace Gibbed.Borderlands2.SaveEdit
         // download, SHA-256 verified, overwrites backed up,
         // game-running guard). These are the card actions.
 
+        // Raised after a base SDK install lands: the view
+        // scrolls the Browse Mods panel into sight (Terry,
+        // Dec 6, 2026: Install SDK installs the base SDK
+        // first, then opens the mod browser).
+        public event System.Action ScrollToSdkBrowseRequested;
+
+        // Installs run on a background thread with the
+        // busy state named at the card immediately (Terry,
+        // Dec 6, 2026: the old synchronous install froze
+        // the window on a 30 MB download with no feedback,
+        // so the click looked dead — and a game-running
+        // refusal landed in a status line below the fold).
         public void InstallBl1Sdk()
         {
-            string error;
-            var backup = Bl1SdkMods.InstallSdk(this.Bl1Edition, out error);
-            this._SdkStatusText = backup != null
-                ? "PythonSDK " + Bl1SdkMods.SdkVersionName + " installed and verified. Launch the game — a MODS entry appears on the main menu. Files the install replaced are backed up in " + backup + "."
-                : "SDK install failed: " + error;
-            this.RefreshSdkMods();
+            if (this._SdkBrowseBusy == true)
+            {
+                return;
+            }
+
+            var edition = this.Bl1Edition;
+            this._SdkBrowseBusy = true;
+            this._SdkStatusText = "Installing PythonSDK " + Bl1SdkMods.SdkVersionName + " for " + GamePatcher.Bl1EditionName(edition) + " — downloading and verifying…";
             this.NotifyOfPropertyChange(nameof(SdkStatusText));
+            this.NotifySdkBrowseBusy();
+
+            System.Threading.Tasks.Task.Factory.StartNew(() =>
+            {
+                string error;
+                var backup = Bl1SdkMods.InstallSdk(edition, out error);
+                return new object[] { backup, error };
+            }).ContinueWith(task =>
+            {
+                this._SdkBrowseBusy = false;
+                if (task.IsFaulted == true)
+                {
+                    this._SdkStatusText = "SDK install failed: " + task.Exception.GetBaseException().Message + " Nothing was changed.";
+                }
+                else
+                {
+                    var backup = (string)task.Result[0];
+                    var error = (string)task.Result[1];
+                    this._SdkStatusText = backup != null
+                        ? "PythonSDK " + Bl1SdkMods.SdkVersionName + " installed and verified. Files the install replaced are backed up in " + backup + ". Now pick mods in Browse Mods below — dependencies install automatically. Launch the game and a MODS entry appears on the main menu."
+                        : "SDK install failed: " + error;
+                    if (backup != null)
+                    {
+                        this.EnsureSdkCatalogStarted();
+                        var handler = this.ScrollToSdkBrowseRequested;
+                        if (handler != null)
+                        {
+                            handler();
+                        }
+                    }
+                }
+
+                this.RefreshSdkMods();
+                this.NotifyOfPropertyChange(nameof(SdkStatusText));
+                this.NotifySdkBrowseBusy();
+            }, System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
         }
 
         public void GetBl1InfiniteAmmo()
         {
-            string sha256;
-            string error;
-            var installed = Bl1SdkMods.InstallInfiniteAmmo(this.Bl1Edition, out sha256, out error);
-            this._SdkStatusText = installed != null
-                ? "Infinite Ammo installed to " + installed + " (SHA-256 " + sha256 + "). Launch the game, open MODS on the main menu, and switch Infinite Ammo on — it remembers that. Its \"No Reload\" option lives in the settings below."
-                : "Infinite Ammo failed: " + error;
-            this.RefreshSdkMods();
+            if (this._SdkBrowseBusy == true)
+            {
+                return;
+            }
+
+            var edition = this.Bl1Edition;
+            this._SdkBrowseBusy = true;
+            this._SdkStatusText = "Downloading Infinite Ammo…";
             this.NotifyOfPropertyChange(nameof(SdkStatusText));
+            this.NotifySdkBrowseBusy();
+
+            System.Threading.Tasks.Task.Factory.StartNew(() =>
+            {
+                string sha256;
+                string error;
+                var installed = Bl1SdkMods.InstallInfiniteAmmo(edition, out sha256, out error);
+                return new object[] { installed, sha256, error };
+            }).ContinueWith(task =>
+            {
+                this._SdkBrowseBusy = false;
+                if (task.IsFaulted == true)
+                {
+                    this._SdkStatusText = "Infinite Ammo failed: " + task.Exception.GetBaseException().Message + " Nothing was changed.";
+                }
+                else
+                {
+                    var installed = (string)task.Result[0];
+                    var sha256 = (string)task.Result[1];
+                    var error = (string)task.Result[2];
+                    this._SdkStatusText = installed != null
+                        ? "Infinite Ammo installed to " + installed + " (SHA-256 " + sha256 + "). Launch the game, open MODS on the main menu, and switch Infinite Ammo on — it remembers that. Its \"No Reload\" option lives in the settings below."
+                        : "Infinite Ammo failed: " + error;
+                }
+
+                this.RefreshSdkMods();
+                this.NotifyOfPropertyChange(nameof(SdkStatusText));
+                this.NotifySdkBrowseBusy();
+            }, System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
         }
 
         public void GetBl1HugeBackpackFix()
@@ -4672,6 +5479,116 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             this.NotifyOfPropertyChange(nameof(DisplayText));
             this.RefreshStateRecursive();
+        }
+    }
+
+    // One Browse Mods catalog row. Every bindable member is a
+    // CLR property (fix8 rule: WPF binding cannot read fields,
+    // and field-backed rows render blank).
+    internal sealed class SdkBrowseRow : PropertyChangedBase
+    {
+        public SdkBrowseRow(
+            SdkCatalogEntry entry, SdkCatalogInstall.SdkInstallState state)
+        {
+            this.Entry = entry;
+            this.InstalledInfo = state?.Installed;
+            this.UpdateAvailable = state?.UpdateAvailable ?? false;
+            this.StateText = state?.StateText ?? "Not installed";
+        }
+
+        public SdkCatalogEntry Entry { get; private set; }
+
+        public SdkModInfo InstalledInfo { get; private set; }
+
+        public bool UpdateAvailable { get; private set; }
+
+        public string StateText { get; private set; }
+
+        public string DisplayName
+        {
+            get { return this.Entry.DisplayName; }
+        }
+
+        public string Author
+        {
+            get { return this.Entry.Author; }
+        }
+
+        public string Version
+        {
+            get { return this.Entry.Version; }
+        }
+
+        public string GamesText
+        {
+            get { return this.Entry.GamesText; }
+        }
+
+        public bool IsInstalled
+        {
+            get { return this.InstalledInfo != null; }
+        }
+
+        public bool IsManual
+        {
+            get
+            {
+                return SdkCatalog.ClassifyDownload(this.Entry.DownloadUrl) ==
+                    SdkDownloadKind.ManualPage;
+            }
+        }
+
+        public string DetailText
+        {
+            get
+            {
+                var entry = this.Entry;
+                var text = entry.DisplayName;
+                if (entry.Version.Length > 0)
+                {
+                    text += " v" + entry.Version;
+                }
+
+                if (entry.Author.Length > 0)
+                {
+                    text += " by " + entry.Author;
+                }
+
+                text += " — " + entry.GamesText + ". " + this.StateText + ".";
+                if (entry.Description.Length > 0)
+                {
+                    text += " " + entry.Description;
+                }
+
+                if (entry.Dependencies.Count > 0)
+                {
+                    text += " Needs: " + string.Join(", ", entry.Dependencies.ToArray()) +
+                        " (installed for you when the database has them).";
+                }
+
+                if (entry.ManagerMinVersion.Length > 0)
+                {
+                    text += " Needs SDK " + entry.ManagerMinVersion + " or newer.";
+                }
+
+                if (entry.AutoEnable == true)
+                {
+                    text += " Switches itself on after install.";
+                }
+
+                if (this.IsManual == true)
+                {
+                    text += " This one is a manual download — Open Download Page takes you to it; " +
+                        "put the mod in sdk_mods by hand, or use Add Mod File on the Borderlands 1 card.";
+                }
+
+                if (entry.LicenseName.Length > 0)
+                {
+                    text += " License: " + entry.LicenseName + ".";
+                }
+
+                return text;
+            }
         }
     }
 

@@ -15,6 +15,20 @@ namespace Gibbed.Borderlands2.SaveEdit
             // area under the pointer scrolls first (see
             // WheelScrolling); the page takes the wheel only
             // when inner areas are at their limit.
+            this.DataContextChanged += (s, e) =>
+            {
+                var vm = e.NewValue as ModsViewModel;
+                if (vm != null)
+                {
+                    vm.ScrollToSdkBrowseRequested += () =>
+                    {
+                        if (this.SdkBrowseHeading != null)
+                        {
+                            this.SdkBrowseHeading.BringIntoView();
+                        }
+                    };
+                }
+            };
         }
     }
 

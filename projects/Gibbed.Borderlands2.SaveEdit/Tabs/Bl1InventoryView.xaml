@@ -46,8 +46,15 @@
 
 
         <GroupBox Grid.Row="1" Grid.Column="0" Header="Weapons" Margin="0,0,4,0">
+            <!-- Item-aligned scrolling (Terry, Dec 6, 2026):
+                 the theme ListBox style pixel-scrolls, which
+                 rests with rows half-clipped at the top.
+                 CanContentScroll=True makes the
+                 VirtualizingStackPanel scroll whole rows, so
+                 the list always rests on a row boundary. -->
             <ListBox ItemsSource="{Binding Path=VisibleWeapons}"
                      SelectedItem="{Binding Path=SelectedWeaponRow}"
+                     ScrollViewer.CanContentScroll="True"
                      MinHeight="180">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
@@ -64,6 +71,7 @@
         <GroupBox Grid.Row="1" Grid.Column="1" Header="Items" Margin="4,0,0,0">
             <ListBox ItemsSource="{Binding Path=VisibleItems}"
                      SelectedItem="{Binding Path=SelectedItemRow}"
+                     ScrollViewer.CanContentScroll="True"
                      MinHeight="180">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
@@ -87,6 +95,7 @@
                 <TextBlock Text="{Binding Path=BankCountsText}" Margin="0,4,0,0" Foreground="{DynamicResource TjText}" />
                 <ListBox ItemsSource="{Binding Path=BankRows}"
                          SelectedItem="{Binding Path=SelectedBankRow}"
+                         ScrollViewer.CanContentScroll="True"
                          MinHeight="120"
                          MaxHeight="150"
                          Margin="0,4,0,0">

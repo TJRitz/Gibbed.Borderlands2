@@ -78,21 +78,34 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <ToolBar Name="ButtonBar"
-                     Grid.Column="0">
+            <!-- The toolbar lives in a horizontal ScrollViewer
+                 (Terry, Dec 6, 2026): the bar's full width
+                 (buttons + four pickers) exceeds the space
+                 beside the theme title, and a bare ToolBar
+                 wraps its last item onto a second line that
+                 renders over the page below — the edition
+                 picker floated over the Inventory Filter
+                 field. Inside the ScrollViewer the ToolBar
+                 measures at full width, never wraps, and
+                 narrow windows scroll the bar sideways
+                 instead of overlapping content. -->
+            <ScrollViewer Grid.Column="0"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled">
+            <ToolBar Name="ButtonBar">
             <ToolBar.Resources>
                 <!-- One button uniform everywhere (Terry, Dec 4 2026):
                      the main toolbar matches the panel toolbars. -->
                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                     <Setter Property="Height" Value="32" />
-                    <Setter Property="MinWidth" Value="110" />
+                    <Setter Property="MinWidth" Value="100" />
                     <Setter Property="Padding" Value="6,3" />
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
                 <Style TargetType="{x:Type xctk:DropDownButton}" BasedOn="{StaticResource {x:Type xctk:DropDownButton}}">
                     <Setter Property="Height" Value="32" />
-                    <Setter Property="MinWidth" Value="130" />
+                    <Setter Property="MinWidth" Value="122" />
                     <Setter Property="Padding" Value="6,3" />
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="VerticalAlignment" Value="Center" />
@@ -199,7 +212,8 @@
             <ComboBox x:Name="SectionPicker"
                       SelectedIndex="{Binding Path=SelectedSectionIndex, Mode=OneWay}"
                       SelectionChanged="OnSectionPickerSelectionChanged"
-                      Width="200"
+                      Width="168"
+                      IsEditable="False"
                       Margin="8,0,0,0"
                       VerticalAlignment="Center"
                       Focusable="False"
@@ -236,7 +250,8 @@
                  stretch is set here directly. -->
             <ComboBox x:Name="InventoryViewPicker"
                       SelectedIndex="{Binding Path=InventoryViewIndex, Mode=TwoWay}"
-                      Width="200"
+                      Width="168"
+                      IsEditable="False"
                       Margin="8,2,0,2"
                       VerticalAlignment="Stretch"
                       Focusable="False"
@@ -273,7 +288,8 @@
             <ComboBox x:Name="GamePicker"
                       SelectedIndex="{Binding Path=GameIndex, Mode=TwoWay}"
                       IsEnabled="{Binding Path=IsGameSwitcherEnabled}"
-                      Width="200"
+                      Width="168"
+                      IsEditable="False"
                       Margin="8,0,0,0"
                       VerticalAlignment="Center"
                       Focusable="False"
@@ -292,7 +308,10 @@
                  edition-dependent surface and is remembered. -->
             <ComboBox x:Name="Bl1EditionPicker"
                       SelectedIndex="{Binding Path=Bl1EditionIndex, Mode=TwoWay}"
-                      Width="150"
+                      Width="142"
+                      Height="32"
+                      FontSize="12"
+                      IsEditable="False"
                       Margin="8,0,0,0"
                       VerticalAlignment="Center"
                       Focusable="False"
@@ -300,7 +319,14 @@
                       Foreground="{DynamicResource TjText}"
                       ToolTip="Borderlands 1 edition — Game Patches, Text Mods and SDK Mods act on this edition">
                 <ComboBox.Style>
-                    <Style TargetType="{x:Type ComboBox}">
+                    <!-- BasedOn the theme ComboBox style, like
+                         the inventory picker above: without it
+                         this visibility style replaces the
+                         themed template and the picker renders
+                         as a plain standard ComboBox next to
+                         the themed game picker (Terry's
+                         Dec 6, 2026 screenshot). -->
+                    <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}">
                         <Setter Property="Visibility" Value="Collapsed" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Path=GameIndex}" Value="0">
@@ -313,6 +339,7 @@
                 <ComboBoxItem Content="GOTY Enhanced" />
             </ComboBox>
         </ToolBar>
+            </ScrollViewer>
             <!-- Title box (Terry, 2026-11-30): shows the current THEME name
                  (Kiss Land, Hurry Up Tomorrow, Borderlands Orange...) instead
                  of the app name — the window title bar already says
