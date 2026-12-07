@@ -36,7 +36,58 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.BuildButtons(defaultResult);
         }
 
+        // Custom-labelled choice (ThemedMessageBox.
+        // ShowChoice): first label is the default, last
+        // is the cancel button; closing without a pick
+        // leaves ChoiceIndex at -1.
+        internal ThemedMessageBoxWindow(
+            string text, string caption, string[] labels)
+        {
+            this.InitializeComponent();
+            this._Buttons = MessageBoxButton.OKCancel;
+            this.Result = MessageBoxResult.None;
+            this.ChoiceIndex = -1;
+
+            this.Title = string.IsNullOrEmpty(caption) == true
+                ? "TJ Ritz's Borderlands Save Editor"
+                : caption;
+            ThemedWindowChrome.ApplyDialog(this, this.Title);
+
+            this.MessageText.Text = text ?? string.Empty;
+            this.ApplyIcon(MessageBoxImage.Question);
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var index = i;
+                var button = new Button
+                {
+                    Content = labels[i],
+                    MinWidth = 90,
+                    Height = 32,
+                    Margin = new Thickness(6, 0, 0, 0),
+                    IsDefault = i == 0,
+                    IsCancel = i == labels.Length - 1,
+                };
+                if (i == 0)
+                {
+                    this.Loaded += (s, e) => button.Focus();
+                }
+
+                button.Click += (s, e) =>
+                {
+                    this._Answered = true;
+                    this.ChoiceIndex = index;
+                    this.Result = index == labels.Length - 1
+                        ? MessageBoxResult.Cancel
+                        : MessageBoxResult.OK;
+                    this.Close();
+                };
+                this.ButtonsPanel.Children.Add(button);
+            }
+        }
+
         internal MessageBoxResult Result { get; private set; }
+
+        internal int ChoiceIndex { get; private set; } = -1;
 
         private void ApplyIcon(MessageBoxImage icon)
         {

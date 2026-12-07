@@ -31,6 +31,12 @@
 // just stops stealing the wheel from areas that can use it.
 // An open dropdown popup keeps the wheel entirely (guard
 // below; TjComboBox also swallows it class-wide).
+//
+// 1.4.3 fix10 follow-up (Terry, Dec 6, 2026 19:03 EST):
+// wheel steps now respect the target's scroll unit —
+// item-aligned lists step whole rows per notch instead
+// of taking the raw pixel delta, which rested tall
+// inventory rows half-clipped at the top of the list.
 
 using System.Windows;
 using System.Windows.Controls;
@@ -99,11 +105,82 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (CanScroll(scrollViewer, e.Delta) == true)
                 {
                     scrollViewer.ScrollToVerticalOffset(
-                        scrollViewer.VerticalOffset - e.Delta);
+                        scrollViewer.VerticalOffset + WheelStep(scrollViewer, e.Delta));
                     e.Handled = true;
                     return;
                 }
             }
+        }
+
+        // The offset change for one wheel notch, in the
+        // ScrollViewer's own units. Pixel scrollers (page
+        // content) take the raw delta. Item-aligned
+        // scrollers (the inventory lists, Terry Dec 6,
+        // 2026) take whole rows per notch — the raw
+        // 120-unit delta is pixels, and feeding it to an
+        // item-unit offset would jump 120 rows, while
+        // pixel offsets on tall rows rest half-clipped.
+        private static double WheelStep(ScrollViewer scrollViewer, int delta)
+        {
+            if (scrollViewer.CanContentScroll == true &&
+                IsItemScrolling(scrollViewer) == true)
+            {
+                var lines = SystemParameters.WheelScrollLines;
+                var step = lines < 0
+                    ? System.Math.Max(1, scrollViewer.ViewportHeight)
+                    : System.Math.Max(1, lines);
+                return delta > 0 ? -step : step;
+            }
+
+            return -delta;
+        }
+
+        // True when the scroller's panel scrolls by item
+        // (VirtualizingPanel.ScrollUnit=Item, the 4.5+
+        // default). The property does not exist in net40
+        // reference assemblies, so it is read by
+        // reflection off the owning ItemsControl, the
+        // same route GroupedListVirtualization uses.
+        private static System.Windows.DependencyProperty _ScrollUnitProperty;
+        private static bool _ScrollUnitLookedUp;
+
+        private static bool IsItemScrolling(ScrollViewer scrollViewer)
+        {
+            if (_ScrollUnitLookedUp == false)
+            {
+                _ScrollUnitLookedUp = true;
+                var field = typeof(VirtualizingPanel).GetField(
+                    "ScrollUnitProperty",
+                    System.Reflection.BindingFlags.Public |
+                    System.Reflection.BindingFlags.Static);
+                if (field != null)
+                {
+                    _ScrollUnitProperty =
+                        field.GetValue(null) as System.Windows.DependencyProperty;
+                }
+            }
+
+            if (_ScrollUnitProperty == null)
+            {
+                // net40 runtime: logical scrolling is
+                // item-based by definition.
+                return true;
+            }
+
+            var current = GetParent(scrollViewer);
+            while (current != null)
+            {
+                var itemsControl = current as ItemsControl;
+                if (itemsControl != null)
+                {
+                    var value = itemsControl.GetValue(_ScrollUnitProperty);
+                    return value != null && value.ToString() == "Item";
+                }
+
+                current = GetParent(current);
+            }
+
+            return true;
         }
 
         private static bool CanScroll(ScrollViewer scrollViewer, int delta)

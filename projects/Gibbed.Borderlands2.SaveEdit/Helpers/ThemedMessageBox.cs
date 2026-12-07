@@ -77,6 +77,39 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             return Show(text, caption, button, icon, defaultResult);
         }
+
+        // Custom-labelled choice box (Terry, Dec 6, 2026:
+        // the foreign-patch.txt adoption dialog needs
+        // "Back Up And Enable" / "Cancel", not Yes/No).
+        // Returns the picked label's index; closing the
+        // window or pressing Esc returns -1. The first
+        // label is the default (Enter), the last is the
+        // cancel button (Esc).
+        public static int ShowChoice(
+            string text, string caption, params string[] labels)
+        {
+            var dispatcher = Application.Current == null ? null : Application.Current.Dispatcher;
+            if (dispatcher != null && dispatcher.CheckAccess() == false)
+            {
+                return (int)dispatcher.Invoke(
+                    new Func<int>(() => ShowChoice(text, caption, labels)));
+            }
+
+            var window = new ThemedMessageBoxWindow(text, caption, labels);
+            var owner = Application.Current == null ? null : Application.Current.MainWindow;
+            if (owner != null && owner.IsLoaded == true && owner != window)
+            {
+                window.Owner = owner;
+                window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
+            else
+            {
+                window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            }
+
+            window.ShowDialog();
+            return window.ChoiceIndex;
+        }
     }
 
     // Coroutine twin of Gibbed.Gearbox.WPF.MyMessageBox (the

@@ -85,9 +85,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             // in 4.5; the 4.5+ runtime forwards it either way).
             VirtualizingStackPanel.SetIsVirtualizing(listView, true);
             listView.SetValue(_IsVirtualizingWhenGrouping, true);
+            // Item-aligned scrolling (Terry, Dec 6, 2026):
+            // pixel scrolling rests with rows half-clipped
+            // at the top of the list. Item units always
+            // rest on a row boundary.
             listView.SetValue(
                 _ScrollUnit,
-                Enum.Parse(_ScrollUnit.PropertyType, "Pixel"));
+                Enum.Parse(_ScrollUnit.PropertyType, "Item"));
 
             RegisterClassHandlers();
 

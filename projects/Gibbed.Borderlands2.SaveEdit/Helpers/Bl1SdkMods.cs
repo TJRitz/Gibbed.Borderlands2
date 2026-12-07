@@ -190,20 +190,6 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // ---- Download helpers ----
 
-        private static void EnsureTls12()
-        {
-            try
-            {
-                // SecurityProtocolType.Tls12 == 3072; the enum
-                // member itself needs .NET 4.5+, so cast.
-                ServicePointManager.SecurityProtocol |=
-                    (SecurityProtocolType)3072;
-            }
-            catch
-            {
-            }
-        }
-
         internal static string Sha256Hex(byte[] data)
         {
             using (var sha = SHA256.Create())
@@ -219,33 +205,24 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Downloads go through the catalog's fetcher:
+        // real timeouts and a size cap while streaming
+        // (Terry, Dec 6, 2026: Install SDK "didn't work" —
+        // the old WebClient download ran on the UI thread
+        // with no timeout and no busy feedback, so the
+        // window froze and the click looked dead).
         private static byte[] DownloadBytes(
             string url, long maxBytes, out string error)
         {
-            error = null;
-            EnsureTls12();
-            try
+            var data = SdkCatalog.DownloadBytes(
+                url, (int)Math.Min(maxBytes, int.MaxValue), out error);
+            if (data != null && data.Length == 0)
             {
-                using (var client = new WebClient())
-                {
-                    client.Headers[HttpRequestHeader.UserAgent] =
-                        "TJ-Ritzs-Borderlands-Save-Editor";
-                    var data = client.DownloadData(url);
-                    if (data.Length == 0 || data.Length > maxBytes)
-                    {
-                        error = "the download came back " + data.Length +
-                            " bytes, which is not the file expected.";
-                        return null;
-                    }
-
-                    return data;
-                }
-            }
-            catch (Exception ex)
-            {
-                error = ex.Message;
+                error = "the download came back empty, which is not the file expected.";
                 return null;
             }
+
+            return data;
         }
 
         // ---- Zip extraction (binary, guarded) ----
@@ -587,6 +564,40 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             return InstallSdkFromBytes(edition, root, data, expectedSha, out error);
+        }
+
+        // Download-only half of InstallSdk, so the mod
+        // browser can fetch the SDK zip before touching
+        // the game folder (dependency-failure atomicity,
+        // Terry Dec 6, 2026).
+        internal static byte[] DownloadSdkZip(
+            GamePatcher.Bl1Edition edition, out string error)
+        {
+            var zipName = edition == GamePatcher.Bl1Edition.Enhanced
+                ? _EnhancedZipName
+                : _ClassicZipName;
+            string downloadError;
+            var data = DownloadBytes(
+                _ReleaseBase + zipName, 64 * 1024 * 1024, out downloadError);
+            if (data == null)
+            {
+                error = "the SDK download failed (" + downloadError + ")";
+                return null;
+            }
+
+            error = null;
+            return data;
+        }
+
+        internal static string InstallSdkZipBytes(
+            GamePatcher.Bl1Edition edition, string gameRoot,
+            byte[] zipBytes, out string error)
+        {
+            var expectedSha = edition == GamePatcher.Bl1Edition.Enhanced
+                ? _EnhancedSha256
+                : _ClassicSha256;
+            return InstallSdkFromBytes(
+                edition, gameRoot, zipBytes, expectedSha, out error);
         }
 
         // The verified-bytes core of InstallSdk (the harness

@@ -133,6 +133,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             public bool Success;
             public string Message;
             public string BackupPath;
+
+            // Set when a BL1 patch switch was refused
+            // because the patch.txt beside the exe is
+            // foreign: the caller offers the adoption
+            // dialog and retries with adoptForeign.
+            public bool NeedsAdoption;
         }
 
         // One patch site. OriginalVariants are tried strictest
@@ -9205,6 +9211,18 @@ namespace Gibbed.Borderlands2.SaveEdit
         private static PatchResult SetBl1PatchSwitch(
             Bl1Edition edition, Bl1PatchSwitchDef def, bool on)
         {
+            return SetBl1PatchSwitch(edition, def, on, false);
+        }
+
+        // adoptForeign: the user said yes to the adoption
+        // dialog — the foreign patch.txt is backed up
+        // (patch.txt.tjbak, the slot Text Mods Remove
+        // restores) and adopted with every line kept,
+        // then the switch block is written.
+        private static PatchResult SetBl1PatchSwitch(
+            Bl1Edition edition, Bl1PatchSwitchDef def, bool on,
+            bool adoptForeign)
+        {
             var profile = Bl1ProfileFor(edition);
             var guard = Bl1RunningGuard(profile);
             if (guard != null)
@@ -9219,6 +9237,31 @@ namespace Gibbed.Borderlands2.SaveEdit
                     profile.DisplayName + " was not found on this PC, so the " + def.Noun + " switch could not be written. Install it (Steam), then try again. Nothing was changed.");
             }
 
+            return SetBl1PatchSwitchAtExe(
+                edition, exePath, def, on, adoptForeign);
+        }
+
+        // Harness entry by switch index (0 fall damage,
+        // 1 infinite ammo, 2 bottomless pools, 3 calm
+        // flourish — the _Bl1PatchSwitches order).
+        internal static PatchResult SetBl1PatchSwitchAtExeByIndex(
+            Bl1Edition edition, string exePath, int switchIndex,
+            bool on, bool adoptForeign)
+        {
+            return SetBl1PatchSwitchAtExe(
+                edition, exePath, _Bl1PatchSwitches[switchIndex],
+                on, adoptForeign);
+        }
+
+        // The switch write itself, against a known exe
+        // path (the harness drives this with a fake game
+        // tree). The running-game guard stays with the
+        // caller above.
+        private static PatchResult SetBl1PatchSwitchAtExe(
+            Bl1Edition edition, string exePath,
+            Bl1PatchSwitchDef def, bool on, bool adoptForeign)
+        {
+            var profile = Bl1ProfileFor(edition);
             var patchPath = Bl1TextMods.DeployedPath(exePath);
             if (patchPath == null)
             {
@@ -9228,6 +9271,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             var exists = File.Exists(patchPath) == true;
             string backupPath = null;
+            bool adoptedForeign = false;
             try
             {
                 byte[] originalBytes = null;
@@ -9238,14 +9282,37 @@ namespace Gibbed.Borderlands2.SaveEdit
                     originalBytes = File.ReadAllBytes(patchPath);
                     text = DecodeIniText(originalBytes, out utf8Bom);
 
-                    // Never edit a patch.txt this editor did
-                    // not merge and does not already carry
-                    // our block.
+                    // A patch.txt this editor did not merge
+                    // and that does not already carry our
+                    // block: without the user's yes it is
+                    // left alone (the caller shows the
+                    // adoption dialog at the switch); with
+                    // it, the file is backed up and adopted
+                    // with every line kept.
                     if (Bl1TextMods.IsOursDeployed(exePath) == false &&
                         Bl1PatchSwitchFromText(text, def) == null)
                     {
-                        return Bl1Fail(
-                            "the patch.txt beside the exe was not merged by this editor, so it was left alone. Deploy your text mods first (that backs the existing patch.txt up), then flip this switch. Nothing was changed.");
+                        if (adoptForeign == false)
+                        {
+                            var refusal = Bl1Fail(
+                                "the patch.txt beside the exe was not written by this editor, so it was left alone. Nothing was changed.");
+                            refusal.NeedsAdoption = true;
+                            return refusal;
+                        }
+
+                        string adoptionError;
+                        if (Bl1TextMods.WriteAdoptionBackup(
+                                exePath, out adoptionError) == false)
+                        {
+                            return Bl1Fail(
+                                "a backup of patch.txt could not be written (" +
+                                adoptionError + "), so nothing was changed.");
+                        }
+
+                        text = Bl1TextMods.AdoptForeignText(
+                            text,
+                            DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+                        adoptedForeign = true;
                     }
                 }
                 else
@@ -9313,6 +9380,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 result.Message = on == true
                     ? def.OnMessage(edition)
                     : def.OffMessage(edition);
+                if (adoptedForeign == true)
+                {
+                    result.Message +=
+                        " Your existing patch.txt was backed up (patch.txt.tjbak) and its lines were kept.";
+                }
+
                 if (backupPath != null)
                 {
                     result.Message += " (backup: " + backupPath + ").";
@@ -9364,6 +9437,37 @@ namespace Gibbed.Borderlands2.SaveEdit
             Bl1Edition edition, bool on)
         {
             return SetBl1PatchSwitch(edition, _Bl1CalmFlourishSwitch, on);
+        }
+
+        // Adoption variants: called after the user picks
+        // "Back Up And Enable" in the foreign-patch.txt
+        // dialog.
+        public static PatchResult SetBl1FallDamageAdopting(
+            Bl1Edition edition, bool remove)
+        {
+            return SetBl1PatchSwitch(
+                edition, _Bl1FallDamageSwitch, remove, true);
+        }
+
+        public static PatchResult SetBl1InfiniteAmmoAdopting(
+            Bl1Edition edition, bool on)
+        {
+            return SetBl1PatchSwitch(
+                edition, _Bl1InfiniteAmmoSwitch, on, true);
+        }
+
+        public static PatchResult SetBl1BottomlessPoolsAdopting(
+            Bl1Edition edition, bool on)
+        {
+            return SetBl1PatchSwitch(
+                edition, _Bl1BottomlessPoolsSwitch, on, true);
+        }
+
+        public static PatchResult SetBl1CalmFlourishAdopting(
+            Bl1Edition edition, bool on)
+        {
+            return SetBl1PatchSwitch(
+                edition, _Bl1CalmFlourishSwitch, on, true);
         }
 
         // Text Mods deploy carry-over: every switch block

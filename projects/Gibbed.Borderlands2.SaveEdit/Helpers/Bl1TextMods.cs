@@ -392,8 +392,26 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             try
             {
-                var text = File.ReadAllText(path);
-                return text.StartsWith(_MergedMarker, StringComparison.Ordinal);
+                // The marker carries an em dash. Deploy writes
+                // UTF-8, but the Game Patches switches write
+                // through the INI codec (ISO-8859-1), which
+                // cannot hold the dash and stores "?" — a
+                // switch-written file then read as foreign
+                // forever, and deploy skipped switch
+                // carry-over (found by the adoption harness
+                // test, Dec 6, 2026). Accept the marker in
+                // either byte form, BOM or not.
+                var bytes = File.ReadAllBytes(path);
+                var utf8 = Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF');
+                if (utf8.StartsWith(_MergedMarker, StringComparison.Ordinal) == true)
+                {
+                    return true;
+                }
+
+                var latin1 = Encoding.GetEncoding(28591);
+                var latinText = latin1.GetString(bytes);
+                var latinMarker = latin1.GetString(latin1.GetBytes(_MergedMarker));
+                return latinText.StartsWith(latinMarker, StringComparison.Ordinal);
             }
             catch
             {
@@ -406,6 +424,126 @@ namespace Gibbed.Borderlands2.SaveEdit
             var path = DeployedPath(exePath);
             return path != null && File.Exists(path) == true &&
                 IsOursDeployed(exePath) == false;
+        }
+
+        // Header of the section that keeps a foreign
+        // patch.txt's own lines after adoption (Terry,
+        // Dec 6, 2026: switches refused on a foreign
+        // patch.txt with the reason buried at the card
+        // bottom; now the switch asks, backs the file up,
+        // and adopts it with every line kept).
+        internal const string AdoptedLinesHeader =
+            "### Your existing lines (kept):";
+
+        // Builds the adopted form of a foreign patch.txt:
+        // the merged marker, an adoption note, then the
+        // foreign text verbatim under the kept-lines
+        // header. Nothing is reordered or dropped, so the
+        // game runs exactly what it ran before, plus
+        // whatever switch blocks land after it.
+        internal static string AdoptForeignText(string foreignText, string stamp)
+        {
+            var builder = new StringBuilder();
+            builder.AppendLine(_MergedMarker);
+            builder.AppendLine(
+                "### Adopted " + stamp + ": the patch.txt that was already here is kept below, exactly as it was. A backup of it sits beside this file as " +
+                DeployedFileName + _BackupSuffix + ".");
+            builder.AppendLine(AdoptedLinesHeader);
+            builder.Append(foreignText ?? "");
+            if (foreignText == null ||
+                foreignText.EndsWith("\n", StringComparison.Ordinal) == false)
+            {
+                builder.AppendLine();
+            }
+
+            return builder.ToString();
+        }
+
+        // The adopted section of an editor-merged
+        // patch.txt (kept-lines header through the end of
+        // the foreign text, stopping at the first switch
+        // block or mod section), or null when there is
+        // none. Deploy carries it over so a text-mod
+        // redeploy never drops the lines adoption kept.
+        internal static string ExtractAdoptedSection(string text)
+        {
+            if (string.IsNullOrEmpty(text) == true)
+            {
+                return null;
+            }
+
+            var lines = SplitLines(text);
+            int start = -1;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (string.Equals(
+                        lines[i].Trim(), AdoptedLinesHeader,
+                        StringComparison.Ordinal) == true)
+                {
+                    start = i;
+                    break;
+                }
+            }
+
+            if (start < 0)
+            {
+                return null;
+            }
+
+            var builder = new StringBuilder();
+            for (int i = start; i < lines.Length; i++)
+            {
+                var trimmed = lines[i].Trim();
+                if (i > start &&
+                    trimmed.StartsWith("### TJ ", StringComparison.Ordinal) == true)
+                {
+                    break;
+                }
+
+                builder.AppendLine(lines[i]);
+            }
+
+            return builder.ToString();
+        }
+
+        // Writes the adoption backup (patch.txt.tjbak,
+        // the same slot Deploy uses) when none exists
+        // yet, verifying the bytes. An existing backup is
+        // the older original and is kept untouched.
+        internal static bool WriteAdoptionBackup(string exePath, out string error)
+        {
+            error = null;
+            var target = DeployedPath(exePath);
+            if (target == null || File.Exists(target) == false)
+            {
+                error = "there is no patch.txt beside the exe to back up";
+                return false;
+            }
+
+            var backup = target + _BackupSuffix;
+            try
+            {
+                if (File.Exists(backup) == true)
+                {
+                    return true;
+                }
+
+                File.Copy(target, backup, false);
+                if (BytesEqual(
+                        File.ReadAllBytes(backup),
+                        File.ReadAllBytes(target)) == false)
+                {
+                    error = "the backup of patch.txt did not verify";
+                    return false;
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                return false;
+            }
         }
 
         public static bool HasDeployBackup(string exePath)
@@ -446,6 +584,44 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             return builder.ToString();
+        }
+
+        // Puts a carried adopted section right under the
+        // merged header (marker + mod-count line + blank),
+        // ahead of the mod sections, so the kept lines run
+        // first and deployed mods can still override them.
+        internal static string InsertAdoptedSection(
+            string merged, string adoptedSection)
+        {
+            var marker = "mod(s), in order.";
+            var index = merged.IndexOf(marker, StringComparison.Ordinal);
+            if (index < 0)
+            {
+                return adoptedSection + merged;
+            }
+
+            var lineEnd = merged.IndexOf('\n', index);
+            if (lineEnd < 0)
+            {
+                return merged + adoptedSection;
+            }
+
+            var insertAt = lineEnd + 1;
+            // Skip the blank line after the header.
+            if (insertAt < merged.Length && merged[insertAt] == '\r')
+            {
+                insertAt++;
+            }
+
+            if (insertAt < merged.Length && merged[insertAt] == '\n')
+            {
+                insertAt++;
+            }
+
+            return merged.Substring(0, insertAt) +
+                adoptedSection +
+                Environment.NewLine +
+                merged.Substring(insertAt);
         }
 
         internal static int CountDeployableLines(string text)
@@ -510,12 +686,22 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // in this same file as marked blocks. A
                 // redeploy carries every block over with its
                 // current value, so deploying text mods
-                // never silently undoes a switch.
+                // never silently undoes a switch. Lines kept
+                // by a foreign-patch.txt adoption carry over
+                // the same way, right under the header.
                 if (File.Exists(target) == true &&
                     IsOursDeployed(exePath) == true)
                 {
+                    var currentText = File.ReadAllText(target);
+                    var adopted = ExtractAdoptedSection(currentText);
+                    if (adopted != null)
+                    {
+                        merged = InsertAdoptedSection(merged, adopted);
+                        expectedLines += CountDeployableLines(adopted);
+                    }
+
                     expectedLines += GamePatcher.CarryBl1PatchSwitches(
-                        File.ReadAllText(target), ref merged);
+                        currentText, ref merged);
                 }
 
                 // Back up a foreign patch.txt (someone else's
