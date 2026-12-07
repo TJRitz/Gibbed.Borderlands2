@@ -183,7 +183,15 @@
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— The &quot;Add Weapon Or Item&quot; panel under the toolbar duplicated the toolbar's Add Weapon and Add Item buttons and pushed your gear down the page. It's gone — the toolbar buttons open the picker as its own window, the way Borderlands 2 does it. Inside, gear groups by DLC first (Base Game, Zombie Island, Underdome, Knoxx, Claptrap), with weapon and item types inside each DLC: pick a DLC, see that DLC's gear. Manufacturer, rarity and level choice work the same as before, and double-clicking a type adds it straight away." />
                     </TextBlock>
-                                    <TextBlock Text="Move In Fight For Your Life for Borderlands 1" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                                                        <TextBlock Text="Browse Mods installs every zip shape the database ships" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Some mods (Dedicated Drops among them) pack their files inside a game-folder tree or a .sdkmod inside the zip, and the installer only recognized flat layouts — those installs failed with 'no __init__.py'. The installer now finds the mod by its markers at any depth: game-tree zips merge into the game folder, .sdkmod files inside zips drop into sdk_mods, nested and bundled mods each land in their own folder. Backups, rollback and the honest failure for zips with no mod are unchanged." />
+                    </TextBlock>
+                    <TextBlock Text="Multi-game mods list once in Browse Mods" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— EnemyBalancer (and any mod in both databases) appeared twice; duplicates now merge into one row carrying every game the mod supports." />
+                    </TextBlock>
+<TextBlock Text="Move In Fight For Your Life for Borderlands 1" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— Downed no longer means locked in place: you crawl at 175 (about crouch speed, adjustable in the mod's settings) until Second Wind, a revive, or respawn puts you back to stock movement. The lock is one line in the game's code — entering Fight For Your Life zeroes your acceleration, after any console command could run — so the switch installs TJ's SDK mod, which restores acceleration and caps speed at a crawl while you're down. Needs the SDK and a restart; co-op movement follows the host. Works on Original GOTY and GOTY Enhanced." />
                     </TextBlock>

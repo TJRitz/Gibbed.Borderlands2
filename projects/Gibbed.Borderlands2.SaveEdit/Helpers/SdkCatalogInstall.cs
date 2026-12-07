@@ -277,42 +277,189 @@ namespace Gibbed.Borderlands2.SaveEdit
             return target;
         }
 
-        // The .sdkmod stem is the single root folder inside the zip
-        // (it must hold __init__.py); falls back to the module name.
+        // The .sdkmod stem is the basename of the single mod
+        // root (the minimal directory holding __init__.py)
+        // at any depth; a loose-root __init__.py falls back
+        // to the entry's module folder. Multiple roots are
+        // not a valid single .sdkmod.
         private static string SdkmodStem(
             SdkCatalogEntry entry, List<Bl1SdkMods.ZipEntryData> entries)
         {
-            var roots = new HashSet<string>();
-            var hasInit = false;
-            foreach (var zipEntry in entries)
-            {
-                var name = (zipEntry.Name ?? "").Replace('\\', '/');
-                var slash = name.IndexOf('/');
-                if (slash <= 0)
-                {
-                    continue;
-                }
-
-                roots.Add(name.Substring(0, slash));
-                if (name.EndsWith("/__init__.py", StringComparison.OrdinalIgnoreCase) == true)
-                {
-                    hasInit = true;
-                }
-            }
-
-            if (hasInit == false || roots.Count != 1)
+            var roots = MinimalModRoots(entries);
+            if (roots.Count != 1)
             {
                 return null;
             }
 
-            foreach (var root in roots)
+            var root = roots[0];
+            if (root.Length == 0)
             {
-                return root;
+                return SafeModuleFolder(entry);
             }
 
-            return null;
+            var slash = root.LastIndexOf('/');
+            return slash < 0 ? root : root.Substring(slash + 1);
         }
 
+        private static string NormalizeZipName(string name)
+        {
+            var normalized = (name ?? "").Replace('\\', '/');
+            while (normalized.StartsWith("./", StringComparison.Ordinal) == true)
+            {
+                normalized = normalized.Substring(2);
+            }
+
+            return normalized;
+        }
+
+        private static bool IsDirectoryEntry(string normalizedName)
+        {
+            return normalizedName.Length == 0 ||
+                normalizedName.EndsWith("/", StringComparison.Ordinal) == true;
+        }
+
+        private static string EntryDirectory(string normalizedName)
+        {
+            var slash = normalizedName.LastIndexOf('/');
+            return slash < 0 ? "" : normalizedName.Substring(0, slash);
+        }
+
+        private static string EntryBaseName(string normalizedName)
+        {
+            var slash = normalizedName.LastIndexOf('/');
+            return slash < 0 ? normalizedName : normalizedName.Substring(slash + 1);
+        }
+
+        // Minimal directories holding __init__.py: an
+        // __init__ directory nested inside another root is a
+        // subpackage of that mod (blimgui's backends/, nocap's
+        // mod/), not a separate mod.
+        private static List<string> MinimalModRoots(
+            List<Bl1SdkMods.ZipEntryData> entries)
+        {
+            var initDirs = new List<string>();
+            foreach (var zipEntry in entries)
+            {
+                var name = NormalizeZipName(zipEntry.Name);
+                if (IsDirectoryEntry(name) == true)
+                {
+                    continue;
+                }
+
+                if (string.Equals(EntryBaseName(name), "__init__.py",
+                        StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    var dir = EntryDirectory(name);
+                    if (initDirs.Contains(dir) == false)
+                    {
+                        initDirs.Add(dir);
+                    }
+                }
+            }
+
+            var roots = new List<string>();
+            foreach (var dir in initDirs)
+            {
+                var nested = false;
+                foreach (var other in initDirs)
+                {
+                    if (other != dir &&
+                        (other.Length == 0 ||
+                         dir.StartsWith(other + "/", StringComparison.OrdinalIgnoreCase) == true))
+                    {
+                        nested = true;
+                        break;
+                    }
+                }
+
+                if (nested == false)
+                {
+                    roots.Add(dir);
+                }
+            }
+
+            return roots;
+        }
+
+        private static bool IsDocEntry(string normalizedName)
+        {
+            var baseName = EntryBaseName(normalizedName).ToLowerInvariant();
+            return baseName.Contains("readme") == true ||
+                baseName.Contains("license") == true ||
+                baseName.Contains("licence") == true ||
+                baseName.Contains("changelog") == true ||
+                baseName.Contains("copying") == true ||
+                baseName.Contains("notice") == true ||
+                baseName.EndsWith(".md") == true ||
+                baseName.EndsWith(".rst") == true;
+        }
+
+        // The [project] name of a pyproject.toml that carries
+        // [tool.sdkmod], or "" when the text is not one.
+        private static string SdkmodPyprojectName(byte[] data)
+        {
+            string text;
+            try
+            {
+                text = global::System.Text.Encoding.UTF8.GetString(data);
+            }
+            catch
+            {
+                return "";
+            }
+
+            if (text.IndexOf("[tool.sdkmod]", StringComparison.Ordinal) < 0)
+            {
+                return "";
+            }
+
+            var projectAt = text.IndexOf("[project]", StringComparison.Ordinal);
+            if (projectAt < 0)
+            {
+                return "";
+            }
+
+            var section = text.Substring(projectAt);
+            var next = section.IndexOf("\n[", StringComparison.Ordinal);
+            if (next > 0)
+            {
+                section = section.Substring(0, next);
+            }
+
+            var match = global::System.Text.RegularExpressions.Regex.Match(
+                section, "(?m)^name\\s*=\\s*\"([^\"]*)\"");
+            return match.Success == true ? match.Groups[1].Value : "";
+        }
+
+        private static string SafeFolderName(string name)
+        {
+            var cleaned = (name ?? "").Trim();
+            foreach (var bad in Path.GetInvalidFileNameChars())
+            {
+                cleaned = cleaned.Replace(bad, '_');
+            }
+
+            return cleaned.Replace(' ', '_');
+        }
+
+        // Layout detection (fix11 census of 139 real database
+        // downloads): mods are found by their markers at any
+        // depth, not by one expected shape.
+        //  1. Game-tree hybrids: sdk_mods / WillowGame /
+        //     Binaries anchors at any depth under one shared
+        //     prefix (Dedicated Drops nests its game tree two
+        //     folders deep, .sdkmod included).
+        //  2. .sdkmod entries anywhere: validated, dropped
+        //     into sdk_mods; bundles roll back together.
+        //  3. Mod roots by __init__.py markers: the minimal
+        //     root's subtree lands in sdk_mods/<folder>, the
+        //     folder named by [project] name when a
+        //     [tool.sdkmod] pyproject sits in or above the
+        //     root; bundles install per root.
+        //  4. No markers: the honest failure, nothing written.
+        // Every write goes through ExtractWithBackup /
+        // SafeTargetPath with one shared backup folder;
+        // downloaded code is never executed.
         private static string InstallZip(
             string gameRoot, string sdkFolder, SdkCatalogEntry entry, byte[] bytes, out string error)
         {
@@ -328,103 +475,397 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return null;
             }
 
-            if (entries.Count == 0)
+            var files = new List<Bl1SdkMods.ZipEntryData>();
+            foreach (var zipEntry in entries)
+            {
+                var name = NormalizeZipName(zipEntry.Name);
+                if (IsDirectoryEntry(name) == true)
+                {
+                    continue;
+                }
+
+                files.Add(new Bl1SdkMods.ZipEntryData
+                {
+                    Name = name,
+                    Data = zipEntry.Data,
+                });
+            }
+
+            if (files.Count == 0)
             {
                 error = "the zip is empty — nothing was installed.";
                 return null;
             }
 
-            // Layout detection: hybrid zips carry game-root paths
-            // (sdk_mods/, Binaries/, WillowGame/); mod-folder zips
-            // carry one top folder (or loose files) for sdk_mods.
-            var hybrid = false;
-            var roots = new HashSet<string>();
-            var hasInit = false;
-            foreach (var zipEntry in entries)
+            // A traversal entry anywhere refuses the whole
+            // install, even one the layout detection would
+            // otherwise skip.
+            foreach (var file in files)
             {
-                var name = (zipEntry.Name ?? "").Replace('\\', '/');
-                if (name.StartsWith("sdk_mods/", StringComparison.OrdinalIgnoreCase) == true ||
-                    name.StartsWith("Binaries/", StringComparison.OrdinalIgnoreCase) == true ||
-                    name.StartsWith("WillowGame/", StringComparison.OrdinalIgnoreCase) == true)
+                foreach (var segment in file.Name.Split('/'))
                 {
-                    hybrid = true;
-                }
-
-                var slash = name.IndexOf('/');
-                if (slash > 0)
-                {
-                    roots.Add(name.Substring(0, slash));
-                }
-
-                if (name.EndsWith("__init__.py", StringComparison.OrdinalIgnoreCase) == true)
-                {
-                    hasInit = true;
+                    if (segment == "..")
+                    {
+                        error = "the archive contains an unsafe path (" +
+                            file.Name + "), so nothing was extracted.";
+                        return null;
+                    }
                 }
             }
 
-            if (hasInit == false && hybrid == false)
+            // Game-tree anchors at any depth.
+            string sharedPrefix = null;
+            var anchored = new List<Bl1SdkMods.ZipEntryData>();
+            var unanchored = new List<Bl1SdkMods.ZipEntryData>();
+            foreach (var file in files)
             {
-                error = "the zip does not hold an SDK mod (no __init__.py) — nothing was installed.";
-                return null;
+                var segments = file.Name.Split('/');
+                var anchorAt = -1;
+                for (var i = 0; i < segments.Length - 1; i++)
+                {
+                    if (string.Equals(segments[i], "sdk_mods", StringComparison.OrdinalIgnoreCase) == true ||
+                        string.Equals(segments[i], "WillowGame", StringComparison.OrdinalIgnoreCase) == true ||
+                        string.Equals(segments[i], "Binaries", StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        anchorAt = i;
+                        break;
+                    }
+                }
+
+                if (anchorAt < 0)
+                {
+                    unanchored.Add(file);
+                    continue;
+                }
+
+                var prefix = string.Join("/", segments, 0, anchorAt);
+                if (sharedPrefix == null)
+                {
+                    sharedPrefix = prefix;
+                }
+                else if (string.Equals(sharedPrefix, prefix,
+                             StringComparison.OrdinalIgnoreCase) == false)
+                {
+                    error = "the zip mixes two game folders — nothing was installed.";
+                    return null;
+                }
+
+                anchored.Add(new Bl1SdkMods.ZipEntryData
+                {
+                    Name = string.Join("/", segments, anchorAt, segments.Length - anchorAt),
+                    Data = file.Data,
+                });
             }
 
             var backupFolder = NewBackupFolder("mod-install");
-            List<string> written;
-            if (hybrid == true)
+            var writtenAll = new List<KeyValuePair<string, string>>();
+
+            if (anchored.Count > 0)
             {
-                if (Bl1SdkMods.ExtractWithBackup(entries, gameRoot, backupFolder, out written, out error) == false)
+                List<string> written;
+                if (Bl1SdkMods.ExtractWithBackup(anchored, gameRoot, backupFolder, out written, out error) == false)
                 {
+                    return null;
+                }
+
+                foreach (var relative in written)
+                {
+                    writtenAll.Add(new KeyValuePair<string, string>(gameRoot, relative));
+                }
+
+                // Extras outside the game tree: docs are
+                // ignored; anything with mod markers is
+                // installed as a bundle companion.
+                var extras = new List<Bl1SdkMods.ZipEntryData>();
+                foreach (var file in unanchored)
+                {
+                    if (IsDocEntry(file.Name) == false)
+                    {
+                        extras.Add(file);
+                    }
+                }
+
+                if (extras.Count > 0 &&
+                    InstallModPayload(gameRoot, sdkFolder, entry, extras,
+                        backupFolder, writtenAll, out error) == null)
+                {
+                    RollBackAll(backupFolder, writtenAll);
                     return null;
                 }
 
                 return gameRoot;
             }
 
-            // Mod-folder zip: normalize to one folder under sdk_mods.
-            var folderName = roots.Count == 1 ? SingleRoot(roots) : SafeModuleFolder(entry);
-            var normalized = new List<Bl1SdkMods.ZipEntryData>();
-            foreach (var zipEntry in entries)
+            var installed = InstallModPayload(
+                gameRoot, sdkFolder, entry, files, backupFolder, writtenAll, out error);
+            if (installed == null)
             {
-                var name = (zipEntry.Name ?? "").Replace('\\', '/');
-                string relative;
-                if (roots.Count == 1 && name.StartsWith(folderName + "/", StringComparison.OrdinalIgnoreCase) == true)
-                {
-                    relative = name.Substring(folderName.Length + 1);
-                }
-                else
-                {
-                    relative = name;
-                }
+                RollBackAll(backupFolder, writtenAll);
+                return null;
+            }
 
-                if (relative.Length == 0 || relative.EndsWith("/") == true)
+            return installed;
+        }
+
+        // Installs .sdkmod entries and/or mod roots from a
+        // payload set into sdkFolder. Returns the first
+        // installed path, or null with error set (callers
+        // roll back everything in writtenAll).
+        private static string InstallModPayload(
+            string gameRoot, string sdkFolder, SdkCatalogEntry entry,
+            List<Bl1SdkMods.ZipEntryData> files, string backupFolder,
+            List<KeyValuePair<string, string>> writtenAll, out string error)
+        {
+            error = null;
+            string firstInstalled = null;
+
+            // .sdkmod entries anywhere in the payload.
+            foreach (var file in files)
+            {
+                if (EntryBaseName(file.Name).EndsWith(".sdkmod",
+                        StringComparison.OrdinalIgnoreCase) == false)
                 {
                     continue;
                 }
 
-                normalized.Add(new Bl1SdkMods.ZipEntryData
+                var target = InstallSdkmodBytes(
+                    entry, file.Data, sdkFolder, backupFolder, writtenAll, out error);
+                if (target == null)
                 {
-                    Name = folderName + "/" + relative,
-                    Data = zipEntry.Data,
-                });
+                    return null;
+                }
+
+                if (firstInstalled == null)
+                {
+                    firstInstalled = target;
+                }
             }
 
-            Directory.CreateDirectory(sdkFolder);
-            if (Bl1SdkMods.ExtractWithBackup(normalized, sdkFolder, backupFolder, out written, out error) == false)
+            var roots = MinimalModRoots(files);
+            if (roots.Count == 0)
             {
+                if (firstInstalled != null)
+                {
+                    return firstInstalled;
+                }
+
+                error = "the zip does not hold an SDK mod (no __init__.py) — nothing was installed.";
                 return null;
             }
 
-            return Path.Combine(sdkFolder, folderName);
-        }
-
-        private static string SingleRoot(HashSet<string> roots)
-        {
-            foreach (var root in roots)
+            // [tool.sdkmod] pyprojects by directory.
+            var pyprojects = new Dictionary<string, string>();
+            var pyprojectData = new Dictionary<string, byte[]>();
+            foreach (var file in files)
             {
-                return root;
+                if (string.Equals(EntryBaseName(file.Name), "pyproject.toml",
+                        StringComparison.OrdinalIgnoreCase) == false)
+                {
+                    continue;
+                }
+
+                var projectName = SdkmodPyprojectName(file.Data);
+                if (projectName.Length > 0)
+                {
+                    pyprojects[EntryDirectory(file.Name)] = projectName;
+                    pyprojectData[EntryDirectory(file.Name)] = file.Data;
+                }
             }
 
-            return "";
+            Directory.CreateDirectory(sdkFolder);
+            var usedFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var root in roots)
+            {
+                string folderName;
+                string pyprojectDir = null;
+                foreach (var pair in pyprojects)
+                {
+                    if (pair.Key == root ||
+                        (pair.Key.Length == 0 && root.Length > 0) ||
+                        root.StartsWith(pair.Key + "/", StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        if (pyprojectDir == null || pair.Key.Length > pyprojectDir.Length)
+                        {
+                            pyprojectDir = pair.Key;
+                        }
+                    }
+                }
+
+                if (pyprojectDir != null)
+                {
+                    folderName = SafeFolderName(pyprojects[pyprojectDir]);
+                }
+                else if (root.Length == 0)
+                {
+                    folderName = SafeModuleFolder(entry);
+                }
+                else
+                {
+                    folderName = SafeFolderName(EntryBaseName(root));
+                }
+
+                if (folderName.Length == 0)
+                {
+                    folderName = SafeModuleFolder(entry);
+                }
+
+                var unique = folderName;
+                var suffix = 2;
+                while (usedFolders.Contains(unique) == true)
+                {
+                    unique = folderName + " (" + suffix + ")";
+                    suffix++;
+                }
+
+                usedFolders.Add(unique);
+                folderName = unique;
+
+                var normalized = new List<Bl1SdkMods.ZipEntryData>();
+                foreach (var file in files)
+                {
+                    string relative;
+                    if (root.Length == 0)
+                    {
+                        relative = file.Name;
+                    }
+                    else if (file.Name.StartsWith(root + "/",
+                                 StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        relative = file.Name.Substring(root.Length + 1);
+                    }
+                    else
+                    {
+                        continue;
+                    }
+
+                    if (relative.Length == 0 ||
+                        EntryBaseName(relative).EndsWith(".sdkmod",
+                            StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        continue;
+                    }
+
+                    normalized.Add(new Bl1SdkMods.ZipEntryData
+                    {
+                        Name = folderName + "/" + relative,
+                        Data = file.Data,
+                    });
+                }
+
+                // A pyproject above the root rides along at
+                // the mod folder root.
+                if (pyprojectDir != null && pyprojectDir != root)
+                {
+                    normalized.Add(new Bl1SdkMods.ZipEntryData
+                    {
+                        Name = folderName + "/pyproject.toml",
+                        Data = pyprojectData[pyprojectDir],
+                    });
+                }
+
+                List<string> written;
+                if (Bl1SdkMods.ExtractWithBackup(normalized, sdkFolder, backupFolder, out written, out error) == false)
+                {
+                    return null;
+                }
+
+                foreach (var relative in written)
+                {
+                    writtenAll.Add(new KeyValuePair<string, string>(sdkFolder, relative));
+                }
+
+                if (firstInstalled == null)
+                {
+                    firstInstalled = Path.Combine(sdkFolder, folderName);
+                }
+            }
+
+            return firstInstalled;
+        }
+
+        // Validates and writes one .sdkmod payload into
+        // sdkFolder (backup + byte-verify), tracking the
+        // write for bundle rollback.
+        private static string InstallSdkmodBytes(
+            SdkCatalogEntry entry, byte[] bytes, string sdkFolder,
+            string backupFolder,
+            List<KeyValuePair<string, string>> writtenAll, out string error)
+        {
+            error = null;
+            List<Bl1SdkMods.ZipEntryData> entries;
+            try
+            {
+                entries = Bl1SdkMods.ReadZip(bytes);
+            }
+            catch (Exception ex)
+            {
+                error = "a .sdkmod inside the zip is not readable (" + ex.Message + ") — nothing was installed.";
+                return null;
+            }
+
+            var stem = SdkmodStem(entry, entries);
+            if (stem == null)
+            {
+                error = "a .sdkmod inside the zip does not hold a mod folder with __init__.py — nothing was installed.";
+                return null;
+            }
+
+            Directory.CreateDirectory(sdkFolder);
+            var fileName = SafeFolderName(stem) + ".sdkmod";
+            var target = Path.Combine(sdkFolder, fileName);
+            if (File.Exists(target) == true)
+            {
+                var backupPath = Path.Combine(backupFolder, "sdk_mods", fileName);
+                Directory.CreateDirectory(Path.GetDirectoryName(backupPath));
+                File.Copy(target, backupPath, true);
+            }
+
+            File.WriteAllBytes(target, bytes);
+            var writtenBytes = File.ReadAllBytes(target);
+            if (writtenBytes.Length != bytes.Length ||
+                Bl1SdkMods.Sha256Hex(writtenBytes) != Bl1SdkMods.Sha256Hex(bytes))
+            {
+                try { File.Delete(target); } catch { }
+                error = "the written file did not verify, so it was removed — nothing was installed.";
+                return null;
+            }
+
+            writtenAll.Add(new KeyValuePair<string, string>(sdkFolder, fileName));
+            return target;
+        }
+
+        // Restores every tracked write from the shared
+        // backup folder (sdk_mods writes back up under
+        // backupFolder/sdk_mods, game-root writes mirror
+        // their relative paths).
+        private static void RollBackAll(
+            string backupFolder, List<KeyValuePair<string, string>> writtenAll)
+        {
+            foreach (var pair in writtenAll)
+            {
+                try
+                {
+                    var target = Path.Combine(pair.Key, pair.Value);
+                    var backupPath = Path.Combine(backupFolder, pair.Value);
+                    if (File.Exists(backupPath) == false)
+                    {
+                        backupPath = Path.Combine(backupFolder, "sdk_mods", pair.Value);
+                    }
+
+                    if (File.Exists(backupPath) == true)
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(target));
+                        File.Copy(backupPath, target, true);
+                    }
+                    else if (File.Exists(target) == true)
+                    {
+                        File.Delete(target);
+                    }
+                }
+                catch
+                {
+                }
+            }
         }
 
         private static string SafeModuleFolder(SdkCatalogEntry entry)
@@ -435,12 +876,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 name = entry.EntryFile ?? "SdkMod";
             }
 
-            foreach (var bad in Path.GetInvalidFileNameChars())
-            {
-                name = name.Replace(bad, '_');
-            }
-
-            return name.Replace(' ', '_');
+            return SafeFolderName(name);
         }
 
         private static string InstallRawPython(

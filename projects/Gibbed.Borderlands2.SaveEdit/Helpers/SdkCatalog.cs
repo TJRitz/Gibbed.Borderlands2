@@ -1,4 +1,4 @@
-// TJ Ritz's Borderlands Save Editor
+﻿// TJ Ritz's Borderlands Save Editor
 // Copyright (C) 2026 TJ Ritz
 //
 // This program is free software: you can redistribute it and/or modify
@@ -279,6 +279,181 @@ namespace Gibbed.Borderlands2.SaveEdit
         // ------------------------------------------------------------
 
         // GitHub Trees JSON -> (db, entry file stem) pairs.
+        // The same multi-game mod can be listed in both the
+        // willow1 and willow2 databases (Terry's field test,
+        // Dec 6 2026: EnemyBalancer appeared twice in Browse
+        // Mods). Merge duplicates — same normalized module
+        // name and author — into one entry carrying the union
+        // of supported games, so the browse list shows each
+        // mod once and per-game filtering still finds it
+        // under every game it supports.
+        internal static List<SdkCatalogEntry> MergeDuplicateEntries(
+            List<SdkCatalogEntry> entries)
+        {
+            if (entries == null)
+            {
+                return new List<SdkCatalogEntry>();
+            }
+
+            // Identity: module names match AND (download URLs
+            // are equal and non-empty OR authors are equal OR
+            // either author is empty). A shared download URL
+            // alone never merges different module names (the
+            // census found three different mods sharing one
+            // releases/latest manual URL). The empty-author
+            // arm covers a one-sided pyproject fetch failure,
+            // where one database copy knows the author and
+            // the other does not.
+            var merged = new List<SdkCatalogEntry>();
+            foreach (var entry in entries)
+            {
+                SdkCatalogEntry existing = null;
+                foreach (var candidate in merged)
+                {
+                    if (SameModIdentity(candidate, entry) == true)
+                    {
+                        existing = candidate;
+                        break;
+                    }
+                }
+
+                if (existing == null)
+                {
+                    merged.Add(entry);
+                    continue;
+                }
+
+                MergeEntryInto(existing, entry);
+            }
+
+            return merged;
+        }
+
+        private static bool SameModIdentity(
+            SdkCatalogEntry a, SdkCatalogEntry b)
+        {
+            if (NormalizeName(a.ModuleName) != NormalizeName(b.ModuleName))
+            {
+                return false;
+            }
+
+            var authorA = NormalizeName(a.Author);
+            var authorB = NormalizeName(b.Author);
+            if (authorA.Length == 0 || authorB.Length == 0 ||
+                authorA == authorB)
+            {
+                return true;
+            }
+
+            return a.DownloadUrl.Length > 0 &&
+                string.Equals(a.DownloadUrl, b.DownloadUrl,
+                    StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static void MergeEntryInto(
+            SdkCatalogEntry target, SdkCatalogEntry source)
+        {
+            // Supported games: an empty list means "every game
+            // in my database", so expand before unioning.
+            var games = new List<string>();
+            foreach (var game in ExpandedGames(target))
+            {
+                if (games.Contains(game) == false)
+                {
+                    games.Add(game);
+                }
+            }
+
+            foreach (var game in ExpandedGames(source))
+            {
+                if (games.Contains(game) == false)
+                {
+                    games.Add(game);
+                }
+            }
+
+            target.SupportedGames = games;
+
+            foreach (var category in source.Categories)
+            {
+                if (target.Categories.Contains(category) == false)
+                {
+                    target.Categories.Add(category);
+                }
+            }
+
+            foreach (var dependency in source.Dependencies)
+            {
+                if (target.Dependencies.Contains(dependency) == false)
+                {
+                    target.Dependencies.Add(dependency);
+                }
+            }
+
+            // Keep the richer record's fields: a real download
+            // beats none, the newer version wins, the longer
+            // description wins.
+            if (target.DownloadUrl.Length == 0 && source.DownloadUrl.Length > 0)
+            {
+                target.DownloadUrl = source.DownloadUrl;
+            }
+
+            if (CompareVersions(source.Version, target.Version) > 0)
+            {
+                target.Version = source.Version;
+                if (source.DownloadUrl.Length > 0)
+                {
+                    target.DownloadUrl = source.DownloadUrl;
+                }
+            }
+
+            if (source.Description.Length > target.Description.Length)
+            {
+                target.Description = source.Description;
+            }
+
+            if (target.SourceUrl.Length == 0)
+            {
+                target.SourceUrl = source.SourceUrl;
+            }
+
+            if (target.LicenseName.Length == 0)
+            {
+                target.LicenseName = source.LicenseName;
+            }
+
+            if (target.ManagerMinVersion.Length == 0)
+            {
+                target.ManagerMinVersion = source.ManagerMinVersion;
+            }
+
+            if (target.ModType.Length == 0)
+            {
+                target.ModType = source.ModType;
+            }
+
+            if (target.Author.Length == 0)
+            {
+                target.Author = source.Author;
+            }
+
+            target.AutoEnable = target.AutoEnable || source.AutoEnable;
+            target.UsesNativeModules =
+                target.UsesNativeModules || source.UsesNativeModules;
+        }
+
+        private static List<string> ExpandedGames(SdkCatalogEntry entry)
+        {
+            if (entry.SupportedGames.Count > 0)
+            {
+                return new List<string>(entry.SupportedGames);
+            }
+
+            return entry.Db == "willow1"
+                ? new List<string> { "BL1", "BL1E" }
+                : new List<string> { "BL2", "TPS" };
+        }
+
         internal static List<KeyValuePair<string, string>> ParseTrees(string json)
         {
             var result = new List<KeyValuePair<string, string>>();
@@ -454,7 +629,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 entry.Description = FirstParagraph(description.Replace("\\n", "\n"));
             }
 
-            var author = TomlAuthor(project);
+            var author = TomlAuthor(text);
             if (author.Length > 0)
             {
                 entry.Author = author;
@@ -808,7 +983,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 entries.Add(entry);
             }
 
-            return entries;
+            return MergeDuplicateEntries(entries);
         }
 
         internal static string BuildCacheJson(List<SdkCatalogEntry> entries, DateTime fetchedUtc)
@@ -1216,6 +1391,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 worker.Join();
             }
 
+            entries = MergeDuplicateEntries(entries);
             entries.Sort((a, b) => string.Compare(
                 a.DisplayName, b.DisplayName, StringComparison.OrdinalIgnoreCase));
             if (failures > 0)
@@ -1685,21 +1861,38 @@ namespace Gibbed.Borderlands2.SaveEdit
             return result;
         }
 
-        private static string TomlAuthor(string project)
+        // Reads authors from the full pyproject text: the
+        // inline authors = [{name = ...}] form inside
+        // [project] AND the [[project.authors]] table form
+        // (ExtractTomlSection stops at the subsection, so a
+        // section-only read never sees table authors — the
+        // census found most modern mods authorless for
+        // exactly this reason).
+        private static string TomlAuthor(string text)
         {
-            if (project.Length == 0)
+            if (text.Length == 0)
             {
                 return "";
             }
 
-            var names = new List<string>();
-            foreach (Match match in Regex.Matches(project, "name\\s*=\\s*\"([^\"]*)\""))
+            var authorNames = new List<string>();
+
+            foreach (Match table in Regex.Matches(text,
+                "\\[\\[project\\.authors\\]\\]([\\s\\S]*?)(?=\\n\\[|$)"))
             {
-                // [project] name itself is the first match; authors
-                // follow inside authors = [{name = ...}].
-                names.Add(match.Groups[1].Value);
+                var name = TomlString(table.Groups[1].Value, "name");
+                if (name.Length > 0 && authorNames.Contains(name) == false)
+                {
+                    authorNames.Add(name);
+                }
             }
 
+            if (authorNames.Count > 0)
+            {
+                return string.Join(", ", authorNames.ToArray());
+            }
+
+            var project = ExtractTomlSection(text, "project");
             var authorsAt = project.IndexOf("authors", StringComparison.Ordinal);
             if (authorsAt < 0)
             {
@@ -1707,10 +1900,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var tail = project.Substring(authorsAt);
-            var authorNames = new List<string>();
             foreach (Match match in Regex.Matches(tail, "name\\s*=\\s*\"([^\"]*)\""))
             {
-                authorNames.Add(match.Groups[1].Value);
+                if (authorNames.Contains(match.Groups[1].Value) == false)
+                {
+                    authorNames.Add(match.Groups[1].Value);
+                }
             }
 
             return string.Join(", ", authorNames.ToArray());
