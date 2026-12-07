@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -831,8 +831,6 @@
         </Setter>
     </Style>
     <Style TargetType="{x:Type ComboBox}">
-        <Setter Property="MaxDropDownHeight"
-                Value="300" />
         <Setter Property="Background"
                 Value="{StaticResource TjControlBackground}" />
         <Setter Property="Foreground"
@@ -1102,20 +1100,15 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <!-- ScrollBar (TJRitz fork, 2026-11-30; visibility pass
-         2026-12-06): no theme defined a ScrollBar style, so every
-         scrollbar — the open-dropdown one included — was plain
-         white OS chrome. The first themed pass read too subtle in
-         dark themes (Terry: "where is the fucking scroll bar?"):
-         the thumb shrank to a 14px nub in TjSurfaceMuted on a
-         TjSurface track. Now the track is a bordered channel, the
-         thumb is TjAccentDark with a TjAccent edge (TjAccent on
-         hover and while dragging), never shorter than 30px, and
-         the line buttons sit on TjSurfaceMuted. 14px wide, the
-         same width as the OS bar it replaces. One PART_Track
-         serves both orientations: the Orientation trigger
-         re-attaches the parts to rows/columns and swaps the
-         commands, arrow styles and thumb minimums. -->
+    <!-- ScrollBar (TJRitz fork, 2026-11-30): no theme defined a
+         ScrollBar style, so every scrollbar — the open-dropdown one
+         included — was plain white OS chrome. Track is the theme
+         surface, thumb is rounded TjSurfaceMuted (TjButtonHover on
+         hover, TjAccentDark while dragging), line buttons are themed
+         TjText arrows. 14px, the same width as the OS bar it replaces.
+         One PART_Track serves both orientations: the Orientation
+         trigger re-attaches the parts to rows/columns and swaps the
+         commands and arrow styles. -->
     <Style x:Key="TjScrollBarPageButtonStyle"
            TargetType="{x:Type RepeatButton}">
         <Setter Property="Background"
@@ -1133,28 +1126,28 @@
     <Style x:Key="TjScrollBarThumbStyle"
            TargetType="{x:Type Thumb}">
         <Setter Property="Background"
-                Value="{DynamicResource TjAccent}" />
+                Value="{DynamicResource TjSurfaceMuted}" />
         <Setter Property="BorderBrush"
-                Value="{DynamicResource TjAccent}" />
+                Value="{DynamicResource TjBorder}" />
         <Setter Property="BorderThickness"
                 Value="1" />
         <Setter Property="MinWidth"
                 Value="14" />
         <Setter Property="MinHeight"
-                Value="30" />
+                Value="14" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Thumb}">
                     <Border Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="6"
+                            CornerRadius="7"
                             SnapsToDevicePixels="True" />
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver"
                                  Value="True">
                             <Setter Property="Background"
-                                    Value="{DynamicResource TjAccent}" />
+                                    Value="{DynamicResource TjButtonHover}" />
                         </Trigger>
                         <Trigger Property="IsDragging"
                                  Value="True">
@@ -1169,7 +1162,7 @@
     <Style x:Key="TjScrollBarLineUpButtonStyle"
            TargetType="{x:Type RepeatButton}">
         <Setter Property="Background"
-                Value="{DynamicResource TjSurfaceMuted}" />
+                Value="{DynamicResource TjSurface}" />
         <Setter Property="Foreground"
                 Value="{DynamicResource TjText}" />
         <Setter Property="Focusable"
@@ -1190,13 +1183,13 @@
                                  Value="True">
                             <Setter TargetName="Border"
                                     Property="Background"
-                                    Value="{DynamicResource TjButtonHover}" />
+                                    Value="{DynamicResource TjSurfaceMuted}" />
                         </Trigger>
                         <Trigger Property="IsPressed"
                                  Value="True">
                             <Setter TargetName="Border"
                                     Property="Background"
-                                    Value="{DynamicResource TjAccentDark}" />
+                                    Value="{DynamicResource TjButtonHover}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1206,7 +1199,7 @@
     <Style x:Key="TjScrollBarLineDownButtonStyle"
            TargetType="{x:Type RepeatButton}">
         <Setter Property="Background"
-                Value="{DynamicResource TjSurfaceMuted}" />
+                Value="{DynamicResource TjSurface}" />
         <Setter Property="Foreground"
                 Value="{DynamicResource TjText}" />
         <Setter Property="Focusable"
@@ -1227,13 +1220,13 @@
                                  Value="True">
                             <Setter TargetName="Border"
                                     Property="Background"
-                                    Value="{DynamicResource TjButtonHover}" />
+                                    Value="{DynamicResource TjSurfaceMuted}" />
                         </Trigger>
                         <Trigger Property="IsPressed"
                                  Value="True">
                             <Setter TargetName="Border"
                                     Property="Background"
-                                    Value="{DynamicResource TjAccentDark}" />
+                                    Value="{DynamicResource TjButtonHover}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1243,7 +1236,7 @@
     <Style x:Key="TjScrollBarLineLeftButtonStyle"
            TargetType="{x:Type RepeatButton}">
         <Setter Property="Background"
-                Value="{DynamicResource TjSurfaceMuted}" />
+                Value="{DynamicResource TjSurface}" />
         <Setter Property="Foreground"
                 Value="{DynamicResource TjText}" />
         <Setter Property="Focusable"
@@ -1264,13 +1257,13 @@
                                  Value="True">
                             <Setter TargetName="Border"
                                     Property="Background"
-                                    Value="{DynamicResource TjButtonHover}" />
+                                    Value="{DynamicResource TjSurfaceMuted}" />
                         </Trigger>
                         <Trigger Property="IsPressed"
                                  Value="True">
                             <Setter TargetName="Border"
                                     Property="Background"
-                                    Value="{DynamicResource TjAccentDark}" />
+                                    Value="{DynamicResource TjButtonHover}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1280,7 +1273,7 @@
     <Style x:Key="TjScrollBarLineRightButtonStyle"
            TargetType="{x:Type RepeatButton}">
         <Setter Property="Background"
-                Value="{DynamicResource TjSurfaceMuted}" />
+                Value="{DynamicResource TjSurface}" />
         <Setter Property="Foreground"
                 Value="{DynamicResource TjText}" />
         <Setter Property="Focusable"
@@ -1301,13 +1294,13 @@
                                  Value="True">
                             <Setter TargetName="Border"
                                     Property="Background"
-                                    Value="{DynamicResource TjButtonHover}" />
+                                    Value="{DynamicResource TjSurfaceMuted}" />
                         </Trigger>
                         <Trigger Property="IsPressed"
                                  Value="True">
                             <Setter TargetName="Border"
                                     Property="Background"
-                                    Value="{DynamicResource TjAccentDark}" />
+                                    Value="{DynamicResource TjButtonHover}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1320,11 +1313,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ScrollBar}">
-                    <Border Background="{TemplateBinding Background}"
-                            BorderBrush="{DynamicResource TjBorder}"
-                            BorderThickness="1"
-                            SnapsToDevicePixels="True">
-                        <Grid SnapsToDevicePixels="True">
+                    <Grid Background="{TemplateBinding Background}"
+                          SnapsToDevicePixels="True">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
@@ -1357,8 +1347,7 @@
                                               Command="ScrollBar.PageDownCommand" />
                             </Track.IncreaseRepeatButton>
                             <Track.Thumb>
-                                <Thumb x:Name="PART_Thumb"
-                                       Style="{StaticResource TjScrollBarThumbStyle}" />
+                                <Thumb Style="{StaticResource TjScrollBarThumbStyle}" />
                             </Track.Thumb>
                         </Track>
                         <RepeatButton x:Name="PART_LineDownButton"
@@ -1368,8 +1357,7 @@
                                       Height="14"
                                       Style="{StaticResource TjScrollBarLineDownButtonStyle}"
                                       Command="ScrollBar.LineDownCommand" />
-                        </Grid>
-                    </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Orientation"
                                  Value="Horizontal">
@@ -1397,12 +1385,6 @@
                             <Setter TargetName="PART_Track"
                                     Property="IsDirectionReversed"
                                     Value="False" />
-                            <Setter TargetName="PART_Thumb"
-                                    Property="MinWidth"
-                                    Value="30" />
-                            <Setter TargetName="PART_Thumb"
-                                    Property="MinHeight"
-                                    Value="14" />
                             <Setter TargetName="PageUpButton"
                                     Property="Command"
                                     Value="ScrollBar.PageLeftCommand" />
@@ -1469,7 +1451,10 @@
                                 Grid.Row="1"
                                 Height="6"
                                 Margin="9,0"
-                                Background="{TemplateBinding Background}"
+                                Background="{DynamicResource TjTextMuted}"
+                                Opacity="0.45"
+                                BorderBrush="{DynamicResource TjBorder}"
+                                BorderThickness="1"
                                 CornerRadius="3"
                                 VerticalAlignment="Center"
                                 SnapsToDevicePixels="True" />
@@ -1549,6 +1534,12 @@
                         </Track>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelectionRangeEnabled"
+                                 Value="True">
+                            <Setter TargetName="PART_SelectionRange"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
                         <Trigger Property="TickPlacement"
                                  Value="TopLeft">
                             <Setter TargetName="TopTick"
@@ -1620,7 +1611,10 @@
                                         Grid.Column="1"
                                         Width="6"
                                         Margin="0,9"
-                                        Background="{TemplateBinding Background}"
+                                        Background="{DynamicResource TjTextMuted}"
+                                Opacity="0.45"
+                                BorderBrush="{DynamicResource TjBorder}"
+                                BorderThickness="1"
                                         CornerRadius="3"
                                         HorizontalAlignment="Center"
                                         SnapsToDevicePixels="True" />
@@ -1702,6 +1696,12 @@
                                 </Track>
                             </Grid>
                             <ControlTemplate.Triggers>
+                                <Trigger Property="IsSelectionRangeEnabled"
+                                         Value="True">
+                                    <Setter TargetName="PART_SelectionRange"
+                                            Property="Visibility"
+                                            Value="Visible" />
+                                </Trigger>
                                 <Trigger Property="TickPlacement"
                                          Value="TopLeft">
                                     <Setter TargetName="TopTick"
@@ -2147,50 +2147,9 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <!-- GridSplitter (visibility pass 2026-12-06): the old style
-         only set Background, and the Backpack/Bank splitters'
-         local styles dropped even that — Terry saw stark white
-         stripes down both panels. The divider is a TjBorder
-         channel with an accent grip pill (TjAccent on hover) so
-         it reads as a draggable divider in every theme.
-         ResizeDirection Rows swaps the grip for horizontal
-         splitters. -->
     <Style TargetType="{x:Type GridSplitter}">
         <Setter Property="Background"
                 Value="{StaticResource TjBorder}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="{x:Type GridSplitter}">
-                    <Border Background="{TemplateBinding Background}"
-                            SnapsToDevicePixels="True">
-                        <Border x:Name="Grip"
-                                Width="3"
-                                Height="28"
-                                CornerRadius="1.5"
-                                Background="{StaticResource TjAccentDark}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver"
-                                 Value="True">
-                            <Setter TargetName="Grip"
-                                    Property="Background"
-                                    Value="{StaticResource TjAccent}" />
-                        </Trigger>
-                        <Trigger Property="ResizeDirection"
-                                 Value="Rows">
-                            <Setter TargetName="Grip"
-                                    Property="Width"
-                                    Value="28" />
-                            <Setter TargetName="Grip"
-                                    Property="Height"
-                                    Value="3" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
     </Style>
     <!-- Separator: the default template draws the line full-width with
          no margins. This one draws a 1px TjBorder line inset from the
