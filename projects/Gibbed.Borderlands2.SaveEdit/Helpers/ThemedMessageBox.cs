@@ -63,8 +63,19 @@ namespace Gibbed.Borderlands2.SaveEdit
                 window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
             }
 
-            window.ShowDialog();
-            return window.Result;
+            // Guard ShowDialog itself: if the themed window's layout throws
+            // (the same class of failure that reaches the unhandled-exception
+            // handler), fall back to the stock box so no themed-box call site
+            // can ever take the process down with it.
+            try
+            {
+                window.ShowDialog();
+                return window.Result;
+            }
+            catch
+            {
+                return System.Windows.MessageBox.Show(text, caption, button, icon, defaultResult);
+            }
         }
 
         public static MessageBoxResult Show(

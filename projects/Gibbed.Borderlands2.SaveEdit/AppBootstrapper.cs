@@ -212,11 +212,26 @@ Choose Cancel to show the error information.",
         {
             Execute.OnUIThread(() =>
             {
-                ThemedMessageBox.Show(
-                    $"An unhandled exception was thrown (press Ctrl+C to copy):\n\n{e.Exception}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                // Guard the error box itself: if showing it throws (e.g. the
+                // failing layout re-runs inside ShowDialog's nested loop),
+                // fall back to the stock box so the error is still seen
+                // instead of the process vanishing silently.
+                try
+                {
+                    ThemedMessageBox.Show(
+                        $"An unhandled exception was thrown (press Ctrl+C to copy):\n\n{e.Exception}",
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                }
+                catch
+                {
+                    MessageBox.Show(
+                        $"An unhandled exception was thrown (press Ctrl+C to copy):\n\n{e.Exception}",
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                }
             });
             Application.Shutdown(1);
         }
