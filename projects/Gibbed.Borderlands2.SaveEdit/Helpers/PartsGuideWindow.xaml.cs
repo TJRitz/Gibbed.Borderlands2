@@ -15,6 +15,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.DataContext = viewModel;
             ThemedWindowChrome.Apply(this, "Parts Guide");
             WheelScrolling.Enable(this);
+            // Save shortcuts (2026-12-08): Ctrl+S must save
+            // from here too - this window holds focus right
+            // after Apply, and the shell's handler never sees
+            // the keystroke. See ShellSaveShortcuts.
+            ShellSaveShortcuts.Attach(this);
         }
     }
 }

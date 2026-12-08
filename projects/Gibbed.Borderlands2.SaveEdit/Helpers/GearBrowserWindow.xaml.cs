@@ -20,6 +20,10 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             // Scroll from anywhere, same as the main window.
             WheelScrolling.Enable(this);
+            // Save shortcuts (2026-12-08): same fix as the
+            // Parts Guide - Ctrl+S from this window routes
+            // to the shell save. See ShellSaveShortcuts.
+            ShellSaveShortcuts.Attach(this);
         }
     }
 }
