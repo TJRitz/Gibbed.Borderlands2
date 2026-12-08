@@ -14,15 +14,18 @@ namespace Gibbed.Borderlands2.SaveEdit
 {
     internal sealed class PartsGuideEffect
     {
-        public string Text;
-        public bool Good;
-        public string Note;
+        // Properties, not fields: WPF bindings do not resolve
+        // public fields, which left names, effects and paints
+        // blank in build #643.
+        public string Text { get; set; }
+        public bool Good { get; set; }
+        public string Note { get; set; }
     }
 
     internal sealed class PartsGuideVariant : System.ComponentModel.INotifyPropertyChanged
     {
-        public string Manufacturer;
-        public string Thumb;
+        public string Manufacturer { get; set; }
+        public string Thumb { get; set; }
 
         private bool _IsSelected;
         public bool IsSelected
@@ -47,18 +50,18 @@ namespace Gibbed.Borderlands2.SaveEdit
 
     internal sealed class PartsGuideEntry
     {
-        public string Game;
-        public string Kind;
-        public string Path;
-        public string Slot;
-        public string Name;
-        public string Manufacturer;
-        public string Summary;
-        public string Thumb;
-        public List<PartsGuideEffect> Effects = new List<PartsGuideEffect>();
+        public string Game { get; set; }
+        public string Kind { get; set; }
+        public string Path { get; set; }
+        public string Slot { get; set; }
+        public string Name { get; set; }
+        public string Manufacturer { get; set; }
+        public string Summary { get; set; }
+        public string Thumb { get; set; }
+        public List<PartsGuideEffect> Effects { get; set; } = new List<PartsGuideEffect>();
         // Manufacturer paints this part can legally wear, standard
         // paint first. Empty when the part has no render.
-        public List<PartsGuideVariant> Variants = new List<PartsGuideVariant>();
+        public List<PartsGuideVariant> Variants { get; set; } = new List<PartsGuideVariant>();
 
         public string ManufacturerLine
         {

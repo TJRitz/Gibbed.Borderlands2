@@ -15,8 +15,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 {
     internal sealed class PartsGuideSlotChip : PropertyChangedBase
     {
-        public string Slot;
-        public string Label;
+        public string Slot { get; set; }
+        public string Label { get; set; }
         private bool _IsSelected;
         public bool IsSelected
         {
