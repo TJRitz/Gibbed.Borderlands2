@@ -1,0 +1,296 @@
+<!-- Parts Guide window (TJ Ritz's fork, 2026-12-06).
+     Slot chips + search on top, part grid on the left, detail
+     card with plain-words effects, legality verdict and Apply
+     on the right. All brushes are the Tj* theme resources. -->
+<Window x:Class="Gibbed.Borderlands2.SaveEdit.PartsGuideWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:c="http://www.caliburnproject.org"
+        xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
+        mc:Ignorable="d"
+        Title="Parts Guide"
+        Width="1060"
+        Height="700"
+        MinWidth="820"
+        MinHeight="520"
+        Background="{DynamicResource TjBackground}"
+        Foreground="{DynamicResource TjText}">
+    <Window.Resources>
+        <local:PartsGuideThumbConverter x:Key="PartsGuideThumbConverter" />
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Window.Resources>
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="380" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Slot chips -->
+        <ItemsControl Grid.Row="0"
+                      Grid.Column="0"
+                      Grid.ColumnSpan="3"
+                      ItemsSource="{Binding Path=SlotChips}"
+                      Margin="0,0,0,8">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Content="{Binding Path=Label}"
+                            Margin="0,0,6,6"
+                            Padding="10,4"
+                            c:Message.Attach="[Event Click] = [Action SelectSlot($dataContext)]">
+                        <Button.Style>
+                            <Style TargetType="Button"
+                                   BasedOn="{StaticResource {x:Type Button}}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Path=IsSelected}"
+                                                 Value="True">
+                                        <Setter Property="Background"
+                                                Value="{DynamicResource TjAccent}" />
+                                        <Setter Property="Foreground"
+                                                Value="{DynamicResource TjSelectionText}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Search -->
+        <Grid Grid.Row="1"
+              Grid.Column="0"
+              Grid.ColumnSpan="3"
+              Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0"
+                       Text="Search Parts:"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0" />
+            <TextBox Grid.Column="1"
+                     Text="{Binding Path=SearchText, UpdateSourceTrigger=PropertyChanged}"
+ />
+            <TextBlock Grid.Column="2"
+                       Text="{Binding Path=CountLine}"
+                       VerticalAlignment="Center"
+                       Margin="8,0,0,0"
+                       Foreground="{DynamicResource TjTextMuted}" />
+        </Grid>
+
+        <!-- Part grid -->
+        <ListBox Grid.Row="2"
+                 Grid.Column="0"
+                 ItemsSource="{Binding Path=VisibleParts}"
+                 SelectedItem="{Binding Path=SelectedPart}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="72" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0"
+                                Width="64"
+                                Height="64"
+                                CornerRadius="6"
+                                Background="{DynamicResource TjSurfaceMuted}"
+                                BorderBrush="{DynamicResource TjBorder}"
+                                BorderThickness="1">
+                            <Grid>
+                                <TextBlock Text="{Binding Path=Slot}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           FontSize="10"
+                                           Foreground="{DynamicResource TjTextMuted}" />
+                                <Image Source="{Binding Path=Thumb, Converter={StaticResource PartsGuideThumbConverter}}"
+                                       Stretch="Uniform" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="1"
+                                    Margin="8,0,0,0">
+                            <TextBlock Text="{Binding Path=Name}"
+                                       FontWeight="Bold"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Path=ManufacturerLine}"
+                                       Foreground="{DynamicResource TjTextMuted}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Path=Summary}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Detail card -->
+        <ScrollViewer Grid.Row="2"
+                      Grid.Column="2"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel Visibility="{Binding Path=HasSelection, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Border CornerRadius="6"
+                        Background="{DynamicResource TjSurfaceMuted}"
+                        BorderBrush="{DynamicResource TjBorder}"
+                        BorderThickness="1"
+                        Height="220"
+                        Margin="0,0,0,10">
+                    <Grid>
+                        <TextBlock Text="{Binding Path=SelectedPart.Slot}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TjTextMuted}" />
+                        <Image Source="{Binding Path=DetailThumb, Converter={StaticResource PartsGuideThumbConverter}}"
+                               Stretch="Uniform" />
+                    </Grid>
+                </Border>
+                <StackPanel Visibility="{Binding Path=HasVariants, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            Margin="0,0,0,10">
+                    <TextBlock Text="Manufacturer Paints"
+                               FontWeight="Bold"
+                               Margin="0,0,0,2" />
+                    <TextBlock Text="The same part in every manufacturer's paint it can legally wear. Pick one to preview it big."
+                               Foreground="{DynamicResource TjTextMuted}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding Path=SelectedPart.Variants}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Margin="0,0,6,6"
+                                        Padding="4"
+                                        c:Message.Attach="[Event Click] = [Action SelectVariant($dataContext)]">
+                                    <Button.Style>
+                                        <Style TargetType="Button"
+                                               BasedOn="{StaticResource {x:Type Button}}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Path=IsSelected}"
+                                                             Value="True">
+                                                    <Setter Property="BorderBrush"
+                                                            Value="{DynamicResource TjAccent}" />
+                                                    <Setter Property="BorderThickness"
+                                                            Value="2" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Width="76">
+                                        <Border Width="64"
+                                                Height="64"
+                                                CornerRadius="6"
+                                                Background="{DynamicResource TjSurfaceMuted}"
+                                                BorderBrush="{DynamicResource TjBorder}"
+                                                BorderThickness="1"
+                                                HorizontalAlignment="Center">
+                                            <Image Source="{Binding Path=Thumb, Converter={StaticResource PartsGuideThumbConverter}}"
+                                                   Stretch="Uniform" />
+                                        </Border>
+                                        <TextBlock Text="{Binding Path=Manufacturer}"
+                                                   HorizontalAlignment="Center"
+                                                   TextAlignment="Center"
+                                                   TextWrapping="Wrap"
+                                                   FontSize="11"
+                                                   Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <TextBlock Text="{Binding Path=SelectedPart.Name}"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Path=DetailManufacturerLine}"
+                           Foreground="{DynamicResource TjTextMuted}"
+                           Margin="0,2,0,8" />
+                <TextBlock Text="What It Does"
+                           FontWeight="Bold"
+                           Margin="0,0,0,4" />
+                <ItemsControl ItemsSource="{Binding Path=SelectedPart.Effects}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,0,0,2">
+                                <TextBlock Text="{Binding Path=Text}"
+                                           TextWrapping="Wrap">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Path=Good}"
+                                                             Value="True">
+                                                    <Setter Property="Foreground"
+                                                            Value="{DynamicResource TjAccentText}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Path=Good}"
+                                                             Value="False">
+                                                    <Setter Property="Foreground"
+                                                            Value="{DynamicResource TjWarning}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="{Binding Path=Note}"
+                                           Foreground="{DynamicResource TjTextMuted}"
+                                           FontSize="11"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding Path=SelectedPart.Summary}"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap" />
+                <Border CornerRadius="6"
+                        Background="{DynamicResource TjSurface}"
+                        BorderBrush="{DynamicResource TjBorder}"
+                        BorderThickness="1"
+                        Padding="8"
+                        Margin="0,10,0,0">
+                    <TextBlock Text="{Binding Path=LegalityLine}"
+                               TextWrapping="Wrap" />
+                </Border>
+                <StackPanel Orientation="Horizontal"
+                            Margin="0,12,0,0">
+                    <Button Content="Apply To Item"
+                            Padding="12,5"
+                            IsEnabled="{Binding Path=CanApply}"
+                            c:Message.Attach="[Event Click] = [Action ApplySelected()]" />
+                    <Button Content="Look Up Online"
+                            Padding="12,5"
+                            Margin="8,0,0,0"
+                            c:Message.Attach="[Event Click] = [Action OpenOnlineLookup()]" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Status -->
+        <TextBlock Grid.Row="3"
+                   Grid.Column="0"
+                   Grid.ColumnSpan="3"
+                   Text="{Binding Path=StatusLine}"
+                   Foreground="{DynamicResource TjTextMuted}"
+                   TextWrapping="Wrap"
+                   Margin="0,10,0,0" />
+    </Grid>
+</Window>
