@@ -23,6 +23,8 @@
     <EmbeddedResource Include="Resources\Bl1\stock-and-custom-weapons.json" />
     <EmbeddedResource Include="Resources\Bl1\other-parts.json" />
     <EmbeddedResource Include="Resources\Bl1\quests.json" />
+    <EmbeddedResource Include="Resources\parts-catalog.json" />
+    <EmbeddedResource Include="Resources\PartThumbs\*.png" />
     <EmbeddedResource Include="Resources\SkillIcons\skill-icons.json" />
     <EmbeddedResource Include="Resources\SkillIcons\bl1.png" />
     <EmbeddedResource Include="Resources\SkillIcons\bl2.png" />
