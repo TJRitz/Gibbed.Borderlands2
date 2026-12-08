@@ -94,6 +94,9 @@
     <EmbeddedResource Include="../Gibbed.Borderlands2.GameInfo/Resources/Bl1/*.json">
       <LogicalName>Gibbed.Borderlands2.GameInfo.Resources.Bl1.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="../Gibbed.Borderlands2.GameInfo/Resources/PartThumbs/*.png">
+      <LogicalName>Gibbed.Borderlands2.GameInfo.Resources.PartThumbs.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="../Gibbed.Borderlands2.SaveEdit/Resources/HugeBackpackFix/__init__.py">
       <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.HugeBackpackFix.__init__.py</LogicalName>
     </EmbeddedResource>
