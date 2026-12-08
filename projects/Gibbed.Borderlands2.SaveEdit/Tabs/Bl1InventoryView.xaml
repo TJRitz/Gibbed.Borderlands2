@@ -230,12 +230,19 @@
                                Foreground="{DynamicResource TjTextMuted}"
                                TextWrapping="Wrap"
                                Margin="0,6,0,0" />
-                    <Button Content="Apply Best Legal Build"
-                            Margin="0,6,0,0"
-                            Padding="12,5"
-                            HorizontalAlignment="Left"
-                            Visibility="{Binding Path=ShowGodRoll, Converter={StaticResource BooleanToVisibilityConverter1}, FallbackValue=Collapsed}"
-                            cal:Message.Attach="[Event Click] = [Action ApplyBestLegalBuild]" />
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,6,0,0">
+                        <Button Content="Apply Best Legal Build"
+                                Padding="12,5"
+                                HorizontalAlignment="Left"
+                                Visibility="{Binding Path=ShowGodRoll, Converter={StaticResource BooleanToVisibilityConverter1}, FallbackValue=Collapsed}"
+                                cal:Message.Attach="[Event Click] = [Action ApplyBestLegalBuild]" />
+                        <Button Content="Parts Guide"
+                                Padding="12,5"
+                                Margin="8,0,0,0"
+                                HorizontalAlignment="Left"
+                                cal:Message.Attach="[Event Click] = [Action OpenPartsGuide]" />
+                    </StackPanel>
                 </StackPanel>
             </GroupBox>
         </StackPanel>

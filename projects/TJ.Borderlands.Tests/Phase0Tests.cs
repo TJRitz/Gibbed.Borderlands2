@@ -33,6 +33,7 @@ internal static partial class Program
         RunPhase0LayoutCensusTests();
         RunPhase0EngineSyntheticTests();
         RunFix11Tests();
+        RunPartsGuideTests();
     }
 
     // ---- Checklist #1: dialogs ----

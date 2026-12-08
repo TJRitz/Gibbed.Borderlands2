@@ -430,13 +430,19 @@
                                    Foreground="{DynamicResource TjTextMuted}"
                                    TextWrapping="Wrap"
                                    Margin="0,6,0,0" />
-                        <Button Content="Apply Best Legal Build"
-                                Margin="0,8,0,0"
-                                HorizontalAlignment="Left"
-                                Visibility="{Binding Path=SelectedSlot.ShowGodRoll, Converter={StaticResource BooleanToVisibilityConverter1}, FallbackValue=Collapsed}"
-                                >
-                            <c:Message.Attach>ApplyBestLegalBuild</c:Message.Attach>
-                        </Button>
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,8,0,0">
+                            <Button Content="Apply Best Legal Build"
+                                    HorizontalAlignment="Left"
+                                    Visibility="{Binding Path=SelectedSlot.ShowGodRoll, Converter={StaticResource BooleanToVisibilityConverter1}, FallbackValue=Collapsed}">
+                                <c:Message.Attach>ApplyBestLegalBuild</c:Message.Attach>
+                            </Button>
+                            <Button Content="Parts Guide"
+                                    Margin="8,0,0,0"
+                                    HorizontalAlignment="Left">
+                                <c:Message.Attach>OpenPartsGuide</c:Message.Attach>
+                            </Button>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
                 <ScrollViewer Padding="4"

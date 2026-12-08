@@ -2076,6 +2076,42 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Added 2026-12-06: the Parts Guide for bank gear —
+        // same window and apply path as the backpack side.
+        public void OpenPartsGuide()
+        {
+            var game = GameModules.Current.Kind == GameKind.PreSequel ? "TPS" : "BL2";
+            PartsGuideViewModel viewModel;
+            var weapon = this.SelectedSlot as BaseWeaponViewModel;
+            var item = this.SelectedSlot as BaseItemViewModel;
+            if (weapon != null)
+            {
+                viewModel = new PartsGuideViewModel(
+                    game, "weapon",
+                    weapon.BaseSlot as Gibbed.Borderlands2.FileFormats.Items.BaseWeapon,
+                    null, "Barrel",
+                    (slot, path) => weapon.ApplyGuidePart(slot, path));
+            }
+            else if (item != null)
+            {
+                viewModel = new PartsGuideViewModel(
+                    game, "item", null,
+                    item.BaseSlot as Gibbed.Borderlands2.FileFormats.Items.BaseItem,
+                    "Alpha",
+                    (slot, path) => item.ApplyGuidePart(slot, path));
+            }
+            else
+            {
+                viewModel = new PartsGuideViewModel(
+                    game, "weapon", null, null, "Barrel", null);
+            }
+            var window = new PartsGuideWindow(viewModel)
+            {
+                Owner = Application.Current.MainWindow,
+            };
+            window.Show();
+        }
+
         // Added 2026-12-01: the weapon/item browser window. Add
         // actions land through the same slot paths as the pickers.
         public void OpenGearBrowser()

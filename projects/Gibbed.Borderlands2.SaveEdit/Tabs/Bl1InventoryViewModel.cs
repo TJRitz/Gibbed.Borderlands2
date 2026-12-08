@@ -704,6 +704,44 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.RefreshStatCard();
         }
 
+        // Parts Guide (2026-12-06): BL1 catalog in the same
+        // window; apply maps the catalog slot name to the
+        // slot index and lands through OnPartChanged, then
+        // rebuilds the slot editors so dropdowns show it.
+        public void OpenPartsGuide()
+        {
+            var isWeapon = this._SelectedRow == null || this._SelectedRow.IsWeapon;
+            var viewModel = new PartsGuideViewModel(
+                "BL1", isWeapon == true ? "weapon" : "item",
+                null, null, isWeapon == true ? "Barrel" : "Body",
+                this.ApplyGuidePart);
+            var window = new PartsGuideWindow(viewModel)
+            {
+                Owner = System.Windows.Application.Current.MainWindow,
+            };
+            window.Show();
+        }
+
+        private void ApplyGuidePart(string slot, string path)
+        {
+            if (this._SelectedRow == null)
+            {
+                return;
+            }
+            var names = this._SelectedRow.IsWeapon == true
+                ? Bl1Data.WeaponSlotNames
+                : Bl1Data.ItemSlotNames;
+            for (var i = 0; i < names.Length; i++)
+            {
+                if (string.Equals(names[i], slot, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    this.OnPartChanged(i, path);
+                    this.RebuildSlotEditors();
+                    return;
+                }
+            }
+        }
+
         public void DuplicateSelected()
         {
             if (this._SelectedRow == null)

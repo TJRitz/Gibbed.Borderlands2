@@ -239,6 +239,28 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Parts Guide apply (2026-12-06): sets one part slot
+        // from the guide through the same setters as the
+        // dropdowns, so stats, verdict and dirty marking all
+        // refresh the usual way. Out-of-pool parts apply too —
+        // the guide shows the hybrid warning, the editor does
+        // not block (warn-only rule).
+        public void ApplyGuidePart(string slot, string path)
+        {
+            switch (slot)
+            {
+                case "Body": this.BodyPart = path; break;
+                case "Grip": this.GripPart = path; break;
+                case "Barrel": this.BarrelPart = path; break;
+                case "Sight": this.SightPart = path; break;
+                case "Stock": this.StockPart = path; break;
+                case "Elemental": this.ElementalPart = path; break;
+                case "Accessory1": this.Accessory1Part = path; break;
+                case "Accessory2": this.Accessory2Part = path; break;
+                case "Material": this.MaterialPart = path; break;
+            }
+        }
+
         private void RefreshStats()
         {
             this.StatLines.Clear();

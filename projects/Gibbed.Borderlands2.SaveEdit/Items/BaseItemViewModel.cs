@@ -179,6 +179,25 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
+        // Parts Guide apply (2026-12-06): one part slot from
+        // the guide through the usual setters (warn-only for
+        // out-of-pool parts, like the weapon side).
+        public void ApplyGuidePart(string slot, string path)
+        {
+            switch (slot)
+            {
+                case "Alpha": this.AlphaPart = path; break;
+                case "Beta": this.BetaPart = path; break;
+                case "Gamma": this.GammaPart = path; break;
+                case "Delta": this.DeltaPart = path; break;
+                case "Epsilon": this.EpsilonPart = path; break;
+                case "Zeta": this.ZetaPart = path; break;
+                case "Eta": this.EtaPart = path; break;
+                case "Theta": this.ThetaPart = path; break;
+                case "Material": this.MaterialPart = path; break;
+            }
+        }
+
         private void RefreshStats()
         {
             this.StatLines.Clear();

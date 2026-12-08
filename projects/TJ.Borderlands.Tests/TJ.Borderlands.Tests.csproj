@@ -37,6 +37,7 @@
     <Compile Include="Program.cs" />
     <Compile Include="Phase0Tests.cs" />
     <Compile Include="Fix11Tests.cs" />
+    <Compile Include="PartsGuideTests.cs" />
     <Compile Include="RepoPaths.cs" />
     <Compile Include="Stubs.cs" />
     <Compile Include="LayoutLint.cs" />
