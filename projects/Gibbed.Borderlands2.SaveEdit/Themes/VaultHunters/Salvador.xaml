@@ -78,9 +78,9 @@
     <SolidColorBrush x:Key="TjBorder"
                      Color="#5F310A" />
     <SolidColorBrush x:Key="TjSelection"
-                     Color="#ED7A1A" />
+                     Color="#F08A35" />
     <SolidColorBrush x:Key="TjSelectionText"
-                     Color="#FFFFFF" />
+                     Color="#FBFBFB" />
 
     <!-- Controls -->
     <SolidColorBrush x:Key="TjButtonBackground"
@@ -88,15 +88,15 @@
     <SolidColorBrush x:Key="TjButtonHover"
                      Color="#4C2708" />
     <SolidColorBrush x:Key="TjControlBackground"
-                     Color="#391D06" />
+                     Color="#4B2708" />
 
     <!-- System highlight brushes, pointed at the accent so controls that
          still use the OS highlight (right-click menus) match the theme
          instead of showing the default blue. -->
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"
-                     Color="#E87722" />
+                     Color="#F08A35" />
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"
-                     Color="#FFFFFF" />
+                     Color="#FBFBFB" />
 
     <!-- Shared styles (identical in all five theme files). -->
     <!-- Plain textbox for the ComboBox's editable part: no border of its

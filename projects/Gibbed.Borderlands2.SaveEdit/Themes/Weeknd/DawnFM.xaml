@@ -48,7 +48,7 @@
     <SolidColorBrush x:Key="TjSurfaceMuted"
                      Color="#161D22" />
     <SolidColorBrush x:Key="TjText"
-                     Color="#5A7A8C" />
+                     Color="#628498" />
     <SolidColorBrush x:Key="TjTextMuted"
                      Color="#888787" />
     <SolidColorBrush x:Key="TjDisabledText"
@@ -70,9 +70,9 @@
     <SolidColorBrush x:Key="TjBorder"
                      Color="#313030" />
     <SolidColorBrush x:Key="TjSelection"
-                     Color="#5A7A8C" />
+                     Color="#67899D" />
     <SolidColorBrush x:Key="TjSelectionText"
-                     Color="#FFFFFF" />
+                     Color="#FBFBFB" />
 
     <!-- Controls -->
     <SolidColorBrush x:Key="TjButtonBackground"
@@ -86,9 +86,9 @@
          still use the OS highlight (right-click menus) match the theme
          instead of showing the default blue. -->
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"
-                     Color="#5A7A8C" />
+                     Color="#67899D" />
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"
-                     Color="#FFFFFF" />
+                     Color="#FBFBFB" />
 
     <!-- Frosted-glass tint (Terry's glass UI): the theme accent at 30%
          opacity, laid over the era photo in the outer frame so Abel shows
@@ -98,7 +98,7 @@
     <FontFamily x:Key="TjTitleFont">pack://application:,,,/Themes/Weeknd/Fonts/#Klarissa</FontFamily>
     <FontWeight x:Key="TjTitleFontWeight">Normal</FontWeight>
     <SolidColorBrush x:Key="TjBackgroundImage"
-                     Color="#0E1215" />
+                     Color="#141B21" />
 
     <!-- Shared styles: the full modern control templates (rounded corners,
          hover/pressed feedback, accent focus rings), shared with the five

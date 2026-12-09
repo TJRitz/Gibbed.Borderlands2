@@ -83,7 +83,7 @@
     <SolidColorBrush x:Key="TjAccent"
                      Color="#DF96FF" />
     <SolidColorBrush x:Key="TjAccentText"
-                     Color="#0A0618" />
+                     Color="#0D081E" />
     <SolidColorBrush x:Key="TjAccentDark"
                      Color="#9C69B2" />
     <!-- Warning triangles (illegal-part flags) in the location warning colour. -->
@@ -99,11 +99,11 @@
     <SolidColorBrush x:Key="TjSelection"
                      Color="#4DE8FF" />
     <SolidColorBrush x:Key="TjSelectionText"
-                     Color="#0A0618" />
+                     Color="#100A24" />
 
     <!-- Controls -->
     <SolidColorBrush x:Key="TjButtonBackground"
-                     Color="#1E1A2A" />
+                     Color="#282236" />
     <SolidColorBrush x:Key="TjButtonHover"
                      Color="#2C586A" />
     <SolidColorBrush x:Key="TjControlBackground"
@@ -113,13 +113,13 @@
          still use the OS highlight (right-click menus) match the theme
          instead of showing the default blue. -->
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"
-                     Color="#DF96FF" />
+                     Color="#4DE8FF" />
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"
-                     Color="#0A0618" />
+                     Color="#100A24" />
 
     <!-- Solid backdrop in the theme background colour (ShellView backdrop border). -->
     <SolidColorBrush x:Key="TjBackgroundImage"
-                     Color="#0A0618" />
+                     Color="#100927" />
 
     <!-- Shared styles: the full modern control templates (rounded corners,
          hover/pressed feedback, accent focus rings), identical to

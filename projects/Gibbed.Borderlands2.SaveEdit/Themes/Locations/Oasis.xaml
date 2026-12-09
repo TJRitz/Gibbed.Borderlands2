@@ -95,11 +95,11 @@
     <SolidColorBrush x:Key="TjSelection"
                      Color="#5EEAD4" />
     <SolidColorBrush x:Key="TjSelectionText"
-                     Color="#101010" />
+                     Color="#141414" />
 
     <!-- Controls -->
     <SolidColorBrush x:Key="TjButtonBackground"
-                     Color="#2A231C" />
+                     Color="#362D24" />
     <SolidColorBrush x:Key="TjButtonHover"
                      Color="#3A5F53" />
     <SolidColorBrush x:Key="TjControlBackground"
@@ -109,13 +109,13 @@
          still use the OS highlight (right-click menus) match the theme
          instead of showing the default blue. -->
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"
-                     Color="#F0B45A" />
+                     Color="#5EEAD4" />
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"
-                     Color="#101010" />
+                     Color="#141414" />
 
     <!-- Solid backdrop in the theme background colour (ShellView backdrop border). -->
     <SolidColorBrush x:Key="TjBackgroundImage"
-                     Color="#171008" />
+                     Color="#25190E" />
 
     <!-- Shared styles: the full modern control templates (rounded corners,
          hover/pressed feedback, accent focus rings), identical to
