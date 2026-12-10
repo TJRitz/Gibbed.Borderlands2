@@ -193,7 +193,11 @@
                     </TextBlock>
                     <TextBlock Text="Dropdown menus always open inside the window" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                        <Run Text="— A dropdown could render outside the editor window — the section menu at the screen's top-left corner instead of under its button. Every dropdown now places its menu inside the window: below the button when it fits, flipped above when it doesn't, shifted sideways at the edges." />
+                        <Run Text="— A dropdown could render outside the editor window — the section menu at the screen's top-left corner instead of under its button. Every dropdown now places its menu inside the window: below the button when it fits, flipped above when it doesn't, shifted sideways at the edges. The Sync All cap menu is clamped the same way, so it no longer runs past the window's right edge." />
+                    </TextBlock>
+                    <TextBlock Text="Every theme colour is its own colour now" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— All 130 themes were audited brush by brush: no two brushes in a theme share a colour value anymore, so selections, hovers and accents each read as themselves instead of blending into one another." />
                     </TextBlock>
                     <TextBlock Text="The Character page's General panel loads again" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">

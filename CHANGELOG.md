@@ -8,12 +8,13 @@ those lines into that version's section.
 
 ## [Unreleased]
 
-## [1.4.3] - Unreleased
+## [1.4.3] - 2026-12-10
 
 ### Fixed
 - **Maximizing the editor no longer covers the Windows taskbar.** With an auto-hide taskbar, the maximized editor window ran a few pixels past the bottom of the screen, sitting on top of the taskbar's reveal strip — the taskbar could not be summoned while the editor was up. Maximize now stops at the work area: on auto-hide taskbars the window leaves the reveal strip uncovered on whichever edge the taskbar lives, and with a pinned taskbar it stops at the work area like every other app. Restore returns the window to exactly where it was, and the maximize/restore button, double-clicking the title bar and Win+Up all take the same path.
-- **Dropdown menus always open inside the window.** A dropdown could render outside the editor window — the section menu appeared at the screen's top-left corner instead of under its button — when its window was inactive or mid-layout, and a plain drop-down could run past the window's edges near a border. Every dropdown now places its menu inside the owner window: below the button when it fits, flipped above when it doesn't, and shifted sideways at the window edges.
+- **Dropdown menus always open inside the window.** A dropdown could render outside the editor window — the section menu appeared at the screen's top-left corner instead of under its button — when its window was inactive or mid-layout, and a plain drop-down could run past the window's edges near a border. Every dropdown now places its menu inside the owner window: below the button when it fits, flipped above when it doesn't, and shifted sideways at the window edges. The Sync All cap menu is clamped the same way — it no longer runs past the window's right edge.
 - **The Character page's General panel loads again.** It failed with "PropertyMetadata is already registered for type 'ComboBox'" and showed an error card instead of the save fields: the dropdown height cap was registered against the stock ComboBox type, which WPF refuses because ComboBox owns that property's registration. The cap registers on the editor's own dropdown type now, with the same 300-pixel cap applied to plain dropdowns as they load — same behavior, no failed panels.
+- **Every theme colour is its own colour now.** All 130 themes were audited brush by brush: no two brushes in a theme share a hex value anymore, so selections, hovers and accents each read as themselves instead of blending into one another.
 - **Browse Mods installs every zip shape the database ships.** Some mods (Dedicated Drops among them) pack their files inside a game-folder tree or a `.sdkmod` inside the zip, and the installer only recognized flat layouts — those installs failed with 'no __init__.py'. The installer now finds the mod by its markers at any depth: game-tree zips merge into the game folder, `.sdkmod` files inside zips drop into sdk_mods, nested and bundled mods each land in their own folder. Backups, rollback and the honest failure for zips with no mod are unchanged.
 - **Multi-game mods list once in Browse Mods.** EnemyBalancer (and any mod in both databases) appeared twice; duplicates now merge into one row carrying every game the mod supports.
 - **SDK mod settings show their real values.** Spawn Multiplier's sliders read 0 and its Spawn Limit dropdown was blank: mods that declare options in decorator form (`value=4, min_value=1, max_value=25`, `choices=list(SpawnLimitType)`) had only their positional arguments read, so defaults, ranges and enum choices never loaded. Keyword values, ranges and enum choice lists now parse, a saved settings value still wins over the declared default, and a missing saved value falls back to that default instead of 0 or blank. Enum choices read as plain names (Standard, Linear, Unlimited, Custom) and descriptions no longer leak raw enum names like `SpawnLimitType.Standard`.
@@ -464,3 +465,4 @@ those lines into that version's section.
 - Error Log tab: read the error log right in the editor.
 - Releases ship as a zip — extract it anywhere and run the exe.
 - Settings: auto-maximise toggle, hide sections.
+
