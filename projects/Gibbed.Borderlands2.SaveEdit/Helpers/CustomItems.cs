@@ -550,47 +550,9 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private static byte[] DownloadBytes(string url)
         {
-            try
-            {
-                var request = (HttpWebRequest)WebRequest.Create(url);
-                request.Timeout = 8000;
-                request.ReadWriteTimeout = 8000;
-                request.UserAgent = "TJ Ritzs Borderlands Save Editor";
-                using (var response = (HttpWebResponse)request.GetResponse())
-                {
-                    if (response.StatusCode != HttpStatusCode.OK)
-                    {
-                        return null;
-                    }
-
-                    using (var stream = response.GetResponseStream())
-                    {
-                        if (stream == null)
-                        {
-                            return null;
-                        }
-
-                        var buffer = new byte[8192];
-                        using (var memory = new MemoryStream())
-                        {
-                            int read;
-                            while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
-                            {
-                                memory.Write(buffer, 0, read);
-                                if (memory.Length > 4 * 1024 * 1024)
-                                {
-                                    return null;
-                                }
-                            }
-                            return memory.ToArray();
-                        }
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                return null;
-            }
+            string error;
+            return TjHttp.GetBytes(url, 4 * 1024 * 1024, 8000,
+                "TJ Ritzs Borderlands Save Editor", null, out error);
         }
 
         // -------------------------------------------------------

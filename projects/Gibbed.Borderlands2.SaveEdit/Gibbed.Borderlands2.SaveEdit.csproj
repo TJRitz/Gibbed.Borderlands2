@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net40</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
     <AssemblyTitle>TJ Ritz's Borderlands Save Editor</AssemblyTitle>
     <AssemblyName>TJ Ritzs Borderlands Save Editor</AssemblyName>
     <Company>Gibbed</Company>
@@ -32,6 +32,7 @@
     <PackageReference Include="Extended.Wpf.Toolkit" Version="2.7.0" />
   </ItemGroup>
   <ItemGroup>
+    <Reference Include="System.Net.Http" />
     <Reference Include="Caliburn.Micro.Contrib, Version=1.0.1.0, Culture=neutral, PublicKeyToken=23b8ce3a92a0a872, processorArchitecture=MSIL">
       <HintPath>..\..\other\wpf\Caliburn.Micro.Contrib.dll</HintPath>
     </Reference>

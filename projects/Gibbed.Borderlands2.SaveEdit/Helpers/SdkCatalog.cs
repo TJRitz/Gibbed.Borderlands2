@@ -1,4 +1,4 @@
-﻿// TJ Ritz's Borderlands Save Editor
+// TJ Ritz's Borderlands Save Editor
 // Copyright (C) 2026 TJ Ritz
 //
 // This program is free software: you can redistribute it and/or modify
@@ -1476,111 +1476,26 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         internal static string FetchText(string url, int maxBytes, out string error)
         {
-            error = null;
-            try
-            {
-                ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
-                var request = (HttpWebRequest)WebRequest.Create(url);
-                request.UserAgent = "TJ-Ritzs-Borderlands-Save-Editor";
-                request.Accept = "application/vnd.github+json, text/plain, */*";
-                request.Timeout = 15000;
-                request.ReadWriteTimeout = 15000;
-                using (var response = (HttpWebResponse)request.GetResponse())
-                {
-                    if (response.StatusCode != HttpStatusCode.OK)
-                    {
-                        error = "HTTP " + (int)response.StatusCode;
-                        return null;
-                    }
-
-                    using (var stream = response.GetResponseStream())
-                    using (var memory = new MemoryStream())
-                    {
-                        var buffer = new byte[65536];
-                        int read;
-                        while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
-                        {
-                            memory.Write(buffer, 0, read);
-                            if (memory.Length > maxBytes)
-                            {
-                                error = "the response was larger than expected.";
-                                return null;
-                            }
-                        }
-
-                        return Encoding.UTF8.GetString(memory.ToArray());
-                    }
-                }
-            }
-            catch (WebException ex)
-            {
-                var http = ex.Response as HttpWebResponse;
-                error = http != null ? "HTTP " + (int)http.StatusCode : ex.Message;
-                return null;
-            }
-            catch (Exception ex)
-            {
-                error = ex.Message;
-                return null;
-            }
+            return TjHttp.GetText(url, maxBytes, 15000,
+                "TJ-Ritzs-Borderlands-Save-Editor",
+                "application/vnd.github+json, text/plain, */*", out error);
         }
 
         internal static byte[] DownloadBytes(string url, int maxBytes, out string error)
         {
-            error = null;
-            try
+            var bytes = TjHttp.GetBytes(url, maxBytes, 30000,
+                "TJ-Ritzs-Borderlands-Save-Editor", null, out error);
+            if (bytes != null && bytes.Length == 0)
             {
-                ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
-                var request = (HttpWebRequest)WebRequest.Create(url);
-                request.UserAgent = "TJ-Ritzs-Borderlands-Save-Editor";
-                request.Timeout = 30000;
-                request.ReadWriteTimeout = 30000;
-                using (var response = (HttpWebResponse)request.GetResponse())
-                {
-                    if (response.StatusCode != HttpStatusCode.OK)
-                    {
-                        error = "HTTP " + (int)response.StatusCode;
-                        return null;
-                    }
-
-                    using (var stream = response.GetResponseStream())
-                    using (var memory = new MemoryStream())
-                    {
-                        var buffer = new byte[65536];
-                        int read;
-                        while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
-                        {
-                            memory.Write(buffer, 0, read);
-                            if (memory.Length > maxBytes)
-                            {
-                                error = "the download was larger than the " +
-                                    (maxBytes / (1024 * 1024)) + " MB safety cap.";
-                                return null;
-                            }
-                        }
-
-                        var bytes = memory.ToArray();
-                        if (bytes.Length == 0)
-                        {
-                            error = "the download came back empty.";
-                            return null;
-                        }
-
-                        return bytes;
-                    }
-                }
-            }
-            catch (WebException ex)
-            {
-                var http = ex.Response as HttpWebResponse;
-                error = http != null ? "HTTP " + (int)http.StatusCode : ex.Message;
+                error = "the download came back empty.";
                 return null;
             }
-            catch (Exception ex)
+            if (error == "the response was larger than expected.")
             {
-                error = ex.Message;
-                return null;
+                error = "the download was larger than the " +
+                    (maxBytes / (1024 * 1024)) + " MB safety cap.";
             }
+            return bytes;
         }
 
         // ------------------------------------------------------------

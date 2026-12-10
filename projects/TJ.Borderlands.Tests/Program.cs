@@ -4574,14 +4574,16 @@ private static void RunTpsStatTests()
             mdm.Contains("Margin=\"6,2,0,0\"") == false,
             "chevrons: dropdown-button arrow centered (1.0.15: no droop, null-content trigger centers content-less dropdowns)");
 
-        // Auto-updater TLS fix (2026-12-03): net40 defaults stop at
-        // TLS 1.1; GitHub needs 1.2+. Both network paths enable it.
+        // Modernization (1.4.4): net48 negotiates TLS 1.2+ by
+        // default and all HTTP goes through TjHttp (HttpClient).
+        // The net40 EnableTls12 hack must stay deleted.
         string updater = File.ReadAllText(
             RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Helpers/AutoUpdater.cs");
-        int tlsCalls = updater.Split(new string[] { "EnableTls12();" }, StringSplitOptions.None).Length - 1;
         Check(
-            tlsCalls == 2 && updater.Contains("(SecurityProtocolType)3072"),
-            "updater: TLS 1.2 enabled before check and download");
+            updater.Contains("EnableTls12") == false &&
+            updater.Contains("(SecurityProtocolType)3072") == false &&
+            updater.Contains("TjHttp.") == true,
+            "updater: HttpClient transport, TLS hack deleted");
 
         // Collapsible patch notes (2026-12-03): latest open, rest closed.
         // Version-agnostic: the newest changelog entry's expander is
