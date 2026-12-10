@@ -285,6 +285,26 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // (its bindings need it).
                 button.ContextMenu.DataContext = button.DataContext;
                 button.ContextMenu.PlacementTarget = button;
+                // Keep the cap menu fully inside the window: the
+                // Sync All button sits near the right edge, and the
+                // default bottom placement let the menu run past it
+                // (Terry's Dec 10 2026 sweep catch). Same clamp the
+                // dropdown fix applies to combo popups.
+                button.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Custom;
+                button.ContextMenu.CustomPopupPlacementCallback = (popupSize, targetSize, offset) =>
+                {
+                    double shift = 0;
+                    var window = System.Windows.Window.GetWindow(button);
+                    if (window != null)
+                    {
+                        var buttonScreen = button.PointToScreen(new System.Windows.Point(0, 0));
+                        var windowScreen = window.PointToScreen(new System.Windows.Point(0, 0));
+                        double buttonX = buttonScreen.X - windowScreen.X;
+                        double overflow = buttonX + popupSize.Width - (window.ActualWidth - 8);
+                        if (overflow > 0) shift = -overflow;
+                    }
+                    return new[] { new System.Windows.Controls.Primitives.CustomPopupPlacement(new System.Windows.Point(shift, targetSize.Height), System.Windows.Controls.Primitives.PopupPrimaryAxis.Vertical) };
+                };
                 button.ContextMenu.IsOpen = true;
             }
         }
