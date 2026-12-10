@@ -412,6 +412,8 @@
                         
 
 <Expander Header="Older Versions" IsExpanded="False" Margin="0,4,0,4">
+                <StackPanel Margin="4,2,0,0">
+                                                
                         <Expander Header="What's new in v1.3.0" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
 <TextBlock Text="Safety first, same as always" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
@@ -440,8 +442,6 @@
                     </TextBlock>
                 </StackPanel>
             </Expander>
-                <StackPanel Margin="4,2,0,0">
-                                                
                         <Expander Header="What's new in v1.2.0" IsExpanded="False" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Every part and skill says what it does" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
