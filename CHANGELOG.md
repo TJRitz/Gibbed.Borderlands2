@@ -8,6 +8,9 @@ those lines into that version's section.
 
 ## [Unreleased]
 
+### Changed
+- **The editor runs on .NET Framework 4.8 now.** The editor was built on .NET Framework 4.0 from 2013; it now targets 4.8, the version already built into Windows 10 and 11 — nothing to download or install. The update check, SDK mod catalog and custom-item downloads moved to the modern HTTP stack that comes with it (the old web code and its TLS workaround are gone), and the save hashing switched to the current SHA-1 factory (same hashes, byte-identical saves — proven against real saves). No feature changes: every screen works the way 1.4.3 left it, on a current framework.
+
 ## [1.4.3] - 2026-12-10
 
 ### Fixed
