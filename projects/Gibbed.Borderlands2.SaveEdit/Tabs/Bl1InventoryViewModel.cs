@@ -1319,7 +1319,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             return copy;
         }
 
-        public void Refresh()
+        public new void Refresh()
         {
             this.NotifyOfPropertyChange(nameof(DisplayName));
             this.NotifyOfPropertyChange(nameof(ManufacturerName));

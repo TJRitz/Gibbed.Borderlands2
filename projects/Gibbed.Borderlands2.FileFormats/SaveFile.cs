@@ -468,7 +468,7 @@ namespace Gibbed.Borderlands2.FileFormats
             }
 
             bool sha1Valid;
-            using (var sha1 = new System.Security.Cryptography.SHA1Managed())
+            using (var sha1 = System.Security.Cryptography.SHA1.Create())
             {
                 var computed = sha1.ComputeHash(data, 20, data.Length - 20);
                 sha1Valid = true;
@@ -850,7 +850,7 @@ namespace Gibbed.Borderlands2.FileFormats
             }
 
             byte[] computedHash;
-            using (var sha1 = new System.Security.Cryptography.SHA1Managed())
+            using (var sha1 = System.Security.Cryptography.SHA1.Create())
             {
                 computedHash = sha1.ComputeHash(data, 20, data.Length - 20);
             }
@@ -1149,7 +1149,7 @@ namespace Gibbed.Borderlands2.FileFormats
             }
 
             byte[] computedHash;
-            using (var sha1 = new System.Security.Cryptography.SHA1Managed())
+            using (var sha1 = System.Security.Cryptography.SHA1.Create())
             {
                 computedHash = sha1.ComputeHash(uncompressedBytes);
             }
@@ -1185,7 +1185,7 @@ namespace Gibbed.Borderlands2.FileFormats
             using (var data = input.ReadToMemoryStream((int)(input.Length - input.Position)))
             {
                 byte[] computedSha1Hash;
-                using (var sha1 = new System.Security.Cryptography.SHA1Managed())
+                using (var sha1 = System.Security.Cryptography.SHA1.Create())
                 {
                     computedSha1Hash = sha1.ComputeHash(data);
                 }

@@ -256,8 +256,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
     internal sealed class SkillDefinition
     {
-        public string DisplayName;
-        public string Code;
+        public string DisplayName { get; set; }
+        public string Code { get; set; }
     }
 
     internal static class SkillsViewModel

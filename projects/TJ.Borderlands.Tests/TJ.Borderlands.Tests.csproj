@@ -16,6 +16,11 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <LangVersion>7.3</LangVersion>
+    <!-- Interim (modernization Batch A): editor sources still use
+         WebRequest on net40, which .NET 8 flags SYSLIB0014. The
+         net48 batch replaces it with HttpClient — remove this
+         NoWarn in that batch. -->
+    <NoWarn>$(NoWarn);SYSLIB0014</NoWarn>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <PropertyGroup Condition="Exists('../Gibbed.Borderlands2.SaveEdit/Helpers/PartsGuideViewModel.cs')">

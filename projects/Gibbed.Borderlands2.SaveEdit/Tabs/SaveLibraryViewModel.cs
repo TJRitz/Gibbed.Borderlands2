@@ -224,7 +224,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.IsOpen = false;
         }
 
-        public void Refresh()
+        public new void Refresh()
         {
             if (this._IsScanning == true)
             {

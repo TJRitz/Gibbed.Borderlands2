@@ -323,7 +323,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // the section is shown, by the view when it loads, and after
         // every action here. Guarded: a failure becomes a status line
         // (and an error-log entry), never a crashed section.
-        public void Refresh()
+        public new void Refresh()
         {
             try
             {
@@ -1051,7 +1051,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            public void Refresh()
+            public new void Refresh()
             {
                 this.NotifyOfPropertyChange(nameof(HasMissions));
                 this.NotifyOfPropertyChange(nameof(CanEditSave));

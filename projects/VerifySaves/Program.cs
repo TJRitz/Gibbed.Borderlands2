@@ -50,7 +50,7 @@ namespace VerifySaves
                     using (var data = input.ReadToMemoryStream((int)(input.Length - 20)))
                     {
                         byte[] computedHash;
-                        using (var sha1 = new System.Security.Cryptography.SHA1Managed())
+                        using (var sha1 = System.Security.Cryptography.SHA1.Create())
                         {
                             computedHash = sha1.ComputeHash(data);
                         }
@@ -191,7 +191,7 @@ namespace VerifySaves
                     saveGame = Serializer.Deserialize<WillowTwoSave.WillowTwoPlayerSaveGame>(data);
                 }
 
-                if (saveGame == null || saveGame.PlayerStats == null)
+                if (saveGame == null || saveGame.StatsData == null)
                 {
                     return null;
                 }
@@ -233,7 +233,7 @@ namespace VerifySaves
                     saveGame = Serializer.Deserialize<WillowTwoSave.WillowTwoPlayerSaveGameTps>(data);
                 }
 
-                if (saveGame == null || saveGame.PlayerStats == null)
+                if (saveGame == null || saveGame.StatsData == null)
                 {
                     return false;
                 }

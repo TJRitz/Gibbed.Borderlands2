@@ -64,20 +64,13 @@ namespace Gibbed.Borderlands2.GameInfo.Loaders
             };
             settings.Converters.Add(new StringEnumConverter());
 
-            try
-            {
-                var serializer = JsonSerializer.Create(settings);
+            var serializer = JsonSerializer.Create(settings);
 
-                using (var input = GetUnmanagedMemoryStream(resourcePrefix + embeddedResourceName))
-                using (var textReader = new StreamReader(input))
-                using (var jsonReader = new JsonTextReader(textReader))
-                {
-                    return serializer.Deserialize<TType>(jsonReader);
-                }
-            }
-            catch (Exception e)
+            using (var input = GetUnmanagedMemoryStream(resourcePrefix + embeddedResourceName))
+            using (var textReader = new StreamReader(input))
+            using (var jsonReader = new JsonTextReader(textReader))
             {
-                throw;
+                return serializer.Deserialize<TType>(jsonReader);
             }
         }
 
