@@ -28,16 +28,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             // (Prefix/Title in the Hybrid builder) flipped upward because
             // their tall lists did not fit below. Cap the popup height so
             // lists open downward and scroll inside themselves.
-            //
-            // Fixed 2026-12-06 (1.4.1): the override targeted ComboBox
-            // itself, which throws ("PropertyMetadata is already
-            // registered for type 'ComboBox'") because the owner type
-            // already has metadata — the exception killed this static
-            // constructor, so every view containing a TjComboBox failed
-            // to load (General panel, item detail pane). Override for
-            // TjComboBox only; plain ComboBox controls get the same
-            // 300 cap from the MaxDropDownHeight setter in each theme's
-            // ComboBox style.
+            // The override targets this subclass: overriding metadata on
+            // ComboBox itself throws ("PropertyMetadata is already
+            // registered for type 'ComboBox'") because ComboBox owns the
+            // property's registration, and that throw inside the static
+            // constructor took down every panel that creates a
+            // TjComboBox (found Dec 9 2026 in the Character General
+            // panel). Plain ComboBoxes get the same cap set on load in
+            // OnComboLoaded below.
             ComboBox.MaxDropDownHeightProperty.OverrideMetadata(
                 typeof(TjComboBox),
                 new FrameworkPropertyMetadata(300.0));
@@ -53,6 +51,104 @@ namespace Gibbed.Borderlands2.SaveEdit
                 UIElement.PreviewMouseWheelEvent,
                 new MouseWheelEventHandler(OnComboPreviewMouseWheel),
                 true);
+
+            // Terry, Dec 9 2026: a dropdown menu rendered outside the
+            // editor window (popup at the screen's top-left instead of
+            // under its button). Root cause: the stock popup placement
+            // trusts the placement target's arranged bounds; when a
+            // dropdown opens while its window is inactive or mid-layout
+            // those bounds read as the screen origin, and even in normal
+            // use a plain Bottom placement can run past the window's
+            // edges. Every ComboBox popup now uses a custom placement
+            // that clamps the menu fully inside the owner window:
+            // below the button when it fits, flipped above when it
+            // does not, shifted sideways at the window edges.
+            EventManager.RegisterClassHandler(
+                typeof(ComboBox),
+                FrameworkElement.LoadedEvent,
+                new RoutedEventHandler(OnComboLoaded),
+                true);
+        }
+
+        private static void OnComboLoaded(object sender, RoutedEventArgs e)
+        {
+            ComboBox combo = sender as ComboBox;
+            if (combo == null || combo.Template == null)
+            {
+                return;
+            }
+
+            // Same 300 cap the subclass gets from metadata, applied to
+            // plain ComboBoxes (see the static constructor note).
+            if (combo.MaxDropDownHeight > 300.0)
+            {
+                combo.MaxDropDownHeight = 300.0;
+            }
+
+            Popup popup = combo.Template.FindName("PART_Popup", combo) as Popup;
+            if (popup == null)
+            {
+                return;
+            }
+
+            popup.PlacementTarget = combo;
+            popup.Placement = PlacementMode.Custom;
+            popup.CustomPopupPlacementCallback = (popupSize, targetSize, offset) =>
+                ClampPopupToWindow(combo, popupSize, targetSize);
+        }
+
+        private static CustomPopupPlacement[] ClampPopupToWindow(
+            ComboBox combo, Size popupSize, Size targetSize)
+        {
+            double x = 0.0;
+            double y = targetSize.Height;
+
+            Window window = Window.GetWindow(combo);
+            PresentationSource source = PresentationSource.FromVisual(combo);
+            if (window != null && source != null && source.CompositionTarget != null)
+            {
+                // Target position inside the window, in DIPs. Screen
+                // points come back in device pixels; run them through
+                // the inverse device transform so everything below is
+                // in the same DIP space as ActualWidth/Height.
+                Matrix fromDevice = source.CompositionTarget.TransformFromDevice;
+                Point targetScreen = fromDevice.Transform(combo.PointToScreen(new Point(0, 0)));
+                Point windowScreen = fromDevice.Transform(window.PointToScreen(new Point(0, 0)));
+                double targetX = targetScreen.X - windowScreen.X;
+                double targetY = targetScreen.Y - windowScreen.Y;
+                double windowWidth = window.ActualWidth;
+                double windowHeight = window.ActualHeight;
+                double popupWidth = System.Math.Max(popupSize.Width, targetSize.Width);
+                double popupHeight = popupSize.Height;
+
+                // Horizontal: keep the menu inside the window's left
+                // and right edges (a menu wider than the window pins
+                // to the window's left edge).
+                double minX = -targetX;
+                double maxX = windowWidth - targetX - popupWidth;
+                x = maxX < minX ? minX : System.Math.Max(minX, System.Math.Min(0.0, maxX));
+
+                // Vertical: below the button when the whole menu fits
+                // inside the window; flipped above when below does
+                // not fit but above does; otherwise clamped so the
+                // menu's bottom meets the window's bottom edge.
+                if (targetY + y + popupHeight > windowHeight)
+                {
+                    if (targetY - popupHeight >= 0.0)
+                    {
+                        y = -popupHeight;
+                    }
+                    else
+                    {
+                        y = System.Math.Max(-targetY, windowHeight - targetY - popupHeight);
+                    }
+                }
+            }
+
+            return new[]
+            {
+                new CustomPopupPlacement(new Point(x, y), PopupPrimaryAxis.None),
+            };
         }
 
         private static void OnComboPreviewMouseWheel(object sender, MouseWheelEventArgs e)

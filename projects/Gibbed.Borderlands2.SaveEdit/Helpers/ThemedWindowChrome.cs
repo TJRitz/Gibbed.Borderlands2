@@ -250,13 +250,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                     "TjCaptionButtonStyle", maximizePath, "Maximize",
                     () =>
                     {
-                        if (window.WindowState == WindowState.Maximized)
+                        // Route through WM_SYSCOMMAND so the
+                        // work-area maximize interception in
+                        // WorkAreaWndProc handles it (see there).
+                        var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+                        if (_FakeMaximized || window.WindowState == WindowState.Maximized)
                         {
-                            window.WindowState = WindowState.Normal;
+                            PostMessage(handle, 0x0112, new IntPtr(0xF120), IntPtr.Zero);
                         }
                         else
                         {
-                            window.WindowState = WindowState.Maximized;
+                            PostMessage(handle, 0x0112, new IntPtr(0xF000), IntPtr.Zero);
                         }
                     });
                 var closeButton = MakeCaptionButton(
@@ -349,13 +353,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // keep a zero margin.
                 Action applyState = () =>
                 {
-                    bool maximized = window.WindowState == WindowState.Maximized;
+                    bool maximized = _FakeMaximized || window.WindowState == WindowState.Maximized;
                     root.Margin = maximized == true && chrome != null
                         ? new Thickness(_ResizeBorder)
                         : new Thickness(0.0);
                     maximizePath.Data = Geometry.Parse(maximized ? _RestoreGlyph : _MaximizeGlyph);
                     maximizeButton.ToolTip = maximized ? "Restore" : "Maximize";
                 };
+                _RefreshChromeState = applyState;
                 window.StateChanged += (sender, args) => applyState();
                 window.Loaded += (sender, args) => applyState();
 
@@ -390,6 +395,27 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                 if (chrome != null)
                 {
+                    // Terry, Dec 9 2026: maximized, the editor covered
+                    // the Windows taskbar and the auto-hide taskbar
+                    // would not reveal over it. The maximized rect
+                    // must respect the monitor work area, and with an
+                    // auto-hide taskbar it must leave the taskbar's
+                    // reveal strip uncovered. The hook is installed
+                    // BEFORE SetWindowChrome: HwndSource hooks run
+                    // last-added-first, and WindowChrome rewrites
+                    // both WM_GETMINMAXINFO and WM_WINDOWPOSCHANGING
+                    // sizing (verified Dec 9 2026 — with the hook
+                    // installed after the chrome, its values were
+                    // correct and the window still landed on the
+                    // chrome's rect), so this hook must be added
+                    // first to write last. It writes the full
+                    // MINMAXINFO, track sizes included, so nothing
+                    // else changes.
+                    if (dialog == false)
+                    {
+                        InstallWorkAreaHook(window);
+                    }
+
                     SetWindowChrome(window, chrome);
                 }
                 else
@@ -534,6 +560,803 @@ namespace Gibbed.Borderlands2.SaveEdit
             SetIsHitTestVisibleInChrome(button);
             button.Click += (sender, args) => onClick();
             return button;
+        }
+
+        // WM_GETMINMAXINFO work-area clamp (see the call site in
+        // ApplyCore). All values are device pixels, as the message
+        // requires. The maximized size is the monitor work area
+        // plus the resize-border overhang the root margin already
+        // compensates for; with an auto-hide taskbar the edge the
+        // taskbar lives on keeps a 2px reveal strip uncovered, so
+        // the taskbar stays visible and hoverable exactly like it
+        // does over any other maximized window.
+        private const int _WmGetMinMaxInfo = 0x0024;
+        private const int _MonitorDefaultToNearest = 2;
+        private const uint _AbmGetState = 0x00000004;
+        private const uint _AbmGetTaskbarPos = 0x00000005;
+        private const int _AbsAutohide = 0x00000001;
+        private const int _AbeLeft = 0;
+        private const int _AbeTop = 1;
+        private const int _AbeRight = 2;
+        private const int _AbeBottom = 3;
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct NativePoint
+        {
+            public int X;
+            public int Y;
+        }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct NativeRect
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct MinMaxInfo
+        {
+            public NativePoint Reserved;
+            public NativePoint MaxSize;
+            public NativePoint MaxPosition;
+            public NativePoint MinTrackSize;
+            public NativePoint MaxTrackSize;
+        }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct MonitorInfo
+        {
+            public int Size;
+            public NativeRect Monitor;
+            public NativeRect Work;
+            public uint Flags;
+        }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct AppBarData
+        {
+            public uint Size;
+            public IntPtr Window;
+            public uint CallbackMessage;
+            public uint Edge;
+            public NativeRect Rect;
+            public IntPtr Param;
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, int flags);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
+        [System.Runtime.InteropServices.DllImport("shell32.dll")]
+        private static extern IntPtr SHAppBarMessage(uint message, ref AppBarData data);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool GetWindowRect(IntPtr hwnd, ref NativeRect rect);
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct WindowPlacement
+        {
+            public int Length;
+            public int Flags;
+            public int ShowCmd;
+            public NativePoint MinPosition;
+            public NativePoint MaxPosition;
+            public NativeRect NormalPosition;
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool GetWindowPlacement(IntPtr hwnd, ref WindowPlacement placement);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool SetWindowPos(IntPtr hwnd, IntPtr insertAfter, int x, int y, int cx, int cy, uint flags);
+
+
+        private static void InstallWorkAreaHook(Window window)
+        {
+            // Apply can run before or after the window's HWND
+            // exists (Caliburn creates the shell window, then the
+            // chrome is applied): install immediately when the
+            // source is already there, otherwise on
+            // SourceInitialized.
+            if (InstallWorkAreaHookNow(window) == false)
+            {
+                EventHandler install = null;
+                install = (sender, args) =>
+                {
+                    window.SourceInitialized -= install;
+                    InstallWorkAreaHookNow(window);
+                };
+                window.SourceInitialized += install;
+            }
+        }
+
+        private static bool InstallWorkAreaHookNow(Window window)
+        {
+            try
+            {
+                var source = PresentationSource.FromVisual(window) as System.Windows.Interop.HwndSource;
+                if (source == null)
+                {
+                    return false;
+                }
+
+                // Subclass the window proc instead of adding an
+                // HwndSource hook: WindowChrome rewrites the
+                // maximized rect inside its own message handling
+                // after every HwndSource hook has run (verified
+                // Dec 9 2026 in both hook orders — correct values
+                // in, chrome's rect out). The chrome worker also
+                // subclasses the proc, so this subclass is
+                // installed at ApplicationIdle, after the worker
+                // exists: as the outermost proc the clamp calls
+                // the previous proc first, then has the last
+                // write on WM_GETMINMAXINFO and
+                // WM_WINDOWPOSCHANGING.
+                IntPtr hwnd = source.Handle;
+                window.Dispatcher.BeginInvoke(
+                    System.Windows.Threading.DispatcherPriority.ApplicationIdle,
+                    new Action(() =>
+                    {
+                        try
+                        {
+                            _WorkAreaProc = WorkAreaWndProc;
+                            _PreviousWndProc = SetWindowLongPtr(
+                                hwnd, _GwlpWndProc,
+                                System.Runtime.InteropServices.Marshal.GetFunctionPointerForDelegate(_WorkAreaProc));
+                            if (_PreviousWndProc == IntPtr.Zero)
+                            {
+                                source.AddHook(WorkAreaHook);
+                            }
+
+                        }
+                        catch
+                        {
+                        }
+                    }));
+                return true;
+            }
+            catch
+            {
+                // No hook, no clamp: the window keeps
+                // WindowChrome's own maximized sizing, which
+                // is the pre-fix behaviour — never break the
+                // editor over its title bar.
+                return true;
+            }
+        }
+
+        private const int _GwlpWndProc = -4;
+
+        private delegate IntPtr WndProcDelegate(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        private static WndProcDelegate _WorkAreaProc;
+        private static IntPtr _PreviousWndProc;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+        private static extern IntPtr SetWindowLongPtr(IntPtr hwnd, int index, IntPtr newLong);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+        private static extern IntPtr GetWindowLongPtr(IntPtr hwnd, int index);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr CallWindowProc(IntPtr prevProc, IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        private static bool _FakeMaximized;
+        private static NativeRect _FakeRestoreRect;
+        private static Action _RefreshChromeState;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool PostMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        private static void RefreshMaximizeGlyph(IntPtr hwnd)
+        {
+            if (_RefreshChromeState != null)
+            {
+                _RefreshChromeState();
+            }
+        }
+
+        private static void FakeMaximize(IntPtr hwnd)
+        {
+            try
+            {
+                if (_FakeMaximized == false)
+                {
+                    GetWindowRect(hwnd, ref _FakeRestoreRect);
+                }
+
+                IntPtr monitor = MonitorFromWindow(hwnd, _MonitorDefaultToNearest);
+                var info = new MonitorInfo();
+                info.Size = System.Runtime.InteropServices.Marshal.SizeOf(typeof(MonitorInfo));
+                if (monitor == IntPtr.Zero || GetMonitorInfo(monitor, ref info) == false)
+                {
+                    return;
+                }
+
+                uint dpi = 96;
+                try
+                {
+                    dpi = GetDpiForWindow(hwnd);
+                    if (dpi == 0)
+                    {
+                        dpi = 96;
+                    }
+                }
+                catch
+                {
+                    dpi = 96;
+                }
+
+                int border = (int)Math.Round(_ResizeBorder * dpi / 96.0);
+                int x = info.Work.Left - border;
+                int y = info.Work.Top - border;
+                int cx = info.Work.Right - info.Work.Left + 2 * border;
+                int cy = info.Work.Bottom - info.Work.Top + 2 * border;
+
+                var bar = new AppBarData();
+                bar.Size = (uint)System.Runtime.InteropServices.Marshal.SizeOf(typeof(AppBarData));
+                int state = SHAppBarMessage(_AbmGetState, ref bar).ToInt32();
+                if ((state & _AbsAutohide) != 0)
+                {
+                    SHAppBarMessage(_AbmGetTaskbarPos, ref bar);
+                    switch ((int)bar.Edge)
+                    {
+                        case _AbeBottom:
+                            cy -= 2;
+                            break;
+                        case _AbeTop:
+                            y += 2;
+                            cy -= 2;
+                            break;
+                        case _AbeLeft:
+                            x += 2;
+                            cx -= 2;
+                            break;
+                        case _AbeRight:
+                            cx -= 2;
+                            break;
+                    }
+                }
+
+                _FakeMaximized = true;
+                SetWindowPos(hwnd, IntPtr.Zero, x, y, cx, cy, 0x0004 | 0x0020);
+                RefreshMaximizeGlyph(hwnd);
+            }
+            catch (Exception ex)
+            {
+                ErrorLog.Log("FakeMaximize failed: " + ex.Message, null);
+            }
+        }
+
+        private static void FakeRestore(IntPtr hwnd)
+        {
+            try
+            {
+                _FakeMaximized = false;
+                SetWindowPos(
+                    hwnd, IntPtr.Zero,
+                    _FakeRestoreRect.Left, _FakeRestoreRect.Top,
+                    _FakeRestoreRect.Right - _FakeRestoreRect.Left,
+                    _FakeRestoreRect.Bottom - _FakeRestoreRect.Top,
+                    0x0004 | 0x0020);
+                RefreshMaximizeGlyph(hwnd);
+            }
+            catch (Exception ex)
+            {
+                ErrorLog.Log("FakeRestore failed: " + ex.Message, null);
+            }
+        }
+
+        private static IntPtr WorkAreaWndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam)
+        {
+            // Maximize is intercepted, not clamped: USER and
+            // WindowChrome between them re-derive the maximized
+            // rect past every MINMAXINFO / WINDOWPOSCHANGING /
+            // NCCALCSIZE adjustment (verified Dec 9 2026 — all
+            // clamps wrote the right values, the window still
+            // landed on the chrome rect, and post-hoc
+            // corrections were re-fixed). So SC_MAXIMIZE sizes
+            // the window to the work area directly (minus the
+            // auto-hide taskbar's reveal strip) without ever
+            // entering the maximized state chrome would
+            // re-derive from; SC_RESTORE puts back the saved
+            // rect. ShowWindow(SW_MAXIMIZE) also arrives as
+            // SC_MAXIMIZE, so the caption button, double-click,
+            // Win+Up and programmatic maximize all take this
+            // path.
+            if (msg == 0x0112) // WM_SYSCOMMAND
+            {
+                int command = wParam.ToInt32() & 0xFFF0;
+                if (command == 0xF000) // SC_MAXIMIZE
+                {
+                    FakeMaximize(hwnd);
+                    return IntPtr.Zero;
+                }
+
+                if (command == 0xF120 && _FakeMaximized) // SC_RESTORE
+                {
+                    FakeRestore(hwnd);
+                    return IntPtr.Zero;
+                }
+            }
+
+            if (msg == 0x0216 && _FakeMaximized) // WM_MOVING: user drags the fake-maximized window
+            {
+                _FakeMaximized = false;
+                RefreshMaximizeGlyph(hwnd);
+            }
+
+            IntPtr result = CallWindowProc(_PreviousWndProc, hwnd, msg, wParam, lParam);
+
+            if (msg == 0x0005 && _FakeMaximized == false) // WM_SIZE
+            {
+                // WPF's WindowState setter flips WS_MAXIMIZE
+                // directly, so WM_SIZE can arrive with
+                // SIZE_RESTORED; ask the placement instead.
+                var placement = new WindowPlacement();
+                placement.Length = System.Runtime.InteropServices.Marshal.SizeOf(typeof(WindowPlacement));
+                bool placementOk = GetWindowPlacement(hwnd, ref placement);
+                if (placementOk == false || placement.ShowCmd != 3)
+                {
+                    return result;
+                }
+
+                // A maximize that bypassed WM_SYSCOMMAND (WPF's
+                // WindowState setter sets WS_MAXIMIZE directly):
+                // convert it to the work-area fake maximize.
+                // Deferred so the state change finishes first;
+                // WindowState.Normal restores the pre-maximize
+                // rect, which FakeMaximize then saves as the
+                // restore rect.
+                var source = System.Windows.Interop.HwndSource.FromHwnd(hwnd);
+                var window = source != null ? source.RootVisual as Window : null;
+                if (window != null)
+                {
+                    window.Dispatcher.BeginInvoke(
+                        System.Windows.Threading.DispatcherPriority.Normal,
+                        new Action(() =>
+                        {
+                            if (window.WindowState == WindowState.Maximized)
+                            {
+                                window.WindowState = WindowState.Normal;
+                                FakeMaximize(hwnd);
+                            }
+                        }));
+                }
+            }
+
+            if (msg == _WmGetMinMaxInfo || msg == _WmWindowPosChanging)
+            {
+                bool handled = false;
+                WorkAreaHook(hwnd, msg, wParam, lParam, ref handled);
+            }
+
+            if (msg == 0x0083 && wParam != IntPtr.Zero) // WM_NCCALCSIZE, wParam=TRUE
+            {
+                // WindowChrome adjusts the proposed window rect
+                // itself in rgrc[0] here (verified Dec 9 2026: the
+                // WINDOWPOS said -8/1094 and the window still
+                // landed at the chrome's -9/1098). Clamp rgrc[0]
+                // after the chain has run so the rect USER
+                // applies is the clamped one.
+                try
+                {
+                    var calc = (NcCalcSizeParams)System.Runtime.InteropServices.Marshal.PtrToStructure(
+                        lParam, typeof(NcCalcSizeParams));
+                    NativeRect proposed = calc.Rect0;
+                    IntPtr monitor = MonitorFromWindow(hwnd, _MonitorDefaultToNearest);
+                    var info = new MonitorInfo();
+                    info.Size = System.Runtime.InteropServices.Marshal.SizeOf(typeof(MonitorInfo));
+                    if (monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref info))
+                    {
+                        int workHeight = info.Work.Bottom - info.Work.Top;
+                        int workWidth = info.Work.Right - info.Work.Left;
+                        int height = proposed.Bottom - proposed.Top;
+                        int width = proposed.Right - proposed.Left;
+                        if (height >= workHeight && width >= workWidth)
+                        {
+                            uint dpi = 96;
+                            try
+                            {
+                                dpi = GetDpiForWindow(hwnd);
+                                if (dpi == 0)
+                                {
+                                    dpi = 96;
+                                }
+                            }
+                            catch
+                            {
+                                dpi = 96;
+                            }
+
+                            int border = (int)Math.Round(_ResizeBorder * dpi / 96.0);
+                            var bar = new AppBarData();
+                            bar.Size = (uint)System.Runtime.InteropServices.Marshal.SizeOf(typeof(AppBarData));
+                            int state = SHAppBarMessage(_AbmGetState, ref bar).ToInt32();
+                            if ((state & _AbsAutohide) != 0)
+                            {
+                                SHAppBarMessage(_AbmGetTaskbarPos, ref bar);
+                                int maxBottom = info.Work.Bottom + border - 2;
+                                int minTop = info.Work.Top - border + 2;
+                                int minLeft = info.Work.Left - border + 2;
+                                int maxRight = info.Work.Right + border - 2;
+                                switch ((int)bar.Edge)
+                                {
+                                    case _AbeBottom:
+                                        if (proposed.Bottom > maxBottom)
+                                        {
+                                            proposed.Bottom = maxBottom;
+                                        }
+
+                                        break;
+                                    case _AbeTop:
+                                        if (proposed.Top < minTop)
+                                        {
+                                            proposed.Top = minTop;
+                                        }
+
+                                        break;
+                                    case _AbeLeft:
+                                        if (proposed.Left < minLeft)
+                                        {
+                                            proposed.Left = minLeft;
+                                        }
+
+                                        break;
+                                    case _AbeRight:
+                                        if (proposed.Right > maxRight)
+                                        {
+                                            proposed.Right = maxRight;
+                                        }
+
+                                        break;
+                                }
+
+                                // With WVR_VALIDRECTS (which
+                                // WindowChrome returns) USER takes
+                                // the window rect from rgrc[1], so
+                                // clamp it to the same bounds as
+                                // rgrc[0] (verified Dec 9 2026:
+                                // rgrc[0] and lppos clamped, window
+                                // still landed on the chrome rect
+                                // carried in rgrc[1]).
+                                NativeRect valid = calc.Rect1;
+                                switch ((int)bar.Edge)
+                                {
+                                    case _AbeBottom:
+                                        if (valid.Bottom > maxBottom)
+                                        {
+                                            valid.Bottom = maxBottom;
+                                        }
+
+                                        break;
+                                    case _AbeTop:
+                                        if (valid.Top < minTop)
+                                        {
+                                            valid.Top = minTop;
+                                        }
+
+                                        break;
+                                    case _AbeLeft:
+                                        if (valid.Left < minLeft)
+                                        {
+                                            valid.Left = minLeft;
+                                        }
+
+                                        break;
+                                    case _AbeRight:
+                                        if (valid.Right > maxRight)
+                                        {
+                                            valid.Right = maxRight;
+                                        }
+
+                                        break;
+                                }
+
+                                calc.Rect1 = valid;
+                                calc.Rect0 = proposed;
+                                System.Runtime.InteropServices.Marshal.StructureToPtr(calc, lParam, false);
+
+                                // USER applies the window rect from
+                                // lppos, not rgrc[0] — WindowChrome
+                                // rewrites lppos to its own maximized
+                                // rect here (verified Dec 9 2026), so
+                                // clamp lppos to the same bounds.
+                                if (calc.WindowPosPtr != IntPtr.Zero)
+                                {
+                                    var lp = (WindowPos)System.Runtime.InteropServices.Marshal.PtrToStructure(
+                                        calc.WindowPosPtr, typeof(WindowPos));
+                                    switch ((int)bar.Edge)
+                                    {
+                                        case _AbeBottom:
+                                            if (lp.Y + lp.Height > maxBottom)
+                                            {
+                                                lp.Height = maxBottom - lp.Y;
+                                            }
+
+                                            break;
+                                        case _AbeTop:
+                                            if (lp.Y < minTop)
+                                            {
+                                                lp.Height -= minTop - lp.Y;
+                                                lp.Y = minTop;
+                                            }
+
+                                            break;
+                                        case _AbeLeft:
+                                            if (lp.X < minLeft)
+                                            {
+                                                lp.Width -= minLeft - lp.X;
+                                                lp.X = minLeft;
+                                            }
+
+                                            break;
+                                        case _AbeRight:
+                                            if (lp.X + lp.Width > maxRight)
+                                            {
+                                                lp.Width = maxRight - lp.X;
+                                            }
+
+                                            break;
+                                    }
+
+                                    System.Runtime.InteropServices.Marshal.StructureToPtr(lp, calc.WindowPosPtr, false);
+                                }
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ErrorLog.Log("WorkAreaHook nccalc clamp failed: " + ex.Message, null);
+                }
+            }
+
+            return result;
+        }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct WindowPos
+        {
+            public IntPtr Window;
+            public IntPtr InsertAfter;
+            public int X;
+            public int Y;
+            public int Width;
+            public int Height;
+            public uint Flags;
+        }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct NcCalcSizeParams
+        {
+            public NativeRect Rect0;
+            public NativeRect Rect1;
+            public NativeRect Rect2;
+            public IntPtr WindowPosPtr;
+        }
+
+        private const int _WmWindowPosChanging = 0x0046;
+        private const uint _SwpNoSize = 0x0001;
+
+        private static IntPtr WorkAreaHook(
+            IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == _WmWindowPosChanging)
+            {
+                // WindowChrome re-derives the maximized rect after
+                // WM_GETMINMAXINFO (verified Dec 9 2026: the
+                // MINMAXINFO values were right and the window still
+                // landed 2px too tall), so the final clamp lives
+                // here, on the rect actually being applied: a
+                // full-work-area-height move (a maximize) may not
+                // cover the auto-hide taskbar's reveal strip.
+                try
+                {
+                    var pos = (WindowPos)System.Runtime.InteropServices.Marshal.PtrToStructure(
+                        lParam, typeof(WindowPos));
+                    if ((pos.Flags & _SwpNoSize) == 0 && pos.Height > 0)
+                    {
+                        IntPtr monitor = MonitorFromWindow(hwnd, _MonitorDefaultToNearest);
+                        var info = new MonitorInfo();
+                        info.Size = System.Runtime.InteropServices.Marshal.SizeOf(typeof(MonitorInfo));
+                        if (monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref info))
+                        {
+                            int workHeight = info.Work.Bottom - info.Work.Top;
+                            int workWidth = info.Work.Right - info.Work.Left;
+                            if (pos.Height >= workHeight && pos.Width >= workWidth)
+                            {
+                                uint dpi = 96;
+                                try
+                                {
+                                    dpi = GetDpiForWindow(hwnd);
+                                    if (dpi == 0)
+                                    {
+                                        dpi = 96;
+                                    }
+                                }
+                                catch
+                                {
+                                    dpi = 96;
+                                }
+
+                                int border = (int)Math.Round(_ResizeBorder * dpi / 96.0);
+                                var bar = new AppBarData();
+                                bar.Size = (uint)System.Runtime.InteropServices.Marshal.SizeOf(typeof(AppBarData));
+                                int state = SHAppBarMessage(_AbmGetState, ref bar).ToInt32();
+                                int reserve = (state & _AbsAutohide) != 0 ? 2 : 0;
+                                if (reserve > 0)
+                                {
+                                    SHAppBarMessage(_AbmGetTaskbarPos, ref bar);
+                                    switch ((int)bar.Edge)
+                                    {
+                                        case _AbeBottom:
+                                            int maxBottom = info.Work.Bottom + border - reserve;
+                                            if (pos.Y + pos.Height > maxBottom)
+                                            {
+                                                pos.Height = maxBottom - pos.Y;
+                                            }
+
+                                            break;
+                                        case _AbeTop:
+                                            int minTop = info.Work.Top - border + reserve;
+                                            if (pos.Y < minTop)
+                                            {
+                                                pos.Height -= minTop - pos.Y;
+                                                pos.Y = minTop;
+                                            }
+
+                                            break;
+                                        case _AbeLeft:
+                                            int minLeft = info.Work.Left - border + reserve;
+                                            if (pos.X < minLeft)
+                                            {
+                                                pos.Width -= minLeft - pos.X;
+                                                pos.X = minLeft;
+                                            }
+
+                                            break;
+                                        case _AbeRight:
+                                            int maxRight = info.Work.Right + border - reserve;
+                                            if (pos.X + pos.Width > maxRight)
+                                            {
+                                                pos.Width = maxRight - pos.X;
+                                            }
+
+                                            break;
+                                    }
+
+                                    System.Runtime.InteropServices.Marshal.StructureToPtr(pos, lParam, false);
+                                }
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ErrorLog.Log("WorkAreaHook pos clamp failed: " + ex.Message, null);
+                }
+
+                return IntPtr.Zero;
+            }
+
+            if (msg != _WmGetMinMaxInfo)
+            {
+                return IntPtr.Zero;
+            }
+
+            try
+            {
+                IntPtr monitor = MonitorFromWindow(hwnd, _MonitorDefaultToNearest);
+                if (monitor == IntPtr.Zero)
+                {
+                    return IntPtr.Zero;
+                }
+
+                var info = new MonitorInfo();
+                info.Size = System.Runtime.InteropServices.Marshal.SizeOf(typeof(MonitorInfo));
+                if (GetMonitorInfo(monitor, ref info) == false)
+                {
+                    return IntPtr.Zero;
+                }
+
+                uint dpi = 96;
+                try
+                {
+                    dpi = GetDpiForWindow(hwnd);
+                    if (dpi == 0)
+                    {
+                        dpi = 96;
+                    }
+                }
+                catch
+                {
+                    dpi = 96;
+                }
+
+                int border = (int)Math.Round(_ResizeBorder * dpi / 96.0);
+                int workWidth = info.Work.Right - info.Work.Left;
+                int workHeight = info.Work.Bottom - info.Work.Top;
+
+                var mmi = (MinMaxInfo)System.Runtime.InteropServices.Marshal.PtrToStructure(
+                    lParam, typeof(MinMaxInfo));
+                mmi.MaxPosition.X = info.Work.Left - info.Monitor.Left - border;
+                mmi.MaxPosition.Y = info.Work.Top - info.Monitor.Top - border;
+                mmi.MaxSize.X = workWidth + 2 * border;
+                mmi.MaxSize.Y = workHeight + 2 * border;
+
+                // Auto-hide taskbar: leave its 2px reveal strip
+                // uncovered on the edge it lives on.
+                var bar = new AppBarData();
+                bar.Size = (uint)System.Runtime.InteropServices.Marshal.SizeOf(typeof(AppBarData));
+                int state = SHAppBarMessage(_AbmGetState, ref bar).ToInt32();
+                if ((state & _AbsAutohide) != 0)
+                {
+                    SHAppBarMessage(_AbmGetTaskbarPos, ref bar);
+                    switch ((int)bar.Edge)
+                    {
+                        case _AbeBottom:
+                            mmi.MaxSize.Y -= 2;
+                            break;
+                        case _AbeTop:
+                            mmi.MaxPosition.Y += 2;
+                            mmi.MaxSize.Y -= 2;
+                            break;
+                        case _AbeLeft:
+                            mmi.MaxPosition.X += 2;
+                            mmi.MaxSize.X -= 2;
+                            break;
+                        case _AbeRight:
+                            mmi.MaxSize.X -= 2;
+                            break;
+                    }
+                }
+
+                // Track sizes mirror what WPF itself would write
+                // from the window's Min/Max sizes, so resize limits
+                // are unchanged by this hook winning the message.
+                var window = System.Windows.Interop.HwndSource.FromHwnd(hwnd) != null
+                    ? System.Windows.Interop.HwndSource.FromHwnd(hwnd).RootVisual as Window
+                    : null;
+                if (window != null)
+                {
+                    double scale = dpi / 96.0;
+                    if (window.MinWidth > 0)
+                    {
+                        mmi.MinTrackSize.X = (int)Math.Ceiling(window.MinWidth * scale);
+                    }
+
+                    if (window.MinHeight > 0)
+                    {
+                        mmi.MinTrackSize.Y = (int)Math.Ceiling(window.MinHeight * scale);
+                    }
+                    mmi.MaxTrackSize.X = double.IsInfinity(window.MaxWidth)
+                        ? mmi.MaxSize.X
+                        : (int)Math.Floor(window.MaxWidth * scale);
+                    mmi.MaxTrackSize.Y = double.IsInfinity(window.MaxHeight)
+                        ? mmi.MaxSize.Y
+                        : (int)Math.Floor(window.MaxHeight * scale);
+                }
+
+                System.Runtime.InteropServices.Marshal.StructureToPtr(mmi, lParam, false);
+                handled = true;
+            }
+            catch (Exception ex)
+            {
+                // Any failure leaves the message to WindowChrome's
+                // own sizing (the pre-fix behaviour).
+                ErrorLog.Log("WorkAreaHook failed: " + ex.Message, null);
+            }
+
+            return IntPtr.Zero;
         }
 
         private static readonly Type _WindowChromeType =
