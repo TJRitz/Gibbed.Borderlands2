@@ -13,10 +13,10 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-      - uses: microsoft/setup-msbuild@v2
+      - uses: microsoft/setup-msbuild@v3
       - name: Restore NuGet packages
         run: msbuild -t:Restore "Borderlands 2.sln"
       - name: Build SaveEdit Packaging
@@ -33,7 +33,7 @@ jobs:
           # legacy name until the bridge is retired.
           Copy-Item $exe.FullName "out\TJ Ritzs Borderlands 2 Save Editor.exe"
           Get-Item "out\TJ Ritzs Borderlands Save Editor.exe" | Format-List Length,FullName
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: TJ Ritzs Borderlands Save Editor
           path: out/TJ Ritzs Borderlands Save Editor.exe
