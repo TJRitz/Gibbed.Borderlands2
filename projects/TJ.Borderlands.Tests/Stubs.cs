@@ -152,6 +152,14 @@ namespace Caliburn.Micro
     {
         public event PropertyChangedEventHandler PropertyChanged;
 
+        // Caliburn's real base carries Refresh() (raise every
+        // property); the stub mirrors it so editor view models
+        // that hide it with `new` compile warning-free here too.
+        public virtual void Refresh()
+        {
+            this.NotifyOfPropertyChange(string.Empty);
+        }
+
         public void NotifyOfPropertyChange(string propertyName)
         {
             var handler = this.PropertyChanged;
