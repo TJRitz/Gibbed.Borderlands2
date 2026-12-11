@@ -8,6 +8,11 @@
        net40 compile. LangVersion stays 7.3 so test code
        never drifts past what the editor sources allow. -->
   <PropertyGroup>
+    <!-- The harness compiles editor sources on any OS to test
+         logic; the editor itself is Windows-only, so the
+         platform-compat analyzer's Registry notes (CA1416)
+         are expected noise here, not defects. -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <AssemblyName>Gibbed.Borderlands2.GameInfo</AssemblyName>
