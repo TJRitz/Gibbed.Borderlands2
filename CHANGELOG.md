@@ -11,8 +11,8 @@ those lines into that version's section.
 ## [1.4.4] - 2026-12-17
 
 ### Changed
-- **The editor's clean-room save engine has its public name: TJ's SaveFormats.** The engine TJ built to replace the inherited save code piece by piece — proven against real saves with byte-identical round-trips — is named in the README and the in-app Updates tab from this release on. Gibbed's About page stays gone, replaced by the Updates tab.
-- **The editor runs on .NET Framework 4.8 now.** The editor was built on .NET Framework 4.0 from 2013; it now targets 4.8, the version already built into Windows 10 and 11 — nothing to download or install. The update check, SDK mod catalog and custom-item downloads moved to the modern HTTP stack that comes with it (the old web code and its TLS workaround are gone), and the save hashing switched to the current SHA-1 factory (same hashes, byte-identical saves — proven against real saves). No feature changes: every screen works the way 1.4.3 left it, on a current framework.
+- **I named my clean-room save engine TJ's SaveFormats.** I built it to replace the inherited save code piece by piece, and I proved it against real saves with byte-identical round-trips. I am naming it in the README and my in-app Updates tab from this release on. Gibbed's About page stays gone — I replaced it with my Updates tab.
+- **I moved my editor to .NET Framework 4.8.** It was built on .NET Framework 4.0 from 2013; now it targets 4.8, the version already built into Windows 10 and 11 — nothing for you to download or install. I moved the update check, SDK mod catalog and custom-item downloads to the modern HTTP stack that comes with it (I removed the old web code and its TLS workaround), and I switched the save hashing to the current SHA-1 factory (same hashes, byte-identical saves — I proved that against real saves). I changed no features: every screen works the way 1.4.3 left it, on a current framework.
 
 ## [1.4.3] - 2026-12-10
 
