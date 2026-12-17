@@ -107,7 +107,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                    ReferenceEquals(args.NewValue,proxy.In)==false)
                 {
                     Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.DataBind,
-                        new Action(()=>{proxy.Out=proxy.In;}));
+                        new System.Action(()=>{proxy.Out=proxy.In;}));
                 }
             }){BindsTwoWayByDefault=true,DefaultUpdateSourceTrigger=UpdateSourceTrigger.PropertyChanged};
             OutProperty=DependencyProperty.Register(nameof(Out),typeof(object),typeof(TjPropertyProxy),outMetadata);
