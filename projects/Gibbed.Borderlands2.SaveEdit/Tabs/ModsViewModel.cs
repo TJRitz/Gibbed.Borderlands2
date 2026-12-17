@@ -5968,7 +5968,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     var number = this.Option.IsInteger == true
                         ? Math.Round(this._NumberValue)
                         : this._NumberValue;
-                    return TjJson.Number(number));
+                    return TjJson.Number(number);
                 case SdkOptionKind.Spinner:
                 case SdkOptionKind.Dropdown:
                     if (this._ChoiceIndex >= 0 && this._ChoiceIndex < this.Option.Choices.Count)
