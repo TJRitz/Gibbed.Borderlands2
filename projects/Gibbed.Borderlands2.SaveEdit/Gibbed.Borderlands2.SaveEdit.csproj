@@ -30,6 +30,7 @@
   <ItemGroup>
     <PackageReference Include="Caliburn.Micro" Version="1.5.1" />
     <PackageReference Include="Extended.Wpf.Toolkit" Version="2.7.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System.Net.Http" />

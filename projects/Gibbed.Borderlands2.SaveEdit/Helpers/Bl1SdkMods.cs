@@ -51,6 +51,8 @@
 // landed, and roll back from the backup on any failure.
 
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -1306,7 +1308,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     string settingsError;
                     SdkMods.SaveSettings(
                         info,
-                        new List<KeyValuePair<SdkOption, JsonValue>>(),
+                        new List<KeyValuePair<SdkOption, JToken>>(),
                         true,
                         out settingsError);
                 }
@@ -1371,8 +1373,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (info.SettingsPath != null &&
                     File.Exists(info.SettingsPath) == true)
                 {
-                    var settings = JsonParser.Parse(
-                        File.ReadAllText(info.SettingsPath)) as JsonObject;
+                    var settings = TjJson.Parse(
+                        File.ReadAllText(info.SettingsPath)) as JObject;
                     enabled = SdkMods.GetEnabled(settings);
                 }
             }
@@ -1561,7 +1563,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     string settingsError;
                     SdkMods.SaveSettings(
                         info,
-                        new List<KeyValuePair<SdkOption, JsonValue>>(),
+                        new List<KeyValuePair<SdkOption, JToken>>(),
                         true,
                         out settingsError);
                 }
@@ -1629,7 +1631,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             return SdkMods.SaveSettings(
                 info,
-                new List<KeyValuePair<SdkOption, JsonValue>>(),
+                new List<KeyValuePair<SdkOption, JToken>>(),
                 on,
                 out error);
         }
@@ -1678,8 +1680,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 if (info.SettingsPath != null &&
                     File.Exists(info.SettingsPath) == true)
                 {
-                    var settings = JsonParser.Parse(
-                        File.ReadAllText(info.SettingsPath)) as JsonObject;
+                    var settings = TjJson.Parse(
+                        File.ReadAllText(info.SettingsPath)) as JObject;
                     enabled = SdkMods.GetEnabled(settings);
                 }
             }

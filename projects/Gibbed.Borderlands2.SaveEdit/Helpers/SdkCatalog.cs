@@ -28,6 +28,8 @@
 // their own SHA-256 and compare version strings.
 
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -457,39 +459,39 @@ namespace Gibbed.Borderlands2.SaveEdit
         internal static List<KeyValuePair<string, string>> ParseTrees(string json)
         {
             var result = new List<KeyValuePair<string, string>>();
-            JsonValue root;
+            JToken root;
             try
             {
-                root = JsonParser.Parse(json ?? "");
+                root = TjJson.Parse(json ?? "");
             }
             catch
             {
                 return result;
             }
 
-            var obj = root as JsonObject;
-            JsonValue treeValue;
+            var obj = root as JObject;
+            JToken treeValue;
             if (obj == null || obj.TryGetValue("tree", out treeValue) == false)
             {
                 return result;
             }
 
-            var tree = treeValue as JsonArray;
+            var tree = treeValue as JArray;
             if (tree == null)
             {
                 return result;
             }
 
-            foreach (var item in tree.Items)
+            foreach (var item in tree)
             {
-                var entryObj = item as JsonObject;
-                JsonValue pathValue;
+                var entryObj = item as JObject;
+                JToken pathValue;
                 if (entryObj == null || entryObj.TryGetValue("path", out pathValue) == false)
                 {
                     continue;
                 }
 
-                var path = (pathValue as JsonString)?.Value ?? "";
+                var path = pathValue.JsonStringOrNull() ?? "";
                 string db = null;
                 if (path.StartsWith("_willow1_mods/") == true)
                 {
@@ -910,26 +912,26 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             fetchedUtc = DateTime.MinValue;
             var entries = new List<SdkCatalogEntry>();
-            JsonValue root;
+            JToken root;
             try
             {
-                root = JsonParser.Parse(json ?? "");
+                root = TjJson.Parse(json ?? "");
             }
             catch
             {
                 return entries;
             }
 
-            var obj = root as JsonObject;
+            var obj = root as JObject;
             if (obj == null)
             {
                 return entries;
             }
 
-            JsonValue fetchedValue;
+            JToken fetchedValue;
             if (obj.TryGetValue("fetchedUtc", out fetchedValue) == true)
             {
-                var text = (fetchedValue as JsonString)?.Value ?? "";
+                var text = fetchedValue.JsonStringOrNull() ?? "";
                 DateTime parsed;
                 if (DateTime.TryParse(text, CultureInfo.InvariantCulture,
                         DateTimeStyles.RoundtripKind, out parsed) == true)
@@ -938,21 +940,21 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            JsonValue listValue;
+            JToken listValue;
             if (obj.TryGetValue("entries", out listValue) == false)
             {
                 return entries;
             }
 
-            var list = listValue as JsonArray;
+            var list = listValue as JArray;
             if (list == null)
             {
                 return entries;
             }
 
-            foreach (var item in list.Items)
+            foreach (var item in list)
             {
-                var e = item as JsonObject;
+                var e = item as JObject;
                 if (e == null)
                 {
                     continue;
@@ -988,28 +990,28 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         internal static string BuildCacheJson(List<SdkCatalogEntry> entries, DateTime fetchedUtc)
         {
-            var root = new JsonObject();
-            root.Add("fetchedUtc", new JsonString(fetchedUtc.ToString("o", CultureInfo.InvariantCulture)));
-            var list = new JsonArray();
+            var root = new JObject();
+            root.Add("fetchedUtc", new JValue(fetchedUtc.ToString("o", CultureInfo.InvariantCulture)));
+            var list = new JArray();
             foreach (var entry in entries)
             {
-                var e = new JsonObject();
-                e.Add("db", new JsonString(entry.Db));
-                e.Add("entryFile", new JsonString(entry.EntryFile));
-                e.Add("moduleName", new JsonString(entry.ModuleName));
-                e.Add("displayName", new JsonString(entry.DisplayName));
-                e.Add("author", new JsonString(entry.Author));
-                e.Add("description", new JsonString(entry.Description));
-                e.Add("version", new JsonString(entry.Version));
-                e.Add("downloadUrl", new JsonString(entry.DownloadUrl));
-                e.Add("sourceUrl", new JsonString(entry.SourceUrl));
-                e.Add("licenseName", new JsonString(entry.LicenseName));
-                e.Add("modType", new JsonString(entry.ModType));
-                e.Add("isLegacy", new JsonBool(entry.IsLegacy));
-                e.Add("autoEnable", new JsonBool(entry.AutoEnable));
-                e.Add("usesNativeModules", new JsonBool(entry.UsesNativeModules));
-                e.Add("managerDependency", new JsonString(entry.ManagerDependency));
-                e.Add("managerMinVersion", new JsonString(entry.ManagerMinVersion));
+                var e = new JObject();
+                e.Add("db", new JValue(entry.Db));
+                e.Add("entryFile", new JValue(entry.EntryFile));
+                e.Add("moduleName", new JValue(entry.ModuleName));
+                e.Add("displayName", new JValue(entry.DisplayName));
+                e.Add("author", new JValue(entry.Author));
+                e.Add("description", new JValue(entry.Description));
+                e.Add("version", new JValue(entry.Version));
+                e.Add("downloadUrl", new JValue(entry.DownloadUrl));
+                e.Add("sourceUrl", new JValue(entry.SourceUrl));
+                e.Add("licenseName", new JValue(entry.LicenseName));
+                e.Add("modType", new JValue(entry.ModType));
+                e.Add("isLegacy", new JValue(entry.IsLegacy));
+                e.Add("autoEnable", new JValue(entry.AutoEnable));
+                e.Add("usesNativeModules", new JValue(entry.UsesNativeModules));
+                e.Add("managerDependency", new JValue(entry.ManagerDependency));
+                e.Add("managerMinVersion", new JValue(entry.ManagerMinVersion));
                 e.Add("supportedGames", TextArray(entry.SupportedGames));
                 e.Add("categories", TextArray(entry.Categories));
                 e.Add("dependencies", TextArray(entry.Dependencies));
@@ -1017,53 +1019,53 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             root.Add("entries", list);
-            return JsonWriter.Write(root) + "\n";
+            return TjJson.Write(root) + "\n";
         }
 
-        private static JsonArray TextArray(List<string> values)
+        private static JArray TextArray(List<string> values)
         {
-            var array = new JsonArray();
+            var array = new JArray();
             foreach (var value in values)
             {
-                array.Add(new JsonString(value ?? ""));
+                array.Add(new JValue(value ?? ""));
             }
 
             return array;
         }
 
-        private static string JsonText(JsonObject obj, string name)
+        private static string JsonText(JObject obj, string name)
         {
-            JsonValue value;
+            JToken value;
             return obj.TryGetValue(name, out value) == true
-                ? ((value as JsonString)?.Value ?? "")
+                ? (value.JsonStringOrNull() ?? "")
                 : "";
         }
 
-        private static bool JsonBool(JsonObject obj, string name)
+        private static bool JsonBool(JObject obj, string name)
         {
-            JsonValue value;
+            JToken value;
             return obj.TryGetValue(name, out value) == true &&
-                   value is JsonBool && ((JsonBool)value).Value == true;
+                   value.Type == JTokenType.Boolean && value.Value<bool>() == true;
         }
 
-        private static List<string> JsonTextList(JsonObject obj, string name)
+        private static List<string> JsonTextList(JObject obj, string name)
         {
             var result = new List<string>();
-            JsonValue value;
+            JToken value;
             if (obj.TryGetValue(name, out value) == false)
             {
                 return result;
             }
 
-            var array = value as JsonArray;
+            var array = value as JArray;
             if (array == null)
             {
                 return result;
             }
 
-            foreach (var item in array.Items)
+            foreach (var item in array)
             {
-                result.Add((item as JsonString)?.Value ?? "");
+                result.Add(item.JsonStringOrNull() ?? "");
             }
 
             return result;

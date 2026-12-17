@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 One list of what changed in each version. This is the source of truth — the
 in-app Updates page (`Tabs/AboutView.xaml`), the release notes in
@@ -9,6 +9,7 @@ those lines into that version's section.
 ## [Unreleased]
 
 ### Changed
+- **I retired my hand-rolled JSON parser.** My settings, SDK mod settings, catalogs and inventory JSON files were read and written by a 709-line parser I wrote when my editor targeted .NET Framework 4.0 and had no JSON library. Newtonsoft.Json does that work now, the same library my game data already used. I changed the parser, not the format: my settings file keeps its exact shape, key order and two-space indent, date-looking strings stay strings, and whole numbers stay whole, so every settings file already in the wild loads exactly as before.
 - **I replaced the number boxes with my own.** Every whole-number box in my editor is my TJ IntegerUpDown now instead of Xceed's: I type, arrow-key, mouse-wheel and chevron-step the same way as before, values clamp inside their limits the same way, and the box wears every theme natively. I deleted the reflection hack that themed the old boxes. The dropdowns, colour pickers, decimal boxes and Raw property grid still use Xceed for now; those are their own replacement streams.
 - **I put my themed title bar on the native window chrome.** My title bar and dialog frames were built through reflection because the old .NET Framework 4.0 did not have WindowChrome; 1.4.4 moved my editor to 4.8, which does, so the chrome is native now and the reflection code is deleted. Same themed caption, same minimize, maximize and close buttons, same dialog sizing: pop-ups still hug their message with no black band, and maximizing still stops at the taskbar.
 

@@ -7,6 +7,8 @@
 // guessed.
 
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -60,21 +62,21 @@ namespace Gibbed.Borderlands2.SaveEdit
                         text = reader.ReadToEnd();
                     }
 
-                    var root = JsonParser.Parse(text) as JsonObject;
+                    var root = TjJson.Parse(text) as JObject;
                     if (root == null)
                     {
                         return;
                     }
 
-                    foreach (var member in root.Members)
+                    foreach (var member in root.Properties())
                     {
-                        var obj = member.Value as JsonObject;
+                        var obj = member.Value as JObject;
                         if (obj == null)
                         {
                             continue;
                         }
 
-                        _ByCode[member.Key] = new SkillDescription()
+                        _ByCode[member.Name] = new SkillDescription()
                         {
                             Name = GetString(obj, "name"),
                             Description = GetString(obj, "description"),
@@ -89,16 +91,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private static string GetString(JsonObject obj, string key)
+        private static string GetString(JObject obj, string key)
         {
-            JsonValue value;
+            JToken value;
             if (obj.TryGetValue(key, out value) == false)
             {
                 return null;
             }
 
-            var str = value as JsonString;
-            return str == null ? null : str.Value;
+            var str = value.JsonStringOrNull();
+            return str == null ? null : str;
         }
     }
 }

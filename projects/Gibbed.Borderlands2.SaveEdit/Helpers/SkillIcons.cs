@@ -7,6 +7,8 @@
 // picture — never a wrong one.
 
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -128,30 +130,30 @@ namespace Gibbed.Borderlands2.SaveEdit
                         text = reader.ReadToEnd();
                     }
 
-                    var root = JsonParser.Parse(text) as JsonObject;
+                    var root = TjJson.Parse(text) as JObject;
                     if (root == null)
                     {
                         return;
                     }
 
-                    foreach (var gameEntry in root.Members)
+                    foreach (var gameEntry in root.Properties())
                     {
-                        var game = gameEntry.Key;
-                        var gameObject = gameEntry.Value as JsonObject;
+                        var game = gameEntry.Name;
+                        var gameObject = gameEntry.Value as JObject;
                         if (gameObject == null)
                         {
                             continue;
                         }
 
-                        foreach (var entry in gameObject.Members)
+                        foreach (var entry in gameObject.Properties())
                         {
-                            var rectObject = entry.Value as JsonObject;
+                            var rectObject = entry.Value as JObject;
                             if (rectObject == null)
                             {
                                 continue;
                             }
 
-                            _Rects[entry.Key] = new IconRect
+                            _Rects[entry.Name] = new IconRect
                             {
                                 Game = game,
                                 X = ReadInt(rectObject, "x"),
@@ -170,12 +172,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private static int ReadInt(JsonObject obj, string key)
+        private static int ReadInt(JObject obj, string key)
         {
-            JsonValue value;
-            if (obj.TryGetValue(key, out value) == true && value is JsonNumber)
+            JToken value;
+            if (obj.TryGetValue(key, out value) == true && (value.Type == JTokenType.Integer || value.Type == JTokenType.Float))
             {
-                return (int)((JsonNumber)value).Value;
+                return (int)value.Value<double>();
             }
 
             return 0;

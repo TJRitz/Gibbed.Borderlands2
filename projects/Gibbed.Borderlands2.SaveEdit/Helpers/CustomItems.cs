@@ -28,12 +28,14 @@
 // Research: custom-items-research.md in the project notes.
 
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Text;
 using System.Threading;
-using Gibbed.Borderlands2.FileFormats.Items;
+using Gibbed.Borderlands2.FileFormats;
 using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
@@ -383,33 +385,33 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Entries without a decodable code are skipped, never fatal.
         private static List<CustomItemEntry> ParseCommunityItems(string json)
         {
-            JsonValue root;
+            JToken root;
             try
             {
-                root = JsonParser.Parse(json);
+                root = TjJson.Parse(json);
             }
             catch (Exception)
             {
                 return null;
             }
 
-            var rootObject = root as JsonObject;
+            var rootObject = root as JObject;
             if (rootObject == null ||
                 rootObject.TryGetValue("items", out var itemsValue) == false)
             {
                 return null;
             }
 
-            var items = itemsValue as JsonArray;
+            var items = itemsValue as JArray;
             if (items == null)
             {
                 return null;
             }
 
             var entries = new List<CustomItemEntry>();
-            foreach (var itemValue in items.Items)
+            foreach (var itemValue in items)
             {
-                var item = itemValue as JsonObject;
+                var item = itemValue as JObject;
                 if (item == null)
                 {
                     continue;
@@ -453,15 +455,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             return entries;
         }
 
-        private static string GetString(JsonObject obj, string name)
+        private static string GetString(JObject obj, string name)
         {
             if (obj.TryGetValue(name, out var value) == false)
             {
                 return null;
             }
 
-            var str = value as JsonString;
-            return str != null ? str.Value : null;
+            var str = value.JsonStringOrNull();
+            return str != null ? str : null;
         }
 
         private static string ScreenshotCachePath(string screenshot)

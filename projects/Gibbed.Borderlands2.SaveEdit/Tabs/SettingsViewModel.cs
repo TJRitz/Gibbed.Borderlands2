@@ -28,8 +28,8 @@
 // sections are hidden from the section dropdown, and auto-maximize. Added 2026-11-30:
 // update check on startup, backups on open, last folder, overwrite prompt, text size,
 // Custom title font, and dropdown/tabs navigation. Settings persist to
-// SaveEdit.settings.json next to the exe, using the hand-rolled
-// Helpers/Json.cs (net40, no JSON library). A missing or corrupt file
+// SaveEdit.settings.json next to the exe, using Newtonsoft.Json (the
+// hand-rolled Helpers/Json.cs retired 2026-12-17). A missing or corrupt file
 // falls back to defaults. The shell reads the static accessors
 // (CurrentTheme, CurrentAutoMaximize, IsSectionHidden) to apply the theme
 // and filter the dropdown; the Settings tab itself just edits the values.
@@ -38,6 +38,8 @@
 // Borderlands Orange colours until the user changes them.
 
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.ComponentModel.Composition;
 using System.Globalization;
@@ -435,17 +437,17 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 string text = File.ReadAllText(path, new UTF8Encoding(false));
-                var root = JsonParser.Parse(text) as JsonObject;
+                var root = TjJson.Parse(text) as JObject;
                 if (root == null)
                 {
                     return;
                 }
 
-                JsonValue value;
+                JToken value;
                 if (root.TryGetValue("theme", out value) == true &&
-                    value is JsonString)
+                    value.Type == JTokenType.String)
                 {
-                    string theme = ((JsonString)value).Value;
+                    string theme = value.Value<string>();
                     // The album is "My Dear Melancholy," with a trailing
                     // comma (Terry, 2026-11-30 — it's on the cover). The
                     // theme was renamed to match on Nov 30; a save from
@@ -464,20 +466,20 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // One bad colour just keeps that brush at its default; the
                 // rest of the custom theme still loads.
                 if (root.TryGetValue("customTheme", out value) == true &&
-                    value is JsonObject)
+                    value is JObject)
                 {
-                    var custom = (JsonObject)value;
+                    var custom = (JObject)value;
                     foreach (var key in CustomThemeBrushKeys)
                     {
-                        JsonValue colorValue;
+                        JToken colorValue;
                         if (custom.TryGetValue(key, out colorValue) == false ||
-                            colorValue is JsonString == false)
+                            colorValue.Type == JTokenType.String == false)
                         {
                             continue;
                         }
 
                         Color color;
-                        if (TryParseHexColor(((JsonString)colorValue).Value, out color) == true)
+                        if (TryParseHexColor(colorValue.Value<string>(), out color) == true)
                         {
                             _CustomColors[key] = color;
                         }
@@ -485,72 +487,72 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 if (root.TryGetValue("hiddenSections", out value) == true &&
-                    value is JsonArray)
+                    value is JArray)
                 {
-                    foreach (var item in ((JsonArray)value).Items)
+                    foreach (var item in ((JArray)value))
                     {
-                        var str = item as JsonString;
+                        var str = item.JsonStringOrNull();
                         if (str != null &&
-                            Array.IndexOf(SectionNames, str.Value) >= 0)
+                            Array.IndexOf(SectionNames, str) >= 0)
                         {
-                            _HiddenSections.Add(str.Value);
+                            _HiddenSections.Add(str);
                         }
                     }
                 }
 
                 if (root.TryGetValue("autoMaximize", out value) == true &&
-                    value is JsonBool)
+                    value.Type == JTokenType.Boolean)
                 {
-                    _AutoMaximize = ((JsonBool)value).Value;
+                    _AutoMaximize = value.Value<bool>();
                 }
 
                 if (root.TryGetValue("checkForUpdatesOnStartup", out value) == true &&
-                    value is JsonBool)
+                    value.Type == JTokenType.Boolean)
                 {
-                    _CheckForUpdatesOnStartup = ((JsonBool)value).Value;
+                    _CheckForUpdatesOnStartup = value.Value<bool>();
                 }
 
                 if (root.TryGetValue("autoInstallUpdates", out value) == true &&
-                    value is JsonBool)
+                    value.Type == JTokenType.Boolean)
                 {
-                    _AutoInstallUpdates = ((JsonBool)value).Value;
+                    _AutoInstallUpdates = value.Value<bool>();
                 }
 
                 if (root.TryGetValue("inventoryLayout", out value) == true &&
-                    value is JsonNumber)
+                    (value.Type == JTokenType.Integer || value.Type == JTokenType.Float))
                 {
-                    int layout = (int)((JsonNumber)value).Value;
+                    int layout = (int)value.Value<double>();
                     _InventoryLayout = Math.Max(0, Math.Min(2, layout));
                 }
 
                 if (root.TryGetValue("autoBackupOnOpen", out value) == true &&
-                    value is JsonBool)
+                    value.Type == JTokenType.Boolean)
                 {
-                    _AutoBackupOnOpen = ((JsonBool)value).Value;
+                    _AutoBackupOnOpen = value.Value<bool>();
                 }
 
                 if (root.TryGetValue("rememberLastFolder", out value) == true &&
-                    value is JsonBool)
+                    value.Type == JTokenType.Boolean)
                 {
-                    _RememberLastFolder = ((JsonBool)value).Value;
+                    _RememberLastFolder = value.Value<bool>();
                 }
 
                 if (root.TryGetValue("confirmBeforeOverwrite", out value) == true &&
-                    value is JsonBool)
+                    value.Type == JTokenType.Boolean)
                 {
-                    _ConfirmBeforeOverwrite = ((JsonBool)value).Value;
+                    _ConfirmBeforeOverwrite = value.Value<bool>();
                 }
 
                 if (root.TryGetValue("highlightBlackRarityItems", out value) == true &&
-                    value is JsonBool)
+                    value.Type == JTokenType.Boolean)
                 {
-                    _HighlightBlackRarityItems = ((JsonBool)value).Value;
+                    _HighlightBlackRarityItems = value.Value<bool>();
                 }
 
                 if (root.TryGetValue("uiSize", out value) == true &&
-                    value is JsonString)
+                    value.Type == JTokenType.String)
                 {
-                    string size = ((JsonString)value).Value;
+                    string size = value.Value<string>();
                     if (Array.IndexOf(_UiSizeOptions, size) >= 0)
                     {
                         _UiSize = size;
@@ -558,9 +560,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 if (root.TryGetValue("customTitleFont", out value) == true &&
-                    value is JsonString)
+                    value.Type == JTokenType.String)
                 {
-                    string font = ((JsonString)value).Value;
+                    string font = value.Value<string>();
                     if (string.IsNullOrEmpty(font) == false)
                     {
                         _CustomTitleFont = font;
@@ -568,15 +570,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 if (root.TryGetValue("lastFolder", out value) == true &&
-                    value is JsonString)
+                    value.Type == JTokenType.String)
                 {
-                    _LastFolder = ((JsonString)value).Value;
+                    _LastFolder = value.Value<string>();
                 }
 
                 if (root.TryGetValue("navigationStyle", out value) == true &&
-                    value is JsonString)
+                    value.Type == JTokenType.String)
                 {
-                    string style = ((JsonString)value).Value;
+                    string style = value.Value<string>();
                     if (Array.IndexOf(_NavigationStyleOptions, style) >= 0)
                     {
                         _NavigationStyle = style;
@@ -584,15 +586,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 if (root.TryGetValue("syncAllCapChosen", out value) == true &&
-                    value is JsonBool)
+                    value.Type == JTokenType.Boolean)
                 {
-                    _SyncAllCapChosen = ((JsonBool)value).Value;
+                    _SyncAllCapChosen = value.Value<bool>();
                 }
 
                 if (root.TryGetValue("syncAllPlaythrough", out value) == true &&
-                    value is JsonString)
+                    value.Type == JTokenType.String)
                 {
-                    string playthrough = ((JsonString)value).Value;
+                    string playthrough = value.Value<string>();
                     if (Array.IndexOf(_SyncAllPlaythroughOptions, playthrough) >= 0)
                     {
                         _SyncAllPlaythrough = playthrough;
@@ -600,54 +602,54 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 if (root.TryGetValue("syncAllOpLevel", out value) == true &&
-                    value is JsonNumber)
+                    (value.Type == JTokenType.Integer || value.Type == JTokenType.Float))
                 {
-                    int opLevel = (int)((JsonNumber)value).Value;
+                    int opLevel = (int)value.Value<double>();
                     _SyncAllOpLevel = Math.Max(0, Math.Min(10, opLevel));
                 }
 
                 if (root.TryGetValue("syncAllCustomLevel", out value) == true &&
-                    value is JsonNumber)
+                    (value.Type == JTokenType.Integer || value.Type == JTokenType.Float))
                 {
-                    int customLevel = (int)((JsonNumber)value).Value;
+                    int customLevel = (int)value.Value<double>();
                     _SyncAllCustomLevel = Math.Max(1, Math.Min(90, customLevel));
                 }
 
                 if (root.TryGetValue("borderlands2ExePath", out value) == true &&
-                    value is JsonString)
+                    value.Type == JTokenType.String)
                 {
-                    _Borderlands2ExePath = ((JsonString)value).Value;
+                    _Borderlands2ExePath = value.Value<string>();
                 }
 
                 if (root.TryGetValue("bl1Edition", out value) == true &&
-                    value is JsonString)
+                    value.Type == JTokenType.String)
                 {
-                    _Bl1Edition = ((JsonString)value).Value;
+                    _Bl1Edition = value.Value<string>();
                 }
 
                 if (root.TryGetValue("preSequelExePath", out value) == true &&
-                    value is JsonString)
+                    value.Type == JTokenType.String)
                 {
-                    _PreSequelExePath = ((JsonString)value).Value;
+                    _PreSequelExePath = value.Value<string>();
                 }
 
                 if (root.TryGetValue("saveLibraryOpen", out value) == true &&
-                    value is JsonBool)
+                    value.Type == JTokenType.Boolean)
                 {
-                    _SaveLibraryOpen = ((JsonBool)value).Value;
+                    _SaveLibraryOpen = value.Value<bool>();
                 }
 
                 if (root.TryGetValue("saveLibraryFolders", out value) == true &&
-                    value is JsonArray)
+                    value is JArray)
                 {
-                    foreach (var item in ((JsonArray)value).Items)
+                    foreach (var item in ((JArray)value))
                     {
-                        var str = item as JsonString;
+                        var str = item.JsonStringOrNull();
                         if (str != null &&
-                            string.IsNullOrEmpty(str.Value) == false &&
-                            _SaveLibraryFolders.Contains(str.Value) == false)
+                            string.IsNullOrEmpty(str) == false &&
+                            _SaveLibraryFolders.Contains(str) == false)
                         {
-                            _SaveLibraryFolders.Add(str.Value);
+                            _SaveLibraryFolders.Add(str);
                         }
                     }
                 }
@@ -668,54 +670,54 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             try
             {
-                var root = new JsonObject();
-                root.Add("theme", new JsonString(_Theme));
+                var root = new JObject();
+                root.Add("theme", new JValue(_Theme));
 
-                var custom = new JsonObject();
+                var custom = new JObject();
                 foreach (var key in CustomThemeBrushKeys)
                 {
-                    custom.Add(key, new JsonString(ToHexString(_CustomColors[key])));
+                    custom.Add(key, new JValue(ToHexString(_CustomColors[key])));
                 }
                 root.Add("customTheme", custom);
 
-                var hidden = new JsonArray();
+                var hidden = new JArray();
                 foreach (var section in _HiddenSections)
                 {
-                    hidden.Add(new JsonString(section));
+                    hidden.Add(new JValue(section));
                 }
                 root.Add("hiddenSections", hidden);
 
-                root.Add("autoMaximize", new JsonBool(_AutoMaximize));
-                root.Add("checkForUpdatesOnStartup", new JsonBool(_CheckForUpdatesOnStartup));
-                root.Add("autoInstallUpdates", new JsonBool(_AutoInstallUpdates));
-                root.Add("inventoryLayout", new JsonNumber(_InventoryLayout));
-                root.Add("autoBackupOnOpen", new JsonBool(_AutoBackupOnOpen));
-                root.Add("rememberLastFolder", new JsonBool(_RememberLastFolder));
-                root.Add("confirmBeforeOverwrite", new JsonBool(_ConfirmBeforeOverwrite));
-                root.Add("highlightBlackRarityItems", new JsonBool(_HighlightBlackRarityItems));
-                root.Add("uiSize", new JsonString(_UiSize));
-                root.Add("customTitleFont", new JsonString(_CustomTitleFont));
-                root.Add("lastFolder", new JsonString(_LastFolder));
-                root.Add("navigationStyle", new JsonString(_NavigationStyle));
-                root.Add("syncAllCapChosen", new JsonBool(_SyncAllCapChosen));
-                root.Add("syncAllPlaythrough", new JsonString(_SyncAllPlaythrough));
-                root.Add("syncAllOpLevel", new JsonNumber(_SyncAllOpLevel));
-                root.Add("syncAllCustomLevel", new JsonNumber(_SyncAllCustomLevel));
-                root.Add("borderlands2ExePath", new JsonString(_Borderlands2ExePath));
-                root.Add("preSequelExePath", new JsonString(_PreSequelExePath));
-                root.Add("bl1Edition", new JsonString(_Bl1Edition));
-                root.Add("saveLibraryOpen", new JsonBool(_SaveLibraryOpen));
+                root.Add("autoMaximize", new JValue(_AutoMaximize));
+                root.Add("checkForUpdatesOnStartup", new JValue(_CheckForUpdatesOnStartup));
+                root.Add("autoInstallUpdates", new JValue(_AutoInstallUpdates));
+                root.Add("inventoryLayout", new JValue(_InventoryLayout));
+                root.Add("autoBackupOnOpen", new JValue(_AutoBackupOnOpen));
+                root.Add("rememberLastFolder", new JValue(_RememberLastFolder));
+                root.Add("confirmBeforeOverwrite", new JValue(_ConfirmBeforeOverwrite));
+                root.Add("highlightBlackRarityItems", new JValue(_HighlightBlackRarityItems));
+                root.Add("uiSize", new JValue(_UiSize));
+                root.Add("customTitleFont", new JValue(_CustomTitleFont));
+                root.Add("lastFolder", new JValue(_LastFolder));
+                root.Add("navigationStyle", new JValue(_NavigationStyle));
+                root.Add("syncAllCapChosen", new JValue(_SyncAllCapChosen));
+                root.Add("syncAllPlaythrough", new JValue(_SyncAllPlaythrough));
+                root.Add("syncAllOpLevel", new JValue(_SyncAllOpLevel));
+                root.Add("syncAllCustomLevel", new JValue(_SyncAllCustomLevel));
+                root.Add("borderlands2ExePath", new JValue(_Borderlands2ExePath));
+                root.Add("preSequelExePath", new JValue(_PreSequelExePath));
+                root.Add("bl1Edition", new JValue(_Bl1Edition));
+                root.Add("saveLibraryOpen", new JValue(_SaveLibraryOpen));
 
-                var libraryFolders = new JsonArray();
+                var libraryFolders = new JArray();
                 foreach (var folder in _SaveLibraryFolders)
                 {
-                    libraryFolders.Add(new JsonString(folder));
+                    libraryFolders.Add(new JValue(folder));
                 }
                 root.Add("saveLibraryFolders", libraryFolders);
 
                 File.WriteAllText(
                     SettingsPath,
-                    JsonWriter.Write(root),
+                    TjJson.Write(root),
                     new UTF8Encoding(false));
             }
             catch

@@ -28,6 +28,8 @@
 //   (12,812,753 bytes; layout Binaries/Win32 + sdk_mods base stack)
 
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.IO;
 
@@ -214,7 +216,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         string settingsError;
                         if (SdkMods.SaveSettings(
                                 info,
-                                new List<KeyValuePair<SdkOption, JsonValue>>(),
+                                new List<KeyValuePair<SdkOption, JToken>>(),
                                 true,
                                 out settingsError) == true)
                         {

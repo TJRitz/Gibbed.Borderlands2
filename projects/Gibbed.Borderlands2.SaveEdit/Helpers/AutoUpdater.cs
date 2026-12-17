@@ -33,6 +33,8 @@
 // missing network or a bad download can never crash the editor.
 
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
@@ -94,7 +96,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return null;
                 }
 
-                var root = JsonParser.Parse(json) as JsonObject;
+                var root = TjJson.Parse(json) as JObject;
                 if (root == null)
                 {
                     return null;
@@ -106,21 +108,21 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return null;
                 }
 
-                JsonValue assetsValue;
+                JToken assetsValue;
                 if (root.TryGetValue("assets", out assetsValue) == false)
                 {
                     return null;
                 }
 
-                var assets = assetsValue as JsonArray;
+                var assets = assetsValue as JArray;
                 if (assets == null)
                 {
                     return null;
                 }
 
-                foreach (var assetValue in assets.Items)
+                foreach (var assetValue in assets)
                 {
-                    var asset = assetValue as JsonObject;
+                    var asset = assetValue as JObject;
                     if (asset == null)
                     {
                         continue;
@@ -536,16 +538,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private static string GetString(JsonObject obj, string name)
+        private static string GetString(JObject obj, string name)
         {
-            JsonValue value;
+            JToken value;
             if (obj.TryGetValue(name, out value) == false)
             {
                 return null;
             }
 
-            var str = value as JsonString;
-            return str != null ? str.Value : null;
+            var str = value.JsonStringOrNull();
+            return str != null ? str : null;
         }
 
         // "v1.2.3" -> { 1, 2, 3 }. Returns null when the text is not a

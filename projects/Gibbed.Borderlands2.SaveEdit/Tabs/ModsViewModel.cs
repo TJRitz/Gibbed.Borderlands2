@@ -1,4 +1,4 @@
-﻿// Mods section (2026-12-05, TJRitz fork): everything that
+// Mods section (2026-12-05, TJRitz fork): everything that
 // changes the game itself, in one place — Game Patches
 // (moved from Settings), Text Mods (moved from Settings and
 // upgraded with real BLCMM categories), and SDK Mods (new).
@@ -6,6 +6,8 @@
 // share one game selector (Game Patches' GamePatchGame).
 
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel.Composition;
@@ -5137,7 +5139,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.NotifySdkEmptySettings();
         }
 
-        private void AddSdkOptionRows(SdkOption option, JsonObject settings, int depth)
+        private void AddSdkOptionRows(SdkOption option, JObject settings, int depth)
         {
             var row = new SdkOptionRow(option, SdkMods.GetOptionValue(settings, option), depth);
             row.PropertyChanged += (s, e) => this.NotifyOfPropertyChange(nameof(SdkCanSave));
@@ -5175,12 +5177,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var changes = new List<KeyValuePair<SdkOption, JsonValue>>();
+            var changes = new List<KeyValuePair<SdkOption, JToken>>();
             foreach (var row in this._AllSdkOptionRows)
             {
                 if (row.IsDirty == true)
                 {
-                    changes.Add(new KeyValuePair<SdkOption, JsonValue>(row.Option, row.ToJsonValue()));
+                    changes.Add(new KeyValuePair<SdkOption, JToken>(row.Option, row.ToJsonValue()));
                 }
             }
 
@@ -5669,13 +5671,13 @@ namespace Gibbed.Borderlands2.SaveEdit
     // (merge preserves everything else in the JSON).
     internal sealed class SdkOptionRow : PropertyChangedBase
     {
-        private readonly JsonValue _LoadedValue;
+        private readonly JToken _LoadedValue;
         private bool _BoolValue;
         private double _NumberValue;
         private string _TextValue = "";
         private int _ChoiceIndex = -1;
 
-        public SdkOptionRow(SdkOption option, JsonValue loadedValue, int depth)
+        public SdkOptionRow(SdkOption option, JToken loadedValue, int depth)
         {
             this.Option = option;
             this.Depth = depth;
@@ -5956,22 +5958,22 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public JsonValue ToJsonValue()
+        public JToken ToJsonValue()
         {
             switch (this.Option.Kind)
             {
                 case SdkOptionKind.Bool:
-                    return new JsonBool(this._BoolValue);
+                    return new JValue(this._BoolValue);
                 case SdkOptionKind.Slider:
                     var number = this.Option.IsInteger == true
                         ? Math.Round(this._NumberValue)
                         : this._NumberValue;
-                    return new JsonNumber(number, number.ToString(CultureInfo.InvariantCulture));
+                    return TjJson.Number(number));
                 case SdkOptionKind.Spinner:
                 case SdkOptionKind.Dropdown:
                     if (this._ChoiceIndex >= 0 && this._ChoiceIndex < this.Option.Choices.Count)
                     {
-                        return new JsonString(this.Option.Choices[this._ChoiceIndex]);
+                        return new JValue(this.Option.Choices[this._ChoiceIndex]);
                     }
 
                     return this._LoadedValue;
@@ -5980,26 +5982,26 @@ namespace Gibbed.Borderlands2.SaveEdit
                     // when the event differs; the common shape
                     // is a plain string. Preserve an object
                     // shape if the file already has one.
-                    var loadedObject = this._LoadedValue as JsonObject;
+                    var loadedObject = this._LoadedValue as JObject;
                     if (loadedObject != null)
                     {
-                        var copy = new JsonObject();
-                        foreach (var member in loadedObject.Members)
+                        var copy = new JObject();
+                        foreach (var member in loadedObject.Properties())
                         {
-                            copy.Add(member.Key, member.Value);
+                            copy.Add(member.Name, member.Value);
                         }
 
-                        copy.Add("key", new JsonString(this._TextValue));
+                        copy["key"] = new JValue(this._TextValue);
                         return copy;
                     }
 
-                    return new JsonString(this._TextValue);
+                    return new JValue(this._TextValue);
                 default:
                     // 1.4.1: an untouched string stays a string
                     // (raw-text parsing would turn "5" into a
                     // number and mark the row dirty).
-                    var loadedString = this._LoadedValue as JsonString;
-                    if (loadedString != null && loadedString.Value == this._TextValue)
+                    var loadedString = this._LoadedValue.JsonStringOrNull();
+                    if (loadedString != null && loadedString == this._TextValue)
                     {
                         return this._LoadedValue;
                     }
@@ -6013,40 +6015,40 @@ namespace Gibbed.Borderlands2.SaveEdit
             // No saved value: the mod's declared default is
             // the starting point, never a bare 0/blank.
             var effective = this._LoadedValue ?? this.Option.DefaultValue;
-            var boolean = effective as JsonBool;
+            var boolean = effective.JsonBoolOrNull();
             if (boolean != null)
             {
                 this._BoolValue = boolean.Value;
             }
 
-            var number = effective as JsonNumber;
+            var number = effective.JsonNumberOrNull();
             if (number != null)
             {
                 this._NumberValue = number.Value;
             }
 
-            var str = effective as JsonString;
+            var str = effective.JsonStringOrNull();
             if (str != null)
             {
-                this._TextValue = str.Value;
-                this._ChoiceIndex = this.FindChoiceIndex(str.Value);
+                this._TextValue = str;
+                this._ChoiceIndex = this.FindChoiceIndex(str);
             }
 
-            var obj = effective as JsonObject;
+            var obj = effective as JObject;
             if (obj != null)
             {
-                JsonValue keyValue;
+                JToken keyValue;
                 var keyString = obj.TryGetValue("key", out keyValue) == true
-                    ? keyValue as JsonString
+                    ? keyValue.JsonStringOrNull()
                     : null;
                 this._TextValue = keyString != null
-                    ? keyString.Value
-                    : JsonWriter.Write(this._LoadedValue);
+                    ? keyString
+                    : TjJson.Write(this._LoadedValue);
             }
 
             if (effective != null && str == null && number == null && boolean == null && obj == null)
             {
-                this._TextValue = JsonWriter.Write(effective);
+                this._TextValue = TjJson.Write(effective);
             }
 
             // A choice with no resolvable saved value shows
@@ -6054,15 +6056,15 @@ namespace Gibbed.Borderlands2.SaveEdit
             if (this.IsChoice == true && this._ChoiceIndex < 0 &&
                 this.Option.Choices.Count > 0)
             {
-                var defaultString = this.Option.DefaultValue as JsonString;
+                var defaultString = this.Option.DefaultValue.JsonStringOrNull();
                 var defaultIndex = defaultString == null
                     ? -1
-                    : this.FindChoiceIndex(defaultString.Value);
+                    : this.FindChoiceIndex(defaultString);
                 this._ChoiceIndex = defaultIndex >= 0 ? defaultIndex : 0;
             }
         }
 
-        private static JsonValue ParseRawTextValue(string text, JsonValue fallback)
+        private static JToken ParseRawTextValue(string text, JToken fallback)
         {
             if (string.IsNullOrWhiteSpace(text) == true)
             {
@@ -6071,15 +6073,15 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             try
             {
-                return JsonParser.Parse(text);
+                return TjJson.Parse(text);
             }
             catch
             {
-                return new JsonString(text);
+                return new JValue(text);
             }
         }
 
-        private static bool JsonValuesEqual(JsonValue a, JsonValue b)
+        private static bool JsonValuesEqual(JToken a, JToken b)
         {
             if (a == null && b == null)
             {
@@ -6091,7 +6093,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return false;
             }
 
-            return JsonWriter.Write(a) == JsonWriter.Write(b);
+            return TjJson.Write(a) == TjJson.Write(b);
         }
     }
 }

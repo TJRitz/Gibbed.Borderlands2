@@ -32,10 +32,12 @@
 // entries are skipped and counted, never fatal.
 
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using Gibbed.Borderlands2.FileFormats.Items;
+using Gibbed.Borderlands2.FileFormats;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -73,16 +75,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             IEnumerable<IBackpackSlotViewModel> backpackSlots,
             IEnumerable<IBaseSlotViewModel> bankSlots)
         {
-            var root = new JsonObject();
-            root.Add("version", new JsonNumber(CurrentVersion));
-            root.Add("app", new JsonString("Gibbed.Borderlands2.SaveEdit"));
-            root.Add("game", new JsonString(GameModules.Current.DisplayName));
+            var root = new JObject();
+            root.Add("version", new JValue(CurrentVersion));
+            root.Add("app", new JValue("Gibbed.Borderlands2.SaveEdit"));
+            root.Add("game", new JValue(GameModules.Current.DisplayName));
             root.Add("exportedAt",
-                     new JsonString(DateTime.UtcNow.ToString(
+                     new JValue(DateTime.UtcNow.ToString(
                          "yyyy-MM-ddTHH:mm:ssZ",
                          CultureInfo.InvariantCulture)));
 
-            var backpack = new JsonArray();
+            var backpack = new JArray();
             if (backpackSlots != null)
             {
                 foreach (var viewModel in backpackSlots)
@@ -107,7 +109,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             root.Add("backpack", backpack);
 
-            var bank = new JsonArray();
+            var bank = new JArray();
             if (bankSlots != null)
             {
                 foreach (var viewModel in bankSlots)
@@ -126,34 +128,34 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
             root.Add("bank", bank);
 
-            return JsonWriter.Write(root);
+            return TjJson.Write(root);
         }
 
         public static ImportResult ImportFromJson(string json, IEnumerable<int> existingUniqueIds)
         {
-            JsonValue rootValue;
+            JToken rootValue;
             try
             {
-                rootValue = JsonParser.Parse(json);
+                rootValue = TjJson.Parse(json);
             }
-            catch (JsonParseException e)
+            catch (JsonException e)
             {
                 throw new JsonImportException("not valid JSON: " + e.Message, e);
             }
 
-            var root = rootValue as JsonObject;
+            var root = rootValue as JObject;
             if (root == null)
             {
                 throw new JsonImportException("top level must be a JSON object");
             }
 
             var version = 1;
-            JsonValue versionValue;
+            JToken versionValue;
             if (root.TryGetValue("version", out versionValue) == true)
             {
-                var versionNumber = versionValue as JsonNumber;
+                var versionNumber = versionValue.JsonNumberOrNull();
                 int parsedVersion;
-                if (versionNumber == null || versionNumber.TryGetInt32(out parsedVersion) == false)
+                if (versionNumber == null || TjJson.TryGetInt32(versionNumber, out parsedVersion) == false)
                 {
                     throw new JsonImportException("\"version\" must be an integer");
                 }
@@ -183,7 +185,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         private static void AddSlot(
-            JsonArray array,
+            JArray array,
             IPackableSlot slot,
             string displayName,
             bool isBank)
@@ -199,41 +201,41 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return;
             }
 
-            var entry = new JsonObject();
-            entry.Add("kind", new JsonString(kind));
-            entry.Add("type", new JsonString(InventoryFileIO.GetSlotType(slot)));
+            var entry = new JObject();
+            entry.Add("kind", new JValue(kind));
+            entry.Add("type", new JValue(InventoryFileIO.GetSlotType(slot)));
             entry.Add("name",
-                      new JsonString(string.IsNullOrEmpty(displayName) == true
+                      new JValue(string.IsNullOrEmpty(displayName) == true
                                          ? "Unknown"
                                          : displayName));
-            entry.Add("uniqueId", new JsonNumber(slot.UniqueId));
-            entry.Add("code", new JsonString(InventoryFileIO.EncodeSlotToCode(slot, isBank)));
+            entry.Add("uniqueId", new JValue(slot.UniqueId));
+            entry.Add("code", new JValue(InventoryFileIO.EncodeSlotToCode(slot, isBank)));
             array.Add(entry);
         }
 
         private static void ImportSlotArray(
-            JsonObject root,
+            JObject root,
             string name,
             ImportResult result,
             HashSet<int> usedUniqueIds,
             bool isBank)
         {
-            JsonValue value;
+            JToken value;
             if (root.TryGetValue(name, out value) == false)
             {
                 return;
             }
 
-            var array = value as JsonArray;
+            var array = value as JArray;
             if (array == null)
             {
                 throw new JsonImportException("\"" + name + "\" must be an array");
             }
 
             var slots = isBank == true ? result.BankSlots : result.BackpackSlots;
-            foreach (var item in array.Items)
+            foreach (var item in array)
             {
-                var entry = item as JsonObject;
+                var entry = item as JObject;
                 if (entry == null)
                 {
                     // malformed entry: skip it, keep going
@@ -253,7 +255,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         private static bool ImportSlotEntry(
-            JsonObject entry,
+            JObject entry,
             HashSet<int> usedUniqueIds,
             bool isBank,
             out IPackableSlot slot)
@@ -263,27 +265,27 @@ namespace Gibbed.Borderlands2.SaveEdit
             // "kind" is advisory metadata: when present it must agree with
             // the decoded slot; when missing, the decoded slot decides.
             string kind = null;
-            JsonValue kindValue;
+            JToken kindValue;
             if (entry.TryGetValue("kind", out kindValue) == true)
             {
-                var kindString = kindValue as JsonString;
+                var kindString = kindValue.JsonStringOrNull();
                 if (kindString == null)
                 {
                     return false;
                 }
-                kind = kindString.Value;
+                kind = kindString;
                 if (kind != "weapon" && kind != "item")
                 {
                     return false;
                 }
             }
 
-            JsonValue codeValue;
+            JToken codeValue;
             if (entry.TryGetValue("code", out codeValue) == false)
             {
                 return false;
             }
-            var codeString = codeValue as JsonString;
+            var codeString = codeValue.JsonStringOrNull();
             if (codeString == null)
             {
                 return false;
@@ -294,13 +296,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             // non-integer uniqueId just gets a fresh one -- the code
             // itself never carries the ID.
             int? exportedUniqueId = null;
-            JsonValue uniqueIdValue;
+            JToken uniqueIdValue;
             if (entry.TryGetValue("uniqueId", out uniqueIdValue) == true)
             {
-                var uniqueIdNumber = uniqueIdValue as JsonNumber;
+                var uniqueIdNumber = uniqueIdValue.JsonNumberOrNull();
                 int parsedUniqueId;
                 if (uniqueIdNumber != null &&
-                    uniqueIdNumber.TryGetInt32(out parsedUniqueId) == true)
+                    TjJson.TryGetInt32(uniqueIdNumber, out parsedUniqueId) == true)
                 {
                     exportedUniqueId = parsedUniqueId;
                 }
@@ -310,7 +312,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             // unique-ID assignment) is shared with the .txt/.xml
             // formats in InventoryFileIO.
             return InventoryFileIO.TryDecodeSlot(
-                codeString.Value, kind, isBank, exportedUniqueId, usedUniqueIds, out slot);
+                codeString, kind, isBank, exportedUniqueId, usedUniqueIds, out slot);
         }
     }
 

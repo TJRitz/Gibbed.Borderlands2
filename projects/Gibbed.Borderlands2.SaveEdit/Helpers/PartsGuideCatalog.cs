@@ -6,6 +6,8 @@
 // No community-guide content is used.
 
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -103,23 +105,23 @@ namespace Gibbed.Borderlands2.SaveEdit
                     {
                         text = reader.ReadToEnd();
                     }
-                    var root = JsonParser.Parse(text) as JsonObject;
+                    var root = TjJson.Parse(text) as JObject;
                     if (root == null)
                     {
                         _LoadError = "The parts catalog did not parse.";
                         return;
                     }
-                    JsonValue partsValue;
+                    JToken partsValue;
                     if (root.TryGetValue("parts", out partsValue) == false ||
-                        (partsValue as JsonArray) == null)
+                        (partsValue as JArray) == null)
                     {
                         _LoadError = "The parts catalog is empty.";
                         return;
                     }
-                    var parts = (JsonArray)partsValue;
-                    foreach (var node in parts.Items)
+                    var parts = (JArray)partsValue;
+                    foreach (var node in parts)
                     {
-                        var obj = node as JsonObject;
+                        var obj = node as JObject;
                         if (obj == null)
                         {
                             continue;
@@ -135,15 +137,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                             Summary = GetString(obj, "summary"),
                             Thumb = GetString(obj, "thumb"),
                         };
-                        JsonValue effectsValue;
+                        JToken effectsValue;
                         var effects = obj.TryGetValue("effects", out effectsValue) == true
-                            ? effectsValue as JsonArray
+                            ? effectsValue as JArray
                             : null;
                         if (effects != null)
                         {
-                            foreach (var enode in effects.Items)
+                            foreach (var enode in effects)
                             {
-                                var eobj = enode as JsonObject;
+                                var eobj = enode as JObject;
                                 if (eobj == null)
                                 {
                                     continue;
@@ -156,15 +158,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                                 });
                             }
                         }
-                        JsonValue variantsValue;
+                        JToken variantsValue;
                         var variants = obj.TryGetValue("variants", out variantsValue) == true
-                            ? variantsValue as JsonArray
+                            ? variantsValue as JArray
                             : null;
                         if (variants != null)
                         {
-                            foreach (var vnode in variants.Items)
+                            foreach (var vnode in variants)
                             {
-                                var vobj = vnode as JsonObject;
+                                var vobj = vnode as JObject;
                                 if (vobj == null)
                                 {
                                     continue;
@@ -186,25 +188,25 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private static string GetString(JsonObject obj, string key)
+        private static string GetString(JObject obj, string key)
         {
-            JsonValue value;
+            JToken value;
             if (obj.TryGetValue(key, out value) == false)
             {
                 return null;
             }
-            var str = value as JsonString;
-            return str == null ? null : str.Value;
+            var str = value.JsonStringOrNull();
+            return str == null ? null : str;
         }
 
-        private static bool GetBool(JsonObject obj, string key)
+        private static bool GetBool(JObject obj, string key)
         {
-            JsonValue value;
+            JToken value;
             if (obj.TryGetValue(key, out value) == false)
             {
                 return false;
             }
-            var boolean = value as JsonBool;
+            var boolean = value.JsonBoolOrNull();
             return boolean != null && boolean.Value;
         }
 

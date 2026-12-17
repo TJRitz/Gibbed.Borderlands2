@@ -19,12 +19,14 @@
 //   is reported, never invented.
 
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using Gibbed.Borderlands2.FileFormats.Items;
+using Gibbed.Borderlands2.FileFormats;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
@@ -417,7 +419,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         text = reader.ReadToEnd();
                     }
 
-                    var root = JsonParser.Parse(text) as JsonObject;
+                    var root = TjJson.Parse(text) as JObject;
                     if (root == null)
                     {
                         _LoadError = "GearStats.json did not parse.";
@@ -473,7 +475,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         text = reader.ReadToEnd();
                     }
 
-                    var root = JsonParser.Parse(text) as JsonObject;
+                    var root = TjJson.Parse(text) as JObject;
                     if (root == null)
                     {
                         return;
@@ -522,23 +524,23 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         private static void LoadDefinitions(
-            JsonObject root, string key, Dictionary<string, GearDefinition> target)
+            JObject root, string key, Dictionary<string, GearDefinition> target)
         {
-            JsonValue value;
+            JToken value;
             if (root.TryGetValue(key, out value) == false)
             {
                 return;
             }
 
-            var obj = value as JsonObject;
+            var obj = value as JObject;
             if (obj == null)
             {
                 return;
             }
 
-            foreach (var member in obj.Members)
+            foreach (var member in obj.Properties())
             {
-                var defObj = member.Value as JsonObject;
+                var defObj = member.Value as JObject;
                 if (defObj == null)
                 {
                     continue;
@@ -550,15 +552,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                     Kind = GetString(defObj, "kind"),
                 };
 
-                JsonValue baseValue;
+                JToken baseValue;
                 if (defObj.TryGetValue("base", out baseValue) == true)
                 {
-                    var array = baseValue as JsonArray;
+                    var array = baseValue as JArray;
                     if (array != null)
                     {
-                        foreach (var item in array.Items)
+                        foreach (var item in array)
                         {
-                            var itemObj = item as JsonObject;
+                            var itemObj = item as JObject;
                             if (itemObj == null)
                             {
                                 continue;
@@ -574,15 +576,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                 }
 
-                JsonValue gradesValue;
+                JToken gradesValue;
                 if (defObj.TryGetValue("grades", out gradesValue) == true)
                 {
-                    var array = gradesValue as JsonArray;
+                    var array = gradesValue as JArray;
                     if (array != null)
                     {
-                        foreach (var item in array.Items)
+                        foreach (var item in array)
                         {
-                            var itemObj = item as JsonObject;
+                            var itemObj = item as JObject;
                             if (itemObj == null)
                             {
                                 continue;
@@ -599,11 +601,11 @@ namespace Gibbed.Borderlands2.SaveEdit
                                 Constraint = GetString(itemObj, "constraint"),
                             };
 
-                            JsonValue offsetValue;
+                            JToken offsetValue;
                             if (itemObj.TryGetValue("shieldLevelOffset", out offsetValue) == true &&
-                                offsetValue is JsonNumber)
+                                (offsetValue.Type == JTokenType.Integer || offsetValue.Type == JTokenType.Float))
                             {
-                                grade.ShieldLevelOffset = ((JsonNumber)offsetValue).Value;
+                                grade.ShieldLevelOffset = offsetValue.Value<double>();
                             }
 
                             definition.Grades.Add(grade);
@@ -614,39 +616,39 @@ namespace Gibbed.Borderlands2.SaveEdit
                 definition.Bonuses = LoadEffects(defObj, "bonuses");
                 // First dataset wins: the TPS merge never
                 // overwrites a BL2 entry on a shared path.
-                if (target.ContainsKey(member.Key) == false)
+                if (target.ContainsKey(member.Name) == false)
                 {
-                    target[member.Key] = definition;
+                    target[member.Name] = definition;
                 }
             }
         }
 
         private static void LoadParts(
-            JsonObject root, string key, Dictionary<string, GearPart> target)
+            JObject root, string key, Dictionary<string, GearPart> target)
         {
-            JsonValue value;
+            JToken value;
             if (root.TryGetValue(key, out value) == false)
             {
                 return;
             }
 
-            var obj = value as JsonObject;
+            var obj = value as JObject;
             if (obj == null)
             {
                 return;
             }
 
-            foreach (var member in obj.Members)
+            foreach (var member in obj.Properties())
             {
-                var partObj = member.Value as JsonObject;
+                var partObj = member.Value as JObject;
                 if (partObj == null)
                 {
                     continue;
                 }
 
-                if (target.ContainsKey(member.Key) == false)
+                if (target.ContainsKey(member.Name) == false)
                 {
-                    target[member.Key] = new GearPart()
+                    target[member.Name] = new GearPart()
                     {
                         Name = GetString(partObj, "name"),
                         Slot = GetString(partObj, "slot"),
@@ -656,24 +658,24 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private static List<GearEffect> LoadEffects(JsonObject parent, string key)
+        private static List<GearEffect> LoadEffects(JObject parent, string key)
         {
             var effects = new List<GearEffect>();
-            JsonValue value;
+            JToken value;
             if (parent.TryGetValue(key, out value) == false)
             {
                 return effects;
             }
 
-            var array = value as JsonArray;
+            var array = value as JArray;
             if (array == null)
             {
                 return effects;
             }
 
-            foreach (var item in array.Items)
+            foreach (var item in array)
             {
-                var itemObj = item as JsonObject;
+                var itemObj = item as JObject;
                 if (itemObj == null)
                 {
                     continue;
@@ -698,23 +700,23 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Class-mod / relic sections are optional: an older
         // GearStats.json without them simply leaves the
         // dictionaries empty and those cards report no data.
-        private static void LoadClassMods(JsonObject root)
+        private static void LoadClassMods(JObject root)
         {
-            JsonValue value;
+            JToken value;
             if (root.TryGetValue("classMods", out value) == false)
             {
                 return;
             }
 
-            var obj = value as JsonObject;
+            var obj = value as JObject;
             if (obj == null)
             {
                 return;
             }
 
-            foreach (var member in obj.Members)
+            foreach (var member in obj.Properties())
             {
-                var defObj = member.Value as JsonObject;
+                var defObj = member.Value as JObject;
                 if (defObj == null)
                 {
                     continue;
@@ -725,15 +727,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                     Character = GetString(defObj, "character"),
                 };
 
-                JsonValue slotsValue;
+                JToken slotsValue;
                 if (defObj.TryGetValue("skillSlots", out slotsValue) == true)
                 {
-                    var array = slotsValue as JsonArray;
+                    var array = slotsValue as JArray;
                     if (array != null)
                     {
-                        foreach (var item in array.Items)
+                        foreach (var item in array)
                         {
-                            var itemObj = item as JsonObject;
+                            var itemObj = item as JObject;
                             if (itemObj == null)
                             {
                                 continue;
@@ -750,15 +752,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                 }
 
-                JsonValue statsValue;
+                JToken statsValue;
                 if (defObj.TryGetValue("stats", out statsValue) == true)
                 {
-                    var array = statsValue as JsonArray;
+                    var array = statsValue as JArray;
                     if (array != null)
                     {
-                        foreach (var item in array.Items)
+                        foreach (var item in array)
                         {
-                            var itemObj = item as JsonObject;
+                            var itemObj = item as JObject;
                             if (itemObj == null)
                             {
                                 continue;
@@ -782,15 +784,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                 }
 
-                JsonValue flatsValue;
+                JToken flatsValue;
                 if (defObj.TryGetValue("flats", out flatsValue) == true)
                 {
-                    var array = flatsValue as JsonArray;
+                    var array = flatsValue as JArray;
                     if (array != null)
                     {
-                        foreach (var item in array.Items)
+                        foreach (var item in array)
                         {
-                            var itemObj = item as JsonObject;
+                            var itemObj = item as JObject;
                             if (itemObj == null)
                             {
                                 continue;
@@ -813,27 +815,27 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                 }
 
-                ClassMods[member.Key] = definition;
+                ClassMods[member.Name] = definition;
             }
         }
 
-        private static void LoadClassModParts(JsonObject root)
+        private static void LoadClassModParts(JObject root)
         {
-            JsonValue value;
+            JToken value;
             if (root.TryGetValue("classModParts", out value) == false)
             {
                 return;
             }
 
-            var obj = value as JsonObject;
+            var obj = value as JObject;
             if (obj == null)
             {
                 return;
             }
 
-            foreach (var member in obj.Members)
+            foreach (var member in obj.Properties())
             {
-                var partObj = member.Value as JsonObject;
+                var partObj = member.Value as JObject;
                 if (partObj == null)
                 {
                     continue;
@@ -847,60 +849,60 @@ namespace Gibbed.Borderlands2.SaveEdit
                     Activated = GetBoolDefault(partObj, "activated", true),
                 };
 
-                JsonValue increasesValue;
+                JToken increasesValue;
                 if (partObj.TryGetValue("increases", out increasesValue) == true)
                 {
-                    var increases = increasesValue as JsonObject;
+                    var increases = increasesValue as JObject;
                     if (increases != null)
                     {
-                        foreach (var increase in increases.Members)
+                        foreach (var increase in increases.Properties())
                         {
-                            var num = increase.Value as JsonNumber;
+                            var num = increase.Value.JsonNumberOrNull();
                             if (num != null)
                             {
-                                part.Increases[increase.Key] = num.Value;
+                                part.Increases[increase.Name] = num.Value;
                             }
                         }
                     }
                 }
 
-                ClassModParts[member.Key] = part;
+                ClassModParts[member.Name] = part;
             }
         }
 
         private static void LoadRelics(
-            JsonObject root, Dictionary<string, RelicDefinition> target)
+            JObject root, Dictionary<string, RelicDefinition> target)
         {
-            JsonValue value;
+            JToken value;
             if (root.TryGetValue("relics", out value) == false)
             {
                 return;
             }
 
-            var obj = value as JsonObject;
+            var obj = value as JObject;
             if (obj == null)
             {
                 return;
             }
 
-            foreach (var member in obj.Members)
+            foreach (var member in obj.Properties())
             {
-                var defObj = member.Value as JsonObject;
+                var defObj = member.Value as JObject;
                 if (defObj == null)
                 {
                     continue;
                 }
 
                 var definition = new RelicDefinition();
-                JsonValue effectsValue;
+                JToken effectsValue;
                 if (defObj.TryGetValue("effects", out effectsValue) == true)
                 {
-                    var array = effectsValue as JsonArray;
+                    var array = effectsValue as JArray;
                     if (array != null)
                     {
-                        foreach (var item in array.Items)
+                        foreach (var item in array)
                         {
-                            var itemObj = item as JsonObject;
+                            var itemObj = item as JObject;
                             if (itemObj == null)
                             {
                                 continue;
@@ -925,73 +927,73 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                 }
 
-                JsonValue activatedValue;
+                JToken activatedValue;
                 if (defObj.TryGetValue("definitionActivatedSlots", out activatedValue) == true)
                 {
-                    var activatedArray = activatedValue as JsonArray;
+                    var activatedArray = activatedValue as JArray;
                     if (activatedArray != null)
                     {
-                        foreach (var item in activatedArray.Items)
+                        foreach (var item in activatedArray)
                         {
-                            var str = item as JsonString;
+                            var str = item.JsonStringOrNull();
                             if (str != null)
                             {
-                                definition.DefinitionActivatedSlots.Add(str.Value);
+                                definition.DefinitionActivatedSlots.Add(str);
                             }
                         }
                     }
                 }
 
-                target[member.Key] = definition;
+                target[member.Name] = definition;
             }
         }
 
         private static void LoadRelicEnableParts(
-            JsonObject root, Dictionary<string, List<string>> target)
+            JObject root, Dictionary<string, List<string>> target)
         {
-            JsonValue value;
+            JToken value;
             if (root.TryGetValue("relicEnableParts", out value) == false)
             {
                 return;
             }
 
-            var obj = value as JsonObject;
+            var obj = value as JObject;
             if (obj == null)
             {
                 return;
             }
 
-            foreach (var member in obj.Members)
+            foreach (var member in obj.Properties())
             {
-                var array = member.Value as JsonArray;
+                var array = member.Value as JArray;
                 if (array == null)
                 {
                     continue;
                 }
 
                 var slots = new List<string>();
-                foreach (var item in array.Items)
+                foreach (var item in array)
                 {
-                    var str = item as JsonString;
+                    var str = item.JsonStringOrNull();
                     if (str != null)
                     {
-                        slots.Add(str.Value);
+                        slots.Add(str);
                     }
                 }
 
-                target[member.Key] = slots;
+                target[member.Name] = slots;
             }
         }
 
-        private static void LoadGradeTables(JsonObject root, GearGradeTables target)
+        private static void LoadGradeTables(JObject root, GearGradeTables target)
         {
-            JsonValue value;
+            JToken value;
             if (root.TryGetValue("gradeTables", out value) == false)
             {
                 return;
             }
 
-            var obj = value as JsonObject;
+            var obj = value as JObject;
             if (obj == null)
             {
                 return;
@@ -1010,15 +1012,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                 : null;
             target.CombinationRule = GetString(obj, "combinationRule");
 
-            JsonValue bandsValue;
+            JToken bandsValue;
             if (obj.TryGetValue("classModItemGrade", out bandsValue) == true)
             {
-                var array = bandsValue as JsonArray;
+                var array = bandsValue as JArray;
                 if (array != null)
                 {
-                    foreach (var item in array.Items)
+                    foreach (var item in array)
                     {
-                        var itemObj = item as JsonObject;
+                        var itemObj = item as JObject;
                         if (itemObj == null)
                         {
                             continue;
@@ -1036,15 +1038,15 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         private static void LoadBalanceConstants(
-            JsonObject root, GearBalanceConstants target)
+            JObject root, GearBalanceConstants target)
         {
-            JsonValue value;
+            JToken value;
             if (root.TryGetValue("balanceConstants", out value) == false)
             {
                 return;
             }
 
-            var obj = value as JsonObject;
+            var obj = value as JObject;
             if (obj == null)
             {
                 return;
@@ -1058,63 +1060,63 @@ namespace Gibbed.Borderlands2.SaveEdit
                 GetNullableNumber(obj, "healthRegenerationScaler");
         }
 
-        private static double? GetNullableNumber(JsonObject obj, string key)
+        private static double? GetNullableNumber(JObject obj, string key)
         {
-            JsonValue value;
+            JToken value;
             if (obj.TryGetValue(key, out value) == false)
             {
                 return null;
             }
 
-            var num = value as JsonNumber;
+            var num = value.JsonNumberOrNull();
             return num == null ? (double?)null : num.Value;
         }
 
-        private static string GetString(JsonObject obj, string key)
+        private static string GetString(JObject obj, string key)
         {
-            JsonValue value;
+            JToken value;
             if (obj.TryGetValue(key, out value) == false)
             {
                 return null;
             }
 
-            var str = value as JsonString;
-            return str == null ? null : str.Value;
+            var str = value.JsonStringOrNull();
+            return str == null ? null : str;
         }
 
-        private static double GetNumber(JsonObject obj, string key)
+        private static double GetNumber(JObject obj, string key)
         {
-            JsonValue value;
+            JToken value;
             if (obj.TryGetValue(key, out value) == false)
             {
                 return 0;
             }
 
-            var num = value as JsonNumber;
+            var num = value.JsonNumberOrNull();
             return num == null ? 0 : num.Value;
         }
 
-        private static bool GetBool(JsonObject obj, string key)
+        private static bool GetBool(JObject obj, string key)
         {
-            JsonValue value;
+            JToken value;
             if (obj.TryGetValue(key, out value) == false)
             {
                 return false;
             }
 
-            var boolean = value as JsonBool;
+            var boolean = value.JsonBoolOrNull();
             return boolean != null && boolean.Value;
         }
 
-        private static bool GetBoolDefault(JsonObject obj, string key, bool fallback)
+        private static bool GetBoolDefault(JObject obj, string key, bool fallback)
         {
-            JsonValue value;
+            JToken value;
             if (obj.TryGetValue(key, out value) == false)
             {
                 return fallback;
             }
 
-            var boolean = value as JsonBool;
+            var boolean = value.JsonBoolOrNull();
             return boolean == null ? fallback : boolean.Value;
         }
     }

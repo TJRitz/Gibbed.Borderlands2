@@ -19,6 +19,8 @@
 //     back up (.tjbak) and warn when the game is open.
 
 using System;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -49,7 +51,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         public string DisplayName = "";
         public string Description = "";
         public SdkOptionKind Kind = SdkOptionKind.Unknown;
-        public JsonValue DefaultValue;
+        public JToken DefaultValue;
         public double MinValue;
         public double MaxValue;
         public double Step = 1;
@@ -394,9 +396,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                     break;
                 }
 
-                var isPython = entry.Key.EndsWith(".py", StringComparison.OrdinalIgnoreCase) == true;
+                var isPython = entry.Name.EndsWith(".py", StringComparison.OrdinalIgnoreCase) == true;
                 var isPyproject = string.Equals(
-                    Path.GetFileName(entry.Key), "pyproject.toml",
+                    Path.GetFileName(entry.Name), "pyproject.toml",
                     StringComparison.OrdinalIgnoreCase) == true;
                 if ((isPython == false && isPyproject == false) ||
                     entry.Value.Length > 512 * 1024)
@@ -404,7 +406,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     continue;
                 }
 
-                sources[Path.GetFileName(entry.Key)] = entry.Value;
+                sources[Path.GetFileName(entry.Name)] = entry.Value;
             }
 
             return sources;
@@ -1101,7 +1103,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     var memberMatch = Regex.Match(valueKwarg.Trim(),
                         @"^([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)$");
                     option.DefaultValue = memberMatch.Success == true
-                        ? (JsonValue)new JsonString(EnumChoiceValue(
+                        ? (JToken)new JValue(EnumChoiceValue(
                             enums, memberMatch.Groups[1].Value, memberMatch.Groups[2].Value))
                         : ParsePythonLiteral(valueKwarg);
                 }
@@ -1306,27 +1308,27 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return false;
             }
 
-            JsonValue section;
+            JToken section;
             if (settings.TryGetValue("options", out section) == true)
             {
-                var optionsObject = section as JsonObject;
+                var optionsObject = section as JObject;
                 if (optionsObject != null)
                 {
-                    foreach (var member in optionsObject.Members)
+                    foreach (var member in optionsObject.Properties())
                     {
-                        info.Options.Add(SynthesizeOption(member.Key, member.Value, false));
+                        info.Options.Add(SynthesizeOption(member.Name, member.Value, false));
                     }
                 }
             }
 
             if (settings.TryGetValue("keybinds", out section) == true)
             {
-                var keybindsObject = section as JsonObject;
+                var keybindsObject = section as JObject;
                 if (keybindsObject != null)
                 {
-                    foreach (var member in keybindsObject.Members)
+                    foreach (var member in keybindsObject.Properties())
                     {
-                        info.Keybinds.Add(SynthesizeOption(member.Key, member.Value, true));
+                        info.Keybinds.Add(SynthesizeOption(member.Name, member.Value, true));
                     }
                 }
             }
@@ -1350,7 +1352,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             return true;
         }
 
-        private static SdkOption SynthesizeOption(string key, JsonValue value, bool isKeybind)
+        private static SdkOption SynthesizeOption(string key, JToken value, bool isKeybind)
         {
             var option = new SdkOption
             {
@@ -1366,34 +1368,31 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return option;
             }
 
-            var boolean = value as JsonBool;
+            var boolean = value.JsonBoolOrNull();
             if (boolean != null)
             {
                 option.Kind = SdkOptionKind.Bool;
                 return option;
             }
 
-            var number = value as JsonNumber;
+            var number = value.JsonNumberOrNull();
             if (number != null)
             {
                 option.Kind = SdkOptionKind.Slider;
-                option.IsInteger = number.Raw == null ||
-                    (number.Raw.IndexOf('.') < 0 &&
-                     number.Raw.IndexOf('e') < 0 &&
-                     number.Raw.IndexOf('E') < 0);
+                option.IsInteger = value.Type == JTokenType.Integer;
                 option.MinValue = number.Value < 0 ? number.Value * 2 : 0;
                 option.MaxValue = number.Value > 0 ? Math.Max(number.Value * 2, number.Value + 1) : 100;
                 option.Step = option.IsInteger == true ? 1 : 0.01;
                 return option;
             }
 
-            var group = value as JsonObject;
+            var group = value as JObject;
             if (group != null)
             {
                 option.Kind = SdkOptionKind.Grouped;
-                foreach (var member in group.Members)
+                foreach (var member in group.Properties())
                 {
-                    option.Children.Add(SynthesizeOption(member.Key, member.Value, false));
+                    option.Children.Add(SynthesizeOption(member.Name, member.Value, false));
                 }
 
                 return option;
@@ -1564,7 +1563,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             return builder.ToString();
         }
 
-        private static JsonValue ParsePythonLiteral(string text)
+        private static JToken ParsePythonLiteral(string text)
         {
             if (text == null)
             {
@@ -1574,40 +1573,40 @@ namespace Gibbed.Borderlands2.SaveEdit
             var trimmed = text.Trim();
             if (trimmed == "True")
             {
-                return new JsonBool(true);
+                return new JValue(true);
             }
 
             if (trimmed == "False")
             {
-                return new JsonBool(false);
+                return new JValue(false);
             }
 
             if (trimmed == "None")
             {
-                return JsonNull.Instance;
+                return JValue.CreateNull();
             }
 
             double number;
             if (TryParseNumber(trimmed, out number) == true)
             {
-                return new JsonNumber(number, trimmed);
+                return TjJson.Number(number);
             }
 
             var str = ParseStringLiteral(trimmed);
             if (str != null)
             {
-                return new JsonString(str);
+                return new JValue(str);
             }
 
             if (trimmed.StartsWith("[", StringComparison.Ordinal) == true)
             {
-                var array = new JsonArray();
+                var array = new JArray();
                 foreach (var item in SplitArgs(trimmed.Trim('[', ']')))
                 {
                     var value = ParsePythonLiteral(item);
                     if (value != null)
                     {
-                        array.Items.Add(value);
+                        array.Add(value);
                     }
                 }
 
@@ -1616,7 +1615,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (trimmed.StartsWith("{", StringComparison.Ordinal) == true)
             {
-                return new JsonObject();
+                return new JObject();
             }
 
             return null;
@@ -1770,7 +1769,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // ---- Settings IO ----
 
-        public static JsonObject LoadSettings(SdkModInfo info, out string note)
+        public static JObject LoadSettings(SdkModInfo info, out string note)
         {
             note = null;
             if (info.SettingsPath == null || File.Exists(info.SettingsPath) == false)
@@ -1780,8 +1779,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             try
             {
-                var parsed = JsonParser.Parse(File.ReadAllText(info.SettingsPath));
-                var obj = parsed as JsonObject;
+                var parsed = TjJson.Parse(File.ReadAllText(info.SettingsPath));
+                var obj = parsed as JObject;
                 if (obj == null)
                 {
                     note = "The settings file is not a JSON object — the game will use defaults. Saving here replaces it.";
@@ -1796,21 +1795,21 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public static JsonValue GetOptionValue(JsonObject settings, SdkOption option)
+        public static JToken GetOptionValue(JObject settings, SdkOption option)
         {
             if (settings == null)
             {
                 return option.DefaultValue;
             }
 
-            JsonValue section;
+            JToken section;
             var sectionName = option.IsKeybind == true ? "keybinds" : "options";
             if (settings.TryGetValue(sectionName, out section) == false)
             {
                 return option.DefaultValue;
             }
 
-            var current = section as JsonObject;
+            var current = section as JObject;
             if (current == null)
             {
                 return option.DefaultValue;
@@ -1818,7 +1817,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             for (var i = 0; i < option.Path.Count; i++)
             {
-                JsonValue next;
+                JToken next;
                 if (current.TryGetValue(option.Path[i], out next) == false)
                 {
                     return option.DefaultValue;
@@ -1829,7 +1828,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     return next;
                 }
 
-                current = next as JsonObject;
+                current = next as JObject;
                 if (current == null)
                 {
                     return option.DefaultValue;
@@ -1839,20 +1838,20 @@ namespace Gibbed.Borderlands2.SaveEdit
             return option.DefaultValue;
         }
 
-        public static bool? GetEnabled(JsonObject settings)
+        public static bool? GetEnabled(JObject settings)
         {
             if (settings == null)
             {
                 return null;
             }
 
-            JsonValue value;
+            JToken value;
             if (settings.TryGetValue("enabled", out value) == false)
             {
                 return null;
             }
 
-            var boolean = value as JsonBool;
+            var boolean = value.JsonBoolOrNull();
             return boolean == null ? (bool?)null : boolean.Value;
         }
 
@@ -1864,7 +1863,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // file, matching the game's own behavior.
         public static bool SaveSettings(
             SdkModInfo info,
-            List<KeyValuePair<SdkOption, JsonValue>> changes,
+            List<KeyValuePair<SdkOption, JToken>> changes,
             bool? enabled,
             out string error)
         {
@@ -1878,7 +1877,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             try
             {
                 string note;
-                var settings = LoadSettings(info, out note) ?? new JsonObject();
+                var settings = LoadSettings(info, out note) ?? new JObject();
 
                 foreach (var change in changes)
                 {
@@ -1889,31 +1888,31 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
 
                     var sectionName = option.IsKeybind == true ? "keybinds" : "options";
-                    JsonValue sectionValue;
-                    JsonObject section;
+                    JToken sectionValue;
+                    JObject section;
                     if (settings.TryGetValue(sectionName, out sectionValue) == true &&
-                        (section = sectionValue as JsonObject) != null)
+                        (section = sectionValue as JObject) != null)
                     {
                     }
                     else
                     {
-                        section = new JsonObject();
-                        settings.Add(sectionName, section);
+                        section = new JObject();
+                        settings[sectionName] = section;
                     }
 
                     var current = section;
                     for (var i = 0; i < option.Path.Count - 1; i++)
                     {
-                        JsonValue nextValue;
-                        JsonObject next;
+                        JToken nextValue;
+                        JObject next;
                         if (current.TryGetValue(option.Path[i], out nextValue) == true &&
-                            (next = nextValue as JsonObject) != null)
+                            (next = nextValue as JObject) != null)
                         {
                         }
                         else
                         {
-                            next = new JsonObject();
-                            current.Add(option.Path[i], next);
+                            next = new JObject();
+                            current[option.Path[i]] = next;
                         }
 
                         current = next;
@@ -1927,7 +1926,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     }
                     else
                     {
-                        current.Add(option.Path[option.Path.Count - 1], change.Value);
+                        current[option.Path[option.Path.Count - 1]] = change.Value;
                     }
                 }
 
@@ -1935,7 +1934,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     if (enabled.Value == true)
                     {
-                        settings.Add("enabled", new JsonBool(true));
+                        settings["enabled"] = new JValue(true);
                     }
                     else
                     {
@@ -1953,7 +1952,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 var empty = true;
-                foreach (var member in settings.Members)
+                foreach (var member in settings.Properties())
                 {
                     empty = false;
                     break;
@@ -1968,7 +1967,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
                 else
                 {
-                    File.WriteAllText(info.SettingsPath, JsonWriter.Write(settings) + "\n", new UTF8Encoding(false));
+                    File.WriteAllText(info.SettingsPath, TjJson.Write(settings) + "\n", new UTF8Encoding(false));
                 }
 
                 return true;
@@ -1996,8 +1995,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 if (string.IsNullOrWhiteSpace(text) == false)
                 {
-                    var parsed = JsonParser.Parse(text);
-                    if (parsed is JsonObject == false)
+                    var parsed = TjJson.Parse(text);
+                    if (parsed is JObject == false)
                     {
                         error = "Settings must be a JSON object ({ ... }). Nothing was written.";
                         return false;
@@ -2032,7 +2031,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private static void RemoveMember(JsonObject obj, string name)
+        private static void RemoveMember(JObject obj, string name)
         {
             obj.Remove(name);
         }
@@ -2040,20 +2039,20 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Drops empty option/keybind sections (and empty
         // nested groups) so a fully-default settings file
         // disappears like the game's own writer makes it.
-        private static void PruneEmpty(JsonObject obj)
+        private static void PruneEmpty(JObject obj)
         {
-            foreach (var member in new List<KeyValuePair<string, JsonValue>>(obj.Members))
+            foreach (var member in new List<JProperty>(obj.Properties()))
             {
-                var child = member.Value as JsonObject;
+                var child = member.Value as JObject;
                 if (child == null)
                 {
                     continue;
                 }
 
                 PruneEmpty(child);
-                if (child.IsEmpty == true)
+                if (child.HasValues == false)
                 {
-                    obj.Remove(member.Key);
+                    obj.Remove(member.Name);
                 }
             }
         }
