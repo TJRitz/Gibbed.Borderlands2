@@ -90,6 +90,7 @@
                     <TextBlock Text="Framework update: .NET Framework 4.8" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— The editor now runs on .NET Framework 4.8 — already in Windows 10 and 11, nothing to install — with modern networking underneath for update checks and mod downloads. The old web code and its TLS workaround are gone. Saves are untouched: byte-identical round-trips re-proven against real saves. Same editor, current framework." />
+                        <Run Text=" — The editor's clean-room save engine has its public name from this release: TJ's SaveFormats, the engine TJ built to replace the inherited save code piece by piece. Gibbed's About page stays gone — this Updates tab replaces it." />
                     </TextBlock>
                 </StackPanel>
                                                 </Expander>
