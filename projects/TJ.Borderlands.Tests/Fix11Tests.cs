@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Gibbed.Borderlands2.SaveEdit;
+using Newtonsoft.Json.Linq;
 
 internal static partial class Program
 {
@@ -16,6 +17,49 @@ internal static partial class Program
         RunSdkSettingsUiTests();
         RunFix11CensusTests();
         RunMoveInFfylTests();
+        RunTjJsonTests();
+    }
+
+    // Newtonsoft retirement (Dec 17, 2026): the parser changed,
+    // the settings format did not. A settings-shaped document
+    // round-trips byte-for-byte, date-looking strings stay
+    // strings, whole numbers stay whole, strict JSON only.
+    private static void RunTjJsonTests()
+    {
+        var settingsText =
+            "{\r\n" +
+            "  \"theme\": \"After Hours\",\r\n" +
+            "  \"customTheme\": {\r\n" +
+            "    \"TjAccent\": \"#E87722\"\r\n" +
+            "  },\r\n" +
+            "  \"hiddenSections\": [],\r\n" +
+            "  \"autoMaximize\": true,\r\n" +
+            "  \"inventoryLayout\": 2,\r\n" +
+            "  \"lastFolder\": \"2026-12-17T10:00:00Z\"\r\n" +
+            "}";
+        var parsed = TjJson.Parse(settingsText) as JObject;
+        Check(parsed != null && TjJson.Write(parsed) == settingsText,
+            "tjjson: settings document round-trips byte-for-byte");
+        JToken folder;
+        Check(parsed != null &&
+              parsed.TryGetValue("lastFolder", out folder) == true &&
+              folder.Type == JTokenType.String &&
+              folder.JsonStringOrNull() == "2026-12-17T10:00:00Z",
+            "tjjson: date-looking string stays a string");
+        var strict = false;
+        try
+        {
+            TjJson.Parse("{\"a\":1,}");
+        }
+        catch
+        {
+            strict = true;
+        }
+
+        Check(strict == true, "tjjson: trailing comma rejected (strict JSON)");
+        Check(TjJson.Write(TjJson.Number(2)) == "2" &&
+              TjJson.Write(TjJson.Number(2.5)) == "2.5",
+            "tjjson: whole numbers stay whole, fractions stay fractions");
     }
 
     private static void RunSdkSettingsUiTests()
@@ -92,16 +136,16 @@ internal static partial class Program
         if (spawn != null)
         {
             var mult = spawn.Options.FirstOrDefault(o => o.Identifier == "Multiplier");
-            var multDefault = mult == null ? null : mult.DefaultValue as JsonNumber;
+            var multDefault = mult == null ? null : mult.DefaultValue.JsonNumberOrNull();
             Check(mult != null && multDefault != null && multDefault.Value == 4 &&
                   mult.MinValue == 1 && mult.MaxValue == 25,
                 "fix11C: decorator slider kwargs load (value 4, range 1-25, not 0)");
             var limit = spawn.Options.FirstOrDefault(o => o.Identifier == "Spawn Limit");
-            var limitDefault = limit == null ? null : limit.DefaultValue as JsonString;
+            var limitDefault = limit == null ? null : limit.DefaultValue.JsonStringOrNull();
             Check(limit != null && limit.Choices.Count == 4 &&
                   limit.Choices[0] == "Standard" && limit.Choices[1] == "Linear" &&
                   limit.Choices[2] == "Unlimited" && limit.Choices[3] == "Custom" &&
-                  limitDefault != null && limitDefault.Value == "Linear",
+                  limitDefault != null && limitDefault == "Linear",
                 "fix11C: enum dropdown binds (list(Enum) choices, Linear default)");
             Check(limit != null &&
                   limit.Description.Contains("Standard: Don't change it") &&
@@ -111,15 +155,15 @@ internal static partial class Program
                 "fix11C: description enum references read as plain names");
             // Saved value wins over default; missing value
             // falls back to the declared default.
-            var settings = JsonParser.Parse(
-                "{\"options\":{\"Multiplier\":7,\"Spawn Limit\":\"Custom\"}}") as JsonObject;
-            var multLoaded = SdkMods.GetOptionValue(settings, mult) as JsonNumber;
-            var limitLoaded = SdkMods.GetOptionValue(settings, limit) as JsonString;
+            var settings = TjJson.Parse(
+                "{\"options\":{\"Multiplier\":7,\"Spawn Limit\":\"Custom\"}}") as JObject;
+            var multLoaded = SdkMods.GetOptionValue(settings, mult).JsonNumberOrNull();
+            var limitLoaded = SdkMods.GetOptionValue(settings, limit).JsonStringOrNull();
             Check(multLoaded != null && multLoaded.Value == 7 &&
-                  limitLoaded != null && limitLoaded.Value == "Custom",
+                  limitLoaded != null && limitLoaded == "Custom",
                 "fix11C: saved settings values load");
-            var empty = JsonParser.Parse("{}") as JsonObject;
-            var multFallback = SdkMods.GetOptionValue(empty, mult) as JsonNumber;
+            var empty = TjJson.Parse("{}") as JObject;
+            var multFallback = SdkMods.GetOptionValue(empty, mult).JsonNumberOrNull();
             Check(multFallback != null && multFallback.Value == 4,
                 "fix11C: missing saved value falls back to declared default");
         }
@@ -429,10 +473,10 @@ internal static partial class Program
             var planted = crawl != null &&
                 SdkMods.SaveSettings(
                     info,
-                    new List<KeyValuePair<SdkOption, JsonValue>>()
+                    new List<KeyValuePair<SdkOption, JToken>>()
                     {
-                        new KeyValuePair<SdkOption, JsonValue>(
-                            crawl, new JsonNumber(300)),
+                        new KeyValuePair<SdkOption, JToken>(
+                            crawl, new JValue(300)),
                     },
                     true,
                     out settingsError);
@@ -451,24 +495,24 @@ internal static partial class Program
 
             string note;
             var settings = info == null ? null : SdkMods.LoadSettings(info, out note);
-            JsonValue crawlRaw = null;
+            JToken crawlRaw = null;
             if (settings != null && crawl != null)
             {
                 // Settings nest under "options" + the
                 // option's path (SaveSettings layout).
-                JsonValue sectionValue;
+                JToken sectionValue;
                 var current = settings;
                 if (settings.TryGetValue("options", out sectionValue) == true &&
-                    sectionValue as JsonObject != null)
+                    sectionValue as JObject != null)
                 {
-                    current = sectionValue as JsonObject;
+                    current = sectionValue as JObject;
                 }
 
                 for (var i = 0; i < crawl.Path.Count - 1 && current != null; i++)
                 {
-                    JsonValue nextValue;
+                    JToken nextValue;
                     current = current.TryGetValue(crawl.Path[i], out nextValue) == true
-                        ? nextValue as JsonObject
+                        ? nextValue as JObject
                         : null;
                 }
 
@@ -479,7 +523,7 @@ internal static partial class Program
                 }
             }
 
-            var crawlValue = crawlRaw as JsonNumber;
+            var crawlValue = crawlRaw.JsonNumberOrNull();
             Check(crawlValue != null && crawlValue.Value == 300,
                 "move in ffyl: crawl-speed choice survives off/on toggles");
         }

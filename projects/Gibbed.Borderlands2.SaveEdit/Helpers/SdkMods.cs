@@ -396,9 +396,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                     break;
                 }
 
-                var isPython = entry.Name.EndsWith(".py", StringComparison.OrdinalIgnoreCase) == true;
+                var isPython = entry.Key.EndsWith(".py", StringComparison.OrdinalIgnoreCase) == true;
                 var isPyproject = string.Equals(
-                    Path.GetFileName(entry.Name), "pyproject.toml",
+                    Path.GetFileName(entry.Key), "pyproject.toml",
                     StringComparison.OrdinalIgnoreCase) == true;
                 if ((isPython == false && isPyproject == false) ||
                     entry.Value.Length > 512 * 1024)
@@ -406,7 +406,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     continue;
                 }
 
-                sources[Path.GetFileName(entry.Name)] = entry.Value;
+                sources[Path.GetFileName(entry.Key)] = entry.Value;
             }
 
             return sources;
