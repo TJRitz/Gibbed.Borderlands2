@@ -26,7 +26,7 @@ using System.Linq;
 using Gibbed.Borderlands2.FileFormats;
 using Gibbed.IO;
 using ProtoBuf;
-using Huffman = Gibbed.Gearbox.Common.Huffman;
+using HuffmanCodec = TJ.Borderlands.SaveFormats.HuffmanCodec;
 using WillowTwoSave = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 
 namespace VerifySaves
@@ -108,7 +108,7 @@ namespace VerifySaves
                             var innerUncompressedSize = outerData.ReadValueS32(endian);
 
                             var innerCompressedBytes = outerData.ReadBytes((int)(innerSize - 3 - 4 - 4 - 4));
-                            var innerUncompressedBytes = Huffman.Decoder.Decode(innerCompressedBytes,
+                            var innerUncompressedBytes = HuffmanCodec.Decode(innerCompressedBytes,
                                                                                 innerUncompressedSize);
                             using (var innerUncompressedData = new MemoryStream(innerUncompressedBytes))
                             {

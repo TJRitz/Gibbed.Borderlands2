@@ -41,7 +41,6 @@ using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
-using Gibbed.Gearbox.WPF;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -1728,13 +1727,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         public BankViewModel()
         {
             this._Slots = new ObservableCollection<IBaseSlotViewModel>();
-            this._NewWeapon = new DelegateCommand<int>(this.DoNewWeapon);
-            this._NewItem = new DelegateCommand<int>(this.DoNewItem);
-            this._PickNewWeapon = new DelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewWeapon);
-            this._PickNewItem = new DelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewItem);
-            this._ApplyPresetMenu = new DelegateCommand<object>(o => this.ApplyPresetMenuEntry(o));
-            this._AddAll = new DelegateCommand<object>(o => this.DoAddAll());
-            this._AddAllItems = new DelegateCommand<object>(o => this.DoAddAllItems());
+            this._NewWeapon = new TjDelegateCommand<int>(this.DoNewWeapon);
+            this._NewItem = new TjDelegateCommand<int>(this.DoNewItem);
+            this._PickNewWeapon = new TjDelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewWeapon);
+            this._PickNewItem = new TjDelegateCommand<PickerBuilder.PickerEntry>(this.DoPickNewItem);
+            this._ApplyPresetMenu = new TjDelegateCommand<object>(o => this.ApplyPresetMenuEntry(o));
+            this._AddAll = new TjDelegateCommand<object>(o => this.DoAddAll());
+            this._AddAllItems = new TjDelegateCommand<object>(o => this.DoAddAllItems());
 
             // Modified 2026-11-29: keep tick order up to date (mirrors
             // Backpack; ticks live on the slot view models now).
@@ -2601,9 +2600,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             bool containsUnicodeText = false;
-            if (MyClipboard.ContainsText(TextDataFormat.Text, out var containsText) != MyClipboard.Result.Success ||
-                MyClipboard.ContainsText(TextDataFormat.UnicodeText, out containsUnicodeText) !=
-                MyClipboard.Result.Success)
+            if (TjClipboard.ContainsText(TextDataFormat.Text, out var containsText) != TjClipboard.Result.Success ||
+                TjClipboard.ContainsText(TextDataFormat.UnicodeText, out containsUnicodeText) !=
+                TjClipboard.Result.Success)
             {
                 yield return new ThemedMessageBoxResult("Clipboard failure.", "Error")
                     .WithIcon(MessageBoxImage.Error);
@@ -2621,7 +2620,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             yield return new DelegateResult(
                 () =>
                 {
-                    if (MyClipboard.GetText(out var codes) != MyClipboard.Result.Success)
+                    if (TjClipboard.GetText(out var codes) != TjClipboard.Result.Success)
                     {
                         ThemedMessageBox.Show(
                             "Clipboard failure.",
@@ -2781,7 +2780,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         .Where(code => code != null);
                     if (codes.Any() == false)
                     {
-                        if (MyClipboard.SetText("") != MyClipboard.Result.Success)
+                        if (TjClipboard.SetText("") != TjClipboard.Result.Success)
                         {
                             ThemedMessageBox.Show(
                                 "Clipboard failure.",
@@ -2792,7 +2791,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         return;
                     }
 
-                    if (MyClipboard.SetText(string.Join(Environment.NewLine, codes)) != MyClipboard.Result.Success)
+                    if (TjClipboard.SetText(string.Join(Environment.NewLine, codes)) != TjClipboard.Result.Success)
                     {
                         ThemedMessageBox.Show(
                             "Clipboard failure.",
@@ -2822,7 +2821,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     var codes = this.BulkTargets()
                         .Select(vm => this.EncodeSlotCode(vm))
                         .Where(code => code != null);
-                    if (MyClipboard.SetText(string.Join(Environment.NewLine, codes)) != MyClipboard.Result.Success)
+                    if (TjClipboard.SetText(string.Join(Environment.NewLine, codes)) != TjClipboard.Result.Success)
                     {
                         ThemedMessageBox.Show(
                             "Clipboard failure.",

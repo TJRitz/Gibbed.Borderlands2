@@ -1,5 +1,5 @@
 // Added 2026-12-03 (TJRitz fork): local replacement for the
-// Gibbed.Gearbox.WPF ShortcutParser, paired with the local
+// TJ ShortcutParser, paired with the local
 // InputBindingTrigger (see Helpers/InputBindingTrigger.cs for
 // why). Parsing is unchanged from the Gearbox original: a
 // "[Shortcut Control+C]" trigger text becomes a KeyBinding

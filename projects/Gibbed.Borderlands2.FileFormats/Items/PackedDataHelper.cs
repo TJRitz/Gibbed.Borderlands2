@@ -22,7 +22,9 @@
 
 using System;
 using Gibbed.Borderlands2.GameInfo;
-using Gibbed.Gearbox.Common;
+using TjBitReader = TJ.Borderlands.SaveFormats.TjBitReader;
+using TjBitWriter = TJ.Borderlands.SaveFormats.TjBitWriter;
+using Crc32 = TJ.Borderlands.SaveFormats.Crc32;
 using Gibbed.IO;
 
 namespace Gibbed.Borderlands2.FileFormats.Items
@@ -38,7 +40,7 @@ namespace Gibbed.Borderlands2.FileFormats.Items
             int assetLibrarySetId,
             Platform platform)
         {
-            var writer = new BitWriter();
+            var writer = new TjBitWriter();
             writer.WriteInt32(InfoManager.AssetLibraryManager.Version, 7);
             writer.WriteBoolean(isWeapon);
             writer.WriteInt32(uniqueId, 32);
@@ -62,7 +64,7 @@ namespace Gibbed.Borderlands2.FileFormats.Items
                 }
             }
 
-            var hash = CRC32.Hash(unobfuscatedBytes, 0, unobfuscatedBytes.Length);
+            var hash = Crc32.Hash(unobfuscatedBytes, 0, unobfuscatedBytes.Length);
             var computedCheck = (ushort)(((hash & 0xFFFF0000) >> 16) ^ ((hash & 0x0000FFFF) >> 0));
 
             unobfuscatedBytes[5] = (byte)((computedCheck & 0xFF00) >> 8);
@@ -166,7 +168,7 @@ namespace Gibbed.Borderlands2.FileFormats.Items
                 }
             }
 
-            var hash = CRC32.Hash(unobfuscatedBytes, 0, unobfuscatedBytes.Length);
+            var hash = Crc32.Hash(unobfuscatedBytes, 0, unobfuscatedBytes.Length);
             var computedCheck = (ushort)(((hash & 0xFFFF0000) >> 16) ^ ((hash & 0x0000FFFF) >> 0));
 
             if (fileCheck != computedCheck)
@@ -174,7 +176,7 @@ namespace Gibbed.Borderlands2.FileFormats.Items
                 throw new FormatException("checksum failure in packed data");
             }
 
-            var reader = new BitReader(unobfuscatedBytes);
+            var reader = new TjBitReader(unobfuscatedBytes);
 
             var version = reader.ReadInt32(7);
             if (version != InfoManager.AssetLibraryManager.Version)
@@ -288,7 +290,7 @@ namespace Gibbed.Borderlands2.FileFormats.Items
                     }
                 }
 
-                var hash = CRC32.Hash(unobfuscatedBytes, 0, unobfuscatedBytes.Length);
+                var hash = Crc32.Hash(unobfuscatedBytes, 0, unobfuscatedBytes.Length);
                 var computedCheck = (ushort)(((hash & 0xFFFF0000) >> 16) ^ ((hash & 0x0000FFFF) >> 0));
 
                 if (fileCheck != computedCheck)
@@ -296,7 +298,7 @@ namespace Gibbed.Borderlands2.FileFormats.Items
                     return false;
                 }
 
-                var reader = new BitReader(unobfuscatedBytes);
+                var reader = new TjBitReader(unobfuscatedBytes);
 
                 var version = reader.ReadInt32(7);
                 isWeapon = reader.ReadBoolean();

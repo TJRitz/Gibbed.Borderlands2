@@ -20,17 +20,15 @@
  *    distribution.
  */
 
-// Added 2026-11-29 (TJRitz fork): a MyOpenFileResult that pre-fills the
+// Added 2026-11-29 (TJRitz fork): a TjOpenFileResult that pre-fills the
 // dialog's file name (for example, "profile.bin" so the user picks that
-// exact file). CreateDialog is protected virtual in the Gearbox base
-// class, so this overrides it without touching the Gearbox submodule —
-// the submodule points at upstream Gibbed and cannot take new files.
+// exact file). CreateDialog is protected virtual in the TJ base class.
 
 using Microsoft.Win32;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    public class ProfileOpenFileResult : Gibbed.Gearbox.WPF.MyOpenFileResult
+    public class ProfileOpenFileResult : TjOpenFileResult
     {
         private readonly string _DefaultFileName;
 

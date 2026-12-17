@@ -515,6 +515,26 @@ internal static partial class Program
             Crc32.Hash(System.Text.Encoding.ASCII.GetBytes("123456789")) == 0xCBF43926u,
             "[engine] synthetic: CRC32 matches the standard check value");
 
+        // TJ bit IO (Gearbox replacement): LSB-first packed
+        // fields round-trip, unwritten bits stay 0xFF padding.
+        var bitWriter = new TjBitWriter();
+        bitWriter.WriteInt32(7, 7);
+        bitWriter.WriteBoolean(true);
+        bitWriter.WriteInt32(-12345678, 32);
+        bitWriter.WriteUInt16(0xFFFF, 16);
+        bitWriter.WriteUInt32(0xABCDEu, 20);
+        var bitBytes = bitWriter.GetBuffer();
+        var bitReader = new TjBitReader(bitBytes);
+        Check(
+            bitReader.ReadInt32(7) == 7 &&
+            bitReader.ReadBoolean() == true &&
+            bitReader.ReadInt32(32) == -12345678 &&
+            bitReader.ReadUInt16(16) == 0xFFFF &&
+            bitReader.ReadUInt32(20) == 0xABCDEu &&
+            bitBytes.Length == 10 &&
+            bitBytes[9] == 0xFA,
+            "[engine] synthetic: TJ bit reader/writer round-trip packed fields");
+
         Check(
             SaveDetector.Detect(new byte[] { 1, 2, 3, 4, 5 }) == SaveKind.Unknown &&
             SaveDetector.Detect(new byte[0]) == SaveKind.Unknown,

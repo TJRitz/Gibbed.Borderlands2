@@ -26,10 +26,10 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using Gibbed.Borderlands2.GameInfo;
-using Gibbed.Gearbox.Common;
+using Crc32 = TJ.Borderlands.SaveFormats.Crc32;
+using HuffmanCodec = TJ.Borderlands.SaveFormats.HuffmanCodec;
 using Gibbed.IO;
 using ICSharpCode.SharpZipLib.Zip.Compression.Streams;
-using Huffman = Gibbed.Gearbox.Common.Huffman;
 using ProtoSerializer = ProtoBuf.Serializer;
 using WillowTwoSave = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 
@@ -180,7 +180,7 @@ namespace Gibbed.Borderlands2.FileFormats
             byte[] innerCompressedBytes;
             using (var innerCompressedData = new MemoryStream())
             {
-                var hash = CRC32.Hash(innerUncompressedBytes, 0, innerUncompressedBytes.Length);
+                var hash = Crc32.Hash(innerUncompressedBytes, 0, innerUncompressedBytes.Length);
 
                 if (compressionScheme != CompressionScheme.None)
                 {
@@ -192,9 +192,7 @@ namespace Gibbed.Borderlands2.FileFormats
                 innerCompressedData.WriteValueU32(hash, endian);
                 innerCompressedData.WriteValueS32(innerUncompressedBytes.Length, endian);
 
-                var encoder = new Huffman.Encoder();
-                encoder.Build(innerUncompressedBytes);
-                innerCompressedData.WriteBytes(encoder.Encode(innerUncompressedBytes));
+                innerCompressedData.WriteBytes(HuffmanCodec.Encode(innerUncompressedBytes));
 
                 if (compressionScheme != CompressionScheme.None)
                 {
@@ -280,14 +278,14 @@ namespace Gibbed.Borderlands2.FileFormats
                 var innerUncompressedSize = outerData.ReadValueS32(endian);
 
                 var innerCompressedBytes = outerData.ReadBytes((int)(innerSize - 3 - 4 - 4 - 4));
-                var innerUncompressedBytes = Huffman.Decoder.Decode(innerCompressedBytes,
+                var innerUncompressedBytes = HuffmanCodec.Decode(innerCompressedBytes,
                                                                     innerUncompressedSize);
                 if (innerUncompressedBytes.Length != innerUncompressedSize)
                 {
                     throw new SaveCorruptionException("huffman decompression failure");
                 }
 
-                var computedCRC32Hash = CRC32.Hash(innerUncompressedBytes, 0, innerUncompressedBytes.Length);
+                var computedCRC32Hash = Crc32.Hash(innerUncompressedBytes, 0, innerUncompressedBytes.Length);
                 if ((settings & DeserializeSettings.IgnoreCrc32Mismatch) == 0 &&
                     computedCRC32Hash != readCRC32Hash)
                 {

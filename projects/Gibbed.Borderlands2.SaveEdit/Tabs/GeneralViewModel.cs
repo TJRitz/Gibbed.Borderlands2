@@ -35,7 +35,6 @@ using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 using Gibbed.Borderlands2.SaveEdit.Games;
-using Gibbed.Gearbox.WPF;
 using DeserializeSettings = Gibbed.Borderlands2.FileFormats.SaveFile.DeserializeSettings;
 using GameGuid = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.Guid;
 using SaveFile = Gibbed.Borderlands2.FileFormats.SaveFile;
@@ -346,7 +345,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             string fileName = null;
 
-            yield return new MySaveFileResult()
+            yield return new TjSaveFileResult()
                 .PromptForOverwrite()
                 .FilterFiles(
                     ffc => ffc.AddFilter("txt", true)
@@ -463,7 +462,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             string fileName = null;
 
-            yield return new MyOpenFileResult()
+            yield return new TjOpenFileResult()
                 .FilterFiles(
                     ffc => ffc.AddFilter("txt", "xml", "json")
                               .WithDescription("Inventory Files")

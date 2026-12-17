@@ -56,7 +56,6 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Caliburn.Micro;
-using Gibbed.Gearbox.WPF;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -90,8 +89,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public SaveLibraryViewModel()
         {
-            this.OpenEntryCommand = new DelegateCommand<SaveLibraryEntry>(this.OpenEntry);
-            this.RemoveFolderCommand = new DelegateCommand<string>(this.RemoveFolder);
+            this.OpenEntryCommand = new TjDelegateCommand<SaveLibraryEntry>(this.OpenEntry);
+            this.RemoveFolderCommand = new TjDelegateCommand<string>(this.RemoveFolder);
             this._IsOpen = SettingsViewModel.CurrentSaveLibraryOpen;
             foreach (var folder in SettingsViewModel.CurrentSaveLibraryFolders)
             {

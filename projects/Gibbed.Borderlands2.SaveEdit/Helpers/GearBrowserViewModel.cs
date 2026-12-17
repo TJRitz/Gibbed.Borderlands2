@@ -17,7 +17,6 @@ using Caliburn.Micro;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
-using Gibbed.Gearbox.WPF;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -135,9 +134,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._AddWeaponToBank = addWeaponToBank;
             this._AddItemToBackpack = addItemToBackpack;
             this._AddItemToBank = addItemToBank;
-            this._AddToBackpack = new DelegateCommand<object>(o => this.AddCurrent(false));
-            this._AddToBank = new DelegateCommand<object>(o => this.AddCurrent(true));
-            this._BestBuild = new DelegateCommand<object>(o => this.ApplyBestBuild());
+            this._AddToBackpack = new TjDelegateCommand<object>(o => this.AddCurrent(false));
+            this._AddToBank = new TjDelegateCommand<object>(o => this.AddCurrent(true));
+            this._BestBuild = new TjDelegateCommand<object>(o => this.ApplyBestBuild());
 
             this.StatLines = new ObservableCollection<GearStatLine>();
             this.PartSlots = new ObservableCollection<GearBrowserPartSlot>();

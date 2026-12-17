@@ -30,7 +30,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Caliburn.Micro;
 using Caliburn.Micro.Contrib;
-// No Gibbed.Gearbox.WPF import: Shortcut parsing uses the local
+// Shortcut parsing uses the local
 // ShortcutParser/InputBindingTrigger (Helpers/), whose unload
 // handling is null-safe. The Gearbox originals crashed the
 // editor when a hosted panel unloaded before loading

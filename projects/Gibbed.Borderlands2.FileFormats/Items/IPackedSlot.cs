@@ -22,13 +22,14 @@
 
 using System;
 using Gibbed.Borderlands2.GameInfo;
-using Gibbed.Gearbox.Common;
+using TjBitReader = TJ.Borderlands.SaveFormats.TjBitReader;
+using TjBitWriter = TJ.Borderlands.SaveFormats.TjBitWriter;
 
 namespace Gibbed.Borderlands2.FileFormats.Items
 {
     internal interface IPackedSlot : ICloneable
     {
-        void Read(BitReader reader, Platform platform);
-        void Write(BitWriter writer, Platform platform);
+        void Read(TjBitReader reader, Platform platform);
+        void Write(TjBitWriter writer, Platform platform);
     }
 }

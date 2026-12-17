@@ -1,5 +1,5 @@
 // Added 2026-12-03 (TJRitz fork): local replacement for the
-// Gibbed.Gearbox.WPF InputBindingTrigger. The Gearbox copy lives
+// TJ InputBindingTrigger. The inherited copy lived
 // in Rick's submodule, which this fork cannot patch, and its
 // Unloaded handler dereferenced a window reference that is only
 // set by the Loaded handler — a view that unloads before its

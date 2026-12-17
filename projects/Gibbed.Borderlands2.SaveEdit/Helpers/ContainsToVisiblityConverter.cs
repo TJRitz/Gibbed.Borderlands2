@@ -21,7 +21,7 @@
  */
 
 /* Altered 2026-11-30 (TJRitz fork): this is a copy of
- * Gibbed.Gearbox.WPF.ContainsToVisiblityConverter, moved into the
+ * the inherited ContainsToVisiblityConverter, moved into the
  * SaveEdit project because the original lives in the Gearbox
  * submodule, which the fork cannot change. The grouped-view branch
  * below is the fork's addition: the part dropdowns now bind

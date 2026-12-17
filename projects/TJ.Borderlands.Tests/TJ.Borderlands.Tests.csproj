@@ -51,7 +51,6 @@
     <Compile Include="../TJ.Borderlands.SaveFormats/**/*.cs" Exclude="../TJ.Borderlands.SaveFormats/obj/**/*.cs;../TJ.Borderlands.SaveFormats/bin/**/*.cs" LinkBase="SaveFormats" />
     <!-- Editor + format sources under test. -->
     <Compile Include="../Gibbed.IO/**/*.cs" Exclude="../Gibbed.IO/**/AssemblyInfo.cs;../Gibbed.IO/**/obj/**/*.cs;../Gibbed.IO/**/bin/**/*.cs" LinkBase="GibbedIO" />
-    <Compile Include="../Gearbox/Gibbed.Gearbox.Common/**/*.cs" Exclude="../Gearbox/Gibbed.Gearbox.Common/**/AssemblyInfo.cs;../Gearbox/Gibbed.Gearbox.Common/**/obj/**/*.cs;../Gearbox/Gibbed.Gearbox.Common/**/bin/**/*.cs" LinkBase="GearboxCommon" />
     <Compile Include="../Gibbed.Borderlands2.GameInfo/**/*.cs" Exclude="../Gibbed.Borderlands2.GameInfo/**/AssemblyInfo.cs;../Gibbed.Borderlands2.GameInfo/**/obj/**/*.cs;../Gibbed.Borderlands2.GameInfo/**/bin/**/*.cs" LinkBase="GameInfo" />
     <Compile Include="../Gibbed.Borderlands2.ProtoBufFormats/**/*.cs" Exclude="../Gibbed.Borderlands2.ProtoBufFormats/**/AssemblyInfo.cs;../Gibbed.Borderlands2.ProtoBufFormats/**/obj/**/*.cs;../Gibbed.Borderlands2.ProtoBufFormats/**/bin/**/*.cs" LinkBase="ProtoBufFormats" />
     <Compile Include="../Gibbed.Borderlands2.FileFormats/**/*.cs" Exclude="../Gibbed.Borderlands2.FileFormats/**/AssemblyInfo.cs;../Gibbed.Borderlands2.FileFormats/**/obj/**/*.cs;../Gibbed.Borderlands2.FileFormats/**/bin/**/*.cs" LinkBase="FileFormats" />

@@ -34,7 +34,6 @@ using Caliburn.Micro.Contrib;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using Caliburn.Micro.Contrib.Results;
 using Gibbed.Borderlands2.GameInfo;
-using Gibbed.Gearbox.WPF;
 using DeserializeSettings = Gibbed.Borderlands2.FileFormats.SaveFile.DeserializeSettings;
 using GameGuid = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.Guid;
 using SaveFile = Gibbed.Borderlands2.FileFormats.SaveFile;
@@ -1690,7 +1689,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             this._IsAboutSelected = true;
             this._IsFirstAboutSelection = true;
-            this._NewSaveFromPlayerClass = new DelegateCommand<PlayerClassDefinition>(this.DoNewSaveFromPlayerClass);
+            this._NewSaveFromPlayerClass = new TjDelegateCommand<PlayerClassDefinition>(this.DoNewSaveFromPlayerClass);
         }
 
         private void MaybeSwitchToGeneral()
@@ -2291,7 +2290,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                                     sb.AppendLine();
                                 }
 
-                                if (MyClipboard.SetText(sb.ToString()) != MyClipboard.Result.Success)
+                                if (TjClipboard.SetText(sb.ToString()) != TjClipboard.Result.Success)
                                 {
                                     ThemedMessageBox.Show("Clipboard failure.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                                 }

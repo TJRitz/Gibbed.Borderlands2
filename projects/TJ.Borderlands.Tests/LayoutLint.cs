@@ -70,7 +70,7 @@ public static class LayoutLint
             foreach (var child in grid.Elements())
             {
                 if (child.Name.LocalName.Contains(".")) continue; // property elements (Grid.*, Message.Attach)
-                if (child.Name.LocalName == "PropertyProxy") continue; // non-visual binding proxy, never rendered
+                if (child.Name.LocalName == "TjPropertyProxy") continue; // non-visual binding proxy, never rendered
                 if (child.Attribute("Grid.Row") == null && child.Attribute("Grid.RowSpan") == null)
                     problems.Add(fileName + ": <" + child.Name.LocalName + "> inside a multi-row Grid has no Grid.Row — it will overlap row 0");
             }
@@ -110,13 +110,13 @@ public static class LayoutLint
         // Rule I: part display text must not carry a RelativeSource
         // width binding — that binding silently never applied to
         // the selection box (Dec 4 2026 field failure). The clamp
-        // lives in MyComboBox code (ContentSite MaxWidth); the
+        // lives in TjComboBox code (ContentSite MaxWidth); the
         // template text only wraps.
         foreach (var text in all.Where(e => e.Name.LocalName == "TextBlock"))
         {
             string width = (string)text.Attribute("Width");
             if (width != null && width.Contains("AncestorType"))
-                problems.Add(fileName + ": part text uses an ancestor width binding — use the MyComboBox clamp instead");
+                problems.Add(fileName + ": part text uses an ancestor width binding — use the TjComboBox clamp instead");
         }
 
         // Rule K: list row templates must give the name a bounded
@@ -178,7 +178,7 @@ public static class LayoutLint
 
         // Rule N: one UI voice — no lowercase literal control text
         // (Rick-era strings), no local button templates, no local
-        // button faces, no gbx:MyComboBox (Terry, Dec 5 2026).
+        // button faces, no inherited combo box (Terry, Dec 5 2026).
         foreach (var el in all)
         {
             foreach (var attrName in new[] { "Content", "Text", "Header" })
@@ -190,8 +190,8 @@ public static class LayoutLint
                      el.Name.LocalName == "Label" || el.Name.LocalName == "MenuItem"))
                     problems.Add(fileName + ": " + el.Name.LocalName + " " + attrName + " starts lowercase (\"" + v.Substring(0, Math.Min(30, v.Length)) + "\") — Title Case is the UI voice");
             }
-            if (el.Name.LocalName == "MyComboBox")
-                problems.Add(fileName + ": gbx:MyComboBox still in use — TjComboBox replaces it");
+            if (el.Name.LocalName == "MyComboBox" || el.Name.LocalName == "PropertyProxy")
+                problems.Add(fileName + ": inherited Gearbox control still in use — TJ helpers replace it");
         }
         foreach (var style in all.Where(e => e.Name.LocalName == "Style"))
         {

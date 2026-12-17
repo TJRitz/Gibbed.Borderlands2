@@ -22,7 +22,8 @@
 
 using System.ComponentModel;
 using Gibbed.Borderlands2.GameInfo;
-using Gibbed.Gearbox.Common;
+using TjBitReader = TJ.Borderlands.SaveFormats.TjBitReader;
+using TjBitWriter = TJ.Borderlands.SaveFormats.TjBitWriter;
 
 namespace Gibbed.Borderlands2.FileFormats.Items
 {
@@ -48,7 +49,7 @@ namespace Gibbed.Borderlands2.FileFormats.Items
         #endregion
 
         #region IPackable Members
-        public void Read(BitReader reader, Platform platform)
+        public void Read(TjBitReader reader, Platform platform)
         {
             var alm = InfoManager.AssetLibraryManager;
 
@@ -70,7 +71,7 @@ namespace Gibbed.Borderlands2.FileFormats.Items
             this.TitlePart = alm.Decode(reader, platform, AssetGroup.ItemParts);
         }
 
-        public void Write(BitWriter writer, Platform platform)
+        public void Write(TjBitWriter writer, Platform platform)
         {
             var alm = InfoManager.AssetLibraryManager;
 

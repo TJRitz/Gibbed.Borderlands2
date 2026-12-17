@@ -123,7 +123,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    // Coroutine twin of Gibbed.Gearbox.WPF.MyMessageBox (the
+    // Coroutine twin of the inherited message box (the
     // submodule's version shows the stock box; this one shows
     // the themed window). Same fluent API, so yield sites swap
     // mechanically.

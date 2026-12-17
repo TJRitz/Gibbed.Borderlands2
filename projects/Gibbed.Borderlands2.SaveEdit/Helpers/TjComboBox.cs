@@ -6,21 +6,39 @@
 // (field failure, Dec 4 2026), so the clamp lives here where it
 // cannot fail silently: the presenter stretches and its MaxWidth
 // tracks the combo's actual width minus the chevron zone.
-// Lives in SaveEdit (not the Gearbox submodule) so the change
-// ships with Terry's repo.
+// TJ-owned replacement for the inherited Gearbox combo box.
 
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using Gibbed.Gearbox.WPF;
+using System.Collections;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    public class TjComboBox : MyComboBox
+    public class TjComboBox : ComboBox
     {
         private ContentPresenter _ContentSite;
+
+        // Behavior the inherited MyComboBox carried: editable
+        // combos swallow selection changes that add nothing
+        // (typing must not clear the pick), and a fresh items
+        // source re-selects the current text.
+        protected override void OnSelectionChanged(SelectionChangedEventArgs e)
+        {
+            if (this.IsEditable == false || e.AddedItems.Count > 0)
+            {
+                base.OnSelectionChanged(e);
+            }
+            e.Handled = true;
+        }
+
+        protected override void OnItemsSourceChanged(IEnumerable oldValue, IEnumerable newValue)
+        {
+            base.OnItemsSourceChanged(oldValue, newValue);
+            this.SelectedItem = this.Text;
+        }
 
         static TjComboBox()
         {

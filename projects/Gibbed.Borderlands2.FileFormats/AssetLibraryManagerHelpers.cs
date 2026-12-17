@@ -23,7 +23,8 @@
 using System;
 using System.Linq;
 using Gibbed.Borderlands2.GameInfo;
-using Gibbed.Gearbox.Common;
+using TjBitReader = TJ.Borderlands.SaveFormats.TjBitReader;
+using TjBitWriter = TJ.Borderlands.SaveFormats.TjBitWriter;
 
 namespace Gibbed.Borderlands2.FileFormats
 {
@@ -83,7 +84,7 @@ namespace Gibbed.Borderlands2.FileFormats
 
         public static void Encode(
             this AssetLibraryManager assetLibraryManager,
-            BitWriter writer,
+            TjBitWriter writer,
             Platform platform,
             AssetGroup group,
             Items.PackedAssetReference value)
@@ -153,7 +154,7 @@ namespace Gibbed.Borderlands2.FileFormats
 
         public static Items.PackedAssetReference Decode(
             this AssetLibraryManager assetLibraryManager,
-            BitReader reader,
+            TjBitReader reader,
             Platform platform,
             AssetGroup group)
         {

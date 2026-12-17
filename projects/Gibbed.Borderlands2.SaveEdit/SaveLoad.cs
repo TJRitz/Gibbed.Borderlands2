@@ -27,7 +27,6 @@ using System.IO;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
-using Gibbed.Gearbox.WPF;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -182,7 +181,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             // Auto-detect — the editor works out the platform from
             // the file itself (see SaveOpenHelper). The per-platform
             // filters stay as the manual override.
-            var ofr = new MyOpenFileResult()
+            var ofr = new TjOpenFileResult()
                 .FilterFiles(
                     ffc => ffc.AddFilter("sav", this._FilterIndex == 1)
                               .WithDescription("Auto-detect platform (recommended)")
@@ -251,7 +250,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             // WriteSaveAs), so the dialog must not ask first too - one
             // prompt, not two. With the setting off, the dialog asks like
             // it always has.
-            var ofr = new MySaveFileResult();
+            var ofr = new TjSaveFileResult();
             if (SettingsViewModel.CurrentConfirmBeforeOverwrite == false)
             {
                 ofr = ofr.PromptForOverwrite();
