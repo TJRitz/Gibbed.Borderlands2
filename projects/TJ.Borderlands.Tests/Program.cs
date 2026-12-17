@@ -22,6 +22,7 @@ using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.GameInfo.Bl1;
 using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 using Gibbed.Borderlands2.SaveEdit;
+using Newtonsoft.Json.Linq;
 
 internal static partial class Program
 {
@@ -1225,7 +1226,7 @@ private static void RunTpsStatTests()
             {
                 string iconsJson = File.ReadAllText(
                     RepoPaths.Root + "/projects/Gibbed.Borderlands2.GameInfo/Resources/SkillIcons/skill-icons.json");
-                var iconsRoot = JsonParser.Parse(iconsJson) as JsonObject;
+                var iconsRoot = TjJson.Parse(iconsJson) as JObject;
                 Check(iconsRoot != null, "icons: mapping parses");
                 int totalIcons = 0;
                 bool rectsOk = true;
@@ -1235,18 +1236,18 @@ private static void RunTpsStatTests()
                     { "bl2", new[] { 1024, 1154 } },
                     { "tps", new[] { 1024, 1010 } },
                 };
-                foreach (var gameEntry in iconsRoot.Members)
+                foreach (var gameEntry in iconsRoot.Properties())
                 {
-                    var size = sheetSizes[gameEntry.Key];
-                    foreach (var entry in ((JsonObject)gameEntry.Value).Members)
+                    var size = sheetSizes[gameEntry.Name];
+                    foreach (var entry in ((JObject)gameEntry.Value).Properties())
                     {
                         totalIcons++;
-                        var r = (JsonObject)entry.Value;
-                        JsonValue xv, yv, wv, hv;
+                        var r = (JObject)entry.Value;
+                        JToken xv, yv, wv, hv;
                         r.TryGetValue("x", out xv); r.TryGetValue("y", out yv);
                         r.TryGetValue("w", out wv); r.TryGetValue("h", out hv);
-                        int x = (int)((JsonNumber)xv).Value, y = (int)((JsonNumber)yv).Value;
-                        int w = (int)((JsonNumber)wv).Value, h = (int)((JsonNumber)hv).Value;
+                        int x = (int)xv.Value<double>(), y = (int)yv.Value<double>();
+                        int w = (int)wv.Value<double>(), h = (int)hv.Value<double>();
                         if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > size[0] || y + h > size[1])
                         {
                             rectsOk = false;
@@ -2790,7 +2791,7 @@ private static void RunTpsStatTests()
                 Check(info != null &&
                       SdkMods.SaveSettings(
                           info,
-                          new List<KeyValuePair<SdkOption, JsonValue>>(),
+                          new List<KeyValuePair<SdkOption, JToken>>(),
                           false,
                           out settingsError),
                     "huge backpack: settings save can switch it off");
@@ -3832,7 +3833,7 @@ private static void RunTpsStatTests()
 
             string saveError;
             Check(SdkMods.SaveSettings(
-                    ammo, new List<KeyValuePair<SdkOption, JsonValue>>(),
+                    ammo, new List<KeyValuePair<SdkOption, JToken>>(),
                     true, out saveError) == true,
                 "BL1 SDK: enabled=true saves");
             string loadNote;
@@ -3840,7 +3841,7 @@ private static void RunTpsStatTests()
             Check(SdkMods.GetEnabled(settings) == true,
                 "BL1 SDK: enabled=true reads back");
             Check(SdkMods.SaveSettings(
-                    ammo, new List<KeyValuePair<SdkOption, JsonValue>>(),
+                    ammo, new List<KeyValuePair<SdkOption, JToken>>(),
                     false, out saveError) == true &&
                   SdkMods.GetEnabled(SdkMods.LoadSettings(ammo, out loadNote)) == null,
                 "BL1 SDK: enabled=false removes the key (mods_base semantics)");
@@ -4182,9 +4183,9 @@ private static void RunTpsStatTests()
                 Directory.CreateDirectory(Path.GetDirectoryName(testMod.SettingsPath));
                 File.WriteAllText(testMod.SettingsPath,
                     "{\n    \"options\": {\n        \"Enabled\": false,\n        \"RuntimeOnly\": 42\n    }\n}\n");
-                var changes = new List<KeyValuePair<SdkOption, JsonValue>>
+                var changes = new List<KeyValuePair<SdkOption, JToken>>
                 {
-                    new KeyValuePair<SdkOption, JsonValue>(boolOpt, new JsonBool(true)),
+                    new KeyValuePair<SdkOption, JToken>(boolOpt, new JValue(true)),
                 };
                 string saveError;
                 var saved = SdkMods.SaveSettings(testMod, changes, true, out saveError);
