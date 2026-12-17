@@ -1031,7 +1031,7 @@
                 <Run Text="Console guides" FontWeight="Bold" FontSize="15" />
             </TextBlock>
             <TextBlock TextWrapping="Wrap" Margin="0,4,0,4">
-                <Run Text="This editor opens raw Borderlands 2 and Pre-Sequel saves for PC, Xbox 360, PlayStation 3, PlayStation Vita, NVIDIA SHIELD and Nintendo Switch — and it works out the platform from the file itself, so just open the save. Consoles lock saves inside containers the editor cannot open; a free tool unlocks the save, this editor edits it, and the same tool locks it back up. Keep a backup copy of your original save before you start, every time." />
+                <Run Text="This editor opens raw Borderlands 2 and Pre-Sequel saves for PC, Xbox 360, PlayStation 3, PlayStation Vita, NVIDIA SHIELD and Nintendo Switch — and it works out the platform from the file itself, so just open the save. Consoles lock saves inside containers the editor cannot open; a free tool unlocks the save, this editor edits it, and the same tool locks it back up. My editor backs up every save you open automatically, before it writes anything." />
             </TextBlock>
             <TextBlock Text="Xbox 360" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
@@ -1043,7 +1043,7 @@
             </TextBlock>
             <TextBlock Text="PlayStation Vita (Borderlands 2 only)" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="The Pre-Sequel never came out on Vita. Two routes: with HENkaku, extract the save with VitaShell or Vita Save Manager, edit it here, and restore it the same way; or use the game's own cross-save — send the character to PS3, edit it with the PS3 steps above, then cross-save back. Vita editing is verified at the format level; keep your original save backed up until you have confirmed your edited save loads in-game." />
+                <Run Text="The Pre-Sequel never came out on Vita. Two routes: with HENkaku, extract the save with VitaShell or Vita Save Manager, edit it here, and restore it the same way; or use the game's own cross-save — send the character to PS3, edit it with the PS3 steps above, then cross-save back. Vita editing is verified at the format level; my editor backs up the save you open automatically, so your original is covered while you confirm your edited save loads in-game." />
             </TextBlock>
             <TextBlock Text="Nintendo Switch" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
@@ -1063,7 +1063,7 @@
             </TextBlock>
             <TextBlock Text="The honest warning" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                <Run Text="Putting modified saves back on a console breaks Xbox Live and PSN rules, and accounts and consoles have been banned for it. Offline use is the safest use. This editor never touches console signing keys — unlocking and re-locking always stays with the tools above, on your own console and your own saves. Keep backups; a bad save with no backup is gone for good." />
+                <Run Text="Putting modified saves back on a console breaks Xbox Live and PSN rules, and accounts and consoles have been banned for it. Offline use is the safest use. This editor never touches console signing keys — unlocking and re-locking always stays with the tools above, on your own console and your own saves. My editor backs up every save you open automatically before it writes, so you always have your original to go back to." />
             </TextBlock>
         </StackPanel>
         <!-- Font credit — the Kiss Land title font is Alexander's (QMM) own
