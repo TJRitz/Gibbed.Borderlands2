@@ -36,6 +36,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 throw new ArgumentNullException(nameof(text));
             }
 
+            RejectNonStrictJson(text);
+
             using (var stringReader = new StringReader(text))
             using (var reader = new JsonTextReader(stringReader))
             {
@@ -49,6 +51,65 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 return value;
+            }
+        }
+
+        // Newtonsoft's reader tolerates comments and trailing
+        // commas; the old hand-rolled parser rejected both, and
+        // settings files are strict JSON, so keep rejecting them.
+        // String-aware scan: comment and comma shapes inside
+        // string literals are data, not syntax.
+        private static void RejectNonStrictJson(string text)
+        {
+            var inString = false;
+            var escaped = false;
+            for (var i = 0; i < text.Length; i++)
+            {
+                var c = text[i];
+                if (inString == true)
+                {
+                    if (escaped == true)
+                    {
+                        escaped = false;
+                    }
+                    else if (c == '\\')
+                    {
+                        escaped = true;
+                    }
+                    else if (c == '"')
+                    {
+                        inString = false;
+                    }
+
+                    continue;
+                }
+
+                if (c == '"')
+                {
+                    inString = true;
+                }
+                else if (c == '/' && i + 1 < text.Length &&
+                         (text[i + 1] == '/' || text[i + 1] == '*'))
+                {
+                    throw new JsonReaderException(
+                        "comments are not strict JSON");
+                }
+                else if (c == ',')
+                {
+                    var j = i + 1;
+                    while (j < text.Length &&
+                           (text[j] == ' ' || text[j] == '\t' ||
+                            text[j] == '\r' || text[j] == '\n'))
+                    {
+                        j++;
+                    }
+
+                    if (j < text.Length && (text[j] == '}' || text[j] == ']'))
+                    {
+                        throw new JsonReaderException(
+                            "trailing comma is not strict JSON");
+                    }
+                }
             }
         }
 
