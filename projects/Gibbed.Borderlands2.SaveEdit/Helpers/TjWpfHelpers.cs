@@ -128,7 +128,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         public enum Result{Success=0,Failure}
         private static bool IsBusy(uint code)
         { return code>=0x800401D0u&&code<=0x800401D4u; }
-        private static Result TryAgain(Action action)
+        private static Result TryAgain(System.Action action)
         {
             for(int i=0;;i++){
                 try{action();return Result.Success;}
