@@ -59,7 +59,7 @@
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:gbx="clr-namespace:Gibbed.Gearbox.WPF;assembly=Gibbed.Gearbox.WPF"
+                    xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
                     xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit">
 
     <!-- Core palette -->
@@ -2501,10 +2501,10 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <!-- MyComboBox (Gearbox part pickers) must use the same themed template
+    <!-- TjComboBox (part pickers) must use the same themed template
          as a plain ComboBox — without this it falls back to the default WPF
          template and renders a white editable box. (TJRitz fork, 2026-11-30) -->
-    <Style TargetType="{x:Type gbx:MyComboBox}"
+    <Style TargetType="{x:Type local:TjComboBox}"
            BasedOn="{StaticResource {x:Type ComboBox}}" />
     <!-- A ComboBox placed directly in a ToolBar ignores the implicit
          ComboBox style above: WPF gives ToolBar children the style
