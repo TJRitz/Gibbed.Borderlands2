@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              mc:Ignorable="d"
              d:DesignWidth="800"
@@ -24,7 +24,7 @@
                         <cal:Message.Attach>[Event Click] = [Action OpenBl1Profile]</cal:Message.Attach>
                     </Button>
                     <Label Content="Golden Keys" Margin="14,0,0,0" />
-                    <xctk:IntegerUpDown Width="100" Minimum="0"
+                    <local:TjIntegerUpDown Width="100" Minimum="0"
                                         Value="{Binding Path=GoldenKeys, UpdateSourceTrigger=PropertyChanged}"
                                         IsEnabled="{Binding Path=CanEditKeys}" />
                     <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Save Profile" Margin="8,0,0,0"

@@ -9,7 +9,6 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:gbx="clr-namespace:Gibbed.Gearbox.WPF;assembly=Gibbed.Gearbox.WPF"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              mc:Ignorable="d">
     <UserControl.Resources>
@@ -304,7 +303,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Manufacturer Grade:" />
-                    <xctk:IntegerUpDown Grid.Row="4"
+                    <local:TjIntegerUpDown Grid.Row="4"
                                         Grid.Column="1"
                                         Value="{Binding Path=Weapon.ManufacturerGradeIndex, UpdateSourceTrigger=PropertyChanged}"
                                         Minimum="0"
@@ -949,7 +948,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Game Stage:" />
-                    <xctk:IntegerUpDown Grid.Row="16"
+                    <local:TjIntegerUpDown Grid.Row="16"
                                         Grid.Column="1"
                                         Value="{Binding Path=Weapon.GameStage, UpdateSourceTrigger=PropertyChanged}"
                                         Minimum="0"
@@ -1170,7 +1169,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Manufacturer Grade:" />
-                <xctk:IntegerUpDown Grid.Row="4"
+                <local:TjIntegerUpDown Grid.Row="4"
                                     Grid.Column="1"
                                     Value="{Binding Path=Item.ManufacturerGradeIndex, UpdateSourceTrigger=PropertyChanged}"
                                     Minimum="0"
@@ -1809,7 +1808,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Game Stage:" />
-                <xctk:IntegerUpDown Grid.Row="16"
+                <local:TjIntegerUpDown Grid.Row="16"
                                     Grid.Column="1"
                                     Value="{Binding Path=Item.GameStage, UpdateSourceTrigger=PropertyChanged}"
                                     Minimum="0"

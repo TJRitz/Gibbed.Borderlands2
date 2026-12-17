@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 One list of what changed in each version. This is the source of truth — the
 in-app Updates page (`Tabs/AboutView.xaml`), the release notes in
@@ -7,6 +7,10 @@ change lands, add it under **Unreleased** first; when a version ships, move
 those lines into that version's section.
 
 ## [Unreleased]
+
+### Changed
+- **I replaced the number boxes with my own.** Every whole-number box in my editor is my TJ IntegerUpDown now instead of Xceed's: I type, arrow-key, mouse-wheel and chevron-step the same way as before, values clamp inside their limits the same way, and the box wears every theme natively. I deleted the reflection hack that themed the old boxes. The dropdowns, colour pickers, decimal boxes and Raw property grid still use Xceed for now; those are their own replacement streams.
+
 
 ## [1.4.4] - 2026-12-17
 

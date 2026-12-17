@@ -1,4 +1,4 @@
-<!-- Added 2026-12-06 (1.4.3): the BL1 Add Weapon / Add Item
+﻿<!-- Added 2026-12-06 (1.4.3): the BL1 Add Weapon / Add Item
      picker as a dialog. It used to live in an "Add Weapon Or
      Item" expander under the inventory toolbar — a second add
      route doing the toolbar buttons' job (Terry: "what the
@@ -11,7 +11,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
         mc:Ignorable="d"
         Title="Add Weapon / Item"
         Width="880"
@@ -83,7 +83,7 @@
                       ItemsSource="{Binding Path=PickerQualities}"
                       SelectedIndex="{Binding Path=PickerQuality}" />
             <TextBlock Text="Level Requirement" Margin="0,8,0,0" Foreground="{DynamicResource TjTextMuted}" />
-            <xctk:IntegerUpDown Height="32" Margin="0,2,0,0" Minimum="0" Maximum="69"
+            <local:TjIntegerUpDown Height="32" Margin="0,2,0,0" Minimum="0" Maximum="69"
                                 Value="{Binding Path=PickerLevel}" />
             <Button x:Name="AddButton" Content="Add To Backpack" Margin="0,10,0,0" Height="32" Padding="6,3" FontSize="12" />
             <TextBlock Text="{Binding Path=PickerStatusText}" Margin="0,6,0,0" TextWrapping="Wrap"

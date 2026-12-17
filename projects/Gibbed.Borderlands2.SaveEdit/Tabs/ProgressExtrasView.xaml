@@ -3,7 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:c="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              mc:Ignorable="d"
              d:DesignHeight="500"
@@ -27,11 +27,11 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Text="Challenge Prestiges" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <xctk:IntegerUpDown Grid.Row="0" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=NumChallengePrestiges, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <local:TjIntegerUpDown Grid.Row="0" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=NumChallengePrestiges, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
             <TextBlock Grid.Row="1" Grid.Column="0" Text="Plot Mission Number" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <xctk:IntegerUpDown Grid.Row="1" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=PlotMissionNumber, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <local:TjIntegerUpDown Grid.Row="1" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=PlotMissionNumber, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
             <TextBlock Grid.Row="2" Grid.Column="0" Text="Active Mission Number" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <xctk:IntegerUpDown Grid.Row="2" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=ActiveMissionNumber, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <local:TjIntegerUpDown Grid.Row="2" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=ActiveMissionNumber, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
         </Grid>
 
         <TextBlock Text="Raid lockouts — clear them all to farm again right away"

@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              mc:Ignorable="d"
              d:DesignWidth="900"
@@ -119,7 +119,7 @@
                             IsEnabled="{Binding Path=HasBankSelection}"
                             cal:Message.Attach="DeleteBankSelected()" />
                     <TextBlock Text="Bank Size" Margin="14,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" />
-                    <xctk:IntegerUpDown Value="{Binding Path=BankSize}" Width="90" Height="32" Margin="6,0,0,0"
+                    <local:TjIntegerUpDown Value="{Binding Path=BankSize}" Width="90" Height="32" Margin="6,0,0,0"
                                         Minimum="0" Maximum="100000" VerticalAlignment="Center" />
                 </StackPanel>
                 <TextBlock Text="{Binding Path=BankSizeWarningText}" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TjText}" />
@@ -171,13 +171,13 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="Quality" VerticalAlignment="Center" Foreground="{DynamicResource TjTextMuted}" />
-                        <xctk:IntegerUpDown Grid.Column="1" Minimum="0" Maximum="5"
+                        <local:TjIntegerUpDown Grid.Column="1" Minimum="0" Maximum="5"
                                             Value="{Binding Path=SelectedRow.Quality, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Grid.Column="2" Text="Level Index" VerticalAlignment="Center" Foreground="{DynamicResource TjTextMuted}" />
-                        <xctk:IntegerUpDown Grid.Column="3" Minimum="0" Maximum="99"
+                        <local:TjIntegerUpDown Grid.Column="3" Minimum="0" Maximum="99"
                                             Value="{Binding Path=SelectedRow.LevelIndex, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Grid.Column="4" Text="{Binding Path=AmmoLabel}" VerticalAlignment="Center" Foreground="{DynamicResource TjTextMuted}" />
-                        <xctk:IntegerUpDown Grid.Column="5" Minimum="0"
+                        <local:TjIntegerUpDown Grid.Column="5" Minimum="0"
                                             Value="{Binding Path=SelectedRow.AmmoOrQuantity, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Grid.Column="6"
                                    Text="{Binding Path=SelectedRow.LevelRequirementText}"
@@ -186,7 +186,7 @@
 
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                         <TextBlock Text="Equip Slot (0 = Backpack)" VerticalAlignment="Center" Foreground="{DynamicResource TjTextMuted}" />
-                        <xctk:IntegerUpDown Width="80" Minimum="0" Maximum="4"
+                        <local:TjIntegerUpDown Width="80" Minimum="0" Maximum="4"
                                             Value="{Binding Path=SelectedRow.EquipSlot, UpdateSourceTrigger=PropertyChanged}" />
                         <CheckBox Content="Junk" Margin="16,0,0,0" VerticalAlignment="Center"
                                   IsChecked="{Binding Path=SelectedRow.IsJunk}"

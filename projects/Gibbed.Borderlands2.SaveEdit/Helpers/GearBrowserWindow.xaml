@@ -1,4 +1,4 @@
-<!-- Added 2026-12-01: weapon/item browser window (TJ Ritz's fork).
+﻿<!-- Added 2026-12-01: weapon/item browser window (TJ Ritz's fork).
      DLC/set + kind + group + search filters on top, gear list on
      the left, detail + live stat card + god-roll rating on the
      right. All brushes are the Tj* theme resources, so the window
@@ -8,7 +8,6 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         xmlns:c="http://www.caliburnproject.org"
         xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
         mc:Ignorable="d"
@@ -151,7 +150,7 @@
                                     Margin="0,10,0,0">
                             <Label Content="Level:"
                                    VerticalAlignment="Center" />
-                            <xctk:IntegerUpDown Value="{Binding Path=Level, Mode=TwoWay}"
+                            <local:TjIntegerUpDown Value="{Binding Path=Level, Mode=TwoWay}"
                                                 Minimum="1"
                                                 Maximum="80"
                                                 Width="70"
@@ -159,7 +158,7 @@
                             <Label Content="OP:"
                                    VerticalAlignment="Center"
                                    Margin="12,0,0,0" />
-                            <xctk:IntegerUpDown Value="{Binding Path=Overpower, Mode=TwoWay}"
+                            <local:TjIntegerUpDown Value="{Binding Path=Overpower, Mode=TwoWay}"
                                                 Minimum="0"
                                                 Maximum="10"
                                                 Width="60"

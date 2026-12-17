@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              mc:Ignorable="d"
              d:DesignWidth="800"
              d:DesignHeight="480">
@@ -53,18 +53,18 @@
                       SelectedValue="{Binding Path=PlayerClass}" />
 
             <Label Grid.Row="1" Grid.Column="0" Content="Level" />
-            <xctk:IntegerUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="69"
+            <local:TjIntegerUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="69"
                                 Value="{Binding Path=Level, UpdateSourceTrigger=PropertyChanged}" />
             <Label Grid.Row="1" Grid.Column="2" Content="Experience" />
-            <xctk:IntegerUpDown Grid.Row="1" Grid.Column="3" Minimum="0"
+            <local:TjIntegerUpDown Grid.Row="1" Grid.Column="3" Minimum="0"
                                 Value="{Binding Path=Experience, UpdateSourceTrigger=PropertyChanged}" />
 
             <Label Grid.Row="2" Grid.Column="0" Content="Skill points (unspent)" />
-            <xctk:IntegerUpDown Grid.Row="2" Grid.Column="1" Minimum="0"
+            <local:TjIntegerUpDown Grid.Row="2" Grid.Column="1" Minimum="0"
                                 Value="{Binding Path=SkillPoints, UpdateSourceTrigger=PropertyChanged}" />
             <Label Grid.Row="2" Grid.Column="2" Content="Cash" />
             <StackPanel Grid.Row="2" Grid.Column="3">
-                <xctk:IntegerUpDown Minimum="0"
+                <local:TjIntegerUpDown Minimum="0"
                                     Value="{Binding Path=Cash, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Text="{Binding Path=CashCautionText}"
                            TextWrapping="Wrap"
@@ -85,7 +85,7 @@
 
             <Label Grid.Row="3" Grid.Column="0" Content="Backpack size" />
             <StackPanel Grid.Row="3" Grid.Column="1">
-                <xctk:IntegerUpDown Minimum="0"
+                <local:TjIntegerUpDown Minimum="0"
                                     Value="{Binding Path=BackpackSize, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Text="{Binding Path=BackpackCautionText}"
                            TextWrapping="Wrap"
@@ -104,11 +104,11 @@
                 </TextBlock>
             </StackPanel>
             <Label Grid.Row="3" Grid.Column="2" Content="Equip slots" />
-            <xctk:IntegerUpDown Grid.Row="3" Grid.Column="3" Minimum="0" Maximum="4"
+            <local:TjIntegerUpDown Grid.Row="3" Grid.Column="3" Minimum="0" Maximum="4"
                                 Value="{Binding Path=EquipSlots, UpdateSourceTrigger=PropertyChanged}" />
 
             <Label Grid.Row="4" Grid.Column="0" Content="Head" />
-            <xctk:IntegerUpDown Grid.Row="4" Grid.Column="1" Minimum="0"
+            <local:TjIntegerUpDown Grid.Row="4" Grid.Column="1" Minimum="0"
                                 Value="{Binding Path=Head, UpdateSourceTrigger=PropertyChanged}" />
             <CheckBox Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="2"
                       Content="Playthrough 1 Finished"
@@ -121,23 +121,23 @@
 
             <Label Grid.Row="6" Grid.Column="0" Content="Colors (packed)" />
             <StackPanel Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal">
-                <xctk:IntegerUpDown Width="110" Margin="0,0,6,0"
+                <local:TjIntegerUpDown Width="110" Margin="0,0,6,0"
                                     Value="{Binding Path=Color1, UpdateSourceTrigger=PropertyChanged}" />
-                <xctk:IntegerUpDown Width="110" Margin="0,0,6,0"
+                <local:TjIntegerUpDown Width="110" Margin="0,0,6,0"
                                     Value="{Binding Path=Color2, UpdateSourceTrigger=PropertyChanged}" />
-                <xctk:IntegerUpDown Width="110"
+                <local:TjIntegerUpDown Width="110"
                                     Value="{Binding Path=Color3, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
 
             <Label Grid.Row="7" Grid.Column="0" Content="Vehicle (colors / types)" />
             <StackPanel Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal">
-                <xctk:IntegerUpDown Width="80" Margin="0,0,6,0" Minimum="0"
+                <local:TjIntegerUpDown Width="80" Margin="0,0,6,0" Minimum="0"
                                     Value="{Binding Path=VehicleColor1, UpdateSourceTrigger=PropertyChanged}" />
-                <xctk:IntegerUpDown Width="80" Margin="0,0,6,0" Minimum="0"
+                <local:TjIntegerUpDown Width="80" Margin="0,0,6,0" Minimum="0"
                                     Value="{Binding Path=VehicleColor2, UpdateSourceTrigger=PropertyChanged}" />
-                <xctk:IntegerUpDown Width="80" Margin="0,0,6,0" Minimum="0"
+                <local:TjIntegerUpDown Width="80" Margin="0,0,6,0" Minimum="0"
                                     Value="{Binding Path=VehicleType1, UpdateSourceTrigger=PropertyChanged}" />
-                <xctk:IntegerUpDown Width="80" Minimum="0"
+                <local:TjIntegerUpDown Width="80" Minimum="0"
                                     Value="{Binding Path=VehicleType2, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
         </Grid>

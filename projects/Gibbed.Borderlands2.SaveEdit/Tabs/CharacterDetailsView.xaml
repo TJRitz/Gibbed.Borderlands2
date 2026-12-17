@@ -3,7 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:c="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              mc:Ignorable="d"
              d:DesignHeight="500"
@@ -19,7 +19,7 @@
                    TextWrapping="Wrap"
                    Foreground="{DynamicResource TjTextMuted}"
                    Margin="0,4,0,2" />
-        <xctk:IntegerUpDown Width="180"
+        <local:TjIntegerUpDown Width="180"
                             HorizontalAlignment="Left"
                             Minimum="0"
                             Value="{Binding Path=TotalPlayTime, UpdateSourceTrigger=PropertyChanged}"
@@ -54,19 +54,19 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Text="Playthroughs Completed" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <xctk:IntegerUpDown Grid.Row="0" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=PlaythroughsCompleted, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <local:TjIntegerUpDown Grid.Row="0" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=PlaythroughsCompleted, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
             <TextBlock Grid.Row="1" Grid.Column="0" Text="Last Playthrough Number" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <xctk:IntegerUpDown Grid.Row="1" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=LastPlaythroughNumber, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <local:TjIntegerUpDown Grid.Row="1" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=LastPlaythroughNumber, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
             <TextBlock Grid.Row="2" Grid.Column="0" Text="Save Game ID" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <xctk:IntegerUpDown Grid.Row="2" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=SaveGameId, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <local:TjIntegerUpDown Grid.Row="2" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=SaveGameId, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
             <TextBlock Grid.Row="3" Grid.Column="0" Text="Golden Key Notifications Seen" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <xctk:IntegerUpDown Grid.Row="3" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=NumGoldenKeysNotified, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <local:TjIntegerUpDown Grid.Row="3" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=NumGoldenKeysNotified, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
             <TextBlock Grid.Row="4" Grid.Column="0" Text="Has played in playthrough three (-1 = not set)" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <xctk:IntegerUpDown Grid.Row="4" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=PlayerHasPlayedInPlaythroughThree, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <local:TjIntegerUpDown Grid.Row="4" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=PlayerHasPlayedInPlaythroughThree, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
             <TextBlock Grid.Row="5" Grid.Column="0" Text="Last Overpower Choice (-1 = Not Set)" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <xctk:IntegerUpDown Grid.Row="5" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=LastOverpowerChoice, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <local:TjIntegerUpDown Grid.Row="5" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=LastOverpowerChoice, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
             <TextBlock Grid.Row="6" Grid.Column="0" Text="Vehicle Steering Mode (-1 = Not Set)" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <xctk:IntegerUpDown Grid.Row="6" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=VehicleSteeringMode, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <local:TjIntegerUpDown Grid.Row="6" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=VehicleSteeringMode, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
         </Grid>
 
         <CheckBox Content="Show the New-Playthrough Notification"

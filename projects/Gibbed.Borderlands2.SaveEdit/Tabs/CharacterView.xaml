@@ -26,7 +26,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              mc:Ignorable="d"
              d:DesignWidth="800"
@@ -133,7 +133,7 @@
                             ToolTip="Synchronize experience level from experience points">
                         <cal:Message.Attach>[Event Click] = [Action DoSynchronizeExpLevel]</cal:Message.Attach>
                     </Button>
-                    <xctk:IntegerUpDown HorizontalAlignment="Stretch"
+                    <local:TjIntegerUpDown HorizontalAlignment="Stretch"
                                         Minimum="1"
                                         Maximum="80"
                                         Value="{Binding Path=ExpLevel, UpdateSourceTrigger=PropertyChanged}"
@@ -153,7 +153,7 @@
                             ToolTip="Synchronize experience points from experience level">
                         <cal:Message.Attach>[Event Click] = [Action DoSynchronizeExpPoints]</cal:Message.Attach>
                     </Button>
-                    <xctk:IntegerUpDown Minimum="0"
+                    <local:TjIntegerUpDown Minimum="0"
                                         Value="{Binding Path=ExpPoints, UpdateSourceTrigger=PropertyChanged}"
                                     Background="{DynamicResource TjControlBackground}"
                                     Foreground="{DynamicResource TjText}" />
@@ -163,7 +163,7 @@
                        HorizontalContentAlignment="Right"
                        Visibility="{Binding Path=OverpowerVisibility}"
                        Content="Overpower Level:" />
-                <xctk:IntegerUpDown Grid.Row="4"
+                <local:TjIntegerUpDown Grid.Row="4"
                                     Grid.Column="1"
                                     Visibility="{Binding Path=OverpowerVisibility}"
                                     HorizontalAlignment="Stretch"

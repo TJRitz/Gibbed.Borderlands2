@@ -135,8 +135,7 @@
                      spinner border turns TjAccent, so every theme
                      focuses in its own colour. All UpDown types
                      share these two template parts, so one template
-                     covers them all, including the non-public types
-                     NonPublicUpDownStyles registers from this base. -->
+                     covers them all, including the Raw tab PropertyGrid editors. -->
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type Control}">
@@ -174,6 +173,186 @@
                                     <Setter TargetName="PART_Spinner"
                                             Property="Background"
                                             Value="{DynamicResource TjSurfaceMuted}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- TJ IntegerUpDown (2026-12-17): Terry's own number
+                 box replacing Xceed's IntegerUpDown. Same themed
+                 look the Xceed box wore: TjControlBackground face,
+                 TjBorder border turning TjAccent on focus, 18px
+                 chevron column with hover and pressed feedback,
+                 borderless inner text box. Every brush is a
+                 DynamicResource so live theme switches repaint it. -->
+            <Style TargetType="{x:Type local:TjIntegerUpDown}">
+                <Setter Property="Background"
+                        Value="{DynamicResource TjControlBackground}" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TjText}" />
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource TjBorder}" />
+                <Setter Property="BorderThickness"
+                        Value="1" />
+                <Setter Property="Height"
+                        Value="32" />
+                <Setter Property="MinHeight"
+                        Value="32" />
+                <Setter Property="FocusVisualStyle"
+                        Value="{x:Null}" />
+                <Setter Property="Validation.ErrorTemplate"
+                        Value="{DynamicResource TjValidationErrorTemplate}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type local:TjIntegerUpDown}">
+                            <Border x:Name="Border"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="6"
+                                    SnapsToDevicePixels="True">
+                                <DockPanel>
+                                    <Grid x:Name="SpinnerButtons"
+                                          DockPanel.Dock="Right"
+                                          Width="18">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <RepeatButton x:Name="PART_IncreaseButton"
+                                                      Grid.Row="0"
+                                                      Focusable="False"
+                                                      ClickMode="Press"
+                                                      Delay="500"
+                                                      Interval="100">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                    <Border Background="{DynamicResource TjButtonBackground}"
+                                                            BorderBrush="{DynamicResource TjBorder}"
+                                                            BorderThickness="0,0,0,1"
+                                                            CornerRadius="0,5,0,0"
+                                                            SnapsToDevicePixels="True">
+                                                        <Grid>
+                                                            <Border x:Name="HoverBorder"
+                                                                    Background="{DynamicResource TjButtonHover}"
+                                                                    CornerRadius="0,5,0,0"
+                                                                    Opacity="0" />
+                                                            <Border x:Name="PressedBorder"
+                                                                    Background="{DynamicResource TjAccentDark}"
+                                                                    CornerRadius="0,5,0,0"
+                                                                    Opacity="0" />
+                                                            <Path x:Name="Chevron"
+                                                                  Data="M 0,3 L 3,0 L 6,3 Z"
+                                                                  Fill="{DynamicResource TjText}"
+                                                                  Width="6"
+                                                                  Height="3"
+                                                                  HorizontalAlignment="Center"
+                                                                  VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="HoverBorder" Property="Opacity" Value="1" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsPressed" Value="True">
+                                                            <Setter TargetName="PressedBorder" Property="Opacity" Value="1" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsEnabled" Value="False">
+                                                            <Setter TargetName="Chevron" Property="Fill" Value="{DynamicResource TjDisabledText}" />
+                                                            <Setter TargetName="HoverBorder" Property="Opacity" Value="0" />
+                                                            <Setter TargetName="PressedBorder" Property="Opacity" Value="0" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                        <RepeatButton x:Name="PART_DecreaseButton"
+                                                      Grid.Row="1"
+                                                      Focusable="False"
+                                                      ClickMode="Press"
+                                                      Delay="500"
+                                                      Interval="100">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                    <Border Background="{DynamicResource TjButtonBackground}"
+                                                            CornerRadius="0,0,5,0"
+                                                            SnapsToDevicePixels="True">
+                                                        <Grid>
+                                                            <Border x:Name="HoverBorder"
+                                                                    Background="{DynamicResource TjButtonHover}"
+                                                                    CornerRadius="0,0,5,0"
+                                                                    Opacity="0" />
+                                                            <Border x:Name="PressedBorder"
+                                                                    Background="{DynamicResource TjAccentDark}"
+                                                                    CornerRadius="0,0,5,0"
+                                                                    Opacity="0" />
+                                                            <Path x:Name="Chevron"
+                                                                  Data="M 0,0 L 3,3 L 6,0 Z"
+                                                                  Fill="{DynamicResource TjText}"
+                                                                  Width="6"
+                                                                  Height="3"
+                                                                  HorizontalAlignment="Center"
+                                                                  VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="HoverBorder" Property="Opacity" Value="1" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsPressed" Value="True">
+                                                            <Setter TargetName="PressedBorder" Property="Opacity" Value="1" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsEnabled" Value="False">
+                                                            <Setter TargetName="Chevron" Property="Fill" Value="{DynamicResource TjDisabledText}" />
+                                                            <Setter TargetName="HoverBorder" Property="Opacity" Value="0" />
+                                                            <Setter TargetName="PressedBorder" Property="Opacity" Value="0" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                    </Grid>
+                                    <Grid>
+                                        <TextBox x:Name="PART_TextBox"
+                                                 Background="Transparent"
+                                                 BorderThickness="0"
+                                                 Padding="6,3"
+                                                 FontFamily="{TemplateBinding FontFamily}"
+                                                 FontSize="{TemplateBinding FontSize}"
+                                                 FontStyle="{TemplateBinding FontStyle}"
+                                                 FontWeight="{TemplateBinding FontWeight}"
+                                                 Foreground="{TemplateBinding Foreground}"
+                                                 CaretBrush="{DynamicResource TjAccent}"
+                                                 SelectionBrush="{DynamicResource TjSelection}"
+                                                 FocusVisualStyle="{x:Null}"
+                                                 VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                 TextAlignment="{Binding Path=TextAlignment, RelativeSource={RelativeSource TemplatedParent}}"
+                                                 IsReadOnly="{Binding Path=IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}" />
+                                        <ContentControl x:Name="PART_WatermarkHost"
+                                                        Content="{TemplateBinding Watermark}"
+                                                        ContentTemplate="{TemplateBinding WatermarkTemplate}"
+                                                        Foreground="{DynamicResource TjTextMuted}"
+                                                        Margin="6,3"
+                                                        HorizontalAlignment="Left"
+                                                        VerticalAlignment="Center"
+                                                        IsHitTestVisible="False"
+                                                        Focusable="False"
+                                                        Visibility="Collapsed" />
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                    <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource TjAccent}" />
+                                </Trigger>
+                                <Trigger Property="ShowButtonSpinner" Value="False">
+                                    <Setter TargetName="SpinnerButtons" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Foreground" Value="{DynamicResource TjDisabledText}" />
+                                    <Setter TargetName="Border" Property="Background" Value="{DynamicResource TjSurfaceMuted}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -249,7 +428,6 @@
             </Style>
             <Style TargetType="{x:Type xctk:ByteUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:ShortUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
-            <Style TargetType="{x:Type xctk:IntegerUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:LongUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:SingleUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />
             <Style TargetType="{x:Type xctk:DoubleUpDown}" BasedOn="{StaticResource TjUpDownBaseStyle}" />

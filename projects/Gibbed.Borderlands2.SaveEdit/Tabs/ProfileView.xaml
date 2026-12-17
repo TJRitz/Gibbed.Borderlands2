@@ -33,6 +33,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:cal="http://www.caliburnproject.org"
              mc:Ignorable="d">
     <d:DesignerProperties.DesignStyle>
@@ -87,7 +88,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Badass Rank:" />
-                    <xctk:IntegerUpDown Grid.Row="0"
+                    <local:TjIntegerUpDown Grid.Row="0"
                                          Grid.Column="1"
                                          Margin="3"
                                          Minimum="0"
@@ -98,7 +99,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Badass Tokens:" />
-                    <xctk:IntegerUpDown Grid.Row="1"
+                    <local:TjIntegerUpDown Grid.Row="1"
                                          Grid.Column="1"
                                          Margin="3"
                                          Minimum="0"
@@ -135,7 +136,7 @@
                            Grid.Column="0"
                            HorizontalContentAlignment="Right"
                            Content="Golden Keys:" />
-                    <xctk:IntegerUpDown Grid.Row="0"
+                    <local:TjIntegerUpDown Grid.Row="0"
                                          Grid.Column="1"
                                          Margin="3"
                                          Minimum="0"

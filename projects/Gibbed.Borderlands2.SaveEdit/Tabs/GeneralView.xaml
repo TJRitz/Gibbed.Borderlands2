@@ -29,7 +29,6 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              mc:Ignorable="d"
              d:DesignWidth="720"
              d:DesignHeight="480">
@@ -75,7 +74,7 @@
                        Grid.Column="0"
                        HorizontalContentAlignment="Right"
                        Content="Save Slot:" />
-                <xctk:IntegerUpDown Grid.Row="1"
+                <local:TjIntegerUpDown Grid.Row="1"
                                     Grid.Column="1"
                                     Margin="3"
                                     Value="{Binding Path=SaveGameId, UpdateSourceTrigger=PropertyChanged}"
