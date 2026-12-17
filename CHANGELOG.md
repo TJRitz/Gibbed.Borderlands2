@@ -10,6 +10,7 @@ those lines into that version's section.
 
 ### Changed
 - **I replaced the number boxes with my own.** Every whole-number box in my editor is my TJ IntegerUpDown now instead of Xceed's: I type, arrow-key, mouse-wheel and chevron-step the same way as before, values clamp inside their limits the same way, and the box wears every theme natively. I deleted the reflection hack that themed the old boxes. The dropdowns, colour pickers, decimal boxes and Raw property grid still use Xceed for now; those are their own replacement streams.
+- **I put my themed title bar on the native window chrome.** My title bar and dialog frames were built through reflection because the old .NET Framework 4.0 did not have WindowChrome; 1.4.4 moved my editor to 4.8, which does, so the chrome is native now and the reflection code is deleted. Same themed caption, same minimize, maximize and close buttons, same dialog sizing: pop-ups still hug their message with no black band, and maximizing still stops at the taskbar.
 
 
 ## [1.4.4] - 2026-12-17

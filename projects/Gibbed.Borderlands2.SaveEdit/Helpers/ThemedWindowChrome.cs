@@ -22,8 +22,9 @@
 
 // Added 2026-12-01 (TJRitz fork): theme-aware title bar for the shell
 // window. The OS-coloured caption is replaced with a custom caption
-// built on System.Windows.Shell.WindowChrome (set up by
-// reflection: the type is .NET 4.5+, this project targets net40): a 34px caption row
+// built on System.Windows.Shell.WindowChrome (native since the
+// editor moved to .NET Framework 4.8 in 1.4.4; the reflection
+// setup the net40 era forced is deleted): a 34px caption row
 // painted from the theme brushes (TjSurface + TjBorder, TjText app
 // title), the app icon, and custom minimize /
 // maximize / close buttons (styles TjCaptionButtonStyle /
@@ -67,7 +68,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Reflection;
+using System.Windows.Shell;
 using System.Windows.Shapes;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -103,11 +104,9 @@ namespace Gibbed.Borderlands2.SaveEdit
         // and the frame's bottom border line is visible ABOVE
         // it — the themed surface ends, and the strip below
         // sits outside the client area but inside the window
-        // rectangle, unpainted, so it renders black. The
-        // reflection that zeroes CaptionHeight /
-        // ResizeBorderThickness / GlassFrameThickness does
-        // land (verified against the runtime type, and now
-        // read back at runtime — see SetChromeProperty), but
+        // rectangle, unpainted, so it renders black.
+        // Zeroing CaptionHeight / ResizeBorderThickness /
+        // GlassFrameThickness does land, but
         // WPF's SizeToContent first measure still accounts a
         // WindowChrome window with stale non-client sizing:
         // the window comes out one caption height taller than
@@ -180,22 +179,14 @@ namespace Gibbed.Borderlands2.SaveEdit
                     window.SizeToContent != SizeToContent.Manual &&
                     window.IsVisible == false;
 
-                // System.Windows.Shell.WindowChrome only exists in
-                // .NET Framework 4.5+ (in 4.0 it lived in the separate
-                // Microsoft.Windows.Shell library), and this project
-                // compiles against net40, so the chrome is built by
-                // reflection. On a true 4.0 runtime the type is
-                // missing and the window keeps its OS caption.
                 // Borderless dialogs need no chrome object at
                 // all; the caption row and DragMove below are
-                // plain WPF.
+                // plain WPF. Every other window gets the native
+                // WindowChrome (net48; the net40 reflection
+                // setup is deleted).
                 var chrome = autoSizedDialog == true
                     ? null
                     : CreateWindowChrome(dialog);
-                if (autoSizedDialog == false && chrome == null)
-                {
-                    return;
-                }
 
                 // Caption row: icon, app title + theme name, buttons.
                 var captionGrid = new Grid { ClipToBounds = true };
@@ -416,7 +407,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         InstallWorkAreaHook(window);
                     }
 
-                    SetWindowChrome(window, chrome);
+                    WindowChrome.SetWindowChrome(window, chrome);
                 }
                 else
                 {
@@ -557,7 +548,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 button.Style = style;
             }
 
-            SetIsHitTestVisibleInChrome(button);
+            WindowChrome.SetIsHitTestVisibleInChrome(button, true);
             button.Click += (sender, args) => onClick();
             return button;
         }
@@ -1359,23 +1350,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             return IntPtr.Zero;
         }
 
-        private static readonly Type _WindowChromeType =
-            typeof(Window).Assembly.GetType("System.Windows.Shell.WindowChrome");
-
-        private static object CreateWindowChrome(bool dialog)
+        private static WindowChrome CreateWindowChrome(bool dialog)
         {
-            if (_WindowChromeType == null)
-            {
-                return null;
-            }
-
-            var chrome = Activator.CreateInstance(_WindowChromeType);
             // Dialogs reserve zero caption height: the caption
             // row is plain content and drags via DragMove. The
             // shell keeps its real caption height (OS drag,
             // double-click maximize, snap).
-            SetChromeProperty(chrome, "CaptionHeight",
-                dialog == true ? 0.0 : _CaptionHeight);
             // Resize border + 1px glass (drop shadow) for the
             // shell and for fixed-size dialogs (the gear
             // picker, which should drag-resize like any
@@ -1384,80 +1364,14 @@ namespace Gibbed.Borderlands2.SaveEdit
             // ApplyCore, because SizeToContent mis-measures
             // WindowChrome windows no matter what these
             // values say (see ApplyDialog).
-            SetChromeProperty(chrome, "ResizeBorderThickness",
-                new Thickness(_ResizeBorder));
-            SetChromeProperty(chrome, "GlassFrameThickness",
-                new Thickness(1.0));
-            SetChromeProperty(chrome, "CornerRadius", new CornerRadius(0.0));
-            SetChromeProperty(chrome, "UseAeroCaptionButtons", false);
-            return chrome;
-        }
-
-        // Set a WindowChrome property by reflection and READ
-        // IT BACK. The black-band hunt burned two builds on
-        // the question "did the set land?"; a silent no-op
-        // (missing property, setter refusing the value) now
-        // lands in the error log with the property name
-        // instead of failing invisibly.
-        private static void SetChromeProperty(object chrome, string name, object value)
-        {
-            var property = _WindowChromeType.GetProperty(name);
-            if (property == null)
+            return new WindowChrome
             {
-                ErrorLog.Log(
-                    "ThemedWindowChrome: WindowChrome has no property '" + name +
-                    "' on this runtime; the themed title bar may size wrong.",
-                    null);
-                return;
-            }
-
-            property.SetValue(chrome, value, null);
-            var readBack = property.GetValue(chrome, null);
-            if (object.Equals(readBack, value) == false)
-            {
-                ErrorLog.Log(
-                    "ThemedWindowChrome: WindowChrome." + name + " read back as '" +
-                    readBack + "' after setting '" + value +
-                    "'; the themed title bar may size wrong.",
-                    null);
-            }
-        }
-
-        private static void SetWindowChrome(Window window, object chrome)
-        {
-            var method = _WindowChromeType.GetMethod(
-                "SetWindowChrome",
-                BindingFlags.Public | BindingFlags.Static);
-            if (method == null)
-            {
-                ErrorLog.Log(
-                    "ThemedWindowChrome: WindowChrome.SetWindowChrome is missing on this runtime; windows keep their OS frame sizing.",
-                    null);
-                return;
-            }
-
-            method.Invoke(null, new[] { window, chrome });
-        }
-
-        private static void SetIsHitTestVisibleInChrome(UIElement element)
-        {
-            if (_WindowChromeType == null)
-            {
-                return;
-            }
-
-            var method = _WindowChromeType.GetMethod(
-                "SetIsHitTestVisibleInChrome",
-                BindingFlags.Public | BindingFlags.Static);
-            if (method == null)
-            {
-                ErrorLog.Log(
-                    "ThemedWindowChrome: WindowChrome.SetIsHitTestVisibleInChrome is missing on this runtime; caption buttons may not click.",
-                    null);
-                return;
-            }
-
-            method.Invoke(null, new object[] { element, true });
+                CaptionHeight = dialog == true ? 0.0 : _CaptionHeight,
+                ResizeBorderThickness = new Thickness(_ResizeBorder),
+                GlassFrameThickness = new Thickness(1.0),
+                CornerRadius = new CornerRadius(0.0),
+                UseAeroCaptionButtons = false,
+            };
         }
     }
 }

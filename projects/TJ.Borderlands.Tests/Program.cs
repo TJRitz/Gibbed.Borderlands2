@@ -1765,8 +1765,12 @@ private static void RunTpsStatTests()
             Check(chrome.Contains("autoSizedDialog") && chrome.Contains("WindowStyle.None") &&
                   chrome.Contains("SizeToContent = SizeToContent.Manual") && chrome.Contains("window.DragMove()"),
                 "dialog: auto-sized prompts are borderless with size snapped to the visual tree (no black band)");
-            Check(chrome.Contains("property.GetValue(chrome, null)") && chrome.Contains("ErrorLog.Log"),
-                "dialog: chrome property sets are read back and logged on mismatch");
+            Check(chrome.Contains("new WindowChrome") &&
+                  chrome.Contains("WindowChrome.SetWindowChrome(window, chrome)") &&
+                  chrome.Contains("WindowChrome.SetIsHitTestVisibleInChrome(button, true)") &&
+                  chrome.Contains("System.Reflection") == false &&
+                  chrome.Contains("Activator.CreateInstance") == false,
+                "dialog: native WindowChrome, reflection mechanism deleted");
             Check(chrome.Contains("BorderThickness = dialog == true"),
                 "dialog: caption divider removed (single surface)");
             var messageBoxXaml = File.ReadAllText(root + "/Helpers/ThemedMessageBoxWindow.xaml");
