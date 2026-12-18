@@ -164,6 +164,79 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             yield return result;
         }
+
+        public static TjRescueBuilder<TException> Rescue<TException>(
+            this TjResult result) where TException : Exception
+        {
+            return new TjRescueBuilder<TException>(result);
+        }
+
+        public static TjRescueBuilder<Exception> Rescue(this TjResult result)
+        {
+            return new TjRescueBuilder<Exception>(result);
+        }
+
+        public static void Apply<T>(
+            this IEnumerable<T> source, Action<T> action)
+        {
+            foreach (var item in source) action(item);
+        }
+    }
+
+    public sealed class TjRescueBuilder<TException>
+        where TException : Exception
+    {
+        private readonly TjResult _Inner;
+        internal TjRescueBuilder(TjResult inner) { this._Inner = inner; }
+
+        public TjResult Execute(
+            Func<TException, IEnumerable<TjResult>> rescue)
+        {
+            return new TjRescueResult(this._Inner,
+                ex => ex is TException
+                    ? rescue((TException)ex)
+                    : null);
+        }
+    }
+
+    internal sealed class TjRescueResult : TjResult
+    {
+        private readonly TjResult _Inner;
+        private readonly Func<Exception, IEnumerable<TjResult>> _Rescue;
+        public TjRescueResult(
+            TjResult inner,
+            Func<Exception, IEnumerable<TjResult>> rescue)
+        {
+            this._Inner = inner;
+            this._Rescue = rescue;
+        }
+
+        public event EventHandler<TjResultCompletionEventArgs> Completed =
+            delegate { };
+
+        public void Execute(TjActionExecutionContext context)
+        {
+            EventHandler<TjResultCompletionEventArgs> handler = null;
+            handler = (sender, args) =>
+            {
+                this._Inner.Completed -= handler;
+                if (args.Error == null)
+                {
+                    this.Completed(this, args);
+                    return;
+                }
+                var rescue = this._Rescue(args.Error);
+                if (rescue == null)
+                {
+                    this.Completed(this, args);
+                    return;
+                }
+                TjCoroutine.BeginExecute(rescue.GetEnumerator(), context,
+                    rescueArgs => this.Completed(this, rescueArgs));
+            };
+            this._Inner.Completed += handler;
+            this._Inner.Execute(context);
+        }
     }
 
     public static class TjCoroutine
