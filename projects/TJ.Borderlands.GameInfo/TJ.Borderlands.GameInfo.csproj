@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
     <Company>TJ Ritz</Company>
     <Authors>TJ Ritz</Authors>
     <Description>TJ Ritz's Borderlands game data layer.</Description>

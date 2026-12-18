@@ -9,6 +9,7 @@ those lines into that version's section.
 ## [Unreleased]
 
 ### Changed
+- **My engine builds for .NET 8 now too.** TJ's SaveFormats and my GameInfo layer multi-target .NET Framework 4.8 and .NET 8, which is the foundation for the 2.0.0 single-file publish that retires the embedded-assembly packaging trick. The 1.4.x editor you run today is unchanged.
 - **Save discovery no longer stalls my editor.** The Save Library and Search Saves folder scans run in the background through my TJ async IO layer, with atomic cache writes that never leave a half-written file behind. Describing saves still happens in small UI chunks, so the open save is never disturbed.
 - **My themes share one style body now.** All 130 of my theme palettes merge my one TJ theme-style dictionary instead of each carrying a full copy of the same control templates, so theme XAML drops from about 18.5 MB to under 1 MB and a style fix lands everywhere at once. Same colours, same themes, same look.
 - **My repository carries my name now.** I renamed my repository from the inherited Gibbed.Borderlands2 to TJ.Borderlands.SaveEditor, because the editor inside it is mine — my engine, my screens, my tools. Your installed editor keeps updating either way: builds already out there follow GitHub's redirect from the old address, and new builds ask the new address first with the old one as a fallback. Same editor, same releases, only the name on the door changed.
