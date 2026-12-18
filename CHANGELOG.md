@@ -9,6 +9,7 @@ those lines into that version's section.
 ## [Unreleased]
 
 ### Changed
+- **I started pulling my game data out of my own installs.** My TJ extraction tools read the Borderlands 2 startup packages from my own Steam install with my own LZO and UE3 parser, and the census proves every class my GameInfo layer needs is in there — including the asset-library ordering my save encoding depends on, serialized exactly, not guessed. This is how the last inherited data submodule gets replaced: regenerated from my games, count-reconciled and round-trip-proven before it ships. Nothing about how you edit changed yet.
 - **My engine builds for .NET 8 now too.** TJ's SaveFormats and my GameInfo layer multi-target .NET Framework 4.8 and .NET 8, which is the foundation for the 2.0.0 single-file publish that retires the embedded-assembly packaging trick. The 1.4.x editor you run today is unchanged.
 - **Save discovery no longer stalls my editor.** The Save Library and Search Saves folder scans run in the background through my TJ async IO layer, with atomic cache writes that never leave a half-written file behind. Describing saves still happens in small UI chunks, so the open save is never disturbed.
 - **My themes share one style body now.** All 130 of my theme palettes merge my one TJ theme-style dictionary instead of each carrying a full copy of the same control templates, so theme XAML drops from about 18.5 MB to under 1 MB and a style fix lands everywhere at once. Same colours, same themes, same look.
