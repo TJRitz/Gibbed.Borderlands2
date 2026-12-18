@@ -2112,7 +2112,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             SaveFile saveFile = null;
 
-            yield return new DelegateResult(
+            yield return new TjDelegateResult(
                 () =>
                 {
                     // BL1 phase 1: a WSG file is a Borderlands 1
@@ -2327,7 +2327,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             SaveFile saveFile = null;
             var reloaded = false;
 
-            yield return new DelegateResult(
+            yield return new TjDelegateResult(
                 () =>
                 {
                     saveFile = SaveOpenHelper.OpenSaveFile(savePath, platform);
@@ -2568,7 +2568,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            yield return new DelegateResult(
+            yield return new TjDelegateResult(
                 () =>
                 {
                     this.WriteBl1Save(savePath);
@@ -2656,7 +2656,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 yield break;
             }
 
-            yield return new DelegateResult(
+            yield return new TjDelegateResult(
                 () => WriteSave(savePath, saveFile))
                 .Rescue()
                 .Execute(
@@ -2761,7 +2761,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 yield break;
             }
 
-            yield return new DelegateResult(
+            yield return new TjDelegateResult(
                 () =>
                 {
                     this.WriteSave(savePath, saveFile);
@@ -2822,7 +2822,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     yield break;
                 }
 
-                yield return new DelegateResult(
+                yield return new TjDelegateResult(
                     () =>
                     {
                         // BL1 stores its slot number in the save;
@@ -2898,7 +2898,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 yield break;
             }
 
-            yield return new DelegateResult(
+            yield return new TjDelegateResult(
                 () =>
                 {
                     // Reuse the exact buffered write + verify path,
@@ -3074,7 +3074,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             ProfileFile profileFile = null;
 
-            yield return new DelegateResult(
+            yield return new TjDelegateResult(
                 () =>
                 {
                     using (var input = File.OpenRead(fileName))
@@ -3159,7 +3159,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
             }
 
-            yield return new DelegateResult(
+            yield return new TjDelegateResult(
                 () =>
                 {
                     this.Profile.ExportData(profileFile.Profile);

@@ -137,6 +137,27 @@ namespace Gibbed.Borderlands2.SaveEdit
         event EventHandler<TjResultCompletionEventArgs> Completed;
     }
 
+    public sealed class TjDelegateResult : TjResult
+    {
+        private readonly Action _Action;
+        public TjDelegateResult(Action action) { this._Action = action; }
+        public event EventHandler<TjResultCompletionEventArgs> Completed =
+            delegate { };
+        public void Execute(TjActionExecutionContext context)
+        {
+            try
+            {
+                if (this._Action != null) this._Action();
+                this.Completed(this, new TjResultCompletionEventArgs());
+            }
+            catch (Exception ex)
+            {
+                this.Completed(this,
+                    new TjResultCompletionEventArgs { Error = ex });
+            }
+        }
+    }
+
     public static class TjResultExtensions
     {
         public static IEnumerable<TjResult> AsCoroutine(this TjResult result)

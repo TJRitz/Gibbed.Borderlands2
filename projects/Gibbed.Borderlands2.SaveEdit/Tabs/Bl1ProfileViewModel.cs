@@ -130,7 +130,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 yield break;
             }
 
-            yield return new DelegateResult(
+            yield return new TjDelegateResult(
                 () =>
                 {
                     var bytes = File.ReadAllBytes(dialog.FileName);
@@ -168,7 +168,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var path = this._ProfilePath;
             var profile = this._Profile;
 
-            yield return new DelegateResult(
+            yield return new TjDelegateResult(
                 () =>
                 {
                     var bytes = profile.WithGoldenKeys(keys);

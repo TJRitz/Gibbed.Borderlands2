@@ -148,7 +148,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             SaveFile saveFile = null;
 
-            yield return new DelegateResult(() =>
+            yield return new TjDelegateResult(() =>
             {
                 saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
@@ -196,7 +196,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             TJ.Borderlands.SaveFormats.WillowTwo.SaveFile saveFile = null;
 
-            yield return new DelegateResult(() =>
+            yield return new TjDelegateResult(() =>
             {
                 saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
@@ -244,7 +244,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             SaveFile saveFile = null;
 
-            yield return new DelegateResult(() =>
+            yield return new TjDelegateResult(() =>
             {
                 saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
@@ -294,7 +294,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             SaveFile saveFile = null;
 
-            yield return new DelegateResult(() =>
+            yield return new TjDelegateResult(() =>
             {
                 saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
@@ -360,7 +360,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var bankCount = 0;
             var succeeded = false;
 
-            yield return new DelegateResult(() =>
+            yield return new TjDelegateResult(() =>
             {
                 backpackCount = this.Shell.Backpack.Slots.Count;
                 bankCount = this.Shell.Bank.Slots.Count;
@@ -506,7 +506,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 yield break;
             }
 
-            yield return new DelegateResult(() =>
+            yield return new TjDelegateResult(() =>
             {
                 var content = File.ReadAllText(fileName, new UTF8Encoding(false));
                 if (format == "unknown")

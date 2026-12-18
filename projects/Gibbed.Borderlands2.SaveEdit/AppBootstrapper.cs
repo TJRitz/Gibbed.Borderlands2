@@ -66,7 +66,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // keep stale names), rename them and relaunch.
                 if (AutoUpdater.TrySelfHealInstallNames() == true)
                 {
-                    Application.Shutdown();
+                    Application.Current.Shutdown();
                     return;
                 }
 
@@ -140,7 +140,7 @@ Choose Cancel to show the error information.",
                             MessageBoxImage.Error);
                     }
                 });
-                Application.Shutdown(1);
+                Application.Current.Shutdown(1);
             }
             catch (Exception ex)
             {
@@ -152,7 +152,7 @@ Choose Cancel to show the error information.",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
                 });
-                Application.Shutdown(1);
+                Application.Current.Shutdown(1);
             }
         }
 
@@ -181,7 +181,7 @@ Choose Cancel to show the error information.",
                         MessageBoxImage.Error);
                 }
             });
-            Application.Shutdown(1);
+            Application.Current.Shutdown(1);
         }
     }
 }

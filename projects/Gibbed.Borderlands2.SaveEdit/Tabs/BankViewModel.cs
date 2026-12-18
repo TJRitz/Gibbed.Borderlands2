@@ -2612,7 +2612,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             var errors = 0;
             string pastedCodes = null;
             var viewModels = new List<IBaseSlotViewModel>();
-            yield return new DelegateResult(
+            yield return new TjDelegateResult(
                 () =>
                 {
                     if (TjClipboard.GetText(out var codes) != TjClipboard.Result.Success)
@@ -2756,7 +2756,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // a single selection copies just that slot's code.
         public IEnumerable<TjResult> CopySelectedSlotCode()
         {
-            yield return new DelegateResult(
+            yield return new TjDelegateResult(
                 () =>
                 {
                     // Typing guard (defense in depth): Ctrl+C is
@@ -2805,7 +2805,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // CopySelectedSlotCode instead. Mirrors the Backpack.
         public IEnumerable<TjResult> CopyTickedSlotCodes()
         {
-            yield return new DelegateResult(
+            yield return new TjDelegateResult(
                 () =>
                 {
                     if (IsTypingInTextField() == true)
