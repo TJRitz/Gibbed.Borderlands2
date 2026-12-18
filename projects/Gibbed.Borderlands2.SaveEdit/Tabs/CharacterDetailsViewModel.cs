@@ -29,7 +29,7 @@ using System;
 using System.ComponentModel.Composition;
 using System.Text;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.FileFormats;
+using TJ.Borderlands.SaveFormats.WillowTwo;
 using Gibbed.Borderlands2.GameInfo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
@@ -389,11 +389,11 @@ namespace Gibbed.Borderlands2.SaveEdit
             var builder = new StringBuilder();
             try
             {
-                var stats = new FileFormats.PlayerStats();
-                var endian = platform == Platform.X360 || platform == Platform.PS3 ? Gibbed.IO.Endian.Big : Gibbed.IO.Endian.Little;
+                var stats = new TJ.Borderlands.SaveFormats.WillowTwo.PlayerStats();
+                var endian = platform == Platform.X360 || platform == Platform.PS3 ? TJ.Borderlands.SaveFormats.Endian.Big : TJ.Borderlands.SaveFormats.Endian.Little;
                 if (saveGame.StatsData != null &&
                     saveGame.StatsData.Length > 0 &&
-                    FileFormats.PlayerStats.IsSupportedVersion(saveGame.StatsData, endian) == true)
+                    TJ.Borderlands.SaveFormats.WillowTwo.PlayerStats.IsSupportedVersion(saveGame.StatsData, endian) == true)
                 {
                     stats.Deserialize(saveGame.StatsData, endian);
                     foreach (var stat in stats.Stats)

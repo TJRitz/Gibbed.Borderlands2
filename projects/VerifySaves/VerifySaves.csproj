@@ -12,7 +12,6 @@
     <OutputPath>..\..\bin_test\</OutputPath>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Gibbed.Borderlands2.FileFormats\Gibbed.Borderlands2.FileFormats.csproj" />
     <ProjectReference Include="..\TJ.Borderlands.SaveFormats\TJ.Borderlands.SaveFormats.csproj" />
     <ProjectReference Include="..\Gibbed.IO\Gibbed.IO.csproj" />
     <ProjectReference Include="..\NDesk.Options\NDesk.Options.csproj" />

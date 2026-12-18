@@ -31,13 +31,13 @@ using System.Windows;
 using Caliburn.Micro;
 using Caliburn.Micro.Contrib;
 using Caliburn.Micro.Contrib.Results;
-using Gibbed.Borderlands2.FileFormats.Items;
+using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using Gibbed.Borderlands2.GameInfo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 using Gibbed.Borderlands2.SaveEdit.Games;
-using DeserializeSettings = Gibbed.Borderlands2.FileFormats.SaveFile.DeserializeSettings;
+using DeserializeSettings = TJ.Borderlands.SaveFormats.WillowTwo.SaveFile.DeserializeSettings;
 using GameGuid = TJ.Borderlands.SaveFormats.WillowTwo.Models.Guid;
-using SaveFile = Gibbed.Borderlands2.FileFormats.SaveFile;
+using SaveFile = TJ.Borderlands.SaveFormats.WillowTwo.SaveFile;
 using SystemGuid = System.Guid;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -161,10 +161,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue<DllNotFoundException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveFormatException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveCorruptionException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
@@ -200,7 +200,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 yield break;
             }
 
-            FileFormats.SaveFile saveFile = null;
+            TJ.Borderlands.SaveFormats.WillowTwo.SaveFile saveFile = null;
 
             yield return new DelegateResult(() =>
             {
@@ -209,10 +209,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue<DllNotFoundException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveFormatException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveCorruptionException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
@@ -257,10 +257,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue<DllNotFoundException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveFormatException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveCorruptionException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
@@ -307,10 +307,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue<DllNotFoundException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveFormatException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveCorruptionException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(

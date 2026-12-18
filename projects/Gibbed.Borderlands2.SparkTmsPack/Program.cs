@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -25,7 +25,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Gibbed.Borderlands2.FileFormats;
+using TJ.Borderlands.SaveFormats.WillowTwo;
 using Gibbed.IO;
 using NDesk.Options;
 
@@ -132,7 +132,7 @@ namespace Gibbed.Borderlands2.SparkTmsPack
                 new MiniLZO.CompressWorkBuffer());
             if (result != MiniLZO.ErrorCode.Success)
             {
-                throw new SaveCorruptionException($"LZO compression failure ({result})");
+                throw new TJ.Borderlands.SaveFormats.SaveCorruptionException($"LZO compression failure ({result})");
             }
 
             Array.Resize(ref compressedBytes, actualCompressedSize);

@@ -3,8 +3,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.28803.156
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gibbed.Borderlands2.FileFormats", "projects\Gibbed.Borderlands2.FileFormats\Gibbed.Borderlands2.FileFormats.csproj", "{75063A4E-0024-4B68-BE6C-1B3D52FD4845}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gibbed.IO", "projects\Gibbed.IO\Gibbed.IO.csproj", "{047857BA-DAA3-4CA7-AFB8-A1B082B28C6A}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "NDesk.Options", "projects\NDesk.Options\NDesk.Options.csproj", "{C98A6CD6-9422-4B35-8B7A-F520D75534D1}"
@@ -39,12 +37,6 @@ Global
 		SaveEdit Packaging|Any CPU = SaveEdit Packaging|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{75063A4E-0024-4B68-BE6C-1B3D52FD4845}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{75063A4E-0024-4B68-BE6C-1B3D52FD4845}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{75063A4E-0024-4B68-BE6C-1B3D52FD4845}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{75063A4E-0024-4B68-BE6C-1B3D52FD4845}.Release|Any CPU.Build.0 = Release|Any CPU
-		{75063A4E-0024-4B68-BE6C-1B3D52FD4845}.SaveEdit Packaging|Any CPU.ActiveCfg = Release|Any CPU
-		{75063A4E-0024-4B68-BE6C-1B3D52FD4845}.SaveEdit Packaging|Any CPU.Build.0 = Release|Any CPU
 		{047857BA-DAA3-4CA7-AFB8-A1B082B28C6A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{047857BA-DAA3-4CA7-AFB8-A1B082B28C6A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{047857BA-DAA3-4CA7-AFB8-A1B082B28C6A}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -89,7 +81,6 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{75063A4E-0024-4B68-BE6C-1B3D52FD4845} = {32D0656A-A719-4CAA-AED7-1F44162C7AD0}
 		{047857BA-DAA3-4CA7-AFB8-A1B082B28C6A} = {1FD12BC6-B9F0-432B-A233-E89A7718137C}
 		{C98A6CD6-9422-4B35-8B7A-F520D75534D1} = {1FD12BC6-B9F0-432B-A233-E89A7718137C}
 		{32D0656A-A719-4CAA-AED7-1F44162C7AD0} = {5C13AC7D-CFCE-41AE-AE34-BEABE93EBE6C}

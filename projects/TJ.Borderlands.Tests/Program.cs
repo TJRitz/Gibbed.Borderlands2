@@ -12,12 +12,12 @@
 
 using System;
 using System.Globalization;
-using Gibbed.Borderlands2.FileFormats.Items;
+using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Gibbed.Borderlands2.FileFormats;
+using TJ.Borderlands.SaveFormats.WillowTwo;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.GameInfo.Bl1;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
@@ -4672,16 +4672,16 @@ private static void RunTpsStatTests()
                     levelSave = SaveFile.Deserialize(input, Platform.PC, SaveFile.DeserializeSettings.IgnoreReencodeMismatch);
                 }
 
-                var built = Gibbed.Borderlands2.FileFormats.Items.BackpackDataHelper.Decode(
+                var built = TJ.Borderlands.SaveFormats.WillowTwo.Items.BackpackDataHelper.Decode(
                     levelSave.SaveGame.PackedWeaponData[0].InventorySerialNumber, Platform.PC)
-                    as Gibbed.Borderlands2.FileFormats.Items.BaseWeapon;
+                    as TJ.Borderlands.SaveFormats.WillowTwo.Items.BaseWeapon;
                 Check(built != null, "level: picker builds a weapon to level");
                 if (built != null)
                 {
                     // ApplyChosenLevel equivalent at data level.
                     built.ManufacturerGradeIndex = 47;
                     built.GameStage = 47;
-                    var serial = Gibbed.Borderlands2.FileFormats.Items.BackpackDataHelper.Encode(built, Platform.PC);
+                    var serial = TJ.Borderlands.SaveFormats.WillowTwo.Items.BackpackDataHelper.Encode(built, Platform.PC);
                     Check(serial != null && serial.Length > 0, "level: leveled weapon encodes");
                     levelSave.SaveGame.PackedWeaponData.Add(
                         new PackedWeaponData { InventorySerialNumber = serial });
@@ -4701,8 +4701,8 @@ private static void RunTpsStatTests()
 
                     var lastSerial = levelReparsed.SaveGame.PackedWeaponData[
                         levelReparsed.SaveGame.PackedWeaponData.Count - 1].InventorySerialNumber;
-                    var decodedBack = Gibbed.Borderlands2.FileFormats.Items.BackpackDataHelper.Decode(lastSerial, Platform.PC)
-                        as Gibbed.Borderlands2.FileFormats.Items.BaseWeapon;
+                    var decodedBack = TJ.Borderlands.SaveFormats.WillowTwo.Items.BackpackDataHelper.Decode(lastSerial, Platform.PC)
+                        as TJ.Borderlands.SaveFormats.WillowTwo.Items.BaseWeapon;
                     Check(decodedBack != null &&
                           decodedBack.ManufacturerGradeIndex == 47 &&
                           decodedBack.GameStage == 47,
@@ -4724,16 +4724,16 @@ private static void RunTpsStatTests()
                     // Items carry the same two level fields.
                     if (levelSave.SaveGame.PackedItemData.Count > 0)
                     {
-                        var builtItem = Gibbed.Borderlands2.FileFormats.Items.BackpackDataHelper.Decode(
+                        var builtItem = TJ.Borderlands.SaveFormats.WillowTwo.Items.BackpackDataHelper.Decode(
                             levelSave.SaveGame.PackedItemData[0].InventorySerialNumber, Platform.PC)
-                            as Gibbed.Borderlands2.FileFormats.Items.BaseItem;
+                            as TJ.Borderlands.SaveFormats.WillowTwo.Items.BaseItem;
                         if (builtItem != null)
                         {
                             builtItem.ManufacturerGradeIndex = 63;
                             builtItem.GameStage = 63;
-                            var itemSerial = Gibbed.Borderlands2.FileFormats.Items.BackpackDataHelper.Encode(builtItem, Platform.PC);
-                            var itemBack = Gibbed.Borderlands2.FileFormats.Items.BackpackDataHelper.Decode(itemSerial, Platform.PC)
-                                as Gibbed.Borderlands2.FileFormats.Items.BaseItem;
+                            var itemSerial = TJ.Borderlands.SaveFormats.WillowTwo.Items.BackpackDataHelper.Encode(builtItem, Platform.PC);
+                            var itemBack = TJ.Borderlands.SaveFormats.WillowTwo.Items.BackpackDataHelper.Decode(itemSerial, Platform.PC)
+                                as TJ.Borderlands.SaveFormats.WillowTwo.Items.BaseItem;
                             Check(itemBack != null &&
                                   itemBack.ManufacturerGradeIndex == 63 &&
                                   itemBack.GameStage == 63,
@@ -4824,9 +4824,9 @@ private static void RunTpsStatTests()
             var saveGame = pmrSave.SaveGame;
             Check(saveGame.PackedWeaponData.Count > 0, "pmr: save has a packed backpack weapon to attach");
             var serial = saveGame.PackedWeaponData[0].InventorySerialNumber;
-            var decoded = Gibbed.Borderlands2.FileFormats.Items.BackpackDataHelper.Decode(serial, Platform.PC);
+            var decoded = TJ.Borderlands.SaveFormats.WillowTwo.Items.BackpackDataHelper.Decode(serial, Platform.PC);
             Check(decoded != null, "pmr: backpack serial decodes");
-            var reEncoded = Gibbed.Borderlands2.FileFormats.Items.BackpackDataHelper.Encode(decoded, Platform.PC);
+            var reEncoded = TJ.Borderlands.SaveFormats.WillowTwo.Items.BackpackDataHelper.Encode(decoded, Platform.PC);
             Check(reEncoded != null && reEncoded.Length > 0, "pmr: serial re-encodes for the reward");
 
             var playthrough = saveGame.MissionPlaythroughs[0];
@@ -4873,7 +4873,7 @@ private static void RunTpsStatTests()
                 reMission.Status == TJ.Borderlands.SaveFormats.WillowTwo.Models.MissionStatus.Complete &&
                 reMission.NeedsRewards == true,
                 "pmr: mission state survives save + reparse");
-            var returned = Gibbed.Borderlands2.FileFormats.Items.BackpackDataHelper.Decode(
+            var returned = TJ.Borderlands.SaveFormats.WillowTwo.Items.BackpackDataHelper.Decode(
                 reEntry.PackedWeaponRewards[reEntry.PackedWeaponRewards.Count - 1].InventorySerialNumber, Platform.PC);
             Check(returned != null, "pmr: reward serial decodes back for backpack return");
         }

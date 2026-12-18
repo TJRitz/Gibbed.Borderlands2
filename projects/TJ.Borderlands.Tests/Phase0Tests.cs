@@ -1,4 +1,4 @@
-﻿// Modernization Phase 0 (Terry, Dec 6 2026): manual
+// Modernization Phase 0 (Terry, Dec 6 2026): manual
 // checklist items converted to harness checks so Terry's
 // test lap shrinks to what needs his eyes and the game.
 // Every check names the v1.4.3 checklist line it retires
@@ -14,7 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Gibbed.Borderlands2.FileFormats;
+using TJ.Borderlands.SaveFormats.WillowTwo;
 using Gibbed.Borderlands2.SaveEdit;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
@@ -599,7 +599,7 @@ internal static partial class Program
                 SaveFile.Unwrap(ms, CompressionScheme.LZO, SaveFile.DeserializeSettings.None);
             }
         }
-        catch (Gibbed.Borderlands2.FileFormats.SaveCorruptionException)
+        catch (TJ.Borderlands.SaveFormats.SaveCorruptionException)
         {
             corruptThrew = true;
         }
@@ -746,6 +746,29 @@ internal static partial class Program
         Check(
             unknownBack.Skill == "GD_Skills.Test",
             "[engine] TjProto: unknown fields skip on read");
+
+        // FileFormats shell gate: TJ stream value IO byte order.
+        byte[] ioBytes;
+        using (var memory = new MemoryStream())
+        {
+            memory.WriteValueU32(0x11223344, Endian.Big);
+            memory.WriteValueU16(0x5566, Endian.Little);
+            memory.WriteValueS32(-2, Endian.Big);
+            memory.WriteString("WSG");
+            ioBytes = memory.ToArray();
+        }
+
+        var ioBack = new MemoryStream(ioBytes);
+        Check(
+            ioBytes[0] == 0x11 && ioBytes[3] == 0x44 &&
+            ioBytes[4] == 0x66 && ioBytes[5] == 0x55 &&
+            ioBack.ReadValueU32(Endian.Big) == 0x11223344 &&
+            ioBack.ReadValueU16(Endian.Little) == 0x5566 &&
+            ioBack.ReadValueS32(Endian.Big) == -2 &&
+            ioBack.ReadString(3) == "WSG" &&
+            ((ushort)0x1234).Swap() == 0x3412 &&
+            0x11223344u.Swap() == 0x44332211u,
+            "[engine] TJ stream IO: endian values, string and swap round-trip");
 
     }
 }

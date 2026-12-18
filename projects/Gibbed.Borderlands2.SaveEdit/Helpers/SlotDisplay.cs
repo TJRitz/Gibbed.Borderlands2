@@ -52,7 +52,7 @@
 // "Oz Kits").
 
 using System;
-using Gibbed.Borderlands2.FileFormats.Items;
+using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using WeaponTypeKind = Gibbed.Borderlands2.GameInfo.WeaponType;

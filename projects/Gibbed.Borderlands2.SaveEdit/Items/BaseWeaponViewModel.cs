@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -28,7 +28,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows.Data;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.FileFormats.Items;
+using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using WeaponTypeKind = Gibbed.Borderlands2.GameInfo.WeaponType;

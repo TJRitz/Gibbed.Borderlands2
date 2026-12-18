@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -23,7 +23,7 @@
 using System;
 using System.IO;
 using System.Linq;
-using Gibbed.Borderlands2.FileFormats;
+using TJ.Borderlands.SaveFormats.WillowTwo;
 using Gibbed.IO;
 using TJ.Borderlands.SaveFormats.Protobuf;
 using HuffmanCodec = TJ.Borderlands.SaveFormats.HuffmanCodec;

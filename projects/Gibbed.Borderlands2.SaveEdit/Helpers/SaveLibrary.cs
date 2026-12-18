@@ -1,4 +1,4 @@
-﻿/* Borderlands 2 Save Editor -- TJRitz fork addition (2026-12-02).
+/* Borderlands 2 Save Editor -- TJRitz fork addition (2026-12-02).
  *
  * Save Library: discovery, describing and grouping behind the
  * save library sidebar.
@@ -69,8 +69,8 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
-using Gibbed.Borderlands2.FileFormats;
-using Gibbed.Borderlands2.FileFormats.Items;
+using TJ.Borderlands.SaveFormats.WillowTwo;
+using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using Gibbed.Borderlands2.GameInfo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 using Gibbed.Borderlands2.SaveEdit.Games;

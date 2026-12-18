@@ -37,7 +37,7 @@ using System.Windows.Data;
 using System.Windows.Threading;
 using Caliburn.Micro;
 using Caliburn.Micro.Contrib.Results;
-using Gibbed.Borderlands2.FileFormats.Items;
+using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
@@ -2087,7 +2087,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 viewModel = new PartsGuideViewModel(
                     game, "weapon",
-                    weapon.BaseSlot as Gibbed.Borderlands2.FileFormats.Items.BaseWeapon,
+                    weapon.BaseSlot as TJ.Borderlands.SaveFormats.WillowTwo.Items.BaseWeapon,
                     null, "Barrel",
                     (slot, path) => weapon.ApplyGuidePart(slot, path));
             }
@@ -2095,7 +2095,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 viewModel = new PartsGuideViewModel(
                     game, "item", null,
-                    item.BaseSlot as Gibbed.Borderlands2.FileFormats.Items.BaseItem,
+                    item.BaseSlot as TJ.Borderlands.SaveFormats.WillowTwo.Items.BaseItem,
                     "Alpha",
                     (slot, path) => item.ApplyGuidePart(slot, path));
             }

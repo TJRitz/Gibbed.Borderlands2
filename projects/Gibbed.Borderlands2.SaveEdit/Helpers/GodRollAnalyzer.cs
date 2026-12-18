@@ -1,4 +1,4 @@
-﻿// Added 2026-12-01: god-roll detector for the weapon browser
+// Added 2026-12-01: god-roll detector for the weapon browser
 // (TJ Ritz's fork, zlib). Rules (TJ-tunable, documented in
 // docs/gear-stat-data.md): every legal part in every slot of the
 // gun's balance is tried; the score is the stat engine's
@@ -19,7 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using Gibbed.Borderlands2.FileFormats.Items;
+using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using Gibbed.Borderlands2.GameInfo;
 
 namespace Gibbed.Borderlands2.SaveEdit

@@ -49,7 +49,6 @@
     <!-- Editor + format sources under test. -->
     <Compile Include="../Gibbed.IO/**/*.cs" Exclude="../Gibbed.IO/**/AssemblyInfo.cs;../Gibbed.IO/**/obj/**/*.cs;../Gibbed.IO/**/bin/**/*.cs" LinkBase="GibbedIO" />
     <Compile Include="../Gibbed.Borderlands2.GameInfo/**/*.cs" Exclude="../Gibbed.Borderlands2.GameInfo/**/AssemblyInfo.cs;../Gibbed.Borderlands2.GameInfo/**/obj/**/*.cs;../Gibbed.Borderlands2.GameInfo/**/bin/**/*.cs" LinkBase="GameInfo" />
-    <Compile Include="../Gibbed.Borderlands2.FileFormats/**/*.cs" Exclude="../Gibbed.Borderlands2.FileFormats/**/AssemblyInfo.cs;../Gibbed.Borderlands2.FileFormats/**/obj/**/*.cs;../Gibbed.Borderlands2.FileFormats/**/bin/**/*.cs" LinkBase="FileFormats" />
     <Compile Include="../Gibbed.Borderlands2.SaveEdit/Tabs/MissionViewModel.cs" Link="SaveEdit/MissionViewModel.cs" />
     <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/AssetDisplay.cs" Link="SaveEdit/AssetDisplay.cs" />
     <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/TjJson.cs" Link="SaveEdit/TjJson.cs" />

@@ -1,4 +1,4 @@
-﻿// Added 2026-11-30: Hybrid item builder (TJ Ritz's fork of Gibbed's
+// Added 2026-11-30: Hybrid item builder (TJ Ritz's fork of Gibbed's
 // Borderlands 2 Save Editor, zlib license, see LICENSE.txt).
 // A hybrid is a weapon built from ANY parts — any type, any balance,
 // any manufacturer — with no incorrect-part checker. The checker lives
@@ -18,7 +18,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.FileFormats.Items;
+using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 

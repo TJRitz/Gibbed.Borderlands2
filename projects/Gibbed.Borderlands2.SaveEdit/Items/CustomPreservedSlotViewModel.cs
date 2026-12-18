@@ -1,4 +1,4 @@
-﻿// New file added 2026-12-02 (TJRitz fork): Safe Load row for a
+// New file added 2026-12-02 (TJRitz fork): Safe Load row for a
 // backpack/bank slot whose serial this editor cannot decode
 // because it references custom/modded content (e.g. an Arcania
 // weapon from an SDK mod: its balance/part indexes point past
@@ -14,8 +14,8 @@
 
 using System;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.FileFormats;
-using Gibbed.Borderlands2.FileFormats.Items;
+using TJ.Borderlands.SaveFormats.WillowTwo;
+using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;

@@ -26,8 +26,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using Gibbed.Borderlands2.FileFormats;
-using Gibbed.Borderlands2.FileFormats.Items;
+using TJ.Borderlands.SaveFormats.WillowTwo;
+using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 

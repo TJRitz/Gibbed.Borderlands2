@@ -14,7 +14,7 @@ using System.Linq;
 using System.Windows.Data;
 using System.Windows.Input;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.FileFormats.Items;
+using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 

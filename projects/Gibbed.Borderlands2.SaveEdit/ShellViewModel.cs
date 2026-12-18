@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -34,10 +34,10 @@ using Caliburn.Micro.Contrib;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using Caliburn.Micro.Contrib.Results;
 using Gibbed.Borderlands2.GameInfo;
-using DeserializeSettings = Gibbed.Borderlands2.FileFormats.SaveFile.DeserializeSettings;
+using DeserializeSettings = TJ.Borderlands.SaveFormats.WillowTwo.SaveFile.DeserializeSettings;
 using GameGuid = TJ.Borderlands.SaveFormats.WillowTwo.Models.Guid;
-using SaveFile = Gibbed.Borderlands2.FileFormats.SaveFile;
-using ProfileFile = Gibbed.Borderlands2.FileFormats.ProfileFile;
+using SaveFile = TJ.Borderlands.SaveFormats.WillowTwo.SaveFile;
+using ProfileFile = TJ.Borderlands.SaveFormats.WillowTwo.ProfileFile;
 using SystemGuid = System.Guid;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -1752,7 +1752,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 },
             };
 
-            FileFormats.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
+            TJ.Borderlands.SaveFormats.WillowTwo.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
                 saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
 
             this.General.ImportData(saveFile.SaveGame, saveFile.Platform);
@@ -2149,7 +2149,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     {
                         this.ApplyDetectedGame(saveFile);
 
-                        FileFormats.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
+                        TJ.Borderlands.SaveFormats.WillowTwo.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
                             saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
 
                         this.General.ImportData(saveFile.SaveGame, saveFile.Platform);
@@ -2180,10 +2180,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue<DllNotFoundException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveFormatException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveCorruptionException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
@@ -2340,7 +2340,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                     this.ApplyDetectedGame(saveFile);
 
-                    FileFormats.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
+                    TJ.Borderlands.SaveFormats.WillowTwo.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
                         saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
 
                     this.General.ImportData(saveFile.SaveGame, saveFile.Platform);
@@ -2368,10 +2368,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue<DllNotFoundException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to reload save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveFormatException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to reload save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveCorruptionException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to reload save: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
@@ -3114,10 +3114,10 @@ namespace Gibbed.Borderlands2.SaveEdit
                 .Rescue<DllNotFoundException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load profile: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveFormatException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load profile: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
-                .Rescue<FileFormats.SaveCorruptionException>().Execute(
+                .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
                     x => new ThemedMessageBoxResult($"Failed to load profile: {x.Message}", "Error")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
@@ -3299,7 +3299,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return true;
             }
 
-            var findings = FileFormats.PlatformDlcGuard.FindConversionProblems(
+            var findings = TJ.Borderlands.SaveFormats.WillowTwo.PlatformDlcGuard.FindConversionProblems(
                 saveFile.SaveGame,
                 saveFile.Game,
                 targetPlatform,
@@ -3369,11 +3369,11 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             using (var buffer = new MemoryStream())
             {
-                FileFormats.SaveExpansion.AddExpansionSavedataToUnloadableItemData(
+                TJ.Borderlands.SaveFormats.WillowTwo.SaveExpansion.AddExpansionSavedataToUnloadableItemData(
                     saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
                 saveFile.Platform = platform;
                 saveFile.Serialize(buffer);
-                FileFormats.SaveExpansion
+                TJ.Borderlands.SaveFormats.WillowTwo.SaveExpansion
                            .ExtractExpansionSavedataFromUnloadableItemData(
                                saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
                 return buffer.ToArray();
