@@ -243,8 +243,8 @@ public static class LayoutLint
         {
             if (Regex.IsMatch(dd, "Property=\"Height\""))
                 problems.Add(fileName + ": TjDropDownButton style sets Height — panels own height (the 40px setter clipped bottoms)");
-            if (dd.Contains("PART_Popup") == false || dd.Contains("PART_TjDropDownButton") == false)
-                problems.Add(fileName + ": TjDropDownButton template lost a template part (PART_Popup/PART_TjDropDownButton)");
+            if (dd.Contains("PART_Popup") == false || dd.Contains("PART_DropDownButton") == false)
+                problems.Add(fileName + ": TjDropDownButton template lost a template part (PART_Popup/PART_DropDownButton)");
             if (dd.Contains("Data=\"M 0 0 L 4 4 L 8 0\"") == false)
                 problems.Add(fileName + ": TjDropDownButton chevron differs from the combo chevron");
         }

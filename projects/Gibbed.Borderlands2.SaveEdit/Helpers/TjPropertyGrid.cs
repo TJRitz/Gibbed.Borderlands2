@@ -184,7 +184,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         count);
                 }
 
-                return Convert.ToString(value, CultureInfo.CurrentCulture);
+                return System.Convert.ToString(value, CultureInfo.CurrentCulture);
             }
         }
 
@@ -292,7 +292,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return Enum.ToObject(underlying, value);
             }
 
-            return Convert.ChangeType(value, underlying, CultureInfo.CurrentCulture);
+            return System.Convert.ChangeType(value, underlying, CultureInfo.CurrentCulture);
         }
 
         private static T GetAttribute<T>(PropertyInfo property)
@@ -318,7 +318,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             return value == null
                 ? 0
-                : Convert.ToInt32(value, CultureInfo.CurrentCulture);
+                : System.Convert.ToInt32(value, CultureInfo.CurrentCulture);
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
@@ -333,7 +333,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             return value == null
                 ? 0.0
-                : Convert.ToDouble(value, CultureInfo.CurrentCulture);
+                : System.Convert.ToDouble(value, CultureInfo.CurrentCulture);
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
