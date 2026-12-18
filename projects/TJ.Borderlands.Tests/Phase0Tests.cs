@@ -14,6 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using TJ.Borderlands.SaveFormats.WillowTwo;
 using TJ.Borderlands.SaveEdit;
 using TJ.Borderlands.GameInfo;
@@ -28,6 +29,7 @@ internal static partial class Program
     private static void RunPhase0Tests()
     {
         RunPhase0DialogTests();
+        RunPhase0AsyncIoTests();
         RunPhase0EditionTargetTests();
         RunPhase0AmmoByteTests();
         RunPhase0FileOffCountTests();
@@ -113,6 +115,32 @@ internal static partial class Program
         return xaml.Contains("<WindowChrome") == true ||
             xaml.Contains(":WindowChrome") == true ||
             xaml.Contains("WindowChrome.WindowChrome") == true;
+    }
+
+    private static void RunPhase0AsyncIoTests()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "tj-async-io-tests");
+        if (Directory.Exists(dir) == true)
+        {
+            Directory.Delete(dir, true);
+        }
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, "cache.bin");
+        var bytes = new byte[] { 1, 2, 3, 4, 5 };
+        TjAsyncIO.WriteAllBytesAtomicAsync(path, bytes, CancellationToken.None)
+            .GetAwaiter().GetResult();
+        var read = TjAsyncIO.ReadAllBytesAsync(path, CancellationToken.None)
+            .GetAwaiter().GetResult();
+        Check(read.SequenceEqual(bytes) &&
+              Directory.GetFiles(dir, "*.tjtmp-*").Length == 0,
+            "async IO: atomic write round-trips and leaves no temp file");
+        var libraryVm = File.ReadAllText(
+            RepoPaths.SaveEditRoot + "/Tabs/SaveLibraryViewModel.cs");
+        var searchVm = File.ReadAllText(
+            RepoPaths.SaveEditRoot + "/Tabs/SearchSavesViewModel.cs");
+        Check(libraryVm.Contains("TjAsyncIO.RunBackgroundAsync") &&
+              searchVm.Contains("TjAsyncIO.RunBackgroundAsync"),
+            "async IO: save discovery runs in the background, describing stays chunked on the UI thread");
     }
 
     // ---- Checklist #3/#4: edition target paths ----

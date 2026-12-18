@@ -54,6 +54,8 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
+using System.Linq;
+using System.Threading;
 
 namespace TJ.Borderlands.SaveEdit
 {
@@ -79,6 +81,7 @@ namespace TJ.Borderlands.SaveEdit
         private List<string> _PendingFiles = new List<string>();
         private int _FileIndex;
         private bool _StepScheduled;
+        private int _DiscoveryGeneration;
         #endregion
 
         // Raised when a row is clicked; the shell opens the save
@@ -221,18 +224,43 @@ namespace TJ.Borderlands.SaveEdit
             this.IsOpen = false;
         }
 
-        public new void Refresh()
+        public new async void Refresh()
         {
             if (this._IsScanning == true)
             {
                 return;
             }
 
-            this._PendingFiles = this._Scanner.DiscoverFiles(this._CustomFolders);
+            // Discovery is pure file-system work, so it runs in
+            // the background; describing stays on the UI thread
+            // in chunks because it consults the active game's
+            // data set. The generation guard drops a stale
+            // discovery if a newer refresh superseded it.
+            var generation = ++this._DiscoveryGeneration;
+            var folders = this._CustomFolders.ToList();
+            this.IsScanning = true;
+            this.StatusText = "Looking for your saves...";
+            List<string> files;
+            try
+            {
+                files = await TjAsyncIO.RunBackgroundAsync(
+                    () => this._Scanner.DiscoverFiles(folders),
+                    CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                ErrorLog.Log("Save Library discovery failed", ex);
+                files = new List<string>();
+            }
+            if (generation != this._DiscoveryGeneration)
+            {
+                return;
+            }
+
+            this._PendingFiles = files;
             this._FileIndex = 0;
             this._Entries.Clear();
             this.RebuildGroups();
-            this.IsScanning = true;
             this.StatusText = this._PendingFiles.Count == 0
                 ? "No saves found yet."
                 : "Looking through your saves...";

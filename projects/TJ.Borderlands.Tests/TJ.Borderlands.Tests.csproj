@@ -56,6 +56,7 @@
     <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/Bl1SdkMods.cs" Link="SaveEdit/Bl1SdkMods.cs" />
     <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/SdkCatalog.cs" Link="SaveEdit/SdkCatalog.cs" />
     <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/TjHttp.cs" Link="SaveEdit/TjHttp.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/TjAsyncIO.cs" Link="SaveEdit/TjAsyncIO.cs" />
     <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/SdkCatalogInstall.cs" Link="SaveEdit/SdkCatalogInstall.cs" />
     <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/GearStats.cs" Link="SaveEdit/GearStats.cs" />
     <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/GodRollAnalyzer.cs" Link="SaveEdit/GodRollAnalyzer.cs" />

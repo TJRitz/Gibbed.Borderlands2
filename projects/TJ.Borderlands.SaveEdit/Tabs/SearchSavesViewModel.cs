@@ -48,6 +48,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Threading;
+using System.Threading;
 using TJ.Borderlands.GameInfo;
 using TJ.Borderlands.SaveEdit.Games;
 using Microsoft.Win32;
@@ -604,7 +605,7 @@ namespace TJ.Borderlands.SaveEdit
         #endregion
 
         #region Scanning
-        private void ScanFolder(string folder)
+        private async void ScanFolder(string folder)
         {
             if (this._IsScanning == true)
             {
@@ -622,7 +623,10 @@ namespace TJ.Borderlands.SaveEdit
             // SaveData\<SteamID>, one level below the folder the
             // quick-scan buttons name — a flat listing found
             // none and reported the folder empty.
-            var files = SaveLibraryScanner.CollectSaveFiles(folder);
+            this.StatusText = "Looking through that folder...";
+            var files = await TjAsyncIO.RunBackgroundAsync(
+                () => SaveLibraryScanner.CollectSaveFiles(folder),
+                CancellationToken.None);
             if (files.Count == 0)
             {
                 this.SourceDescription = "Folder: " + folder;
