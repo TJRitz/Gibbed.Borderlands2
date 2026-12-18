@@ -6,7 +6,7 @@ using System;
 using System.ComponentModel;
 using TJ.Borderlands.GameInfo;
 
-namespace Gibbed.Borderlands2.SaveEdit
+namespace TJ.Borderlands.SaveEdit
 {
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Method)]
     internal sealed class TjExportAttribute : Attribute
@@ -113,7 +113,7 @@ namespace System.Windows
     }
 }
 
-namespace Gibbed.Borderlands2.SaveEdit
+namespace TJ.Borderlands.SaveEdit
 {
     // 1.4.1: MissionViewModel now calls ThemedMessageBox; the
     // harness delegates to the recording MessageBox stub so
@@ -142,7 +142,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     }
 }
 
-namespace Gibbed.Borderlands2.SaveEdit
+namespace TJ.Borderlands.SaveEdit
 {
     internal class TjPropertyChangedBase : INotifyPropertyChanged
     {
@@ -167,7 +167,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     }
 }
 
-namespace Gibbed.Borderlands2.SaveEdit
+namespace TJ.Borderlands.SaveEdit
 {
     // Harness stubs for the Mods engines (TextMods/SdkMods):
     // AppData lands in a temp folder the tests control.
@@ -215,7 +215,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     }
 }
 
-namespace Gibbed.Borderlands2.SaveEdit
+namespace TJ.Borderlands.SaveEdit
 {
     // Harness stub: the real FriendlyPartName is a large
     // name-resolution table in HybridViewModel.cs; describer
@@ -235,7 +235,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     }
 }
 
-namespace Gibbed.Borderlands2.SaveEdit
+namespace TJ.Borderlands.SaveEdit
 {
     // Harness stubs for GearStats/PickerBuilder/GamePatcher
     // dependencies the tests do not exercise. GamePatcher

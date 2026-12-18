@@ -1,0 +1,47 @@
+<UserControl x:Class="TJ.Borderlands.SaveEdit.Bl1ProfileView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:TJ.Borderlands.SaveEdit"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="420">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="#121212" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <StackPanel Margin="4">
+        <Expander Header="Golden Keys — Enhanced profile" IsExpanded="True" Margin="0,2,0,2">
+            <StackPanel>
+                <TextBlock Text="{Binding Path=ProfileStatus}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding Path=ProfilePath}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                <StackPanel Orientation="Horizontal">
+                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Open BL1 Profile.bin" local:TjMessage.Attach="[Event Click] = [Action OpenBl1Profile]">
+                        
+                    </Button>
+                    <Label Content="Golden Keys" Margin="14,0,0,0" />
+                    <local:TjIntegerUpDown Width="100" Minimum="0"
+                                        Value="{Binding Path=GoldenKeys, UpdateSourceTrigger=PropertyChanged}"
+                                        IsEnabled="{Binding Path=CanEditKeys}" />
+                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Save Profile" Margin="8,0,0,0"
+                            IsEnabled="{Binding Path=CanEditKeys}" local:TjMessage.Attach="[Event Click] = [Action SaveBl1Profile]">
+                        
+                    </Button>
+                </StackPanel>
+                <TextBlock Text="Saving writes a profile.bin.bak backup first and recomputes the profile checksum. Only the key count changes — every other setting byte is preserved."
+                           TextWrapping="Wrap" Margin="0,6,0,0" />
+            </StackPanel>
+        </Expander>
+
+        <Expander Header="Bank" IsExpanded="True" Margin="0,2,0,2">
+            <TextBlock Text="{Binding Path=BankText}" TextWrapping="Wrap" />
+        </Expander>
+
+        <Expander Header="DLC flags (read-only)" IsExpanded="False" Margin="0,2,0,2">
+            <TextBlock Text="{Binding Path=DlcText}" TextWrapping="Wrap" />
+        </Expander>
+    </StackPanel>
+</UserControl>

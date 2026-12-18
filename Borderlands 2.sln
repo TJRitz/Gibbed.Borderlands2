@@ -14,7 +14,7 @@ EndProject
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VerifySaves", "projects\VerifySaves\VerifySaves.csproj", "{EB350DC2-4DAD-4E1E-B93C-0B9068D6EE3E}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gibbed.Borderlands2.SaveEdit", "projects\Gibbed.Borderlands2.SaveEdit\Gibbed.Borderlands2.SaveEdit.csproj", "{C605E071-337F-4310-B857-5303C185E951}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TJ.Borderlands.SaveEdit", "projects\TJ.Borderlands.SaveEdit\TJ.Borderlands.SaveEdit.csproj", "{C605E071-337F-4310-B857-5303C185E951}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TJ.Borderlands.GameInfo", "projects\TJ.Borderlands.GameInfo\TJ.Borderlands.GameInfo.csproj", "{9B42EE82-42E9-455C-A3DE-7B93F1FF2476}"
 EndProject

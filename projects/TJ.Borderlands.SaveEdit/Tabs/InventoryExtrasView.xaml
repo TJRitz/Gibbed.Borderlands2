@@ -1,0 +1,200 @@
+<UserControl x:Class="TJ.Borderlands.SaveEdit.InventoryExtrasView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
+             xmlns:local="clr-namespace:TJ.Borderlands.SaveEdit"
+             mc:Ignorable="d"
+             d:DesignHeight="500"
+             d:DesignWidth="500">
+    <UserControl.Resources>
+        <CollectionViewSource x:Key="MissionGroups"
+                              Source="{Binding Path=MissionRows}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+    </UserControl.Resources>
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="White" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <StackPanel Margin="4">
+        <TextBlock Text="Pending mission rewards — the console-transfer trick. An item stored as a mission's pending reward is not in your inventory when the save loads, so the game's sanity check never deletes it; the game grants it when you claim the mission's reward. Attach moves the selected backpack or bank item into the chosen mission's pending rewards and marks the mission complete with rewards owed."
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjTextMuted}"
+                   Margin="0,4,0,6" />
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="200" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ComboBox Grid.Column="0"
+                      Margin="0,0,6,0"
+                      ItemsSource="{Binding Path=PlaythroughNames}"
+                      SelectedIndex="{Binding Path=SelectedPlaythroughIndex, Mode=TwoWay}"
+                      Background="{DynamicResource TjControlBackground}"
+                      Foreground="{DynamicResource TjText}" />
+            <TextBlock Grid.Column="1"
+                       Text="Every mission in the game — pick any of them, on any mode. Attaching marks it complete with the reward owed, even if the character never started it."
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       VerticalAlignment="Center" />
+        </Grid>
+
+        <Grid Margin="0,6,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0"
+                       Text="Mission:"
+                       VerticalAlignment="Center"
+                       Margin="0,0,6,0"
+                       Foreground="{DynamicResource TjText}" />
+            <local:TjComboBox Grid.Column="1"
+                              Height="32"
+                              MaxDropDownHeight="360"
+                              ItemsSource="{Binding Source={StaticResource MissionGroups}}"
+                              SelectedItem="{Binding Path=SelectedMissionRow, Mode=TwoWay}"
+                              Background="{DynamicResource TjControlBackground}"
+                              Foreground="{DynamicResource TjText}">
+                <local:TjComboBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="False">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="14"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource TjText}">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </local:TjComboBox.GroupStyle>
+                <local:TjComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding Path=Name}"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TjText}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Path=StatusText}"
+                                       Foreground="{DynamicResource TjTextMuted}"
+                                       Margin="10,0,0,0" />
+                        </Grid>
+                    </DataTemplate>
+                </local:TjComboBox.ItemTemplate>
+            </local:TjComboBox>
+        </Grid>
+
+        <Border Margin="0,8,0,0"
+                Padding="10"
+                Background="{DynamicResource TjSurface}"
+                BorderBrush="{DynamicResource TjBorder}"
+                BorderThickness="1"
+                CornerRadius="6">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Path=HasStagedHybrid}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding Path=StagedHybridText}"
+                           Foreground="{DynamicResource TjText}"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0" />
+                <Button Content="Attach Staged Hybrid"
+                        Padding="10,4" local:TjMessage.Attach="[Event Click] = [Action DoAttachStagedHybrid]">
+                    
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal"
+                    Margin="0,6,0,0">
+            <Button Content="Attach Selected Backpack Item"
+                    Padding="10,4"
+                    Margin="0,0,6,0" local:TjMessage.Attach="[Event Click] = [Action DoAttachBackpackItem]">
+                
+            </Button>
+            <Button Content="Attach Selected Bank Item"
+                    Padding="10,4"
+                    Margin="0,0,6,0" local:TjMessage.Attach="[Event Click] = [Action DoAttachBankItem]">
+                
+            </Button>
+            <Button Content="Remove Reward (Item Returns to Backpack)"
+                    Padding="10,4" local:TjMessage.Attach="[Event Click] = [Action DoRemoveReward]">
+                
+            </Button>
+        </StackPanel>
+
+        <TextBlock Text="Pending Rewards on This Save"
+                   Foreground="{DynamicResource TjTextMuted}"
+                   Margin="0,10,0,2" />
+        <ListBox ItemsSource="{Binding Path=RewardRows}"
+                 SelectedItem="{Binding Path=SelectedReward, Mode=TwoWay}"
+                 DisplayMemberPath="Text"
+                 Height="130"
+                 Background="{DynamicResource TjControlBackground}"
+                 Foreground="{DynamicResource TjText}" />
+
+        <TextBlock Text="{Binding Path=StatusText}"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjText}"
+                   Margin="0,6,0,0" />
+
+        <TextBlock Text="Bank Capacity (Max Bank Slots)"
+                   Foreground="{DynamicResource TjTextMuted}"
+                   Margin="0,14,0,2" />
+        <local:TjIntegerUpDown Width="140"
+                            HorizontalAlignment="Left"
+                            Minimum="0"
+                            Value="{Binding Path=MaxBankSlots, UpdateSourceTrigger=PropertyChanged}"
+                            Background="{DynamicResource TjControlBackground}"
+                            Foreground="{DynamicResource TjText}" />
+        <TextBlock Text="{Binding Path=SlotDataText}"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjTextMuted}"
+                   Margin="0,6,0,0" />
+
+        <TextBlock Text="{Binding Path=MementosText}"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjTextMuted}"
+                   Margin="0,14,0,4" />
+        <Button Content="Clear Mementos"
+                HorizontalAlignment="Left"
+                Padding="10,4" local:TjMessage.Attach="[Event Click] = [Action DoClearMementos]">
+            
+        </Button>
+    </StackPanel>
+</UserControl>

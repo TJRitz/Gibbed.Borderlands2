@@ -1,0 +1,263 @@
+<!--
+/* Borderlands 2 Save Editor - TJRitz fork addition (2026-11-29).
+ *
+ * Black market tab: Black Market upgrades (SDUs) bought from Crazy Earl.
+ *
+ * This is a new file written for the fork, not part of the original
+ * software. Based on Gibbed's Borderlands 2 Save Editor
+ * (Copyright (c) 2019 Rick), released under the zlib license:
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+-->
+<UserControl x:Class="TJ.Borderlands.SaveEdit.BlackMarketView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:TJ.Borderlands.SaveEdit"
+             mc:Ignorable="d">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="White" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <!-- Scrollable since 2026-12-03: same overflow fix as the
+         Profile tab — the ammo rows ran past the window bottom
+         with no scrollbar. -->
+    <ScrollViewer Background="{DynamicResource TjBackground}"
+                  VerticalScrollBarVisibility="Auto">
+    <StackPanel Background="{DynamicResource TjBackground}">
+        <TextBlock Margin="3"
+                   TextWrapping="Wrap"
+                   FontWeight="Bold"
+                   Text="Black market upgrades — the number of upgrades bought from crazy earl's black market. each one raises the max for that ammo pool, your backpack, or your bank." />
+        <TextBlock Margin="3"
+                   TextWrapping="Wrap"
+                   Text="Ammo rows also show how much ammo you hold right now — type any amount, even past the max. the safe max is the most a pool can hold without the game zeroing it out; past that the row warns you but never stops you. amounts above your current max get trimmed back on load unless the upgrades support them — the safe max button raises both together." />
+        <TextBlock Margin="3"
+                   TextWrapping="Wrap"
+                   Text="The bank's slot cap (maxbankslots) lives in the raw tab." />
+        <StackPanel Orientation="Horizontal">
+            <Button Margin="3"
+                    Content="Max All"
+                    ToolTip="Buy every black market upgrade to the most the game sells" local:TjMessage.Attach="[Event Click] = [Action DoMaxAll]">
+                
+            </Button>
+            <Button Margin="3"
+                    Content="Fill All Ammo"
+                    ToolTip="Set every ammo pool (grenades included) to the max its current upgrades allow — amounts already above the max are left alone" local:TjMessage.Attach="[Event Click] = [Action DoFillAmmo]">
+                
+            </Button>
+            <Button Margin="3"
+                    Content="Safe Max All"
+                    ToolTip="Put every ammo pool at its safe max: the most upgrades and ammo it can hold without the game zeroing it out" local:TjMessage.Attach="[Event Click] = [Action DoSafeMaxAll]">
+                
+            </Button>
+        </StackPanel>
+        <TextBlock Margin="3"
+                   TextWrapping="Wrap"
+                   Text="{Binding Path=FillAmmoStatusText}" />
+        <Grid Margin="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.35*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="1"
+                       Margin="6,0"
+                       Width="80"
+                       TextAlignment="Center"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Text="Upgrades" />
+            <TextBlock Grid.Column="2"
+                       Margin="6,0"
+                       Width="140"
+                       TextAlignment="Center"
+                       Foreground="{DynamicResource TjTextMuted}"
+                       Text="Ammo Held" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Path=Upgrades}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="0.35*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   VerticalAlignment="Center"
+                                   Text="{Binding Path=Name, Mode=OneWay}" />
+                        <local:TjIntegerUpDown Grid.Column="1"
+                                            Margin="6,0"
+                                            Width="80"
+                                            Minimum="0"
+                                            Maximum="{Binding Path=MaxCount, Mode=OneWay}"
+                                            IsEnabled="{Binding Path=IsEditable, Mode=OneWay}"
+                                            Visibility="{Binding Path=ShowSduField, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                            Value="{Binding Path=Count, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
+                        <local:TjDoubleUpDown Grid.Column="2"
+                                           Margin="6,0"
+                                           Width="140"
+                                           Minimum="0"
+                                           Increment="1"
+                                           FormatString="0"
+                                           Visibility="{Binding Path=HasAmountField, Converter={StaticResource BooleanToVisibilityConverter1}}"
+                                           Value="{Binding Path=Amount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Background="{DynamicResource TjControlBackground}"
+                                    Foreground="{DynamicResource TjText}" />
+                        <Button Grid.Column="3"
+                                Margin="3,0"
+                                Content="Safe Max"
+                                ToolTip="Raise this pool's upgrades and ammo to its safe max — the most it can hold without the game zeroing it out"
+                                Visibility="{Binding Path=ShowSafeMaxButton, Converter={StaticResource BooleanToVisibilityConverter1}}" local:TjMessage.Attach="[Event Click] = [Action DoSafeMax]">
+                            
+                        </Button>
+                        <StackPanel Grid.Column="4"
+                                    Margin="6,0,0,0"
+                                    VerticalAlignment="Center">
+                            <TextBlock Foreground="{DynamicResource TjTextMuted}"
+                                       Text="{Binding Path=CapacityText, Mode=OneWay}" />
+                            <TextBlock Foreground="{DynamicResource TjAccentText}"
+                                       TextWrapping="Wrap"
+                                       Text="{Binding Path=AmountNoteText, Mode=OneWay}" />
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Expander Header="Currency"
+                  IsExpanded="True"
+                  Margin="0,10,0,0">
+            <StackPanel>
+                <Grid Margin="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="60" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Credits:" />
+                    <local:TjIntegerUpDown Grid.Column="1"
+                                        Margin="6,0"
+                                        Width="140"
+                                        Minimum="0"
+                                        Value="{Binding Path=Credits, UpdateSourceTrigger=PropertyChanged}"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        Foreground="{DynamicResource TjText}" />
+                    <Button Grid.Column="2"
+                            Margin="3,0"
+                            Content="Max"
+                            ToolTip="Set credits to the stock cap (99,999,999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied" local:TjMessage.Attach="[Event Click] = [Action DoMaxCredits]">
+                        
+                    </Button>
+                </Grid>
+                <Grid Margin="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="60" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="{Binding Path=EridiumLabel}" />
+                    <local:TjIntegerUpDown Grid.Column="1"
+                                        Margin="6,0"
+                                        Width="140"
+                                        Minimum="0"
+                                        Value="{Binding Path=Eridium, UpdateSourceTrigger=PropertyChanged}"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        Foreground="{DynamicResource TjText}" />
+                    <Button Grid.Column="2"
+                            Margin="3,0"
+                            Content="Max"
+                            ToolTip="Set to the stock cap (500) — the game trims anything above it back on load unless the currency-cap Game Patch is applied" local:TjMessage.Attach="[Event Click] = [Action DoMaxEridium]">
+                        
+                    </Button>
+                </Grid>
+                <Grid Margin="2"
+                      Visibility="{Binding Path=ShowBl2Currencies, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="60" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Seraph Crystals:" />
+                    <local:TjIntegerUpDown Grid.Column="1"
+                                        Margin="6,0"
+                                        Width="140"
+                                        Minimum="0"
+                                        Value="{Binding Path=SeraphCrystals, UpdateSourceTrigger=PropertyChanged}"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        Foreground="{DynamicResource TjText}" />
+                    <Button Grid.Column="2"
+                            Margin="3,0"
+                            Content="Max"
+                            ToolTip="Set seraph crystals to the stock cap (999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied" local:TjMessage.Attach="[Event Click] = [Action DoMaxSeraph]">
+                        
+                    </Button>
+                </Grid>
+                <Grid Margin="2"
+                      Visibility="{Binding Path=ShowBl2Currencies, Converter={StaticResource BooleanToVisibilityConverter1}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="60" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0"
+                           HorizontalContentAlignment="Right"
+                           Content="Torgue Tokens:" />
+                    <local:TjIntegerUpDown Grid.Column="1"
+                                        Margin="6,0"
+                                        Width="140"
+                                        Minimum="0"
+                                        Value="{Binding Path=TorgueTokens, UpdateSourceTrigger=PropertyChanged}"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        Foreground="{DynamicResource TjText}" />
+                    <Button Grid.Column="2"
+                            Margin="3,0"
+                            Content="Max"
+                            ToolTip="Set torgue tokens to the stock cap (999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied" local:TjMessage.Attach="[Event Click] = [Action DoMaxTorgue]">
+                        
+                    </Button>
+                </Grid>
+                <TextBlock Margin="3"
+                           TextWrapping="Wrap"
+                           Text="Amounts above the stock caps are allowed — the game trims them back on load unless the currency-cap Game Patch (Settings) is applied. Golden Keys live in profile.bin — those are in the Profile tab." />
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+    </ScrollViewer>
+</UserControl>

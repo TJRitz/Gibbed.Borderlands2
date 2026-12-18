@@ -1,0 +1,194 @@
+﻿<UserControl x:Class="TJ.Borderlands.SaveEdit.Bl1CharacterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:TJ.Borderlands.SaveEdit"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="480">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="#121212" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </UserControl.Resources>
+    <StackPanel Margin="4">
+        <TextBlock Text="{Binding Path=EditionText}"
+                   FontWeight="Bold"
+                   Margin="0,0,0,2" />
+        <TextBlock Text="{Binding Path=SaveIdentityText}"
+                   Margin="0,0,0,8"
+                   TextWrapping="Wrap" />
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="180" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="180" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Label Grid.Row="0" Grid.Column="0" Content="Character name" />
+            <TextBox Grid.Row="0" Grid.Column="1"
+                     Text="{Binding Path=CharacterName, UpdateSourceTrigger=PropertyChanged}" />
+            <Label Grid.Row="0" Grid.Column="2" Content="Class" />
+            <ComboBox Height="32" Grid.Row="0" Grid.Column="3"
+                      ItemsSource="{Binding Path=PlayerClasses}"
+                      DisplayMemberPath="Value"
+                      SelectedValuePath="Key"
+                      SelectedValue="{Binding Path=PlayerClass}" />
+
+            <Label Grid.Row="1" Grid.Column="0" Content="Level" />
+            <local:TjIntegerUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="69"
+                                Value="{Binding Path=Level, UpdateSourceTrigger=PropertyChanged}" />
+            <Label Grid.Row="1" Grid.Column="2" Content="Experience" />
+            <local:TjIntegerUpDown Grid.Row="1" Grid.Column="3" Minimum="0"
+                                Value="{Binding Path=Experience, UpdateSourceTrigger=PropertyChanged}" />
+
+            <Label Grid.Row="2" Grid.Column="0" Content="Skill points (unspent)" />
+            <local:TjIntegerUpDown Grid.Row="2" Grid.Column="1" Minimum="0"
+                                Value="{Binding Path=SkillPoints, UpdateSourceTrigger=PropertyChanged}" />
+            <Label Grid.Row="2" Grid.Column="2" Content="Cash" />
+            <StackPanel Grid.Row="2" Grid.Column="3">
+                <local:TjIntegerUpDown Minimum="0"
+                                    Value="{Binding Path=Cash, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="{Binding Path=CashCautionText}"
+                           TextWrapping="Wrap"
+                           FontSize="11"
+                           Foreground="{DynamicResource TjAccent}"
+                           Margin="0,2,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=CashCautionText}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+
+            <Label Grid.Row="3" Grid.Column="0" Content="Backpack size" />
+            <StackPanel Grid.Row="3" Grid.Column="1">
+                <local:TjIntegerUpDown Minimum="0"
+                                    Value="{Binding Path=BackpackSize, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="{Binding Path=BackpackCautionText}"
+                           TextWrapping="Wrap"
+                           FontSize="11"
+                           Foreground="{DynamicResource TjAccent}"
+                           Margin="0,2,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=BackpackCautionText}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+            <Label Grid.Row="3" Grid.Column="2" Content="Equip slots" />
+            <local:TjIntegerUpDown Grid.Row="3" Grid.Column="3" Minimum="0" Maximum="4"
+                                Value="{Binding Path=EquipSlots, UpdateSourceTrigger=PropertyChanged}" />
+
+            <Label Grid.Row="4" Grid.Column="0" Content="Head" />
+            <local:TjIntegerUpDown Grid.Row="4" Grid.Column="1" Minimum="0"
+                                Value="{Binding Path=Head, UpdateSourceTrigger=PropertyChanged}" />
+            <CheckBox Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="2"
+                      Content="Playthrough 1 Finished"
+                      IsChecked="{Binding Path=FinishedPlaythrough1}"
+                      VerticalAlignment="Center" />
+
+            <Label Grid.Row="5" Grid.Column="0" Content="Current location" />
+            <TextBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="3"
+                     Text="{Binding Path=CurrentLocation, UpdateSourceTrigger=PropertyChanged}" />
+
+            <Label Grid.Row="6" Grid.Column="0" Content="Colors (packed)" />
+            <StackPanel Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal">
+                <local:TjIntegerUpDown Width="110" Margin="0,0,6,0"
+                                    Value="{Binding Path=Color1, UpdateSourceTrigger=PropertyChanged}" />
+                <local:TjIntegerUpDown Width="110" Margin="0,0,6,0"
+                                    Value="{Binding Path=Color2, UpdateSourceTrigger=PropertyChanged}" />
+                <local:TjIntegerUpDown Width="110"
+                                    Value="{Binding Path=Color3, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+
+            <Label Grid.Row="7" Grid.Column="0" Content="Vehicle (colors / types)" />
+            <StackPanel Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal">
+                <local:TjIntegerUpDown Width="80" Margin="0,0,6,0" Minimum="0"
+                                    Value="{Binding Path=VehicleColor1, UpdateSourceTrigger=PropertyChanged}" />
+                <local:TjIntegerUpDown Width="80" Margin="0,0,6,0" Minimum="0"
+                                    Value="{Binding Path=VehicleColor2, UpdateSourceTrigger=PropertyChanged}" />
+                <local:TjIntegerUpDown Width="80" Margin="0,0,6,0" Minimum="0"
+                                    Value="{Binding Path=VehicleType1, UpdateSourceTrigger=PropertyChanged}" />
+                <local:TjIntegerUpDown Width="80" Minimum="0"
+                                    Value="{Binding Path=VehicleType2, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="Ammo pools — remaining ammo and SDU level per pool. All eight pools show; one you have not picked up ammo for yet sits at 0 — type a number to give yourself that ammo. Holds is how much the pool can carry at its SDU level: type past it and the game clamps the pool down to Holds when the save loads — a warning appears under the grid naming the SDU level that holds your number, or the pool's most. Holds counts SDU levels up to 6, or up to 1000 while the Bottomless Ammo Pools switch is on (Mods → Game Patches). Vehicle types: 0 = rocket launcher, 1 = machine gun."
+                   Margin="0,10,0,4"
+                   TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+            <Button x:Name="FillBottomlessAmmo"
+                    Content="Fill Bottomless Ammo"
+                    Padding="8,4" />
+        </StackPanel>
+        <TextBlock Text="{Binding Path=BottomlessAmmoNoteText}"
+                   Margin="0,0,0,4"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource TjTextMuted}" />
+        <DataGrid ItemsSource="{Binding Path=AmmoPools}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  HeadersVisibility="Column"
+                  MaxHeight="260">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Pool"
+                                    Binding="{Binding Path=DisplayName}"
+                                    IsReadOnly="True"
+                                    Width="180" />
+                <DataGridTextColumn Header="Remaining"
+                                    Binding="{Binding Path=RemainingText}"
+                                    EditingElementStyle="{StaticResource TjGridEditingTextBoxStyle}"
+                                    Width="110" />
+                <DataGridTextColumn Header="Holds"
+                                    Binding="{Binding Path=CapacityText}"
+                                    IsReadOnly="True"
+                                    Width="70" />
+                <DataGridTextColumn Header="SDU level"
+                                    Binding="{Binding Path=SduLevelText}"
+                                    EditingElementStyle="{StaticResource TjGridEditingTextBoxStyle}"
+                                    Width="90" />
+            </DataGrid.Columns>
+        </DataGrid>
+        <Border BorderBrush="{DynamicResource TjBorder}"
+                BorderThickness="1"
+                CornerRadius="4"
+                Background="{DynamicResource TjSurface}"
+                Margin="0,6,0,0"
+                Padding="8,6"
+                Visibility="{Binding Path=HasAmmoWarnings, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <TextBlock Text="{Binding Path=AmmoWarningText}"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource TjText}" />
+        </Border>
+    </StackPanel>
+</UserControl>

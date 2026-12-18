@@ -1,0 +1,11 @@
+[project]
+name = "TJHugeBackpackFix"
+version = "1.0.0"
+description = "Stops huge backpacks (200,000+ slots) from crashing the inventory menu. The menu builds one row per item plus a short empty tail instead of one row per slot, so every item stays reachable and normal backpacks are unchanged."
+authors = [{ name = "TJ Ritz" }]
+
+[tool.sdkmod]
+name = "Huge Backpack Fix"
+version = "1.0.0"
+auto_enable = true
+supported_games = ["BL1E"]

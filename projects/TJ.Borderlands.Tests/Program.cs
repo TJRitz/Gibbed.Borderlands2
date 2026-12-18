@@ -13,7 +13,7 @@
 using System;
 using System.Globalization;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
-using Gibbed.Borderlands2.SaveEdit.Games;
+using TJ.Borderlands.SaveEdit.Games;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -21,7 +21,7 @@ using TJ.Borderlands.SaveFormats.WillowTwo;
 using TJ.Borderlands.GameInfo;
 using TJ.Borderlands.GameInfo.Bl1;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
-using Gibbed.Borderlands2.SaveEdit;
+using TJ.Borderlands.SaveEdit;
 using Newtonsoft.Json.Linq;
 
 internal static partial class Program
@@ -1256,8 +1256,8 @@ private static void RunTpsStatTests()
                 }
                 Check(totalIcons == 509, "icons: 509 mapped (88 BL1 + 202 BL2 + 219 TPS)");
                 Check(rectsOk, "icons: every rect inside its sheet");
-                string skillsXaml = File.ReadAllText(RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/SkillsView.xaml");
-                string bl1Xaml = File.ReadAllText(RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/Bl1SkillsView.xaml");
+                string skillsXaml = File.ReadAllText(RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/SkillsView.xaml");
+                string bl1Xaml = File.ReadAllText(RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/Bl1SkillsView.xaml");
                 Check(skillsXaml.Contains("Path=Icon") && bl1Xaml.Contains("Path=Icon"),
                     "icons: both skill tile templates show the icon");
             }
@@ -1761,7 +1761,7 @@ private static void RunTpsStatTests()
 
             // Static guards: dialog single-surface + themed
             // grid editors stay wired.
-            var root = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+            var root = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
             var chrome = File.ReadAllText(root + "/Helpers/ThemedWindowChrome.cs");
             Check(chrome.Contains("autoSizedDialog") && chrome.Contains("WindowStyle.None") &&
                   chrome.Contains("SizeToContent = SizeToContent.Manual") && chrome.Contains("window.DragMove()"),
@@ -1899,7 +1899,7 @@ private static void RunTpsStatTests()
 
             // Static guards: cautions are wired in the view,
             // bank size clamps through the same helper.
-            string shellRoot = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+            string shellRoot = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
             string characterXaml = File.ReadAllText(shellRoot + "/Tabs/Bl1CharacterView.xaml");
             Check(characterXaml.Contains("BackpackCautionText") && characterXaml.Contains("CashCautionText"),
                 "capacity: caution text bound under backpack + cash boxes");
@@ -2427,14 +2427,14 @@ private static void RunTpsStatTests()
 
             // XAML/VM wiring source checks.
             var xaml = File.ReadAllText(
-                RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/ModsView.xaml");
+                RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/ModsView.xaml");
             Check(xaml.Contains("SdkBrowseRows") && xaml.Contains("InstallSdkBrowseMod()") &&
                   xaml.Contains("RefreshSdkCatalog()") && xaml.Contains("Browse Mods"),
                 "sdk catalog: browse panel wired in XAML");
             Check(xaml.Contains("InstallWillow2Sdk()") && xaml.Contains("SdkBrowseSearchText"),
                 "sdk catalog: willow2 install + search wired in XAML");
             var vm = File.ReadAllText(
-                RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/ModsViewModel.cs");
+                RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/ModsViewModel.cs");
             Check(vm.Contains("class SdkBrowseRow") && vm.Contains("SdkCatalog.PlanInstall") &&
                   vm.Contains("Couldn't refresh the mod list"),
                 "sdk catalog: VM browse logic + offline wording present");
@@ -2448,7 +2448,7 @@ private static void RunTpsStatTests()
             // shell + Mods view must build on the themed implicit
             // style (BasedOn), and the edition picker specifically.
             var shell = File.ReadAllText(
-                RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/ShellView.xaml");
+                RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/ShellView.xaml");
             var editionAt = shell.IndexOf("Bl1EditionPicker");
             Check(editionAt >= 0 &&
                   shell.IndexOf("BasedOn=\"{StaticResource {x:Type ComboBox}}\"", editionAt) > editionAt,
@@ -2478,7 +2478,7 @@ private static void RunTpsStatTests()
         // and the BL1 selection-to-detail regression guard.
         private static void RunFix10FollowupTests()
         {
-            var root = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+            var root = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
 
             // ---- Catalog tarball parsing (synthetic archive) ----
             var tarBytes = new List<byte>();
@@ -2850,7 +2850,7 @@ private static void RunTpsStatTests()
 
             // Wiring: card button + status + flourish
             // section + embedded sources.
-            var saveEditRoot = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+            var saveEditRoot = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
             var modsXaml = File.ReadAllText(saveEditRoot + "/Tabs/ModsView.xaml");
             Check(modsXaml.Contains("Get Huge Backpack Fix") &&
                   modsXaml.Contains("GetBl1HugeBackpackFix()") &&
@@ -2865,7 +2865,7 @@ private static void RunTpsStatTests()
                   modsVm.Contains("CanGetBl1HugeBackpackFix") &&
                   modsVm.Contains("public void Bl1EnableCalmFlourish()"),
                 "huge backpack + calm flourish: view-model actions wired");
-            var csproj = File.ReadAllText(saveEditRoot + "/Gibbed.Borderlands2.SaveEdit.csproj");
+            var csproj = File.ReadAllText(saveEditRoot + "/TJ.Borderlands.SaveEdit.csproj");
             Check(csproj.Contains("Resources\\HugeBackpackFix\\__init__.py") &&
                   csproj.Contains("Resources\\HugeBackpackFix\\pyproject.toml"),
                 "huge backpack: mod sources embedded by the project");
@@ -3265,7 +3265,7 @@ private static void RunTpsStatTests()
 
             // Source checks: BL1 profiles, byte-patch guard,
             // UI wiring, honest on-the-way lines.
-            var root = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+            var root = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
             var patcherSrc = File.ReadAllText(root + "/Helpers/GamePatcher.cs");
             Check(patcherSrc.Contains("SteamAppId = 8980") &&
                   patcherSrc.Contains("SteamAppId = 729040") &&
@@ -3502,7 +3502,7 @@ private static void RunTpsStatTests()
 
             // Source checks: profile folder name, toolbar
             // dropdown wiring, persistence round-trip.
-            var root = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+            var root = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
             var patcherSrc = File.ReadAllText(root + "/Helpers/GamePatcher.cs");
             Check(patcherSrc.Contains(
                     "SteamFolderName = \"BorderlandsGOTYEnhanced\"") &&
@@ -4158,7 +4158,7 @@ private static void RunTpsStatTests()
             // card only — BL1 text mods have no file-off
             // concept).
             var saveEditRootFileOff =
-                RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+                RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
             var modsXamlFileOff = File.ReadAllText(saveEditRootFileOff + "/Tabs/ModsView.xaml");
             var modsVmFileOff = File.ReadAllText(saveEditRootFileOff + "/Tabs/ModsViewModel.cs");
             Check(modsXamlFileOff.Contains("Also deploy commands the file switched off") &&
@@ -4449,7 +4449,7 @@ private static void RunTpsStatTests()
 
         // Static XAML routing checks: plain Click handlers, no
         // Caliburn action routing left on these four buttons.
-        string xamlPath = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/MissionView.xaml";
+        string xamlPath = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/MissionView.xaml";
         string xaml = File.ReadAllText(xamlPath);
         Check(
             xaml.Contains("Click=\"OnDeleteTickedClick\""),
@@ -4476,7 +4476,7 @@ private static void RunTpsStatTests()
         // Code-behind checks: handlers exist and read the button's
         // DataContext at click time.
         string codeBehind = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/MissionView.xaml.cs");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/MissionView.xaml.cs");
         Check(
             codeBehind.Contains("OnDeleteTickedClick") &&
             codeBehind.Contains("OnTickAllClick") &&
@@ -4490,7 +4490,7 @@ private static void RunTpsStatTests()
         // Profile tab checks (2026-12-03): scrollable root + Heads
         // & Skins expander wired to the one unlock implementation.
         string profileXaml = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/ProfileView.xaml");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/ProfileView.xaml");
         Check(
             profileXaml.Contains("<ScrollViewer"),
             "profile: root wrapped in a ScrollViewer (Terry's scroll ask)");
@@ -4505,7 +4505,7 @@ private static void RunTpsStatTests()
             "profile: status line bound to CustomizationsStatusText");
 
         string blackMarketXaml = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/BlackMarketView.xaml");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/BlackMarketView.xaml");
         Check(
             blackMarketXaml.Contains("<ScrollViewer"),
             "black market: root wrapped in a ScrollViewer (same overflow fix)");
@@ -4514,7 +4514,7 @@ private static void RunTpsStatTests()
         // lives in the Profile tab AND DLC Unlocks — people look
         // in both places; one implementation behind both.
         string dlcXaml = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/DlcUnlocksView.xaml");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/DlcUnlocksView.xaml");
         Check(
             dlcXaml.Contains("DoUnlockProfileCustomizations"),
             "dlc unlocks: heads & skins button kept (both places, Terry's call)");
@@ -4523,7 +4523,7 @@ private static void RunTpsStatTests()
         // click logs an ACTION line; Caliburn failures forward with
         // reasons.
         string errorLog = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Helpers/ErrorLog.cs");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Helpers/ErrorLog.cs");
         Check(
             errorLog.Contains("RegisterClassHandler") &&
             errorLog.Contains("ButtonBase.ClickEvent"),
@@ -4538,11 +4538,11 @@ private static void RunTpsStatTests()
             errorLog.Contains("IsReportableButton"),
             "error log: toggles excluded so checkbox ticks don't bury the log");
         string saveEditCsproj = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Gibbed.Borderlands2.SaveEdit.csproj");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/TJ.Borderlands.SaveEdit.csproj");
         Check(
             saveEditCsproj.Contains("Caliburn") == false &&
             saveEditCsproj.Contains("System.ComponentModel.Composition") == false &&
-            File.Exists(RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Helpers/TjMvvm.cs"),
+            File.Exists(RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Helpers/TjMvvm.cs"),
             "mvvm: Caliburn/Contrib/MEF references gone, TJ MVVM present");
 
         // Black Market consolidation (2026-12-03): the Resources
@@ -4550,15 +4550,15 @@ private static void RunTpsStatTests()
         // Resources into Black Market the same day. The retired
         // tab files must stay gone.
         Check(
-            File.Exists(RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/ResourcesViewModel.cs") == false &&
-            File.Exists(RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/CurrencyOnHandView.xaml") == false,
+            File.Exists(RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/ResourcesViewModel.cs") == false &&
+            File.Exists(RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/CurrencyOnHandView.xaml") == false,
             "consolidation: retired Currency/Resources tab files deleted");
 
         string shellVm = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/ShellViewModel.cs");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/ShellViewModel.cs");
         Check(
             shellVm.Contains("case SectionProfile: return this._ProfileSection;") &&
-            File.ReadAllText(RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/ProfileSectionViewModel.cs").Contains("BlackMarketViewModel"),
+            File.ReadAllText(RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/ProfileSectionViewModel.cs").Contains("BlackMarketViewModel"),
             "consolidation: Black Market lives in the Profile section (restructure)");
         Check(
             shellVm.Contains("SectionMods = 4") &&
@@ -4567,14 +4567,14 @@ private static void RunTpsStatTests()
             "consolidation: seven sections with Mods, startup still opens Updates");
 
         string settingsVm = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/SettingsViewModel.cs");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/SettingsViewModel.cs");
         Check(
             settingsVm.Contains("HideResources") == false &&
             settingsVm.Contains("HideCurrency") == false,
             "consolidation: retired sections no longer hideable");
 
         string bmXaml = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/BlackMarketView.xaml");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/BlackMarketView.xaml");
         Check(
             bmXaml.Contains("<ScrollViewer") &&
             bmXaml.Contains("[Action DoMaxCredits]") &&
@@ -4586,7 +4586,7 @@ private static void RunTpsStatTests()
         // other title-font text (Gear Browser heading) fell back
         // letter-by-letter. Full fonts swapped in; chevrons nudged
         // 2px down to optically center against text.
-        string fontsDir = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Themes/Weeknd/Fonts";
+        string fontsDir = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Themes/Weeknd/Fonts";
         long engraversSize = new FileInfo(Path.Combine(fontsDir, "Engravers Bold Regular.ttf")).Length;
         long frisansSize = new FileInfo(Path.Combine(fontsDir, "frisans-std-black.otf")).Length;
         Check(
@@ -4594,7 +4594,7 @@ private static void RunTpsStatTests()
             "fonts: full Engravers + Frisans embedded (not title-only subsets)");
 
         string mdm = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Themes/Weeknd/MyDearMelancholy.xaml");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Themes/Weeknd/MyDearMelancholy.xaml");
         Check(
             mdm.Contains("Margin=\"0,2,10,0\"") &&
             mdm.Contains("Margin=\"0,0,10,0\"") == false,
@@ -4608,7 +4608,7 @@ private static void RunTpsStatTests()
         // default and all HTTP goes through TjHttp (HttpClient).
         // The net40 EnableTls12 hack must stay deleted.
         string updater = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Helpers/AutoUpdater.cs");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Helpers/AutoUpdater.cs");
         Check(
             updater.Contains("EnableTls12") == false &&
             updater.Contains("(SecurityProtocolType)3072") == false &&
@@ -4625,7 +4625,7 @@ private static void RunTpsStatTests()
         // stamp still matches the newest numbered entry until the
         // release is tagged.
         string about = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/AboutView.xaml");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/AboutView.xaml");
         string changelogText = File.ReadAllText(RepoPaths.Root + "/CHANGELOG.md");
         string latestVersion = System.Text.RegularExpressions.Regex.Match(
             changelogText, @"## \[(\d+\.\d+\.\d+)\]").Groups[1].Value;
@@ -4650,11 +4650,11 @@ private static void RunTpsStatTests()
         // Black Market consolidation (2026-12-03): one tab for
         // SDUs + ammo + currencies; Currency/Resources tabs gone.
         string bmVm = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/BlackMarketViewModel.cs");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/BlackMarketViewModel.cs");
         string bmView = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/BlackMarketView.xaml");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/BlackMarketView.xaml");
         string shellVm2 = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/ShellViewModel.cs");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/ShellViewModel.cs");
         Check(
             bmVm.Contains("DoMaxCredits") && bmView.Contains("Header=\"Currency\"") &&
             !shellVm2.Contains("SectionCurrency") && !shellVm2.Contains("SectionResources") &&
@@ -4670,9 +4670,9 @@ private static void RunTpsStatTests()
             bmView.Contains("Width=\"170\"") && bmView.Contains("Width=\"60\""),
             "black market: seraph/torgue max buttons at 999, currency columns fixed-width");
         string settingsVm2 = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/SettingsViewModel.cs");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/SettingsViewModel.cs");
         string aboutVm = File.ReadAllText(
-            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Tabs/AboutViewModel.cs");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Tabs/AboutViewModel.cs");
         Check(
             settingsVm2.Contains("autoInstallUpdates") && settingsVm2.Contains("CurrentAutoInstallUpdates") &&
             aboutVm.Contains("CurrentAutoInstallUpdates") && aboutVm.Contains("this.UpdateNow()"),
@@ -4906,7 +4906,7 @@ private static void RunTpsStatTests()
         // Restructure guards (2026-12-03): six grouped sections,
         // no Raw property grid, transfer wrappers present.
         {
-            var root = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+            var root = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
             var shellVmText = File.ReadAllText(root + "/ShellViewModel.cs");
             var shellView = File.ReadAllText(root + "/ShellView.xaml");
             Check(
@@ -4947,7 +4947,7 @@ private static void RunTpsStatTests()
         // version stamp matched to the changelog (1.0.7 shipped
         // stamped 1.0.6 and its updater looped).
         {
-            var root = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+            var root = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
             var wheel = File.ReadAllText(root + "/Helpers/WheelScrolling.cs");
             Check(
                 wheel.Contains("PreviewMouseWheel") &&
@@ -4990,7 +4990,7 @@ private static void RunTpsStatTests()
         // open dropdowns keep it, and the SDK mod list binds
         // real properties (fields rendered as blank rows).
         {
-            var root = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+            var root = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
             var wheel = File.ReadAllText(root + "/Helpers/WheelScrolling.cs");
             Check(
                 wheel.Contains("for (var i = 0; i < scrollers.Count; i++)") &&
@@ -5047,7 +5047,7 @@ private static void RunTpsStatTests()
         // text inside a ComboBox becomes an item, so ">" took index 0
         // and the two games' indices inverted.
         {
-            var root = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+            var root = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
             var shellXaml = File.ReadAllText(root + "/ShellView.xaml");
             var pickerStart = shellXaml.IndexOf("x:Name=\"GamePicker\"");
             var pickerEnd = pickerStart >= 0
@@ -5078,7 +5078,7 @@ private static void RunTpsStatTests()
         // skins and 18 Anemone items, all inside the ~1,001-byte
         // 0x062c bitfield the button fills).
         {
-            var root = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+            var root = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
             var invXaml = File.ReadAllText(root + "/Tabs/InventorySectionView.xaml");
             var invVm = File.ReadAllText(root + "/Tabs/InventorySectionViewModel.cs");
             Check(
@@ -5390,7 +5390,7 @@ private static void RunTpsStatTests()
             }
             // BL1 shell wiring guards (source-level).
             {
-                string projRoot = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+                string projRoot = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
                 string shellSrc = File.ReadAllText(projRoot + "/ShellViewModel.cs");
                 string shellXaml = File.ReadAllText(projRoot + "/ShellView.xaml");
                 string librarySrc = File.ReadAllText(projRoot + "/Helpers/SaveLibrary.cs");
@@ -5696,7 +5696,7 @@ private static void RunTpsStatTests()
             // pinned at Loaded, hosted view recomputed, and
             // the empty-state overlays carry no hit-testable
             // Transparent background.
-            string shellRoot = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+            string shellRoot = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
             string shellVmSrc = File.ReadAllText(shellRoot + "/ShellViewModel.cs");
             string shellXamlSrc = File.ReadAllText(shellRoot + "/ShellView.xaml");
             string shellCsSrc = File.ReadAllText(shellRoot + "/ShellView.xaml.cs");
@@ -5965,7 +5965,7 @@ private static void RunTpsStatTests()
             string backpackVmCaseSrc = File.ReadAllText(shellRoot + "/Tabs/BackpackViewModel.cs");
             Check(backpackVmCaseSrc.Contains("\"All Parts\"") && backpackVmCaseSrc.Contains("\"all parts\"") == false,
                 "sync lists speak Title Case (Rick-era lowercase gone)");
-            string badXaml = "<UserControl xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:local=\"clr-namespace:Gibbed.Borderlands2.SaveEdit\">" +
+            string badXaml = "<UserControl xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:local=\"clr-namespace:TJ.Borderlands.SaveEdit\">" +
                 "<Grid><Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>" +
                 "<TextBlock Text=\"overlap\"/></Grid>" +
                 "<WrapPanel><local:TjDropDownButton Height=\"28\"><TextBlock Text=\"New Weapon\"/></local:TjDropDownButton>" +

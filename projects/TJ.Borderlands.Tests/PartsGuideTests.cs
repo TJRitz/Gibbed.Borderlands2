@@ -12,8 +12,8 @@ using System.IO;
 using System.Linq;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using TJ.Borderlands.GameInfo;
-using Gibbed.Borderlands2.SaveEdit;
-using Gibbed.Borderlands2.SaveEdit.Games;
+using TJ.Borderlands.SaveEdit;
+using TJ.Borderlands.SaveEdit.Games;
 
 internal static partial class Program
 {
@@ -184,7 +184,7 @@ internal static partial class Program
         Check(bl1PaintsLegal,
             "parts guide: BL1 combat rifle paints stay legal (Dahl, Hyperion, Tediore)");
 
-        var root = RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit";
+        var root = RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit";
         Check(File.ReadAllText(root + "/Helpers/PartsGuideWindow.xaml").Contains("Apply To Item"),
             "parts guide: window carries the Apply To Item button");
         Check(File.ReadAllText(root + "/Tabs/BackpackView.xaml").Contains("OpenPartsGuide"),

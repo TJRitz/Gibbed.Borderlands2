@@ -23,7 +23,7 @@
     <LangVersion>7.3</LangVersion>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
-  <PropertyGroup Condition="Exists('../Gibbed.Borderlands2.SaveEdit/Helpers/PartsGuideViewModel.cs')">
+  <PropertyGroup Condition="Exists('../TJ.Borderlands.SaveEdit/Helpers/PartsGuideViewModel.cs')">
     <DefineConstants>$(DefineConstants);PARTSGUIDE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
@@ -48,34 +48,34 @@
     <Compile Include="../TJ.Borderlands.SaveFormats/**/*.cs" Exclude="../TJ.Borderlands.SaveFormats/obj/**/*.cs;../TJ.Borderlands.SaveFormats/bin/**/*.cs" LinkBase="SaveFormats" />
     <!-- Editor + format sources under test. -->
     <Compile Include="../TJ.Borderlands.GameInfo/**/*.cs" Exclude="../TJ.Borderlands.GameInfo/**/AssemblyInfo.cs;../TJ.Borderlands.GameInfo/**/obj/**/*.cs;../TJ.Borderlands.GameInfo/**/bin/**/*.cs" LinkBase="GameInfo" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Tabs/MissionViewModel.cs" Link="SaveEdit/MissionViewModel.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/AssetDisplay.cs" Link="SaveEdit/AssetDisplay.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/TjJson.cs" Link="SaveEdit/TjJson.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/TextMods.cs" Link="SaveEdit/TextMods.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/Bl1TextMods.cs" Link="SaveEdit/Bl1TextMods.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/SdkMods.cs" Link="SaveEdit/SdkMods.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/Bl1SdkMods.cs" Link="SaveEdit/Bl1SdkMods.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/SdkCatalog.cs" Link="SaveEdit/SdkCatalog.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/TjHttp.cs" Link="SaveEdit/TjHttp.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/SdkCatalogInstall.cs" Link="SaveEdit/SdkCatalogInstall.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/GearStats.cs" Link="SaveEdit/GearStats.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/GodRollAnalyzer.cs" Link="SaveEdit/GodRollAnalyzer.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/TJPerfect.cs" Link="SaveEdit/TJPerfect.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Games/GameCodes.cs" Link="SaveEdit/GameCodes.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Games/IGameModule.cs" Link="SaveEdit/IGameModule.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/CustomItems.cs" Link="SaveEdit/CustomItems.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/PickerBuilder.cs" Link="SaveEdit/PickerBuilder.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/GamePatcher.cs" Link="SaveEdit/GamePatcher.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/GameRunningCheck.cs" Link="SaveEdit/GameRunningCheck.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/GridNumberText.cs" Link="SaveEdit/GridNumberText.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Tabs/Bl1CharacterViewModel.cs" Link="SaveEdit/Bl1CharacterViewModel.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Tabs/Bl1InventoryViewModel.cs" Link="SaveEdit/Bl1InventoryViewModel.cs" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/Bl1PickerBuilder.cs" Link="SaveEdit/Bl1PickerBuilder.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Tabs/MissionViewModel.cs" Link="SaveEdit/MissionViewModel.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/AssetDisplay.cs" Link="SaveEdit/AssetDisplay.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/TjJson.cs" Link="SaveEdit/TjJson.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/TextMods.cs" Link="SaveEdit/TextMods.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/Bl1TextMods.cs" Link="SaveEdit/Bl1TextMods.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/SdkMods.cs" Link="SaveEdit/SdkMods.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/Bl1SdkMods.cs" Link="SaveEdit/Bl1SdkMods.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/SdkCatalog.cs" Link="SaveEdit/SdkCatalog.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/TjHttp.cs" Link="SaveEdit/TjHttp.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/SdkCatalogInstall.cs" Link="SaveEdit/SdkCatalogInstall.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/GearStats.cs" Link="SaveEdit/GearStats.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/GodRollAnalyzer.cs" Link="SaveEdit/GodRollAnalyzer.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/TJPerfect.cs" Link="SaveEdit/TJPerfect.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Games/GameCodes.cs" Link="SaveEdit/GameCodes.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Games/IGameModule.cs" Link="SaveEdit/IGameModule.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/CustomItems.cs" Link="SaveEdit/CustomItems.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/PickerBuilder.cs" Link="SaveEdit/PickerBuilder.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/GamePatcher.cs" Link="SaveEdit/GamePatcher.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/GameRunningCheck.cs" Link="SaveEdit/GameRunningCheck.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/GridNumberText.cs" Link="SaveEdit/GridNumberText.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Tabs/Bl1CharacterViewModel.cs" Link="SaveEdit/Bl1CharacterViewModel.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Tabs/Bl1InventoryViewModel.cs" Link="SaveEdit/Bl1InventoryViewModel.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/Bl1PickerBuilder.cs" Link="SaveEdit/Bl1PickerBuilder.cs" />
     <!-- Parts Guide sources land with their own stream;
          until then they compile only where present (local
          worktree), and CI builds without them. -->
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/PartsGuideCatalog.cs" Link="SaveEdit/PartsGuideCatalog.cs" Condition="Exists('../Gibbed.Borderlands2.SaveEdit/Helpers/PartsGuideCatalog.cs')" />
-    <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/PartsGuideViewModel.cs" Link="SaveEdit/PartsGuideViewModel.cs" Condition="Exists('../Gibbed.Borderlands2.SaveEdit/Helpers/PartsGuideViewModel.cs')" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/PartsGuideCatalog.cs" Link="SaveEdit/PartsGuideCatalog.cs" Condition="Exists('../TJ.Borderlands.SaveEdit/Helpers/PartsGuideCatalog.cs')" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/PartsGuideViewModel.cs" Link="SaveEdit/PartsGuideViewModel.cs" Condition="Exists('../TJ.Borderlands.SaveEdit/Helpers/PartsGuideViewModel.cs')" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="../TJ.Borderlands.GameInfo/Resources/*.json">
@@ -96,17 +96,17 @@
     <EmbeddedResource Include="../TJ.Borderlands.GameInfo/Resources/PartThumbs/*.png">
       <LogicalName>TJ.Borderlands.GameInfo.Resources.PartThumbs.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="../Gibbed.Borderlands2.SaveEdit/Resources/HugeBackpackFix/__init__.py">
-      <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.HugeBackpackFix.__init__.py</LogicalName>
+    <EmbeddedResource Include="../TJ.Borderlands.SaveEdit/Resources/HugeBackpackFix/__init__.py">
+      <LogicalName>TJ.Borderlands.SaveEdit.Resources.HugeBackpackFix.__init__.py</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="../Gibbed.Borderlands2.SaveEdit/Resources/HugeBackpackFix/pyproject.toml">
-      <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.HugeBackpackFix.pyproject.toml</LogicalName>
+    <EmbeddedResource Include="../TJ.Borderlands.SaveEdit/Resources/HugeBackpackFix/pyproject.toml">
+      <LogicalName>TJ.Borderlands.SaveEdit.Resources.HugeBackpackFix.pyproject.toml</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="../Gibbed.Borderlands2.SaveEdit/Resources/MoveInFFYL/__init__.py">
-      <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.MoveInFFYL.__init__.py</LogicalName>
+    <EmbeddedResource Include="../TJ.Borderlands.SaveEdit/Resources/MoveInFFYL/__init__.py">
+      <LogicalName>TJ.Borderlands.SaveEdit.Resources.MoveInFFYL.__init__.py</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="../Gibbed.Borderlands2.SaveEdit/Resources/MoveInFFYL/pyproject.toml">
-      <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.MoveInFFYL.pyproject.toml</LogicalName>
+    <EmbeddedResource Include="../TJ.Borderlands.SaveEdit/Resources/MoveInFFYL/pyproject.toml">
+      <LogicalName>TJ.Borderlands.SaveEdit.Resources.MoveInFFYL.pyproject.toml</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 </Project>

@@ -1,0 +1,904 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:TJ.Borderlands.SaveEdit">
+    <!-- TJ PropertyGrid dictionary, added 2026-12-17: Terry's own
+         property grid styles, replacing the old AccessiblePropertyGrid
+         dictionary that dressed Xceed's PropertyGrid. The expander,
+         sort-toggle and clear-filter styles carry over unchanged —
+         the implicit Expander style below dresses every expander in
+         the editor — and the grid template keeps the same layout:
+         title row, categorized/alphabetical toggles, watermark
+         search box with clear button, grouped property rows,
+         draggable name column and the summary footer. -->
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    <local:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" />
+    <local:TjInverseBoolConverter x:Key="TjInverseBoolConverter" />
+    <local:TjObjectToIntConverter x:Key="TjObjectToIntConverter" />
+    <local:TjObjectToDoubleConverter x:Key="TjObjectToDoubleConverter" />
+    <local:TjObjectToBoolConverter x:Key="TjObjectToBoolConverter" />
+    <local:TjObjectToColorConverter x:Key="TjObjectToColorConverter" />
+    <Style x:Key="OptionsToggleButtonStyle"
+           TargetType="{x:Type RadioButton}">
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="BorderBrush"
+                Value="Transparent" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+                <Setter Property="Foreground"
+                Value="{DynamicResource TjText}" />
+<Setter Property="FocusVisualStyle"
+                Value="{x:Null}" />
+        <Setter Property="Height"
+                Value="22" />
+        <Setter Property="HorizontalContentAlignment"
+                Value="Center" />
+        <Setter Property="ToolTipService.InitialShowDelay"
+                Value="900" />
+        <Setter Property="ToolTipService.ShowDuration"
+                Value="20000" />
+        <Setter Property="ToolTipService.BetweenShowDelay"
+                Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="OuterBorder"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="2" />
+                        <Border x:Name="MiddleBorder"
+                                BorderBrush="Transparent"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Background="Transparent"
+                                CornerRadius="2">
+                            <Border x:Name="InnerBorder"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    Background="Transparent"
+                                    CornerRadius="2"
+                                    Padding="{TemplateBinding Padding}">
+                                <StackPanel x:Name="StackPanel"
+                                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
+                                    <ContentPresenter x:Name="Content"
+                                                      Content="{TemplateBinding Content}"
+                                                      Margin="1"
+                                                      RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                                </StackPanel>
+                            </Border>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    TargetName="OuterBorder"
+                                    Value="{DynamicResource TjButtonHover}" />
+                            <Setter Property="BorderBrush"
+                                    TargetName="OuterBorder"
+                                    Value="{DynamicResource TjAccent}" />
+                            <Setter Property="BorderBrush"
+                                    TargetName="InnerBorder"
+                                    Value="#80FFFFFF" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Opacity"
+                                    TargetName="Content"
+                                    Value="0.5" />
+                            <Setter Property="TextElement.Foreground"
+                                    TargetName="OuterBorder"
+                                    Value="{DynamicResource TjDisabledText}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    TargetName="OuterBorder"
+                                    Value="{DynamicResource TjAccentDark}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TjAccentText}" />
+                            <Setter Property="BorderBrush"
+                                    TargetName="OuterBorder"
+                                    Value="{DynamicResource TjAccent}" />
+                            <Setter Property="BorderBrush"
+                                    TargetName="InnerBorder"
+                                    Value="{DynamicResource TjAccent}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    TargetName="OuterBorder"
+                                    Value="{DynamicResource TjButtonHover}" />
+                            <Setter Property="BorderBrush"
+                                    TargetName="OuterBorder"
+                                    Value="{DynamicResource TjBorder}" />
+                            <Setter Property="BorderBrush"
+                                    TargetName="InnerBorder"
+                                    Value="Transparent" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsChecked"
+                                           Value="True" />
+                                <Condition Property="IsMouseOver"
+                                           Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Background"
+                                    TargetName="MiddleBorder"
+                                    Value="{DynamicResource TjButtonHover}" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="ClearFilterButtonStyle"
+           TargetType="{x:Type Button}">
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="BorderBrush"
+                Value="Transparent" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+                <Setter Property="Foreground"
+                Value="{DynamicResource TjText}" />
+<Setter Property="Height"
+                Value="22" />
+        <Setter Property="HorizontalContentAlignment"
+                Value="Center" />
+        <Setter Property="ToolTipService.InitialShowDelay"
+                Value="900" />
+        <Setter Property="ToolTipService.ShowDuration"
+                Value="20000" />
+        <Setter Property="ToolTipService.BetweenShowDelay"
+                Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="OuterBorder"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="2" />
+                        <Border x:Name="MiddleBorder"
+                                BorderBrush="Transparent"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Background="Transparent"
+                                CornerRadius="2">
+                            <Border x:Name="InnerBorder"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    Background="Transparent"
+                                    CornerRadius="2"
+                                    Padding="{TemplateBinding Padding}">
+                                <StackPanel x:Name="StackPanel"
+                                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
+                                    <ContentPresenter x:Name="Content"
+                                                      Content="{TemplateBinding Content}"
+                                                      Margin="1"
+                                                      RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                                </StackPanel>
+                            </Border>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    TargetName="OuterBorder"
+                                    Value="{DynamicResource TjButtonHover}" />
+                            <Setter Property="BorderBrush"
+                                    TargetName="OuterBorder"
+                                    Value="{DynamicResource TjAccent}" />
+                            <Setter Property="BorderBrush"
+                                    TargetName="InnerBorder"
+                                    Value="#80FFFFFF" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Opacity"
+                                    TargetName="Content"
+                                    Value="0.5" />
+                            <Setter Property="TextElement.Foreground"
+                                    TargetName="OuterBorder"
+                                    Value="{DynamicResource TjDisabledText}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    TargetName="OuterBorder"
+                                    Value="{DynamicResource TjButtonHover}" />
+                            <Setter Property="BorderBrush"
+                                    TargetName="OuterBorder"
+                                    Value="{DynamicResource TjBorder}" />
+                            <Setter Property="BorderBrush"
+                                    TargetName="InnerBorder"
+                                    Value="Transparent" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Retemplated 2026-11-29 (TJRitz fork): the old toggle was two
+         filled triangles in dark blue (#FF31347C) — nearly invisible on
+         a dark UI. Now a single modern chevron: a stroked ">" in the
+         theme's muted text colour that rotates 90 degrees to point down
+         when expanded (120 ms), with a hover state that brightens it.
+         Same key and TargetType, so the PropertyGrid templates and the
+         Expander styles below keep working unchanged. -->
+    <ControlTemplate x:Key="ExpanderToggleButton"
+                     TargetType="{x:Type ToggleButton}">
+        <Border x:Name="Border"
+                Background="Transparent"
+                CornerRadius="4"
+                Width="16"
+                Height="16">
+            <Path x:Name="Chevron"
+                  Data="M 3 2 L 8 6.5 L 3 11"
+                  Stroke="{DynamicResource TjTextMuted}"
+                  StrokeThickness="1.6"
+                  StrokeLineJoin="Round"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="0" />
+                </Path.RenderTransform>
+            </Path>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked"
+                     Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Chevron"
+                                             Storyboard.TargetProperty="RenderTransform.Angle"
+                                             To="90"
+                                             Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Chevron"
+                                             Storyboard.TargetProperty="RenderTransform.Angle"
+                                             To="0"
+                                             Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsMouseOver"
+                     Value="True">
+                <Setter Property="Background"
+                        TargetName="Border"
+                        Value="{DynamicResource TjButtonHover}" />
+                <Setter Property="Stroke"
+                        TargetName="Chevron"
+                        Value="{DynamicResource TjText}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <!-- Added 2026-11-30 (TJRitz fork): full-width expander header button.
+         Terry pointed out the chevron is a teeny tiny target — only the
+         arrow toggled, clicking the header text did nothing. This template
+         renders the chevron AND the header content inside one ToggleButton,
+         so clicking anywhere on the header row expands/collapses. The
+         chevron still rotates on expand (same 120 ms animation). The
+         PropertyGrid's own row toggle keeps the small ExpanderToggleButton
+         above — its rows are for editing, not expanding. -->
+    <ControlTemplate x:Key="ExpanderHeaderToggleButton"
+                     TargetType="{x:Type ToggleButton}">
+        <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border x:Name="ChevronBorder"
+                    Background="Transparent"
+                    CornerRadius="4"
+                    Width="16"
+                    Height="16"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <Path x:Name="Chevron"
+                      Data="M 3 2 L 8 6.5 L 3 11"
+                      Stroke="{DynamicResource TjTextMuted}"
+                      StrokeThickness="1.6"
+                      StrokeLineJoin="Round"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      RenderTransformOrigin="0.5,0.5">
+                    <Path.RenderTransform>
+                        <RotateTransform Angle="0" />
+                    </Path.RenderTransform>
+                </Path>
+            </Border>
+            <ContentPresenter Grid.Column="1"
+                              Margin="4,0,0,0"
+                              VerticalAlignment="Center"
+                              Content="{TemplateBinding Content}"
+                              RecognizesAccessKey="True"
+                              TextElement.FontWeight="SemiBold" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked"
+                     Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Chevron"
+                                             Storyboard.TargetProperty="RenderTransform.Angle"
+                                             To="90"
+                                             Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Chevron"
+                                             Storyboard.TargetProperty="RenderTransform.Angle"
+                                             To="0"
+                                             Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsMouseOver"
+                     Value="True">
+                <Setter Property="Stroke"
+                        TargetName="Chevron"
+                        Value="{DynamicResource TjText}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <!-- Restyled 2026-11-29 (TJRitz fork): the Raw tab category headers
+         were flat light-grey SystemColors with square corners. Now a
+         modern card: rounded corners, theme surface, hover feedback on
+         the header, consistent padding, semibold header text. Same
+         template parts (Border, ExpandSite) and same key, so the
+         PropertyGrid group style keeps working unchanged. -->
+    <Style x:Key="ExpanderStyle"
+           TargetType="{x:Type Expander}">
+        <Setter Property="Padding"
+                Value="0" />
+        <Setter Property="Background"
+                Value="{DynamicResource TjSurface}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Expander}">
+                    <Grid Background="{DynamicResource TjSurface}"
+                          Margin="0,0,0,4">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*"
+                                           x:Name="ContentRow" />
+                        </Grid.RowDefinitions>
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{DynamicResource TjBorder}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="6,4">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton Template="{StaticResource ExpanderHeaderToggleButton}"
+                                              IsChecked="{Binding Path=IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                              Content="{TemplateBinding Header}"
+                                              OverridesDefaultStyle="True"
+                                              Grid.ColumnSpan="2"
+                                              HorizontalAlignment="Stretch"
+                                              HorizontalContentAlignment="Stretch" />
+                            </Grid>
+                        </Border>
+                        <Border Visibility="Collapsed"
+                                Grid.Row="1"
+                                x:Name="ExpandSite"
+                                Background="{DynamicResource TjBackground}"
+                                BorderBrush="{DynamicResource TjBorder}"
+                                BorderThickness="1,0,1,1"
+                                CornerRadius="0,0,6,6"
+                                Padding="10,8,10,8">
+                            <Border Background="{DynamicResource TjBackground}"
+                                    BorderThickness="0"
+                                    Margin="0"
+                                    Padding="0"
+                                    VerticalAlignment="Stretch"
+                                    HorizontalAlignment="Stretch">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  Margin="{TemplateBinding Padding}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  Focusable="false" />
+                            </Border>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded"
+                                 Value="True">
+                            <Setter Property="Visibility"
+                                    Value="Visible"
+                                    TargetName="ExpandSite" />
+                            <Setter Property="CornerRadius"
+                                    Value="6,6,0,0"
+                                    TargetName="Border" />
+                        </Trigger>
+                        <Trigger SourceName="Border"
+                                 Property="IsMouseOver"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource TjButtonHover}"
+                                    TargetName="Border" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Foreground"
+                Value="{DynamicResource TjText}" />
+    </Style>
+    <!-- Added 2026-11-29 (TJRitz fork): modern implicit Expander style
+         for the tab views (Character, Backpack, Bank, Currency, ...),
+         which used the plain default WPF Expander chrome. Card look:
+         rounded corners, theme surface, hover feedback on the header,
+         the rotating chevron (ExpanderHeaderToggleButton template
+         above — the whole header row is clickable, not just the arrow),
+         consistent padding, semibold header text. Implicit, so
+         it applies to every Expander that does not set an explicit
+         Style — the property grid's own expanders keep their keyed
+         styles and are untouched. -->
+    <Style TargetType="{x:Type Expander}">
+        <Setter Property="Background"
+                Value="{DynamicResource TjSurface}" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource TjText}" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Expander}">
+                    <Border x:Name="OuterBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="6">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Border x:Name="HeaderBorder"
+                                    Background="Transparent"
+                                    CornerRadius="6"
+                                    Padding="8,6">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleButton Template="{StaticResource ExpanderHeaderToggleButton}"
+                                                  IsChecked="{Binding Path=IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  Content="{TemplateBinding Header}"
+                                                  OverridesDefaultStyle="True"
+                                                  Grid.ColumnSpan="2"
+                                                  HorizontalAlignment="Stretch"
+                                                  HorizontalContentAlignment="Stretch" />
+                                </Grid>
+                            </Border>
+                            <Border x:Name="ExpandSite"
+                                    Grid.Row="1"
+                                    Visibility="Collapsed"
+                                    Background="{DynamicResource TjSurfaceMuted}"
+                                    BorderBrush="{DynamicResource TjBorder}"
+                                    BorderThickness="0,1,0,0"
+                                    CornerRadius="0,0,6,6"
+                                    Padding="10,8">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  Focusable="false" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded"
+                                 Value="True">
+                            <Setter Property="Visibility"
+                                    Value="Visible"
+                                    TargetName="ExpandSite" />
+                            <Setter Property="CornerRadius"
+                                    Value="6,6,0,0"
+                                    TargetName="HeaderBorder" />
+                        </Trigger>
+                        <Trigger SourceName="HeaderBorder"
+                                 Property="IsMouseOver"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource TjButtonHover}"
+                                    TargetName="HeaderBorder" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="PropertyExpanderStyle"
+           TargetType="{x:Type Expander}">
+        <Setter Property="Padding"
+                Value="10 0 0 0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Expander}">
+                    <Grid>
+                        <Border Visibility="Collapsed"
+                                Grid.Row="1"
+                                x:Name="ExpandSite"
+                                Padding="0 0 0 0">
+                            <Border BorderThickness="0"
+                                    Margin="0"
+                                    Padding="0"
+                                    VerticalAlignment="Stretch"
+                                    HorizontalAlignment="Stretch">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  Focusable="false" />
+                            </Border>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded"
+                                 Value="True">
+                            <Setter Property="Visibility"
+                                    Value="Visible"
+                                    TargetName="ExpandSite" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- One property row in the TJ PropertyGrid: name on the left
+         (draggable column), the editor that fits the value on the
+         right, nested properties expanding underneath. -->
+    <DataTemplate x:Key="TjPropertyItemTemplate">
+        <StackPanel>
+            <Grid Margin="2,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{Binding NameColumnWidth, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:TjPropertyGrid}}}" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding DisplayName}"
+                           ToolTip="{Binding Description}"
+                           VerticalAlignment="Center"
+                           Margin="4,0,6,0"
+                           TextTrimming="CharacterEllipsis" />
+                <Grid Grid.Column="1">
+                    <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                             VerticalContentAlignment="Center">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EditorKind}" Value="Text">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                    <CheckBox IsChecked="{Binding Value, Mode=TwoWay, Converter={StaticResource TjObjectToBoolConverter}}"
+                              VerticalAlignment="Center">
+                        <CheckBox.Style>
+                            <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EditorKind}" Value="Boolean">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
+                    <local:TjComboBox ItemsSource="{Binding EnumValues}"
+                                      SelectedItem="{Binding Value, Mode=TwoWay}">
+                        <local:TjComboBox.Style>
+                            <Style TargetType="{x:Type local:TjComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EditorKind}" Value="Enum">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </local:TjComboBox.Style>
+                    </local:TjComboBox>
+                    <local:TjIntegerUpDown Value="{Binding Value, Mode=TwoWay, Converter={StaticResource TjObjectToIntConverter}}"
+                                           Minimum="-2147483648"
+                                           Maximum="2147483647">
+                        <local:TjIntegerUpDown.Style>
+                            <Style TargetType="{x:Type local:TjIntegerUpDown}" BasedOn="{StaticResource {x:Type local:TjIntegerUpDown}}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EditorKind}" Value="Integer">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </local:TjIntegerUpDown.Style>
+                    </local:TjIntegerUpDown>
+                    <local:TjDoubleUpDown Value="{Binding Value, Mode=TwoWay, Converter={StaticResource TjObjectToDoubleConverter}}">
+                        <local:TjDoubleUpDown.Style>
+                            <Style TargetType="{x:Type local:TjDoubleUpDown}" BasedOn="{StaticResource {x:Type local:TjDoubleUpDown}}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EditorKind}" Value="Double">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </local:TjDoubleUpDown.Style>
+                    </local:TjDoubleUpDown>
+                    <local:TjColorPicker SelectedColor="{Binding Value, Mode=TwoWay, Converter={StaticResource TjObjectToColorConverter}}">
+                        <local:TjColorPicker.Style>
+                            <Style TargetType="{x:Type local:TjColorPicker}" BasedOn="{StaticResource {x:Type local:TjColorPicker}}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EditorKind}" Value="Color">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </local:TjColorPicker.Style>
+                    </local:TjColorPicker>
+                    <ToggleButton IsChecked="{Binding IsExpanded, Mode=TwoWay}"
+                                  HorizontalContentAlignment="Left">
+                        <ToggleButton.Style>
+                            <Style TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EditorKind}" Value="Expandable">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ToggleButton.Style>
+                        <TextBlock Text="{Binding ValueText}" />
+                    </ToggleButton>
+                    <TextBlock Text="{Binding ValueText}"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource TjTextMuted}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EditorKind}" Value="ReadOnly">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Children}"
+                          ItemTemplate="{StaticResource TjPropertyItemTemplate}"
+                          Margin="18,0,0,0">
+                <ItemsControl.Style>
+                    <Style TargetType="ItemsControl">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ItemsControl.Style>
+            </ItemsControl>
+        </StackPanel>
+    </DataTemplate>
+
+    <Style TargetType="{x:Type local:TjPropertyGrid}">
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource TjBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type local:TjPropertyGrid}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="6">
+                        <Grid Margin="{TemplateBinding Padding}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition />
+                                <RowDefinition Height="5" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="6,2,0,4"
+                                        Visibility="{Binding ShowTitle, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Text="{TemplateBinding SelectedObjectTypeName}"
+                                           FontWeight="Bold" />
+                                <TextBlock Text="{TemplateBinding SelectedObjectName}"
+                                           Margin="5,0,0,0" />
+                            </StackPanel>
+                            <Grid x:Name="toolsContainer"
+                                  Grid.Row="1"
+                                  Margin="4,0,4,4"
+                                  Background="{DynamicResource TjSurfaceMuted}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid x:Name="sortButtonContainer"
+                                      Margin="4"
+                                      Visibility="{Binding ShowSortOptions, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <StackPanel Orientation="Horizontal"
+                                                Margin="1">
+                                        <RadioButton IsChecked="{Binding IsCategorized, RelativeSource={RelativeSource TemplatedParent}}"
+                                                     VerticalAlignment="Center"
+                                                     Style="{StaticResource OptionsToggleButtonStyle}"
+                                                     ToolTip="Categorized">
+                                            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconCategorize}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                        </RadioButton>
+                                        <RadioButton IsChecked="{Binding IsCategorized, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource TjInverseBoolConverter}, Mode=OneWay}"
+                                                     VerticalAlignment="Center"
+                                                     Style="{StaticResource OptionsToggleButtonStyle}"
+                                                     ToolTip="Alphabetical">
+                                            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconSortAZ}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                        </RadioButton>
+                                    </StackPanel>
+                                </Grid>
+                                <Border x:Name="searchBoxContainer"
+                                        Grid.Column="1"
+                                        Margin="4,4,0,4"
+                                        Background="{DynamicResource TjControlBackground}"
+                                        BorderBrush="{DynamicResource TjBorder}"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Visibility="{Binding ShowSearchBox, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <!-- BorderThickness 0: the searchBoxContainer
+                                             border around this box is the visible
+                                             frame, so the filter box itself draws
+                                             none (its themed focus ring still shows
+                                             on keyboard focus). The old local
+                                             TargetType=Control style that toggled
+                                             BorderThickness on hover is gone now
+                                             that WatermarkTextBox has a themed
+                                             style in App.xaml. (TJRitz fork,
+                                             2026-12-01) -->
+                                        <local:TjWatermarkTextBox x:Name="_txtFilter"
+                                                                Background="{DynamicResource TjControlBackground}"
+                                                                BorderThickness="0"
+                                                                Text="{Binding Filter, RelativeSource={RelativeSource TemplatedParent}, UpdateSourceTrigger=PropertyChanged}"
+                                                                Watermark="{TemplateBinding FilterWatermark}"
+                                                                Foreground="{DynamicResource TjText}"
+                                                                SelectionBrush="{DynamicResource TjSelection}" />
+                                        <Button Grid.Column="1"
+                                                Command="{Binding ClearFilterCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                                                Style="{StaticResource ClearFilterButtonStyle}"
+                                                HorizontalAlignment="Left">
+                                            <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconClearFilter}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                            <Grid Grid.Row="2"
+                                  Background="{DynamicResource TjBackground}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl x:Name="PART_PropertyItemsControl"
+                                                             IsTabStop="False"
+                                                             Focusable="False"
+                                                             Background="{DynamicResource TjBackground}"
+                                                             VerticalAlignment="Top"
+                                                             ItemTemplate="{StaticResource TjPropertyItemTemplate}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <VirtualizingStackPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.GroupStyle>
+                                            <GroupStyle>
+                                                <GroupStyle.ContainerStyle>
+                                                    <Style TargetType="{x:Type GroupItem}">
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate>
+                                                                    <Border Background="{TemplateBinding Background}"
+                                                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                                                            BorderThickness="{TemplateBinding BorderThickness}">
+                                                                        <Expander Header="{Binding Name}"
+                                                                                  Style="{StaticResource ExpanderStyle}"
+                                                                                  IsExpanded="True">
+                                                                            <ItemsPresenter />
+                                                                        </Expander>
+                                                                    </Border>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </GroupStyle.ContainerStyle>
+                                            </GroupStyle>
+                                        </ItemsControl.GroupStyle>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <Thumb x:Name="PART_DragThumb"
+                                       HorizontalAlignment="Left"
+                                       Width="5"
+                                       Margin="6,0,0,0"
+                                       Cursor="SizeWE">
+                                    <Thumb.Template>
+                                        <ControlTemplate>
+                                            <Border Background="Transparent" />
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Grid>
+                            <GridSplitter Height="3"
+                                          ResizeDirection="Rows"
+                                          Grid.Row="3"
+                                          Background="{DynamicResource TjBorder}"
+                                          HorizontalAlignment="Stretch"
+                                          Visibility="{Binding ShowSummary, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            <StackPanel Grid.Row="4"
+                                        Margin="0,0,0,5"
+                                        Visibility="{Binding ShowSummary, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Padding="2 2 2 0"
+                                           FontWeight="Bold"
+                                           Text="{Binding SelectedPropertyItem.DisplayName, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <TextBlock Padding="5 2 2 0"
+                                           TextWrapping="WrapWithOverflow"
+                                           Text="{Binding SelectedPropertyItem.Description, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition SourceName="searchBoxContainer"
+                                           Property="Visibility"
+                                           Value="Collapsed" />
+                                <Condition SourceName="sortButtonContainer"
+                                           Property="Visibility"
+                                           Value="Collapsed" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="toolsContainer"
+                                    Property="Visibility"
+                                    Value="Collapsed" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Background"
+                Value="{DynamicResource TjSurface}" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource TjText}" />
+    </Style>
+</ResourceDictionary>

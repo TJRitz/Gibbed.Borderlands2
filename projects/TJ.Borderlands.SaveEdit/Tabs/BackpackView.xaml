@@ -1,0 +1,469 @@
+<!--
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty. In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would
+ *    be appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not
+ *    be misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source
+ *    distribution.
+ */
+-->
+<UserControl x:Class="TJ.Borderlands.SaveEdit.BackpackView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:gi="clr-namespace:TJ.Borderlands.GameInfo;assembly=TJ.Borderlands.GameInfo"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:TJ.Borderlands.SaveEdit"
+             mc:Ignorable="d"
+             d:DesignWidth="720"
+             d:DesignHeight="480">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background"
+                    Value="White" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <UserControl.Resources>
+        <local:WidthMinusConverter x:Key="WidthMinusConverter" />
+        <!-- Grouped 2026-11-30 (TJRitz fork): two levels — Weapons /
+             Items / Equipped on top, then the kind inside (pistols,
+             SMGs, assault rifles... / shields, grenade mods, class
+             mods...). The groups are sorted by their order properties,
+             not by first appearance, so the sections always come out in
+             the same order; inside a section the slots stay in save
+             order (the sort is stable). Display-only: the Slots
+             collection itself is never reordered, so saving keeps the
+             original order. -->
+        <CollectionViewSource x:Key="SlotCollectionViewSource"
+                              Source="{Binding Path=Slots}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="DisplayGroup" />
+                <PropertyGroupDescription PropertyName="DisplayCategory" />
+            </CollectionViewSource.GroupDescriptions>
+            <CollectionViewSource.SortDescriptions>
+                <scm:SortDescription PropertyName="DisplayGroupOrder" />
+                <scm:SortDescription PropertyName="DisplayCategoryOrder" />
+            </CollectionViewSource.SortDescriptions>
+        </CollectionViewSource>
+        <!-- Add All panel buttons: a ToggleButton + StaysOpen popup, not a
+             dropdown button — a dropdown button closes when a ComboBox
+             inside it opens its own popup, so the panel kept snapping
+             shut while picking. The buttons use the themed ToggleButton
+             style (promoted from the local AddAllToggleButtonStyle into
+             the theme dictionaries 2026-12-01); ToolBar.ToggleButtonStyleKey
+             gives them the toolbar sizing (Height 40, centred) and the
+             checked state shows the pressed face while a panel is open. -->
+        <!-- Compact toolbar buttons (Terry, 2026-12-04): smaller
+             padding so the whole toolbar fits on one row. -->
+        <Style TargetType="Button"
+               BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="6,3" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="ComboBox"
+               BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="Padding" Value="6,3" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="{x:Type local:TjDropDownButton}"
+               BasedOn="{StaticResource {x:Type local:TjDropDownButton}}">
+            <Setter Property="MinWidth" Value="150" />
+            <Setter Property="Padding" Value="6,3" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel Background="{DynamicResource TjBackground}">
+        <!-- Slim panel title (2026-12-05): the eight action buttons
+             moved to the unified bar over both panels
+             (InventorySectionView); the panel keeps its name and
+             its list. The accent border in the section view marks
+             the active panel. -->
+        <Border DockPanel.Dock="Top"
+                Margin="4,4,4,0"
+                Padding="8,4"
+                CornerRadius="6"
+                BorderThickness="1"
+                Background="{DynamicResource TjSurface}"
+                BorderBrush="{DynamicResource TjBorder}">
+            <TextBlock Text="Backpack"
+                       FontSize="14"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource TjText}" />
+        </Border>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{Binding Path=ListColumnWidth}" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="{Binding Path=DetailsColumnWidth}" />
+            </Grid.ColumnDefinitions>
+            <ListView x:Name="SlotList"
+                      Grid.Column="0"
+                      Style="{StaticResource {x:Type ListView}}"
+                      Background="{DynamicResource TjBackground}"
+                      ItemsSource="{Binding Source={StaticResource SlotCollectionViewSource}}"
+                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                      SelectedValue="{Binding Path=SelectedSlot}"
+                      SelectionMode="Extended"
+                      MaxHeight="{Binding Path=ActualHeight, RelativeSource={RelativeSource AncestorType={x:Type Grid}}}" local:TjMessage.Attach="[Event KeyDown] = [Action OnBackpackKeyDown($eventArgs)]; [Event SelectionChanged] = [Action OnSlotsSelectionChanged($eventArgs)];">
+                <!-- Forced dark template (2026-11-30): the default ListView
+                     template renders a white empty panel when no save is
+                     loaded. This template guarantees the panel matches the
+                     theme background. -->
+                <ListView.Template>
+                    <ControlTemplate TargetType="{x:Type ListView}">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3">
+                            <!-- Scroll fix 2026-11-30, round 2: setting the
+                                 template ScrollViewer's Vertical=Auto /
+                                 CanContentScroll=True was not enough — the
+                                 list still showed no bar and the wheel did
+                                 nothing at runtime, because the template
+                                 ScrollViewer was sized to its full content
+                                 and never had anything to scroll. Two
+                                 changes: (1) CanContentScroll=False, so the
+                                 ScrollViewer scrolls by pixels instead of
+                                 asking the net40 VirtualizingStackPanel to
+                                 scroll logically through the groups — on
+                                 net40 grouping disables virtualization and
+                                 its logical scrolling never reports an
+                                 extent. 244 rows realized is nothing.
+                                 (2) MaxHeight on the ListView bound to the
+                                 parent Grid's ActualHeight, so the list can
+                                 never grow taller than its cell however its
+                                 ancestors measure it.
+                                 Round 3 (2026-12-01): CanContentScroll=False
+                                 is now only the .NET Framework 4.0 fallback.
+                                 GroupedListVirtualization (see
+                                 Helpers/GroupedListVirtualization.cs) flips
+                                 this ScrollViewer to CanContentScroll=True
+                                 at runtime when grouped virtualization is
+                                 available (.NET Framework 4.5+, i.e. 4.8 on
+                                 Windows 10/11), so only the rows on screen
+                                 are built instead of all 244+. -->
+                            <ScrollViewer x:Name="PART_ScrollViewer"
+                                          VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          CanContentScroll="False"
+                                          Focusable="False">
+                                <ItemsPresenter />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </ListView.Template>
+                <ListView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ListView.ItemsPanel>
+                <!-- Keyboard shortcuts (Modified 2026-11-29, finished
+                     2026-12-01): two layers, both scoped to this list.
+                     Plain C / D / B / Delete run the bulk actions on
+                     BulkTargets — a real multi-selection first, then
+                     the ticked slots, then the selected slot. The
+                     Ctrl versions (Ctrl+C / Ctrl+D / Ctrl+B /
+                     Ctrl+Delete) run the selected-slot actions on
+                     SelectionTargets — the multi-selection or the
+                     selected slot, ticks ignored; those are what the
+                     right-click menu does, and the menu shows them.
+                     The plain keys only fire while the list has focus,
+                     and every action also bails out if a text field
+                     has focus, so they never steal keys while typing.
+                     NOTE: WPF KeyGesture does not allow a bare letter
+                     key (None+C throws at startup), so C / D / B are
+                     handled from KeyDown in the ViewModel. Delete and
+                     the Ctrl layer are KeyBindings installed by the
+                     view's code-behind on Loaded (they used to be
+                     [Shortcut] attaches here; moved 2026-12-01 so
+                     nothing shortcut-related runs while the view is
+                     being created). The full list is in Settings. -->
+                
+                <ListView.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="True">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="15"
+                                                               FontWeight="Bold">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                        <GroupStyle.Panel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </GroupStyle.Panel>
+                    </GroupStyle>
+                    <!-- Second level: the kind inside Weapons / Items /
+                         Equipped — pistols, SMGs, assault rifles... /
+                         shields, grenade mods, class mods... Indented one
+                         step and a touch smaller than the top level.
+                         Expanded by default, like the top level. -->
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Margin" Value="12,0,0,0" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate>
+                                            <Expander IsExpanded="True">
+                                                <Expander.Header>
+                                                    <TextBlock FontSize="13"
+                                                               FontWeight="Bold">
+                                                        <Run Text="{Binding Path=Name, Mode=OneWay}" />
+                                                        <Run Text=" (" />
+                                                        <Run Text="{Binding Path=ItemCount, Mode=OneWay}" />
+                                                        <Run Text=")" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                        <GroupStyle.Panel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </GroupStyle.Panel>
+                    </GroupStyle>
+                </ListView.GroupStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Grid.Column="0" IsChecked="{Binding Path=IsTicked, Mode=TwoWay}"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,4,0"
+                                      ToolTip="Tick to select this slot for bulk actions and targeted sync" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                                       Margin="0,0,4,0">
+                                <Run Text="{Binding Path=Index, Mode=OneWay}" />
+                                <Run Text="." />
+                            </TextBlock>
+                            <!-- Black-rarity highlight (2026-12-01): the
+                                 warning triangle and the name style live
+                                 in App.xaml (TjBlackRarityIconStyle /
+                                 TjBlackRarityNameStyle). Both stay inert
+                                 unless the slot fails the sanity check
+                                 and the Settings highlight toggle is on,
+                                 so sane rows render exactly as before. -->
+                            <Path Grid.Column="2" Style="{StaticResource TjBlackRarityIconStyle}"
+                                  Data="{StaticResource TjIconWarning}"
+                                  Margin="0,0,4,0" />
+                            <TextBlock Grid.Column="3" Text="{Binding Path=DisplayName}"
+                                       Style="{StaticResource TjBlackRarityNameStyle}"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+                <ListView.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem local:TjMessage.Attach="CopySelectedSlotCode">
+                            <MenuItem.Icon>
+                                <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconCopy}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+                            </MenuItem.Icon>
+                            <MenuItem.Header>Copy Code</MenuItem.Header>
+                            <MenuItem.InputGestureText>Ctrl+C</MenuItem.InputGestureText>
+                            
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem local:TjMessage.Attach="DuplicateSelectedSlot">
+                            <MenuItem.Icon>
+                                <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconDuplicate}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+                            </MenuItem.Icon>
+                            <MenuItem.Header>Duplicate</MenuItem.Header>
+                            <MenuItem.InputGestureText>Ctrl+D</MenuItem.InputGestureText>
+                            
+                        </MenuItem>
+                        <MenuItem local:TjMessage.Attach="BankSelectedSlot">
+                            <MenuItem.Icon>
+                                <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconBank}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+                            </MenuItem.Icon>
+                            <MenuItem.Header>Bank</MenuItem.Header>
+                            <MenuItem.InputGestureText>Ctrl+B</MenuItem.InputGestureText>
+                            
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem local:TjMessage.Attach="DeleteSelectedSlot">
+                            <MenuItem.Icon>
+                                <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconDelete}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+                            </MenuItem.Icon>
+                            <MenuItem.Header>Delete</MenuItem.Header>
+                            <MenuItem.InputGestureText>Ctrl+Delete</MenuItem.InputGestureText>
+                            
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="Tip: C / D / B / Delete act on ticked slots"
+                                  IsEnabled="False" />
+                    </ContextMenu>
+                </ListView.ContextMenu>
+            </ListView>
+            <GridSplitter Grid.Column="1"
+                          Width="6"
+                          ResizeDirection="Columns"
+                          ResizeBehavior="PreviousAndNext">
+                <GridSplitter.Style>
+                    <!-- BasedOn keeps the theme splitter style (divider
+                         channel + grip); without it this local style
+                         dropped the theme and the splitter rendered
+                         stock white (Terry's 1.4.2 report). -->
+                    <Style TargetType="GridSplitter"
+                           BasedOn="{StaticResource {x:Type GridSplitter}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path=UseOverlayDetails}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </GridSplitter.Style>
+            </GridSplitter>
+            <Grid Grid.Column="2">
+                <DockPanel>
+                <!-- Stat card footer (Terry, 2026-12-04): always
+                     visible under the editor on the single
+                     Backpack/Bank screens; in the combined view
+                     the center card carries it instead. -->
+                <Border DockPanel.Dock="Bottom"
+                        Margin="4,4,4,4"
+                        Padding="10"
+                        Background="{DynamicResource TjSurface}"
+                        BorderBrush="{DynamicResource TjBorder}"
+                        BorderThickness="1"
+                        CornerRadius="6">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=SelectedSlot}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel>
+                        <TextBlock FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TjAccent}">
+                            <Run Text="Stat Card — " />
+                            <Run Text="{Binding Path=SelectedSlot.DisplayName, Mode=OneWay}" />
+                        </TextBlock>
+                        <ScrollViewer MaxHeight="220"
+                                      VerticalScrollBarVisibility="Auto"
+                                      Margin="0,6,0,0">
+                            <ItemsControl ItemsSource="{Binding Path=SelectedSlot.StatLines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="104" />
+                                                <ColumnDefinition Width="74" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding Path=Label}"
+                                                       Foreground="{DynamicResource TjTextMuted}" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Path=Value}"
+                                                       TextWrapping="Wrap"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TjText}" />
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding Path=Detail}"
+                                                       Foreground="{DynamicResource TjTextMuted}"
+                                                       TextWrapping="Wrap" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock Text="{Binding Path=SelectedSlot.StatNote}"
+                                   Foreground="{DynamicResource TjTextMuted}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,6,0,0" />
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,8,0,0">
+                            <Button Content="Apply Best Legal Build"
+                                    HorizontalAlignment="Left"
+                                    Visibility="{Binding Path=SelectedSlot.ShowGodRoll, Converter={StaticResource BooleanToVisibilityConverter1}, FallbackValue=Collapsed}" local:TjMessage.Attach="ApplyBestLegalBuild">
+                                
+                            </Button>
+                            <Button Content="Parts Guide"
+                                    Margin="8,0,0,0"
+                                    HorizontalAlignment="Left" local:TjMessage.Attach="OpenPartsGuide">
+                                
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <ScrollViewer Padding="4"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <!-- 1.4.1: hosted explicitly via SectionHost so a
+                         detail-view failure lands on the error card
+                         instead of an unhandled dialog. -->
+                    <ContentControl x:Name="SelectedSlotHost" />
+                </ScrollViewer>
+                </DockPanel>
+                <TextBlock Text="Select an item to see and edit its parts."
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"
+                           Margin="12"
+                           Foreground="{DynamicResource TjText}"
+                           Opacity="0.55">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=SelectedSlot}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</UserControl>

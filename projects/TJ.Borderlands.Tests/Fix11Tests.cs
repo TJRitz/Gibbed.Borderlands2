@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Gibbed.Borderlands2.SaveEdit;
+using TJ.Borderlands.SaveEdit;
 using Newtonsoft.Json.Linq;
 
 internal static partial class Program
@@ -562,7 +562,7 @@ internal static partial class Program
               modsVm.Contains("public void Bl1RestoreMoveInFfyl()") &&
               modsVm.Contains("Bl1MoveInFfylStatusText"),
             "move in ffyl: view-model actions wired");
-        var csproj = File.ReadAllText(saveEditRoot + "/Gibbed.Borderlands2.SaveEdit.csproj");
+        var csproj = File.ReadAllText(saveEditRoot + "/TJ.Borderlands.SaveEdit.csproj");
         Check(csproj.Contains("Resources\\MoveInFFYL\\__init__.py") &&
               csproj.Contains("Resources\\MoveInFFYL\\pyproject.toml"),
             "move in ffyl: mod sources embedded by the project");

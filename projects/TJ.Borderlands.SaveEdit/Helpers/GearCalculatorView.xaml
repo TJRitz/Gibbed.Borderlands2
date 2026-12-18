@@ -1,0 +1,15 @@
+﻿<UserControl x:Class="TJ.Borderlands.SaveEdit.GearCalculatorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:TJ.Borderlands.SaveEdit"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             mc:Ignorable="d">
+    <StackPanel Orientation="Horizontal">
+        <TextBlock>
+            <Hyperlink NavigateUri="http://thegearcalculator.appspot.com/"
+                       local:TjHyperlinkExtensions.IsExternal="true">duncanfogg's Gear Calculator</Hyperlink> (<Hyperlink NavigateUri="http://forums.gearboxsoftware.com/showthread.php?t=192473"
+                                                                                                                      local:TjHyperlinkExtensions.IsExternal="true">Thread</Hyperlink>)
+        </TextBlock>
+    </StackPanel>
+</UserControl>

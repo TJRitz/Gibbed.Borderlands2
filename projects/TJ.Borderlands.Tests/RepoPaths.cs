@@ -26,7 +26,7 @@ internal static class RepoPaths
 
     internal static string SaveEditRoot
     {
-        get { return Path.Combine(Root, "projects", "Gibbed.Borderlands2.SaveEdit"); }
+        get { return Path.Combine(Root, "projects", "TJ.Borderlands.SaveEdit"); }
     }
 
     private static string FindRoot()
