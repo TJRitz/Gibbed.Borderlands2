@@ -311,7 +311,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 }
 
                 entry.CharacterName = save.CharacterName;
-                entry.CharacterClass = GameInfo.Bl1.Bl1Data.ClassDisplayName(save.PlayerClass);
+                entry.CharacterClass = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ClassDisplayName(save.PlayerClass);
                 entry.Level = save.Level;
                 entry.PlatformName = save.IsEnhanced == true ? "GOTY Enhanced" : "Original GOTY";
                 // The two editions keep separate save homes and
@@ -327,7 +327,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     if (weapon.EquipSlot >= 1 && weapon.EquipSlot <= 4)
                     {
-                        entry.EquippedWeapons.Add(GameInfo.Bl1.Bl1Data.ObjectDisplayName(
+                        entry.EquippedWeapons.Add(TJ.Borderlands.GameInfo.Bl1.Bl1Data.ObjectDisplayName(
                             weapon.Prefix, weapon.Title, weapon.Type));
                     }
                 }
@@ -336,7 +336,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     if (item.EquipSlot == 1)
                     {
-                        entry.EquippedGear.Add(GameInfo.Bl1.Bl1Data.ObjectDisplayName(
+                        entry.EquippedGear.Add(TJ.Borderlands.GameInfo.Bl1.Bl1Data.ObjectDisplayName(
                             item.Prefix, item.Title, item.Type));
                     }
                 }

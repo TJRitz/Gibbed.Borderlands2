@@ -557,7 +557,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // (deliberately empty) BL1 GameInfoSet.
                 if (GameModules.Current.Kind == GameKind.Borderlands1)
                 {
-                    return GameInfo.Bl1.Bl1Data.NewCharacterClasses;
+                    return TJ.Borderlands.GameInfo.Bl1.Bl1Data.NewCharacterClasses;
                 }
 
                 return InfoManager.PlayerClasses.Items
@@ -1753,7 +1753,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             };
 
             TJ.Borderlands.SaveFormats.WillowTwo.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
-                saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
+                saveFile.SaveGame, saveFile.Game == TJ.Borderlands.GameInfo.GameKind.PreSequel);
 
             this.General.ImportData(saveFile.SaveGame, saveFile.Platform);
             this.Character.ImportData(saveFile.SaveGame);
@@ -2150,7 +2150,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         this.ApplyDetectedGame(saveFile);
 
                         TJ.Borderlands.SaveFormats.WillowTwo.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
-                            saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
+                            saveFile.SaveGame, saveFile.Game == TJ.Borderlands.GameInfo.GameKind.PreSequel);
 
                         this.General.ImportData(saveFile.SaveGame, saveFile.Platform);
                         this.Character.ImportData(saveFile.SaveGame);
@@ -2341,7 +2341,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this.ApplyDetectedGame(saveFile);
 
                     TJ.Borderlands.SaveFormats.WillowTwo.SaveExpansion.ExtractExpansionSavedataFromUnloadableItemData(
-                        saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
+                        saveFile.SaveGame, saveFile.Game == TJ.Borderlands.GameInfo.GameKind.PreSequel);
 
                     this.General.ImportData(saveFile.SaveGame, saveFile.Platform);
                     this.Character.ImportData(saveFile.SaveGame);
@@ -3099,12 +3099,12 @@ namespace Gibbed.Borderlands2.SaveEdit
                         fileName.IndexOf("BorderlandsPreSequel",
                                          StringComparison.OrdinalIgnoreCase) >= 0)
                     {
-                        profileKind = GameInfo.GameKind.PreSequel;
+                        profileKind = TJ.Borderlands.GameInfo.GameKind.PreSequel;
                     }
                     else if (fileName.IndexOf("Borderlands 2",
                                               StringComparison.OrdinalIgnoreCase) >= 0)
                     {
-                        profileKind = GameInfo.GameKind.Borderlands2;
+                        profileKind = TJ.Borderlands.GameInfo.GameKind.Borderlands2;
                     }
 
                     this.Profile.ImportData(profileFile.Profile, profileKind);
@@ -3370,12 +3370,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             using (var buffer = new MemoryStream())
             {
                 TJ.Borderlands.SaveFormats.WillowTwo.SaveExpansion.AddExpansionSavedataToUnloadableItemData(
-                    saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
+                    saveFile.SaveGame, saveFile.Game == TJ.Borderlands.GameInfo.GameKind.PreSequel);
                 saveFile.Platform = platform;
                 saveFile.Serialize(buffer);
                 TJ.Borderlands.SaveFormats.WillowTwo.SaveExpansion
                            .ExtractExpansionSavedataFromUnloadableItemData(
-                               saveFile.SaveGame, saveFile.Game == GameInfo.GameKind.PreSequel);
+                               saveFile.SaveGame, saveFile.Game == TJ.Borderlands.GameInfo.GameKind.PreSequel);
                 return buffer.ToArray();
             }
         }

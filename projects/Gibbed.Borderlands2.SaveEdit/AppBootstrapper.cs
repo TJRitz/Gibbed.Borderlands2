@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -123,7 +123,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 ThemeManager.ApplyCurrentTheme();
 
                 base.OnStartup(sender, e);
-                GameInfo.InfoManager.Touch();
+                TJ.Borderlands.GameInfo.InfoManager.Touch();
 
                 // Added 2026-12-06 (1.4.1): scan the mod
                 // libraries in the background at startup

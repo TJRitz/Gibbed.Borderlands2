@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -25,15 +25,15 @@ namespace Gibbed.Borderlands2.SaveEdit
     public class ItemTypeFilter
     {
         private readonly string _DisplayName;
-        private readonly GameInfo.ItemType _Value;
-        private readonly GameInfo.ItemType _SecondValue;
+        private readonly TJ.Borderlands.GameInfo.ItemType _Value;
+        private readonly TJ.Borderlands.GameInfo.ItemType _SecondValue;
 
-        public ItemTypeFilter(string displayName, GameInfo.ItemType value)
-            : this(displayName, value, GameInfo.ItemType.Unknown)
+        public ItemTypeFilter(string displayName, TJ.Borderlands.GameInfo.ItemType value)
+            : this(displayName, value, TJ.Borderlands.GameInfo.ItemType.Unknown)
         {
         }
 
-        public ItemTypeFilter(string displayName, GameInfo.ItemType value, GameInfo.ItemType secondValue)
+        public ItemTypeFilter(string displayName, TJ.Borderlands.GameInfo.ItemType value, TJ.Borderlands.GameInfo.ItemType secondValue)
         {
             this._DisplayName = displayName;
             this._Value = value;
@@ -45,12 +45,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._DisplayName; }
         }
 
-        public GameInfo.ItemType Value
+        public TJ.Borderlands.GameInfo.ItemType Value
         {
             get { return this._Value; }
         }
 
-        public GameInfo.ItemType SecondValue
+        public TJ.Borderlands.GameInfo.ItemType SecondValue
         {
             get { return this._SecondValue; }
         }

@@ -2220,8 +2220,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                return GameInfo.InfoManager.CurrentGame ==
-                       GameInfo.GameKind.PreSequel
+                return TJ.Borderlands.GameInfo.InfoManager.CurrentGame ==
+                       TJ.Borderlands.GameInfo.GameKind.PreSequel
                     ? "TPS"
                     : "BL2";
             }

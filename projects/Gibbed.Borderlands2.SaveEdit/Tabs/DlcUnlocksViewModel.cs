@@ -58,7 +58,7 @@ using System.ComponentModel;
 using System.ComponentModel.Composition;
 using System.Linq;
 using Caliburn.Micro;
-// GameInfo types are fully qualified (GameInfo.*) because GameInfo
+// GameInfo types are fully qualified (TJ.Borderlands.GameInfo.*) because GameInfo
 // and WillowTwoSave both define a MissionStatus; importing both
 // namespaces would make MissionStatus ambiguous.
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
@@ -160,7 +160,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public bool IsPreSequel
         {
-            get { return GameInfo.InfoManager.CurrentGame == GameInfo.GameKind.PreSequel; }
+            get { return TJ.Borderlands.GameInfo.InfoManager.CurrentGame == TJ.Borderlands.GameInfo.GameKind.PreSequel; }
         }
 
         // Shown when only profile.bin is open: the save-side buttons
@@ -233,7 +233,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return this._Profile != null &&
                        this._Profile.IsLoaded == true &&
                        this._Profile.GameKind ==
-                           GameInfo.InfoManager.CurrentGame;
+                           TJ.Borderlands.GameInfo.InfoManager.CurrentGame;
             }
         }
 
@@ -351,7 +351,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             this._Cards.Clear();
 
-            var packages = GameInfo.InfoManager.DownloadablePackages.Items
+            var packages = TJ.Borderlands.GameInfo.InfoManager.DownloadablePackages.Items
                 .Select(kv => kv.Value)
                 .Where(p => p != null && p.Id != 0)
                 .GroupBy(p => p.Id)
@@ -723,13 +723,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         internal class DlcCardViewModel : PropertyChangedBase
         {
             private readonly DlcUnlocksViewModel _Parent;
-            private readonly GameInfo.DownloadablePackageDefinition _Package;
+            private readonly TJ.Borderlands.GameInfo.DownloadablePackageDefinition _Package;
             private readonly int _StationTotal;
             private readonly int _CustomizationCount;
             private readonly List<string> _ClassNames;
 
             public DlcCardViewModel(
-                DlcUnlocksViewModel parent, GameInfo.DownloadablePackageDefinition package)
+                DlcUnlocksViewModel parent, TJ.Borderlands.GameInfo.DownloadablePackageDefinition package)
             {
                 this._Parent = parent;
                 this._Package = package;
@@ -740,13 +740,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                         string.Equals(t.Group, package.DisplayName,
                                       StringComparison.OrdinalIgnoreCase) == true);
 
-                this._CustomizationCount = GameInfo.InfoManager.Customizations.Items
+                this._CustomizationCount = TJ.Borderlands.GameInfo.InfoManager.Customizations.Items
                     .Select(kv => kv.Value)
                     .Count(c => c != null && c.DLC != null &&
                                 c.DLC.Package != null &&
                                 c.DLC.Package.Id == package.Id);
 
-                this._ClassNames = GameInfo.InfoManager.PlayerClasses.Items
+                this._ClassNames = TJ.Borderlands.GameInfo.InfoManager.PlayerClasses.Items
                     .Select(kv => kv.Value)
                     .Where(pc => pc != null && pc.DLC != null &&
                                  pc.DLC.Package != null &&

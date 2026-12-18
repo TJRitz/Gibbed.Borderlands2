@@ -1,6 +1,6 @@
 // Added 2026-12-05 (TJRitz fork): real in-game skill icons on
 // the skill tiles. Icons ship as three sprite sheets (one per
-// game) plus a code -> rectangle map, embedded in GameInfo.
+// game) plus a code -> rectangle map, embedded in TJ.Borderlands.GameInfo.
 // Coverage is complete: BL1 88/88, BL2 202/202, TPS 219/219
 // (verified against the games' skill tables). Unknown codes
 // (modded skills) return null and the tile simply shows no
