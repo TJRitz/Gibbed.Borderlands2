@@ -45,7 +45,15 @@ namespace TJ.Borderlands.SaveEdit
 {
     public static class AutoUpdater
     {
+        // Repository rename bridge: the repository now lives under
+        // TJ's own name. New builds ask the new address first and
+        // fall back to the old one; already-shipped builds ask only
+        // the old address, which GitHub redirects to the new
+        // repository, and TjHttp follows redirects — so no installed
+        // editor is stranded by the rename.
         public const string LatestReleaseUrl =
+            "https://api.github.com/repos/TJRitz/TJ.Borderlands.SaveEditor/releases/latest";
+        public const string LegacyLatestReleaseUrl =
             "https://api.github.com/repos/TJRitz/Gibbed.Borderlands2/releases/latest";
 
         // The exe attached to every release by .github/workflows/build.yml.
@@ -89,8 +97,14 @@ namespace TJ.Borderlands.SaveEdit
             {
                 string ignored;
                 string json = TjHttp.GetText(LatestReleaseUrl, 1024 * 1024, 10000,
-                    "TJRitz-Borderlands2-SaveEdit", "application/vnd.github.v3+json",
+                    "TJRitz-Borderlands-SaveEditor", "application/vnd.github.v3+json",
                     out ignored);
+                if (json == null)
+                {
+                    json = TjHttp.GetText(LegacyLatestReleaseUrl, 1024 * 1024, 10000,
+                        "TJRitz-Borderlands-SaveEditor", "application/vnd.github.v3+json",
+                        out ignored);
+                }
                 if (json == null)
                 {
                     return null;
