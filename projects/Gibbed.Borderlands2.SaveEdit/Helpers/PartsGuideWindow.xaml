@@ -49,7 +49,7 @@
                     <Button Content="{Binding Path=Label}"
                             Margin="0,0,6,6"
                             Padding="10,4"
-                            c:Action.TargetWithoutContext="{Binding Path=DataContext, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                            local:TjMessage.Target="{Binding Path=DataContext, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
                             local:TjMessage.Attach="[Event Click] = [Action SelectSlot($dataContext)]">
                         <Button.Style>
                             <Style TargetType="Button"
@@ -179,7 +179,7 @@
                             <DataTemplate>
                                 <Button Margin="0,0,6,6"
                                         Padding="4"
-                                        c:Action.TargetWithoutContext="{Binding Path=DataContext, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                        local:TjMessage.Target="{Binding Path=DataContext, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
                                         local:TjMessage.Attach="[Event Click] = [Action SelectVariant($dataContext)]">
                                     <Button.Style>
                                         <Style TargetType="Button"

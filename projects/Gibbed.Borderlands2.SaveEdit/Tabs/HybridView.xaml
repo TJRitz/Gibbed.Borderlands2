@@ -17,7 +17,7 @@
         <local:WidthMinusConverter x:Key="WidthMinusConverter" />
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     </UserControl.Resources>
-    <Grid>
+    <Grid local:TjMessage.Attach="[Shortcut Control+C] = [Action CopyCode]">
         <!-- Ctrl+C copies the hybrid's BL2 code, like the Copy Code
              button. The Grid is not focusable, so the Gearbox
              InputBindingTrigger registers this on the window while
@@ -25,7 +25,7 @@
              pattern as Ctrl+V (PasteCode) on the Backpack/Bank
              DockPanels. CopyCode guards the number boxes: while a
              text field has focus it re-dispatches a native Copy, so
-             copying digits out of a number box still works. -- local:TjMessage.Attach="[Shortcut Control+C] = [Action CopyCode]">
+             copying digits out of a number box still works. -->
         
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
