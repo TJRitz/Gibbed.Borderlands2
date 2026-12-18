@@ -32,7 +32,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:cal="http://www.caliburnproject.org"
              mc:Ignorable="d">
@@ -202,7 +201,7 @@
                                 <TextBlock Grid.Column="0"
                                            VerticalAlignment="Center"
                                            Text="{Binding Path=Name, Mode=OneWay}" />
-                                <xctk:DoubleUpDown Grid.Column="1"
+                                <local:TjDoubleUpDown Grid.Column="1"
                                                    Margin="6,0"
                                                    Width="130"
                                                    Minimum="0"
@@ -215,7 +214,7 @@
                                 <TextBlock Grid.Column="2"
                                            VerticalAlignment="Center"
                                            Text="%" />
-                                <xctk:DoubleUpDown Grid.Column="3"
+                                <local:TjDoubleUpDown Grid.Column="3"
                                                    Margin="6,0"
                                                    Width="140"
                                                    Minimum="0"

@@ -23,8 +23,8 @@ public static class LayoutLint
         var all = doc.Descendants().ToList();
 
         // Rule B: no button/dropdown/combo exact height below the template-safe
-        // minimum (28px clipped the DropDownButton template on Dec 4).
-        foreach (var el in all.Where(e => e.Name.LocalName == "DropDownButton" || e.Name.LocalName == "Button" || e.Name.LocalName == "ComboBox"))
+        // minimum (28px clipped the TjDropDownButton template on Dec 4).
+        foreach (var el in all.Where(e => e.Name.LocalName == "TjDropDownButton" || e.Name.LocalName == "Button" || e.Name.LocalName == "ComboBox"))
         {
             var h = (string)el.Attribute("Height");
             double hv;
@@ -36,7 +36,7 @@ public static class LayoutLint
         foreach (var panel in all.Where(e => e.Name.LocalName == "WrapPanel"))
         {
             var heights = panel.Elements()
-                .Where(e => e.Name.LocalName == "DropDownButton" || e.Name.LocalName == "Button" || e.Name.LocalName == "ComboBox")
+                .Where(e => e.Name.LocalName == "TjDropDownButton" || e.Name.LocalName == "Button" || e.Name.LocalName == "ComboBox")
                 .Select(e => (string)e.Attribute("Height"))
                 .Where(h => h != null)
                 .Distinct().ToList();
@@ -86,7 +86,7 @@ public static class LayoutLint
         foreach (var panel in all.Where(e => e.Name.LocalName == "WrapPanel"))
         {
             var controls = panel.Elements()
-                .Where(e => e.Name.LocalName == "DropDownButton" || e.Name.LocalName == "Button" || e.Name.LocalName == "ToggleButton")
+                .Where(e => e.Name.LocalName == "TjDropDownButton" || e.Name.LocalName == "Button" || e.Name.LocalName == "ToggleButton")
                 .ToList();
             if (controls.Count < 4) continue;
             double total = 0;
@@ -96,10 +96,10 @@ public static class LayoutLint
                 var tb = c.Descendants().FirstOrDefault(d => d.Name.LocalName == "TextBlock");
                 if (tb != null) text = (string)tb.Attribute("Text") ?? "";
                 if (text.Length == 0) text = (string)c.Attribute("Content") ?? "";
-                double w = text.Length * charW + pad + (c.Name.LocalName == "DropDownButton" ? arrow : 0);
+                double w = text.Length * charW + pad + (c.Name.LocalName == "TjDropDownButton" ? arrow : 0);
                 // One-layout rhythm (Terry, Dec 5 2026): dropdown
                 // buttons 150, plain toolbar buttons MinWidth 110.
-                if (c.Name.LocalName == "DropDownButton" && w < 150) w = 150;
+                if (c.Name.LocalName == "TjDropDownButton" && w < 150) w = 150;
                 if ((c.Name.LocalName == "Button" || c.Name.LocalName == "ToggleButton") && w < 110) w = 110;
                 total += w + margin;
             }
@@ -170,7 +170,7 @@ public static class LayoutLint
         // Rule G: button text must be TextBlock, never Label — Label's
         // own template renders text differently and made New Weapon /
         // New Item look like leftovers from the old UI (Dec 4 2026).
-        foreach (var btn in all.Where(e => e.Name.LocalName == "Button" || e.Name.LocalName == "DropDownButton"))
+        foreach (var btn in all.Where(e => e.Name.LocalName == "Button" || e.Name.LocalName == "TjDropDownButton"))
         {
             if (btn.Descendants().Any(d => d.Name.LocalName == "Label"))
                 problems.Add(fileName + ": <" + btn.Name.LocalName + "> contains a Label — use TextBlock so every button renders the same");
@@ -185,7 +185,7 @@ public static class LayoutLint
             {
                 var v = (string)el.Attribute(attrName);
                 if (v != null && v.Length > 0 && char.IsLower(v[0]) &&
-                    (el.Name.LocalName == "Button" || el.Name.LocalName == "DropDownButton" ||
+                    (el.Name.LocalName == "Button" || el.Name.LocalName == "TjDropDownButton" ||
                      el.Name.LocalName == "CheckBox" || el.Name.LocalName == "TextBlock" ||
                      el.Name.LocalName == "Label" || el.Name.LocalName == "MenuItem"))
                     problems.Add(fileName + ": " + el.Name.LocalName + " " + attrName + " starts lowercase (\"" + v.Substring(0, Math.Min(30, v.Length)) + "\") — Title Case is the UI voice");
@@ -215,13 +215,13 @@ public static class LayoutLint
     }
 
     // Rule M: theme unity — every theme's Button, ToggleButton,
-    // DropDownButton, and ComboBox share one face (TjControlBackground,
+    // TjDropDownButton, and ComboBox share one face (TjControlBackground,
     // MinHeight 32, radius 6, same chevron, same states), and the
-    // DropDownButton template keeps its Xceed parts (Terry, Dec 5 2026).
+    // TjDropDownButton template keeps its template parts (Terry, Dec 5 2026).
     public static List<string> LintTheme(string xaml, string fileName)
     {
         var problems = new List<string>();
-        foreach (var target in new[] { "Button", "ToggleButton", "DropDownButton", "ComboBox" })
+        foreach (var target in new[] { "Button", "ToggleButton", "TjDropDownButton", "ComboBox" })
         {
             var block = ExtractStyleBlock(xaml, target);
             if (block == null)
@@ -238,15 +238,15 @@ public static class LayoutLint
             if (block.Contains("CornerRadius=\"6\"") == false)
                 problems.Add(fileName + ": " + target + " template lacks the shared 6px radius");
         }
-        var dd = ExtractStyleBlock(xaml, "DropDownButton");
+        var dd = ExtractStyleBlock(xaml, "TjDropDownButton");
         if (dd != null)
         {
             if (Regex.IsMatch(dd, "Property=\"Height\""))
-                problems.Add(fileName + ": DropDownButton style sets Height — panels own height (the 40px setter clipped bottoms)");
-            if (dd.Contains("PART_Popup") == false || dd.Contains("PART_DropDownButton") == false)
-                problems.Add(fileName + ": DropDownButton template lost an Xceed part (PART_Popup/PART_DropDownButton)");
+                problems.Add(fileName + ": TjDropDownButton style sets Height — panels own height (the 40px setter clipped bottoms)");
+            if (dd.Contains("PART_Popup") == false || dd.Contains("PART_TjDropDownButton") == false)
+                problems.Add(fileName + ": TjDropDownButton template lost a template part (PART_Popup/PART_TjDropDownButton)");
             if (dd.Contains("Data=\"M 0 0 L 4 4 L 8 0\"") == false)
-                problems.Add(fileName + ": DropDownButton chevron differs from the combo chevron");
+                problems.Add(fileName + ": TjDropDownButton chevron differs from the combo chevron");
         }
         var tb = ExtractStyleBlock(xaml, "TextBox");
         if (tb != null && tb.Contains("CornerRadius=\"4\""))
@@ -254,7 +254,7 @@ public static class LayoutLint
         // Rule M additions (2026-12-05, 1.3.0): dropdowns close on
         // outside click, and data grids wear the theme.
         if (dd != null && dd.Contains("StaysOpen=\"False\"") == false)
-            problems.Add(fileName + ": DropDownButton PART_Popup does not close on outside click (StaysOpen=\"False\" missing)");
+            problems.Add(fileName + ": TjDropDownButton PART_Popup does not close on outside click (StaysOpen=\"False\" missing)");
         var dg = ExtractStyleBlock(xaml, "DataGrid");
         if (dg == null)
             problems.Add(fileName + ": no DataGrid style — grids show stock white (the BL1 grid bug)");
@@ -265,7 +265,7 @@ public static class LayoutLint
 
     static string ExtractStyleBlock(string xaml, string target)
     {
-        var marker = "<Style TargetType=\"{x:Type " + (target == "DropDownButton" ? "xctk:DropDownButton" : target) + "}\"";
+        var marker = "<Style TargetType=\"{x:Type " + (target == "TjDropDownButton" ? "local:TjDropDownButton" : target) + "}\"";
         int i = xaml.IndexOf(marker, StringComparison.Ordinal);
         if (i < 0) return null;
         int j = xaml.IndexOf("</Style>", i, StringComparison.Ordinal);

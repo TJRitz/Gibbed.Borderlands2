@@ -2869,6 +2869,25 @@ private static void RunTpsStatTests()
             Check(csproj.Contains("Resources\\HugeBackpackFix\\__init__.py") &&
                   csproj.Contains("Resources\\HugeBackpackFix\\pyproject.toml"),
                 "huge backpack: mod sources embedded by the project");
+            // Xceed replacement stream (2026-12-17): the toolkit
+            // package and its embed exclusions are gone, and the
+            // TJ controls stand in its place.
+            string appXamlSrc = File.ReadAllText(saveEditRoot + "/App.xaml");
+            Check(csproj.Contains("Extended.Wpf.Toolkit") == false &&
+                  csproj.Contains("AssembliesToRemove") == false &&
+                  appXamlSrc.Contains("schemas.xceed.com") == false &&
+                  appXamlSrc.Contains("TjDropDownButton") &&
+                  appXamlSrc.Contains("TjDoubleUpDown") &&
+                  appXamlSrc.Contains("TjColorPicker") &&
+                  appXamlSrc.Contains("TjWatermarkTextBox") &&
+                  File.Exists(saveEditRoot + "/Helpers/TjDropDownButton.cs") &&
+                  File.Exists(saveEditRoot + "/Helpers/TjDoubleUpDown.cs") &&
+                  File.Exists(saveEditRoot + "/Helpers/TjColorPicker.cs") &&
+                  File.Exists(saveEditRoot + "/Helpers/TjWatermarkTextBox.cs") &&
+                  File.Exists(saveEditRoot + "/Helpers/TjPropertyGrid.cs") &&
+                  File.Exists(saveEditRoot + "/TjPropertyGrid.xaml") &&
+                  File.Exists(saveEditRoot + "/AccessiblePropertyGrid.xaml") == false,
+                "xceed gone: TJ dropdown/decimal/colour/watermark/property-grid controls, no toolkit package");
         }
 
         private static void RunBl1PatchTests()
@@ -5940,15 +5959,15 @@ private static void RunTpsStatTests()
             string backpackVmCaseSrc = File.ReadAllText(shellRoot + "/Tabs/BackpackViewModel.cs");
             Check(backpackVmCaseSrc.Contains("\"All Parts\"") && backpackVmCaseSrc.Contains("\"all parts\"") == false,
                 "sync lists speak Title Case (Rick-era lowercase gone)");
-            string badXaml = "<UserControl xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:xctk=\"http://schemas.xceed.com/wpf/xaml/toolkit\">" +
+            string badXaml = "<UserControl xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:local=\"clr-namespace:Gibbed.Borderlands2.SaveEdit\">" +
                 "<Grid><Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>" +
                 "<TextBlock Text=\"overlap\"/></Grid>" +
-                "<WrapPanel><xctk:DropDownButton Height=\"28\"><TextBlock Text=\"New Weapon\"/></xctk:DropDownButton>" +
-                "<xctk:DropDownButton Height=\"40\"><TextBlock Text=\"Add All Weapons\"/></xctk:DropDownButton>" +
-                "<xctk:DropDownButton Height=\"40\"><TextBlock Text=\"New Item\"/></xctk:DropDownButton>" +
-                "<xctk:DropDownButton Height=\"40\"><TextBlock Text=\"Add All Items\"/></xctk:DropDownButton>" +
-                "<xctk:DropDownButton Height=\"40\"><TextBlock Text=\"Gear\"/></xctk:DropDownButton>" +
-                "<xctk:DropDownButton Height=\"40\"><TextBlock Text=\"Slots\"/></xctk:DropDownButton></WrapPanel>" +
+                "<WrapPanel><local:TjDropDownButton Height=\"28\"><TextBlock Text=\"New Weapon\"/></local:TjDropDownButton>" +
+                "<local:TjDropDownButton Height=\"40\"><TextBlock Text=\"Add All Weapons\"/></local:TjDropDownButton>" +
+                "<local:TjDropDownButton Height=\"40\"><TextBlock Text=\"New Item\"/></local:TjDropDownButton>" +
+                "<local:TjDropDownButton Height=\"40\"><TextBlock Text=\"Add All Items\"/></local:TjDropDownButton>" +
+                "<local:TjDropDownButton Height=\"40\"><TextBlock Text=\"Gear\"/></local:TjDropDownButton>" +
+                "<local:TjDropDownButton Height=\"40\"><TextBlock Text=\"Slots\"/></local:TjDropDownButton></WrapPanel>" +
                 "<Grid><Grid.ColumnDefinitions><ColumnDefinition Width=\"104\"/><ColumnDefinition Width=\"Auto\"/><ColumnDefinition Width=\"*\"/></Grid.ColumnDefinitions>" +
                 "<TextBlock Text=\"{Binding Path=Label}\"/></Grid>" +
                 "<ListView><ListView.ItemTemplate><DataTemplate><StackPanel Orientation=\"Horizontal\">" +

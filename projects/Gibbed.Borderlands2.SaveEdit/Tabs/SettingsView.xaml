@@ -31,7 +31,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              mc:Ignorable="d"
              d:DesignWidth="800"
@@ -420,7 +420,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomBackground, Mode=TwoWay}" />
                         <TextBlock Text="Window Background"
                                    Margin="8,0,0,0"
@@ -432,7 +432,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomSurface, Mode=TwoWay}" />
                         <TextBlock Text="Tab &amp; Toolbar Background"
                                    Margin="8,0,0,0"
@@ -444,7 +444,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomSurfaceMuted, Mode=TwoWay}" />
                         <TextBlock Text="Muted Panels"
                                    Margin="8,0,0,0"
@@ -456,7 +456,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomText, Mode=TwoWay}" />
                         <TextBlock Text="Main Text"
                                    Margin="8,0,0,0"
@@ -468,7 +468,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomTextMuted, Mode=TwoWay}" />
                         <TextBlock Text="Secondary Text"
                                    Margin="8,0,0,0"
@@ -480,7 +480,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomDisabledText, Mode=TwoWay}" />
                         <TextBlock Text="Greyed-Out Text"
                                    Margin="8,0,0,0"
@@ -492,7 +492,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomAccent, Mode=TwoWay}" />
                         <TextBlock Text="Highlights, Headings, Caret"
                                    Margin="8,0,0,0"
@@ -504,7 +504,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomAccentText, Mode=TwoWay}" />
                         <TextBlock Text="Text on the Accent Colour"
                                    Margin="8,0,0,0"
@@ -516,7 +516,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomAccentDark, Mode=TwoWay}" />
                         <TextBlock Text="Selected Tab &amp; Item"
                                    Margin="8,0,0,0"
@@ -528,7 +528,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomBorder, Mode=TwoWay}" />
                         <TextBlock Text="Borders &amp; Dividers"
                                    Margin="8,0,0,0"
@@ -540,7 +540,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomSelection, Mode=TwoWay}" />
                         <TextBlock Text="Selection Highlight"
                                    Margin="8,0,0,0"
@@ -552,7 +552,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomSelectionText, Mode=TwoWay}" />
                         <TextBlock Text="Text on a Selection"
                                    Margin="8,0,0,0"
@@ -564,7 +564,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomButtonBackground, Mode=TwoWay}" />
                         <TextBlock Text="Button Background"
                                    Margin="8,0,0,0"
@@ -576,7 +576,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomButtonHover, Mode=TwoWay}" />
                         <TextBlock Text="Button When Hovered"
                                    Margin="8,0,0,0"
@@ -588,7 +588,7 @@
                                Width="160"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource TjText}" />
-                        <xctk:ColorPicker Width="180"
+                        <local:TjColorPicker Width="180"
                                           SelectedColor="{Binding Path=CustomControlBackground, Mode=TwoWay}" />
                         <TextBlock Text="Text Box &amp; Combo Box Background"
                                    Margin="8,0,0,0"

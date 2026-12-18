@@ -29,7 +29,6 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              mc:Ignorable="d"
              d:DesignWidth="720"
@@ -63,7 +62,7 @@
             </CollectionViewSource.SortDescriptions>
         </CollectionViewSource>
         <!-- Add All panel buttons: a ToggleButton + StaysOpen popup, not a
-             DropDownButton — a DropDownButton closes when a ComboBox
+             dropdown button — a dropdown button closes when a ComboBox
              inside it opens its own popup, so the panel kept snapping
              shut while picking. The buttons use the themed ToggleButton
              style (promoted from the local AddAllToggleButtonStyle into
@@ -84,8 +83,8 @@
             <Setter Property="FontSize" Value="12" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <Style TargetType="{x:Type xctk:DropDownButton}"
-               BasedOn="{StaticResource {x:Type xctk:DropDownButton}}">
+        <Style TargetType="{x:Type local:TjDropDownButton}"
+               BasedOn="{StaticResource {x:Type local:TjDropDownButton}}">
             <Setter Property="MinWidth" Value="150" />
             <Setter Property="Padding" Value="6,3" />
             <Setter Property="FontSize" Value="12" />

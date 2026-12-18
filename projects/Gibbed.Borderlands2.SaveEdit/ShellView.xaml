@@ -29,7 +29,6 @@
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              mc:Ignorable="d"
              d:DesignWidth="800"
              d:DesignHeight="560"
@@ -102,7 +101,7 @@
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
-                <Style TargetType="{x:Type xctk:DropDownButton}" BasedOn="{StaticResource {x:Type xctk:DropDownButton}}">
+                <Style TargetType="{x:Type local:TjDropDownButton}" BasedOn="{StaticResource {x:Type local:TjDropDownButton}}">
                     <Setter Property="Height" Value="32" />
                     <Setter Property="MinWidth" Value="122" />
                     <Setter Property="Padding" Value="6,3" />
@@ -115,10 +114,10 @@
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
             </ToolBar.Resources>
-            <xctk:DropDownButton x:Name="NewDropDownButton">
+            <local:TjDropDownButton x:Name="NewDropDownButton">
                 <TextBlock Text="New" VerticalAlignment="Center" />
-                <xctk:DropDownButton.ToolTip>New (Ctrl+N) — pick a class</xctk:DropDownButton.ToolTip>
-                <xctk:DropDownButton.DropDownContent>
+                <local:TjDropDownButton.ToolTip>New (Ctrl+N) — pick a class</local:TjDropDownButton.ToolTip>
+                <local:TjDropDownButton.DropDownContent>
                     <StackPanel>
                     <ItemsControl ItemsSource="{Binding Path=PlayerClasses}"
                                   Width="Auto"
@@ -133,8 +132,8 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     </StackPanel>
-                </xctk:DropDownButton.DropDownContent>
-            </xctk:DropDownButton>
+                </local:TjDropDownButton.DropDownContent>
+            </local:TjDropDownButton>
             <!-- Added 2026-11-29: profile.bin open/save (Badass Rank /
                  Tokens tab). The profile is a separate file from the save,
                  so it has its own open/save actions. -->

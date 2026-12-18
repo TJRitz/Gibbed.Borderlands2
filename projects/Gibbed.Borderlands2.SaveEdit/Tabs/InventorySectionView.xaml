@@ -5,7 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
-             xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+             xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              mc:Ignorable="d"
              d:DesignHeight="500"
              d:DesignWidth="500">
@@ -110,7 +110,7 @@
                                 <Setter Property="VerticalAlignment" Value="Center" />
                                 <Setter Property="Margin" Value="0,0,4,4" />
                             </Style>
-                            <Style TargetType="{x:Type xctk:DropDownButton}" BasedOn="{StaticResource {x:Type xctk:DropDownButton}}">
+                            <Style TargetType="{x:Type local:TjDropDownButton}" BasedOn="{StaticResource {x:Type local:TjDropDownButton}}">
                                 <Setter Property="MinWidth" Value="150" />
                                 <Setter Property="Padding" Value="6,3" />
                                 <Setter Property="FontSize" Value="12" />
@@ -118,7 +118,7 @@
                                 <Setter Property="Margin" Value="0,0,4,4" />
                             </Style>
                         </WrapPanel.Resources>
-                        <xctk:DropDownButton Height="32" x:Name="BarNewWeapon"
+                        <local:TjDropDownButton Height="32" x:Name="BarNewWeapon"
                                              IsEnabled="{Binding Path=HasWeaponPickerPackages}"
                                              IsOpen="{Binding Path=NewWeaponDropDownIsOpen, Mode=TwoWay}"
                                              PreviewMouseRightButtonDown="OnBarNewWeaponRightClick"
@@ -126,7 +126,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="New Weapon" VerticalAlignment="Center" />
                             </StackPanel>
-                            <xctk:DropDownButton.DropDownContent>
+                            <local:TjDropDownButton.DropDownContent>
                     <StackPanel>
                         <ItemsControl ItemsSource="{Binding Path=WeaponPickerPackages}"
                                       Width="Auto"
@@ -146,9 +146,9 @@
                             <TextBlock Text="Custom Items (modded)" VerticalAlignment="Center" />
                         </Button>
                     </StackPanel>
-                </xctk:DropDownButton.DropDownContent>
-                        </xctk:DropDownButton>
-                        <xctk:DropDownButton Height="32" x:Name="BarNewItem"
+                </local:TjDropDownButton.DropDownContent>
+                        </local:TjDropDownButton>
+                        <local:TjDropDownButton Height="32" x:Name="BarNewItem"
                                              IsEnabled="{Binding Path=HasDownloadablePackages}"
                                              IsOpen="{Binding Path=NewItemDropDownIsOpen, Mode=TwoWay}"
                                              PreviewMouseRightButtonDown="OnBarNewItemRightClick"
@@ -156,7 +156,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="New Item" VerticalAlignment="Center" />
                             </StackPanel>
-                            <xctk:DropDownButton.DropDownContent>
+                            <local:TjDropDownButton.DropDownContent>
                     <StackPanel>
                         <ItemsControl ItemsSource="{Binding Path=DownloadablePackages}"
                                       Width="Auto"
@@ -176,13 +176,13 @@
                             <TextBlock Text="Custom Items (modded)" VerticalAlignment="Center" />
                         </Button>
                     </StackPanel>
-                </xctk:DropDownButton.DropDownContent>
-                        </xctk:DropDownButton>
-                        <xctk:DropDownButton Height="32" x:Name="BarGear">
+                </local:TjDropDownButton.DropDownContent>
+                        </local:TjDropDownButton>
+                        <local:TjDropDownButton Height="32" x:Name="BarGear">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="Gear" VerticalAlignment="Center" />
                             </StackPanel>
-                            <xctk:DropDownButton.DropDownContent>
+                            <local:TjDropDownButton.DropDownContent>
                                 <StackPanel>
                                     <Button ToolTip="Paste BL2 codes from the clipboard (Ctrl+V)">
                                         <c:Message.Attach>PasteCode</c:Message.Attach>
@@ -201,13 +201,13 @@
                                         <TextBlock Text="Copy Code" VerticalAlignment="Center" />
                                     </Button>
                                 </StackPanel>
-                            </xctk:DropDownButton.DropDownContent>
-                        </xctk:DropDownButton>
-                        <xctk:DropDownButton Height="32" x:Name="BarSlots">
+                            </local:TjDropDownButton.DropDownContent>
+                        </local:TjDropDownButton>
+                        <local:TjDropDownButton Height="32" x:Name="BarSlots">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="Slots" VerticalAlignment="Center" />
                             </StackPanel>
-                            <xctk:DropDownButton.DropDownContent>
+                            <local:TjDropDownButton.DropDownContent>
                                 <StackPanel>
                                     <Button ToolTip="Export the backpack and bank to a .txt, .xml or .json file for mass editing or backup">
                                         <c:Message.Attach>ExportInventory</c:Message.Attach>
@@ -230,8 +230,8 @@
                                         <TextBlock Text="Delete" VerticalAlignment="Center" />
                                     </Button>
                                 </StackPanel>
-                            </xctk:DropDownButton.DropDownContent>
-                        </xctk:DropDownButton>
+                            </local:TjDropDownButton.DropDownContent>
+                        </local:TjDropDownButton>
                         <Button x:Name="BarSyncParts"
                                 Height="32"
                                 PreviewMouseRightButtonDown="OnBarSyncPartsRightClick"
@@ -325,14 +325,14 @@
                     </ContextMenu>
                 </Button.ContextMenu>
                         </Button>
-                        <xctk:DropDownButton Height="32" x:Name="BarTJPresets"
+                        <local:TjDropDownButton Height="32" x:Name="BarTJPresets"
                                              IsEnabled="{Binding Path=CanApplyTJPresets}"
                                              IsOpen="{Binding Path=TJPresetsDropDownIsOpen, Mode=TwoWay}"
                                              ToolTip="TJ's Presets for the guns you have selected or ticked, grouped by weapon type. Barrel, body and element are never touched.">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="TJ's Presets" VerticalAlignment="Center" />
                             </StackPanel>
-                            <xctk:DropDownButton.DropDownContent>
+                            <local:TjDropDownButton.DropDownContent>
                     <ScrollViewer MaxHeight="440"
                                   VerticalScrollBarVisibility="Auto">
                         <StackPanel>
@@ -439,8 +439,8 @@
                             </Button>
                         </StackPanel>
                     </ScrollViewer>
-                </xctk:DropDownButton.DropDownContent>
-                        </xctk:DropDownButton>
+                </local:TjDropDownButton.DropDownContent>
+                        </local:TjDropDownButton>
                         <ToggleButton x:Name="BarSanityToggle"
                                       IsChecked="{Binding Path=DisableSanityChecker, Mode=TwoWay}"
                                       ToolTip="Turn the sanity checker off so modded parts are kept as-is for saves and codes opened or pasted afterwards">

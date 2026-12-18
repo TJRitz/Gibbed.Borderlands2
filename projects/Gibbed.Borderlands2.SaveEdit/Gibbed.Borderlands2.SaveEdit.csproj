@@ -29,7 +29,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Caliburn.Micro" Version="1.5.1" />
-    <PackageReference Include="Extended.Wpf.Toolkit" Version="2.7.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
   <ItemGroup>
@@ -125,25 +124,13 @@
           DestinationFiles="$(OutDir)TJ Ritzs Borderlands 2 Save Editor.exe"
           SkipUnchangedFiles="false" />
   </Target>
-  <Target Name="RemoveBadReferencedAssemblies" AfterTargets="ResolveAssemblyReferences" Condition="'$(Configuration)'!='SaveEdit Packaging'">
-    <ItemGroup>
-      <AssembliesToEmbed Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Extension)'=='.dll'" />
-      <!-- Exclude Xceed's AvalonDock/DataGrid -->
-      <AssembliesToRemove Include="@(AssembliesToEmbed)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(AssembliesToEmbed.Filename)','^Xceed\.Wpf\.(AvalonDock|DataGrid).*|.*\.resources.*$'))" />
-      <ReferenceCopyLocalPaths Remove="@(AssembliesToRemove)" />
-    </ItemGroup>
-  </Target>
   <Target Name="EmbedReferencedAssemblies" AfterTargets="ResolveAssemblyReferences" Condition="'$(Configuration)'=='SaveEdit Packaging'">
     <ItemGroup>
       <AssembliesToEmbed Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Extension)'=='.dll'" />
-      <!-- Exclude Xceed's AvalonDock/DataGrid -->
-      <AssembliesToRemove Include="@(AssembliesToEmbed)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(AssembliesToEmbed.Filename)','^Xceed\.Wpf\.(AvalonDock|DataGrid).*|.*\.resources.*$'))" />
-      <AssembliesToEmbed Remove="@(AssembliesToRemove)" />
       <EmbeddedResource Include="@(AssembliesToEmbed)">
         <LogicalName>Assemblies\%(AssembliesToEmbed.DestinationSubDirectory)%(AssembliesToEmbed.Filename)%(AssembliesToEmbed.Extension)</LogicalName>
       </EmbeddedResource>
       <ReferenceCopyLocalPaths Remove="@(AssembliesToEmbed)" />
-      <ReferenceCopyLocalPaths Remove="@(AssembliesToRemove)" />
     </ItemGroup>
   </Target>
 </Project>
