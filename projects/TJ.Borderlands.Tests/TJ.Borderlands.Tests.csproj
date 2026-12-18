@@ -3,9 +3,9 @@
        Console runner: exit code 0 = all checks passed.
        Targets net8.0 so CI needs no net40 reference
        assemblies; the editor sources under test are pulled
-       in as Compile items and stay net40/C# 7.3 code — the
+       in as Compile items and stay net48/C# 7.3 code — the
        harness proves behavior, the editor build proves the
-       net40 compile. LangVersion stays 7.3 so test code
+       net48 compile. LangVersion stays 7.3 so test code
        never drifts past what the editor sources allow. -->
   <PropertyGroup>
     <!-- The harness compiles editor sources on any OS to test
@@ -27,7 +27,6 @@
     <DefineConstants>$(DefineConstants);PARTSGUIDE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="protobuf-net" Version="3.2.26" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Microsoft.Win32.Registry" Version="5.0.0" />
     <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />

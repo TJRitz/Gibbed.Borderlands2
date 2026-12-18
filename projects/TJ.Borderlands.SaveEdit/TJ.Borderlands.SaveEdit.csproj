@@ -4,15 +4,15 @@
     <TargetFramework>net48</TargetFramework>
     <AssemblyTitle>TJ Ritz's Borderlands Save Editor</AssemblyTitle>
     <AssemblyName>TJ Ritzs Borderlands Save Editor</AssemblyName>
-    <Company>Gibbed</Company>
-    <Authors>Gibbed</Authors>
+    <Company>TJ Ritz</Company>
+    <Authors>TJ Ritz</Authors>
     <Product>TJ Ritz's Borderlands Save Editor</Product>
-    <Description>TJ Ritz's Borderlands Save Editor — a save editor for Borderlands 2 and Borderlands: The Pre-Sequel, based on Gibbed's Borderlands 2 Save Editor (http://gib.me/).</Description>
-    <Copyright>Copyright © Gibbed 2019</Copyright>
-    <Version>1.0.1</Version>
-    <AssemblyVersion>1.0.1.0</AssemblyVersion>
-    <FileVersion>1.0.1.0</FileVersion>
-    <RepositoryUrl>https://github.com/gibbed/Gibbed.Borderlands2/</RepositoryUrl>
+    <Description>TJ Ritz's Borderlands Save Editor — a save editor for Borderlands 1, Borderlands 2 and Borderlands: The Pre-Sequel, running on TJ's SaveFormats.</Description>
+    <Copyright>Copyright © TJ Ritz 2026</Copyright>
+    <Version>1.4.4</Version>
+    <AssemblyVersion>1.4.4.0</AssemblyVersion>
+    <FileVersion>1.4.4.0</FileVersion>
+    <RepositoryUrl>https://github.com/TJRitz/Gibbed.Borderlands2/</RepositoryUrl>
     <RepositoryType>Git</RepositoryType>
     <StartupObject>TJ.Borderlands.SaveEdit.Startup</StartupObject>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
