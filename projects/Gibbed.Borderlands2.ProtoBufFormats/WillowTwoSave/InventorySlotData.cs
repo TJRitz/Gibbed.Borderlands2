@@ -21,11 +21,11 @@
  */
 
 using System.ComponentModel;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 
 namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
 {
-    [ProtoContract]
+    [TjProtoContract]
     public struct InventorySlotData : INotifyPropertyChanged
     {
         #region Fields
@@ -35,7 +35,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Properties
-        [ProtoMember(1, IsRequired = true)]
+        [TjProtoMember(1, IsRequired = true)]
         public int InventorySlotMax
         {
             get { return this._InventorySlotMax; }
@@ -49,7 +49,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(2, IsRequired = true)]
+        [TjProtoMember(2, IsRequired = true)]
         public int WeaponReadyMax
         {
             get { return this._WeaponReadyMax; }
@@ -63,7 +63,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(3, IsRequired = true)]
+        [TjProtoMember(3, IsRequired = true)]
         public int NumQuickSlotsFlourished
         {
             get { return this._NumQuickSlotsFlourished; }

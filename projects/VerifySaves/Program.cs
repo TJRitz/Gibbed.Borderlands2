@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -25,7 +25,7 @@ using System.IO;
 using System.Linq;
 using Gibbed.Borderlands2.FileFormats;
 using Gibbed.IO;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 using HuffmanCodec = TJ.Borderlands.SaveFormats.HuffmanCodec;
 using WillowTwoSave = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 
@@ -141,7 +141,7 @@ namespace VerifySaves
                                 using (var testData = new MemoryStream())
                                 {
                                     SaveExpansion.AddExpansionSavedataToUnloadableItemData(saveGame);
-                                    Serializer.Serialize(testData, saveGame);
+                                    TjProtoSerializer.Serialize(testData, saveGame);
 
                                     testData.Position = 0;
                                     var testBytes = testData.ReadBytes((int)testData.Length);
@@ -188,7 +188,7 @@ namespace VerifySaves
                 WillowTwoSave.WillowTwoPlayerSaveGame saveGame;
                 using (var data = new MemoryStream(innerBytes))
                 {
-                    saveGame = Serializer.Deserialize<WillowTwoSave.WillowTwoPlayerSaveGame>(data);
+                    saveGame = TjProtoSerializer.Deserialize<WillowTwoSave.WillowTwoPlayerSaveGame>(data);
                 }
 
                 if (saveGame == null || saveGame.StatsData == null)
@@ -200,7 +200,7 @@ namespace VerifySaves
                 using (var testData = new MemoryStream())
                 {
                     SaveExpansion.AddExpansionSavedataToUnloadableItemData(saveGame);
-                    Serializer.Serialize(testData, saveGame);
+                    TjProtoSerializer.Serialize(testData, saveGame);
                     testData.Position = 0;
                     var testBytes = testData.ReadBytes((int)testData.Length);
                     if (innerBytes.SequenceEqual(testBytes) == false)
@@ -230,7 +230,7 @@ namespace VerifySaves
                 WillowTwoSave.WillowTwoPlayerSaveGameTps saveGame;
                 using (var data = new MemoryStream(innerBytes))
                 {
-                    saveGame = Serializer.Deserialize<WillowTwoSave.WillowTwoPlayerSaveGameTps>(data);
+                    saveGame = TjProtoSerializer.Deserialize<WillowTwoSave.WillowTwoPlayerSaveGameTps>(data);
                 }
 
                 if (saveGame == null || saveGame.StatsData == null)
@@ -242,7 +242,7 @@ namespace VerifySaves
                 using (var testData = new MemoryStream())
                 {
                     SaveExpansion.AddExpansionSavedataToUnloadableItemData(saveGame);
-                    Serializer.Serialize(testData, saveGame);
+                    TjProtoSerializer.Serialize(testData, saveGame);
                     testData.Position = 0;
                     var testBytes = testData.ReadBytes((int)testData.Length);
                     return innerBytes.SequenceEqual(testBytes);

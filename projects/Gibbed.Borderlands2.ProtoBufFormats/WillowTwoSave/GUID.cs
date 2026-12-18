@@ -22,11 +22,11 @@
 
 using System;
 using System.ComponentModel;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 
 namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
 {
-    [ProtoContract(Name = "GUID")]
+    [TjProtoContract]
     public struct Guid : INotifyPropertyChanged
     {
         #region Fields
@@ -37,7 +37,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Properties
-        [ProtoMember(1, DataFormat = DataFormat.FixedSize, IsRequired = true)]
+        [TjProtoMember(1, DataFormat = TjDataFormat.FixedSize, IsRequired = true)]
         public uint A
         {
             get { return this._A; }
@@ -51,7 +51,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(2, DataFormat = DataFormat.FixedSize, IsRequired = true)]
+        [TjProtoMember(2, DataFormat = TjDataFormat.FixedSize, IsRequired = true)]
         public uint B
         {
             get { return this._B; }
@@ -65,7 +65,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(3, DataFormat = DataFormat.FixedSize, IsRequired = true)]
+        [TjProtoMember(3, DataFormat = TjDataFormat.FixedSize, IsRequired = true)]
         public uint C
         {
             get { return this._C; }
@@ -79,7 +79,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(4, DataFormat = DataFormat.FixedSize, IsRequired = true)]
+        [TjProtoMember(4, DataFormat = TjDataFormat.FixedSize, IsRequired = true)]
         public uint D
         {
             get { return this._D; }

@@ -21,11 +21,11 @@
  */
 
 using System.ComponentModel;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 
 namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
 {
-    [ProtoContract]
+    [TjProtoContract]
     public class BankSlot : INotifyPropertyChanged
     {
         #region Fields
@@ -33,7 +33,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Properties
-        [ProtoMember(1, IsRequired = true)]
+        [TjProtoMember(1, IsRequired = true)]
         public byte[] InventorySerialNumber
         {
             get { return this._InventorySerialNumber; }

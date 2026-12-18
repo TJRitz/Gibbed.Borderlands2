@@ -21,11 +21,11 @@
  */
 
 using System.ComponentModel;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 
 namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
 {
-    [ProtoContract]
+    [TjProtoContract]
     public class WeaponData : INotifyPropertyChanged
     {
         #region Fields
@@ -54,7 +54,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Properties
-        [ProtoMember(1, IsRequired = true)]
+        [TjProtoMember(1, IsRequired = true)]
         public string Balance
         {
             get { return this._Balance; }
@@ -68,7 +68,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(2, IsRequired = true)]
+        [TjProtoMember(2, IsRequired = true)]
         public string Manufacturer
         {
             get { return this._Manufacturer; }
@@ -82,7 +82,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(3, IsRequired = true)]
+        [TjProtoMember(3, IsRequired = true)]
         public string Type
         {
             get { return this._Type; }
@@ -96,7 +96,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(4, IsRequired = true)]
+        [TjProtoMember(4, IsRequired = true)]
         public string BodyPart
         {
             get { return this._BodyPart; }
@@ -110,7 +110,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(5, IsRequired = true)]
+        [TjProtoMember(5, IsRequired = true)]
         public string GripPart
         {
             get { return this._GripPart; }
@@ -124,7 +124,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(6, IsRequired = true)]
+        [TjProtoMember(6, IsRequired = true)]
         public string BarrelPart
         {
             get { return this._BarrelPart; }
@@ -138,7 +138,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(7, IsRequired = true)]
+        [TjProtoMember(7, IsRequired = true)]
         public string SightPart
         {
             get { return this._SightPart; }
@@ -152,7 +152,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(8, IsRequired = true)]
+        [TjProtoMember(8, IsRequired = true)]
         public string StockPart
         {
             get { return this._StockPart; }
@@ -166,7 +166,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(9, IsRequired = true)]
+        [TjProtoMember(9, IsRequired = true)]
         public string Unknown9
         {
             get { return this._Unknown9; }
@@ -180,7 +180,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(10, IsRequired = true)]
+        [TjProtoMember(10, IsRequired = true)]
         public string Unknown10
         {
             get { return this._Unknown10; }
@@ -194,7 +194,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(11, IsRequired = true)]
+        [TjProtoMember(11, IsRequired = true)]
         public string Unknown11
         {
             get { return this._Unknown11; }
@@ -208,7 +208,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(12, IsRequired = true)]
+        [TjProtoMember(12, IsRequired = true)]
         public string Unknown12
         {
             get { return this._Unknown12; }
@@ -222,7 +222,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(13, IsRequired = true)]
+        [TjProtoMember(13, IsRequired = true)]
         public string MaterialPart
         {
             get { return this._MaterialPart; }
@@ -236,7 +236,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(14, IsRequired = true)]
+        [TjProtoMember(14, IsRequired = true)]
         public string PrefixPart
         {
             get { return this._PrefixPart; }
@@ -250,7 +250,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(15, IsRequired = true)]
+        [TjProtoMember(15, IsRequired = true)]
         public string TitlePart
         {
             get { return this._TitlePart; }
@@ -264,7 +264,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(16, IsRequired = true)]
+        [TjProtoMember(16, IsRequired = true)]
         public int Unknown16
         {
             get { return this._Unknown16; }
@@ -278,7 +278,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(17, IsRequired = true)]
+        [TjProtoMember(17, IsRequired = true)]
         public int ManufacturerGradeIndex
         {
             get { return this._ManufacturerGradeIndex; }
@@ -292,7 +292,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(18, IsRequired = true)]
+        [TjProtoMember(18, IsRequired = true)]
         public QuickWeaponSlot QuickSlot
         {
             get { return this._QuickSlot; }
@@ -306,7 +306,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(19, IsRequired = true)]
+        [TjProtoMember(19, IsRequired = true)]
         public PlayerMark Mark
         {
             get { return this._Mark; }
@@ -320,7 +320,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(20, IsRequired = true)]
+        [TjProtoMember(20, IsRequired = true)]
         public string ElementalPart
         {
             get { return this._ElementalPart; }
@@ -334,7 +334,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(21, IsRequired = true)]
+        [TjProtoMember(21, IsRequired = true)]
         public string Accessory1Part
         {
             get { return this._Accessory1Part; }
@@ -348,7 +348,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(22, IsRequired = true)]
+        [TjProtoMember(22, IsRequired = true)]
         public string Accessory2Part
         {
             get { return this._Accessory2Part; }

@@ -32,7 +32,7 @@ using Gibbed.IO;
 using TjSaveCorruptionException = TJ.Borderlands.SaveFormats.SaveCorruptionException;
 using WillowTwoCompression = TJ.Borderlands.SaveFormats.WillowTwoCompression;
 using WillowTwoContainer = TJ.Borderlands.SaveFormats.WillowTwoContainer;
-using ProtoSerializer = ProtoBuf.Serializer;
+using ProtoSerializer = TJ.Borderlands.SaveFormats.Protobuf.TjProtoSerializer;
 using WillowTwoSave = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 
 namespace Gibbed.Borderlands2.FileFormats

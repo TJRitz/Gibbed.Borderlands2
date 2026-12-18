@@ -22,11 +22,11 @@
 
 using System.Collections.Generic;
 using System.ComponentModel;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 
 namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
 {
-    [ProtoContract]
+    [TjProtoContract]
     public class PendingMissionRewards : INotifyPropertyChanged
     {
         #region Fields
@@ -40,7 +40,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Serialization
-        [ProtoAfterDeserialization]
+        [TjProtoAfterDeserialization]
         private void OnDeserialization()
         {
             this._WeaponRewards = this._WeaponRewards ?? new List<WeaponData>();
@@ -75,7 +75,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Properties
-        [ProtoMember(1, IsRequired = true)]
+        [TjProtoMember(1, IsRequired = true)]
         public string Mission
         {
             get { return this._Mission; }
@@ -89,7 +89,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(2, IsRequired = false)]
+        [TjProtoMember(2, IsRequired = false)]
         public List<WeaponData> WeaponRewards
         {
             get { return this._WeaponRewards; }
@@ -103,7 +103,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(3, IsRequired = false)]
+        [TjProtoMember(3, IsRequired = false)]
         public List<ItemData> ItemRewards
         {
             get { return this._ItemRewards; }
@@ -117,7 +117,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(4, IsRequired = true)]
+        [TjProtoMember(4, IsRequired = true)]
         public List<PackedWeaponDataOptional> PackedWeaponRewards
         {
             get { return this._PackedWeaponRewards; }
@@ -131,7 +131,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(5, IsRequired = true)]
+        [TjProtoMember(5, IsRequired = true)]
         public List<PackedItemDataOptional> PackedItemRewards
         {
             get { return this._PackedItemRewards; }
@@ -145,7 +145,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(6, IsRequired = true)]
+        [TjProtoMember(6, IsRequired = true)]
         public bool IsFromDLC
         {
             get { return this._IsFromDLC; }
@@ -159,7 +159,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(7, IsRequired = true)]
+        [TjProtoMember(7, IsRequired = true)]
         public int DLCPackageId
         {
             get { return this._DLCPackageId; }

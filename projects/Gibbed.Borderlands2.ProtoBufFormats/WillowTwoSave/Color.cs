@@ -21,11 +21,11 @@
  */
 
 using System.ComponentModel;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 
 namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
 {
-    [ProtoContract]
+    [TjProtoContract]
     public struct Color : INotifyPropertyChanged
     {
         #region Fields
@@ -36,7 +36,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Properties
-        [ProtoMember(1, IsRequired = true)]
+        [TjProtoMember(1, IsRequired = true)]
         public byte A
         {
             get { return this._A; }
@@ -50,7 +50,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(2, IsRequired = true)]
+        [TjProtoMember(2, IsRequired = true)]
         public byte R
         {
             get { return this._R; }
@@ -64,7 +64,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(3, IsRequired = true)]
+        [TjProtoMember(3, IsRequired = true)]
         public byte G
         {
             get { return this._G; }
@@ -78,7 +78,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(4, IsRequired = true)]
+        [TjProtoMember(4, IsRequired = true)]
         public byte B
         {
             get { return this._B; }

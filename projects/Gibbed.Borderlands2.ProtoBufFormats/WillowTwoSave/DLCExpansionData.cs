@@ -22,11 +22,11 @@
 
 using System.Collections.Generic;
 using System.ComponentModel;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 
 namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
 {
-    [ProtoContract]
+    [TjProtoContract]
     public class DLCExpansionData : INotifyPropertyChanged
     {
         #region Fields
@@ -35,7 +35,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Properties
-        [ProtoMember(1, IsRequired = true)]
+        [TjProtoMember(1, IsRequired = true)]
         public int Tag
         {
             get { return this._Tag; }
@@ -49,7 +49,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(2, IsRequired = true)]
+        [TjProtoMember(2, IsRequired = true)]
         public List<byte> Data
         {
             get { return this._Data; }

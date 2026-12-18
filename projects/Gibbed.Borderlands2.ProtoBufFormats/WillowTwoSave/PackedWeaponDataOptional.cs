@@ -21,11 +21,11 @@
  */
 
 using System.ComponentModel;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 
 namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
 {
-    [ProtoContract]
+    [TjProtoContract]
     public class PackedWeaponDataOptional : INotifyPropertyChanged
     {
         #region Fields
@@ -36,7 +36,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Properties
-        [ProtoMember(1, IsRequired = false)]
+        [TjProtoMember(1, IsRequired = false)]
         public byte[] InventorySerialNumber
         {
             get { return this._InventorySerialNumber; }
@@ -50,7 +50,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(2, IsRequired = false)]
+        [TjProtoMember(2, IsRequired = false)]
         public QuickWeaponSlot QuickSlot
         {
             get { return this._QuickSlot; }
@@ -64,7 +64,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(3, IsRequired = false)]
+        [TjProtoMember(3, IsRequired = false)]
         public PlayerMark Mark
         {
             get { return this._Mark; }
@@ -78,7 +78,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(4, IsRequired = false)]
+        [TjProtoMember(4, IsRequired = false)]
         public int Unknown4
         {
             get { return this._Unknown4; }

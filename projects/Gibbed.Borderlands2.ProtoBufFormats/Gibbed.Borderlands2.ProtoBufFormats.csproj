@@ -12,6 +12,6 @@
     <RepositoryType>Git</RepositoryType>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="protobuf-net" Version="2.4.0" />
+    <ProjectReference Include="..\TJ.Borderlands.SaveFormats\TJ.Borderlands.SaveFormats.csproj" />
   </ItemGroup>
 </Project>

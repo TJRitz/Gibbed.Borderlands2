@@ -1,4 +1,4 @@
-// Modernization Phase 0 (Terry, Dec 6 2026): manual
+﻿// Modernization Phase 0 (Terry, Dec 6 2026): manual
 // checklist items converted to harness checks so Terry's
 // test lap shrinks to what needs his eyes and the game.
 // Every check names the v1.4.3 checklist line it retires
@@ -20,6 +20,8 @@ using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using TJ.Borderlands.SaveFormats;
 using TJ.Borderlands.SaveFormats.WillowOne;
+using TJ.Borderlands.SaveFormats.Protobuf;
+using WillowTwoSave = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 
 internal static partial class Program
 {
@@ -700,5 +702,50 @@ internal static partial class Program
         Check(
             threw == true && File.ReadAllBytes(target).SequenceEqual(edited) == true,
             "[engine] synthetic: SafeSaveWriter fault injection aborts, original untouched");
+        // Model gate: TjProtoSerializer wire semantics.
+        var skill = new WillowTwoSave.SkillData
+        {
+            Skill = "GD_Skills.Test",
+            Grade = 0,
+            GradePoints = -1,
+            EquippedSlotIndex = 2,
+        };
+        byte[] skillBytes;
+        using (var memory = new MemoryStream())
+        {
+            TjProtoSerializer.Serialize(memory, skill);
+            skillBytes = memory.ToArray();
+        }
+
+        var skillBack = TjProtoSerializer.Deserialize<WillowTwoSave.SkillData>(
+            new MemoryStream(skillBytes));
+        Check(
+            skillBack.Skill == "GD_Skills.Test" && skillBack.Grade == 0 &&
+            skillBack.GradePoints == -1 && skillBack.EquippedSlotIndex == 2,
+            "[engine] TjProto: required defaults and negative ints round-trip");
+
+        var guid = new WillowTwoSave.Guid
+        {
+            A = 0x11223344, B = 0, C = 0xFFFFFFFF, D = 7,
+        };
+        byte[] guidBytes;
+        using (var memory = new MemoryStream())
+        {
+            TjProtoSerializer.Serialize(memory, guid);
+            guidBytes = memory.ToArray();
+        }
+
+        Check(
+            guidBytes.Length == 20 && guidBytes[0] == 0x0D &&
+            guidBytes[1] == 0x44 && guidBytes[2] == 0x33,
+            "[engine] TjProto: FixedSize writes fixed32 little-endian");
+
+        var withUnknown = new List<byte>(skillBytes) { 0xF8, 0x06, 0x2A };
+        var unknownBack = TjProtoSerializer.Deserialize<WillowTwoSave.SkillData>(
+            new MemoryStream(withUnknown.ToArray()));
+        Check(
+            unknownBack.Skill == "GD_Skills.Test",
+            "[engine] TjProto: unknown fields skip on read");
+
     }
 }

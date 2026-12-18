@@ -22,11 +22,11 @@
 
 using System.Collections.Generic;
 using System.ComponentModel;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 
 namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
 {
-    [ProtoContract]
+    [TjProtoContract]
     public class MissionData : INotifyPropertyChanged
     {
         #region Fields
@@ -44,7 +44,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Serialization
-        [ProtoAfterDeserialization]
+        [TjProtoAfterDeserialization]
         private void OnDeserialization()
         {
             this._ObjectivesProgress = this._ObjectivesProgress ?? new List<int>();
@@ -65,7 +65,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Properties
-        [ProtoMember(1, IsRequired = true)]
+        [TjProtoMember(1, IsRequired = true)]
         public string Mission
         {
             get { return this._Mission; }
@@ -79,7 +79,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(2, IsRequired = true)]
+        [TjProtoMember(2, IsRequired = true)]
         public MissionStatus Status
         {
             get { return this._Status; }
@@ -93,7 +93,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(3, IsRequired = true)]
+        [TjProtoMember(3, IsRequired = true)]
         public bool IsFromDLC
         {
             get { return this._IsFromDLC; }
@@ -107,7 +107,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(4, IsRequired = true)]
+        [TjProtoMember(4, IsRequired = true)]
         public int DLCPackageId
         {
             get { return this._DLCPackageId; }
@@ -121,7 +121,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(5, IsRequired = true, IsPacked = true)]
+        [TjProtoMember(5, IsRequired = true, IsPacked = true)]
         public List<int> ObjectivesProgress
         {
             get { return this._ObjectivesProgress; }
@@ -135,7 +135,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(6, IsRequired = true)]
+        [TjProtoMember(6, IsRequired = true)]
         public int ActiveObjectiveSetIndex
         {
             get { return this._ActiveObjectiveSetIndex; }
@@ -149,7 +149,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(7, IsRequired = true, IsPacked = true)]
+        [TjProtoMember(7, IsRequired = true, IsPacked = true)]
         public List<int> SubObjectiveSetIndexes
         {
             get { return this._SubObjectiveSetIndexes; }
@@ -163,7 +163,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(8, IsRequired = true)]
+        [TjProtoMember(8, IsRequired = true)]
         public bool NeedsRewards
         {
             get { return this._NeedsRewards; }
@@ -177,7 +177,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(9, IsRequired = false)]
+        [TjProtoMember(9, IsRequired = false)]
         public int Unknown9
         {
             get { return this._Unknown9; }
@@ -191,7 +191,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(10, IsRequired = true)]
+        [TjProtoMember(10, IsRequired = true)]
         public bool HeardKickoff
         {
             get { return this._HeardKickoff; }
@@ -205,7 +205,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(11, IsRequired = true)]
+        [TjProtoMember(11, IsRequired = true)]
         public int GameStage
         {
             get { return this._GameStage; }

@@ -22,11 +22,11 @@
 
 using System.Collections.Generic;
 using System.ComponentModel;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 
 namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
 {
-    [ProtoContract]
+    [TjProtoContract]
     public class ChosenVehicleCustomization : INotifyPropertyChanged
     {
         #region Fields
@@ -35,7 +35,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Serialization
-        [ProtoAfterDeserialization]
+        [TjProtoAfterDeserialization]
         private void OnDeserialization()
         {
             this._Customizations = this._Customizations ?? new List<string>();
@@ -49,7 +49,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Properties
-        [ProtoMember(1, IsRequired = true)]
+        [TjProtoMember(1, IsRequired = true)]
         public string Family
         {
             get { return this._Family; }
@@ -63,7 +63,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(2, IsRequired = true)]
+        [TjProtoMember(2, IsRequired = true)]
         public List<string> Customizations
         {
             get { return this._Customizations; }

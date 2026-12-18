@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -22,11 +22,11 @@
 
 using System.Collections.Generic;
 using System.ComponentModel;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 
 namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
 {
-    [ProtoContract]
+    [TjProtoContract]
     public class MissionPlaythroughData : INotifyPropertyChanged
     {
         #region Fields
@@ -45,7 +45,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Serialization
-        [ProtoAfterDeserialization]
+        [TjProtoAfterDeserialization]
         private void OnDeserialization()
         {
             this._MissionData = this._MissionData ?? new List<MissionData>();
@@ -75,7 +75,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Properties
-        [ProtoMember(1, IsRequired = false)]
+        [TjProtoMember(1, IsRequired = false)]
         public int? PlayThroughNumber
         {
             get { return this._PlayThroughNumber; }
@@ -89,7 +89,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(2, IsRequired = true)]
+        [TjProtoMember(2, IsRequired = true)]
         public string ActiveMission
         {
             get { return this._ActiveMission; }
@@ -103,7 +103,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(3, IsRequired = true)]
+        [TjProtoMember(3, IsRequired = true)]
         public List<MissionData> MissionData
         {
             get { return this._MissionData; }
@@ -117,7 +117,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(4, IsRequired = true)]
+        [TjProtoMember(4, IsRequired = true)]
         public List<PendingMissionRewards> PendingMissionRewards
         {
             get { return this._PendingMissionRewards; }
@@ -131,7 +131,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(5, IsRequired = true)]
+        [TjProtoMember(5, IsRequired = true)]
         public List<string> FilteredMissions
         {
             get { return this._FilteredMissions; }
@@ -145,7 +145,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(6, IsRequired = false)]
+        [TjProtoMember(6, IsRequired = false)]
         public List<SparkMissionData> SparkMissionList
         {
             get { return this._SparkMissionList; }
@@ -159,7 +159,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(7, IsRequired = false)]
+        [TjProtoMember(7, IsRequired = false)]
         public List<string> ActivatedTeleportersList
         {
             get { return this._ActivatedTeleportersList; }
@@ -173,7 +173,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(8, IsRequired = false)]
+        [TjProtoMember(8, IsRequired = false)]
         public string LastVisitedTeleporterName
         {
             get { return this._LastVisitedTeleporterName; }

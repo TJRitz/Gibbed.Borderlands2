@@ -25,11 +25,11 @@
 // Pre-Sequel editor. Written in this project's existing style.
 
 using System.ComponentModel;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 
 namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
 {
-    [ProtoContract]
+    [TjProtoContract]
     public class BodySwitchesData : INotifyPropertyChanged
     {
         #region Fields
@@ -38,7 +38,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Properties
-        [ProtoMember(1, IsRequired = true)]
+        [TjProtoMember(1, IsRequired = true)]
         public string SwitchName
         {
             get { return this._SwitchName; }
@@ -52,7 +52,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(2, IsRequired = true)]
+        [TjProtoMember(2, IsRequired = true)]
         public int SwitchValue
         {
             get { return this._SwitchValue; }

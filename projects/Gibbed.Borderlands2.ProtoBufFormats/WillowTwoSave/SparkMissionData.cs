@@ -26,11 +26,11 @@
 
 using System.Collections.Generic;
 using System.ComponentModel;
-using ProtoBuf;
+using TJ.Borderlands.SaveFormats.Protobuf;
 
 namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
 {
-    [ProtoContract]
+    [TjProtoContract]
     public class SparkMissionData : INotifyPropertyChanged
     {
         #region Fields
@@ -43,7 +43,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
         #endregion
 
         #region Properties
-        [ProtoMember(1, IsRequired = true)]
+        [TjProtoMember(1, IsRequired = true)]
         public string Mission
         {
             get { return this._Mission; }
@@ -57,7 +57,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(2, IsRequired = true)]
+        [TjProtoMember(2, IsRequired = true)]
         public int SparkMissionNumber
         {
             get { return this._SparkMissionNumber; }
@@ -71,7 +71,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(3, IsRequired = true, IsPacked = true)]
+        [TjProtoMember(3, IsRequired = true, IsPacked = true)]
         public List<int> ObjectivesProgress
         {
             get { return this._ObjectivesProgress; }
@@ -85,7 +85,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(4, IsRequired = true)]
+        [TjProtoMember(4, IsRequired = true)]
         public int ActiveObjectiveSetIndex
         {
             get { return this._ActiveObjectiveSetIndex; }
@@ -99,7 +99,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(5, IsRequired = true)]
+        [TjProtoMember(5, IsRequired = true)]
         public MissionStatus Status
         {
             get { return this._Status; }
@@ -113,7 +113,7 @@ namespace Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave
             }
         }
 
-        [ProtoMember(6, IsRequired = true)]
+        [TjProtoMember(6, IsRequired = true)]
         public bool NeedsRewards
         {
             get { return this._NeedsRewards; }
