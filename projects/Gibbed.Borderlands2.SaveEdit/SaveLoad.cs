@@ -22,16 +22,14 @@
 
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.Composition;
 using System.IO;
-using Caliburn.Micro;
 using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(SaveLoad))]
-    internal class SaveLoad : PropertyChangedBase
+    [TjExport(typeof(SaveLoad))]
+    internal class SaveLoad : TjPropertyChangedBase
     {
         private readonly string _SavePath;
         private int _FilterIndex = 1;
@@ -169,7 +167,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<IResult> OpenFile(Action<string> fileNameAction, Action<Platform> platformAction)
+        public IEnumerable<TjResult> OpenFile(Action<string> fileNameAction, Action<Platform> platformAction)
         {
             fileNameAction(null);
             platformAction(Platform.Invalid);
@@ -239,7 +237,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                                : platforms[filterIndex]);
         }
 
-        public IEnumerable<IResult> SaveFile(Action<string> fileNameAction)
+        public IEnumerable<TjResult> SaveFile(Action<string> fileNameAction)
         {
             fileNameAction(null);
 

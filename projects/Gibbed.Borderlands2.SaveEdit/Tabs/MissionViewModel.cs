@@ -30,16 +30,14 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.ComponentModel.Composition;
 using System.Linq;
 using System.Windows;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(MissionViewModel))]
-    internal class MissionViewModel : PropertyChangedBase
+    [TjExport(typeof(MissionViewModel))]
+    internal class MissionViewModel : TjPropertyChangedBase
     {
         // Status words shown in the UI, lowercase to match Terry's style.
         // They map 1:1 to MissionStatus (NotStarted 0, Active 1,
@@ -1114,7 +1112,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     // One mission row. Wraps a copy of the save's MissionData (the tab
     // edits the copy; ExportData writes it back, like the backpack tab),
     // so closing without saving leaves the save untouched.
-    internal class MissionRowViewModel : PropertyChangedBase
+    internal class MissionRowViewModel : TjPropertyChangedBase
     {
         private readonly MissionData _Data;
         private bool _IsTicked;
@@ -1254,7 +1252,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     }
 
     // One episode/DLC group inside a playthrough.
-    internal class MissionGroupViewModel : PropertyChangedBase
+    internal class MissionGroupViewModel : TjPropertyChangedBase
     {
         private readonly ObservableCollection<MissionRowViewModel> _Missions;
 
@@ -1281,7 +1279,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     // a fourth or later slot is just "playthrough N"). Wraps the live
     // MissionPlaythroughData for its pending rewards and active mission,
     // and owns copies of its missions.
-    internal class MissionPlaythroughViewModel : PropertyChangedBase
+    internal class MissionPlaythroughViewModel : TjPropertyChangedBase
     {
         private readonly MissionPlaythroughData _Data;
         private readonly ObservableCollection<MissionRowViewModel> _Missions =
@@ -1436,13 +1434,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         private void AddRow(MissionData data)
         {
             var row = new MissionRowViewModel(data);
-            ((PropertyChangedBase)row).PropertyChanged += this.OnRowPropertyChanged;
+            ((TjPropertyChangedBase)row).PropertyChanged += this.OnRowPropertyChanged;
             this._Missions.Add(row);
         }
 
         private void RemoveRow(MissionRowViewModel row)
         {
-            ((PropertyChangedBase)row).PropertyChanged -= this.OnRowPropertyChanged;
+            ((TjPropertyChangedBase)row).PropertyChanged -= this.OnRowPropertyChanged;
             this._Missions.Remove(row);
         }
 

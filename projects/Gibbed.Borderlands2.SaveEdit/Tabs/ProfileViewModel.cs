@@ -28,17 +28,15 @@
 
 using System;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.Windows;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo;
 using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(ProfileViewModel))]
-    internal class ProfileViewModel : PropertyChangedBase
+    [TjExport(typeof(ProfileViewModel))]
+    internal class ProfileViewModel : TjPropertyChangedBase
     {
         #region Fields
         private uint _BadassFirstValue;
@@ -366,8 +364,6 @@ namespace Gibbed.Borderlands2.SaveEdit
         /// 100,000 is well past anything a normal playthrough produces.
         /// </summary>
         public const uint VeryHighBadassThreshold = 100000;
-
-        [ImportingConstructor]
         public ProfileViewModel()
         {
         }
@@ -591,7 +587,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     /// percentage lands on the nearest token count and the box
     /// then shows the percentage that count produces.
     /// </summary>
-    internal class BadassBonusStatViewModel : PropertyChangedBase
+    internal class BadassBonusStatViewModel : TjPropertyChangedBase
     {
         private readonly string _Name;
         private uint _Tokens;

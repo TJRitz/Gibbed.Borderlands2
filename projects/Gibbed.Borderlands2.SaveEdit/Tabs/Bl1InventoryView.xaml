@@ -1,10 +1,9 @@
-﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.Bl1InventoryView"
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.Bl1InventoryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
-             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              mc:Ignorable="d"
              d:DesignWidth="900"
              d:DesignHeight="560">
@@ -31,16 +30,16 @@
             <TextBox Width="220" Height="32" Margin="6,0,0,0" VerticalAlignment="Center"
                      Text="{Binding Path=FilterText, UpdateSourceTrigger=PropertyChanged}" />
             <Button Margin="10,0,0,0" Content="Add Weapon" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center">
-                <cal:Message.Attach>[Event Click] = [Action AddWeapon]</cal:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action AddWeapon]</local:TjMessage.Attach>
             </Button>
             <Button Margin="6,0,0,0" Content="Add Item" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center">
-                <cal:Message.Attach>[Event Click] = [Action AddItem]</cal:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action AddItem]</local:TjMessage.Attach>
             </Button>
             <Button Margin="6,0,0,0" Content="Duplicate" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center">
-                <cal:Message.Attach>[Event Click] = [Action DuplicateSelected]</cal:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action DuplicateSelected]</local:TjMessage.Attach>
             </Button>
             <Button Margin="6,0,0,0" Content="Delete" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center">
-                <cal:Message.Attach>[Event Click] = [Action DeleteSelected]</cal:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action DeleteSelected]</local:TjMessage.Attach>
             </Button>
         </StackPanel>
 
@@ -111,13 +110,13 @@
                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                     <Button Content="Move To Bank" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center"
                             IsEnabled="{Binding Path=HasSelection}"
-                            cal:Message.Attach="MoveSelectedToBank()" />
+                            local:TjMessage.Attach="MoveSelectedToBank()" />
                     <Button Content="Move To Backpack" Margin="6,0,0,0" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center"
                             IsEnabled="{Binding Path=HasBankSelection}"
-                            cal:Message.Attach="MoveSelectedFromBank()" />
+                            local:TjMessage.Attach="MoveSelectedFromBank()" />
                     <Button Content="Delete Bank Entry" Margin="6,0,0,0" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center"
                             IsEnabled="{Binding Path=HasBankSelection}"
-                            cal:Message.Attach="DeleteBankSelected()" />
+                            local:TjMessage.Attach="DeleteBankSelected()" />
                     <TextBlock Text="Bank Size" Margin="14,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TjText}" />
                     <local:TjIntegerUpDown Value="{Binding Path=BankSize}" Width="90" Height="32" Margin="6,0,0,0"
                                         Minimum="0" Maximum="100000" VerticalAlignment="Center" />
@@ -236,12 +235,12 @@
                                 Padding="12,5"
                                 HorizontalAlignment="Left"
                                 Visibility="{Binding Path=ShowGodRoll, Converter={StaticResource BooleanToVisibilityConverter1}, FallbackValue=Collapsed}"
-                                cal:Message.Attach="[Event Click] = [Action ApplyBestLegalBuild]" />
+                                local:TjMessage.Attach="[Event Click] = [Action ApplyBestLegalBuild]" />
                         <Button Content="Parts Guide"
                                 Padding="12,5"
                                 Margin="8,0,0,0"
                                 HorizontalAlignment="Left"
-                                cal:Message.Attach="[Event Click] = [Action OpenPartsGuide]" />
+                                local:TjMessage.Attach="[Event Click] = [Action OpenPartsGuide]" />
                     </StackPanel>
                 </StackPanel>
             </GroupBox>

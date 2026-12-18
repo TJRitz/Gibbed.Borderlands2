@@ -33,10 +33,8 @@
 
 using System;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.Linq;
 using System.Windows;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo;
 using TJ.Borderlands.GameInfo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
@@ -44,8 +42,8 @@ using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(InventoryExtrasViewModel))]
-    internal class InventoryExtrasViewModel : PropertyChangedBase
+    [TjExport(typeof(InventoryExtrasViewModel))]
+    internal class InventoryExtrasViewModel : TjPropertyChangedBase
     {
         private string _MementosText = string.Empty;
         private int _MaxBankSlots;
@@ -60,13 +58,13 @@ namespace Gibbed.Borderlands2.SaveEdit
         private WillowTwoPlayerSaveGame _SaveGame;
         private Platform _Platform;
 
-        [Import(typeof(BackpackViewModel))]
+        [TjImport(typeof(BackpackViewModel))]
         public BackpackViewModel Backpack { get; set; }
 
-        [Import(typeof(BankViewModel))]
+        [TjImport(typeof(BankViewModel))]
         public BankViewModel Bank { get; set; }
 
-        [Import(typeof(MissionViewModel))]
+        [TjImport(typeof(MissionViewModel))]
         public MissionViewModel Mission { get; set; }
 
         public ObservableCollection<string> PlaythroughNames { get; } =

@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -27,15 +27,13 @@
 // it never throws and never touches saves or settings.
 
 using System;
-using System.ComponentModel.Composition;
 using System.Threading;
 using System.Windows;
-using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(AboutViewModel))]
-    internal class AboutViewModel : PropertyChangedBase
+    [TjExport(typeof(AboutViewModel))]
+    internal class AboutViewModel : TjPropertyChangedBase
     {
         private string _UpdateStatus = string.Empty;
         private bool _IsUpdateAvailable;
@@ -46,10 +44,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Added 2026-12-03 (TJRitz fork): the Error Log lives on
         // the Updates page now (grouped sections).
-        [Import(typeof(ErrorLogViewModel))]
+        [TjImport(typeof(ErrorLogViewModel))]
         public ErrorLogViewModel ErrorLog { get; set; }
-
-        [ImportingConstructor]
         public AboutViewModel()
         {
         }

@@ -13,7 +13,6 @@ using System.ComponentModel;
 using System.Linq;
 using System.Windows.Data;
 using System.Windows.Input;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
@@ -53,7 +52,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal sealed class GearBrowserPartSlot : PropertyChangedBase
+    internal sealed class GearBrowserPartSlot : TjPropertyChangedBase
     {
         private readonly GearBrowserViewModel _Owner;
         private string _Selected;
@@ -92,7 +91,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal sealed class GearBrowserViewModel : PropertyChangedBase
+    internal sealed class GearBrowserViewModel : TjPropertyChangedBase
     {
         private readonly Action<BaseWeapon> _AddWeaponToBackpack;
         private readonly Action<BaseWeapon> _AddWeaponToBank;

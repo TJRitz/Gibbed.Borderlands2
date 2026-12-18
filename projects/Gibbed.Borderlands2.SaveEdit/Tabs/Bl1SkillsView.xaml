@@ -1,10 +1,9 @@
-﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.Bl1SkillsView"
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.Bl1SkillsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
-             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              mc:Ignorable="d"
              d:DesignWidth="900"
              d:DesignHeight="560">
@@ -63,7 +62,7 @@
             <StackPanel>
                 <Button Style="{StaticResource Bl1SkillTileStyle}"
                         ToolTip="{Binding Path=ToolTipText}">
-                    <cal:Message.Attach>[Event Click] = [Action AddSkillPoint($dataContext)]; [Event MouseRightButtonUp] = [Action RemoveSkillPoint($dataContext)]; [Event MouseEnter] = [Action ShowSkillDetail($dataContext)]</cal:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action AddSkillPoint($dataContext)]; [Event MouseRightButtonUp] = [Action RemoveSkillPoint($dataContext)]; [Event MouseEnter] = [Action ShowSkillDetail($dataContext)]</local:TjMessage.Attach>
                     <StackPanel>
                         <Image Source="{Binding Path=Icon}" Height="40" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,2">
                             <Image.Style>
@@ -91,7 +90,7 @@
                 </Button>
                 <Button Style="{StaticResource Bl1RemovePointStyle}"
                         Content="−">
-                    <cal:Message.Attach>[Event Click] = [Action RemoveSkillPoint($dataContext)]</cal:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action RemoveSkillPoint($dataContext)]</local:TjMessage.Attach>
                 </Button>
             </StackPanel>
         </DataTemplate>
@@ -103,7 +102,7 @@
         <local:TjIntegerUpDown Width="80" Minimum="0" Maximum="9999"
                             Value="{Binding Path=UnspentPoints, UpdateSourceTrigger=PropertyChanged}" />
         <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Respec (Return All Points)" Margin="8,0,0,0">
-            <cal:Message.Attach>[Event Click] = [Action RespecSkills]</cal:Message.Attach>
+            <local:TjMessage.Attach>[Event Click] = [Action RespecSkills]</local:TjMessage.Attach>
         </Button>
     </StackPanel>
     <TextBlock Text="{Binding Path=SkillsText}" TextWrapping="Wrap" Margin="0,4,0,4" />

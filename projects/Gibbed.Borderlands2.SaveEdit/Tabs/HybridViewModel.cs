@@ -9,7 +9,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.ComponentModel.Composition;
 using System.Globalization;
 using System.Linq;
 using System.Text;
@@ -17,15 +16,14 @@ using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(HybridViewModel))]
-    internal class HybridViewModel : PropertyChangedBase
+    [TjExport(typeof(HybridViewModel))]
+    internal class HybridViewModel : TjPropertyChangedBase
     {
         private static readonly Random _UniqueIdRandom = new Random();
 
@@ -218,7 +216,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.EnsureBuildsLoaded();
         }
 
-        [Import(typeof(BackpackViewModel))]
+        [TjImport(typeof(BackpackViewModel))]
         public BackpackViewModel Backpack
         {
             get { return this._Backpack; }
@@ -229,7 +227,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(BankViewModel))]
+        [TjImport(typeof(BankViewModel))]
         public BankViewModel Bank
         {
             get { return this._Bank; }
@@ -240,10 +238,10 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(InventoryExtrasViewModel))]
+        [TjImport(typeof(InventoryExtrasViewModel))]
         public InventoryExtrasViewModel Extras { get; set; }
 
-        [Import(typeof(ShellViewModel))]
+        [TjImport(typeof(ShellViewModel))]
         public ShellViewModel Shell
         {
             get { return this._Shell; }

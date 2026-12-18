@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Borderlands 2 Save Editor - TJRitz fork addition (2026-11-29).
  *
  * Black market tab: Black Market upgrades (SDUs) bought from Crazy Earl.
@@ -33,7 +33,6 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
-             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              mc:Ignorable="d">
     <d:DesignerProperties.DesignStyle>
         <Style TargetType="UserControl">
@@ -61,17 +60,17 @@
             <Button Margin="3"
                     Content="Max All"
                     ToolTip="Buy every black market upgrade to the most the game sells">
-                <cal:Message.Attach>[Event Click] = [Action DoMaxAll]</cal:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action DoMaxAll]</local:TjMessage.Attach>
             </Button>
             <Button Margin="3"
                     Content="Fill All Ammo"
                     ToolTip="Set every ammo pool (grenades included) to the max its current upgrades allow — amounts already above the max are left alone">
-                <cal:Message.Attach>[Event Click] = [Action DoFillAmmo]</cal:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action DoFillAmmo]</local:TjMessage.Attach>
             </Button>
             <Button Margin="3"
                     Content="Safe Max All"
                     ToolTip="Put every ammo pool at its safe max: the most upgrades and ammo it can hold without the game zeroing it out">
-                <cal:Message.Attach>[Event Click] = [Action DoSafeMaxAll]</cal:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action DoSafeMaxAll]</local:TjMessage.Attach>
             </Button>
         </StackPanel>
         <TextBlock Margin="3"
@@ -137,7 +136,7 @@
                                 Content="Safe Max"
                                 ToolTip="Raise this pool's upgrades and ammo to its safe max — the most it can hold without the game zeroing it out"
                                 Visibility="{Binding Path=ShowSafeMaxButton, Converter={StaticResource BooleanToVisibilityConverter1}}">
-                            <cal:Message.Attach>[Event Click] = [Action DoSafeMax]</cal:Message.Attach>
+                            <local:TjMessage.Attach>[Event Click] = [Action DoSafeMax]</local:TjMessage.Attach>
                         </Button>
                         <StackPanel Grid.Column="4"
                                     Margin="6,0,0,0"
@@ -177,7 +176,7 @@
                             Margin="3,0"
                             Content="Max"
                             ToolTip="Set credits to the stock cap (99,999,999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
-                        <cal:Message.Attach>[Event Click] = [Action DoMaxCredits]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoMaxCredits]</local:TjMessage.Attach>
                     </Button>
                 </Grid>
                 <Grid Margin="2">
@@ -201,7 +200,7 @@
                             Margin="3,0"
                             Content="Max"
                             ToolTip="Set to the stock cap (500) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
-                        <cal:Message.Attach>[Event Click] = [Action DoMaxEridium]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoMaxEridium]</local:TjMessage.Attach>
                     </Button>
                 </Grid>
                 <Grid Margin="2"
@@ -226,7 +225,7 @@
                             Margin="3,0"
                             Content="Max"
                             ToolTip="Set seraph crystals to the stock cap (999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
-                        <cal:Message.Attach>[Event Click] = [Action DoMaxSeraph]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoMaxSeraph]</local:TjMessage.Attach>
                     </Button>
                 </Grid>
                 <Grid Margin="2"
@@ -251,7 +250,7 @@
                             Margin="3,0"
                             Content="Max"
                             ToolTip="Set torgue tokens to the stock cap (999) — the game trims anything above it back on load unless the currency-cap Game Patch is applied">
-                        <cal:Message.Attach>[Event Click] = [Action DoMaxTorgue]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoMaxTorgue]</local:TjMessage.Attach>
                     </Button>
                 </Grid>
                 <TextBlock Margin="3"

@@ -25,20 +25,22 @@ using System.Globalization;
 using System.Text;
 using System.Windows;
 using System.Windows.Media.Imaging;
-using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    internal class AppWindowManager : WindowManager
+    internal class AppWindowManager
     {
         private const string _WindowTitle = "TJ Ritz's Borderlands Save Editor";
         private const double _WindowWidth = 800.0 + 95.0;
         private const double _WindowHeight = 560.0;
         private const string _WindowIconPath = "pack://application:,,,/Resources/TJRitz.png";
 
-        protected override Window EnsureWindow(object model, object view, bool isDialog)
+        public Window ShowWindow(object model, object view)
         {
-            var window = base.EnsureWindow(model, view, isDialog);
+            var window = view as Window ?? new Window
+            {
+                Content = view,
+            };
 
             if (model is ShellViewModel)
             {
@@ -96,6 +98,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 ThemedWindowChrome.Apply(window, _WindowTitle);
             }
 
+            window.Show();
             return window;
         }
 

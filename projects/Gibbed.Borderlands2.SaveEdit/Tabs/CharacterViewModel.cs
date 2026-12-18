@@ -23,23 +23,21 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.Linq;
 using System.Text;
-using Caliburn.Micro;
 using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(CharacterViewModel))]
-    internal class CharacterViewModel : PropertyChangedBase
+    [TjExport(typeof(CharacterViewModel))]
+    internal class CharacterViewModel : TjPropertyChangedBase
     {
         #region Imports
         private ShellViewModel _Shell;
 
-        [Import(typeof(ShellViewModel))]
+        [TjImport(typeof(ShellViewModel))]
         public ShellViewModel Shell
         {
             get { return this._Shell; }
@@ -255,8 +253,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                     "Modded / custom"));
             }
         }
-
-        [ImportingConstructor]
         public CharacterViewModel()
         {
             this.PlayerClasses = new ObservableCollection<AssetDisplay>();

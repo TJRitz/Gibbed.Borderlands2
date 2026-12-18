@@ -22,16 +22,14 @@
 
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.Linq;
-using Caliburn.Micro;
 using TJ.Borderlands.GameInfo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(FastTravelViewModel))]
-    internal class FastTravelViewModel : PropertyChangedBase
+    [TjExport(typeof(FastTravelViewModel))]
+    internal class FastTravelViewModel : TjPropertyChangedBase
     {
         #region Fields
         private string _LastVisitedTeleporter;
@@ -51,8 +49,6 @@ namespace Gibbed.Borderlands2.SaveEdit
         public ObservableCollection<AssetDisplay> AvailableTeleporters { get; private set; }
         public ObservableCollection<VisitedTeleporterDisplay> VisitedTeleporters { get; private set; }
         #endregion
-
-        [ImportingConstructor]
         public FastTravelViewModel()
         {
             this.AvailableTeleporters = new ObservableCollection<AssetDisplay>()
@@ -282,7 +278,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         #region TravelStationDisplay
-        public class VisitedTeleporterDisplay : PropertyChangedBase
+        public class VisitedTeleporterDisplay : TjPropertyChangedBase
         {
             #region Fields
             private string _DisplayName;

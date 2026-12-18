@@ -23,14 +23,10 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows;
-using Caliburn.Micro;
-using Caliburn.Micro.Contrib;
-using Caliburn.Micro.Contrib.Results;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using TJ.Borderlands.GameInfo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
@@ -42,14 +38,14 @@ using SystemGuid = System.Guid;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(GeneralViewModel))]
-    internal class GeneralViewModel : PropertyChangedBase
+    [TjExport(typeof(GeneralViewModel))]
+    internal class GeneralViewModel : TjPropertyChangedBase
     {
         #region Imports
         private ShellViewModel _Shell;
         private SaveLoad _SaveLoad;
 
-        [Import(typeof(ShellViewModel))]
+        [TjImport(typeof(ShellViewModel))]
         public ShellViewModel Shell
         {
             get { return this._Shell; }
@@ -60,7 +56,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(SaveLoad))]
+        [TjImport(typeof(SaveLoad))]
         public SaveLoad SaveLoad
         {
             get { return this._SaveLoad; }
@@ -114,8 +110,6 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public ObservableCollection<PlatformDisplay> Platforms { get; private set; }
         #endregion
-
-        [ImportingConstructor]
         public GeneralViewModel()
         {
             // Names come from PlatformNames (GameInfo) so the
@@ -137,7 +131,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.SaveGuid = SystemGuid.NewGuid();
         }
 
-        public IEnumerable<IResult> DoImportSkills()
+        public IEnumerable<TjResult> DoImportSkills()
         {
             string fileName = null;
             var platform = Platform.Invalid;
@@ -185,7 +179,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<IResult> DoImportMissions()
+        public IEnumerable<TjResult> DoImportMissions()
         {
             string fileName = null;
             var platform = Platform.Invalid;
@@ -233,7 +227,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<IResult> DoImportWorld()
+        public IEnumerable<TjResult> DoImportWorld()
         {
             string fileName = null;
             var platform = Platform.Invalid;
@@ -283,7 +277,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<IResult> DoImportStats()
+        public IEnumerable<TjResult> DoImportStats()
         {
             string fileName = null;
             var platform = Platform.Invalid;
@@ -341,7 +335,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // characters, and asks Replace vs Append before touching
         // anything. All three formats rebuild slots through the
         // shared codec in InventoryFileIO.
-        public IEnumerable<IResult> DoExportInventory()
+        public IEnumerable<TjResult> DoExportInventory()
         {
             string fileName = null;
 
@@ -458,7 +452,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 grade => SlotDisplay.LevelText(grade, game));
         }
 
-        public IEnumerable<IResult> DoImportInventory()
+        public IEnumerable<TjResult> DoImportInventory()
         {
             string fileName = null;
 

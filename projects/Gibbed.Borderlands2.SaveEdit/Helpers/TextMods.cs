@@ -30,7 +30,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using Caliburn.Micro;
 using TJ.Borderlands.GameInfo;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -110,7 +109,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal sealed class TextModEntry : PropertyChangedBase
+    internal sealed class TextModEntry : TjPropertyChangedBase
     {
         // Properties, not fields — the Mods card binds these,
         // and WPF bindings ignore fields.

@@ -38,16 +38,14 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
-using Caliburn.Micro;
 using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(BlackMarketViewModel))]
-    internal class BlackMarketViewModel : PropertyChangedBase
+    [TjExport(typeof(BlackMarketViewModel))]
+    internal class BlackMarketViewModel : TjPropertyChangedBase
     {
         // One SDU: its display name, the most times it can be bought,
         // and the capacity it grants (base + increase per purchase).
@@ -494,7 +492,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private CurrencyOnHandViewModel _Currency;
 
-        [Import(typeof(CurrencyOnHandViewModel))]
+        [TjImport(typeof(CurrencyOnHandViewModel))]
         public CurrencyOnHandViewModel Currency
         {
             get { return this._Currency; }
@@ -504,7 +502,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     if (this._Currency != null)
                     {
-                        ((PropertyChangedBase)this._Currency).PropertyChanged -=
+                        ((TjPropertyChangedBase)this._Currency).PropertyChanged -=
                             this.OnCurrencyPropertyChanged;
                     }
 
@@ -512,7 +510,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
                     if (this._Currency != null)
                     {
-                        ((PropertyChangedBase)this._Currency).PropertyChanged +=
+                        ((TjPropertyChangedBase)this._Currency).PropertyChanged +=
                             this.OnCurrencyPropertyChanged;
                     }
 
@@ -624,7 +622,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     // entries past the known ones (read-only, kept so the value
     // survives a save), and ResourceData entries no definition
     // knows (amount editable, everything else kept as-is).
-    internal class BlackMarketRowViewModel : PropertyChangedBase
+    internal class BlackMarketRowViewModel : TjPropertyChangedBase
     {
         private readonly BlackMarketViewModel.SduDefinition _Definition;
         private readonly bool _IsUnknown;

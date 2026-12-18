@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Borderlands 2 Save Editor - TJRitz fork addition (2026-12-02).
  *
  * Save Library sidebar: every save, grouped by game, one click
@@ -33,7 +33,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              mc:Ignorable="d">
     <d:DesignerProperties.DesignStyle>
@@ -126,7 +125,7 @@
                         IsEnabled="{Binding Path=CanRefresh}"
                         Padding="8,3"
                         ToolTip="Look for saves again">
-                    <cal:Message.Attach>[Event Click] = [Action Refresh]</cal:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action Refresh]</local:TjMessage.Attach>
                     <TextBlock Text="Refresh" />
                 </Button>
             </Grid>
@@ -175,7 +174,7 @@
                         </ItemsControl>
                         <Button HorizontalAlignment="Left"
                                 Padding="8,3">
-                            <cal:Message.Attach>[Event Click] = [Action ChooseFolder]</cal:Message.Attach>
+                            <local:TjMessage.Attach>[Event Click] = [Action ChooseFolder]</local:TjMessage.Attach>
                             <TextBlock Text="Choose Saves Folder" />
                         </Button>
                     </StackPanel>
@@ -201,7 +200,7 @@
                                Margin="0,0,0,8" />
                     <Button HorizontalAlignment="Left"
                             Padding="8,3">
-                        <cal:Message.Attach>[Event Click] = [Action ChooseFolder]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action ChooseFolder]</local:TjMessage.Attach>
                         <TextBlock Text="Choose Saves Folder" />
                     </Button>
                 </StackPanel>

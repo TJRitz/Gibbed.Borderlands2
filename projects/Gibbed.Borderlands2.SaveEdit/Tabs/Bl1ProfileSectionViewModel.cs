@@ -1,15 +1,13 @@
 // Borderlands 1 Profile section (BL1 phase 1).
 
-using System.ComponentModel.Composition;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowOne;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(Bl1ProfileSectionViewModel))]
-    internal class Bl1ProfileSectionViewModel : PropertyChangedBase
+    [TjExport(typeof(Bl1ProfileSectionViewModel))]
+    internal class Bl1ProfileSectionViewModel : TjPropertyChangedBase
     {
-        [Import(typeof(Bl1ProfileViewModel))]
+        [TjImport(typeof(Bl1ProfileViewModel))]
         public Bl1ProfileViewModel Profile { get; set; }
 
         public void ImportData(Bl1SaveGame save)

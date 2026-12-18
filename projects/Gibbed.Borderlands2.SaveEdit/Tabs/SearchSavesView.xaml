@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Borderlands 2 Save Editor - TJRitz fork addition (2026-12-01).
  *
  * Search Saves tab: find gear across many save files, read-only.
@@ -27,12 +27,11 @@
  *    distribution.
  */
 -->
-<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.SearchSavesView"
+<UserControl xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit" x:Class="Gibbed.Borderlands2.SaveEdit.SearchSavesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              mc:Ignorable="d">
     <d:DesignerProperties.DesignStyle>
         <Style TargetType="UserControl">
@@ -187,14 +186,14 @@
                             Padding="10,4"
                             ToolTip="Scan Every .SAV File in a Folder"
                             IsEnabled="{Binding Path=CanScan, Mode=OneWay}">
-                        <cal:Message.Attach>[Event Click] = [Action ChooseFolder]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action ChooseFolder]</local:TjMessage.Attach>
                     </Button>
                     <Button Content="Choose save files..."
                             Margin="0,0,6,6"
                             Padding="10,4"
                             ToolTip="Pick one or more .sav files to scan"
                             IsEnabled="{Binding Path=CanScan, Mode=OneWay}">
-                        <cal:Message.Attach>[Event Click] = [Action ChooseFiles]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action ChooseFiles]</local:TjMessage.Attach>
                     </Button>
                     <Button Content="Scan Borderlands 2 Saves"
                             Margin="0,0,6,6"
@@ -202,7 +201,7 @@
                             ToolTip="Scan Your Borderlands 2 SaveData Folder"
                             Visibility="{Binding Path=HasBl2SaveFolder, Converter={StaticResource BooleanToVisibilityConverter1}}"
                             IsEnabled="{Binding Path=CanScan, Mode=OneWay}">
-                        <cal:Message.Attach>[Event Click] = [Action ScanBl2Folder]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action ScanBl2Folder]</local:TjMessage.Attach>
                     </Button>
                     <Button Content="Scan Pre-Sequel Saves"
                             Margin="0,0,6,6"
@@ -210,21 +209,21 @@
                             ToolTip="Scan Your Pre-Sequel SaveData Folder"
                             Visibility="{Binding Path=HasTpsSaveFolder, Converter={StaticResource BooleanToVisibilityConverter1}}"
                             IsEnabled="{Binding Path=CanScan, Mode=OneWay}">
-                        <cal:Message.Attach>[Event Click] = [Action ScanTpsFolder]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action ScanTpsFolder]</local:TjMessage.Attach>
                     </Button>
                     <Button Content="Rescan"
                             Margin="0,0,6,6"
                             Padding="10,4"
                             ToolTip="Scan the Same Files Again"
                             IsEnabled="{Binding Path=CanRescan, Mode=OneWay}">
-                        <cal:Message.Attach>[Event Click] = [Action Rescan]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action Rescan]</local:TjMessage.Attach>
                     </Button>
                     <Button Content="Cancel Scan"
                             Margin="0,0,6,6"
                             Padding="10,4"
                             ToolTip="Stop the scan; items found so far stay searchable"
                             Visibility="{Binding Path=IsScanning, Converter={StaticResource BooleanToVisibilityConverter1}}">
-                        <cal:Message.Attach>[Event Click] = [Action CancelScan]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action CancelScan]</local:TjMessage.Attach>
                     </Button>
                 </WrapPanel>
                 <TextBlock Style="{StaticResource SearchMutedTextStyle}"
@@ -267,7 +266,7 @@
                             Margin="8,0,0,0"
                             Padding="10,4"
                             ToolTip="Clear the Search Text and Every Filter">
-                        <cal:Message.Attach>[Event Click] = [Action ClearFilters]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action ClearFilters]</local:TjMessage.Attach>
                     </Button>
                 </Grid>
                 <WrapPanel Margin="0,8,0,0">
@@ -495,7 +494,7 @@
                                     ToolTip="Copy this item's code — paste it in Backpack or Bank (Ctrl+V) to add a copy there"
                                     Visibility="{Binding Path=HasCode, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                     DataContext="{Binding RelativeSource={RelativeSource AncestorType={x:Type UserControl}}, Path=DataContext}">
-                                <cal:Message.Attach>[Event Click] = [Action CopyCode]</cal:Message.Attach>
+                                <local:TjMessage.Attach>[Event Click] = [Action CopyCode]</local:TjMessage.Attach>
                             </Button>
                         </StackPanel>
                     </ScrollViewer>

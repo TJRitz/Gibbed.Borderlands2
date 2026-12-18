@@ -17,7 +17,6 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Navigation;
 using System.Windows.Threading;
-using Caliburn.Micro;
 using Microsoft.Win32;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -228,7 +227,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    public class TjOpenFileResult : IResult
+    public class TjOpenFileResult : TjResult
     {
         private readonly TjFileFilterCollection _Filters=new TjFileFilterCollection();
         private readonly string _Title;
@@ -237,27 +236,27 @@ namespace Gibbed.Borderlands2.SaveEdit
         private string _InitialDirectory;
         private Action<string[]> _FileAction;
         private Action<int> _FilterIndexAction;
-        private EventHandler<ResultCompletionEventArgs> _Completed=delegate{};
+        private EventHandler<TjResultCompletionEventArgs> _Completed=delegate{};
         public TjOpenFileResult(string title=null){_Title=title;}
         public string FileName{get{return FileNames!=null&&FileNames.Length>0?FileNames[0]:null;}}
         public string[] FileNames{get;private set;}
         public int FilterIndex{get;private set;}
-        void IResult.Execute(ActionExecutionContext context)
+        void TjResult.Execute(TjActionExecutionContext context)
         {
             var dialog=CreateDialog();
             if(dialog.ShowDialog()!=true){
-                _Completed(this,new ResultCompletionEventArgs{WasCancelled=_IgnoreCancel==false});
+                _Completed(this,new TjResultCompletionEventArgs{WasCancelled=_IgnoreCancel==false});
                 return;
             }
             FileNames=dialog.FileNames; FilterIndex=dialog.FilterIndex;
-            var args=new ResultCompletionEventArgs();
+            var args=new TjResultCompletionEventArgs();
             try{
                 if(_FileAction!=null)_FileAction(FileNames);
                 if(_FilterIndexAction!=null)_FilterIndexAction(FilterIndex);
             }catch(Exception e){args.Error=e;}
             _Completed(this,args);
         }
-        event EventHandler<ResultCompletionEventArgs> IResult.Completed{
+        event EventHandler<TjResultCompletionEventArgs> TjResult.Completed{
             add{_Completed+=value;} remove{_Completed-=value;}
         }
         protected virtual OpenFileDialog CreateDialog()
@@ -293,7 +292,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         public TjOpenFileResult IgnoreUserCancel(){_IgnoreCancel=true;return this;}
     }
 
-    public class TjSaveFileResult : IResult
+    public class TjSaveFileResult : TjResult
     {
         private readonly TjFileFilterCollection _Filters=new TjFileFilterCollection();
         private readonly string _Title;
@@ -302,23 +301,23 @@ namespace Gibbed.Borderlands2.SaveEdit
         private bool _PromptOverwrite;
         private string _InitialDirectory;
         private Action<string> _FileAction;
-        private EventHandler<ResultCompletionEventArgs> _Completed=delegate{};
+        private EventHandler<TjResultCompletionEventArgs> _Completed=delegate{};
         public TjSaveFileResult(string title=null){_Title=title;}
         public string FileName{get;private set;}
-        void IResult.Execute(ActionExecutionContext context)
+        void TjResult.Execute(TjActionExecutionContext context)
         {
             var dialog=CreateDialog();
             if(dialog.ShowDialog()!=true){
-                _Completed(this,new ResultCompletionEventArgs{WasCancelled=_IgnoreCancel==false});
+                _Completed(this,new TjResultCompletionEventArgs{WasCancelled=_IgnoreCancel==false});
                 return;
             }
             FileName=dialog.FileName;
-            var args=new ResultCompletionEventArgs();
+            var args=new TjResultCompletionEventArgs();
             try{if(_FileAction!=null)_FileAction(FileName);}
             catch(Exception e){args.Error=e;}
             _Completed(this,args);
         }
-        event EventHandler<ResultCompletionEventArgs> IResult.Completed{
+        event EventHandler<TjResultCompletionEventArgs> TjResult.Completed{
             add{_Completed+=value;} remove{_Completed-=value;}
         }
         protected virtual SaveFileDialog CreateDialog()

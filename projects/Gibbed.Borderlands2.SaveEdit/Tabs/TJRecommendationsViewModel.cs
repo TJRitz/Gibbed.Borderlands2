@@ -54,25 +54,24 @@
 //   }
 
 using System;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.ComponentModel.Composition;
 using System.Linq;
-using Caliburn.Micro;
 using TJ.Borderlands.GameInfo;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(TJRecommendationsViewModel))]
-    internal class TJRecommendationsViewModel : PropertyChangedBase
+    [TjExport(typeof(TJRecommendationsViewModel))]
+    internal class TJRecommendationsViewModel : TjPropertyChangedBase
     {
         private BackpackViewModel _Backpack;
         private BankViewModel _Bank;
         private ShellViewModel _Shell;
         private string _Status = string.Empty;
-        private readonly BindableCollection<HybridPresetCardViewModel> _HybridPresets =
-            new BindableCollection<HybridPresetCardViewModel>();
+        private readonly ObservableCollection<HybridPresetCardViewModel> _HybridPresets =
+            new ObservableCollection<HybridPresetCardViewModel>();
 
-        [Import(typeof(BackpackViewModel))]
+        [TjImport(typeof(BackpackViewModel))]
         public BackpackViewModel Backpack
         {
             get { return this._Backpack; }
@@ -104,7 +103,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(BankViewModel))]
+        [TjImport(typeof(BankViewModel))]
         public BankViewModel Bank
         {
             get { return this._Bank; }
@@ -116,7 +115,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(ShellViewModel))]
+        [TjImport(typeof(ShellViewModel))]
         public ShellViewModel Shell
         {
             get { return this._Shell; }
@@ -468,7 +467,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Hybrid Presets (2026-12-02): the cards for the current
         // game. Rebuilt when a save opens, because opening a save
         // can switch the game.
-        public BindableCollection<HybridPresetCardViewModel> HybridPresetCards
+        public ObservableCollection<HybridPresetCardViewModel> HybridPresetCards
         {
             get { return this._HybridPresets; }
         }
@@ -577,7 +576,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     // own Apply action (the DlcUnlocks card pattern): Caliburn
     // routes the click here, and the card hands the preset to the
     // page, which owns the selected gun and the status line.
-    internal class HybridPresetCardViewModel : PropertyChangedBase
+    internal class HybridPresetCardViewModel : TjPropertyChangedBase
     {
         private readonly HybridPresets.HybridPreset _Preset;
         private readonly TJRecommendationsViewModel _Page;

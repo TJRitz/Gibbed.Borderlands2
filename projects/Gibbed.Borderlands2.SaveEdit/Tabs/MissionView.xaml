@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -24,12 +24,11 @@
 // Mission tab — added 2026-11-29 for the TJRitz fork (mission tab #127,
 // mission checkboxes/delete #7).
 -->
-<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.MissionView"
+<UserControl xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit" x:Class="Gibbed.Borderlands2.SaveEdit.MissionView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              mc:Ignorable="d"
              d:DesignWidth="800"
              d:DesignHeight="480">
@@ -128,7 +127,7 @@
                         Margin="3"
                         Content="Add Mission"
                         ToolTip="Add the Picked Mission to This Playthrough">
-                    <cal:Message.Attach>[Event Click] = [Action DoAddMissingMission]</cal:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action DoAddMissingMission]</local:TjMessage.Attach>
                 </Button>
             </Grid>
         </Expander>

@@ -31,23 +31,21 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.Linq;
 using System.Text;
 using System.Windows;
-using Caliburn.Micro;
 using TJ.Borderlands.GameInfo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(SkillsViewModel))]
-    internal class SkillsViewModel : PropertyChangedBase
+    [TjExport(typeof(SkillsViewModel))]
+    internal class SkillsViewModel : TjPropertyChangedBase
     {
         #region Imports
         private ShellViewModel _Shell;
 
-        [Import(typeof(ShellViewModel))]
+        [TjImport(typeof(ShellViewModel))]
         public ShellViewModel Shell
         {
             get { return this._Shell; }
@@ -239,8 +237,6 @@ namespace Gibbed.Borderlands2.SaveEdit
         // to any of the three trees.
         private List<SkillEntryViewModel> _AllEntries = new List<SkillEntryViewModel>();
         #endregion
-
-        [ImportingConstructor]
         public SkillsViewModel()
         {
             this.Trees = new ObservableCollection<SkillTreeViewModel>();
@@ -1466,7 +1462,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     // One skill in the open save. Wraps a live SkillData entry: the grade
     // shown here is written back into that entry by ExportData, and nothing
     // else about the entry is ever touched.
-    internal class SkillEntryViewModel : PropertyChangedBase
+    internal class SkillEntryViewModel : TjPropertyChangedBase
     {
         private int _Grade;
 
@@ -1737,7 +1733,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     // One tier row inside a tree: Tier 1 at the top, Tier 6 (capstone) at
     // the bottom, exactly like the game. Tier 0 is the "Other skills" row
     // for entries the table does not know.
-    internal class SkillTierViewModel : PropertyChangedBase
+    internal class SkillTierViewModel : TjPropertyChangedBase
     {
         private int _PointsSpent;
 
@@ -1780,7 +1776,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     }
 
     // One of the character's three skill trees.
-    internal class SkillTreeViewModel : PropertyChangedBase
+    internal class SkillTreeViewModel : TjPropertyChangedBase
     {
         private int _PointsSpent;
         private readonly Dictionary<int, SkillTierViewModel> _TiersByNumber =

@@ -55,9 +55,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.ComponentModel.Composition;
 using System.Linq;
-using Caliburn.Micro;
 // GameInfo types are fully qualified (TJ.Borderlands.GameInfo.*) because GameInfo
 // and WillowTwoSave both define a MissionStatus; importing both
 // namespaces would make MissionStatus ambiguous.
@@ -65,8 +63,8 @@ using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(DlcUnlocksViewModel))]
-    internal class DlcUnlocksViewModel : PropertyChangedBase
+    [TjExport(typeof(DlcUnlocksViewModel))]
+    internal class DlcUnlocksViewModel : TjPropertyChangedBase
     {
         #region Fields
         private FastTravelViewModel _FastTravel;
@@ -81,14 +79,14 @@ namespace Gibbed.Borderlands2.SaveEdit
         #endregion
 
         #region Imports
-        [Import(typeof(FastTravelViewModel))]
+        [TjImport(typeof(FastTravelViewModel))]
         public FastTravelViewModel FastTravel
         {
             get { return this._FastTravel; }
             set { this._FastTravel = value; }
         }
 
-        [Import(typeof(MissionViewModel))]
+        [TjImport(typeof(MissionViewModel))]
         public MissionViewModel Mission
         {
             get { return this._Mission; }
@@ -98,27 +96,27 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     if (this._Mission != null)
                     {
-                        ((PropertyChangedBase)this._Mission).PropertyChanged -=
+                        ((TjPropertyChangedBase)this._Mission).PropertyChanged -=
                             this.OnMissionPropertyChanged;
                     }
                     this._Mission = value;
                     if (this._Mission != null)
                     {
-                        ((PropertyChangedBase)this._Mission).PropertyChanged +=
+                        ((TjPropertyChangedBase)this._Mission).PropertyChanged +=
                             this.OnMissionPropertyChanged;
                     }
                 }
             }
         }
 
-        [Import(typeof(CharacterViewModel))]
+        [TjImport(typeof(CharacterViewModel))]
         public CharacterViewModel Character
         {
             get { return this._Character; }
             set { this._Character = value; }
         }
 
-        [Import(typeof(ProfileViewModel))]
+        [TjImport(typeof(ProfileViewModel))]
         public ProfileViewModel Profile
         {
             get { return this._Profile; }
@@ -128,13 +126,13 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     if (this._Profile != null)
                     {
-                        ((PropertyChangedBase)this._Profile).PropertyChanged -=
+                        ((TjPropertyChangedBase)this._Profile).PropertyChanged -=
                             this.OnProfilePropertyChanged;
                     }
                     this._Profile = value;
                     if (this._Profile != null)
                     {
-                        ((PropertyChangedBase)this._Profile).PropertyChanged +=
+                        ((TjPropertyChangedBase)this._Profile).PropertyChanged +=
                             this.OnProfilePropertyChanged;
                     }
                 }
@@ -301,8 +299,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
         #endregion
-
-        [ImportingConstructor]
         public DlcUnlocksViewModel()
         {
         }
@@ -720,7 +716,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // live from the shared viewmodels in Refresh(), and every
         // button delegates to the parent, which mutates the shared
         // viewmodels and reports exactly what changed.
-        internal class DlcCardViewModel : PropertyChangedBase
+        internal class DlcCardViewModel : TjPropertyChangedBase
         {
             private readonly DlcUnlocksViewModel _Parent;
             private readonly TJ.Borderlands.GameInfo.DownloadablePackageDefinition _Package;

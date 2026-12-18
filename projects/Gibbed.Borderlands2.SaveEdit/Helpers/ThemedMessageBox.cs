@@ -7,7 +7,6 @@
 
 using System;
 using System.Windows;
-using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -127,7 +126,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     // submodule's version shows the stock box; this one shows
     // the themed window). Same fluent API, so yield sites swap
     // mechanically.
-    internal sealed class ThemedMessageBoxResult : IResult
+    internal sealed class ThemedMessageBoxResult : TjResult
     {
         private readonly string _Text;
         private readonly string _Caption;
@@ -135,7 +134,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private MessageBoxImage _Icon = MessageBoxImage.None;
         private MessageBoxResult _DefaultResult = MessageBoxResult.OK;
         private MessageBoxOptions _Options = MessageBoxOptions.None;
-        private EventHandler<ResultCompletionEventArgs> _Completed = delegate { };
+        private EventHandler<TjResultCompletionEventArgs> _Completed = delegate { };
         private Action<MessageBoxResult> _ResultAction;
 
         public ThemedMessageBoxResult(string text = null, string caption = null)
@@ -146,12 +145,12 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         public MessageBoxResult Result { get; private set; }
 
-        void IResult.Execute(ActionExecutionContext context)
+        void TjResult.Execute(TjActionExecutionContext context)
         {
             var result = ThemedMessageBox.Show(
                 this._Text, this._Caption, this._Button, this._Icon, this._DefaultResult, this._Options);
 
-            var resultArgs = new ResultCompletionEventArgs();
+            var resultArgs = new TjResultCompletionEventArgs();
             this.Result = result;
             if (this._ResultAction != null)
             {
@@ -168,13 +167,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.OnCompleted(resultArgs);
         }
 
-        event EventHandler<ResultCompletionEventArgs> IResult.Completed
+        event EventHandler<TjResultCompletionEventArgs> TjResult.Completed
         {
             add { this._Completed += value; }
             remove { this._Completed -= value; }
         }
 
-        private void OnCompleted(ResultCompletionEventArgs args)
+        private void OnCompleted(TjResultCompletionEventArgs args)
         {
             this._Completed(this, args);
         }

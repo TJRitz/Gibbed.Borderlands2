@@ -21,15 +21,8 @@
  */
 
 using System;
-using System.Collections.Generic;
-using System.ComponentModel.Composition;
-using System.ComponentModel.Composition.Hosting;
-using System.Linq;
-using System.Reflection;
 using System.Windows;
 using System.Windows.Threading;
-using Caliburn.Micro;
-using Caliburn.Micro.Contrib;
 // Shortcut parsing uses the local
 // ShortcutParser/InputBindingTrigger (Helpers/), whose unload
 // handling is null-safe. The Gearbox originals crashed the
@@ -38,67 +31,27 @@ using Caliburn.Micro.Contrib;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    internal class AppBootstrapper : Bootstrapper<ShellViewModel>
+    internal class AppBootstrapper
     {
-        private CompositionContainer _Container;
+        private TjContainer _Container;
 
-        protected override void Configure()
+        public AppBootstrapper()
         {
-            FrameworkExtensions.Message.Attach.AllowExtraSyntax(
-                MessageSyntaxes.SpecialValueProperty | MessageSyntaxes.XamlBinding);
-            FrameworkExtensions.ActionMessage.EnableFilters();
-            FrameworkExtensions.ViewLocator.EnableContextFallback();
-
-            var currentParser = Parser.CreateTrigger;
-            Parser.CreateTrigger = (target, triggerText) =>
-                ShortcutParser.CanParse(triggerText)
-                    ? ShortcutParser.CreateTrigger(triggerText)
-                    : currentParser(target, triggerText);
-
-            this._Container = new CompositionContainer(
-                new AggregateCatalog(AssemblySource.Instance.Select(x => new AssemblyCatalog(x))));
-
-            var batch = new CompositionBatch();
-            batch.AddExportedValue<IWindowManager>(new AppWindowManager());
-            batch.AddExportedValue<IEventAggregator>(new EventAggregator());
-            batch.AddExportedValue(this._Container);
-
-            this._Container.Compose(batch);
+            Application.Current.Startup += this.OnStartup;
+            Application.Current.DispatcherUnhandledException +=
+                this.OnUnhandledException;
         }
 
-        protected override IEnumerable<Assembly> SelectAssemblies()
+        private void DisplayShell()
         {
-            return base.SelectAssemblies().Concat(new[]
-            {
-                typeof(ResultExtensions).Assembly
-            });
+            this._Container = new TjContainer();
+            var shell = this._Container.Get<ShellViewModel>();
+            var view = TjViewLocator.LocateForModel(shell);
+            TjViewBinder.Bind(shell, view);
+            new AppWindowManager().ShowWindow(shell, view);
         }
 
-        protected override object GetInstance(Type serviceType, string key)
-        {
-            var contract = string.IsNullOrEmpty(key) ? AttributedModelServices.GetContractName(serviceType) : key;
-
-            var exports = this._Container.GetExportedValues<object>(contract).ToArray();
-            if (exports.Length > 0)
-            {
-                return exports[0];
-            }
-
-            throw new InvalidOperationException(
-                $"Could not locate any instances of contract {contract}.");
-        }
-
-        protected override IEnumerable<object> GetAllInstances(Type serviceType)
-        {
-            return this._Container.GetExportedValues<object>(AttributedModelServices.GetContractName(serviceType));
-        }
-
-        protected override void BuildUp(object instance)
-        {
-            this._Container.SatisfyImportsOnce(instance);
-        }
-
-        protected override void OnStartup(object sender, StartupEventArgs e)
+        private void OnStartup(object sender, StartupEventArgs e)
         {
             try
             {
@@ -122,7 +75,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // already has the TJ look instead of the old grey.
                 ThemeManager.ApplyCurrentTheme();
 
-                base.OnStartup(sender, e);
+                this.DisplayShell();
                 TJ.Borderlands.GameInfo.InfoManager.Touch();
 
                 // Added 2026-12-06 (1.4.1): scan the mod
@@ -133,7 +86,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 // thread and never delay the main window.
                 try
                 {
-                    var mods = this._Container.GetExportedValue<ModsViewModel>();
+                    var mods = this._Container.Get<ModsViewModel>();
                     if (mods != null)
                     {
                         mods.BeginBackgroundScans();
@@ -153,7 +106,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     if (SettingsViewModel.CurrentCheckForUpdatesOnStartup == true)
                     {
-                        var shell = this._Container.GetExportedValue<ShellViewModel>();
+                        var shell = this._Container.Get<ShellViewModel>();
                         if (shell != null && shell.About != null)
                         {
                             shell.About.CheckForUpdatesOnStartup();
@@ -164,9 +117,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                 }
             }
-            catch (CompositionException ex)
+            catch (InvalidOperationException ex)
             {
-                Execute.OnUIThread(() =>
+                Application.Current.Dispatcher.Invoke(() =>
                 {
                     if (ThemedMessageBox.Show(
                     @"A compositon exception has occured during startup.
@@ -191,7 +144,7 @@ Choose Cancel to show the error information.",
             }
             catch (Exception ex)
             {
-                Execute.OnUIThread(() =>
+                Application.Current.Dispatcher.Invoke(() =>
                 {
                     ThemedMessageBox.Show(
                     $"An exception was thrown during startup (press Ctrl+C to copy):\n\n{ex}",
@@ -203,9 +156,9 @@ Choose Cancel to show the error information.",
             }
         }
 
-        protected override void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+        private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
-            Execute.OnUIThread(() =>
+            Application.Current.Dispatcher.Invoke(() =>
             {
                 // Guard the error box itself: if showing it throws (e.g. the
                 // failing layout re-runs inside ShowDialog's nested loop),

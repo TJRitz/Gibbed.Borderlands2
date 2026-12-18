@@ -24,18 +24,16 @@
 // the profile.bin tools and the Black Market in one account-level
 // home.
 
-using System.ComponentModel.Composition;
-using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(ProfileSectionViewModel))]
-    internal class ProfileSectionViewModel : PropertyChangedBase
+    [TjExport(typeof(ProfileSectionViewModel))]
+    internal class ProfileSectionViewModel : TjPropertyChangedBase
     {
-        [Import(typeof(ProfileViewModel))]
+        [TjImport(typeof(ProfileViewModel))]
         public ProfileViewModel Profile { get; set; }
 
-        [Import(typeof(BlackMarketViewModel))]
+        [TjImport(typeof(BlackMarketViewModel))]
         public BlackMarketViewModel BlackMarket { get; set; }
     }
 }

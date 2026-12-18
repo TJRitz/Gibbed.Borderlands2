@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -23,7 +23,6 @@
 -->
 <UserControl x:Class="Gibbed.Borderlands2.SaveEdit.GeneralView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:c="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -127,19 +126,19 @@
                            Grid.Column="1">
                     <Button Margin="3"
                             Content="Import Skills">
-                        <c:Message.Attach>[Event Click] = [Action DoImportSkills]</c:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoImportSkills]</local:TjMessage.Attach>
                     </Button>
                     <Button Margin="3"
                             Content="Import Missions">
-                        <c:Message.Attach>[Event Click] = [Action DoImportMissions]</c:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoImportMissions]</local:TjMessage.Attach>
                     </Button>
                     <Button Margin="3"
                             Content="Import World">
-                        <c:Message.Attach>[Event Click] = [Action DoImportWorld]</c:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoImportWorld]</local:TjMessage.Attach>
                     </Button>
                     <Button Margin="3"
                             Content="Import Stats">
-                        <c:Message.Attach>[Event Click] = [Action DoImportStats]</c:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoImportStats]</local:TjMessage.Attach>
                     </Button>
                 </WrapPanel>
             </Grid>
@@ -167,12 +166,12 @@
                     <Button Margin="3"
                             Content="Export Inventory"
                             ToolTip="Write the backpack and bank to a .txt, .xml or .json file (pick the format in the save dialog)">
-                        <c:Message.Attach>[Event Click] = [Action DoExportInventory]</c:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoExportInventory]</local:TjMessage.Attach>
                     </Button>
                     <Button Margin="3"
                             Content="Import Inventory"
                             ToolTip="Read a .txt, .xml or .json inventory file back in -- replace the current contents or add to them">
-                        <c:Message.Attach>[Event Click] = [Action DoImportInventory]</c:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoImportInventory]</local:TjMessage.Attach>
                     </Button>
                 </WrapPanel>
             </Grid>

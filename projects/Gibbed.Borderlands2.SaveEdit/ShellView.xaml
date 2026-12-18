@@ -23,7 +23,6 @@
 -->
 <UserControl x:Class="Gibbed.Borderlands2.SaveEdit.ShellView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:c="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:gi="clr-namespace:TJ.Borderlands.GameInfo;assembly=TJ.Borderlands.GameInfo"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
@@ -138,21 +137,21 @@
                  Tokens tab). The profile is a separate file from the save,
                  so it has its own open/save actions. -->
             <Button>
-                <c:Message.Attach>[Event Click] = [Action ReadSave]</c:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action ReadSave]</local:TjMessage.Attach>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Open Save" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ToolTip>Open Save (Ctrl+O)</Button.ToolTip>
             </Button>
             <Button>
-                <c:Message.Attach>[Event Click] = [Action ReadProfile]</c:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action ReadProfile]</local:TjMessage.Attach>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Open Profile" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ToolTip>Open profile.bin (Badass Rank / Tokens)</Button.ToolTip>
             </Button>
             <Button IsEnabled="{Binding Path=CanWriteSave}">
-                <c:Message.Attach>[Event Click] = [Action WriteSave]</c:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action WriteSave]</local:TjMessage.Attach>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Save" VerticalAlignment="Center" />
                 </StackPanel>
@@ -166,7 +165,7 @@
                  character has no path yet, so gating on SavePath left
                  Terry with no way to save it at all. -->
             <Button IsEnabled="{Binding Path=CanWriteSaveAs}">
-                <c:Message.Attach>[Event Click] = [Action WriteSaveAs]</c:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action WriteSaveAs]</local:TjMessage.Attach>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Save As" VerticalAlignment="Center" />
                 </StackPanel>
@@ -177,14 +176,14 @@
                  SaveXXXX.sav in the same folder and removes the old slot,
                  so Steam has no cloud copy to clobber it with. -->
             <Button IsEnabled="{Binding Path=CanWriteSave}">
-                <c:Message.Attach>[Event Click] = [Action WriteSaveToNewSlot]</c:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action WriteSaveToNewSlot]</local:TjMessage.Attach>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Save to New Slot" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ToolTip>Save to the next free slot and remove the old one</Button.ToolTip>
             </Button>
             <Button IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
-                <c:Message.Attach>[Event Click] = [Action WriteProfile]</c:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action WriteProfile]</local:TjMessage.Attach>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Save Profile" VerticalAlignment="Center" />
                 </StackPanel>
@@ -603,7 +602,7 @@
                            Margin="0,0,8,0"
                            Text="{Binding Path=ProfilePath, TargetNullValue='choose profile bin here'}" />
                 <Button>
-                    <c:Message.Attach>[Event Click] = [Action ReadProfile]</c:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action ReadProfile]</local:TjMessage.Attach>
                     <TextBlock Text="Browse" VerticalAlignment="Center" />
                 </Button>
             </StackPanel>
@@ -633,7 +632,7 @@
                             HorizontalContentAlignment="Center"
                             VerticalContentAlignment="Center"
                             ToolTip="Save Library — show or hide your saves">
-                        <c:Message.Attach>[Event Click] = [Action ToggleSaveLibrary]</c:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action ToggleSaveLibrary]</local:TjMessage.Attach>
                         <!-- Drawn triangle, not a font glyph (2026-12-03):
                              the ▶/◀ characters carry side bearings and
                              a text baseline, so the ink never sat
@@ -780,7 +779,7 @@
                                        MaxWidth="440"
                                        Margin="0,8,0,14" />
                             <Button HorizontalAlignment="Left">
-                                <c:Message.Attach>[Event Click] = [Action ReadSave]</c:Message.Attach>
+                                <local:TjMessage.Attach>[Event Click] = [Action ReadSave]</local:TjMessage.Attach>
                                 <TextBlock Text="Open Save" VerticalAlignment="Center" />
                             </Button>
                         </StackPanel>
@@ -807,7 +806,7 @@
                                        MaxWidth="440"
                                        Margin="0,8,0,14" />
                             <Button HorizontalAlignment="Left">
-                                <c:Message.Attach>[Event Click] = [Action ReadProfile]</c:Message.Attach>
+                                <local:TjMessage.Attach>[Event Click] = [Action ReadProfile]</local:TjMessage.Attach>
                                 <TextBlock Text="Open Profile" VerticalAlignment="Center" />
                             </Button>
                         </StackPanel>

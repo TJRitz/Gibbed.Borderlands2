@@ -9,19 +9,15 @@
 
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.Composition;
 using System.IO;
 using System.Windows;
-using Caliburn.Micro;
-using Caliburn.Micro.Contrib;
-using Caliburn.Micro.Contrib.Results;
 using TJ.Borderlands.SaveFormats.WillowOne;
 using Microsoft.Win32;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(Bl1ProfileViewModel))]
-    internal class Bl1ProfileViewModel : PropertyChangedBase
+    [TjExport(typeof(Bl1ProfileViewModel))]
+    internal class Bl1ProfileViewModel : TjPropertyChangedBase
     {
         private Bl1SaveGame _Save;
         private string _ProfilePath;
@@ -122,7 +118,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.DlcText = string.Empty;
         }
 
-        public IEnumerable<IResult> OpenBl1Profile()
+        public IEnumerable<TjResult> OpenBl1Profile()
         {
             var dialog = new OpenFileDialog
             {
@@ -161,7 +157,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
-        public IEnumerable<IResult> SaveBl1Profile()
+        public IEnumerable<TjResult> SaveBl1Profile()
         {
             if (this._Profile == null || string.IsNullOrEmpty(this._ProfilePath) == true)
             {

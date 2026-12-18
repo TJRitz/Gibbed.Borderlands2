@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -33,14 +33,12 @@
 // liked all three, so all three ship as a Settings choice
 // (Settings -> navigation -> inventory layout).
 
-using System.ComponentModel.Composition;
 using System.Windows;
-using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(InventorySectionViewModel))]
-    internal class InventorySectionViewModel : PropertyChangedBase
+    [TjExport(typeof(InventorySectionViewModel))]
+    internal class InventorySectionViewModel : TjPropertyChangedBase
     {
         // The live section instance, for views that need its
         // layout state (the Backpack/Bank stat-card footers hide
@@ -56,7 +54,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private BackpackViewModel _Backpack;
         private BankViewModel _Bank;
 
-        [Import(typeof(BackpackViewModel))]
+        [TjImport(typeof(BackpackViewModel))]
         public BackpackViewModel Backpack
         {
             get { return this._Backpack; }
@@ -79,7 +77,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(BankViewModel))]
+        [TjImport(typeof(BankViewModel))]
         public BankViewModel Bank
         {
             get { return this._Bank; }
@@ -195,16 +193,16 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(HybridViewModel))]
+        [TjImport(typeof(HybridViewModel))]
         public HybridViewModel Hybrid { get; set; }
 
-        [Import(typeof(TJRecommendationsViewModel))]
+        [TjImport(typeof(TJRecommendationsViewModel))]
         public TJRecommendationsViewModel TJRecommendations { get; set; }
 
-        [Import(typeof(SearchSavesViewModel))]
+        [TjImport(typeof(SearchSavesViewModel))]
         public SearchSavesViewModel SearchSaves { get; set; }
 
-        [Import(typeof(InventoryExtrasViewModel))]
+        [TjImport(typeof(InventoryExtrasViewModel))]
         public InventoryExtrasViewModel Extras { get; set; }
 
         // ---- Unified bar (2026-12-05, Terry) ----

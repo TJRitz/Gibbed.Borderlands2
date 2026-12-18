@@ -7,13 +7,12 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using TJ.Borderlands.GameInfo;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    internal sealed class PartsGuideSlotChip : PropertyChangedBase
+    internal sealed class PartsGuideSlotChip : TjPropertyChangedBase
     {
         public string Slot { get; set; }
         public string Label { get; set; }
@@ -32,7 +31,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal sealed class PartsGuideViewModel : PropertyChangedBase
+    internal sealed class PartsGuideViewModel : TjPropertyChangedBase
     {
         private readonly string _Game;
         private readonly string _Kind;

@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
@@ -31,7 +31,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              mc:Ignorable="d"
              d:DesignWidth="800"
@@ -688,18 +687,18 @@
                                                 Margin="8,0,0,0"
                                                 Padding="8,0"
                                                 Height="32"
-                                                cal:Message.Attach="MoveBl1TextModUp($dataContext)" />
+                                                local:TjMessage.Attach="MoveBl1TextModUp($dataContext)" />
                                         <Button Content="Down"
                                                 Margin="4,0,0,0"
                                                 Padding="8,0"
                                                 Height="32"
-                                                cal:Message.Attach="MoveBl1TextModDown($dataContext)" />
+                                                local:TjMessage.Attach="MoveBl1TextModDown($dataContext)" />
                                         <Button Content="Edit"
                                                 Margin="4,0,0,0"
                                                 Padding="8,0"
                                                 Height="32"
                                                 ToolTip="Edit this mod's text (auto-backup, then re-read)"
-                                                cal:Message.Attach="EditBl1TextMod($dataContext)" />
+                                                local:TjMessage.Attach="EditBl1TextMod($dataContext)" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -709,27 +708,27 @@
                             <Button Content="Add Mod File"
                                     Padding="10,0"
                                     Height="32"
-                                    cal:Message.Attach="AddBl1TextMod()" />
+                                    local:TjMessage.Attach="AddBl1TextMod()" />
                             <Button Content="Deploy"
                                     Margin="6,0,0,0"
                                     Padding="10,0"
                                     Height="32"
-                                    cal:Message.Attach="DeployBl1TextMods()" />
+                                    local:TjMessage.Attach="DeployBl1TextMods()" />
                             <Button Content="Remove Deployed"
                                     Margin="6,0,0,0"
                                     Padding="10,0"
                                     Height="32"
-                                    cal:Message.Attach="RemoveBl1DeployedTextMods()" />
+                                    local:TjMessage.Attach="RemoveBl1DeployedTextMods()" />
                             <Button Content="Open Library Folder"
                                     Margin="6,0,0,0"
                                     Padding="10,0"
                                     Height="32"
-                                    cal:Message.Attach="OpenBl1TextModsFolder()" />
+                                    local:TjMessage.Attach="OpenBl1TextModsFolder()" />
                             <Button Content="Refresh"
                                     Margin="6,0,0,0"
                                     Padding="10,0"
                                     Height="32"
-                                    cal:Message.Attach="RefreshBl1TextMods()" />
+                                    local:TjMessage.Attach="RefreshBl1TextMods()" />
                         </StackPanel>
                         <TextBlock Text="Exec Key Binding (Optional)"
                                    Margin="0,12,0,0"
@@ -755,13 +754,13 @@
                                     Margin="8,0,0,0"
                                     Padding="10,0"
                                     Height="32"
-                                    cal:Message.Attach="SetBl1ExecBinding()" />
+                                    local:TjMessage.Attach="SetBl1ExecBinding()" />
                             <Button Content="Remove Exec Binding"
                                     Margin="6,0,0,0"
                                     Padding="10,0"
                                     Height="32"
                                     Visibility="{Binding Path=HasBl1ExecBinding, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                    cal:Message.Attach="RemoveBl1ExecBinding()" />
+                                    local:TjMessage.Attach="RemoveBl1ExecBinding()" />
                         </StackPanel>
                         <TextBlock Text="{Binding Path=Bl1TextModsStatusText}"
                                    Margin="0,6,0,0"
@@ -816,18 +815,18 @@
                                             Margin="8,0,0,0"
                                             Padding="8,0"
                                             Height="32"
-                                            cal:Message.Attach="MoveTextModUp($dataContext)" />
+                                            local:TjMessage.Attach="MoveTextModUp($dataContext)" />
                                     <Button Content="Down"
                                             Margin="4,0,0,0"
                                             Padding="8,0"
                                             Height="32"
-                                            cal:Message.Attach="MoveTextModDown($dataContext)" />
+                                            local:TjMessage.Attach="MoveTextModDown($dataContext)" />
                                     <Button Content="Edit"
                                             Margin="4,0,0,0"
                                             Padding="8,0"
                                             Height="32"
                                             ToolTip="Edit this mod's text (auto-backup, then re-read)"
-                                            cal:Message.Attach="EditTextMod($dataContext)" />
+                                            local:TjMessage.Attach="EditTextMod($dataContext)" />
                                 </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -871,7 +870,7 @@
                                         <CheckBox IsChecked="{Binding Path=IsChecked, Mode=OneWay}"
                                                   IsThreeState="True"
                                                   VerticalAlignment="Center"
-                                                  cal:Message.Attach="[Event Click]=[Action ToggleTextModCategory($dataContext)]" />
+                                                  local:TjMessage.Attach="[Event Click]=[Action ToggleTextModCategory($dataContext)]" />
                                         <TextBlock Text="{Binding Path=DisplayText}"
                                                    Margin="6,0,0,0"
                                                    VerticalAlignment="Center"
@@ -890,27 +889,27 @@
                         <Button Content="Add Mod File"
                                 Padding="10,0"
                                 Height="32"
-                                cal:Message.Attach="AddTextMod()" />
+                                local:TjMessage.Attach="AddTextMod()" />
                         <Button Content="Deploy"
                                 Margin="6,0,0,0"
                                 Padding="10,0"
                                 Height="32"
-                                cal:Message.Attach="DeployTextMods()" />
+                                local:TjMessage.Attach="DeployTextMods()" />
                         <Button Content="Remove Deployed"
                                 Margin="6,0,0,0"
                                 Padding="10,0"
                                 Height="32"
-                                cal:Message.Attach="RemoveDeployedTextMods()" />
+                                local:TjMessage.Attach="RemoveDeployedTextMods()" />
                         <Button Content="Open Library Folder"
                                 Margin="6,0,0,0"
                                 Padding="10,0"
                                 Height="32"
-                                cal:Message.Attach="OpenTextModsFolder()" />
+                                local:TjMessage.Attach="OpenTextModsFolder()" />
                         <Button Content="Refresh"
                                 Margin="6,0,0,0"
                                 Padding="10,0"
                                 Height="32"
-                                cal:Message.Attach="RefreshTextMods()" />
+                                local:TjMessage.Attach="RefreshTextMods()" />
                     </StackPanel>
                     <TextBlock Text="Scanning your text mods…"
                                Visibility="{Binding Path=TextModsLoadingVisibility}"
@@ -956,31 +955,31 @@
                             <Button Content="Install SDK"
                                     Padding="10,0"
                                     Height="32"
-                                    cal:Message.Attach="InstallBl1Sdk()" />
+                                    local:TjMessage.Attach="InstallBl1Sdk()" />
                             <Button Content="Get Infinite Ammo"
                                     Margin="6,0,0,0"
                                     Padding="10,0"
                                     Height="32"
                                     ToolTip="Downloads the Infinite Ammo mod (by eeriegoesd) into sdk_mods"
-                                    cal:Message.Attach="GetBl1InfiniteAmmo()" />
+                                    local:TjMessage.Attach="GetBl1InfiniteAmmo()" />
                             <Button Content="Get Huge Backpack Fix"
                                     Margin="6,0,0,0"
                                     Padding="10,0"
                                     Height="32"
                                     ToolTip="Installs TJ's Huge Backpack Fix mod (built into the editor, no download) so backpacks of 200,000+ slots open in the inventory without crashing. GOTY Enhanced only."
-                                    cal:Message.Attach="GetBl1HugeBackpackFix()" />
+                                    local:TjMessage.Attach="GetBl1HugeBackpackFix()" />
                             <Button Content="Add Mod File"
                                     Margin="6,0,0,0"
                                     Padding="10,0"
                                     Height="32"
                                     ToolTip="Adds a .sdkmod or mod .zip you downloaded"
-                                    cal:Message.Attach="AddBl1SdkMod()" />
+                                    local:TjMessage.Attach="AddBl1SdkMod()" />
                             <Button Content="Remove Selected Mod"
                                     Margin="6,0,0,0"
                                     Padding="10,0"
                                     Height="32"
                                     ToolTip="Moves the selected mod to a backup folder (not deleted)"
-                                    cal:Message.Attach="RemoveBl1SdkMod()" />
+                                    local:TjMessage.Attach="RemoveBl1SdkMod()" />
                         </StackPanel>
                         <TextBlock Text="{Binding Path=Bl1HugeBackpackFixStatusText}"
                                    Margin="0,6,0,0"
@@ -1011,17 +1010,17 @@
                         <Button Content="Browse For Game Folder"
                                 Padding="10,0"
                                 Height="32"
-                                cal:Message.Attach="BrowseSdkGameFolder()" />
+                                local:TjMessage.Attach="BrowseSdkGameFolder()" />
                         <Button Content="Refresh"
                                 Margin="6,0,0,0"
                                 Padding="10,0"
                                 Height="32"
-                                cal:Message.Attach="RefreshSdkMods()" />
+                                local:TjMessage.Attach="RefreshSdkMods()" />
                         <Button Content="Open sdk_mods Folder"
                                 Margin="6,0,0,0"
                                 Padding="10,0"
                                 Height="32"
-                                cal:Message.Attach="OpenSdkModsFolder()" />
+                                local:TjMessage.Attach="OpenSdkModsFolder()" />
                     </StackPanel>
                     <TextBlock Text="Scanning your SDK mods…"
                                Visibility="{Binding Path=SdkLoadingVisibility}"
@@ -1055,7 +1054,7 @@
                                     Padding="10,0"
                                     Height="32"
                                     IsEnabled="{Binding Path=CanInstallWillow2Sdk}"
-                                    cal:Message.Attach="InstallWillow2Sdk()" />
+                                    local:TjMessage.Attach="InstallWillow2Sdk()" />
                         </StackPanel>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal"
@@ -1076,7 +1075,7 @@
                                 Padding="10,0"
                                 Height="32"
                                 IsEnabled="{Binding Path=CanRefreshSdkCatalog}"
-                                cal:Message.Attach="RefreshSdkCatalog()" />
+                                local:TjMessage.Attach="RefreshSdkCatalog()" />
                     </StackPanel>
                     <TextBlock Text="Fetching the mod list…"
                                Visibility="{Binding Path=SdkBrowseLoadingVisibility}"
@@ -1148,21 +1147,21 @@
                                 Height="32"
                                 Visibility="{Binding Path=SdkBrowseInstallVisibility}"
                                 IsEnabled="{Binding Path=CanInstallSdkBrowseMod}"
-                                cal:Message.Attach="InstallSdkBrowseMod()" />
+                                local:TjMessage.Attach="InstallSdkBrowseMod()" />
                         <Button Content="Uninstall"
                                 Margin="6,0,0,0"
                                 Padding="10,0"
                                 Height="32"
                                 Visibility="{Binding Path=SdkBrowseUninstallVisibility}"
                                 IsEnabled="{Binding Path=CanUninstallSdkBrowseMod}"
-                                cal:Message.Attach="UninstallSdkBrowseMod()" />
+                                local:TjMessage.Attach="UninstallSdkBrowseMod()" />
                         <Button Content="Open Download Page"
                                 Margin="6,0,0,0"
                                 Padding="10,0"
                                 Height="32"
                                 Visibility="{Binding Path=SdkBrowsePageVisibility}"
                                 IsEnabled="{Binding Path=CanOpenSdkBrowsePage}"
-                                cal:Message.Attach="OpenSdkBrowsePage()" />
+                                local:TjMessage.Attach="OpenSdkBrowsePage()" />
                     </StackPanel>
                     <TextBlock Text="Installed Mods"
                                Margin="0,12,0,0"
@@ -1383,12 +1382,12 @@
                                     Padding="10,0"
                                     Height="32"
                                     IsEnabled="{Binding Path=SdkCanSave}"
-                                    cal:Message.Attach="SaveSdkSettings()" />
+                                    local:TjMessage.Attach="SaveSdkSettings()" />
                             <Button Content="Edit Raw Settings"
                                     Margin="6,0,0,0"
                                     Padding="10,0"
                                     Height="32"
-                                    cal:Message.Attach="ToggleSdkRawEdit()" />
+                                    local:TjMessage.Attach="ToggleSdkRawEdit()" />
                         </StackPanel>
                         <StackPanel Visibility="{Binding Path=SdkRawEditOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <TextBlock Text="Raw settings JSON — for options the editor can't read from code (some mods build theirs at runtime). Saving validates the JSON and backs the old file up as .tjbak. Empty text deletes the settings file, which puts the mod back on its defaults."
@@ -1411,7 +1410,7 @@
                                     Padding="10,0"
                                     Height="32"
                                     HorizontalAlignment="Left"
-                                    cal:Message.Attach="SaveSdkRawSettings()" />
+                                    local:TjMessage.Attach="SaveSdkRawSettings()" />
                         </StackPanel>
                     </StackPanel>
                     </StackPanel>

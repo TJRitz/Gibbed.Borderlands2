@@ -7,7 +7,6 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:c="http://www.caliburnproject.org"
         xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
         mc:Ignorable="d"
         Title="Parts Guide"
@@ -51,7 +50,7 @@
                             Margin="0,0,6,6"
                             Padding="10,4"
                             c:Action.TargetWithoutContext="{Binding Path=DataContext, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
-                            c:Message.Attach="[Event Click] = [Action SelectSlot($dataContext)]">
+                            local:TjMessage.Attach="[Event Click] = [Action SelectSlot($dataContext)]">
                         <Button.Style>
                             <Style TargetType="Button"
                                    BasedOn="{StaticResource {x:Type Button}}">
@@ -181,7 +180,7 @@
                                 <Button Margin="0,0,6,6"
                                         Padding="4"
                                         c:Action.TargetWithoutContext="{Binding Path=DataContext, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
-                                        c:Message.Attach="[Event Click] = [Action SelectVariant($dataContext)]">
+                                        local:TjMessage.Attach="[Event Click] = [Action SelectVariant($dataContext)]">
                                     <Button.Style>
                                         <Style TargetType="Button"
                                                BasedOn="{StaticResource {x:Type Button}}">
@@ -277,11 +276,11 @@
                     <Button Content="Apply To Item"
                             Padding="12,5"
                             IsEnabled="{Binding Path=CanApply}"
-                            c:Message.Attach="[Event Click] = [Action ApplySelected()]" />
+                            local:TjMessage.Attach="[Event Click] = [Action ApplySelected()]" />
                     <Button Content="Look Up Online"
                             Padding="12,5"
                             Margin="8,0,0,0"
-                            c:Message.Attach="[Event Click] = [Action OpenOnlineLookup()]" />
+                            local:TjMessage.Attach="[Event Click] = [Action OpenOnlineLookup()]" />
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

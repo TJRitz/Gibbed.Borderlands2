@@ -25,27 +25,25 @@
 // Details panel (the readable home for what the old Raw tab held:
 // playtime, dates, toggles, save identity).
 
-using System.ComponentModel.Composition;
-using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(CharacterSectionViewModel))]
-    internal class CharacterSectionViewModel : PropertyChangedBase
+    [TjExport(typeof(CharacterSectionViewModel))]
+    internal class CharacterSectionViewModel : TjPropertyChangedBase
     {
-        [Import(typeof(GeneralViewModel))]
+        [TjImport(typeof(GeneralViewModel))]
         public GeneralViewModel General { get; set; }
 
-        [Import(typeof(CharacterViewModel))]
+        [TjImport(typeof(CharacterViewModel))]
         public CharacterViewModel Character { get; set; }
 
-        [Import(typeof(SkillsViewModel))]
+        [TjImport(typeof(SkillsViewModel))]
         public SkillsViewModel Skills { get; set; }
 
-        [Import(typeof(VehicleViewModel))]
+        [TjImport(typeof(VehicleViewModel))]
         public VehicleViewModel Vehicle { get; set; }
 
-        [Import(typeof(CharacterDetailsViewModel))]
+        [TjImport(typeof(CharacterDetailsViewModel))]
         public CharacterDetailsViewModel Details { get; set; }
     }
 }

@@ -12,16 +12,14 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.Linq;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowOne;
 using TJ.Borderlands.GameInfo.Bl1;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(Bl1ProgressViewModel))]
-    internal class Bl1ProgressViewModel : PropertyChangedBase
+    [TjExport(typeof(Bl1ProgressViewModel))]
+    internal class Bl1ProgressViewModel : TjPropertyChangedBase
     {
         private Bl1SaveGame _Save;
         private Bl1QuestListRow _SelectedQuestList;
@@ -450,7 +448,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal class Bl1QuestListRow : PropertyChangedBase
+    internal class Bl1QuestListRow : TjPropertyChangedBase
     {
         private readonly Bl1QuestList _List;
         private string _CurrentQuest;
@@ -526,7 +524,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal class Bl1QuestRow : PropertyChangedBase
+    internal class Bl1QuestRow : TjPropertyChangedBase
     {
         private readonly Bl1Quest _Quest;
         private readonly Bl1QuestInfo _Info;
@@ -745,7 +743,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal class Bl1ObjectiveRow : PropertyChangedBase
+    internal class Bl1ObjectiveRow : TjPropertyChangedBase
     {
         private int _Progress;
 
@@ -809,7 +807,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal class Bl1CatalogGroupRow : PropertyChangedBase
+    internal class Bl1CatalogGroupRow : TjPropertyChangedBase
     {
         public Bl1CatalogGroupRow(string name, List<Bl1CatalogQuestRow> quests)
         {
@@ -829,7 +827,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         public ObservableCollection<Bl1CatalogQuestRow> Quests { get; }
     }
 
-    internal class Bl1CatalogQuestRow : PropertyChangedBase
+    internal class Bl1CatalogQuestRow : TjPropertyChangedBase
     {
         public Bl1CatalogQuestRow(Bl1QuestInfo info)
         {
@@ -888,7 +886,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal class Bl1ChallengeRow : PropertyChangedBase
+    internal class Bl1ChallengeRow : TjPropertyChangedBase
     {
         private readonly Bl1Challenge _Challenge;
         private readonly Bl1ChallengeInfo _Info;

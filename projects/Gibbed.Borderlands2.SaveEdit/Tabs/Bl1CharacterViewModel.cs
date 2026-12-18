@@ -5,15 +5,13 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowOne;
 using TJ.Borderlands.GameInfo.Bl1;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(Bl1CharacterViewModel))]
-    internal class Bl1CharacterViewModel : PropertyChangedBase
+    [TjExport(typeof(Bl1CharacterViewModel))]
+    internal class Bl1CharacterViewModel : TjPropertyChangedBase
     {
         private string _CharacterName = string.Empty;
         private string _PlayerClass;
@@ -517,7 +515,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal class Bl1AmmoPoolRow : PropertyChangedBase
+    internal class Bl1AmmoPoolRow : TjPropertyChangedBase
     {
         private readonly Bl1AmmoPool _Pool;
         private float _Remaining;

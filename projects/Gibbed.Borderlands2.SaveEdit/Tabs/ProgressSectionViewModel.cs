@@ -24,24 +24,22 @@
 // Missions, Fast Travel, DLC Unlocks, and the new Challenges /
 // Lockouts / Exploration panel.
 
-using System.ComponentModel.Composition;
-using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(ProgressSectionViewModel))]
-    internal class ProgressSectionViewModel : PropertyChangedBase
+    [TjExport(typeof(ProgressSectionViewModel))]
+    internal class ProgressSectionViewModel : TjPropertyChangedBase
     {
-        [Import(typeof(MissionViewModel))]
+        [TjImport(typeof(MissionViewModel))]
         public MissionViewModel Mission { get; set; }
 
-        [Import(typeof(FastTravelViewModel))]
+        [TjImport(typeof(FastTravelViewModel))]
         public FastTravelViewModel FastTravel { get; set; }
 
-        [Import(typeof(DlcUnlocksViewModel))]
+        [TjImport(typeof(DlcUnlocksViewModel))]
         public DlcUnlocksViewModel DlcUnlocks { get; set; }
 
-        [Import(typeof(ProgressExtrasViewModel))]
+        [TjImport(typeof(ProgressExtrasViewModel))]
         public ProgressExtrasViewModel Extras { get; set; }
     }
 }

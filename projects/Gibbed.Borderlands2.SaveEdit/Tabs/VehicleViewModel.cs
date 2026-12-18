@@ -23,16 +23,14 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.Linq;
-using Caliburn.Micro;
 using TJ.Borderlands.GameInfo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(VehicleViewModel))]
-    internal class VehicleViewModel : PropertyChangedBase
+    [TjExport(typeof(VehicleViewModel))]
+    internal class VehicleViewModel : TjPropertyChangedBase
     {
         #region Fields
         private string _SelectedRunner1 = "None";
@@ -264,8 +262,6 @@ namespace Gibbed.Borderlands2.SaveEdit
         public ObservableCollection<AssetDisplay> MoonBuggyAssets { get; private set; }
         public ObservableCollection<AssetDisplay> StingRayAssets { get; private set; }
         #endregion
-
-        [ImportingConstructor]
         public VehicleViewModel()
         {
             this.RunnerAssets = new ObservableCollection<AssetDisplay>();

@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Borderlands 2 Save Editor - TJRitz fork addition (2026-11-29).
  *
  * Profile tab: Badass Rank / Tokens / Golden Keys editing for profile.bin.
@@ -33,7 +33,6 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
-             xmlns:cal="http://www.caliburnproject.org"
              mc:Ignorable="d">
     <d:DesignerProperties.DesignStyle>
         <Style TargetType="UserControl">
@@ -170,7 +169,7 @@
                         IsEnabled="{Binding Path=CanUnlockCustomizations}"
                         ToolTip="Unlock every head, character skin and vehicle skin for this game in the open profile — Fight for Sanctuary items included. Applies when you save the profile.">
                     <TextBlock Text="Unlock All Heads, Skins &amp; Vehicle Skins" />
-                    <cal:Message.Attach>[Event Click] = [Action DoUnlockAllCustomizations]</cal:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action DoUnlockAllCustomizations]</local:TjMessage.Attach>
                 </Button>
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
@@ -238,7 +237,7 @@
                             Padding="8,2,8,2"
                             IsEnabled="{Binding Path=HasBonusStats}"
                             ToolTip="Zeroes every bonus stat and refunds the spent tokens to Badass Tokens, like the game's Quick Change respec but free.">
-                        <cal:Message.Attach>[Event Click] = [Action DoResetBadassBonuses]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoResetBadassBonuses]</local:TjMessage.Attach>
                     </Button>
                     <TextBlock Margin="8,0,0,0"
                                VerticalAlignment="Center"

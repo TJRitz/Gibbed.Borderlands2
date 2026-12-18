@@ -1,15 +1,13 @@
 // Borderlands 1 Inventory section (BL1 phase 1).
 
-using System.ComponentModel.Composition;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowOne;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(Bl1InventorySectionViewModel))]
-    internal class Bl1InventorySectionViewModel : PropertyChangedBase
+    [TjExport(typeof(Bl1InventorySectionViewModel))]
+    internal class Bl1InventorySectionViewModel : TjPropertyChangedBase
     {
-        [Import(typeof(Bl1InventoryViewModel))]
+        [TjImport(typeof(Bl1InventoryViewModel))]
         public Bl1InventoryViewModel Inventory { get; set; }
 
         public void ImportData(Bl1SaveGame save)

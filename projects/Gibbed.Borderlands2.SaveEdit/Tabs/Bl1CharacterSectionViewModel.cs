@@ -3,19 +3,17 @@
 // panel. Skills joined it in 1.4.1 (2026-12-06), matching
 // where BL2/TPS put Skills — BL1 follows the BL2 standard.
 
-using System.ComponentModel.Composition;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowOne;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(Bl1CharacterSectionViewModel))]
-    internal class Bl1CharacterSectionViewModel : PropertyChangedBase
+    [TjExport(typeof(Bl1CharacterSectionViewModel))]
+    internal class Bl1CharacterSectionViewModel : TjPropertyChangedBase
     {
-        [Import(typeof(Bl1CharacterViewModel))]
+        [TjImport(typeof(Bl1CharacterViewModel))]
         public Bl1CharacterViewModel Character { get; set; }
 
-        [Import(typeof(Bl1SkillsViewModel))]
+        [TjImport(typeof(Bl1SkillsViewModel))]
         public Bl1SkillsViewModel Skills { get; set; }
 
         public void ImportData(Bl1SaveGame save)

@@ -18,7 +18,6 @@
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Input;
-using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -54,7 +53,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var shift = (modifiers & ModifierKeys.Shift) != 0;
-            IEnumerable<IResult> action = null;
+            IEnumerable<TjResult> action = null;
             if (shift == false)
             {
                 if (shell.CanWriteSave == true)
@@ -76,8 +75,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             e.Handled = true;
-            var context = new ActionExecutionContext { Target = shell };
-            Coroutine.BeginExecute(action.GetEnumerator(), context, null);
+            var context = new TjActionExecutionContext { Target = shell };
+            TjCoroutine.BeginExecute(action.GetEnumerator(), context, null);
         }
     }
 }

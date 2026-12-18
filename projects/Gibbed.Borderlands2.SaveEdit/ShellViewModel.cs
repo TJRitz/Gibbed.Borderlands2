@@ -22,17 +22,13 @@
 
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.Composition;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Caliburn.Micro;
-using Caliburn.Micro.Contrib;
 using Gibbed.Borderlands2.SaveEdit.Games;
-using Caliburn.Micro.Contrib.Results;
 using TJ.Borderlands.GameInfo;
 using DeserializeSettings = TJ.Borderlands.SaveFormats.WillowTwo.SaveFile.DeserializeSettings;
 using GameGuid = TJ.Borderlands.SaveFormats.WillowTwo.Models.Guid;
@@ -42,8 +38,8 @@ using SystemGuid = System.Guid;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(ShellViewModel))]
-    internal class ShellViewModel : PropertyChangedBase
+    [TjExport(typeof(ShellViewModel))]
+    internal class ShellViewModel : TjPropertyChangedBase
     {
         #region Imports
         private GeneralViewModel _General;
@@ -67,7 +63,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private ModsViewModel _Mods;
         private SettingsViewModel _Settings;
 
-        [Import(typeof(GeneralViewModel))]
+        [TjImport(typeof(GeneralViewModel))]
         public GeneralViewModel General
         {
             get { return this._General; }
@@ -79,7 +75,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(CharacterViewModel))]
+        [TjImport(typeof(CharacterViewModel))]
         public CharacterViewModel Character
         {
             get { return this._Character; }
@@ -91,7 +87,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(VehicleViewModel))]
+        [TjImport(typeof(VehicleViewModel))]
         public VehicleViewModel Vehicle
         {
             get { return this._Vehicle; }
@@ -103,7 +99,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(CurrencyOnHandViewModel))]
+        [TjImport(typeof(CurrencyOnHandViewModel))]
         public CurrencyOnHandViewModel CurrencyOnHand
         {
             get { return this._CurrencyOnHand; }
@@ -115,7 +111,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(BackpackViewModel))]
+        [TjImport(typeof(BackpackViewModel))]
         public BackpackViewModel Backpack
         {
             get { return this._Backpack; }
@@ -128,7 +124,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Added 2026-11-30: Hybrid tab — build any weapon from any parts.
-        [Import(typeof(HybridViewModel))]
+        [TjImport(typeof(HybridViewModel))]
         public HybridViewModel Hybrid
         {
             get { return this._Hybrid; }
@@ -141,7 +137,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Added 2026-11-30: TJ's Picks tab - Terry's recommendation page.
-        [Import(typeof(TJRecommendationsViewModel))]
+        [TjImport(typeof(TJRecommendationsViewModel))]
         public TJRecommendationsViewModel TJRecommendations
         {
             get { return this._TJRecommendations; }
@@ -153,7 +149,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(BankViewModel))]
+        [TjImport(typeof(BankViewModel))]
         public BankViewModel Bank
         {
             get { return this._Bank; }
@@ -165,7 +161,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(FastTravelViewModel))]
+        [TjImport(typeof(FastTravelViewModel))]
         public FastTravelViewModel FastTravel
         {
             get { return this._FastTravel; }
@@ -177,7 +173,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(AboutViewModel))]
+        [TjImport(typeof(AboutViewModel))]
         public AboutViewModel About
         {
             get { return this._About; }
@@ -190,7 +186,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Added 2026-11-29: Mission tab (#127), Skills tab, Profile tab.
-        [Import(typeof(ErrorLogViewModel))]
+        [TjImport(typeof(ErrorLogViewModel))]
         public ErrorLogViewModel ErrorLog
         {
             get { return this._ErrorLog; }
@@ -201,7 +197,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(MissionViewModel))]
+        [TjImport(typeof(MissionViewModel))]
         public MissionViewModel Mission
         {
             get { return this._Mission; }
@@ -213,7 +209,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(SkillsViewModel))]
+        [TjImport(typeof(SkillsViewModel))]
         public SkillsViewModel Skills
         {
             get { return this._Skills; }
@@ -225,7 +221,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(ProfileViewModel))]
+        [TjImport(typeof(ProfileViewModel))]
         public ProfileViewModel Profile
         {
             get { return this._Profile; }
@@ -237,7 +233,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(BlackMarketViewModel))]
+        [TjImport(typeof(BlackMarketViewModel))]
         public BlackMarketViewModel BlackMarket
         {
             get { return this._BlackMarket; }
@@ -254,7 +250,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Added 2026-12-01: DLC Unlocks tab (per-DLC stations,
         // missions, OP10, profile heads & skins).
-        [Import(typeof(DlcUnlocksViewModel))]
+        [TjImport(typeof(DlcUnlocksViewModel))]
         public DlcUnlocksViewModel DlcUnlocks
         {
             get { return this._DlcUnlocks; }
@@ -268,7 +264,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         // Added 2026-12-01: Search Saves tab (read-only multi-save
         // gear search; owns no save state).
-        [Import(typeof(SearchSavesViewModel))]
+        [TjImport(typeof(SearchSavesViewModel))]
         public SearchSavesViewModel SearchSaves
         {
             get { return this._SearchSaves; }
@@ -285,7 +281,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // exact loader the Open button uses — so platform
         // detection, backups and every import guard apply
         // identically.
-        [Import(typeof(SaveLibraryViewModel))]
+        [TjImport(typeof(SaveLibraryViewModel))]
         public SaveLibraryViewModel SaveLibrary
         {
             get { return this._SaveLibrary; }
@@ -328,15 +324,15 @@ namespace Gibbed.Borderlands2.SaveEdit
                     this._SaveLibraryViewComputed = true;
                     try
                     {
-                        var view = ViewLocator.LocateForModel(
-                            this._SaveLibrary, null, null) as DependencyObject;
+                        var view = TjViewLocator.LocateForModel(
+                            this._SaveLibrary) as DependencyObject;
                         if (view == null)
                         {
                             throw new InvalidOperationException(
                                 "No view could be located for SaveLibraryViewModel.");
                         }
 
-                        ViewModelBinder.Bind(this._SaveLibrary, view, null);
+                        TjViewBinder.Bind(this._SaveLibrary, view);
                         this._SaveLibraryView = view;
                     }
                     catch (Exception ex)
@@ -354,8 +350,8 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void OnLibraryOpenRequested(string path)
         {
-            var context = new ActionExecutionContext { Target = this };
-            Coroutine.BeginExecute(
+            var context = new TjActionExecutionContext { Target = this };
+            TjCoroutine.BeginExecute(
                 this.OpenSaveFromPath(path, Platform.Invalid).GetEnumerator(),
                 context,
                 null);
@@ -382,28 +378,28 @@ namespace Gibbed.Borderlands2.SaveEdit
         private ProgressExtrasViewModel _ProgressExtras;
         private InventoryExtrasViewModel _InventoryExtras;
 
-        [Import(typeof(CharacterSectionViewModel))]
+        [TjImport(typeof(CharacterSectionViewModel))]
         public CharacterSectionViewModel CharacterSection
         {
             get { return this._CharacterSection; }
             set { this._CharacterSection = value; }
         }
 
-        [Import(typeof(InventorySectionViewModel))]
+        [TjImport(typeof(InventorySectionViewModel))]
         public InventorySectionViewModel InventorySection
         {
             get { return this._InventorySection; }
             set { this._InventorySection = value; }
         }
 
-        [Import(typeof(ProgressSectionViewModel))]
+        [TjImport(typeof(ProgressSectionViewModel))]
         public ProgressSectionViewModel ProgressSection
         {
             get { return this._ProgressSection; }
             set { this._ProgressSection = value; }
         }
 
-        [Import(typeof(ProfileSectionViewModel))]
+        [TjImport(typeof(ProfileSectionViewModel))]
         public ProfileSectionViewModel ProfileSection
         {
             get { return this._ProfileSection; }
@@ -418,56 +414,56 @@ namespace Gibbed.Borderlands2.SaveEdit
         private Bl1ProgressSectionViewModel _Bl1ProgressSection;
         private Bl1ProfileSectionViewModel _Bl1ProfileSection;
 
-        [Import(typeof(Bl1CharacterSectionViewModel))]
+        [TjImport(typeof(Bl1CharacterSectionViewModel))]
         public Bl1CharacterSectionViewModel Bl1CharacterSection
         {
             get { return this._Bl1CharacterSection; }
             set { this._Bl1CharacterSection = value; }
         }
 
-        [Import(typeof(Bl1InventorySectionViewModel))]
+        [TjImport(typeof(Bl1InventorySectionViewModel))]
         public Bl1InventorySectionViewModel Bl1InventorySection
         {
             get { return this._Bl1InventorySection; }
             set { this._Bl1InventorySection = value; }
         }
 
-        [Import(typeof(Bl1ProgressSectionViewModel))]
+        [TjImport(typeof(Bl1ProgressSectionViewModel))]
         public Bl1ProgressSectionViewModel Bl1ProgressSection
         {
             get { return this._Bl1ProgressSection; }
             set { this._Bl1ProgressSection = value; }
         }
 
-        [Import(typeof(Bl1ProfileSectionViewModel))]
+        [TjImport(typeof(Bl1ProfileSectionViewModel))]
         public Bl1ProfileSectionViewModel Bl1ProfileSection
         {
             get { return this._Bl1ProfileSection; }
             set { this._Bl1ProfileSection = value; }
         }
 
-        [Import(typeof(CharacterDetailsViewModel))]
+        [TjImport(typeof(CharacterDetailsViewModel))]
         public CharacterDetailsViewModel CharacterDetails
         {
             get { return this._CharacterDetails; }
             set { this._CharacterDetails = value; }
         }
 
-        [Import(typeof(ProgressExtrasViewModel))]
+        [TjImport(typeof(ProgressExtrasViewModel))]
         public ProgressExtrasViewModel ProgressExtras
         {
             get { return this._ProgressExtras; }
             set { this._ProgressExtras = value; }
         }
 
-        [Import(typeof(InventoryExtrasViewModel))]
+        [TjImport(typeof(InventoryExtrasViewModel))]
         public InventoryExtrasViewModel InventoryExtras
         {
             get { return this._InventoryExtras; }
             set { this._InventoryExtras = value; }
         }
 
-        [Import(typeof(ModsViewModel))]
+        [TjImport(typeof(ModsViewModel))]
         public ModsViewModel Mods
         {
             get { return this._Mods; }
@@ -479,7 +475,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(SettingsViewModel))]
+        [TjImport(typeof(SettingsViewModel))]
         public SettingsViewModel Settings
         {
             get { return this._Settings; }
@@ -1170,7 +1166,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(SaveLoad))]
+        [TjImport(typeof(SaveLoad))]
         public SaveLoad SaveLoad
         {
             get { return this._SaveLoad; }
@@ -1404,14 +1400,14 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             try
             {
-                var view = ViewLocator.LocateForModel(model, null, null) as DependencyObject;
+                var view = TjViewLocator.LocateForModel(model) as DependencyObject;
                 if (view == null)
                 {
                     throw new InvalidOperationException(
                         "No view could be located for " + model.GetType().Name + ".");
                 }
 
-                ViewModelBinder.Bind(model, view, null);
+                TjViewBinder.Bind(model, view);
                 this._SectionViewCache[model] = view;
                 this._ActiveSectionView = view;
             }
@@ -1604,8 +1600,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             // (the old TabItem Selected event did this).
             if (this._SelectedSectionIndex == SectionProfile)
             {
-                var context = new ActionExecutionContext { Target = this };
-                Coroutine.BeginExecute(this.OpenProfileIfNeeded().GetEnumerator(), context, null);
+                var context = new TjActionExecutionContext { Target = this };
+                TjCoroutine.BeginExecute(this.OpenProfileIfNeeded().GetEnumerator(), context, null);
             }
 
             // DLC Unlocks counts are read live from the sibling tabs,
@@ -1683,8 +1679,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             get { return this._NewSaveFromPlayerClass; }
         }
         #endregion
-
-        [ImportingConstructor]
         public ShellViewModel()
         {
             this._IsAboutSelected = true;
@@ -2033,7 +2027,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<IResult> ReadSave()
+        public IEnumerable<TjResult> ReadSave()
         {
             string fileName = null;
             var platform = Platform.Invalid;
@@ -2063,7 +2057,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // directly with Platform.Invalid (auto-detect, the
         // dialog's own default), so both routes behave
         // identically.
-        public IEnumerable<IResult> OpenSaveFromPath(string fileName, Platform platform)
+        public IEnumerable<TjResult> OpenSaveFromPath(string fileName, Platform platform)
         {
             foreach (var result in this.OpenSaveFromPath(fileName, platform, explicitReopen: false))
             {
@@ -2071,7 +2065,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private IEnumerable<IResult> OpenSaveFromPath(string fileName, Platform platform, bool explicitReopen)
+        private IEnumerable<TjResult> OpenSaveFromPath(string fileName, Platform platform, bool explicitReopen)
         {
             // 1.4.1: opening the save that is already open used
             // to reload it from disk, discarding the editing
@@ -2306,7 +2300,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // open save from disk, discarding any unsaved changes in the editor.
         // If the file on disk cannot be read, the editor keeps the save it
         // already has open instead of wiping it.
-        public IEnumerable<IResult> ReloadSave()
+        public IEnumerable<TjResult> ReloadSave()
         {
             if (this.SaveFile == null || string.IsNullOrEmpty(this.SavePath) == true)
             {
@@ -2533,7 +2527,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this._SavedBaselineHash = HashBytes(bytes);
         }
 
-        private IEnumerable<IResult> WriteBl1SaveFlow(string savePath, bool isSaveAs)
+        private IEnumerable<TjResult> WriteBl1SaveFlow(string savePath, bool isSaveAs)
         {
             if (SettingsViewModel.CurrentConfirmBeforeOverwrite == true &&
                 (isSaveAs == false || File.Exists(savePath) == true))
@@ -2589,7 +2583,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
-        public IEnumerable<IResult> WriteSave()
+        public IEnumerable<TjResult> WriteSave()
         {
             if (this._Bl1SaveGame != null)
             {
@@ -2673,7 +2667,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
-        public IEnumerable<IResult> WriteSaveAs()
+        public IEnumerable<TjResult> WriteSaveAs()
         {
             if (this._Bl1SaveGame != null)
             {
@@ -2795,7 +2789,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // written and verified, and the open-time auto-backup
         // already preserves the pre-edit original in <exe>\backups\,
         // so nothing is truly lost.
-        public IEnumerable<IResult> WriteSaveToNewSlot()
+        public IEnumerable<TjResult> WriteSaveToNewSlot()
         {
             if (this._Bl1SaveGame != null)
             {
@@ -3030,7 +3024,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // dialog starts in the same SaveData folder.
         // Added 2026-11-29: clicking the Profile tab asks for profile.bin
         // the first time (only when no profile is loaded yet).
-        public IEnumerable<IResult> OpenProfileIfNeeded()
+        public IEnumerable<TjResult> OpenProfileIfNeeded()
         {
             // BL1's profile.bin is a different format with its
             // own open button in the BL1 Profile panel; the
@@ -3051,7 +3045,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        public IEnumerable<IResult> ReadProfile()
+        public IEnumerable<TjResult> ReadProfile()
         {
             string fileName = null;
 
@@ -3129,7 +3123,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
 
         // Added 2026-11-29: profile.bin save (Badass Rank / Tokens tab).
-        public IEnumerable<IResult> WriteProfile()
+        public IEnumerable<TjResult> WriteProfile()
         {
             if (this.ProfileFile == null || string.IsNullOrEmpty(this.ProfilePath) == true)
             {

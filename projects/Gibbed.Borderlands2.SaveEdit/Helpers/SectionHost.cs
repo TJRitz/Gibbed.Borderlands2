@@ -31,7 +31,6 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
-using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -86,14 +85,14 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             try
             {
-                var view = ViewLocator.LocateForModel(model, null, null) as DependencyObject;
+                var view = TjViewLocator.LocateForModel(model) as DependencyObject;
                 if (view == null)
                 {
                     throw new InvalidOperationException(
                         "No view could be located for " + model.GetType().Name + ".");
                 }
 
-                ViewModelBinder.Bind(model, view, null);
+                TjViewBinder.Bind(model, view);
                 _ViewCache[model] = view;
                 host.Content = view;
             }

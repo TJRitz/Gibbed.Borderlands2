@@ -25,7 +25,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.ComponentModel.Composition;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -35,8 +34,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Threading;
-using Caliburn.Micro;
-using Caliburn.Micro.Contrib.Results;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
@@ -44,8 +41,8 @@ using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(BackpackViewModel))]
-    internal class BackpackViewModel : PropertyChangedBase
+    [TjExport(typeof(BackpackViewModel))]
+    internal class BackpackViewModel : TjPropertyChangedBase
     {
         private static readonly DownloadablePackageDefinition[] _DefaultDownloadablePackages;
 
@@ -205,7 +202,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private BankViewModel _Bank;
         private ShellViewModel _Shell;
 
-        [Import(typeof(CharacterViewModel))]
+        [TjImport(typeof(CharacterViewModel))]
         public CharacterViewModel Character
         {
             get { return this._Character; }
@@ -216,7 +213,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(BankViewModel))]
+        [TjImport(typeof(BankViewModel))]
         public BankViewModel Bank
         {
             get { return this._Bank; }
@@ -227,7 +224,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        [Import(typeof(ShellViewModel))]
+        [TjImport(typeof(ShellViewModel))]
         public ShellViewModel Shell
         {
             get { return this._Shell; }
@@ -1681,8 +1678,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             return int.MaxValue;
         }
         #endregion
-
-        [ImportingConstructor]
         public BackpackViewModel()
         {
             this._Slots = new ObservableCollection<IBackpackSlotViewModel>();
@@ -1714,7 +1709,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 foreach (var item in e.NewItems.OfType<IBackpackSlotViewModel>())
                 {
-                    ((PropertyChangedBase)item).PropertyChanged += this.OnSlotPropertyChanged;
+                    ((TjPropertyChangedBase)item).PropertyChanged += this.OnSlotPropertyChanged;
                 }
             }
 
@@ -1722,7 +1717,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 foreach (var item in e.OldItems.OfType<IBackpackSlotViewModel>())
                 {
-                    ((PropertyChangedBase)item).PropertyChanged -= this.OnSlotPropertyChanged;
+                    ((TjPropertyChangedBase)item).PropertyChanged -= this.OnSlotPropertyChanged;
                     this._TickOrders.Remove(item);
                 }
             }
@@ -1869,7 +1864,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // handler bails out untouched, so the Ctrl versions
         // (Ctrl+C/D/B, Ctrl+Delete — selected-slot actions) and
         // Shift+letter type-ahead keep working.
-        public IEnumerable<IResult> OnBackpackKeyDown(KeyEventArgs e)
+        public IEnumerable<TjResult> OnBackpackKeyDown(KeyEventArgs e)
         {
             if (e == null)
             {
@@ -2552,17 +2547,17 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Added 2026-12-02 (TJRitz fork): toolbar shortcuts to the
         // General tab's inventory export/import (one implementation,
         // reachable from where the items are).
-        public IEnumerable<IResult> ExportInventory()
+        public IEnumerable<TjResult> ExportInventory()
         {
             return this.Shell.General.DoExportInventory();
         }
 
-        public IEnumerable<IResult> ImportInventory()
+        public IEnumerable<TjResult> ImportInventory()
         {
             return this.Shell.General.DoImportInventory();
         }
 
-        public IEnumerable<IResult> PasteCode()
+        public IEnumerable<TjResult> PasteCode()
         {
             // Ctrl+V is window-scoped (see BackpackView.xaml), so it
             // also fires while typing in a Prefix/Title box. When a
@@ -2798,7 +2793,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Modified 2026-11-30: copy the codes of the selected slots
         // (one code per line). A multi-selection copies all of them;
         // a single selection copies just that slot's code.
-        public IEnumerable<IResult> CopySelectedSlotCode()
+        public IEnumerable<TjResult> CopySelectedSlotCode()
         {
             yield return new DelegateResult(
                 () =>
@@ -2839,7 +2834,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // ticked, it copies just the selected slot's code.
         // Modified 2026-11-30: a real multi-selection (Ctrl/Shift+click)
         // wins over the tick boxes (see BulkTargets).
-        public IEnumerable<IResult> CopyTickedSlotCodes()
+        public IEnumerable<TjResult> CopyTickedSlotCodes()
         {
             yield return new DelegateResult(
                 () =>

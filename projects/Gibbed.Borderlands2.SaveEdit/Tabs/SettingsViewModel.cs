@@ -41,22 +41,20 @@ using System;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
-using System.ComponentModel.Composition;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Media;
-using Caliburn.Micro;
 using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using Microsoft.Win32;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(SettingsViewModel))]
-    internal class SettingsViewModel : PropertyChangedBase
+    [TjExport(typeof(SettingsViewModel))]
+    internal class SettingsViewModel : TjPropertyChangedBase
     {
         // Every section the dropdown can show, in dropdown order. The
         // Settings tab offers one hide checkbox per name, and the shell

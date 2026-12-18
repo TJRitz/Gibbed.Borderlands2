@@ -26,17 +26,15 @@
 // save identity, and the leftover internals with clear buttons).
 
 using System;
-using System.ComponentModel.Composition;
 using System.Text;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo;
 using TJ.Borderlands.GameInfo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(CharacterDetailsViewModel))]
-    internal class CharacterDetailsViewModel : PropertyChangedBase
+    [TjExport(typeof(CharacterDetailsViewModel))]
+    internal class CharacterDetailsViewModel : TjPropertyChangedBase
     {
         private int _TotalPlayTime;
         private string _LastSavedDate = string.Empty;

@@ -27,14 +27,13 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows.Data;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    internal class BaseItemViewModel : PropertyChangedBase, IBaseSlotViewModel, ICustomUnknownSlot
+    internal class BaseItemViewModel : TjPropertyChangedBase, IBaseSlotViewModel, ICustomUnknownSlot
     {
         private static readonly EnumerableComparer<object> _AssetListComparer;
 

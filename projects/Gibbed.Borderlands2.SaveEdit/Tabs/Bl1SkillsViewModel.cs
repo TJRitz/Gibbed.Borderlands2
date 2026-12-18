@@ -9,16 +9,14 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.Linq;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowOne;
 using TJ.Borderlands.GameInfo.Bl1;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(Bl1SkillsViewModel))]
-    internal class Bl1SkillsViewModel : PropertyChangedBase
+    [TjExport(typeof(Bl1SkillsViewModel))]
+    internal class Bl1SkillsViewModel : TjPropertyChangedBase
     {
         private Bl1SaveGame _Save;
         private string _SkillsText = string.Empty;
@@ -298,7 +296,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
     }
 
-    internal class Bl1SkillTreeRow : PropertyChangedBase
+    internal class Bl1SkillTreeRow : TjPropertyChangedBase
     {
         public Bl1SkillTreeRow(string name)
         {
@@ -325,7 +323,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal class Bl1SkillTierRow : PropertyChangedBase
+    internal class Bl1SkillTierRow : TjPropertyChangedBase
     {
         private string _WarningText = string.Empty;
 
@@ -367,7 +365,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal class Bl1SkillTileRow : PropertyChangedBase
+    internal class Bl1SkillTileRow : TjPropertyChangedBase
     {
         private readonly Bl1SkillInfo _Info;
         private Bl1Skill _Entry;
@@ -521,7 +519,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal class Bl1OtherSkillRow : PropertyChangedBase
+    internal class Bl1OtherSkillRow : TjPropertyChangedBase
     {
         private readonly Bl1Skill _Skill;
         private int _Level;

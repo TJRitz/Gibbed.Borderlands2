@@ -9,16 +9,14 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.Linq;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowOne;
 using TJ.Borderlands.GameInfo.Bl1;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(Bl1InventoryViewModel))]
-    internal class Bl1InventoryViewModel : PropertyChangedBase
+    [TjExport(typeof(Bl1InventoryViewModel))]
+    internal class Bl1InventoryViewModel : TjPropertyChangedBase
     {
         private Bl1SaveGame _Save;
         private Bl1ObjectRow _SelectedRow;
@@ -1121,7 +1119,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     }
 
 
-    internal class Bl1BankRow : PropertyChangedBase
+    internal class Bl1BankRow : TjPropertyChangedBase
     {
         public Bl1BankRow(Bl1BankEntry entry)
         {
@@ -1173,7 +1171,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal class Bl1ObjectRow : PropertyChangedBase
+    internal class Bl1ObjectRow : TjPropertyChangedBase
     {
         public Bl1ObjectRow(Bl1Object obj)
         {
@@ -1334,7 +1332,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal class Bl1SlotEditor : PropertyChangedBase
+    internal class Bl1SlotEditor : TjPropertyChangedBase
     {
         private readonly Action<int, string> _OnChanged;
         private readonly int _SlotIndex;
@@ -1392,7 +1390,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal class Bl1PickerGroup : PropertyChangedBase
+    internal class Bl1PickerGroup : TjPropertyChangedBase
     {
         public string Name { get; set; }
         public List<Bl1PickerEntryRow> Entries { get; } = new List<Bl1PickerEntryRow>();
@@ -1405,7 +1403,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
     // Top level of the BL1 picker (1.4.3): one group per DLC,
     // weapon/item type groups inside it — BL2's picker shape.
-    internal class Bl1PickerDlcGroup : PropertyChangedBase
+    internal class Bl1PickerDlcGroup : TjPropertyChangedBase
     {
         public string Name { get; set; }
         public int Order { get; set; }
@@ -1427,7 +1425,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         }
     }
 
-    internal class Bl1PickerEntryRow : PropertyChangedBase
+    internal class Bl1PickerEntryRow : TjPropertyChangedBase
     {
         private bool _IsSelected;
 

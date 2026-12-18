@@ -44,20 +44,18 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Threading;
-using Caliburn.Micro;
 using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using Microsoft.Win32;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(SearchSavesViewModel))]
-    internal class SearchSavesViewModel : PropertyChangedBase
+    [TjExport(typeof(SearchSavesViewModel))]
+    internal class SearchSavesViewModel : TjPropertyChangedBase
     {
         private static readonly string[] _GameFilters = new[]
         {
@@ -461,15 +459,13 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
         #endregion
-
-        [ImportingConstructor]
         public SearchSavesViewModel()
         {
         }
 
         // Called when the section is shown (shell + view Loaded):
         // the quick-scan folder buttons follow the folders that
-        // exist right now. (Hides PropertyChangedBase.Refresh —
+        // exist right now. (Hides TjPropertyChangedBase.Refresh —
         // the shell calls this on the concrete type, like
         // DlcUnlocksViewModel.Refresh.)
         public new void Refresh()

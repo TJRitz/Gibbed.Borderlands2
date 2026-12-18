@@ -24,12 +24,11 @@
 // New file added 2026-11-29 (TJRitz fork): Skills tab view. Three skill
 // trees side by side, action skill above them, like the game.
 -->
-<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.SkillsView"
+<UserControl xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit" x:Class="Gibbed.Borderlands2.SaveEdit.SkillsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              mc:Ignorable="d"
              d:DesignWidth="800"
              d:DesignHeight="600">
@@ -199,13 +198,13 @@
                         Margin="0,0,8,0"
                         Padding="8,2,8,2"
                         ToolTip="Sets every regular skill to 5 and the action skill and 1-point skills to 1. Internal skills are left alone.">
-                    <cal:Message.Attach>[Event Click] = [Action DoAddAllSkills]</cal:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action DoAddAllSkills]</local:TjMessage.Attach>
                 </Button>
                 <Button Content="Respec Skills"
                         Margin="0,0,8,0"
                         Padding="8,2,8,2"
                         ToolTip="Zeroes every spendable skill and refunds its points to the unspent pool, like the game's Quick Change respec but free. Internal skills are left alone.">
-                    <cal:Message.Attach>[Event Click] = [Action DoRespecSkills]</cal:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action DoRespecSkills]</local:TjMessage.Attach>
                 </Button>
                 <TextBlock Text="Click a skill to add a point. Right-click a skill (or use its − button) to remove one. Adding and removing points here does not change unspent points; respec refunds every spent point into the unspent pool."
                            TextWrapping="Wrap"

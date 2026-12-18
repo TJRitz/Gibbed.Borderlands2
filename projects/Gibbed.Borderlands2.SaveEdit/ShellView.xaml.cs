@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -273,7 +273,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             var shift = (modifiers & System.Windows.Input.ModifierKeys.Shift) != 0;
-            System.Collections.Generic.IEnumerable<Caliburn.Micro.IResult> action = null;
+            System.Collections.Generic.IEnumerable<TjResult> action = null;
             if (e.Key == System.Windows.Input.Key.N && shift == false)
             {
                 // New-menu cleanup (2026-12-05): Ctrl+N opens the
@@ -309,8 +309,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
 
             e.Handled = true;
-            var context = new Caliburn.Micro.ActionExecutionContext { Target = model };
-            Caliburn.Micro.Coroutine.BeginExecute(action.GetEnumerator(), context, null);
+            var context = new TjActionExecutionContext { Target = model };
+            TjCoroutine.BeginExecute(action.GetEnumerator(), context, null);
         }
 
         private void OnSectionContentChanged(object sender, EventArgs e)

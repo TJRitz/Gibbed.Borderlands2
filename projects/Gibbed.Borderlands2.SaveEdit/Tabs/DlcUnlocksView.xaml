@@ -1,4 +1,4 @@
-﻿<!--
+<!--
 /* Borderlands 2 Save Editor - TJRitz fork addition (2026-12-01).
  *
  * DLC Unlocks tab: per-DLC station/mission unlocks, OP10, and the
@@ -28,12 +28,11 @@
  *    distribution.
  */
 -->
-<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.DlcUnlocksView"
+<UserControl xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit" x:Class="Gibbed.Borderlands2.SaveEdit.DlcUnlocksView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:cal="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              mc:Ignorable="d">
     <d:DesignerProperties.DesignStyle>
         <Style TargetType="UserControl">
@@ -161,7 +160,7 @@
                                             ToolTip="Mark every fast travel station in this DLC as visited"
                                             Visibility="{Binding Path=HasStations, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                             IsEnabled="{Binding Path=CanEditSave, Mode=OneWay}">
-                                        <cal:Message.Attach>[Event Click] = [Action DoUnlockStations]</cal:Message.Attach>
+                                        <local:TjMessage.Attach>[Event Click] = [Action DoUnlockStations]</local:TjMessage.Attach>
                                     </Button>
                                     <Button Content="Complete Missions"
                                             Margin="0,0,6,6"
@@ -169,7 +168,7 @@
                                             ToolTip="Set every mission in this DLC to complete (Borderlands 2 also adds missing chain missions); the raid mission is left ready to accept"
                                             Visibility="{Binding Path=HasMissions, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                             IsEnabled="{Binding Path=CanEditMissions, Mode=OneWay}">
-                                        <cal:Message.Attach>[Event Click] = [Action DoCompleteMissions]</cal:Message.Attach>
+                                        <local:TjMessage.Attach>[Event Click] = [Action DoCompleteMissions]</local:TjMessage.Attach>
                                     </Button>
                                     <Button Content="Reset Missions"
                                             Margin="0,0,6,6"
@@ -177,7 +176,7 @@
                                             ToolTip="Set every mission in this DLC back to not started"
                                             Visibility="{Binding Path=HasMissions, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                             IsEnabled="{Binding Path=CanEditMissions, Mode=OneWay}">
-                                        <cal:Message.Attach>[Event Click] = [Action DoResetMissions]</cal:Message.Attach>
+                                        <local:TjMessage.Attach>[Event Click] = [Action DoResetMissions]</local:TjMessage.Attach>
                                     </Button>
                                     <Button Content="Unlock OP10"
                                             Margin="0,0,6,6"
@@ -185,7 +184,7 @@
                                             ToolTip="Raise Unlocked Overpower Levels to OP10"
                                             Visibility="{Binding Path=ShowOp, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                             IsEnabled="{Binding Path=CanEditSave, Mode=OneWay}">
-                                        <cal:Message.Attach>[Event Click] = [Action DoUnlockOp10]</cal:Message.Attach>
+                                        <local:TjMessage.Attach>[Event Click] = [Action DoUnlockOp10]</local:TjMessage.Attach>
                                     </Button>
                                     <Button Content="Unlock Heads, Skins &amp; Vehicle Skins (Profile)"
                                             Margin="0,0,6,6"
@@ -193,7 +192,7 @@
                                             ToolTip="Unlock every head, character skin and vehicle skin in profile.bin — all-or-nothing, see the profile card below"
                                             Visibility="{Binding Path=ShowProfileAction, Converter={StaticResource BooleanToVisibilityConverter1}}"
                                             IsEnabled="{Binding Path=CanUnlockProfile, Mode=OneWay}">
-                                        <cal:Message.Attach>[Event Click] = [Action DoUnlockProfileCustomizations]</cal:Message.Attach>
+                                        <local:TjMessage.Attach>[Event Click] = [Action DoUnlockProfileCustomizations]</local:TjMessage.Attach>
                                     </Button>
                                 </WrapPanel>
                             </StackPanel>
@@ -213,7 +212,7 @@
                             Padding="10,4"
                             ToolTip="Fill the profile's customization record (0x062c) so every head, character skin and vehicle skin is unlocked, Fight for Sanctuary items included — applies when you save the profile"
                             IsEnabled="{Binding Path=CanUnlockProfile, Mode=OneWay}">
-                        <cal:Message.Attach>[Event Click] = [Action DoUnlockProfileCustomizations]</cal:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoUnlockProfileCustomizations]</local:TjMessage.Attach>
                     </Button>
                 </StackPanel>
             </Border>

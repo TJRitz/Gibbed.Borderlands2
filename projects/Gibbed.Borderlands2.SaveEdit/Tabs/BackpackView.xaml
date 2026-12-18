@@ -23,7 +23,6 @@
 -->
 <UserControl x:Class="Gibbed.Borderlands2.SaveEdit.BackpackView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:c="http://www.caliburnproject.org"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:gi="clr-namespace:TJ.Borderlands.GameInfo;assembly=TJ.Borderlands.GameInfo"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -197,10 +196,10 @@
                      [Shortcut] attaches here; moved 2026-12-01 so
                      nothing shortcut-related runs while the view is
                      being created). The full list is in Settings. -->
-                <c:Message.Attach>
+                <local:TjMessage.Attach>
                     [Event KeyDown] = [Action OnBackpackKeyDown($eventArgs)];
                     [Event SelectionChanged] = [Action OnSlotsSelectionChanged($eventArgs)];
-                </c:Message.Attach>
+                </local:TjMessage.Attach>
                 <ListView.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -309,7 +308,7 @@
                             </MenuItem.Icon>
                             <MenuItem.Header>Copy Code</MenuItem.Header>
                             <MenuItem.InputGestureText>Ctrl+C</MenuItem.InputGestureText>
-                            <c:Message.Attach>CopySelectedSlotCode</c:Message.Attach>
+                            <local:TjMessage.Attach>CopySelectedSlotCode</local:TjMessage.Attach>
                         </MenuItem>
                         <Separator />
                         <MenuItem>
@@ -318,7 +317,7 @@
                             </MenuItem.Icon>
                             <MenuItem.Header>Duplicate</MenuItem.Header>
                             <MenuItem.InputGestureText>Ctrl+D</MenuItem.InputGestureText>
-                            <c:Message.Attach>DuplicateSelectedSlot</c:Message.Attach>
+                            <local:TjMessage.Attach>DuplicateSelectedSlot</local:TjMessage.Attach>
                         </MenuItem>
                         <MenuItem>
                             <MenuItem.Icon>
@@ -326,7 +325,7 @@
                             </MenuItem.Icon>
                             <MenuItem.Header>Bank</MenuItem.Header>
                             <MenuItem.InputGestureText>Ctrl+B</MenuItem.InputGestureText>
-                            <c:Message.Attach>BankSelectedSlot</c:Message.Attach>
+                            <local:TjMessage.Attach>BankSelectedSlot</local:TjMessage.Attach>
                         </MenuItem>
                         <Separator />
                         <MenuItem>
@@ -335,7 +334,7 @@
                             </MenuItem.Icon>
                             <MenuItem.Header>Delete</MenuItem.Header>
                             <MenuItem.InputGestureText>Ctrl+Delete</MenuItem.InputGestureText>
-                            <c:Message.Attach>DeleteSelectedSlot</c:Message.Attach>
+                            <local:TjMessage.Attach>DeleteSelectedSlot</local:TjMessage.Attach>
                         </MenuItem>
                         <Separator />
                         <MenuItem Header="Tip: C / D / B / Delete act on ticked slots"
@@ -430,12 +429,12 @@
                             <Button Content="Apply Best Legal Build"
                                     HorizontalAlignment="Left"
                                     Visibility="{Binding Path=SelectedSlot.ShowGodRoll, Converter={StaticResource BooleanToVisibilityConverter1}, FallbackValue=Collapsed}">
-                                <c:Message.Attach>ApplyBestLegalBuild</c:Message.Attach>
+                                <local:TjMessage.Attach>ApplyBestLegalBuild</local:TjMessage.Attach>
                             </Button>
                             <Button Content="Parts Guide"
                                     Margin="8,0,0,0"
                                     HorizontalAlignment="Left">
-                                <c:Message.Attach>OpenPartsGuide</c:Message.Attach>
+                                <local:TjMessage.Attach>OpenPartsGuide</local:TjMessage.Attach>
                             </Button>
                         </StackPanel>
                     </StackPanel>

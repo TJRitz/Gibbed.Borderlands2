@@ -24,7 +24,6 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Input;
-using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -183,7 +182,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
 
-        private void RunResultAction(Func<BackpackViewModel, IEnumerable<IResult>> action)
+        private void RunResultAction(Func<BackpackViewModel, IEnumerable<TjResult>> action)
         {
             var viewModel = this.ViewModel;
             if (viewModel == null)
@@ -194,8 +193,8 @@ namespace Gibbed.Borderlands2.SaveEdit
             var results = action(viewModel);
             if (results != null)
             {
-                var context = new ActionExecutionContext { Target = viewModel };
-                Coroutine.BeginExecute(results.GetEnumerator(), context, null);
+                var context = new TjActionExecutionContext { Target = viewModel };
+                TjCoroutine.BeginExecute(results.GetEnumerator(), context, null);
             }
         }
 

@@ -22,7 +22,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -35,7 +34,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         Warning,
     }
 
-    internal sealed class Bl1TextModEntry : PropertyChangedBase
+    internal sealed class Bl1TextModEntry : TjPropertyChangedBase
     {
         // Properties, not fields — the Mods card binds these,
         // and WPF bindings ignore fields.

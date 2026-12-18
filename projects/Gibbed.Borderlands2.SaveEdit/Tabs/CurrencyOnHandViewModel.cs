@@ -20,16 +20,14 @@
  *    distribution.
  */
 
-using System.ComponentModel.Composition;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(CurrencyOnHandViewModel))]
-    internal class CurrencyOnHandViewModel : PropertyChangedBase
+    [TjExport(typeof(CurrencyOnHandViewModel))]
+    internal class CurrencyOnHandViewModel : TjPropertyChangedBase
     {
         #region Fields
         private int _Credits;
@@ -235,8 +233,6 @@ namespace Gibbed.Borderlands2.SaveEdit
             }
         }
         #endregion
-
-        [ImportingConstructor]
         public CurrencyOnHandViewModel()
         {
         }

@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -26,18 +26,14 @@
 // the log is a record, not something to edit in the app.
 
 using System;
-using System.ComponentModel.Composition;
 using System.IO;
-using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(ErrorLogViewModel))]
-    internal class ErrorLogViewModel : PropertyChangedBase
+    [TjExport(typeof(ErrorLogViewModel))]
+    internal class ErrorLogViewModel : TjPropertyChangedBase
     {
         private string _LogText = string.Empty;
-
-        [ImportingConstructor]
         public ErrorLogViewModel()
         {
             this.RefreshLog();

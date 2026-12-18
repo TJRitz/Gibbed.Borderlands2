@@ -1,15 +1,13 @@
 // Borderlands 1 Progress section (BL1 phase 1).
 
-using System.ComponentModel.Composition;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowOne;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(Bl1ProgressSectionViewModel))]
-    internal class Bl1ProgressSectionViewModel : PropertyChangedBase
+    [TjExport(typeof(Bl1ProgressSectionViewModel))]
+    internal class Bl1ProgressSectionViewModel : TjPropertyChangedBase
     {
-        [Import(typeof(Bl1ProgressViewModel))]
+        [TjImport(typeof(Bl1ProgressViewModel))]
         public Bl1ProgressViewModel Progress { get; set; }
 
         public void ImportData(Bl1SaveGame save)

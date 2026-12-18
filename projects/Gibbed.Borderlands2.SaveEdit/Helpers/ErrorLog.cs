@@ -125,14 +125,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                     FrameworkElement.LoadedEvent,
                     new RoutedEventHandler(OnWindowLoaded));
 
-                // Forward Caliburn.Micro's warnings and errors (the
-                // framework reports action/binding failures through
-                // its logger) so a swallowed failure lands in the log
-                // with its reason. Info stays unforwarded — CM's info
-                // stream is binding-convention chatter that would
-                // bury the signal.
-                Caliburn.Micro.LogManager.GetLog =
-                    type => new CaliburnLogBridge(type);
 
             }
             catch
@@ -548,70 +540,6 @@ namespace Gibbed.Borderlands2.SaveEdit
                 catch
                 {
                     // If the log cannot be written, fail silently.
-                }
-            }
-        }
-
-        /// <summary>
-        /// Caliburn.Micro logger bridge: forwards the framework's
-        /// warnings and errors into the editor's error log with the
-        /// reporting type named, so a silently-swallowed action
-        /// failure explains itself. Info is dropped (binding
-        /// convention chatter).
-        /// </summary>
-        private sealed class CaliburnLogBridge : Caliburn.Micro.ILog
-        {
-            private readonly string _Source;
-
-            public CaliburnLogBridge(Type type)
-            {
-                this._Source = type == null ? "Caliburn.Micro" : type.Name;
-            }
-
-            public void Info(string format, params object[] args)
-            {
-            }
-
-            public void Warn(string format, params object[] args)
-            {
-                try
-                {
-                    Log(
-                        "Caliburn.Micro warning (" + this._Source + "): " +
-                        SafeFormat(format, args),
-                        null);
-                }
-                catch
-                {
-                    // Logging must never throw.
-                }
-            }
-
-            public void Error(Exception exception)
-            {
-                try
-                {
-                    Log(
-                        "Caliburn.Micro error (" + this._Source + ")",
-                        exception);
-                }
-                catch
-                {
-                    // Logging must never throw.
-                }
-            }
-
-            private static string SafeFormat(string format, object[] args)
-            {
-                try
-                {
-                    return args == null || args.Length == 0
-                        ? format
-                        : string.Format(format, args);
-                }
-                catch
-                {
-                    return format;
                 }
             }
         }

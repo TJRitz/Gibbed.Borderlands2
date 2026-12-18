@@ -27,15 +27,13 @@
 // is left to explore).
 
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.Linq;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(ProgressExtrasViewModel))]
-    internal class ProgressExtrasViewModel : PropertyChangedBase
+    [TjExport(typeof(ProgressExtrasViewModel))]
+    internal class ProgressExtrasViewModel : TjPropertyChangedBase
     {
         private int _NumChallengePrestiges;
         private int _PlotMissionNumber;

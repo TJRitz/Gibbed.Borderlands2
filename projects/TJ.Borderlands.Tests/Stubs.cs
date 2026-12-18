@@ -1,29 +1,25 @@
 // Harness-only stubs so the real Mission view models compile outside
-// WPF/Caliburn. MessageBox records which branch ran and auto-answers
+// WPF. MessageBox records which branch ran and auto-answers
 // Yes to Yes/No prompts, so the delete flow can be asserted headless.
 
 using System;
 using System.ComponentModel;
 using TJ.Borderlands.GameInfo;
 
-namespace System.ComponentModel.Composition
+namespace Gibbed.Borderlands2.SaveEdit
 {
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Method)]
-    internal sealed class ExportAttribute : Attribute
+    internal sealed class TjExportAttribute : Attribute
     {
-        public ExportAttribute(Type contractType) { }
+        public TjExportAttribute(Type contractType) { }
     }
 
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter)]
-    internal sealed class ImportAttribute : Attribute
+    internal sealed class TjImportAttribute : Attribute
     {
-        public ImportAttribute(Type contractType) { }
+        public TjImportAttribute(Type contractType) { }
     }
 
-    [AttributeUsage(AttributeTargets.Constructor)]
-    internal sealed class ImportingConstructorAttribute : Attribute
-    {
-    }
 }
 
 namespace System.Windows
@@ -146,9 +142,9 @@ namespace Gibbed.Borderlands2.SaveEdit
     }
 }
 
-namespace Caliburn.Micro
+namespace Gibbed.Borderlands2.SaveEdit
 {
-    internal class PropertyChangedBase : INotifyPropertyChanged
+    internal class TjPropertyChangedBase : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler PropertyChanged;
 

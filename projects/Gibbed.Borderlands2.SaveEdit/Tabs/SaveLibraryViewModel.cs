@@ -51,16 +51,14 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
-using Caliburn.Micro;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(SaveLibraryViewModel))]
-    internal class SaveLibraryViewModel : PropertyChangedBase
+    [TjExport(typeof(SaveLibraryViewModel))]
+    internal class SaveLibraryViewModel : TjPropertyChangedBase
     {
         #region Fields
         private readonly SaveLibraryScanner _Scanner = new SaveLibraryScanner();

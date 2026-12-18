@@ -1,9 +1,8 @@
-﻿<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.InventoryExtrasView"
+<UserControl x:Class="Gibbed.Borderlands2.SaveEdit.InventoryExtrasView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              mc:Ignorable="d"
@@ -136,7 +135,7 @@
                            Margin="0,0,10,0" />
                 <Button Content="Attach Staged Hybrid"
                         Padding="10,4">
-                    <c:Message.Attach>[Event Click] = [Action DoAttachStagedHybrid]</c:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action DoAttachStagedHybrid]</local:TjMessage.Attach>
                 </Button>
             </StackPanel>
         </Border>
@@ -146,16 +145,16 @@
             <Button Content="Attach Selected Backpack Item"
                     Padding="10,4"
                     Margin="0,0,6,0">
-                <c:Message.Attach>[Event Click] = [Action DoAttachBackpackItem]</c:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action DoAttachBackpackItem]</local:TjMessage.Attach>
             </Button>
             <Button Content="Attach Selected Bank Item"
                     Padding="10,4"
                     Margin="0,0,6,0">
-                <c:Message.Attach>[Event Click] = [Action DoAttachBankItem]</c:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action DoAttachBankItem]</local:TjMessage.Attach>
             </Button>
             <Button Content="Remove Reward (Item Returns to Backpack)"
                     Padding="10,4">
-                <c:Message.Attach>[Event Click] = [Action DoRemoveReward]</c:Message.Attach>
+                <local:TjMessage.Attach>[Event Click] = [Action DoRemoveReward]</local:TjMessage.Attach>
             </Button>
         </StackPanel>
 
@@ -195,7 +194,7 @@
         <Button Content="Clear Mementos"
                 HorizontalAlignment="Left"
                 Padding="10,4">
-            <c:Message.Attach>[Event Click] = [Action DoClearMementos]</c:Message.Attach>
+            <local:TjMessage.Attach>[Event Click] = [Action DoClearMementos]</local:TjMessage.Attach>
         </Button>
     </StackPanel>
 </UserControl>

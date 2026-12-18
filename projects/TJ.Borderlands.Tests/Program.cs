@@ -4532,12 +4532,18 @@ private static void RunTpsStatTests()
             errorLog.Contains("LogAction") && errorLog.Contains("ACTION - "),
             "error log: ACTION line writer present");
         Check(
-            errorLog.Contains("Caliburn.Micro.LogManager.GetLog") &&
-            errorLog.Contains("CaliburnLogBridge"),
-            "error log: Caliburn warnings/errors forwarded to the log");
+            errorLog.Contains("Caliburn.Micro") == false,
+            "error log: Caliburn logger bridge retired with TJ MVVM");
         Check(
             errorLog.Contains("IsReportableButton"),
             "error log: toggles excluded so checkbox ticks don't bury the log");
+        string saveEditCsproj = File.ReadAllText(
+            RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Gibbed.Borderlands2.SaveEdit.csproj");
+        Check(
+            saveEditCsproj.Contains("Caliburn") == false &&
+            saveEditCsproj.Contains("System.ComponentModel.Composition") == false &&
+            File.Exists(RepoPaths.Root + "/projects/Gibbed.Borderlands2.SaveEdit/Helpers/TjMvvm.cs"),
+            "mvvm: Caliburn/Contrib/MEF references gone, TJ MVVM present");
 
         // Black Market consolidation (2026-12-03): the Resources
         // tab shipped in 1.0.4, then Terry folded Currency +

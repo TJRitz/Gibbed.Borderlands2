@@ -10,19 +10,17 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel.Composition;
 using System.Globalization;
 using System.IO;
 using System.Windows;
-using Caliburn.Micro;
 using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using Microsoft.Win32;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    [Export(typeof(ModsViewModel))]
-    internal sealed class ModsViewModel : PropertyChangedBase
+    [TjExport(typeof(ModsViewModel))]
+    internal sealed class ModsViewModel : TjPropertyChangedBase
     {
         public ModsViewModel()
         {
@@ -5455,7 +5453,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     }
 
     // One visible category row in the Text Mods card.
-    internal sealed class TextModCategoryRow : PropertyChangedBase
+    internal sealed class TextModCategoryRow : TjPropertyChangedBase
     {
         private readonly TextModEntry _Entry;
         private bool _IsExpanded;
@@ -5548,7 +5546,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     // One Browse Mods catalog row. Every bindable member is a
     // CLR property (fix8 rule: WPF binding cannot read fields,
     // and field-backed rows render blank).
-    internal sealed class SdkBrowseRow : PropertyChangedBase
+    internal sealed class SdkBrowseRow : TjPropertyChangedBase
     {
         public SdkBrowseRow(
             SdkCatalogEntry entry, SdkCatalogInstall.SdkInstallState state)
@@ -5669,7 +5667,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     // in control-friendly shapes; IsDirty compares against
     // the loaded value so Save only writes real changes
     // (merge preserves everything else in the JSON).
-    internal sealed class SdkOptionRow : PropertyChangedBase
+    internal sealed class SdkOptionRow : TjPropertyChangedBase
     {
         private readonly JToken _LoadedValue;
         private bool _BoolValue;

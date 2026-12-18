@@ -4,7 +4,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="clr-namespace:Caliburn.Micro;assembly=Caliburn.Micro"
              xmlns:local="clr-namespace:Gibbed.Borderlands2.SaveEdit"
              mc:Ignorable="d"
              d:DesignHeight="500"
@@ -185,19 +184,19 @@
                             <local:TjDropDownButton.DropDownContent>
                                 <StackPanel>
                                     <Button ToolTip="Paste BL2 codes from the clipboard (Ctrl+V)">
-                                        <c:Message.Attach>PasteCode</c:Message.Attach>
+                                        <local:TjMessage.Attach>PasteCode</local:TjMessage.Attach>
                                         <TextBlock Text="Paste Code" VerticalAlignment="Center" />
                                     </Button>
                                     <Button ToolTip="Open the selected weapon or item in the Hybrid editor, all its parts loaded, so you can mix them freely">
-                                        <c:Message.Attach>OpenSelectedSlotInHybrid</c:Message.Attach>
+                                        <local:TjMessage.Attach>OpenSelectedSlotInHybrid</local:TjMessage.Attach>
                                         <TextBlock Text="Open in Hybrid Editor" VerticalAlignment="Center" />
                                     </Button>
                                     <Button ToolTip="Browse every weapon and item with a live stat card and god-roll detector">
-                                        <c:Message.Attach>OpenGearBrowser</c:Message.Attach>
+                                        <local:TjMessage.Attach>OpenGearBrowser</local:TjMessage.Attach>
                                         <TextBlock Text="Browse Gear" VerticalAlignment="Center" />
                                     </Button>
                                     <Button ToolTip="Copy the codes of the selected slots (or all ticked slots when only one is selected) — C with the list focused">
-                                        <c:Message.Attach>CopyTickedSlotCodes</c:Message.Attach>
+                                        <local:TjMessage.Attach>CopyTickedSlotCodes</local:TjMessage.Attach>
                                         <TextBlock Text="Copy Code" VerticalAlignment="Center" />
                                     </Button>
                                 </StackPanel>
@@ -210,23 +209,23 @@
                             <local:TjDropDownButton.DropDownContent>
                                 <StackPanel>
                                     <Button ToolTip="Export the backpack and bank to a .txt, .xml or .json file for mass editing or backup">
-                                        <c:Message.Attach>ExportInventory</c:Message.Attach>
+                                        <local:TjMessage.Attach>ExportInventory</local:TjMessage.Attach>
                                         <TextBlock Text="Export" VerticalAlignment="Center" />
                                     </Button>
                                     <Button ToolTip="Import a .txt, .xml or .json inventory file — replace the current contents or add to them">
-                                        <c:Message.Attach>ImportInventory</c:Message.Attach>
+                                        <local:TjMessage.Attach>ImportInventory</local:TjMessage.Attach>
                                         <TextBlock Text="Import" VerticalAlignment="Center" />
                                     </Button>
                                     <Button ToolTip="Duplicate the selected slots (or all ticked slots when only one is selected) — D with the list focused">
-                                        <c:Message.Attach>DuplicateTickedSlots</c:Message.Attach>
+                                        <local:TjMessage.Attach>DuplicateTickedSlots</local:TjMessage.Attach>
                                         <TextBlock Text="Duplicate" VerticalAlignment="Center" />
                                     </Button>
                                     <Button ToolTip="Move the selected slots to the other panel (or all ticked slots when only one is selected) — B with the list focused">
-                                        <c:Message.Attach>TransferTickedSlots</c:Message.Attach>
+                                        <local:TjMessage.Attach>TransferTickedSlots</local:TjMessage.Attach>
                                         <TextBlock Text="{Binding Path=TransferLabel}" VerticalAlignment="Center" />
                                     </Button>
                                     <Button ToolTip="Delete the selected slots (or all ticked slots when only one is selected) — Delete with the list focused">
-                                        <c:Message.Attach>DeleteTickedSlots</c:Message.Attach>
+                                        <local:TjMessage.Attach>DeleteTickedSlots</local:TjMessage.Attach>
                                         <TextBlock Text="Delete" VerticalAlignment="Center" />
                                     </Button>
                                 </StackPanel>
@@ -236,7 +235,7 @@
                                 Height="32"
                                 PreviewMouseRightButtonDown="OnBarSyncPartsRightClick"
                                 ToolTip="{Binding Path=SyncPartsScopeLabel, StringFormat='Sync Parts ({0}): left-click syncs with this setup, right-click configures kind, type, part and scope'}">
-                            <c:Message.Attach>SyncPartsFromSelectedSlot</c:Message.Attach>
+                            <local:TjMessage.Attach>SyncPartsFromSelectedSlot</local:TjMessage.Attach>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="Sync Parts" VerticalAlignment="Center" />
                             </StackPanel>
@@ -321,7 +320,7 @@
                         </MenuItem>
                         <Separator />
                         <MenuItem Header="Sync now"
-                                  c:Message.Attach="SyncAllNow" />
+                                  local:TjMessage.Attach="SyncAllNow" />
                     </ContextMenu>
                 </Button.ContextMenu>
                         </Button>
@@ -515,14 +514,14 @@
                             Height="44"
                             Margin="0,0,0,8"
                             ToolTip="Transfer to bank: move the ticked backpack items (or the selected one) into the bank">
-                        <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoTransferToBank]</local:TjMessage.Attach>
                     </Button>
                     <Button Content="←"
                             FontSize="18"
                             Width="44"
                             Height="44"
                             ToolTip="Transfer to backpack: move the ticked bank items (or the selected one) into the backpack">
-                        <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoTransferToBackpack]</local:TjMessage.Attach>
                     </Button>
                 </StackPanel>
                 <Border Grid.Column="2" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -632,12 +631,12 @@
                             Padding="10,6"
                             Margin="0,0,8,0"
                             ToolTip="Move the ticked backpack items (or the selected one) into the bank">
-                        <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoTransferToBank]</local:TjMessage.Attach>
                     </Button>
                     <Button Content="↑ Transfer to Backpack"
                             Padding="10,6"
                             ToolTip="Move the ticked bank items (or the selected one) into the backpack">
-                        <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
+                        <local:TjMessage.Attach>[Event Click] = [Action DoTransferToBackpack]</local:TjMessage.Attach>
                     </Button>
                 </StackPanel>
                 <Expander Header="Bank"
@@ -710,7 +709,7 @@
                             </Style.Triggers>
                         </Style>
                     </Button.Style>
-                    <c:Message.Attach>[Event Click] = [Action DoShowLists]</c:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action DoShowLists]</local:TjMessage.Attach>
                 </Button>
                 <Button Content="Hybrid — Build Custom Items"
                         Padding="10,4"
@@ -726,7 +725,7 @@
                             </Style.Triggers>
                         </Style>
                     </Button.Style>
-                    <c:Message.Attach>[Event Click] = [Action DoShowHybrid]</c:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action DoShowHybrid]</local:TjMessage.Attach>
                 </Button>
                 <Button Content="TJ's Picks"
                         Padding="10,4"
@@ -742,7 +741,7 @@
                             </Style.Triggers>
                         </Style>
                     </Button.Style>
-                    <c:Message.Attach>[Event Click] = [Action DoShowTJ]</c:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action DoShowTJ]</local:TjMessage.Attach>
                 </Button>
                 <Button Content="Pending Mission Rewards"
                         Padding="10,4"
@@ -758,7 +757,7 @@
                             </Style.Triggers>
                         </Style>
                     </Button.Style>
-                    <c:Message.Attach>[Event Click] = [Action DoShowExtras]</c:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action DoShowExtras]</local:TjMessage.Attach>
                 </Button>
                 <Button Content="Search Saves"
                         Padding="10,4">
@@ -773,7 +772,7 @@
                             </Style.Triggers>
                         </Style>
                     </Button.Style>
-                    <c:Message.Attach>[Event Click] = [Action DoShowSearch]</c:Message.Attach>
+                    <local:TjMessage.Attach>[Event Click] = [Action DoShowSearch]</local:TjMessage.Attach>
                 </Button>
             </StackPanel>
             <Grid Grid.Row="1">
@@ -812,12 +811,12 @@
                                 Padding="10,6"
                                 Margin="0,0,0,8"
                                 ToolTip="Move the ticked backpack items (or the selected one) into the bank">
-                            <c:Message.Attach>[Event Click] = [Action DoTransferToBank]</c:Message.Attach>
+                            <local:TjMessage.Attach>[Event Click] = [Action DoTransferToBank]</local:TjMessage.Attach>
                         </Button>
                         <Button Content="← Transfer to Backpack"
                                 Padding="10,6"
                                 ToolTip="Move the ticked bank items (or the selected one) into the backpack">
-                            <c:Message.Attach>[Event Click] = [Action DoTransferToBackpack]</c:Message.Attach>
+                            <local:TjMessage.Attach>[Event Click] = [Action DoTransferToBackpack]</local:TjMessage.Attach>
                         </Button>
                     </StackPanel>
                     <Border Grid.Column="2" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -861,7 +860,7 @@
                                 <Button Content="✕ Close"
                                         HorizontalAlignment="Right"
                                         Padding="8,2">
-                                    <c:Message.Attach>[Event Click] = [Action DoCloseBackpackDetails]</c:Message.Attach>
+                                    <local:TjMessage.Attach>[Event Click] = [Action DoCloseBackpackDetails]</local:TjMessage.Attach>
                                 </Button>
                             </Grid>
                             <ScrollViewer VerticalScrollBarVisibility="Auto"
@@ -900,7 +899,7 @@
                                 <Button Content="✕ Close"
                                         HorizontalAlignment="Right"
                                         Padding="8,2">
-                                    <c:Message.Attach>[Event Click] = [Action DoCloseBankDetails]</c:Message.Attach>
+                                    <local:TjMessage.Attach>[Event Click] = [Action DoCloseBankDetails]</local:TjMessage.Attach>
                                 </Button>
                             </Grid>
                             <ScrollViewer VerticalScrollBarVisibility="Auto"
@@ -1228,7 +1227,7 @@
                         <Button HorizontalAlignment="Left"
                                 Margin="0,4,0,0"
                                 Padding="6,3">
-                            <c:Message.Attach>SubmitCustomItem</c:Message.Attach>
+                            <local:TjMessage.Attach>SubmitCustomItem</local:TjMessage.Attach>
                             <TextBlock Text="Submit your item →" />
                         </Button>
                     </StackPanel>
@@ -1352,7 +1351,7 @@
                         <Button HorizontalAlignment="Left"
                                 Margin="0,4,0,0"
                                 Padding="6,3">
-                            <c:Message.Attach>SubmitCustomItem</c:Message.Attach>
+                            <local:TjMessage.Attach>SubmitCustomItem</local:TjMessage.Attach>
                             <TextBlock Text="Submit your item →" />
                         </Button>
                     </StackPanel>
@@ -1408,7 +1407,7 @@
                     <TextBlock Text="{Binding Path=SyncPartsScopeLabel, StringFormat='Left-click Sync Parts now runs: {0}'}"
                                Foreground="{DynamicResource TjTextMuted}" TextWrapping="Wrap" Margin="0,8,0,4" />
                     <Button Height="32">
-                        <c:Message.Attach>SyncPartsFromSelectedSlot</c:Message.Attach>
+                        <local:TjMessage.Attach>SyncPartsFromSelectedSlot</local:TjMessage.Attach>
                         <TextBlock Text="Sync Now" VerticalAlignment="Center" />
                     </Button>
                 </StackPanel>

@@ -13,7 +13,6 @@
 // instead of destroying it.
 
 using System;
-using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using TJ.Borderlands.GameInfo;
@@ -22,7 +21,7 @@ using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
-    internal class CustomPreservedSlotViewModel : PropertyChangedBase, IBackpackSlotViewModel, IBaseSlotViewModel, ICustomUnknownSlot
+    internal class CustomPreservedSlotViewModel : TjPropertyChangedBase, IBackpackSlotViewModel, IBaseSlotViewModel, ICustomUnknownSlot
     {
         public System.Collections.ObjectModel.ObservableCollection<GearStatLine> StatLines { get; } =
             new System.Collections.ObjectModel.ObservableCollection<GearStatLine>();
