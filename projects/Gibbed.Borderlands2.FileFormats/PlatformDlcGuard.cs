@@ -23,7 +23,7 @@
 using System;
 using System.Collections.Generic;
 using Gibbed.Borderlands2.GameInfo;
-using WillowTwoSave = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using WillowTwoSave = TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.FileFormats
 {

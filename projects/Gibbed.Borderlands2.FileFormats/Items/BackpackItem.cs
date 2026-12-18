@@ -20,7 +20,7 @@
  *    distribution.
  */
 
-using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.FileFormats.Items
 {

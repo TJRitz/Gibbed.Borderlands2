@@ -16,7 +16,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Gibbed.Borderlands2.FileFormats.WillowOneSave;
+using TJ.Borderlands.SaveFormats.WillowOne;
 using Gibbed.Borderlands2.GameInfo.Bl1;
 
 namespace Gibbed.Borderlands2.SaveEdit

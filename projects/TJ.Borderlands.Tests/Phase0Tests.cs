@@ -21,7 +21,7 @@ using Gibbed.Borderlands2.SaveEdit.Games;
 using TJ.Borderlands.SaveFormats;
 using TJ.Borderlands.SaveFormats.WillowOne;
 using TJ.Borderlands.SaveFormats.Protobuf;
-using WillowTwoSave = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using WillowTwoSave = TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 internal static partial class Program
 {
@@ -171,15 +171,15 @@ internal static partial class Program
     // stored float.
     private static void RunPhase0AmmoByteTests()
     {
-        var save = new Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame();
-        save.AmmoPools.Add(new Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1AmmoPool
+        var save = new TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame();
+        save.AmmoPools.Add(new TJ.Borderlands.SaveFormats.WillowOne.Bl1AmmoPool
         {
             Resource = "d_resources.AmmoResources.Ammo_Repeater_Pistol",
             Pool = "d_resourcepools.AmmoPools.Ammo_Repeater_Pistol_Pool",
             Remaining = 50.0f,
             SduLevel = 0,
         });
-        save.AmmoPools.Add(new Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1AmmoPool
+        save.AmmoPools.Add(new TJ.Borderlands.SaveFormats.WillowOne.Bl1AmmoPool
         {
             Resource = "d_resources.AmmoResources.Ammo_Repeater_Pistol",
             Pool = "d_resourcepools.AmmoPools.Ammo_Repeater_Pistol_Pool",
@@ -190,20 +190,20 @@ internal static partial class Program
         byte[] first;
         using (var ms = new MemoryStream())
         {
-            Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, save);
+            TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, save);
             first = ms.ToArray();
         }
 
-        Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame reparsed;
+        TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame reparsed;
         using (var ms = new MemoryStream(first))
         {
-            reparsed = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+            reparsed = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
         }
 
         byte[] second;
         using (var ms = new MemoryStream())
         {
-            Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, reparsed);
+            TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, reparsed);
             second = ms.ToArray();
         }
 
@@ -235,14 +235,14 @@ internal static partial class Program
             byte[] edited;
             using (var ms = new MemoryStream())
             {
-                Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, exported);
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, exported);
                 edited = ms.ToArray();
             }
 
-            Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame reloaded;
+            TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame reloaded;
             using (var ms = new MemoryStream(edited))
             {
-                reloaded = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                reloaded = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
             }
 
             var pool = reloaded.AmmoPools.Find(

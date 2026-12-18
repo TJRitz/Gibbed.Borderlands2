@@ -31,7 +31,7 @@ using System.Text;
 using Caliburn.Micro;
 using Gibbed.Borderlands2.FileFormats;
 using Gibbed.Borderlands2.GameInfo;
-using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -354,7 +354,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             System.Guid guid;
             if (System.Guid.TryParse(this.SaveGuid, out guid) == true)
             {
-                saveGame.SaveGuid = (Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.Guid)guid;
+                saveGame.SaveGuid = (TJ.Borderlands.SaveFormats.WillowTwo.Models.Guid)guid;
             }
 
             saveGame.NumGoldenKeysNotified = this.NumGoldenKeysNotified;

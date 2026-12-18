@@ -61,7 +61,7 @@ using Caliburn.Micro;
 // GameInfo types are fully qualified (GameInfo.*) because GameInfo
 // and WillowTwoSave both define a MissionStatus; importing both
 // namespaces would make MissionStatus ambiguous.
-using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {

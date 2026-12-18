@@ -22,7 +22,7 @@
 
 using System.ComponentModel.Composition;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 

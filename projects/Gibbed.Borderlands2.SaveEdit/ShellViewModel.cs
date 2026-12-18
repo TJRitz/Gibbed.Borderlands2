@@ -35,7 +35,7 @@ using Gibbed.Borderlands2.SaveEdit.Games;
 using Caliburn.Micro.Contrib.Results;
 using Gibbed.Borderlands2.GameInfo;
 using DeserializeSettings = Gibbed.Borderlands2.FileFormats.SaveFile.DeserializeSettings;
-using GameGuid = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.Guid;
+using GameGuid = TJ.Borderlands.SaveFormats.WillowTwo.Models.Guid;
 using SaveFile = Gibbed.Borderlands2.FileFormats.SaveFile;
 using ProfileFile = Gibbed.Borderlands2.FileFormats.ProfileFile;
 using SystemGuid = System.Guid;
@@ -497,7 +497,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         private string _SavePath;
         private SaveFile _SaveFile;
         private string _Bl1SavePath;
-        private FileFormats.WillowOneSave.Bl1SaveGame _Bl1SaveGame;
+        private TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame _Bl1SaveGame;
         private string _ProfilePath;
         private ProfileFile _ProfileFile;
         private readonly ICommand _NewSaveFromPlayerClass;
@@ -616,7 +616,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         // Borderlands 1 open state (BL1 phase 1): parallel to
         // SaveFile/SavePath — exactly one game's save is open at
         // a time, and CloseSave clears both.
-        public FileFormats.WillowOneSave.Bl1SaveGame Bl1SaveGame
+        public TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame Bl1SaveGame
         {
             get { return this._Bl1SaveGame; }
             private set
@@ -1714,7 +1714,7 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             if (GameModules.Current.Kind == GameKind.Borderlands1)
             {
-                var bl1Save = FileFormats.WillowOneSave.Bl1NewSave.Create(playerClass.ResourcePath);
+                var bl1Save = TJ.Borderlands.SaveFormats.WillowOne.Bl1NewSave.Create(playerClass.ResourcePath);
                 this._Bl1CharacterSection.ImportData(bl1Save);
                 this._Bl1InventorySection.ImportData(bl1Save);
                 this._Bl1ProgressSection.ImportData(bl1Save);
@@ -1732,12 +1732,12 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 Platform = Platform.PC,
                 Game = GameModules.Current.Kind,
-                SaveGame = new ProtoBufFormats.WillowTwoSave.WillowTwoPlayerSaveGame()
+                SaveGame = new TJ.Borderlands.SaveFormats.WillowTwo.Models.WillowTwoPlayerSaveGame()
                 {
                     SaveGameId = 1,
                     SaveGuid = (GameGuid)SystemGuid.NewGuid(),
                     PlayerClass = playerClass.ResourcePath,
-                    UIPreferences = new ProtoBufFormats.WillowTwoSave.UIPreferencesData()
+                    UIPreferences = new TJ.Borderlands.SaveFormats.WillowTwo.Models.UIPreferencesData()
                     {
                         CharacterName = Encoding.UTF8.GetBytes(playerClass.Name),
                     },
@@ -2126,7 +2126,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     // codec, own sections) instead of the
                     // WillowTwo pipeline below.
                     var probe = File.ReadAllBytes(fileName);
-                    if (FileFormats.WillowOneSave.Bl1SaveFile.IsBl1Save(probe) == true)
+                    if (TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.IsBl1Save(probe) == true)
                     {
                         this.OpenBl1Save(fileName, probe);
                         return;
@@ -2457,10 +2457,10 @@ namespace Gibbed.Borderlands2.SaveEdit
 
         private void OpenBl1Save(string fileName, byte[] probe)
         {
-            FileFormats.WillowOneSave.Bl1SaveGame bl1Save;
+            TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame bl1Save;
             using (var stream = new MemoryStream(probe))
             {
-                bl1Save = FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(stream);
+                bl1Save = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(stream);
             }
 
             if (SettingsViewModel.CurrentAutoBackupOnOpen == true)
@@ -2512,7 +2512,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.ExportBl1Save();
             using (var stream = new MemoryStream())
             {
-                FileFormats.WillowOneSave.Bl1SaveFile.Serialize(stream, this._Bl1SaveGame);
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(stream, this._Bl1SaveGame);
                 return stream.ToArray();
             }
         }
@@ -2526,7 +2526,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             // must strict-parse back, or nothing is written.
             using (var stream = new MemoryStream(bytes))
             {
-                FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(stream);
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(stream);
             }
 
             File.WriteAllBytes(savePath, bytes);

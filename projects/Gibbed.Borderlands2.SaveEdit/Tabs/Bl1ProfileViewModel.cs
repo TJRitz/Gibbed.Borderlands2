@@ -15,7 +15,7 @@ using System.Windows;
 using Caliburn.Micro;
 using Caliburn.Micro.Contrib;
 using Caliburn.Micro.Contrib.Results;
-using Gibbed.Borderlands2.FileFormats.WillowOneSave;
+using TJ.Borderlands.SaveFormats.WillowOne;
 using Microsoft.Win32;
 
 namespace Gibbed.Borderlands2.SaveEdit

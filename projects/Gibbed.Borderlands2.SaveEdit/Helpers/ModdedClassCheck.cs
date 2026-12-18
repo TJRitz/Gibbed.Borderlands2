@@ -13,7 +13,7 @@
 using System;
 using System.Collections.Generic;
 using Gibbed.Borderlands2.GameInfo;
-using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {

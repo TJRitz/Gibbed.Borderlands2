@@ -72,7 +72,7 @@ using System.Linq;
 using Gibbed.Borderlands2.FileFormats;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
-using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -278,7 +278,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return false;
             }
 
-            if (FileFormats.WillowOneSave.Bl1SaveFile.IsBl1Save(bytes) == false)
+            if (TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.IsBl1Save(bytes) == false)
             {
                 return false;
             }
@@ -304,10 +304,10 @@ namespace Gibbed.Borderlands2.SaveEdit
 
             try
             {
-                FileFormats.WillowOneSave.Bl1SaveGame save;
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame save;
                 using (var stream = new MemoryStream(bytes))
                 {
-                    save = FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(stream);
+                    save = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(stream);
                 }
 
                 entry.CharacterName = save.CharacterName;

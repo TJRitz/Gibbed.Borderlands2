@@ -37,7 +37,7 @@ using System.Text;
 using System.Threading;
 using Gibbed.Borderlands2.FileFormats;
 using Gibbed.Borderlands2.FileFormats.Items;
-using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 

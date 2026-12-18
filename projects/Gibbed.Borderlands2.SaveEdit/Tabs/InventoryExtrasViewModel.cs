@@ -40,7 +40,7 @@ using Caliburn.Micro;
 using Gibbed.Borderlands2.FileFormats;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.FileFormats.Items;
-using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -480,7 +480,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                     playthrough.MissionData.Add(missionData);
                 }
 
-                missionData.Status = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.MissionStatus.Complete;
+                missionData.Status = TJ.Borderlands.SaveFormats.WillowTwo.Models.MissionStatus.Complete;
                 missionData.NeedsRewards = true;
             }
 

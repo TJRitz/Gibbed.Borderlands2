@@ -27,7 +27,7 @@ using Gibbed.Borderlands2.FileFormats;
 using Gibbed.IO;
 using TJ.Borderlands.SaveFormats.Protobuf;
 using HuffmanCodec = TJ.Borderlands.SaveFormats.HuffmanCodec;
-using WillowTwoSave = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using WillowTwoSave = TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace VerifySaves
 {

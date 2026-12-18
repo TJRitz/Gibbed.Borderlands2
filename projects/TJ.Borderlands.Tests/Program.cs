@@ -20,7 +20,7 @@ using System.Linq;
 using Gibbed.Borderlands2.FileFormats;
 using Gibbed.Borderlands2.GameInfo;
 using Gibbed.Borderlands2.GameInfo.Bl1;
-using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 using Gibbed.Borderlands2.SaveEdit;
 using Newtonsoft.Json.Linq;
 
@@ -54,12 +54,12 @@ internal static partial class Program
             return File.ReadAllBytes(samplePath);
         }
 
-        var save = new Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame();
+        var save = new TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame();
         save.Revision = 39;
         save.PlayerClass = "gd_Roland.PlayerClass_Roland";
         save.Level = 2;
         save.BackpackSize = 12;
-        save.AmmoPools.Add(new Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1AmmoPool
+        save.AmmoPools.Add(new TJ.Borderlands.SaveFormats.WillowOne.Bl1AmmoPool
         {
             Resource = "d_resources.AmmoResources.Ammo_Repeater_Pistol",
             Pool = "d_resourcepools.AmmoPools.Ammo_Repeater_Pistol_Pool",
@@ -68,7 +68,7 @@ internal static partial class Program
         });
         using (var ms = new MemoryStream())
         {
-            Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, save);
+            TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, save);
             return ms.ToArray();
         }
     }
@@ -1336,7 +1336,7 @@ private static void RunTpsStatTests()
             // Row edit-commit simulation: type -> commit ->
             // move on -> re-edit, including the trap string.
             var row = new Bl1AmmoPoolRow(
-                new Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1AmmoPool
+                new TJ.Borderlands.SaveFormats.WillowOne.Bl1AmmoPool
                 {
                     Resource = "d_resources.AmmoResources.Ammo_Sniper_Rifle",
                     Pool = "d_resourcepools.AmmoPools.Ammo_Sniper_Rifle_Pool",
@@ -1361,10 +1361,10 @@ private static void RunTpsStatTests()
             // -> export -> serialize -> reload.
             string samplePath = RepoPaths.LocalFixture("bl1-samples/bl1-original-mordecai-vanilla-l2.sav");
             byte[] originalBytes = ReadBl1SampleOrSynthetic(samplePath);
-            Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame save;
+            TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame save;
             using (var ms = new MemoryStream(originalBytes))
             {
-                save = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                save = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
             }
 
             int originalPoolCount = save.AmmoPools.Count;
@@ -1378,7 +1378,7 @@ private static void RunTpsStatTests()
             byte[] untouchedBytes;
             using (var ms = new MemoryStream())
             {
-                Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, save);
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, save);
                 untouchedBytes = ms.ToArray();
             }
 
@@ -1413,14 +1413,14 @@ private static void RunTpsStatTests()
             byte[] editedBytes;
             using (var ms = new MemoryStream())
             {
-                Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, save);
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, save);
                 editedBytes = ms.ToArray();
             }
 
-            Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame reloaded;
+            TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame reloaded;
             using (var ms = new MemoryStream(editedBytes))
             {
-                reloaded = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                reloaded = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
             }
 
             var vm2 = new Bl1CharacterViewModel();
@@ -1461,28 +1461,28 @@ private static void RunTpsStatTests()
             // fix3: duplicate records in a save collapse to
             // one row per pool (first record wins) and the
             // extra records ride through untouched.
-            Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame dupSave;
+            TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame dupSave;
             using (var ms = new MemoryStream(originalBytes))
             {
-                dupSave = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                dupSave = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
             }
 
             var firstPool = dupSave.AmmoPools[0];
-            dupSave.AmmoPools.Add(new Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1AmmoPool
+            dupSave.AmmoPools.Add(new TJ.Borderlands.SaveFormats.WillowOne.Bl1AmmoPool
             {
                 Resource = firstPool.Resource,
                 Pool = firstPool.Pool,
                 Remaining = 424242.0f,
                 SduLevel = 6,
             });
-            dupSave.AmmoPools.Add(new Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1AmmoPool
+            dupSave.AmmoPools.Add(new TJ.Borderlands.SaveFormats.WillowOne.Bl1AmmoPool
             {
                 Resource = "d_resources.AmmoResources.Ammo_Modded_Thing",
                 Pool = "d_resourcepools.AmmoPools.Ammo_Modded_Thing_Pool",
                 Remaining = 7.0f,
                 SduLevel = 1,
             });
-            dupSave.AmmoPools.Add(new Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1AmmoPool
+            dupSave.AmmoPools.Add(new TJ.Borderlands.SaveFormats.WillowOne.Bl1AmmoPool
             {
                 Resource = "d_resources.AmmoResources.Ammo_Modded_Thing",
                 Pool = "d_resourcepools.AmmoPools.Ammo_Modded_Thing_Pool",
@@ -1492,7 +1492,7 @@ private static void RunTpsStatTests()
             byte[] dupBytes;
             using (var ms = new MemoryStream())
             {
-                Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, dupSave);
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, dupSave);
                 dupBytes = ms.ToArray();
             }
 
@@ -1525,7 +1525,7 @@ private static void RunTpsStatTests()
             byte[] dupUntouchedBytes;
             using (var ms = new MemoryStream())
             {
-                Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, dupSave);
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, dupSave);
                 dupUntouchedBytes = ms.ToArray();
             }
 
@@ -1571,7 +1571,7 @@ private static void RunTpsStatTests()
             // past capacity; the typed value is never
             // rewritten by the note.
             var capRow = new Bl1AmmoPoolRow(
-                new Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1AmmoPool
+                new TJ.Borderlands.SaveFormats.WillowOne.Bl1AmmoPool
                 {
                     Resource = "d_resources.AmmoResources.Ammo_Repeater_Pistol",
                     Pool = "d_resourcepools.AmmoPools.Ammo_Repeater_Pistol_Pool",
@@ -1673,11 +1673,11 @@ private static void RunTpsStatTests()
             // materializes missing pools on export, and the
             // values survive a save/reload round-trip.
             var fillVm = new Bl1CharacterViewModel();
-            Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame fillSave;
+            TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame fillSave;
             using (var ms = new MemoryStream(ReadBl1SampleOrSynthetic(
                 RepoPaths.LocalFixture("bl1-samples/bl1-original-mordecai-vanilla-l2.sav"))))
             {
-                fillSave = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                fillSave = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
             }
 
             fillVm.ImportData(fillSave);
@@ -1699,14 +1699,14 @@ private static void RunTpsStatTests()
             byte[] fillBytes;
             using (var ms = new MemoryStream())
             {
-                Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, fillSave);
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, fillSave);
                 fillBytes = ms.ToArray();
             }
 
-            Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame fillReloaded;
+            TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame fillReloaded;
             using (var ms = new MemoryStream(fillBytes))
             {
-                fillReloaded = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                fillReloaded = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
             }
             var smgPool = fillReloaded.AmmoPools.Find(pool =>
                 pool.Pool == "d_resourcepools.AmmoPools.Ammo_Patrol_SMG_Pool");
@@ -1720,11 +1720,11 @@ private static void RunTpsStatTests()
             // appears with one line per offending pool,
             // clears when fixed. No Note column anymore.
             var warnVm = new Bl1CharacterViewModel();
-            Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame warnSave;
+            TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame warnSave;
             using (var ms = new MemoryStream(ReadBl1SampleOrSynthetic(
                 RepoPaths.LocalFixture("bl1-samples/bl1-original-mordecai-vanilla-l2.sav"))))
             {
-                warnSave = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                warnSave = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
             }
 
             warnVm.ImportData(warnSave);
@@ -1871,10 +1871,10 @@ private static void RunTpsStatTests()
             // Save round-trip: 5000 writes and reloads as 5000.
             string samplePath = RepoPaths.LocalFixture("bl1-samples/bl1-original-mordecai-vanilla-l2.sav");
             byte[] originalBytes = ReadBl1SampleOrSynthetic(samplePath);
-            Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame save;
+            TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame save;
             using (var ms = new MemoryStream(originalBytes))
             {
-                save = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                save = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
             }
 
             vm.ImportData(save);
@@ -1884,14 +1884,14 @@ private static void RunTpsStatTests()
             byte[] editedBytes;
             using (var ms = new MemoryStream())
             {
-                Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, save);
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, save);
                 editedBytes = ms.ToArray();
             }
 
-            Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame reloaded;
+            TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame reloaded;
             using (var ms = new MemoryStream(editedBytes))
             {
-                reloaded = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                reloaded = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
             }
 
             Check(reloaded.BackpackSize == 5000 && reloaded.Cash == 9999999,
@@ -2626,9 +2626,9 @@ private static void RunTpsStatTests()
             var titles = Bl1Data.PartsForSlot("Title", true);
             if (titles.Count >= 2)
             {
-                Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1Weapon MakeWeapon(string titlePath)
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1Weapon MakeWeapon(string titlePath)
                 {
-                    var weapon = new Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1Weapon();
+                    var weapon = new TJ.Borderlands.SaveFormats.WillowOne.Bl1Weapon();
                     for (var i = 0; i < weapon.Parts.Length; i++)
                     {
                         weapon.Parts[i] = "None";
@@ -4239,22 +4239,22 @@ private static void RunTpsStatTests()
                 foreach (var pair in new[] { Tuple.Create(enhancedPath, 81), Tuple.Create(originalPath, 42) })
                 {
                     var bytes = File.ReadAllBytes(pair.Item1);
-                    Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame save;
+                    TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame save;
                     using (var ms = new MemoryStream(bytes))
                     {
-                        save = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                        save = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
                     }
 
                     var bank = save.DlcSections.FirstOrDefault(
-                        sec => sec.Id == Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1DlcSection.BankSectionId);
+                        sec => sec.Id == TJ.Borderlands.SaveFormats.WillowOne.Bl1DlcSection.BankSectionId);
                     Check(bank != null && bank.BankEntries != null && bank.BankEntries.Count == pair.Item2,
                         Path.GetFileName(pair.Item1) + " bank parses " + pair.Item2 + " entries");
                     if (bank != null && bank.BankEntries != null && bank.BankEntries.Count > 0)
                     {
                         var first = bank.BankEntries[0];
                         var roundTrip = first.IsWeapon == true
-                            ? Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1BankEntry.FromWeapon(first.ToWeapon())
-                            : Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1BankEntry.FromItem(first.ToItem());
+                            ? TJ.Borderlands.SaveFormats.WillowOne.Bl1BankEntry.FromWeapon(first.ToWeapon())
+                            : TJ.Borderlands.SaveFormats.WillowOne.Bl1BankEntry.FromItem(first.ToItem());
                         Check(roundTrip.Parts.SequenceEqual(first.Parts) &&
                               roundTrip.Quality == first.Quality &&
                               roundTrip.LevelIndex == first.LevelIndex,
@@ -4263,7 +4263,7 @@ private static void RunTpsStatTests()
 
                     using (var ms = new MemoryStream())
                     {
-                        Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, save);
+                        TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, save);
                         Check(ms.ToArray().SequenceEqual(bytes),
                             Path.GetFileName(pair.Item1) + " untouched save re-serializes byte-identical");
                     }
@@ -4276,7 +4276,7 @@ private static void RunTpsStatTests()
         return new MissionData()
         {
             Mission = code,
-            Status = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.MissionStatus.Complete,
+            Status = TJ.Borderlands.SaveFormats.WillowTwo.Models.MissionStatus.Complete,
             IsFromDLC = false,
             DLCPackageId = 0,
             ObjectivesProgress = new List<int>(),
@@ -4845,7 +4845,7 @@ private static void RunTpsStatTests()
             }
 
             entry.PackedWeaponRewards.Add(new PackedWeaponDataOptional { InventorySerialNumber = reEncoded });
-            missionData.Status = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.MissionStatus.Complete;
+            missionData.Status = TJ.Borderlands.SaveFormats.WillowTwo.Models.MissionStatus.Complete;
             missionData.NeedsRewards = true;
 
             byte[] pmrBytes;
@@ -4870,7 +4870,7 @@ private static void RunTpsStatTests()
                 .FirstOrDefault(m => m.Mission == missionPath);
             Check(
                 reMission != null &&
-                reMission.Status == Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.MissionStatus.Complete &&
+                reMission.Status == TJ.Borderlands.SaveFormats.WillowTwo.Models.MissionStatus.Complete &&
                 reMission.NeedsRewards == true,
                 "pmr: mission state survives save + reparse");
             var returned = Gibbed.Borderlands2.FileFormats.Items.BackpackDataHelper.Decode(
@@ -5219,16 +5219,16 @@ private static void RunTpsStatTests()
             foreach (var sample in bl1Samples)
             {
                 byte[] original = File.ReadAllBytes(Path.Combine(bl1Dir, sample));
-                bool detected = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.IsBl1Save(original);
-                Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame parsed;
+                bool detected = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.IsBl1Save(original);
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame parsed;
                 using (var ms = new MemoryStream(original))
                 {
-                    parsed = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                    parsed = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
                 }
                 byte[] rewritten;
                 using (var ms = new MemoryStream())
                 {
-                    Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, parsed);
+                    TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, parsed);
                     rewritten = ms.ToArray();
                 }
                 bool same = rewritten.SequenceEqual(original);
@@ -5246,10 +5246,10 @@ private static void RunTpsStatTests()
                 foreach (var sample in bl1Samples)
                 {
                     byte[] original = File.ReadAllBytes(Path.Combine(bl1Dir, sample));
-                    Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame parsed;
+                    TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame parsed;
                     using (var ms = new MemoryStream(original))
                     {
-                        parsed = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                        parsed = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
                     }
                     foreach (var weapon in parsed.Weapons)
                     {
@@ -5285,10 +5285,10 @@ private static void RunTpsStatTests()
             // BL1 edit sanity: bump cash + level on a fresh save, reparse, values stick.
             {
                 byte[] original = File.ReadAllBytes(Path.Combine(bl1Dir, "enhanced-fresh/enhanced-fresh-lilith.sav"));
-                Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame parsed;
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame parsed;
                 using (var ms = new MemoryStream(original))
                 {
-                    parsed = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                    parsed = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
                 }
                 parsed.Cash = 123456;
                 parsed.Level = 5;
@@ -5296,13 +5296,13 @@ private static void RunTpsStatTests()
                 byte[] edited;
                 using (var ms = new MemoryStream())
                 {
-                    Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, parsed);
+                    TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, parsed);
                     edited = ms.ToArray();
                 }
-                Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame reparsed;
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame reparsed;
                 using (var ms = new MemoryStream(edited))
                 {
-                    reparsed = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                    reparsed = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
                 }
                 Check(reparsed.Cash == 123456 && reparsed.Level == 5 && reparsed.CharacterName == "Edited Name",
                     "BL1: cash/level/name edits survive a write+parse round-trip");
@@ -5310,9 +5310,9 @@ private static void RunTpsStatTests()
             // BL1 profile: Golden Keys record 0x87 surgical edit.
             {
                 byte[] fresh = File.ReadAllBytes(Path.Combine(bl1Dir, "enhanced-fresh/enhanced-fresh-profile.bin"));
-                var profile = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1ProfileFile.Parse(fresh);
+                var profile = TJ.Borderlands.SaveFormats.WillowOne.Bl1ProfileFile.Parse(fresh);
                 byte[] edited = profile.WithGoldenKeys(999);
-                var reparsed = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1ProfileFile.Parse(edited);
+                var reparsed = TJ.Borderlands.SaveFormats.WillowOne.Bl1ProfileFile.Parse(edited);
                 // Diff confinement: outside the 20-byte SHA1 and the
                 // value varint itself, every byte survives. 999 is a
                 // 2-byte varint where 56 was 1 byte, so compare the
@@ -5322,9 +5322,9 @@ private static void RunTpsStatTests()
                 bool suffixSame = fresh.Skip(valueOffset + 1).SequenceEqual(edited.Skip(valueOffset + 2));
                 int diffOutsideHash = prefixSame && suffixSame ? 0 : 99;
                 byte[] cloud = File.ReadAllBytes(Path.Combine(bl1Dir, "enhanced-cloud/enhanced-profile.bin"));
-                var cloudProfile = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1ProfileFile.Parse(cloud);
+                var cloudProfile = TJ.Borderlands.SaveFormats.WillowOne.Bl1ProfileFile.Parse(cloud);
                 byte[] original = File.ReadAllBytes(Path.Combine(bl1Dir, "bl1-original-profile.bin"));
-                var originalProfile = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1ProfileFile.Parse(original);
+                var originalProfile = TJ.Borderlands.SaveFormats.WillowOne.Bl1ProfileFile.Parse(original);
                                 Check(profile.GoldenKeys == 56 && profile.Sha1Valid && profile.IsEnhanced &&
                       reparsed.GoldenKeys == 999 && reparsed.Sha1Valid && diffOutsideHash <= 3 &&
                       cloudProfile.GoldenKeys == null && originalProfile.IsEnhanced == false,
@@ -5336,22 +5336,22 @@ private static void RunTpsStatTests()
                 bool allOk = true;
                 foreach (var pair in Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PlayerClasses)
                 {
-                    var created = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1NewSave.Create(pair.Key);
+                    var created = TJ.Borderlands.SaveFormats.WillowOne.Bl1NewSave.Create(pair.Key);
                     byte[] bytes;
                     using (var ms = new MemoryStream())
                     {
-                        Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, created);
+                        TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, created);
                         bytes = ms.ToArray();
                     }
-                    Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame reparsed;
+                    TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame reparsed;
                     using (var ms = new MemoryStream(bytes))
                     {
-                        reparsed = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                        reparsed = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
                     }
                     byte[] again;
                     using (var ms = new MemoryStream())
                     {
-                        Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Serialize(ms, reparsed);
+                        TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Serialize(ms, reparsed);
                         again = ms.ToArray();
                     }
                     if (!(reparsed.Level == 1 && reparsed.Weapons.Count == 3 && reparsed.IsEnhanced &&
@@ -5587,10 +5587,10 @@ private static void RunTpsStatTests()
                     continue;
                 }
 
-                Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveGame parsedSample;
+                TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame parsedSample;
                 using (var ms = new MemoryStream(File.ReadAllBytes(samplePath)))
                 {
-                    parsedSample = Gibbed.Borderlands2.FileFormats.WillowOneSave.Bl1SaveFile.Deserialize(ms);
+                    parsedSample = TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.Deserialize(ms);
                 }
 
                 foreach (var weapon in parsedSample.Weapons)

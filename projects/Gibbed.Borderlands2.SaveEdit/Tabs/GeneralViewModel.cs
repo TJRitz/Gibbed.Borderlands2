@@ -33,10 +33,10 @@ using Caliburn.Micro.Contrib;
 using Caliburn.Micro.Contrib.Results;
 using Gibbed.Borderlands2.FileFormats.Items;
 using Gibbed.Borderlands2.GameInfo;
-using Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
+using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using DeserializeSettings = Gibbed.Borderlands2.FileFormats.SaveFile.DeserializeSettings;
-using GameGuid = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave.Guid;
+using GameGuid = TJ.Borderlands.SaveFormats.WillowTwo.Models.Guid;
 using SaveFile = Gibbed.Borderlands2.FileFormats.SaveFile;
 using SystemGuid = System.Guid;
 

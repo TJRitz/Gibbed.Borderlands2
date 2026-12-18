@@ -2,7 +2,7 @@
 
 using System.ComponentModel.Composition;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.FileFormats.WillowOneSave;
+using TJ.Borderlands.SaveFormats.WillowOne;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
