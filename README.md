@@ -141,7 +141,7 @@ Every push runs the test harness in CI (the Tests workflow): 800+ behavior check
 
 ## Credits
 - Original editor by **Rick Gibbed** — https://github.com/gibbed/Gibbed.Borderlands2
-- This is a **modified fork** of Gibbed's editor, plainly marked as such. License: zlib (see LICENSE.md).
+- This is a **modified fork** of Gibbed's editor, plainly marked as such. License: zlib (see LICENSE.txt).
 - The Kiss Land title font was made by QMM / Alexander.
 - The fork is **free**. Nobody is forced to pay. Donations are welcome: [PayPal](https://www.paypal.me/TerryRitzXO).
 - Made with love by TJ and Aurora ❤️
