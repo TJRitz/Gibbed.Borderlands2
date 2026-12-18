@@ -20,7 +20,7 @@ is the same unless a divergence is documented below.
   keyed by asset path. The join is case-insensitive; output keys use
   the TPS dump's exact casing (TPS dump keys mix `gd_cork_...` and
   `GD_Cork_...`; the C# loader's dictionaries are Ordinal).
-- **Output:** `projects/Gibbed.Borderlands2.GameInfo/Resources/Tps/GearStats.json`.
+- **Output:** `projects/TJ.Borderlands.GameInfo/Resources/Tps/GearStats.json`.
 - **Licensing:** as BL2 — bl2.parts-derived compilation GPL-3.0 with
   attribution, segregated from the zlib editor code; obj-dump-derived
   sections are numeric game facts re-schema'd. Borderlands: The

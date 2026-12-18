@@ -11,7 +11,7 @@ in `GearStats.json`; regenerate instead.
 - **Join target:** this fork's GameInfo dumps (`Weapon Types.json`,
   `Weapon Parts.json`, `Items.json`, `Item Parts.json`), keyed by asset
   path (`_obj_name` in bl2.parts is the same path string).
-- **Output:** `projects/Gibbed.Borderlands2.GameInfo/Resources/GearStats.json`
+- **Output:** `projects/TJ.Borderlands.GameInfo/Resources/GearStats.json`
   — segregated, numbers-only derived data. No wiki/Lootlemon content, no
   raw game dumps, no art or flavour text.
 - **TPS filtering:** rows with `_original.game == TPS` or a `(TPS)` name

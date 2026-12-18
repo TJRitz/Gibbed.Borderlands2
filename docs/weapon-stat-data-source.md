@@ -288,7 +288,7 @@ charging money for the editor or the data.
 **Ship one new file, generated offline, loaded exactly like the existing dumps:**
 
 ```
-projects/Gibbed.Borderlands2.GameInfo/Resources/WeaponStats.json   (name illustrative)
+projects/TJ.Borderlands.GameInfo/Resources/WeaponStats.json   (name illustrative)
 ```
 
 keyed by asset path, with three sections mirroring the game's own structure (and
@@ -417,7 +417,7 @@ already worked out and Terry already validated.
 
 ## Sources
 
-- Fork inspection (read-only): `projects/Gibbed.Borderlands2.GameInfo/Resources/Dumps/*.json`,
+- Fork inspection (read-only): `projects/TJ.Borderlands.GameInfo/Resources/Dumps/*.json`,
   `InfoManager.cs`, `WeaponPartDefinition.cs`, `WeaponBalanceDefinition.cs`,
   `WeaponTypeDefinition.cs`, `projects/Gearbox/*`, `LICENSE.txt` (zlib).
 - `docs/weapon-stat-math.md` (verified math; bl2.parts transcription; §16 gaps).

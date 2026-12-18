@@ -1,10 +1,10 @@
 # TJ Ritz's Borderlands Save Editor
 
-[![Build](https://github.com/TJRitz/Gibbed.Borderlands2/actions/workflows/build.yml/badge.svg)](https://github.com/TJRitz/Gibbed.Borderlands2/actions)
+[![Build](https://github.com/TJRitz/TJ.Borderlands.SaveEditor/actions/workflows/build.yml/badge.svg)](https://github.com/TJRitz/TJ.Borderlands.SaveEditor/actions)
 
-A fork of Rick Gibbed's Borderlands 2 save editor — but not just a copy of it. This editor takes Rick's design and improves on it and expands on it: a modern UI, the quality-of-life features players have been asking for since 2017, and a plan bigger than Borderlands 2. The goal is one maintained editor for every game in the series.
+This is my Borderlands save editor — one modern editor for the whole series, running on my own TJ's SaveFormats engine with my own screens, controls and tools. It started from Rick Gibbed's Borderlands 2 editor, and I replaced the inherited code piece by piece until the editor inside was mine: a modern UI, the quality-of-life features players have been asking for since 2017, and a plan bigger than Borderlands 2. The goal is one maintained editor for every game in the series.
 
-Rick's editor hasn't been maintained in years. Back on November 9, 2021, I asked Rick for a sync-all-parts button — the one thing I always wished the editor had. I never got a response, so I built it myself, and then I kept going: doing exactly what should have been done this entire time. Rick's name and credit stay right where they belong, and this fork is under the same zlib license he released his work under. This is his foundation, carried forward.
+Rick's editor hasn't been maintained in years. Back on November 9, 2021, I asked Rick for a sync-all-parts button — the one thing I always wished the editor had. I never got a response, so I built it myself, and then I kept going: doing exactly what should have been done this entire time. Rick gets honest credit for the original editor this grew from, and the work stays under the same zlib license he released his under. The foundation is his history; the editor standing on it now is mine.
 
 Borderlands 1 (original GOTY and GOTY Enhanced), Borderlands 2 and Borderlands: The Pre-Sequel are supported today. Borderlands 3, Tiny Tina's Wonderlands, Borderlands 4, and Borderlands 5 are on the roadmap.
 
@@ -18,7 +18,7 @@ I got tired of setting every gun part one at a time. This editor fixes that, and
 
 ## Download
 
-Grab the latest release from [Releases](https://github.com/TJRitz/Gibbed.Borderlands2/releases/latest). Two ways to run it: the **Setup exe** installs it permanently (Start Menu shortcut, uninstaller, no admin rights), or the **.zip** — extract it anywhere and run `TJ Ritzs Borderlands Save Editor.exe`.
+Grab the latest release from [Releases](https://github.com/TJRitz/TJ.Borderlands.SaveEditor/releases/latest). Two ways to run it: the **Setup exe** installs it permanently (Start Menu shortcut, uninstaller, no admin rights), or the **.zip** — extract it anywhere and run `TJ Ritzs Borderlands Save Editor.exe`.
 
 My editor backs up your saves automatically before it writes, so you do not have to copy your save folder yourself.
 
@@ -133,7 +133,7 @@ My editor backs up your saves automatically before it writes, so you do not have
 Join the Discord: https://discord.gg/nk88RvaUnB — report bugs, request features, and get the newest builds.
 
 ## Building from source
-Open `Borderlands 2.sln` in Visual Studio 2019 or later and build the SaveEdit Packaging configuration. The GitHub Actions workflow `.github/workflows/build.yml` also builds it automatically on every push to master and publishes a release on version tags.
+Open `TJ.Borderlands.SaveEditor.sln` in Visual Studio 2019 or later and build the SaveEdit Packaging configuration. The GitHub Actions workflow `.github/workflows/build.yml` also builds it automatically on every push to master and publishes a release on version tags.
 
 ## Testing
 
@@ -141,7 +141,7 @@ Every push runs the test harness in CI (the Tests workflow): 800+ behavior check
 
 ## Credits
 - Original editor by **Rick Gibbed** — https://github.com/gibbed/Gibbed.Borderlands2
-- This is a **modified fork** of Gibbed's editor, plainly marked as such. License: zlib (see LICENSE.txt).
+- This editor grew from Gibbed's editor and is a **modified fork** of it, plainly marked as such; the inherited code has since been replaced piece by piece with my own. License: zlib (see LICENSE.txt).
 - The Kiss Land title font was made by QMM / Alexander.
 - The fork is **free**. Nobody is forced to pay. Donations are welcome: [PayPal](https://www.paypal.me/TerryRitzXO).
 - Made with love by TJ and Aurora ❤️
