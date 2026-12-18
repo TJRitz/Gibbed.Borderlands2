@@ -4,7 +4,7 @@
  */
 
 using System;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using TjBitReader = TJ.Borderlands.SaveFormats.TjBitReader;
 using TjBitWriter = TJ.Borderlands.SaveFormats.TjBitWriter;
 using Crc32 = TJ.Borderlands.SaveFormats.Crc32;

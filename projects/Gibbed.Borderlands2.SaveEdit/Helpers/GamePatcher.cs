@@ -110,7 +110,7 @@ using System.IO;
 using System.Text;
 using Microsoft.Win32;
 
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit

@@ -71,7 +71,7 @@ using System.IO;
 using System.Linq;
 using TJ.Borderlands.SaveFormats.WillowTwo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 using Gibbed.Borderlands2.SaveEdit.Games;
 

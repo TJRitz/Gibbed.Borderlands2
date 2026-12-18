@@ -40,9 +40,9 @@ namespace Gibbed.Borderlands2.SaveEdit
                 {
                     return LoadFromFile(cached);
                 }
-                var assembly = Assembly.GetAssembly(typeof(Gibbed.Borderlands2.GameInfo.InfoManager));
+                var assembly = Assembly.GetAssembly(typeof(TJ.Borderlands.GameInfo.InfoManager));
                 using (var stream = assembly.GetManifestResourceStream(
-                    "Gibbed.Borderlands2.GameInfo.Resources.PartThumbs." + thumbKey + ".png"))
+                    "TJ.Borderlands.GameInfo.Resources.PartThumbs." + thumbKey + ".png"))
                 {
                     if (stream == null)
                     {

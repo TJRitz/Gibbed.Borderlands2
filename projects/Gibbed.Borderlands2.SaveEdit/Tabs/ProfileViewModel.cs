@@ -32,7 +32,7 @@ using System.ComponentModel.Composition;
 using System.Windows;
 using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit

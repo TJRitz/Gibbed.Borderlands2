@@ -5,7 +5,7 @@
 
 using System;
 using System.Collections.Generic;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using WillowTwoSave = TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace TJ.Borderlands.SaveFormats.WillowTwo

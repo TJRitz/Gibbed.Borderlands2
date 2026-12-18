@@ -16,7 +16,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VerifySaves", "projects\Ver
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gibbed.Borderlands2.SaveEdit", "projects\Gibbed.Borderlands2.SaveEdit\Gibbed.Borderlands2.SaveEdit.csproj", "{C605E071-337F-4310-B857-5303C185E951}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gibbed.Borderlands2.GameInfo", "projects\Gibbed.Borderlands2.GameInfo\Gibbed.Borderlands2.GameInfo.csproj", "{9B42EE82-42E9-455C-A3DE-7B93F1FF2476}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TJ.Borderlands.GameInfo", "projects\TJ.Borderlands.GameInfo\TJ.Borderlands.GameInfo.csproj", "{9B42EE82-42E9-455C-A3DE-7B93F1FF2476}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Gibbed.Borderlands2.SparkTmsUnpack", "projects\Gibbed.Borderlands2.SparkTmsUnpack\Gibbed.Borderlands2.SparkTmsUnpack.csproj", "{19B858E3-844A-43EA-8A1D-F73CE9A7496C}"
 EndProject

@@ -25,7 +25,7 @@ using System.Collections.Generic;
 using System.ComponentModel.Composition;
 using System.IO;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit

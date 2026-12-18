@@ -1,4 +1,4 @@
-﻿// Phase 1 (unified editor, TJRitz fork): item-code prefixes per
+// Phase 1 (unified editor, TJRitz fork): item-code prefixes per
 // game. BL2(...) codes are Borderlands 2, BLOZ(...) codes are The
 // Pre-Sequel. Encoding always writes the active game's prefix;
 // decoding accepts only the active game's prefix and can name the
@@ -21,7 +21,7 @@ namespace Gibbed.Borderlands2.SaveEdit.Games
 
         public static Regex SignatureForCurrent()
         {
-            return GameModules.Current.Kind == GameInfo.GameKind.PreSequel
+            return GameModules.Current.Kind == TJ.Borderlands.GameInfo.GameKind.PreSequel
                        ? _BlozSignature
                        : _Bl2Signature;
         }
@@ -44,7 +44,7 @@ namespace Gibbed.Borderlands2.SaveEdit.Games
                     continue;
                 }
 
-                var signature = module.Kind == GameInfo.GameKind.PreSequel
+                var signature = module.Kind == TJ.Borderlands.GameInfo.GameKind.PreSequel
                                     ? _BlozSignature
                                     : _Bl2Signature;
                 if (signature.IsMatch(text) == true)

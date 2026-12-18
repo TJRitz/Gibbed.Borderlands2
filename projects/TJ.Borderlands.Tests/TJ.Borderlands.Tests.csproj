@@ -15,7 +15,7 @@
     <NoWarn>$(NoWarn);CA1416</NoWarn>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
-    <AssemblyName>Gibbed.Borderlands2.GameInfo</AssemblyName>
+    <AssemblyName>TJ.Borderlands.GameInfo</AssemblyName>
     <RootNamespace>TJ.Borderlands.Tests</RootNamespace>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -47,7 +47,7 @@
          84-save corpus run stays in the Gate1 harness). -->
     <Compile Include="../TJ.Borderlands.SaveFormats/**/*.cs" Exclude="../TJ.Borderlands.SaveFormats/obj/**/*.cs;../TJ.Borderlands.SaveFormats/bin/**/*.cs" LinkBase="SaveFormats" />
     <!-- Editor + format sources under test. -->
-    <Compile Include="../Gibbed.Borderlands2.GameInfo/**/*.cs" Exclude="../Gibbed.Borderlands2.GameInfo/**/AssemblyInfo.cs;../Gibbed.Borderlands2.GameInfo/**/obj/**/*.cs;../Gibbed.Borderlands2.GameInfo/**/bin/**/*.cs" LinkBase="GameInfo" />
+    <Compile Include="../TJ.Borderlands.GameInfo/**/*.cs" Exclude="../TJ.Borderlands.GameInfo/**/AssemblyInfo.cs;../TJ.Borderlands.GameInfo/**/obj/**/*.cs;../TJ.Borderlands.GameInfo/**/bin/**/*.cs" LinkBase="GameInfo" />
     <Compile Include="../Gibbed.Borderlands2.SaveEdit/Tabs/MissionViewModel.cs" Link="SaveEdit/MissionViewModel.cs" />
     <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/AssetDisplay.cs" Link="SaveEdit/AssetDisplay.cs" />
     <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/TjJson.cs" Link="SaveEdit/TjJson.cs" />
@@ -78,23 +78,23 @@
     <Compile Include="../Gibbed.Borderlands2.SaveEdit/Helpers/PartsGuideViewModel.cs" Link="SaveEdit/PartsGuideViewModel.cs" Condition="Exists('../Gibbed.Borderlands2.SaveEdit/Helpers/PartsGuideViewModel.cs')" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="../Gibbed.Borderlands2.GameInfo/Resources/*.json">
-      <LogicalName>Gibbed.Borderlands2.GameInfo.Resources.%(Filename)%(Extension)</LogicalName>
+    <EmbeddedResource Include="../TJ.Borderlands.GameInfo/Resources/*.json">
+      <LogicalName>TJ.Borderlands.GameInfo.Resources.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="../Gibbed.Borderlands2.GameInfo/Resources/Dumps/*.json">
-      <LogicalName>Gibbed.Borderlands2.GameInfo.Resources.Dumps.%(Filename)%(Extension)</LogicalName>
+    <EmbeddedResource Include="../TJ.Borderlands.GameInfo/Resources/Dumps/*.json">
+      <LogicalName>TJ.Borderlands.GameInfo.Resources.Dumps.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="../Gibbed.Borderlands2.GameInfo/Resources/Tps/*.json">
-      <LogicalName>Gibbed.Borderlands2.GameInfo.Resources.Tps.%(Filename)%(Extension)</LogicalName>
+    <EmbeddedResource Include="../TJ.Borderlands.GameInfo/Resources/Tps/*.json">
+      <LogicalName>TJ.Borderlands.GameInfo.Resources.Tps.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="../Gibbed.Borderlands2.GameInfo/Resources/Tps/Dumps/*.json">
-      <LogicalName>Gibbed.Borderlands2.GameInfo.Resources.Tps.Dumps.%(Filename)%(Extension)</LogicalName>
+    <EmbeddedResource Include="../TJ.Borderlands.GameInfo/Resources/Tps/Dumps/*.json">
+      <LogicalName>TJ.Borderlands.GameInfo.Resources.Tps.Dumps.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="../Gibbed.Borderlands2.GameInfo/Resources/Bl1/*.json">
-      <LogicalName>Gibbed.Borderlands2.GameInfo.Resources.Bl1.%(Filename)%(Extension)</LogicalName>
+    <EmbeddedResource Include="../TJ.Borderlands.GameInfo/Resources/Bl1/*.json">
+      <LogicalName>TJ.Borderlands.GameInfo.Resources.Bl1.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="../Gibbed.Borderlands2.GameInfo/Resources/PartThumbs/*.png">
-      <LogicalName>Gibbed.Borderlands2.GameInfo.Resources.PartThumbs.%(Filename)%(Extension)</LogicalName>
+    <EmbeddedResource Include="../TJ.Borderlands.GameInfo/Resources/PartThumbs/*.png">
+      <LogicalName>TJ.Borderlands.GameInfo.Resources.PartThumbs.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="../Gibbed.Borderlands2.SaveEdit/Resources/HugeBackpackFix/__init__.py">
       <LogicalName>Gibbed.Borderlands2.SaveEdit.Resources.HugeBackpackFix.__init__.py</LogicalName>

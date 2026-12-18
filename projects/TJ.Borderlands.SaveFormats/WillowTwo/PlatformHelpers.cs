@@ -4,7 +4,7 @@
  */
 
 using System;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 
 namespace TJ.Borderlands.SaveFormats.WillowTwo
 {

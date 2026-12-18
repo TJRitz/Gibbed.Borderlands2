@@ -38,7 +38,7 @@ using System.Threading;
 using TJ.Borderlands.SaveFormats.WillowTwo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit

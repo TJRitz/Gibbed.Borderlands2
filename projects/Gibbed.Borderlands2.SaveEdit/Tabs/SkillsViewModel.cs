@@ -36,7 +36,7 @@ using System.Linq;
 using System.Text;
 using System.Windows;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit

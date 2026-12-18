@@ -51,7 +51,7 @@
     <Reference Include="PresentationFramework" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Gibbed.Borderlands2.GameInfo\Gibbed.Borderlands2.GameInfo.csproj" />
+    <ProjectReference Include="..\TJ.Borderlands.GameInfo\TJ.Borderlands.GameInfo.csproj" />
     <ProjectReference Include="..\TJ.Borderlands.SaveFormats\TJ.Borderlands.SaveFormats.csproj" />
   </ItemGroup>
   <PropertyGroup>

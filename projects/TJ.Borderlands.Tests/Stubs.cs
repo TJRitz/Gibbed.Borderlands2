@@ -4,7 +4,7 @@
 
 using System;
 using System.ComponentModel;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 
 namespace System.ComponentModel.Composition
 {

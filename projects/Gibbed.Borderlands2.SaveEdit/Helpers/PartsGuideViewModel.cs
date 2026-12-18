@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {

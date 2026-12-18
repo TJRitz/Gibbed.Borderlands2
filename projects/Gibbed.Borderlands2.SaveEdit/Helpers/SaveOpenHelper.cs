@@ -25,7 +25,7 @@ using System.IO;
 using System.Windows;
 using TJ.Borderlands.SaveFormats;
 using TJ.Borderlands.SaveFormats.WillowTwo;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using DeserializeSettings = TJ.Borderlands.SaveFormats.WillowTwo.SaveFile.DeserializeSettings;
 
 namespace Gibbed.Borderlands2.SaveEdit

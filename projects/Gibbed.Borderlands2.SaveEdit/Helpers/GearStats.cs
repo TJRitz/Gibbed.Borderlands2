@@ -28,7 +28,7 @@ using System.Linq;
 using System.Reflection;
 using TJ.Borderlands.SaveFormats.WillowTwo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -406,7 +406,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var assembly = Assembly.GetAssembly(typeof(InfoManager));
                 using (var stream = assembly.GetManifestResourceStream(
-                    "Gibbed.Borderlands2.GameInfo.Resources.GearStats.json"))
+                    "TJ.Borderlands.GameInfo.Resources.GearStats.json"))
                 {
                     if (stream == null)
                     {
@@ -463,7 +463,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             try
             {
                 using (var stream = assembly.GetManifestResourceStream(
-                    "Gibbed.Borderlands2.GameInfo.Resources.Tps.GearStats.json"))
+                    "TJ.Borderlands.GameInfo.Resources.Tps.GearStats.json"))
                 {
                     if (stream == null)
                     {

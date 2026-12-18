@@ -14,7 +14,7 @@ using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Media.Imaging;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {
@@ -83,7 +83,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var assembly = Assembly.GetAssembly(typeof(InfoManager));
                 using (var stream = assembly.GetManifestResourceStream(
-                    "Gibbed.Borderlands2.GameInfo.Resources.SkillIcons." + game + ".png"))
+                    "TJ.Borderlands.GameInfo.Resources.SkillIcons." + game + ".png"))
                 {
                     if (stream != null)
                     {
@@ -117,7 +117,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             {
                 var assembly = Assembly.GetAssembly(typeof(InfoManager));
                 using (var stream = assembly.GetManifestResourceStream(
-                    "Gibbed.Borderlands2.GameInfo.Resources.SkillIcons.skill-icons.json"))
+                    "TJ.Borderlands.GameInfo.Resources.SkillIcons.skill-icons.json"))
                 {
                     if (stream == null)
                     {

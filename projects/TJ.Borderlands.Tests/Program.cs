@@ -18,8 +18,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TJ.Borderlands.SaveFormats.WillowTwo;
-using Gibbed.Borderlands2.GameInfo;
-using Gibbed.Borderlands2.GameInfo.Bl1;
+using TJ.Borderlands.GameInfo;
+using TJ.Borderlands.GameInfo.Bl1;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 using Gibbed.Borderlands2.SaveEdit;
 using Newtonsoft.Json.Linq;
@@ -773,7 +773,7 @@ private static void RunTpsStatTests()
         private static void RunBl1VerifyTests()
         {
 
-            string LineValue(List<Gibbed.Borderlands2.GameInfo.Bl1.Bl1StatLine> card, string label)
+            string LineValue(List<TJ.Borderlands.GameInfo.Bl1.Bl1StatLine> card, string label)
             {
                 if (card == null)
                 {
@@ -787,7 +787,7 @@ private static void RunTpsStatTests()
             // Bitch (Enhanced, LI71): 226 x2, rate 12.5, acc
             // 93.7, mag 43, crit +50% (WeaponLevel adds lift
             // LI71 to the runtime level).
-            var bitch = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
+            var bitch = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
             {
                 "gd_itemgrades.Weapons.ItemGrade_Weapon_PatrolSMG",
                 "gd_manufacturers.Manufacturers.Hyperion",
@@ -817,7 +817,7 @@ private static void RunTpsStatTests()
 
             // Butcher: 245 x3 (projectiles floor 3.5 -> 3),
             // burst 5, rate 15.8 (15.75).
-            var butcher = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
+            var butcher = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
             {
                 "gd_itemgrades.Weapons.ItemGrade_Weapon_AssaultShotgun",
                 "gd_manufacturers.Manufacturers.Hyperion",
@@ -841,7 +841,7 @@ private static void RunTpsStatTests()
 
             // Destroyer: 491, burst 3 (zoom burst 100 stays out
             // of the unzoomed card), rate 15.0.
-            var destroyer = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
+            var destroyer = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
             {
                 "gd_itemgrades.Weapons.ItemGrade_Weapon_CombatRifle",
                 "gd_manufacturers.Manufacturers.Hyperion",
@@ -865,7 +865,7 @@ private static void RunTpsStatTests()
 
             // Invader: 338 x2, mag 21, no unzoomed burst (its
             // burst 100 is zoom-only).
-            var invader = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
+            var invader = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
             {
                 "gd_itemgrades.Weapons.ItemGrade_Weapon_RepeaterPistol",
                 "gd_manufacturers.Manufacturers.Hyperion",
@@ -890,7 +890,7 @@ private static void RunTpsStatTests()
                 "BL1 verify: Invader has no unzoomed burst line");
 
             // Sledge's Shotgun: 488 x11, accuracy clamps to 0.
-            var sledge = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
+            var sledge = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
             {
                 "gd_customweapons.Weapons.CustomWeap_CombatShotgun_SledgesShotgun",
                 "gd_manufacturers.Manufacturers.Jakobs",
@@ -913,7 +913,7 @@ private static void RunTpsStatTests()
                 "BL1 verify: Sledge accuracy clamps to 0 (got " + LineValue(sledge, "Accuracy") + ")");
 
             // Masher Unforgiven: 1069 x7, crit +200%.
-            var masher = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
+            var masher = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
             {
                 "gd_itemgrades.Weapons.ItemGrade_Weapon_RevolverPistol",
                 "gd_manufacturers.Manufacturers.Jakobs",
@@ -937,7 +937,7 @@ private static void RunTpsStatTests()
 
             // Starter repeater (original edition): damage 7 at
             // LI0 with the original 0.9 type multiplier.
-            var starter = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
+            var starter = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(new[]
             {
                 "gd_customweapons.Custom_Starters.CustomWeap_repeater_starter_accurate",
                 "gd_manufacturers.Manufacturers.Hyperion",
@@ -961,7 +961,7 @@ private static void RunTpsStatTests()
 
             // Shields: body1 L69 = 1386/208/7; max-capacity
             // build = 3256/180/7; Cracked Sash = 554/624/2.
-            var shield1 = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedItemCard(new[]
+            var shield1 = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedItemCard(new[]
             {
                 "gd_shields.A_Item.Item_Shield",
                 "gd_shields.Body.body1",
@@ -972,7 +972,7 @@ private static void RunTpsStatTests()
                 "BL1 verify: shield body1 L69 is 1386/208/7 (got " +
                 LineValue(shield1, "Capacity") + "/" + LineValue(shield1, "Recharge Rate") +
                 "/" + LineValue(shield1, "Recharge Delay") + ")");
-            var shieldMax = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedItemCard(new[]
+            var shieldMax = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedItemCard(new[]
             {
                 "gd_shields.A_Item.Item_Shield",
                 "gd_shields.Body.body3b_power",
@@ -986,7 +986,7 @@ private static void RunTpsStatTests()
                 "BL1 verify: max-capacity shield L69 is 3256/180/7 (got " +
                 LineValue(shieldMax, "Capacity") + "/" + LineValue(shieldMax, "Recharge Rate") +
                 "/" + LineValue(shieldMax, "Recharge Delay") + ")");
-            var sash = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedItemCard(new[]
+            var sash = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedItemCard(new[]
             {
                 "gd_shields.A_Item.Item_Shield",
                 "gd_shields.UniqueParts.body4_CrackedSash",
@@ -1002,7 +1002,7 @@ private static void RunTpsStatTests()
             // computed card; the best legal build never scores
             // below the build it started from, and applying it
             // lands at the top of the scale.
-            string[] ApplyBest(string[] parts, Gibbed.Borderlands2.GameInfo.Bl1.Bl1GodRollResult r)
+            string[] ApplyBest(string[] parts, TJ.Borderlands.GameInfo.Bl1.Bl1GodRollResult r)
             {
                 var applied = (string[])parts.Clone();
                 for (var i = 0; i < r.BestPaths.Length && i < applied.Length; i++)
@@ -1032,12 +1032,12 @@ private static void RunTpsStatTests()
                 "gd_weap_names_shared.Prefix.Prefix_Projectiles1_Double",
                 "gd_weap_patrol_smg.Title.TitleM_Hyperion1_Bitch",
             };
-            var bitchRoll = Gibbed.Borderlands2.GameInfo.Bl1.Bl1GodRoll.Analyze(
+            var bitchRoll = TJ.Borderlands.GameInfo.Bl1.Bl1GodRoll.Analyze(
                 bitchParts, true, 5, 71, true);
             Check(bitchRoll.Rated == true && bitchRoll.Percent > 0 && bitchRoll.Percent <= 100,
                 "BL1 god-roll: Bitch rates (got " + bitchRoll.Rating + " " +
                 bitchRoll.Percent.ToString("0.0") + "% — " + bitchRoll.Detail + ")");
-            var bitchBest = Gibbed.Borderlands2.GameInfo.Bl1.Bl1GodRoll.Analyze(
+            var bitchBest = TJ.Borderlands.GameInfo.Bl1.Bl1GodRoll.Analyze(
                 ApplyBest(bitchParts, bitchRoll), true, 5, 71, true);
             Check(bitchBest.Rated == true && bitchBest.Percent >= 99.5 &&
                   bitchBest.Percent >= bitchRoll.Percent,
@@ -1063,12 +1063,12 @@ private static void RunTpsStatTests()
                 "gd_weap_assault_shotgun.Prefix.Prefix_Reload1_Angry",
                 "gd_weap_assault_shotgun.Title.TitleM_Hyperion1_Butcher",
             };
-            var butcherRoll = Gibbed.Borderlands2.GameInfo.Bl1.Bl1GodRoll.Analyze(
+            var butcherRoll = TJ.Borderlands.GameInfo.Bl1.Bl1GodRoll.Analyze(
                 butcherParts, true, 5, 71, true);
             Check(butcherRoll.Rated == true && butcherRoll.Percent > 0 && butcherRoll.Percent <= 100,
                 "BL1 god-roll: Butcher rates (got " + butcherRoll.Rating + " " +
                 butcherRoll.Percent.ToString("0.0") + "% — " + butcherRoll.Detail + ")");
-            var butcherBest = Gibbed.Borderlands2.GameInfo.Bl1.Bl1GodRoll.Analyze(
+            var butcherBest = TJ.Borderlands.GameInfo.Bl1.Bl1GodRoll.Analyze(
                 ApplyBest(butcherParts, butcherRoll), true, 5, 71, true);
             Check(butcherBest.Rated == true && butcherBest.Percent >= 99.5 &&
                   butcherBest.Percent >= butcherRoll.Percent,
@@ -1087,12 +1087,12 @@ private static void RunTpsStatTests()
                 "gd_shields.Body.body1",
                 "None", "None", "None", "None", "None", "None",
             };
-            var shieldRoll = Gibbed.Borderlands2.GameInfo.Bl1.Bl1GodRoll.Analyze(
+            var shieldRoll = TJ.Borderlands.GameInfo.Bl1.Bl1GodRoll.Analyze(
                 weakShieldParts, false, 0, 69, true);
             Check(shieldRoll.Rated == true && shieldRoll.Percent > 0 && shieldRoll.Percent < 99.5,
                 "BL1 god-roll: body1 shield rates below the top on capacity (got " +
                 shieldRoll.Rating + " " + shieldRoll.Percent.ToString("0.0") + "% — " + shieldRoll.Detail + ")");
-            var shieldBest = Gibbed.Borderlands2.GameInfo.Bl1.Bl1GodRoll.Analyze(
+            var shieldBest = TJ.Borderlands.GameInfo.Bl1.Bl1GodRoll.Analyze(
                 ApplyBest(weakShieldParts, shieldRoll), false, 0, 69, true);
             Check(shieldBest.Rated == true && shieldBest.Percent >= 99.5,
                 "BL1 god-roll: shield best build reaches the top (got " +
@@ -1100,14 +1100,14 @@ private static void RunTpsStatTests()
 
             // Grenades: Frag x15 at L69 = 3057; Bettie x1.0
             // (data-literal parent scale) = 204.
-            var frag = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedItemCard(new[]
+            var frag = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedItemCard(new[]
             {
                 "gd_tunercuffs.A_Item.Item_GrenadeModulator",
                 "gd_tunercuffs.Title.Title_MOD",
             }, 0, 69, true);
             Check(LineValue(frag, "Damage") == "3,058",
                 "BL1 verify: Frag grenade damage 3058 at L69 (got " + LineValue(frag, "Damage") + ")");
-            var bettie = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedItemCard(new[]
+            var bettie = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedItemCard(new[]
             {
                 "gd_tunercuffs.A_Item.Item_GrenadeModulator",
                 "gd_tunercuffs.Title.Title_Bettie",
@@ -1120,7 +1120,7 @@ private static void RunTpsStatTests()
             // Common 5 (+35% Torgue damage), Aug1 6 (Endowed
             // +3), Aug2 3 (HeavyHanded +2), Aug3 3 (CastIron
             // +2), Uncommon2 4 (+18% Torgue grenades).
-            var deck = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedItemCard(new[]
+            var deck = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedItemCard(new[]
             {
                 "dlc3_gd_CommandDecks.A_Item.Item_LoyaltyDeck_Brick",
                 "dlc3_gd_CommandDecks.Body_Loyalty.Loyalty_Brick_Torgue",
@@ -1225,7 +1225,7 @@ private static void RunTpsStatTests()
             // Skill icons: complete coverage, rects inside sheets.
             {
                 string iconsJson = File.ReadAllText(
-                    RepoPaths.Root + "/projects/Gibbed.Borderlands2.GameInfo/Resources/SkillIcons/skill-icons.json");
+                    RepoPaths.Root + "/projects/TJ.Borderlands.GameInfo/Resources/SkillIcons/skill-icons.json");
                 var iconsRoot = TjJson.Parse(iconsJson) as JObject;
                 Check(iconsRoot != null, "icons: mapping parses");
                 int totalIcons = 0;
@@ -5254,7 +5254,7 @@ private static void RunTpsStatTests()
                     foreach (var weapon in parsed.Weapons)
                     {
                         weaponsSeen++;
-                        var card = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(
+                        var card = TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(
                             weapon.Parts, weapon.Quality, weapon.LevelIndex, parsed.IsEnhanced);
                         if (card == null)
                         {
@@ -5279,7 +5279,7 @@ private static void RunTpsStatTests()
                 Check(weaponsSeen > 0 && weaponsComputed >= weaponsSeen * 9 / 10,
                     "BL1 computed stat card: engine produces finals for sample weapons");
                 var probeParts = new string[0];
-                Check(Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(probeParts, 0, 0) == null,
+                Check(TJ.Borderlands.GameInfo.Bl1.Bl1Data.ComputedWeaponCard(probeParts, 0, 0) == null,
                     "BL1 computed stat card: no type part stays silent (totals card shows)");
             }
             // BL1 edit sanity: bump cash + level on a fresh save, reparse, values stick.
@@ -5334,7 +5334,7 @@ private static void RunTpsStatTests()
             // BL1 new-character builder round-trips for all four classes.
             {
                 bool allOk = true;
-                foreach (var pair in Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PlayerClasses)
+                foreach (var pair in TJ.Borderlands.GameInfo.Bl1.Bl1Data.PlayerClasses)
                 {
                     var created = TJ.Borderlands.SaveFormats.WillowOne.Bl1NewSave.Create(pair.Key);
                     byte[] bytes;
@@ -5449,9 +5449,9 @@ private static void RunTpsStatTests()
             // PartName as properties or every picker row renders
             // blank.
             Check(
-                typeof(Gibbed.Borderlands2.GameInfo.Bl1.Bl1PartEntry).GetProperty("Path") != null &&
-                typeof(Gibbed.Borderlands2.GameInfo.Bl1.Bl1PartEntry).GetProperty("PartName") != null &&
-                typeof(Gibbed.Borderlands2.GameInfo.Bl1.Bl1PartEntry).GetField("Path") == null,
+                typeof(TJ.Borderlands.GameInfo.Bl1.Bl1PartEntry).GetProperty("Path") != null &&
+                typeof(TJ.Borderlands.GameInfo.Bl1.Bl1PartEntry).GetProperty("PartName") != null &&
+                typeof(TJ.Borderlands.GameInfo.Bl1.Bl1PartEntry).GetField("Path") == null,
                 "BL1 part entry binds via properties (picker rows visible)");
 
             // 2026-12-04 blank-slot bug: entries with a null
@@ -5460,14 +5460,14 @@ private static void RunTpsStatTests()
             // hid 83 of 89 grades. Every pool entry must carry
             // display text, and the grade pool must include
             // the StarterGear grade.
-            var gradePool = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot("Grade", true);
+            var gradePool = TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot("Grade", true);
             Check(gradePool.Any(e =>
                     e.Path == "gd_itemgrades.StarterGear.ItemGrade_StarterGear"),
                 "BL1 grade pool includes StarterGear grade");
             var allPoolsHaveNames = true;
-            foreach (var slotName in Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.WeaponSlotNames)
+            foreach (var slotName in TJ.Borderlands.GameInfo.Bl1.Bl1Data.WeaponSlotNames)
             {
-                foreach (var entry in Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot(slotName, true))
+                foreach (var entry in TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot(slotName, true))
                 {
                     if (string.IsNullOrEmpty(entry.PartName) == true)
                     {
@@ -5476,9 +5476,9 @@ private static void RunTpsStatTests()
                 }
             }
 
-            foreach (var slotName in Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ItemSlotNames)
+            foreach (var slotName in TJ.Borderlands.GameInfo.Bl1.Bl1Data.ItemSlotNames)
             {
-                foreach (var entry in Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot(slotName, false))
+                foreach (var entry in TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot(slotName, false))
                 {
                     if (string.IsNullOrEmpty(entry.PartName) == true)
                     {
@@ -5489,7 +5489,7 @@ private static void RunTpsStatTests()
 
             Check(allPoolsHaveNames,
                 "BL1 picker pools: every entry has display text");
-            var smgType = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot("Type", true)
+            var smgType = TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot("Type", true)
                 .FirstOrDefault(e =>
                     e.Path == "gd_weap_patrol_smg.A_Weapon.WeaponType_patrol_smg");
             Check(smgType != null && string.IsNullOrEmpty(smgType.PartName) == false,
@@ -5506,7 +5506,7 @@ private static void RunTpsStatTests()
             // accessories pooled, DisplayName present and
             // unique per pool, and every part on real sample
             // saves pooled for its slot.
-            var accessoryPool = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot("Accessory", true);
+            var accessoryPool = TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot("Accessory", true);
             string[] uniqueAccessories =
             {
                 "dlc3_gd_weap_UniqueParts.RepeaterPistol.acc5_Shock_HyperionNemesis",
@@ -5520,15 +5520,15 @@ private static void RunTpsStatTests()
             Check(uniqueAccessories.All(p => accessoryPool.Any(e =>
                     string.Equals(e.Path, p, StringComparison.OrdinalIgnoreCase))),
                 "BL1 unique accessories (Nemesis/Aries/Typhoon/Tsunami/Kyros/Serpens/Chopper) are in the Accessory pool");
-            Check(Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot("Type", true).Any(e =>
+            Check(TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot("Type", true).Any(e =>
                     e.Path == "dlc3_gd_weap_UniqueParts.EridanRifle.WeaponType_Eridan_Elementalgun") &&
-                  Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot("Type", false).Any(e =>
+                  TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot("Type", false).Any(e =>
                     e.Path == "dlc2_gd_items.SupplyDrop_Items.SupplyDrop_Ammo"),
                 "BL1 Eridan WeaponType and SupplyDrop types are pooled");
             var displayNamesOk = true;
-            foreach (var slotName in Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.WeaponSlotNames)
+            foreach (var slotName in TJ.Borderlands.GameInfo.Bl1.Bl1Data.WeaponSlotNames)
             {
-                var pool = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot(slotName, true);
+                var pool = TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot(slotName, true);
                 if (pool.Any(e => string.IsNullOrEmpty(e.DisplayName)) ||
                     pool.GroupBy(e => e.DisplayName, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1))
                 {
@@ -5536,9 +5536,9 @@ private static void RunTpsStatTests()
                 }
             }
 
-            foreach (var slotName in Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ItemSlotNames)
+            foreach (var slotName in TJ.Borderlands.GameInfo.Bl1.Bl1Data.ItemSlotNames)
             {
-                var pool = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot(slotName, false);
+                var pool = TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot(slotName, false);
                 if (pool.Any(e => string.IsNullOrEmpty(e.DisplayName)) ||
                     pool.GroupBy(e => e.DisplayName, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1))
                 {
@@ -5548,9 +5548,9 @@ private static void RunTpsStatTests()
 
             if (displayNamesOk == false)
             {
-                foreach (var slotName in Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.WeaponSlotNames)
+                foreach (var slotName in TJ.Borderlands.GameInfo.Bl1.Bl1Data.WeaponSlotNames)
                 {
-                    var pool = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot(slotName, true);
+                    var pool = TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot(slotName, true);
                     foreach (var group in pool.GroupBy(e => e.DisplayName, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
                     {
                         Console.WriteLine("  dup weapon pool " + slotName + ": " + group.Key + " x" + group.Count() +
@@ -5558,9 +5558,9 @@ private static void RunTpsStatTests()
                     }
                 }
 
-                foreach (var slotName in Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ItemSlotNames)
+                foreach (var slotName in TJ.Borderlands.GameInfo.Bl1.Bl1Data.ItemSlotNames)
                 {
-                    var pool = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot(slotName, false);
+                    var pool = TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot(slotName, false);
                     foreach (var group in pool.GroupBy(e => e.DisplayName, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
                     {
                         Console.WriteLine("  dup item pool " + slotName + ": " + group.Key + " x" + group.Count() +
@@ -5598,18 +5598,18 @@ private static void RunTpsStatTests()
                     for (var i = 0; i < weapon.Parts.Length; i++)
                     {
                         var part = weapon.Parts[i];
-                        if (Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.IsNone(part))
+                        if (TJ.Borderlands.GameInfo.Bl1.Bl1Data.IsNone(part))
                         {
                             continue;
                         }
 
-                        var pool = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot(
-                            Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.WeaponSlotNames[i], true);
+                        var pool = TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot(
+                            TJ.Borderlands.GameInfo.Bl1.Bl1Data.WeaponSlotNames[i], true);
                         if (pool.Any(e => string.Equals(e.Path, part, StringComparison.OrdinalIgnoreCase)) == false)
                         {
                             equippedOk = false;
                             Console.WriteLine("  BL1 equipped part unpooled: " + sample + " slot " +
-                                Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.WeaponSlotNames[i] + " part " + part);
+                                TJ.Borderlands.GameInfo.Bl1.Bl1Data.WeaponSlotNames[i] + " part " + part);
                         }
                     }
                 }
@@ -5619,18 +5619,18 @@ private static void RunTpsStatTests()
                     for (var i = 0; i < item.Parts.Length; i++)
                     {
                         var part = item.Parts[i];
-                        if (Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.IsNone(part))
+                        if (TJ.Borderlands.GameInfo.Bl1.Bl1Data.IsNone(part))
                         {
                             continue;
                         }
 
-                        var pool = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot(
-                            Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ItemSlotNames[i], false);
+                        var pool = TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot(
+                            TJ.Borderlands.GameInfo.Bl1.Bl1Data.ItemSlotNames[i], false);
                         if (pool.Any(e => string.Equals(e.Path, part, StringComparison.OrdinalIgnoreCase)) == false)
                         {
                             equippedOk = false;
                             Console.WriteLine("  BL1 equipped part unpooled: " + sample + " slot " +
-                                Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.ItemSlotNames[i] + " part " + part);
+                                TJ.Borderlands.GameInfo.Bl1.Bl1Data.ItemSlotNames[i] + " part " + part);
                         }
                     }
                 }
@@ -5644,7 +5644,7 @@ private static void RunTpsStatTests()
             // actions; their rows must carry plain-words
             // effects, and the baseline action must say it
             // changes nothing.
-            var actionPool = Gibbed.Borderlands2.GameInfo.Bl1.Bl1Data.PartsForSlot("action", true);
+            var actionPool = TJ.Borderlands.GameInfo.Bl1.Bl1Data.PartsForSlot("action", true);
             string action1Name = null;
             string action5Name = null;
             foreach (var entry in actionPool)
@@ -5733,13 +5733,13 @@ private static void RunTpsStatTests()
                   modsViewSrc.Contains("Text Mods") &&
                   settingsViewSrc2.Contains("Text Mods") == false,
                 "Text Mods card lives in Mods: library, merge deploy with verify, backup restore");
-            var tpsGearPath = shellRoot + "/../Gibbed.Borderlands2.GameInfo/Resources/Tps/GearStats.json";
+            var tpsGearPath = shellRoot + "/../TJ.Borderlands.GameInfo/Resources/Tps/GearStats.json";
             Check(File.Exists(tpsGearPath) &&
                   gearStatsSrc.Contains("LoadTpsDataset") &&
                   gearStatsSrc.Contains("Math.Pow(1.10, level)") &&
                   gearStatsSrc.Contains("DescribeSpecialGrade"),
                 "TPS gear stats wired: dataset merged, 1.10 scaler, shield specials named");
-            var skillDescPath = shellRoot + "/../Gibbed.Borderlands2.GameInfo/Resources/SkillDescriptions.json";
+            var skillDescPath = shellRoot + "/../TJ.Borderlands.GameInfo/Resources/SkillDescriptions.json";
             var skillsVmSrc = File.ReadAllText(shellRoot + "/Tabs/SkillsViewModel.cs");
             Check(File.Exists(skillDescPath) &&
                   skillsVmSrc.Contains("SkillDescriptions.For") &&
@@ -5748,7 +5748,7 @@ private static void RunTpsStatTests()
             Check(gearStatsSrc.Contains("public string Label { get; set; }"),
                 "stat card lines bind (GearStatLine properties, not fields)");
             var bl1DataSrc = File.ReadAllText(
-                RepoPaths.Root + "/projects/Gibbed.Borderlands2.GameInfo/Bl1/Bl1Data.cs");
+                RepoPaths.Root + "/projects/TJ.Borderlands.GameInfo/Bl1/Bl1Data.cs");
             var bl1InvVmSrc = File.ReadAllText(shellRoot + "/Tabs/Bl1InventoryViewModel.cs");
             Check(bl1DataSrc.Contains("public static List<Bl1StatLine> StatCardFor") &&
                   bl1InvVmSrc.Contains("RefreshStatCard"),

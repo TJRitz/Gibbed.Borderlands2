@@ -27,7 +27,7 @@ using System.ComponentModel.Composition;
 using System.Linq;
 using System.Text;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 

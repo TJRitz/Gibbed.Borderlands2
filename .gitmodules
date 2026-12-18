@@ -2,6 +2,6 @@
 	path = projects/NDesk.Options
 	url = https://github.com/gibbed/NDesk.Options.git
 	branch = vs2017
-[submodule "projects/Gibbed.Borderlands2.GameInfo/Resources/Dumps"]
-	path = projects/Gibbed.Borderlands2.GameInfo/Resources/Dumps
+[submodule "projects/TJ.Borderlands.GameInfo/Resources/Dumps"]
+	path = projects/TJ.Borderlands.GameInfo/Resources/Dumps
 	url = https://github.com/gibbed/Borderlands2Dumps.git

@@ -1,4 +1,4 @@
-﻿// Text Mods (added 2026-12-04, TJRitz fork; category engine
+// Text Mods (added 2026-12-04, TJRitz fork; category engine
 // 2026-12-05): manage BLCMM-style text mods for Borderlands 2
 // and the Pre-Sequel from inside the editor.
 //
@@ -31,7 +31,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {

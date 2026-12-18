@@ -15,7 +15,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using Microsoft.Win32;
 

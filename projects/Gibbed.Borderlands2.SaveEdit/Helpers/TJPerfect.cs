@@ -1,4 +1,4 @@
-﻿// Added 2026-11-30: "Add TJ's Presets" (TJ Ritz's fork of Gibbed's
+// Added 2026-11-30: "Add TJ's Presets" (TJ Ritz's fork of Gibbed's
 // Borderlands 2 Save Editor, zlib license, see LICENSE.txt). Shared by
 // the Backpack and Bank tabs: the button next to Sync Parts applies
 // Terry's Perfect parts to every weapon of the selected sync type.
@@ -66,7 +66,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
 namespace Gibbed.Borderlands2.SaveEdit

@@ -16,7 +16,7 @@ using System;
 using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 

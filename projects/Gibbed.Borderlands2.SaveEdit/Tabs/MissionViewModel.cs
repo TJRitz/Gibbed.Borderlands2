@@ -1,4 +1,4 @@
-﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -542,8 +542,8 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             get
             {
-                return GameInfo.InfoManager.CurrentGame ==
-                       GameInfo.GameKind.PreSequel
+                return TJ.Borderlands.GameInfo.InfoManager.CurrentGame ==
+                       TJ.Borderlands.GameInfo.GameKind.PreSequel
                     ? _TpsMissions
                     : _Missions;
             }
@@ -559,8 +559,8 @@ namespace Gibbed.Borderlands2.SaveEdit
                 return false;
             }
 
-            if (GameInfo.InfoManager.CurrentGame ==
-                GameInfo.GameKind.PreSequel)
+            if (TJ.Borderlands.GameInfo.InfoManager.CurrentGame ==
+                TJ.Borderlands.GameInfo.GameKind.PreSequel)
             {
                 MissionInfo info;
                 return TryGetInfo(code, out info) == true &&
@@ -606,7 +606,7 @@ namespace Gibbed.Borderlands2.SaveEdit
         {
             if (isFromDLC == true)
             {
-                var package = GameInfo.InfoManager.DownloadablePackages.Items
+                var package = TJ.Borderlands.GameInfo.InfoManager.DownloadablePackages.Items
                                                   .Select(kv => kv.Value)
                                                   .FirstOrDefault(p => p.Id == dlcPackageId);
                 if (package != null &&

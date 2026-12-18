@@ -8,7 +8,7 @@
 // </auto-generated>
 
 using System.Collections.Generic;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {

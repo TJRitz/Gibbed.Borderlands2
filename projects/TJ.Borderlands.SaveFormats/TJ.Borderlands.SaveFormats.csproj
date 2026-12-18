@@ -13,6 +13,6 @@
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Gibbed.Borderlands2.GameInfo\Gibbed.Borderlands2.GameInfo.csproj" />
+    <ProjectReference Include="..\TJ.Borderlands.GameInfo\TJ.Borderlands.GameInfo.csproj" />
   </ItemGroup>
 </Project>

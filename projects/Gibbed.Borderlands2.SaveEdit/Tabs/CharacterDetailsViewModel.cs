@@ -30,7 +30,7 @@ using System.ComponentModel.Composition;
 using System.Text;
 using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowTwo;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using TJ.Borderlands.SaveFormats.WillowTwo.Models;
 
 namespace Gibbed.Borderlands2.SaveEdit
@@ -297,7 +297,7 @@ namespace Gibbed.Borderlands2.SaveEdit
             this.RefreshInternalsText();
         }
 
-        public void ImportData(WillowTwoPlayerSaveGame saveGame, Gibbed.Borderlands2.GameInfo.Platform platform)
+        public void ImportData(WillowTwoPlayerSaveGame saveGame, TJ.Borderlands.GameInfo.Platform platform)
         {
             this._SaveGame = saveGame;
             this.TotalPlayTime = saveGame.TotalPlayTime;
@@ -384,7 +384,7 @@ namespace Gibbed.Borderlands2.SaveEdit
                 this._SaveGame.Unknown28.Count);
         }
 
-        private void RefreshStatsText(WillowTwoPlayerSaveGame saveGame, Gibbed.Borderlands2.GameInfo.Platform platform)
+        private void RefreshStatsText(WillowTwoPlayerSaveGame saveGame, TJ.Borderlands.GameInfo.Platform platform)
         {
             var builder = new StringBuilder();
             try

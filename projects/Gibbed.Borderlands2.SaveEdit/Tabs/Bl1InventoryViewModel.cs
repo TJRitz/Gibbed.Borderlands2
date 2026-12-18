@@ -1,4 +1,4 @@
-﻿// Borderlands 1 Inventory panel (BL1 phase 1): weapons and
+// Borderlands 1 Inventory panel (BL1 phase 1): weapons and
 // items with full part editing against the manifest tables.
 // Part pools cross weapon types in BL1 (sample-proven), so
 // pickers list the whole slot pool; the object's current part
@@ -13,7 +13,7 @@ using System.ComponentModel.Composition;
 using System.Linq;
 using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowOne;
-using Gibbed.Borderlands2.GameInfo.Bl1;
+using TJ.Borderlands.GameInfo.Bl1;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {

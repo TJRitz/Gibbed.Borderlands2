@@ -11,7 +11,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TJ.Borderlands.SaveFormats.WillowTwo.Items;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit;
 using Gibbed.Borderlands2.SaveEdit.Games;
 
@@ -139,12 +139,12 @@ internal static partial class Program
                 "parts guide: picking a paint swaps the detail picture (" +
                 variantPart.Variants[1].Manufacturer + ")");
             var assembly = System.Reflection.Assembly.GetAssembly(
-                typeof(Gibbed.Borderlands2.GameInfo.InfoManager));
+                typeof(TJ.Borderlands.GameInfo.InfoManager));
             var missingThumbs = 0;
             foreach (var variant in variantPart.Variants)
             {
                 using (var stream = assembly.GetManifestResourceStream(
-                    "Gibbed.Borderlands2.GameInfo.Resources.PartThumbs." + variant.Thumb + ".png"))
+                    "TJ.Borderlands.GameInfo.Resources.PartThumbs." + variant.Thumb + ".png"))
                 {
                     if (stream == null)
                     {

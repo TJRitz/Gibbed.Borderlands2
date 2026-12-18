@@ -16,7 +16,7 @@ using System.ComponentModel.Composition;
 using System.Linq;
 using Caliburn.Micro;
 using TJ.Borderlands.SaveFormats.WillowOne;
-using Gibbed.Borderlands2.GameInfo.Bl1;
+using TJ.Borderlands.GameInfo.Bl1;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {

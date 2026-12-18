@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using Crc32 = TJ.Borderlands.SaveFormats.Crc32;
 using HuffmanCodec = TJ.Borderlands.SaveFormats.HuffmanCodec;
 using TjSaveCorruptionException = TJ.Borderlands.SaveFormats.SaveCorruptionException;

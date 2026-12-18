@@ -5,7 +5,7 @@
 
 using System;
 using System.Linq;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using TjBitReader = TJ.Borderlands.SaveFormats.TjBitReader;
 using TjBitWriter = TJ.Borderlands.SaveFormats.TjBitWriter;
 

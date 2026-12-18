@@ -1,4 +1,4 @@
-﻿/* Borderlands 2 Save Editor -- TJRitz fork addition (2026-12-01).
+/* Borderlands 2 Save Editor -- TJRitz fork addition (2026-12-01).
  *
  * Search Saves tab: find gear across many save files, read-only.
  *
@@ -50,7 +50,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Threading;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using Microsoft.Win32;
 

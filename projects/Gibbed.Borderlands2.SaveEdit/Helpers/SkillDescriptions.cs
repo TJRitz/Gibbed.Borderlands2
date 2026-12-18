@@ -47,9 +47,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             _Loaded = true;
             try
             {
-                var assembly = typeof(Gibbed.Borderlands2.GameInfo.GameInfoSet).Assembly;
+                var assembly = typeof(TJ.Borderlands.GameInfo.GameInfoSet).Assembly;
                 using (var stream = assembly.GetManifestResourceStream(
-                    "Gibbed.Borderlands2.GameInfo.Resources.SkillDescriptions.json"))
+                    "TJ.Borderlands.GameInfo.Resources.SkillDescriptions.json"))
                 {
                     if (stream == null)
                     {

@@ -1,4 +1,4 @@
-﻿// Phase 1 (unified editor, TJRitz fork): the game-module seam.
+// Phase 1 (unified editor, TJRitz fork): the game-module seam.
 //
 // The shell (themes, title bar, navigation, Settings, Updates,
 // updater) is game-agnostic and finished. Each Borderlands game
@@ -11,7 +11,7 @@
 // behind this same seam.
 
 using System.Collections.Generic;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 
 namespace Gibbed.Borderlands2.SaveEdit.Games
 {

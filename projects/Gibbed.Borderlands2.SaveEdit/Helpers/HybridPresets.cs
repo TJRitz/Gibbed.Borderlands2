@@ -27,7 +27,7 @@
 // that will not appear.
 //
 // Derivation (2026-12-02, verified programmatically against the
-// game-data dumps in Gibbed.Borderlands2.GameInfo/Resources —
+// game-data dumps in TJ.Borderlands.GameInfo/Resources —
 // Weapon Balance.json + Weapon Balance Part Lists.json resolved
 // through the base chain with the Additive / Selective /
 // Complete modes, the same resolution the app itself uses;
@@ -94,7 +94,7 @@
 
 using System;
 using System.Collections.Generic;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 
 namespace Gibbed.Borderlands2.SaveEdit
 {

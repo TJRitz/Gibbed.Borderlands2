@@ -49,7 +49,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Media;
 using Caliburn.Micro;
-using Gibbed.Borderlands2.GameInfo;
+using TJ.Borderlands.GameInfo;
 using Gibbed.Borderlands2.SaveEdit.Games;
 using Microsoft.Win32;
 

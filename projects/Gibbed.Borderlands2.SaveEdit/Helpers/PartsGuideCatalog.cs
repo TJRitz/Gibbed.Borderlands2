@@ -91,9 +91,9 @@ namespace Gibbed.Borderlands2.SaveEdit
             _Loaded = true;
             try
             {
-                var assembly = Assembly.GetAssembly(typeof(Gibbed.Borderlands2.GameInfo.InfoManager));
+                var assembly = Assembly.GetAssembly(typeof(TJ.Borderlands.GameInfo.InfoManager));
                 using (var stream = assembly.GetManifestResourceStream(
-                    "Gibbed.Borderlands2.GameInfo.Resources.parts-catalog.json"))
+                    "TJ.Borderlands.GameInfo.Resources.parts-catalog.json"))
                 {
                     if (stream == null)
                     {
