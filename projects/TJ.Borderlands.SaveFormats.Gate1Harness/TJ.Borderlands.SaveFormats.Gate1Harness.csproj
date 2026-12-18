@@ -12,5 +12,11 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="../TJ.Borderlands.SaveFormats/**/*.cs" Exclude="../TJ.Borderlands.SaveFormats/obj/**/*.cs;../TJ.Borderlands.SaveFormats/bin/**/*.cs" LinkBase="SaveFormats" />
+    <!-- The WillowTwo shell in SaveFormats binds GameInfo types
+         (Platform, AssetLibraryManager) until the GameInfo stream. -->
+    <Compile Include="../Gibbed.Borderlands2.GameInfo/**/*.cs" Exclude="../Gibbed.Borderlands2.GameInfo/**/AssemblyInfo.cs;../Gibbed.Borderlands2.GameInfo/**/obj/**/*.cs;../Gibbed.Borderlands2.GameInfo/**/bin/**/*.cs" LinkBase="GameInfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 </Project>
