@@ -128,13 +128,16 @@ namespace TJ.Borderlands.SaveFormats
                     int count = Math.Min(BlockSize, innerBytes.Length - offset);
                     var block = CompressBlock(compression, innerBytes, offset, count);
                     blocks.Add(block);
-                    // Writers store the nominal block size for every
-                    // block, including a short final block; readers
-                    // derive the final block's true length from the
-                    // declared total (proven on squiggs-SaveGame.sav,
-                    // whose final block field is 262144 for a
-                    // 101665-byte block).
-                    infos.Add(new[] { block.Length, BlockSize });
+                    // Store each block's real uncompressed size.
+                    // Game-written saves store the nominal block
+                    // size even for a short final block (proven on
+                    // squiggs-SaveGame.sav, whose final block field
+                    // is 262144 for a 101665-byte block) and readers
+                    // accept either shape, but the editor's strict
+                    // written-file check requires the real size, so
+                    // TJ's writer stores the real size like the
+                    // editor always has.
+                    infos.Add(new[] { block.Length, count });
                 }
                 var writer = new ByteWriter();
                 writer.WriteS32(blockCount, Endian.Big);
@@ -233,12 +236,12 @@ namespace TJ.Borderlands.SaveFormats
                     throw new SaveCorruptionException(
                         "block table runs past the end of the save");
                 }
-                // The stored uncompressed size is the nominal
-                // block size even for a short final block, so the
-                // true length comes from the declared total.
-                int blockLength = i == infos.Count - 1
-                    ? output.Length - BlockSize * (infos.Count - 1)
-                    : BlockSize;
+                // Game-written saves store the nominal block
+                // size even for a short final block, while the
+                // editor stores the real size; either shape reads
+                // correctly by clamping the stored size to the
+                // bytes still owed by the declared total.
+                int blockLength = Math.Min(info[1], output.Length - outputOffset);
                 if (blockLength <= 0 || outputOffset + blockLength > output.Length)
                 {
                     throw new SaveCorruptionException(

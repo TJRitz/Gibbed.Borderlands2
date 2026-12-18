@@ -535,6 +535,76 @@ internal static partial class Program
             bitBytes[9] == 0xFA,
             "[engine] synthetic: TJ bit reader/writer round-trip packed fields");
 
+        // Engine cutover stream 5 phase 1: TJ's container is
+        // authoritative for BL2/TPS saves and profile.bin through
+        // SaveFile.Wrap/Unwrap. LZO and zlib, single-stream and
+        // multi-block, round-trip byte-identical payloads; the
+        // block table stores each block's real uncompressed size
+        // (the editor's strict written-file rule); a bad SHA-1 is
+        // refused with the editor's corruption exception unless
+        // the caller explicitly ignores it.
+        var containerOk = true;
+        var blockTableOk = true;
+        foreach (var scheme in new[] { CompressionScheme.LZO, CompressionScheme.Zlib })
+        {
+            foreach (var size in new[] { 1, 1000, WillowTwoContainer.BlockSize, WillowTwoContainer.BlockSize + 12345 })
+            {
+                var payload = new byte[size];
+                for (int i = 0; i < size; i++)
+                {
+                    payload[i] = (byte)((i * 31 + (i >> 8)) & 0xFF);
+                }
+
+                byte[] wrapped;
+                using (var ms = new MemoryStream())
+                {
+                    SaveFile.Wrap(ms, payload, scheme);
+                    wrapped = ms.ToArray();
+                }
+
+                byte[] unwrapped;
+                using (var ms = new MemoryStream(wrapped))
+                {
+                    unwrapped = SaveFile.Unwrap(
+                        ms, scheme, SaveFile.DeserializeSettings.None);
+                }
+
+                containerOk &= unwrapped.SequenceEqual(payload);
+                SaveFile.VerifyOuterWrapper(wrapped);
+                if (size > WillowTwoContainer.BlockSize)
+                {
+                    // [SHA-1 20][total 4][block count 4]
+                    // [block0 compressed 4][block0 uncompressed 4]
+                    // [block1 compressed 4][block1 uncompressed 4]
+                    var lastStored = (wrapped[40] << 24) | (wrapped[41] << 16) |
+                                     (wrapped[42] << 8) | wrapped[43];
+                    blockTableOk &= lastStored == 12345;
+                }
+            }
+        }
+
+        Check(containerOk == true,
+            "[engine] cutover: TJ container round-trips LZO and zlib payloads through SaveFile.Wrap/Unwrap, single and multi-block");
+        Check(blockTableOk == true,
+            "[engine] cutover: TJ container block table stores the real final-block size");
+
+        var corrupt = new byte[64];
+        var corruptThrew = false;
+        try
+        {
+            using (var ms = new MemoryStream(corrupt))
+            {
+                SaveFile.Unwrap(ms, CompressionScheme.LZO, SaveFile.DeserializeSettings.None);
+            }
+        }
+        catch (Gibbed.Borderlands2.FileFormats.SaveCorruptionException)
+        {
+            corruptThrew = true;
+        }
+
+        Check(corruptThrew == true,
+            "[engine] cutover: bad SHA-1 still throws the editor corruption exception");
+
         Check(
             SaveDetector.Detect(new byte[] { 1, 2, 3, 4, 5 }) == SaveKind.Unknown &&
             SaveDetector.Detect(new byte[0]) == SaveKind.Unknown,

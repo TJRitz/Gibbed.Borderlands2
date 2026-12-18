@@ -66,9 +66,10 @@ namespace Gibbed.Borderlands2.FileFormats
 
             byte[] payload = this.Profile.Serialize();
 
-            // NOTE: MiniLZO's encoder does not reproduce the game's
-            // compressed bytes exactly (verified: the game's 1,565-byte
-            // stream re-compresses to 1,590 bytes), so a re-saved
+            // NOTE: TJ's LZO encoder does not reproduce the game's
+            // compressed bytes exactly (the game's 1,565-byte stream
+            // re-compressed to 1,590 bytes under the old MiniLZO
+            // encoder too), so a re-saved
             // profile.bin is not byte-identical to the input file even
             // when nothing changed. That is the same situation as
             // Gibbed's own .sav re-encoding, which the game accepts: the

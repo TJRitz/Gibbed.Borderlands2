@@ -29,15 +29,12 @@
   <ItemGroup>
     <PackageReference Include="protobuf-net" Version="3.2.26" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-    <PackageReference Include="ICSharpCode.SharpZipLib" Version="0.86.0.518" />
     <PackageReference Include="Microsoft.Win32.Registry" Version="5.0.0" />
     <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
   </ItemGroup>
-  <ItemGroup>
-    <Reference Include="MiniLZO">
-      <HintPath>../../other/MiniLZO.dll</HintPath>
-    </Reference>
-  </ItemGroup>
+  <!-- No MiniLZO / SharpZipLib here either: the editor sources
+       under test compile and pass without them since the TJ
+       container cutover (stream 5 phase 1). -->
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="Phase0Tests.cs" />

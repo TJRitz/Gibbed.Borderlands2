@@ -1,4 +1,4 @@
-/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
+﻿/* Copyright (c) 2019 Rick (rick 'at' gibbed 'dot' us)
  *
  * This software is provided 'as-is', without any express or implied
  * warranty. In no event will the authors be held liable for any damages
@@ -29,7 +29,9 @@ using Gibbed.Borderlands2.GameInfo;
 using Crc32 = TJ.Borderlands.SaveFormats.Crc32;
 using HuffmanCodec = TJ.Borderlands.SaveFormats.HuffmanCodec;
 using Gibbed.IO;
-using ICSharpCode.SharpZipLib.Zip.Compression.Streams;
+using TjSaveCorruptionException = TJ.Borderlands.SaveFormats.SaveCorruptionException;
+using WillowTwoCompression = TJ.Borderlands.SaveFormats.WillowTwoCompression;
+using WillowTwoContainer = TJ.Borderlands.SaveFormats.WillowTwoContainer;
 using ProtoSerializer = ProtoBuf.Serializer;
 using WillowTwoSave = Gibbed.Borderlands2.ProtoBufFormats.WillowTwoSave;
 
@@ -967,193 +969,38 @@ namespace Gibbed.Borderlands2.FileFormats
             }
         }
 
+        // Engine cutover (stream 5, phase 1): the BL2/TPS outer
+        // container -- SHA-1 header, block table, LZO and zlib
+        // compression -- is TJ's SaveFormats now
+        // (WillowTwoContainer), for character saves and, through
+        // ProfileFile, profile.bin alike. The protobuf models
+        // above this layer are still the inherited ones; they are
+        // the next gate. MiniLZO and SharpZipLib left the editor
+        // with this change: TJ's LZO1X and zlib codecs produce
+        // valid streams the games and the old readers decode, and
+        // TJ's readers decode every stream the old writers and
+        // the games produced (Gate 1 corpus, 84/84 byte-identical
+        // untouched round-trips; cross-load checks in the test
+        // harness). Compressed bytes differ from MiniLZO's match
+        // choices, exactly as MiniLZO's differed from the game's;
+        // the decompressed payload is byte-identical.
+        //
         // Internal (not private) so ProfileFile reuses this exact
         // outer-layer code -- one SHA1 computation, one block table --
         // instead of carrying its own copy.
         internal static void Wrap(Stream output, byte[] bytes, CompressionScheme compressionScheme)
         {
-            byte[] compressedBytes;
-
-            if (bytes.Length <= BlockSize)
+            byte[] wrapped;
+            try
             {
-                if (compressionScheme == CompressionScheme.LZO)
-                {
-                    compressedBytes = new byte[bytes.Length +
-                                               (bytes.Length / 16) + 64 + 3];
-                    var actualCompressedSize = compressedBytes.Length;
-                    var result = MiniLZO.LZO.Compress(
-                        bytes,
-                        0,
-                        bytes.Length,
-                        compressedBytes,
-                        0,
-                        ref actualCompressedSize,
-                        new MiniLZO.CompressWorkBuffer());
-                    if (result != MiniLZO.ErrorCode.Success)
-                    {
-                        throw new SaveCorruptionException($"LZO compression failure ({result})");
-                    }
-
-                    Array.Resize(ref compressedBytes, actualCompressedSize);
-                }
-                else if (compressionScheme == CompressionScheme.Zlib)
-                {
-                    using (var temp = new MemoryStream())
-                    {
-                        var zlib = new DeflaterOutputStream(temp);
-                        zlib.WriteBytes(bytes);
-                        zlib.Finish();
-                        temp.Flush();
-                        temp.Position = 0;
-                        compressedBytes = temp.ReadBytes((int)temp.Length);
-                    }
-                }
-                else
-                {
-                    throw new InvalidOperationException("unsupported compression scheme");
-                }
+                wrapped = WillowTwoContainer.Wrap(bytes, ToWillowTwoCompression(compressionScheme));
             }
-            else
+            catch (TjSaveCorruptionException e)
             {
-                if (compressionScheme == CompressionScheme.LZO)
-                {
-                    int innerCompressedOffset = 0;
-                    int innerCompressedSizeLeft = bytes.Length;
-
-                    using (var blockData = new MemoryStream())
-                    {
-                        // Ceil(size / BlockSize). The old formula,
-                        // (size + BlockSize) / BlockSize, overcounts by
-                        // one when size is an exact multiple of
-                        // BlockSize, leaving a phantom zero block entry
-                        // in the table.
-                        var blockCount = (innerCompressedSizeLeft + BlockSize - 1) / BlockSize;
-                        blockData.WriteValueS32(blockCount, Endian.Big);
-
-                        blockData.Position = 4 + (blockCount * 8);
-
-                        var blockInfos = new List<Tuple<uint, uint>>();
-                        while (innerCompressedSizeLeft > 0)
-                        {
-                            var blockUncompressedSize = Math.Min(BlockSize, innerCompressedSizeLeft);
-
-                            compressedBytes = new byte[blockUncompressedSize +
-                                                       (blockUncompressedSize / 16) + 64 + 3];
-                            var actualCompressedSize = compressedBytes.Length;
-                            var result = MiniLZO.LZO.Compress(
-                                bytes,
-                                innerCompressedOffset,
-                                blockUncompressedSize,
-                                compressedBytes,
-                                0,
-                                ref actualCompressedSize,
-                                new MiniLZO.CompressWorkBuffer());
-                            if (result != MiniLZO.ErrorCode.Success)
-                            {
-                                throw new SaveCorruptionException($"LZO compression failure ({result})");
-                            }
-
-                            blockData.Write(compressedBytes, 0, actualCompressedSize);
-                            // Store this block's real uncompressed
-                            // size. Storing BlockSize for the last
-                            // (partial) block was masked by Unwrap's
-                            // Min() but a strict loader -- the game --
-                            // expects the stored size to match what
-                            // the block decompresses to.
-                            blockInfos.Add(new Tuple<uint, uint>((uint)actualCompressedSize, (uint)blockUncompressedSize));
-
-                            innerCompressedOffset += blockUncompressedSize;
-                            innerCompressedSizeLeft -= blockUncompressedSize;
-                        }
-
-                        blockData.Position = 4;
-                        foreach (var blockInfo in blockInfos)
-                        {
-                            blockData.WriteValueU32(blockInfo.Item1, Endian.Big);
-                            blockData.WriteValueU32(blockInfo.Item2, Endian.Big);
-                        }
-
-                        blockData.Position = 0;
-                        compressedBytes = blockData.ReadBytes((int)blockData.Length);
-                    }
-                }
-                else if (compressionScheme == CompressionScheme.Zlib)
-                {
-                    int innerCompressedOffset = 0;
-                    int innerCompressedSizeLeft = bytes.Length;
-
-                    using (var blockData = new MemoryStream())
-                    {
-                        // Ceil(size / BlockSize). The old formula,
-                        // (size + BlockSize) / BlockSize, overcounts by
-                        // one when size is an exact multiple of
-                        // BlockSize, leaving a phantom zero block entry
-                        // in the table.
-                        var blockCount = (innerCompressedSizeLeft + BlockSize - 1) / BlockSize;
-                        blockData.WriteValueS32(blockCount, Endian.Big);
-
-                        blockData.Position = 4 + (blockCount * 8);
-
-                        var blockInfos = new List<Tuple<uint, uint>>();
-                        while (innerCompressedSizeLeft > 0)
-                        {
-                            var blockUncompressedSize = Math.Min(BlockSize, innerCompressedSizeLeft);
-
-                            using (var temp = new MemoryStream())
-                            {
-                                var zlib = new DeflaterOutputStream(temp);
-                                zlib.Write(bytes, innerCompressedOffset, blockUncompressedSize);
-                                zlib.Finish();
-                                temp.Flush();
-
-                                temp.Position = 0;
-                                compressedBytes = temp.ReadBytes((int)temp.Length);
-                            }
-
-                            blockData.WriteBytes(compressedBytes);
-                            // Real uncompressed size, as in the LZO
-                            // branch above -- not BlockSize for the
-                            // last partial block.
-                            blockInfos.Add(new Tuple<uint, uint>((uint)compressedBytes.Length, (uint)blockUncompressedSize));
-
-                            innerCompressedOffset += blockUncompressedSize;
-                            innerCompressedSizeLeft -= blockUncompressedSize;
-                        }
-
-                        blockData.Position = 4;
-                        foreach (var blockInfo in blockInfos)
-                        {
-                            blockData.WriteValueU32(blockInfo.Item1, Endian.Big);
-                            blockData.WriteValueU32(blockInfo.Item2, Endian.Big);
-                        }
-
-                        blockData.Position = 0;
-                        compressedBytes = blockData.ReadBytes((int)blockData.Length);
-                    }
-                }
-                else
-                {
-                    throw new InvalidOperationException("unsupported platform");
-                }
+                throw new SaveCorruptionException(e.Message, e);
             }
 
-            byte[] uncompressedBytes;
-            using (var uncompressedData = new MemoryStream())
-            {
-                uncompressedData.WriteValueS32(bytes.Length, Endian.Big);
-                uncompressedData.WriteBytes(compressedBytes);
-                uncompressedData.Position = 0;
-                uncompressedBytes = uncompressedData.ReadBytes((int)uncompressedData.Length);
-            }
-
-            byte[] computedHash;
-            using (var sha1 = System.Security.Cryptography.SHA1.Create())
-            {
-                computedHash = sha1.ComputeHash(uncompressedBytes);
-            }
-
-            output.WriteBytes(computedHash);
-            output.WriteBytes(uncompressedBytes);
+            output.Write(wrapped, 0, wrapped.Length);
         }
 
         // Stream.Read is not required to fill the whole request in
@@ -1176,188 +1023,45 @@ namespace Gibbed.Borderlands2.FileFormats
 
         internal static byte[] Unwrap(Stream input, CompressionScheme compressionScheme, DeserializeSettings settings)
         {
-            var readSha1Hash = input.ReadBytes(20);
             // Hash range: every byte after the 20-byte hash, wherever
-            // the stream started -- not Length - 20, which silently
-            // hashes the wrong range if the stream was not at 0.
-            using (var data = input.ReadToMemoryStream((int)(input.Length - input.Position)))
+            // the stream started -- read from the current position to
+            // the end and hand the whole wrapped file to TJ's
+            // container, which verifies the SHA1 (unless ignored)
+            // and decompresses.
+            var remaining = (int)(input.Length - input.Position);
+            var data = new byte[remaining];
+            if (ReadFully(input, data, 0, remaining) != remaining)
             {
-                byte[] computedSha1Hash;
-                using (var sha1 = System.Security.Cryptography.SHA1.Create())
-                {
-                    computedSha1Hash = sha1.ComputeHash(data);
-                }
+                throw new SaveCorruptionException("not enough data for save header");
+            }
 
-                if ((settings & DeserializeSettings.IgnoreSha1Mismatch) == 0 &&
-                    readSha1Hash.SequenceEqual(computedSha1Hash) == false)
-                {
-                    throw new SaveCorruptionException("invalid SHA1 hash");
-                }
+            try
+            {
+                return WillowTwoContainer.Unwrap(
+                    data,
+                    ToWillowTwoCompression(compressionScheme),
+                    (settings & DeserializeSettings.IgnoreSha1Mismatch) != 0);
+            }
+            catch (TjSaveCorruptionException e)
+            {
+                throw new SaveCorruptionException(e.Message, e);
+            }
+        }
 
-                data.Position = 0;
-                var uncompressedSize = data.ReadValueU32(Endian.Big);
-
-                var uncompressedBytes = new byte[uncompressedSize];
-                if (uncompressedSize <= BlockSize)
-                {
-                    if (compressionScheme == CompressionScheme.LZO)
-                    {
-                        var actualUncompressedSize = (int)uncompressedSize;
-                        var compressedSize = (int)(data.Length - 4);
-                        var compressedBytes = data.ReadBytes(compressedSize);
-                        var result = MiniLZO.LZO.DecompressSafe(
-                            compressedBytes,
-                            0,
-                            (int)compressedSize,
-                            uncompressedBytes,
-                            0,
-                            ref actualUncompressedSize);
-                        if (result != MiniLZO.ErrorCode.Success)
-                        {
-                            throw new SaveCorruptionException($"LZO decompression failure ({result})");
-                        }
-
-                        if (actualUncompressedSize != (int)uncompressedSize)
-                        {
-                            throw new SaveCorruptionException("LZO decompression failure (uncompressed size mismatch)");
-                        }
-                    }
-                    else if (compressionScheme == CompressionScheme.Zlib)
-                    {
-                        var compressedSize = (int)(data.Length - 4);
-                        using (var temp = data.ReadToMemoryStream(compressedSize))
-                        {
-                            var zlib = new InflaterInputStream(temp);
-                            try
-                            {
-                                if (ReadFully(zlib, uncompressedBytes, 0, uncompressedBytes.Length) !=
-                                    uncompressedBytes.Length)
-                                {
-                                    throw new SaveCorruptionException(
-                                        "zlib decompression failure (uncompressed size mismatch)");
-                                }
-                            }
-                            catch (ICSharpCode.SharpZipLib.SharpZipBaseException e)
-                            {
-                                throw new SaveCorruptionException($"zlib decompression failure ({e.Message})", e);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        throw new InvalidOperationException("unsupported compression scheme");
-                    }
-                }
-                else
-                {
-                    if (compressionScheme == CompressionScheme.LZO)
-                    {
-                        var blockCount = data.ReadValueU32(Endian.Big);
-                        var blockInfos = new List<Tuple<uint, uint>>();
-                        for (uint i = 0; i < blockCount; i++)
-                        {
-                            var blockCompressedSize = data.ReadValueU32(Endian.Big);
-                            var blockUncompressedSize = data.ReadValueU32(Endian.Big);
-                            blockInfos.Add(new Tuple<uint, uint>(blockCompressedSize, blockUncompressedSize));
-                        }
-
-                        int uncompressedOffset = 0;
-                        int uncompressedSizeLeft = (int)uncompressedSize;
-                        foreach (var blockInfo in blockInfos)
-                        {
-                            var blockUncompressedSize = Math.Min((int)blockInfo.Item2, uncompressedSizeLeft);
-                            var actualUncompressedSize = blockUncompressedSize;
-                            var compressedSize = (int)blockInfo.Item1;
-                            var compressedBytes = data.ReadBytes(compressedSize);
-                            var result = MiniLZO.LZO.DecompressSafe(
-                                compressedBytes,
-                                0,
-                                compressedSize,
-                                uncompressedBytes,
-                                uncompressedOffset,
-                                ref actualUncompressedSize);
-                            if (result != MiniLZO.ErrorCode.Success)
-                            {
-                                throw new SaveCorruptionException($"LZO decompression failure ({result})");
-                            }
-
-                            if (actualUncompressedSize != blockUncompressedSize)
-                            {
-                                throw new SaveCorruptionException(
-                                    "LZO decompression failure (uncompressed size mismatch)");
-                            }
-
-                            uncompressedOffset += blockUncompressedSize;
-                            uncompressedSizeLeft -= blockUncompressedSize;
-                        }
-
-                        if (uncompressedSizeLeft != 0)
-                        {
-                            throw new SaveCorruptionException("LZO decompression failure (uncompressed size left != 0)");
-                        }
-                    }
-                    else if (compressionScheme == CompressionScheme.Zlib)
-                    {
-                        var blockCount = data.ReadValueU32(Endian.Big);
-                        var blockInfos = new List<Tuple<uint, uint>>();
-                        for (uint i = 0; i < blockCount; i++)
-                        {
-                            var blockCompressedSize = data.ReadValueU32(Endian.Big);
-                            var blockUncompressedSize = data.ReadValueU32(Endian.Big);
-                            blockInfos.Add(new Tuple<uint, uint>(blockCompressedSize, blockUncompressedSize));
-                        }
-
-                        int uncompressedOffset = 0;
-                        int uncompressedSizeLeft = (int)uncompressedSize;
-                        foreach (var blockInfo in blockInfos)
-                        {
-                            var blockUncompressedSize = Math.Min((int)blockInfo.Item2, uncompressedSizeLeft);
-                            int actualUncompressedSize;
-                            var compressedSize = (int)blockInfo.Item1;
-
-                            using (var temp = data.ReadToMemoryStream(compressedSize))
-                            {
-                                var zlib = new InflaterInputStream(temp);
-                                try
-                                {
-                                    // Count is this block's size.
-                                    // The old code passed the whole
-                                    // buffer length, so offset +
-                                    // count overran the buffer on
-                                    // every block after the first.
-                                    actualUncompressedSize = ReadFully(
-                                        zlib,
-                                        uncompressedBytes,
-                                        uncompressedOffset,
-                                        blockUncompressedSize);
-                                }
-                                catch (ICSharpCode.SharpZipLib.SharpZipBaseException e)
-                                {
-                                    throw new SaveCorruptionException($"zlib decompression failure ({e.Message})", e);
-                                }
-                            }
-
-                            if (actualUncompressedSize != blockUncompressedSize)
-                            {
-                                throw new SaveCorruptionException(
-                                    "zlib decompression failure (uncompressed size mismatch)");
-                            }
-
-                            uncompressedOffset += blockUncompressedSize;
-                            uncompressedSizeLeft -= blockUncompressedSize;
-                        }
-
-                        if (uncompressedSizeLeft != 0)
-                        {
-                            throw new SaveCorruptionException("zlib decompression failure (uncompressed size left != 0)");
-                        }
-                    }
-                    else
-                    {
-                        throw new InvalidOperationException("unsupported compression scheme");
-                    }
-                }
-                return uncompressedBytes;
+        private static WillowTwoCompression ToWillowTwoCompression(CompressionScheme compressionScheme)
+        {
+            switch (compressionScheme)
+            {
+                case CompressionScheme.LZO:
+                    return WillowTwoCompression.Lzo;
+                case CompressionScheme.Zlib:
+                    return WillowTwoCompression.Zlib;
+                default:
+                    // CompressionScheme.None never reaches Wrap/Unwrap:
+                    // Switch saves are the bare inner stream and
+                    // Serialize/Deserialize handle them before here.
+                    // Keep the old contract if that ever changes.
+                    throw new InvalidOperationException("unsupported compression scheme");
             }
         }
 

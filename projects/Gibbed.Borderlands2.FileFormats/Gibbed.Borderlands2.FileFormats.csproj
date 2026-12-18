@@ -19,11 +19,10 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="protobuf-net" Version="2.4.0" />
-    <PackageReference Include="SharpZipLib" Version="0.86.0" />
   </ItemGroup>
-  <ItemGroup>
-    <Reference Include="MiniLZO">
-      <HintPath>..\..\other\MiniLZO.dll</HintPath>
-    </Reference>
-  </ItemGroup>
+  <!-- Engine cutover stream 5 phase 1: MiniLZO and SharpZipLib
+       are gone from the editor. TJ's SaveFormats container
+       (WillowTwoContainer) owns SHA-1, block table, LZO and zlib
+       for BL2/TPS saves and profile.bin. protobuf-net stays until
+       the model cutover gate. -->
 </Project>
