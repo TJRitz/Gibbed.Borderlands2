@@ -4594,11 +4594,11 @@ private static void RunTpsStatTests()
             "fonts: full Engravers + Frisans embedded (not title-only subsets)");
 
         string mdm = File.ReadAllText(
-            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Themes/Weeknd/MyDearMelancholy.xaml");
+            RepoPaths.Root + "/projects/TJ.Borderlands.SaveEdit/Themes/TjThemeStyles.xaml");
         Check(
             mdm.Contains("Margin=\"0,2,10,0\"") &&
-            mdm.Contains("Margin=\"0,0,10,0\"") == false,
-            "chevrons: combo arrow optically centered (2px nudge)");
+            mdm.Contains("Margin=\"0,0,10,0\""),
+            "chevrons: shared combo and dropdown arrows optically centered");
         Check(
             mdm.Contains("Margin=\"6,0,0,0\"") &&
             mdm.Contains("Margin=\"6,2,0,0\"") == false,
@@ -5175,7 +5175,7 @@ private static void RunTpsStatTests()
                 File.ReadAllText(root + "/Tabs/AboutView.xaml").Contains("ErrorLogHost") == false &&
                 updaterHealText.Contains("spacedBase"),
                 "1.0.14: Error Log is its own section; folder rename recognizes spaced folder names");
-            string crimsonTheme = File.ReadAllText(root + "/Themes/CrimsonRaider.xaml");
+            string crimsonTheme = File.ReadAllText(root + "/Themes/TjThemeStyles.xaml");
             Check(
                 crimsonTheme.Contains("arrowGlyph") == false &&
                 crimsonTheme.Contains("Data=\"M 0 0 L 4 4 L 8 0\"") &&
@@ -5840,7 +5840,7 @@ private static void RunTpsStatTests()
                   extrasVmGuardSrc.Contains("StageHybridReward") &&
                   extrasVmGuardSrc.Contains("DoAttachStagedHybrid"),
                 "hybrid builder stages straight into pending mission rewards");
-            string themeSrc = File.ReadAllText(shellRoot + "/Themes/CrimsonRaider.xaml");
+            string themeSrc = File.ReadAllText(shellRoot + "/Themes/TjThemeStyles.xaml");
             Check(themeSrc.Contains("Value=\"{StaticResource TjButtonBackground}\"") == false &&
                   themeSrc.Contains("Value=\"{DynamicResource TjButtonBackground}\"") == false,
                 "combo boxes wear the button uniform (one face: TjControlBackground everywhere)");
@@ -5910,8 +5910,20 @@ private static void RunTpsStatTests()
                     idx += 10;
                 }
             }
-            Check(allThemesClampable && themeTemplates >= 100,
-                "all " + themeTemplates + " theme ComboBox templates expose the clamp target");
+            int paletteThemes = 0;
+            bool allPalettesMergeShared = true;
+            foreach (string themeFile in Directory.GetFiles(themesRoot, "*.xaml", SearchOption.AllDirectories))
+            {
+                if (Path.GetFileName(themeFile) == "TjThemeStyles.xaml")
+                    continue;
+                paletteThemes++;
+                if (File.ReadAllText(themeFile).Contains(
+                        "/TJ.Borderlands.SaveEdit;component/Themes/TjThemeStyles.xaml") == false)
+                    allPalettesMergeShared = false;
+            }
+            Check(allThemesClampable && themeTemplates == 1 &&
+                  paletteThemes == 130 && allPalettesMergeShared,
+                "all 130 theme palettes merge the one shared ComboBox template with the clamp target");
             string sectionSrc = File.ReadAllText(shellRoot + "/Tabs/InventorySectionView.xaml");
             Check(sectionSrc.Contains("MinWidth\" Value=\"150\"") && sectionSrc.Contains("Width=\"150\" Height=\"32\""),
                 "dropdown buttons and sync combos share the 150px rhythm (chevron at far right)");

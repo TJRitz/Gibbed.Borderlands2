@@ -225,7 +225,7 @@ internal static partial class Program
               modsCode.Contains("ScrollToVerticalOffset") &&
               modsXaml.Contains("x:Name=\"ModsPageScroller\""),
             "fix11C: page scroll preserved across selection changes (video item 8)");
-        foreach (var theme in new[] { "Themes/Weeknd/AfterHours.xaml", "Themes/Light.xaml" })
+        foreach (var theme in new[] { "Themes/TjThemeStyles.xaml" })
         {
             var themeText = File.ReadAllText(saveEditRoot + "/" + theme);
             Check(themeText.Contains("TrackBackground") &&
