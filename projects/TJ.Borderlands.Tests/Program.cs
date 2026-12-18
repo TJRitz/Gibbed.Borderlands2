@@ -4963,13 +4963,13 @@ private static void RunTpsStatTests()
                 inventoryXaml.Contains("Height=\"480\"") &&
                 inventoryXaml.Contains("MaxHeight=\"460\"") == false,
                 "1.0.8: inventory lists bounded (prototype layouts keep bounded list areas, no letterbox cap)");
-            var trigger = File.ReadAllText(root + "/Helpers/InputBindingTrigger.cs");
+            var trigger = File.ReadAllText(root + "/Helpers/TjMvvm.cs");
             Check(
-                trigger.Contains("Window.GetWindow(this.AssociatedObject)") &&
-                trigger.Contains("if (this._Window != null)") &&
-                File.ReadAllText(root + "/Helpers/ShortcutParser.cs").Contains("new InputBindingTrigger()") &&
-                File.ReadAllText(root + "/AppBootstrapper.cs").Contains("using Gibbed.Gearbox.WPF;") == false,
-                "1.0.8: shortcut trigger unload is null-safe (local replacement)");
+                trigger.Contains("Window.GetWindow(element)") &&
+                trigger.Contains("if (window != null)") &&
+                File.Exists(root + "/Helpers/InputBindingTrigger.cs") == false &&
+                File.Exists(root + "/Helpers/ShortcutParser.cs") == false,
+                "1.0.8: TJ shortcut unload is null-safe (TJ MVVM)");
             var shellVmText = File.ReadAllText(root + "/ShellViewModel.cs");
             Check(
                 shellVmText.Contains("ConfirmDiscardChanges(\"switching games\")") &&
