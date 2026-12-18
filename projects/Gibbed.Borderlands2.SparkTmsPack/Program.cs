@@ -26,7 +26,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using TJ.Borderlands.SaveFormats.WillowTwo;
-using Gibbed.IO;
+using TJ.Borderlands.SaveFormats;
 using NDesk.Options;
 
 namespace Gibbed.Borderlands2.SparkTmsPack

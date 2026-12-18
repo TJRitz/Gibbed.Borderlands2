@@ -1,6 +1,6 @@
 /* TJ.Borderlands.SaveFormats - TJ's own Borderlands save engine.
  * Endian-aware primitive stream reads/writes for the WillowTwo
- * shell, replacing the old Gibbed.IO stream helpers.
+ * shell, replacing the inherited stream helpers.
  */
 
 using System;
@@ -72,6 +72,17 @@ namespace TJ.Borderlands.SaveFormats
         public static string ReadString(this Stream input, int count)
         {
             return Encoding.ASCII.GetString(ReadExact(input, count));
+        }
+
+        public static string ReadString(this Stream input, int count, bool trimNull, Encoding encoding)
+        {
+            var value = encoding.GetString(ReadExact(input, count));
+            return trimNull ? value.TrimEnd('\0') : value;
+        }
+
+        public static MemoryStream ReadToMemoryStream(this Stream input, int count)
+        {
+            return new MemoryStream(ReadExact(input, count));
         }
 
         public static void WriteString(this Stream output, string value)

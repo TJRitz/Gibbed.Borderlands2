@@ -1,7 +1,3 @@
-[submodule "projects/Gibbed.IO"]
-	path = projects/Gibbed.IO
-	url = https://github.com/gibbed/Gibbed.IO.git
-	branch = vs2017
 [submodule "projects/NDesk.Options"]
 	path = projects/NDesk.Options
 	url = https://github.com/gibbed/NDesk.Options.git
