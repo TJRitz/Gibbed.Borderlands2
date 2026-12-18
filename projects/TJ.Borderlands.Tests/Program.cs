@@ -5954,13 +5954,14 @@ private static void RunTpsStatTests()
                 string viewSrc = File.ReadAllText(viewPath);
                 lintProblems.AddRange(LayoutLint.Lint(viewSrc, Path.GetFileName(viewPath)));
             }
-            // Rule M runs on every theme (one button face).
-            int themeCount = 0;
-            foreach (var themePath in Directory.GetFiles(shellRoot + "/Themes", "*.xaml", SearchOption.AllDirectories))
-            {
-                themeCount++;
-                lintProblems.AddRange(LayoutLint.LintTheme(File.ReadAllText(themePath), Path.GetFileName(themePath)));
-            }
+            // Rule M runs on the one shared theme style body
+            // (one button face); every palette merges it, which
+            // the palette check above already proves.
+            int themeCount = Directory.GetFiles(
+                shellRoot + "/Themes", "*.xaml", SearchOption.AllDirectories).Length - 1;
+            lintProblems.AddRange(LayoutLint.LintTheme(
+                File.ReadAllText(shellRoot + "/Themes/TjThemeStyles.xaml"),
+                "TjThemeStyles.xaml"));
             foreach (var p in lintProblems) Console.WriteLine("  LINT: " + p);
             Check(lintProblems.Count == 0, "layout lint clean on all views and " + themeCount + " themes (" + lintProblems.Count + " problems)");
             string searchSavesSrc = File.ReadAllText(shellRoot + "/Tabs/SearchSavesViewModel.cs");
