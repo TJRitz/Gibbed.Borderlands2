@@ -334,8 +334,8 @@
                                         HorizontalAlignment="Left"
                                         Padding="10,4"
                                         ToolTip="Swap this preset's part(s) onto the gun selected in the Backpack tab. The gun must be this preset's base weapon — anything else is refused with an explanation, and nothing changes."
-                                        IsEnabled="{Binding Path=CanApply, Mode=OneWay}">
-                                    <local:TjMessage.Attach>[Event Click] = [Action ApplyHybrid]</local:TjMessage.Attach>
+                                        IsEnabled="{Binding Path=CanApply, Mode=OneWay}" local:TjMessage.Attach="[Event Click] = [Action ApplyHybrid]">
+                                    
                                 </Button>
                             </StackPanel>
                         </Border>

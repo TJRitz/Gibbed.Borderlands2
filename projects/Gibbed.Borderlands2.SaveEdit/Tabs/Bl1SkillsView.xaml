@@ -61,8 +61,8 @@
         <DataTemplate x:Key="Bl1SkillTileTemplate">
             <StackPanel>
                 <Button Style="{StaticResource Bl1SkillTileStyle}"
-                        ToolTip="{Binding Path=ToolTipText}">
-                    <local:TjMessage.Attach>[Event Click] = [Action AddSkillPoint($dataContext)]; [Event MouseRightButtonUp] = [Action RemoveSkillPoint($dataContext)]; [Event MouseEnter] = [Action ShowSkillDetail($dataContext)]</local:TjMessage.Attach>
+                        ToolTip="{Binding Path=ToolTipText}" local:TjMessage.Attach="[Event Click] = [Action AddSkillPoint($dataContext)]; [Event MouseRightButtonUp] = [Action RemoveSkillPoint($dataContext)]; [Event MouseEnter] = [Action ShowSkillDetail($dataContext)]">
+                    
                     <StackPanel>
                         <Image Source="{Binding Path=Icon}" Height="40" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,2">
                             <Image.Style>
@@ -89,8 +89,8 @@
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource Bl1RemovePointStyle}"
-                        Content="−">
-                    <local:TjMessage.Attach>[Event Click] = [Action RemoveSkillPoint($dataContext)]</local:TjMessage.Attach>
+                        Content="−" local:TjMessage.Attach="[Event Click] = [Action RemoveSkillPoint($dataContext)]">
+                    
                 </Button>
             </StackPanel>
         </DataTemplate>
@@ -101,8 +101,8 @@
         <Label Content="Unspent Points" />
         <local:TjIntegerUpDown Width="80" Minimum="0" Maximum="9999"
                             Value="{Binding Path=UnspentPoints, UpdateSourceTrigger=PropertyChanged}" />
-        <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Respec (Return All Points)" Margin="8,0,0,0">
-            <local:TjMessage.Attach>[Event Click] = [Action RespecSkills]</local:TjMessage.Attach>
+        <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Respec (Return All Points)" Margin="8,0,0,0" local:TjMessage.Attach="[Event Click] = [Action RespecSkills]">
+            
         </Button>
     </StackPanel>
     <TextBlock Text="{Binding Path=SkillsText}" TextWrapping="Wrap" Margin="0,4,0,4" />

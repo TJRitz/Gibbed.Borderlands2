@@ -125,20 +125,20 @@
                            Grid.Row="0"
                            Grid.Column="1">
                     <Button Margin="3"
-                            Content="Import Skills">
-                        <local:TjMessage.Attach>[Event Click] = [Action DoImportSkills]</local:TjMessage.Attach>
+                            Content="Import Skills" local:TjMessage.Attach="[Event Click] = [Action DoImportSkills]">
+                        
                     </Button>
                     <Button Margin="3"
-                            Content="Import Missions">
-                        <local:TjMessage.Attach>[Event Click] = [Action DoImportMissions]</local:TjMessage.Attach>
+                            Content="Import Missions" local:TjMessage.Attach="[Event Click] = [Action DoImportMissions]">
+                        
                     </Button>
                     <Button Margin="3"
-                            Content="Import World">
-                        <local:TjMessage.Attach>[Event Click] = [Action DoImportWorld]</local:TjMessage.Attach>
+                            Content="Import World" local:TjMessage.Attach="[Event Click] = [Action DoImportWorld]">
+                        
                     </Button>
                     <Button Margin="3"
-                            Content="Import Stats">
-                        <local:TjMessage.Attach>[Event Click] = [Action DoImportStats]</local:TjMessage.Attach>
+                            Content="Import Stats" local:TjMessage.Attach="[Event Click] = [Action DoImportStats]">
+                        
                     </Button>
                 </WrapPanel>
             </Grid>
@@ -165,13 +165,13 @@
                            Grid.Column="1">
                     <Button Margin="3"
                             Content="Export Inventory"
-                            ToolTip="Write the backpack and bank to a .txt, .xml or .json file (pick the format in the save dialog)">
-                        <local:TjMessage.Attach>[Event Click] = [Action DoExportInventory]</local:TjMessage.Attach>
+                            ToolTip="Write the backpack and bank to a .txt, .xml or .json file (pick the format in the save dialog)" local:TjMessage.Attach="[Event Click] = [Action DoExportInventory]">
+                        
                     </Button>
                     <Button Margin="3"
                             Content="Import Inventory"
-                            ToolTip="Read a .txt, .xml or .json inventory file back in -- replace the current contents or add to them">
-                        <local:TjMessage.Attach>[Event Click] = [Action DoImportInventory]</local:TjMessage.Attach>
+                            ToolTip="Read a .txt, .xml or .json inventory file back in -- replace the current contents or add to them" local:TjMessage.Attach="[Event Click] = [Action DoImportInventory]">
+                        
                     </Button>
                 </WrapPanel>
             </Grid>

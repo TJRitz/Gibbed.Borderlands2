@@ -19,16 +19,16 @@
                 <TextBlock Text="{Binding Path=ProfileStatus}" TextWrapping="Wrap" Margin="0,0,0,6" />
                 <TextBlock Text="{Binding Path=ProfilePath}" TextWrapping="Wrap" Margin="0,0,0,6" />
                 <StackPanel Orientation="Horizontal">
-                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Open BL1 Profile.bin">
-                        <local:TjMessage.Attach>[Event Click] = [Action OpenBl1Profile]</local:TjMessage.Attach>
+                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Open BL1 Profile.bin" local:TjMessage.Attach="[Event Click] = [Action OpenBl1Profile]">
+                        
                     </Button>
                     <Label Content="Golden Keys" Margin="14,0,0,0" />
                     <local:TjIntegerUpDown Width="100" Minimum="0"
                                         Value="{Binding Path=GoldenKeys, UpdateSourceTrigger=PropertyChanged}"
                                         IsEnabled="{Binding Path=CanEditKeys}" />
                     <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Save Profile" Margin="8,0,0,0"
-                            IsEnabled="{Binding Path=CanEditKeys}">
-                        <local:TjMessage.Attach>[Event Click] = [Action SaveBl1Profile]</local:TjMessage.Attach>
+                            IsEnabled="{Binding Path=CanEditKeys}" local:TjMessage.Attach="[Event Click] = [Action SaveBl1Profile]">
+                        
                     </Button>
                 </StackPanel>
                 <TextBlock Text="Saving writes a profile.bin.bak backup first and recomputes the profile checksum. Only the key count changes — every other setting byte is preserved."

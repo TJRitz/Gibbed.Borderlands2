@@ -159,40 +159,40 @@
                                             Padding="10,4"
                                             ToolTip="Mark every fast travel station in this DLC as visited"
                                             Visibility="{Binding Path=HasStations, Converter={StaticResource BooleanToVisibilityConverter1}}"
-                                            IsEnabled="{Binding Path=CanEditSave, Mode=OneWay}">
-                                        <local:TjMessage.Attach>[Event Click] = [Action DoUnlockStations]</local:TjMessage.Attach>
+                                            IsEnabled="{Binding Path=CanEditSave, Mode=OneWay}" local:TjMessage.Attach="[Event Click] = [Action DoUnlockStations]">
+                                        
                                     </Button>
                                     <Button Content="Complete Missions"
                                             Margin="0,0,6,6"
                                             Padding="10,4"
                                             ToolTip="Set every mission in this DLC to complete (Borderlands 2 also adds missing chain missions); the raid mission is left ready to accept"
                                             Visibility="{Binding Path=HasMissions, Converter={StaticResource BooleanToVisibilityConverter1}}"
-                                            IsEnabled="{Binding Path=CanEditMissions, Mode=OneWay}">
-                                        <local:TjMessage.Attach>[Event Click] = [Action DoCompleteMissions]</local:TjMessage.Attach>
+                                            IsEnabled="{Binding Path=CanEditMissions, Mode=OneWay}" local:TjMessage.Attach="[Event Click] = [Action DoCompleteMissions]">
+                                        
                                     </Button>
                                     <Button Content="Reset Missions"
                                             Margin="0,0,6,6"
                                             Padding="10,4"
                                             ToolTip="Set every mission in this DLC back to not started"
                                             Visibility="{Binding Path=HasMissions, Converter={StaticResource BooleanToVisibilityConverter1}}"
-                                            IsEnabled="{Binding Path=CanEditMissions, Mode=OneWay}">
-                                        <local:TjMessage.Attach>[Event Click] = [Action DoResetMissions]</local:TjMessage.Attach>
+                                            IsEnabled="{Binding Path=CanEditMissions, Mode=OneWay}" local:TjMessage.Attach="[Event Click] = [Action DoResetMissions]">
+                                        
                                     </Button>
                                     <Button Content="Unlock OP10"
                                             Margin="0,0,6,6"
                                             Padding="10,4"
                                             ToolTip="Raise Unlocked Overpower Levels to OP10"
                                             Visibility="{Binding Path=ShowOp, Converter={StaticResource BooleanToVisibilityConverter1}}"
-                                            IsEnabled="{Binding Path=CanEditSave, Mode=OneWay}">
-                                        <local:TjMessage.Attach>[Event Click] = [Action DoUnlockOp10]</local:TjMessage.Attach>
+                                            IsEnabled="{Binding Path=CanEditSave, Mode=OneWay}" local:TjMessage.Attach="[Event Click] = [Action DoUnlockOp10]">
+                                        
                                     </Button>
                                     <Button Content="Unlock Heads, Skins &amp; Vehicle Skins (Profile)"
                                             Margin="0,0,6,6"
                                             Padding="10,4"
                                             ToolTip="Unlock every head, character skin and vehicle skin in profile.bin — all-or-nothing, see the profile card below"
                                             Visibility="{Binding Path=ShowProfileAction, Converter={StaticResource BooleanToVisibilityConverter1}}"
-                                            IsEnabled="{Binding Path=CanUnlockProfile, Mode=OneWay}">
-                                        <local:TjMessage.Attach>[Event Click] = [Action DoUnlockProfileCustomizations]</local:TjMessage.Attach>
+                                            IsEnabled="{Binding Path=CanUnlockProfile, Mode=OneWay}" local:TjMessage.Attach="[Event Click] = [Action DoUnlockProfileCustomizations]">
+                                        
                                     </Button>
                                 </WrapPanel>
                             </StackPanel>
@@ -211,8 +211,8 @@
                             Margin="0,4,0,0"
                             Padding="10,4"
                             ToolTip="Fill the profile's customization record (0x062c) so every head, character skin and vehicle skin is unlocked, Fight for Sanctuary items included — applies when you save the profile"
-                            IsEnabled="{Binding Path=CanUnlockProfile, Mode=OneWay}">
-                        <local:TjMessage.Attach>[Event Click] = [Action DoUnlockProfileCustomizations]</local:TjMessage.Attach>
+                            IsEnabled="{Binding Path=CanUnlockProfile, Mode=OneWay}" local:TjMessage.Attach="[Event Click] = [Action DoUnlockProfileCustomizations]">
+                        
                     </Button>
                 </StackPanel>
             </Border>

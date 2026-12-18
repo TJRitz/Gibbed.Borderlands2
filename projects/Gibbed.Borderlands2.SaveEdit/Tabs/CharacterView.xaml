@@ -129,8 +129,8 @@
                            Margin="3">
                     <Button DockPanel.Dock="Right"
                             Content="Sync"
-                            ToolTip="Synchronize experience level from experience points">
-                        <local:TjMessage.Attach>[Event Click] = [Action DoSynchronizeExpLevel]</local:TjMessage.Attach>
+                            ToolTip="Synchronize experience level from experience points" local:TjMessage.Attach="[Event Click] = [Action DoSynchronizeExpLevel]">
+                        
                     </Button>
                     <local:TjIntegerUpDown HorizontalAlignment="Stretch"
                                         Minimum="1"
@@ -149,8 +149,8 @@
                            Margin="3">
                     <Button DockPanel.Dock="Right"
                             Content="Sync"
-                            ToolTip="Synchronize experience points from experience level">
-                        <local:TjMessage.Attach>[Event Click] = [Action DoSynchronizeExpPoints]</local:TjMessage.Attach>
+                            ToolTip="Synchronize experience points from experience level" local:TjMessage.Attach="[Event Click] = [Action DoSynchronizeExpPoints]">
+                        
                     </Button>
                     <local:TjIntegerUpDown Minimum="0"
                                         Value="{Binding Path=ExpPoints, UpdateSourceTrigger=PropertyChanged}"

@@ -200,11 +200,8 @@
                      view's code-behind on Loaded (they used to be
                      [Shortcut] attaches here; moved 2026-12-01 so
                      nothing shortcut-related runs while the view is
-                     being created). The full list is in Settings. -->
-                <local:TjMessage.Attach>
-                    [Event KeyDown] = [Action OnBankKeyDown($eventArgs)];
-                    [Event SelectionChanged] = [Action OnSlotsSelectionChanged($eventArgs)];
-                </local:TjMessage.Attach>
+                     being created). The full list is in Settings. -- local:TjMessage.Attach="[Event KeyDown] = [Action OnBankKeyDown($eventArgs)]; [Event SelectionChanged] = [Action OnSlotsSelectionChanged($eventArgs)];">
+                
                 <ListView.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -311,8 +308,8 @@
                                 <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconCopy}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
                             </MenuItem.Icon>
                             <MenuItem.Header>Copy Code</MenuItem.Header>
-                            <MenuItem.InputGestureText>Ctrl+C</MenuItem.InputGestureText>
-                            <local:TjMessage.Attach>CopySelectedSlotCode</local:TjMessage.Attach>
+                            <MenuItem.InputGestureText>Ctrl+C</MenuItem.InputGestureText local:TjMessage.Attach="CopySelectedSlotCode">
+                            
                         </MenuItem>
                         <Separator />
                         <MenuItem>
@@ -320,16 +317,16 @@
                                 <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconDuplicate}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
                             </MenuItem.Icon>
                             <MenuItem.Header>Duplicate</MenuItem.Header>
-                            <MenuItem.InputGestureText>Ctrl+D</MenuItem.InputGestureText>
-                            <local:TjMessage.Attach>DuplicateSelectedSlot</local:TjMessage.Attach>
+                            <MenuItem.InputGestureText>Ctrl+D</MenuItem.InputGestureText local:TjMessage.Attach="DuplicateSelectedSlot">
+                            
                         </MenuItem>
                         <MenuItem>
                             <MenuItem.Icon>
                                 <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconUnbank}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
                             </MenuItem.Icon>
                             <MenuItem.Header>Unbank</MenuItem.Header>
-                            <MenuItem.InputGestureText>Ctrl+B</MenuItem.InputGestureText>
-                            <local:TjMessage.Attach>UnbankSelectedSlot</local:TjMessage.Attach>
+                            <MenuItem.InputGestureText>Ctrl+B</MenuItem.InputGestureText local:TjMessage.Attach="UnbankSelectedSlot">
+                            
                         </MenuItem>
                         <Separator />
                         <MenuItem>
@@ -337,8 +334,8 @@
                                 <Path Style="{StaticResource TjIconPath}" Data="{StaticResource TjIconDelete}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
                             </MenuItem.Icon>
                             <MenuItem.Header>Delete</MenuItem.Header>
-                            <MenuItem.InputGestureText>Ctrl+Delete</MenuItem.InputGestureText>
-                            <local:TjMessage.Attach>DeleteSelectedSlot</local:TjMessage.Attach>
+                            <MenuItem.InputGestureText>Ctrl+Delete</MenuItem.InputGestureText local:TjMessage.Attach="DeleteSelectedSlot">
+                            
                         </MenuItem>
                         <Separator />
                         <MenuItem Header="Tip: C / D / B / Delete act on ticked slots — B adds to Backpack"
@@ -432,13 +429,13 @@
                                     Margin="0,8,0,0">
                             <Button Content="Apply Best Legal Build"
                                     HorizontalAlignment="Left"
-                                    Visibility="{Binding Path=SelectedSlot.ShowGodRoll, Converter={StaticResource BooleanToVisibilityConverter1}, FallbackValue=Collapsed}">
-                                <local:TjMessage.Attach>ApplyBestLegalBuild</local:TjMessage.Attach>
+                                    Visibility="{Binding Path=SelectedSlot.ShowGodRoll, Converter={StaticResource BooleanToVisibilityConverter1}, FallbackValue=Collapsed}" local:TjMessage.Attach="ApplyBestLegalBuild">
+                                
                             </Button>
                             <Button Content="Parts Guide"
                                     Margin="8,0,0,0"
-                                    HorizontalAlignment="Left">
-                                <local:TjMessage.Attach>OpenPartsGuide</local:TjMessage.Attach>
+                                    HorizontalAlignment="Left" local:TjMessage.Attach="OpenPartsGuide">
+                                
                             </Button>
                         </StackPanel>
                     </StackPanel>

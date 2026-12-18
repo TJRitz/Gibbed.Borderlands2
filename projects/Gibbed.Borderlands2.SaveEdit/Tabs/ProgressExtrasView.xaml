@@ -43,8 +43,8 @@
         <Button Content="Clear All Lockouts"
                 HorizontalAlignment="Left"
                 Margin="0,4,0,0"
-                Padding="10,4">
-            <local:TjMessage.Attach>[Event Click] = [Action DoClearLockouts]</local:TjMessage.Attach>
+                Padding="10,4" local:TjMessage.Attach="[Event Click] = [Action DoClearLockouts]">
+            
         </Button>
 
         <TextBlock Text="{Binding Path=ExplorationText}"

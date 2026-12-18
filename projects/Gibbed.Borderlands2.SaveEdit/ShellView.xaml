@@ -136,22 +136,22 @@
             <!-- Added 2026-11-29: profile.bin open/save (Badass Rank /
                  Tokens tab). The profile is a separate file from the save,
                  so it has its own open/save actions. -->
-            <Button>
-                <local:TjMessage.Attach>[Event Click] = [Action ReadSave]</local:TjMessage.Attach>
+            <Button local:TjMessage.Attach="[Event Click] = [Action ReadSave]">
+                
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Open Save" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ToolTip>Open Save (Ctrl+O)</Button.ToolTip>
             </Button>
-            <Button>
-                <local:TjMessage.Attach>[Event Click] = [Action ReadProfile]</local:TjMessage.Attach>
+            <Button local:TjMessage.Attach="[Event Click] = [Action ReadProfile]">
+                
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Open Profile" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ToolTip>Open profile.bin (Badass Rank / Tokens)</Button.ToolTip>
             </Button>
-            <Button IsEnabled="{Binding Path=CanWriteSave}">
-                <local:TjMessage.Attach>[Event Click] = [Action WriteSave]</local:TjMessage.Attach>
+            <Button IsEnabled="{Binding Path=CanWriteSave}" local:TjMessage.Attach="[Event Click] = [Action WriteSave]">
+                
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Save" VerticalAlignment="Center" />
                 </StackPanel>
@@ -164,8 +164,8 @@
                  (SaveFile), not only when it already has a path — a New
                  character has no path yet, so gating on SavePath left
                  Terry with no way to save it at all. -->
-            <Button IsEnabled="{Binding Path=CanWriteSaveAs}">
-                <local:TjMessage.Attach>[Event Click] = [Action WriteSaveAs]</local:TjMessage.Attach>
+            <Button IsEnabled="{Binding Path=CanWriteSaveAs}" local:TjMessage.Attach="[Event Click] = [Action WriteSaveAs]">
+                
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Save As" VerticalAlignment="Center" />
                 </StackPanel>
@@ -175,15 +175,15 @@
                  Steam Cloud trap. Writes the save to the next free
                  SaveXXXX.sav in the same folder and removes the old slot,
                  so Steam has no cloud copy to clobber it with. -->
-            <Button IsEnabled="{Binding Path=CanWriteSave}">
-                <local:TjMessage.Attach>[Event Click] = [Action WriteSaveToNewSlot]</local:TjMessage.Attach>
+            <Button IsEnabled="{Binding Path=CanWriteSave}" local:TjMessage.Attach="[Event Click] = [Action WriteSaveToNewSlot]">
+                
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Save to New Slot" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button.ToolTip>Save to the next free slot and remove the old one</Button.ToolTip>
             </Button>
-            <Button IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}">
-                <local:TjMessage.Attach>[Event Click] = [Action WriteProfile]</local:TjMessage.Attach>
+            <Button IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}" local:TjMessage.Attach="[Event Click] = [Action WriteProfile]">
+                
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Save Profile" VerticalAlignment="Center" />
                 </StackPanel>
@@ -601,8 +601,8 @@
                 <TextBlock VerticalAlignment="Center"
                            Margin="0,0,8,0"
                            Text="{Binding Path=ProfilePath, TargetNullValue='choose profile bin here'}" />
-                <Button>
-                    <local:TjMessage.Attach>[Event Click] = [Action ReadProfile]</local:TjMessage.Attach>
+                <Button local:TjMessage.Attach="[Event Click] = [Action ReadProfile]">
+                    
                     <TextBlock Text="Browse" VerticalAlignment="Center" />
                 </Button>
             </StackPanel>
@@ -631,8 +631,8 @@
                             Padding="0"
                             HorizontalContentAlignment="Center"
                             VerticalContentAlignment="Center"
-                            ToolTip="Save Library — show or hide your saves">
-                        <local:TjMessage.Attach>[Event Click] = [Action ToggleSaveLibrary]</local:TjMessage.Attach>
+                            ToolTip="Save Library — show or hide your saves" local:TjMessage.Attach="[Event Click] = [Action ToggleSaveLibrary]">
+                        
                         <!-- Drawn triangle, not a font glyph (2026-12-03):
                              the ▶/◀ characters carry side bearings and
                              a text baseline, so the ink never sat
@@ -778,8 +778,8 @@
                                        TextWrapping="Wrap"
                                        MaxWidth="440"
                                        Margin="0,8,0,14" />
-                            <Button HorizontalAlignment="Left">
-                                <local:TjMessage.Attach>[Event Click] = [Action ReadSave]</local:TjMessage.Attach>
+                            <Button HorizontalAlignment="Left" local:TjMessage.Attach="[Event Click] = [Action ReadSave]">
+                                
                                 <TextBlock Text="Open Save" VerticalAlignment="Center" />
                             </Button>
                         </StackPanel>
@@ -805,8 +805,8 @@
                                        TextWrapping="Wrap"
                                        MaxWidth="440"
                                        Margin="0,8,0,14" />
-                            <Button HorizontalAlignment="Left">
-                                <local:TjMessage.Attach>[Event Click] = [Action ReadProfile]</local:TjMessage.Attach>
+                            <Button HorizontalAlignment="Left" local:TjMessage.Attach="[Event Click] = [Action ReadProfile]">
+                                
                                 <TextBlock Text="Open Profile" VerticalAlignment="Center" />
                             </Button>
                         </StackPanel>

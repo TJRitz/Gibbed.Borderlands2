@@ -185,45 +185,45 @@
                             Margin="0,0,6,6"
                             Padding="10,4"
                             ToolTip="Scan Every .SAV File in a Folder"
-                            IsEnabled="{Binding Path=CanScan, Mode=OneWay}">
-                        <local:TjMessage.Attach>[Event Click] = [Action ChooseFolder]</local:TjMessage.Attach>
+                            IsEnabled="{Binding Path=CanScan, Mode=OneWay}" local:TjMessage.Attach="[Event Click] = [Action ChooseFolder]">
+                        
                     </Button>
                     <Button Content="Choose save files..."
                             Margin="0,0,6,6"
                             Padding="10,4"
                             ToolTip="Pick one or more .sav files to scan"
-                            IsEnabled="{Binding Path=CanScan, Mode=OneWay}">
-                        <local:TjMessage.Attach>[Event Click] = [Action ChooseFiles]</local:TjMessage.Attach>
+                            IsEnabled="{Binding Path=CanScan, Mode=OneWay}" local:TjMessage.Attach="[Event Click] = [Action ChooseFiles]">
+                        
                     </Button>
                     <Button Content="Scan Borderlands 2 Saves"
                             Margin="0,0,6,6"
                             Padding="10,4"
                             ToolTip="Scan Your Borderlands 2 SaveData Folder"
                             Visibility="{Binding Path=HasBl2SaveFolder, Converter={StaticResource BooleanToVisibilityConverter1}}"
-                            IsEnabled="{Binding Path=CanScan, Mode=OneWay}">
-                        <local:TjMessage.Attach>[Event Click] = [Action ScanBl2Folder]</local:TjMessage.Attach>
+                            IsEnabled="{Binding Path=CanScan, Mode=OneWay}" local:TjMessage.Attach="[Event Click] = [Action ScanBl2Folder]">
+                        
                     </Button>
                     <Button Content="Scan Pre-Sequel Saves"
                             Margin="0,0,6,6"
                             Padding="10,4"
                             ToolTip="Scan Your Pre-Sequel SaveData Folder"
                             Visibility="{Binding Path=HasTpsSaveFolder, Converter={StaticResource BooleanToVisibilityConverter1}}"
-                            IsEnabled="{Binding Path=CanScan, Mode=OneWay}">
-                        <local:TjMessage.Attach>[Event Click] = [Action ScanTpsFolder]</local:TjMessage.Attach>
+                            IsEnabled="{Binding Path=CanScan, Mode=OneWay}" local:TjMessage.Attach="[Event Click] = [Action ScanTpsFolder]">
+                        
                     </Button>
                     <Button Content="Rescan"
                             Margin="0,0,6,6"
                             Padding="10,4"
                             ToolTip="Scan the Same Files Again"
-                            IsEnabled="{Binding Path=CanRescan, Mode=OneWay}">
-                        <local:TjMessage.Attach>[Event Click] = [Action Rescan]</local:TjMessage.Attach>
+                            IsEnabled="{Binding Path=CanRescan, Mode=OneWay}" local:TjMessage.Attach="[Event Click] = [Action Rescan]">
+                        
                     </Button>
                     <Button Content="Cancel Scan"
                             Margin="0,0,6,6"
                             Padding="10,4"
                             ToolTip="Stop the scan; items found so far stay searchable"
-                            Visibility="{Binding Path=IsScanning, Converter={StaticResource BooleanToVisibilityConverter1}}">
-                        <local:TjMessage.Attach>[Event Click] = [Action CancelScan]</local:TjMessage.Attach>
+                            Visibility="{Binding Path=IsScanning, Converter={StaticResource BooleanToVisibilityConverter1}}" local:TjMessage.Attach="[Event Click] = [Action CancelScan]">
+                        
                     </Button>
                 </WrapPanel>
                 <TextBlock Style="{StaticResource SearchMutedTextStyle}"
@@ -265,8 +265,8 @@
                             Content="Clear Filters"
                             Margin="8,0,0,0"
                             Padding="10,4"
-                            ToolTip="Clear the Search Text and Every Filter">
-                        <local:TjMessage.Attach>[Event Click] = [Action ClearFilters]</local:TjMessage.Attach>
+                            ToolTip="Clear the Search Text and Every Filter" local:TjMessage.Attach="[Event Click] = [Action ClearFilters]">
+                        
                     </Button>
                 </Grid>
                 <WrapPanel Margin="0,8,0,0">
@@ -493,8 +493,8 @@
                                     Padding="10,4"
                                     ToolTip="Copy this item's code — paste it in Backpack or Bank (Ctrl+V) to add a copy there"
                                     Visibility="{Binding Path=HasCode, Converter={StaticResource BooleanToVisibilityConverter1}}"
-                                    DataContext="{Binding RelativeSource={RelativeSource AncestorType={x:Type UserControl}}, Path=DataContext}">
-                                <local:TjMessage.Attach>[Event Click] = [Action CopyCode]</local:TjMessage.Attach>
+                                    DataContext="{Binding RelativeSource={RelativeSource AncestorType={x:Type UserControl}}, Path=DataContext}" local:TjMessage.Attach="[Event Click] = [Action CopyCode]">
+                                
                             </Button>
                         </StackPanel>
                     </ScrollViewer>

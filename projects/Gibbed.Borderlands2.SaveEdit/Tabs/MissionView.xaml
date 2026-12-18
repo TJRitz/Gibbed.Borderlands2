@@ -126,8 +126,8 @@
                 <Button Grid.Column="2"
                         Margin="3"
                         Content="Add Mission"
-                        ToolTip="Add the Picked Mission to This Playthrough">
-                    <local:TjMessage.Attach>[Event Click] = [Action DoAddMissingMission]</local:TjMessage.Attach>
+                        ToolTip="Add the Picked Mission to This Playthrough" local:TjMessage.Attach="[Event Click] = [Action DoAddMissingMission]">
+                    
                 </Button>
             </Grid>
         </Expander>

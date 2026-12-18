@@ -134,8 +134,8 @@
                            VerticalAlignment="Center"
                            Margin="0,0,10,0" />
                 <Button Content="Attach Staged Hybrid"
-                        Padding="10,4">
-                    <local:TjMessage.Attach>[Event Click] = [Action DoAttachStagedHybrid]</local:TjMessage.Attach>
+                        Padding="10,4" local:TjMessage.Attach="[Event Click] = [Action DoAttachStagedHybrid]">
+                    
                 </Button>
             </StackPanel>
         </Border>
@@ -144,17 +144,17 @@
                     Margin="0,6,0,0">
             <Button Content="Attach Selected Backpack Item"
                     Padding="10,4"
-                    Margin="0,0,6,0">
-                <local:TjMessage.Attach>[Event Click] = [Action DoAttachBackpackItem]</local:TjMessage.Attach>
+                    Margin="0,0,6,0" local:TjMessage.Attach="[Event Click] = [Action DoAttachBackpackItem]">
+                
             </Button>
             <Button Content="Attach Selected Bank Item"
                     Padding="10,4"
-                    Margin="0,0,6,0">
-                <local:TjMessage.Attach>[Event Click] = [Action DoAttachBankItem]</local:TjMessage.Attach>
+                    Margin="0,0,6,0" local:TjMessage.Attach="[Event Click] = [Action DoAttachBankItem]">
+                
             </Button>
             <Button Content="Remove Reward (Item Returns to Backpack)"
-                    Padding="10,4">
-                <local:TjMessage.Attach>[Event Click] = [Action DoRemoveReward]</local:TjMessage.Attach>
+                    Padding="10,4" local:TjMessage.Attach="[Event Click] = [Action DoRemoveReward]">
+                
             </Button>
         </StackPanel>
 
@@ -193,8 +193,8 @@
                    Margin="0,14,0,4" />
         <Button Content="Clear Mementos"
                 HorizontalAlignment="Left"
-                Padding="10,4">
-            <local:TjMessage.Attach>[Event Click] = [Action DoClearMementos]</local:TjMessage.Attach>
+                Padding="10,4" local:TjMessage.Attach="[Event Click] = [Action DoClearMementos]">
+            
         </Button>
     </StackPanel>
 </UserControl>

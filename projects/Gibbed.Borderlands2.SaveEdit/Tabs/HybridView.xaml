@@ -25,10 +25,8 @@
              pattern as Ctrl+V (PasteCode) on the Backpack/Bank
              DockPanels. CopyCode guards the number boxes: while a
              text field has focus it re-dispatches a native Copy, so
-             copying digits out of a number box still works. -->
-        <local:TjMessage.Attach>
-            [Shortcut Control+C] = [Action CopyCode]
-        </local:TjMessage.Attach>
+             copying digits out of a number box still works. -- local:TjMessage.Attach="[Shortcut Control+C] = [Action CopyCode]">
+        
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

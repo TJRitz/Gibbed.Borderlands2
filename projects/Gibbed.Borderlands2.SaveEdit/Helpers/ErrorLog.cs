@@ -44,7 +44,7 @@ namespace Gibbed.Borderlands2.SaveEdit
     ///
     /// Since 2026-12-03 (Terry's ask, after the Missions buttons
     /// failed silently twice): every button click is written to the
-    /// log as a one-line ACTION entry, and Caliburn.Micro's own
+    /// log as a one-line ACTION entry, and the framework's own
     /// warnings/errors are forwarded here with their reasons — so a
     /// button that does nothing leaves a trail saying what was
     /// clicked and why nothing happened, instead of failing in

@@ -141,17 +141,17 @@
                             <TextBlock Text="{Binding Path=SelectedQuest.DescriptionText}" TextWrapping="Wrap" Opacity="0.85" />
                         </ScrollViewer>
                         <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                            <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Set Active">
-                                <local:TjMessage.Attach>[Event Click] = [Action ActivateSelectedQuest]</local:TjMessage.Attach>
+                            <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Set Active" local:TjMessage.Attach="[Event Click] = [Action ActivateSelectedQuest]">
+                                
                             </Button>
-                            <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Complete Quest" Margin="6,0,0,0">
-                                <local:TjMessage.Attach>[Event Click] = [Action CompleteSelectedQuest]</local:TjMessage.Attach>
+                            <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Complete Quest" Margin="6,0,0,0" local:TjMessage.Attach="[Event Click] = [Action CompleteSelectedQuest]">
+                                
                             </Button>
-                            <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Reset Quest" Margin="6,0,0,0">
-                                <local:TjMessage.Attach>[Event Click] = [Action ResetSelectedQuest]</local:TjMessage.Attach>
+                            <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Reset Quest" Margin="6,0,0,0" local:TjMessage.Attach="[Event Click] = [Action ResetSelectedQuest]">
+                                
                             </Button>
-                            <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Complete All in Playthrough" Margin="6,0,0,0">
-                                <local:TjMessage.Attach>[Event Click] = [Action CompleteAllQuests]</local:TjMessage.Attach>
+                            <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Complete All in Playthrough" Margin="6,0,0,0" local:TjMessage.Attach="[Event Click] = [Action CompleteAllQuests]">
+                                
                             </Button>
                         </StackPanel>
                         <TextBlock Text="Objectives" FontWeight="Bold" Margin="0,8,0,2" />
@@ -180,14 +180,14 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{Binding Path=Description}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Text="{Binding Path=ProgressText}" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" />
-                                        <Button Grid.Column="2" Height="32" Padding="0" FontSize="12" Content="−" ToolTip="One less">
-                                            <local:TjMessage.Attach>[Event Click] = [Action Decrement]</local:TjMessage.Attach>
+                                        <Button Grid.Column="2" Height="32" Padding="0" FontSize="12" Content="−" ToolTip="One less" local:TjMessage.Attach="[Event Click] = [Action Decrement]">
+                                            
                                         </Button>
-                                        <Button Grid.Column="3" Height="32" Padding="0" FontSize="12" Content="+" ToolTip="One more" Margin="2,0,0,0">
-                                            <local:TjMessage.Attach>[Event Click] = [Action Increment]</local:TjMessage.Attach>
+                                        <Button Grid.Column="3" Height="32" Padding="0" FontSize="12" Content="+" ToolTip="One more" Margin="2,0,0,0" local:TjMessage.Attach="[Event Click] = [Action Increment]">
+                                            
                                         </Button>
-                                        <Button Grid.Column="4" Height="32" Padding="6,3" FontSize="12" Content="Complete" Margin="4,0,0,0">
-                                            <local:TjMessage.Attach>[Event Click] = [Action CompleteObjective]</local:TjMessage.Attach>
+                                        <Button Grid.Column="4" Height="32" Padding="6,3" FontSize="12" Content="Complete" Margin="4,0,0,0" local:TjMessage.Attach="[Event Click] = [Action CompleteObjective]">
+                                            
                                         </Button>
                                     </Grid>
                                 </DataTemplate>
@@ -229,8 +229,8 @@
                                 </ScrollViewer>
                                 <TextBlock Text="Objectives" FontWeight="Bold" Margin="0,6,0,2" />
                                 <TextBlock Text="{Binding Path=SelectedCatalogQuest.ObjectivesText}" TextWrapping="Wrap" />
-                                <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Add Mission To Playthrough" Margin="0,8,0,0" HorizontalAlignment="Left">
-                                    <local:TjMessage.Attach>[Event Click] = [Action AddSelectedMission]</local:TjMessage.Attach>
+                                <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Add Mission To Playthrough" Margin="0,8,0,0" HorizontalAlignment="Left" local:TjMessage.Attach="[Event Click] = [Action AddSelectedMission]">
+                                    
                                 </Button>
                                 <TextBlock Text="{Binding Path=MissionStatusText}" TextWrapping="Wrap" Margin="0,6,0,0" />
                             </StackPanel>
@@ -245,14 +245,14 @@
                 <StackPanel Orientation="Horizontal">
                     <TextBox Width="260" Height="32" VerticalContentAlignment="Center"
                              Text="{Binding Path=NewLocation, UpdateSourceTrigger=PropertyChanged}" />
-                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Add Location" Margin="6,0,0,0">
-                        <local:TjMessage.Attach>[Event Click] = [Action AddLocation]</local:TjMessage.Attach>
+                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Add Location" Margin="6,0,0,0" local:TjMessage.Attach="[Event Click] = [Action AddLocation]">
+                        
                     </Button>
                 </StackPanel>
                 <ListBox ItemsSource="{Binding Path=Locations}" MaxHeight="180" Margin="0,6,0,0"
                          x:Name="LocationList" />
-                <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Remove Selected Location" Margin="0,6,0,0" HorizontalAlignment="Left">
-                    <local:TjMessage.Attach>[Event Click] = [Action RemoveLocation(LocationList.SelectedItem)]</local:TjMessage.Attach>
+                <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Remove Selected Location" Margin="0,6,0,0" HorizontalAlignment="Left" local:TjMessage.Attach="[Event Click] = [Action RemoveLocation(LocationList.SelectedItem)]">
+                    
                 </Button>
             </StackPanel>
         </Expander>
@@ -270,8 +270,8 @@
                               ItemsSource="{Binding Path=ChallengeGroups}"
                               DisplayMemberPath="Name"
                               SelectedItem="{Binding Path=SelectedChallengeGroup}" />
-                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Add" Margin="6,0,0,0">
-                        <local:TjMessage.Attach>[Event Click] = [Action AddChallenge]</local:TjMessage.Attach>
+                    <Button Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" Content="Add" Margin="6,0,0,0" local:TjMessage.Attach="[Event Click] = [Action AddChallenge]">
+                        
                     </Button>
                 </StackPanel>
                 <TextBlock Text="{Binding Path=ChallengeStatusText}" TextWrapping="Wrap" Margin="0,4,0,0" />
@@ -299,8 +299,8 @@
                         <DataGridTemplateColumn Header="Max" Width="90">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Button Height="32" Padding="6,3" FontSize="12" Content="Complete">
-                                        <local:TjMessage.Attach>[Event Click] = [Action CompleteChallenge($dataContext)]</local:TjMessage.Attach>
+                                    <Button Height="32" Padding="6,3" FontSize="12" Content="Complete" local:TjMessage.Attach="[Event Click] = [Action CompleteChallenge($dataContext)]">
+                                        
                                     </Button>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>

@@ -29,17 +29,17 @@
             <TextBlock Text="Filter" VerticalAlignment="Center" Foreground="{DynamicResource TjTextMuted}" />
             <TextBox Width="220" Height="32" Margin="6,0,0,0" VerticalAlignment="Center"
                      Text="{Binding Path=FilterText, UpdateSourceTrigger=PropertyChanged}" />
-            <Button Margin="10,0,0,0" Content="Add Weapon" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center">
-                <local:TjMessage.Attach>[Event Click] = [Action AddWeapon]</local:TjMessage.Attach>
+            <Button Margin="10,0,0,0" Content="Add Weapon" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" local:TjMessage.Attach="[Event Click] = [Action AddWeapon]">
+                
             </Button>
-            <Button Margin="6,0,0,0" Content="Add Item" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center">
-                <local:TjMessage.Attach>[Event Click] = [Action AddItem]</local:TjMessage.Attach>
+            <Button Margin="6,0,0,0" Content="Add Item" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" local:TjMessage.Attach="[Event Click] = [Action AddItem]">
+                
             </Button>
-            <Button Margin="6,0,0,0" Content="Duplicate" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center">
-                <local:TjMessage.Attach>[Event Click] = [Action DuplicateSelected]</local:TjMessage.Attach>
+            <Button Margin="6,0,0,0" Content="Duplicate" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" local:TjMessage.Attach="[Event Click] = [Action DuplicateSelected]">
+                
             </Button>
-            <Button Margin="6,0,0,0" Content="Delete" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center">
-                <local:TjMessage.Attach>[Event Click] = [Action DeleteSelected]</local:TjMessage.Attach>
+            <Button Margin="6,0,0,0" Content="Delete" Height="32" Padding="6,3" FontSize="12" VerticalAlignment="Center" local:TjMessage.Attach="[Event Click] = [Action DeleteSelected]">
+                
             </Button>
         </StackPanel>
 

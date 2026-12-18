@@ -96,8 +96,8 @@
                      Foreground="{DynamicResource TjText}" />
             <Button Content="Regenerate"
                     Margin="6,0,0,0"
-                    Padding="10,4">
-                <local:TjMessage.Attach>[Event Click] = [Action DoRegenerateGuid]</local:TjMessage.Attach>
+                    Padding="10,4" local:TjMessage.Attach="[Event Click] = [Action DoRegenerateGuid]">
+                
             </Button>
         </StackPanel>
 
@@ -120,8 +120,8 @@
                    Margin="0,12,0,4" />
         <Button Content="Clear Marketing + Training Leftovers"
                 HorizontalAlignment="Left"
-                Padding="10,4">
-            <local:TjMessage.Attach>[Event Click] = [Action DoClearInternals]</local:TjMessage.Attach>
+                Padding="10,4" local:TjMessage.Attach="[Event Click] = [Action DoClearInternals]">
+            
         </Button>
     </StackPanel>
 </UserControl>

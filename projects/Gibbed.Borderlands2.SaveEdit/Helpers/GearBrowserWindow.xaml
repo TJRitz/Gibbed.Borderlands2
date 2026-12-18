@@ -292,8 +292,8 @@
             <!-- Added 2026-12-01: community Custom Items submission. -->
             <Button Content="Submit your item →"
                     Margin="0,0,8,0"
-                    ToolTip="Share a modded item with the community catalog (opens the Borderlands2-Custom-Items repo)">
-                <local:TjMessage.Attach>SubmitCustomItem</local:TjMessage.Attach>
+                    ToolTip="Share a modded item with the community catalog (opens the Borderlands2-Custom-Items repo)" local:TjMessage.Attach="SubmitCustomItem">
+                
             </Button>
             <Button Content="Add to Backpack"
                     Command="{Binding Path=AddToBackpack}"

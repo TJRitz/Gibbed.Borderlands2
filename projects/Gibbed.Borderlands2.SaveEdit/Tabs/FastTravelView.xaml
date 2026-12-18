@@ -84,14 +84,14 @@
         </GroupBox>
         <ToolBar Name="ButtonBar"
                  DockPanel.Dock="Bottom">
-            <Button>
-                <local:TjMessage.Attach>[Event Click] = [Action VisitedCheckAll]</local:TjMessage.Attach>
+            <Button local:TjMessage.Attach="[Event Click] = [Action VisitedCheckAll]">
+                
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Check All" />
                 </StackPanel>
             </Button>
-            <Button>
-                <local:TjMessage.Attach>[Event Click] = [Action VisitedUncheckAll]</local:TjMessage.Attach>
+            <Button local:TjMessage.Attach="[Event Click] = [Action VisitedUncheckAll]">
+                
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Uncheck All" />
                 </StackPanel>
