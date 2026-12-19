@@ -76,6 +76,7 @@ namespace TJ.Borderlands.SaveEdit
                 return;
             }
 
+            ErrorLog.LogAction("HOST " + model.GetType().Name);
             object cached;
             if (_ViewCache.TryGetValue(model, out cached) == true)
             {
@@ -92,9 +93,12 @@ namespace TJ.Borderlands.SaveEdit
                         "No view could be located for " + model.GetType().Name + ".");
                 }
 
+                ErrorLog.LogAction("HOST bind " + model.GetType().Name);
                 TjViewBinder.Bind(model, view);
                 _ViewCache[model] = view;
+                ErrorLog.LogAction("HOST content " + model.GetType().Name);
                 host.Content = view;
+                ErrorLog.LogAction("HOST done " + model.GetType().Name);
             }
             catch (Exception ex)
             {

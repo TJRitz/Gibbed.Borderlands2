@@ -50,6 +50,7 @@ namespace TJ.Borderlands.SaveEdit
                     new Func<MessageBoxResult>(() => Show(text, caption, button, icon, defaultResult)));
             }
 
+            ErrorLog.LogAction("MSGBOX " + (caption ?? string.Empty) + ": " + (text == null ? string.Empty : text.Substring(0, Math.Min(80, text.Length))));
             var window = new ThemedMessageBoxWindow(text, caption, button, icon, defaultResult);
             var owner = Application.Current == null ? null : Application.Current.MainWindow;
             if (owner != null && owner.IsLoaded == true && owner != window)

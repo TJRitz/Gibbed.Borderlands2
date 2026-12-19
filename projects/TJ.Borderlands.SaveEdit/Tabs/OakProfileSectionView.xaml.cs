@@ -9,6 +9,7 @@ namespace TJ.Borderlands.SaveEdit
             this.InitializeComponent();
             this.Loaded += (s, e) =>
             {
+                ErrorLog.LogAction("SECTION loaded OakProfileSectionView");
                 var model = this.DataContext as OakProfileSectionViewModel;
                 if (model == null)
                 {
