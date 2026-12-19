@@ -2552,9 +2552,9 @@ namespace TJ.Borderlands.SaveEdit
         {
             if (this._OakSaveFile != null)
             {
-                foreach (var result in this.ReloadOakSave())
+                foreach (var oakResult in this.ReloadOakSave())
                 {
-                    yield return result;
+                    yield return oakResult;
                 }
 
                 yield break;
