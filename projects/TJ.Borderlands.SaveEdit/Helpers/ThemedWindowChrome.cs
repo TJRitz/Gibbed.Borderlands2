@@ -800,19 +800,27 @@ namespace TJ.Borderlands.SaveEdit
                     SHAppBarMessage(_AbmGetTaskbarPos, ref bar);
                     switch ((int)bar.Edge)
                     {
+                        // Leave the auto-hide reveal strip
+                        // uncovered: the window edge stops
+                        // 2px short of the screen edge on the
+                        // taskbar side instead of extending a
+                        // resize border past it, so hovering
+                        // the bottom no longer drags the
+                        // taskbar over the editor (Terry,
+                        // Dec 18 2026).
                         case _AbeBottom:
-                            cy -= 2;
+                            cy -= border + 2;
                             break;
                         case _AbeTop:
-                            y += 2;
-                            cy -= 2;
+                            y += border + 2;
+                            cy -= border + 2;
                             break;
                         case _AbeLeft:
-                            x += 2;
-                            cx -= 2;
+                            x += border + 2;
+                            cx -= border + 2;
                             break;
                         case _AbeRight:
-                            cx -= 2;
+                            cx -= border + 2;
                             break;
                     }
                 }
@@ -975,10 +983,10 @@ namespace TJ.Borderlands.SaveEdit
                             if ((state & _AbsAutohide) != 0)
                             {
                                 SHAppBarMessage(_AbmGetTaskbarPos, ref bar);
-                                int maxBottom = info.Work.Bottom + border - 2;
-                                int minTop = info.Work.Top - border + 2;
-                                int minLeft = info.Work.Left - border + 2;
-                                int maxRight = info.Work.Right + border - 2;
+                                int maxBottom = info.Work.Bottom - 2;
+                                int minTop = info.Work.Top + 2;
+                                int minLeft = info.Work.Left + 2;
+                                int maxRight = info.Work.Right - 2;
                                 switch ((int)bar.Edge)
                                 {
                                     case _AbeBottom:

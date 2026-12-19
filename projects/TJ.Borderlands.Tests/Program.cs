@@ -5774,6 +5774,10 @@ private static void RunTpsStatTests()
             Check(modsVmSrc.Contains("return this.IsOakModsGame ||") == false &&
                   modsVmSrc.Contains("GamePatchGame == GameKind.Borderlands3"),
                 "Mods Oak-game check is not self-recursive (launch StackOverflow guard)");
+            var chromeSrc = File.ReadAllText(shellRoot + "/Helpers/ThemedWindowChrome.cs");
+            Check(chromeSrc.Contains("cy -= border + 2") &&
+                  chromeSrc.Contains("int maxBottom = info.Work.Bottom - 2;"),
+                "maximized window leaves the auto-hide taskbar strip uncovered");
             var textModsSrc = File.ReadAllText(shellRoot + "/Helpers/TextMods.cs");
             var modsViewSrc = File.ReadAllText(shellRoot + "/Tabs/ModsView.xaml");
             var settingsViewSrc2 = File.ReadAllText(shellRoot + "/Tabs/SettingsView.xaml");
