@@ -163,8 +163,23 @@ Choose Cancel to show the error information.",
             }
         }
 
+        private bool _UnhandledExceptionShowing;
+
         private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
+            // Log the full exception first, and never re-enter:
+            // showing the error box runs a nested dispatcher loop,
+            // so a layout exception that re-throws inside it used
+            // to recurse through this handler until the stack blew
+            // (Borderlands 3 Character panel, Dec 19 2026).
+            ErrorLog.Log("Unhandled exception", e.Exception);
+            if (this._UnhandledExceptionShowing == true)
+            {
+                e.Handled = true;
+                return;
+            }
+            this._UnhandledExceptionShowing = true;
+            e.Handled = true;
             Application.Current.Dispatcher.Invoke(() =>
             {
                 // Guard the error box itself: if showing it throws (e.g. the
