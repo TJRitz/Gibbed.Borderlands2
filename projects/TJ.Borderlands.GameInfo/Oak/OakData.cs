@@ -128,22 +128,26 @@ namespace TJ.Borderlands.GameInfo.Oak
                 return "Unknown Slot";
             }
 
-            if (slotPath.IndexOf("BPInvSlot_Weapon1", StringComparison.Ordinal) >= 0) return "Weapon 1";
-            if (slotPath.IndexOf("BPInvSlot_Weapon2", StringComparison.Ordinal) >= 0) return "Weapon 2";
-            if (slotPath.IndexOf("BPInvSlot_Weapon3", StringComparison.Ordinal) >= 0) return "Weapon 3";
-            if (slotPath.IndexOf("BPInvSlot_Weapon4", StringComparison.Ordinal) >= 0) return "Weapon 4";
-            if (slotPath.IndexOf("BPInvSlot_Shield", StringComparison.Ordinal) >= 0) return "Shield";
-            if (slotPath.IndexOf("BPInvSlot_GrenadeMod", StringComparison.Ordinal) >= 0) return "Grenade Mod";
-            if (slotPath.IndexOf("BPInvSlot_ClassMod", StringComparison.Ordinal) >= 0) return "Class Mod";
-            if (slotPath.IndexOf("BPInvSlot_Artifact", StringComparison.Ordinal) >= 0) return "Artifact";
-            if (slotPath.IndexOf("BPInvSlot_Spell2", StringComparison.Ordinal) >= 0) return "Second Spell";
-            if (slotPath.IndexOf("BPInvSlot_Spell", StringComparison.Ordinal) >= 0) return "Spell";
-            if (slotPath.IndexOf("BPInvSlot_Melee", StringComparison.Ordinal) >= 0) return "Melee";
-            if (slotPath.IndexOf("BPInvSlot_Armor", StringComparison.Ordinal) >= 0) return "Armor";
-            if (slotPath.IndexOf("BPInvSlot_Pauldron", StringComparison.Ordinal) >= 0) return "Armor";
-            if (slotPath.IndexOf("BPInvSlot_Amulet", StringComparison.Ordinal) >= 0) return "Amulet";
-            if (slotPath.IndexOf("BPInvSlot_Ring1", StringComparison.Ordinal) >= 0) return "Ring 1";
-            if (slotPath.IndexOf("BPInvSlot_Ring2", StringComparison.Ordinal) >= 0) return "Ring 2";
+            if (slotPath.IndexOf("Weapon1", StringComparison.Ordinal) >= 0) return "Weapon 1";
+            if (slotPath.IndexOf("Weapon2", StringComparison.Ordinal) >= 0) return "Weapon 2";
+            if (slotPath.IndexOf("Weapon3", StringComparison.Ordinal) >= 0) return "Weapon 3";
+            if (slotPath.IndexOf("Weapon4", StringComparison.Ordinal) >= 0) return "Weapon 4";
+            if (slotPath.IndexOf("Shield", StringComparison.Ordinal) >= 0) return "Shield";
+            if (slotPath.IndexOf("GrenadeMod", StringComparison.Ordinal) >= 0) return "Grenade Mod";
+            if (slotPath.IndexOf("ClassMod", StringComparison.Ordinal) >= 0) return "Class Mod";
+            if (slotPath.IndexOf("Artifact", StringComparison.Ordinal) >= 0) return "Artifact";
+            if (slotPath.IndexOf("SecondSpell", StringComparison.Ordinal) >= 0) return "Second Spell";
+            if (slotPath.IndexOf("Spell2", StringComparison.Ordinal) >= 0) return "Second Spell";
+            if (slotPath.IndexOf("Spell", StringComparison.Ordinal) >= 0) return "Spell";
+            if (slotPath.IndexOf("Melee", StringComparison.Ordinal) >= 0) return "Melee";
+            if (slotPath.IndexOf("Armor", StringComparison.Ordinal) >= 0) return "Armor";
+            if (slotPath.IndexOf("Pauldron", StringComparison.Ordinal) >= 0) return "Armor";
+            if (slotPath.IndexOf("Amulet", StringComparison.Ordinal) >= 0) return "Amulet";
+            if (slotPath.IndexOf("Ring_1", StringComparison.Ordinal) >= 0) return "Ring 1";
+            if (slotPath.IndexOf("Ring_2", StringComparison.Ordinal) >= 0) return "Ring 2";
+            if (slotPath.IndexOf("Ring1", StringComparison.Ordinal) >= 0) return "Ring 1";
+            if (slotPath.IndexOf("Ring2", StringComparison.Ordinal) >= 0) return "Ring 2";
+            if (slotPath.IndexOf("Ward", StringComparison.Ordinal) >= 0) return "Ward";
 
             return LastPathSegment(slotPath);
         }

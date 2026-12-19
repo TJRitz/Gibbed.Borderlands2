@@ -296,7 +296,7 @@ namespace TJ.Borderlands.SaveEdit
             this.NotifyOfPropertyChange(nameof(HeroAttunement));
             this.AspectText = this._IsWonderlands == true &&
                               string.IsNullOrEmpty(save.HeroAspectPath) == false
-                ? "Aspect / Backstory: " + save.HeroAspectPath
+                ? "Aspect / Backstory: " + AspectDisplayName(save.HeroAspectPath)
                 : string.Empty;
 
             var hours = save.TimePlayedSeconds / 3600;
@@ -328,6 +328,16 @@ namespace TJ.Borderlands.SaveEdit
                     }
                 }
             }
+        }
+
+        private static string AspectDisplayName(string path)
+        {
+            var segment = path;
+            int slash = segment.LastIndexOf('/');
+            if (slash >= 0) segment = segment.Substring(slash + 1);
+            int dot = segment.IndexOf('.');
+            if (dot >= 0) segment = segment.Substring(0, dot);
+            return segment.Replace('_', ' ');
         }
 
         public void ClearData()

@@ -2733,16 +2733,20 @@ namespace TJ.Borderlands.SaveEdit
             if (oakSave.Game != TJ.Borderlands.SaveFormats.OakGame.Borderlands3 &&
                 oakSave.Game != TJ.Borderlands.SaveFormats.OakGame.Wonderlands)
             {
-                throw new InvalidOperationException(
+                ThemedMessageBox.Show(
                     "This GVAS save class (" + oakSave.SaveClassName +
-                    ") is not a Borderlands 3 or Wonderlands character or profile I recognize, so I will not guess at it.");
+                    ") is not a Borderlands 3 or Wonderlands character or profile I recognize, so I will not guess at it.",
+                    "Save Not Recognized", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
             }
 
             if (oakSave.IsHeaderOnly == true)
             {
-                throw new InvalidOperationException(
+                ThemedMessageBox.Show(
                     "This " + GameModules.For(OakKindFor(oakSave.Game)).DisplayName +
-                    " file is only a header stub with no character data in it. Start that character in game first, then open the save it writes.");
+                    " file is only a header stub with no character data in it. Start that character in game first, then open the save it writes.",
+                    "Character Not Started Yet", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
             }
 
             if (SettingsViewModel.CurrentAutoBackupOnOpen == true)

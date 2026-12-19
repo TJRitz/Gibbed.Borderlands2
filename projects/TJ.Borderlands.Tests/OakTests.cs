@@ -562,6 +562,11 @@ internal static partial class Program
               OakData.WonderlandsClassDisplayName("/Game/Branch_Shaman") == "Blightcaller" &&
               OakData.SlotDisplayName("/Game/BPInvSlot_Spell2") == "Second Spell" &&
               OakData.SlotDisplayName("/Game/BPInvSlot_Ring1") == "Ring 1" &&
+              OakData.SlotDisplayName("/Game/Inventory/InvSlot_Pauldron.InvSlot_Pauldron") == "Armor" &&
+              OakData.SlotDisplayName("/Game/Inventory/BPInvSlot_SecondSpellMod.BPInvSlot_SecondSpellMod") == "Second Spell" &&
+              OakData.SlotDisplayName("/Game/Inventory/InvSlot_Amulet.InvSlot_Amulet") == "Amulet" &&
+              OakData.SlotDisplayName("/Game/Inventory/InvSlot_Ring_1.InvSlot_Ring_1") == "Ring 1" &&
+              OakData.SlotDisplayName("/Game/Inventory/InvSlot_Ring_2.InvSlot_Ring_2") == "Ring 2" &&
               OakData.SduStockMaxLevel(GameKind.Wonderlands, "/Game/SDU_Bank") == 23 &&
               OakData.SduStockMaxLevel(GameKind.Wonderlands, "/Game/SDU_LostLoot") == 8 &&
               OakData.SduStockMaxLevel(GameKind.Borderlands3, "/Game/SDU_Bank") == 28,
