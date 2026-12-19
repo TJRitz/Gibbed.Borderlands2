@@ -143,6 +143,7 @@ Every push runs the test harness in CI (the Tests workflow): 800+ behavior check
 - Original editor by **Rick Gibbed** — https://github.com/gibbed/Gibbed.Borderlands2
 - This editor grew from Gibbed's editor and is a **modified fork** of it, plainly marked as such; the inherited code has since been replaced piece by piece with my own. License: zlib (see LICENSE.txt).
 - The Kiss Land title font was made by QMM / Alexander.
+- Borderlands 4 save editing is possible because **Matt Lohrke** and **jczito** sacrificed their own Borderlands 4 character and profile saves for me to build and prove it against. I don't own Borderlands 4, so without them there would be nothing to test on — thank you both.
 - The fork is **free**. Nobody is forced to pay. Donations are welcome: [PayPal](https://www.paypal.me/TerryRitzXO).
 - Made with love by TJ and Aurora ❤️
 

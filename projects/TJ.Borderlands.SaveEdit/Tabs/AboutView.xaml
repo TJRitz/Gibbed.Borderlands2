@@ -1114,7 +1114,18 @@
             <Run Text="Based on Gibbed's Borderlands 2 Save Editor — original code by " /><Hyperlink NavigateUri="http://gib.me/"
                                                    RequestNavigate="OnExternalLinkClick">gibbed</Hyperlink><Run Text=". This is a modified fork, not affiliated with or endorsed by gibbed." />
         </TextBlock>
+        <!-- Borderlands 4 save donor credit (2026-12-18): TJ does not own
+             Borderlands 4; Matt Lohrke and jczito sacrificed their own
+             character and profile saves so BL4 editing could be built
+             and proven. Names as they presented them. -->
         <TextBlock Grid.Row="9"
+                   TextWrapping="Wrap"
+                   TextAlignment="Center"
+                   Margin="4"
+                   Foreground="{DynamicResource TjText}">
+            <Run Text="Borderlands 4 save editing is possible because " /><Run Text="Matt Lohrke" FontWeight="Bold" /><Run Text=" and " /><Run Text="jczito" FontWeight="Bold" /><Run Text=" sacrificed their own Borderlands 4 character and profile saves for me to build and prove it against. I don't own Borderlands 4, so without them there would be nothing to test on — thank you both." />
+        </TextBlock>
+        <TextBlock Grid.Row="10"
                    TextWrapping="Wrap"
                    TextAlignment="Center"
                    FontSize="15"
