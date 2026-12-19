@@ -5761,8 +5761,8 @@ private static void RunTpsStatTests()
             var badThemeMerge = false;
             foreach (var themeFile in themeFiles)
             {
-                var themeSrc = File.ReadAllText(themeFile);
-                if (themeSrc.Contains(";component/Themes/TjThemeStyles.xaml"))
+                var paletteSrc = File.ReadAllText(themeFile);
+                if (paletteSrc.Contains(";component/Themes/TjThemeStyles.xaml"))
                 {
                     badThemeMerge = true;
                 }
