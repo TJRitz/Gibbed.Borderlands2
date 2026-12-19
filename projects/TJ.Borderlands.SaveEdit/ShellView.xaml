@@ -148,7 +148,7 @@
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Open Profile" VerticalAlignment="Center" />
                 </StackPanel>
-                <Button.ToolTip>Open profile.bin (Badass Rank / Tokens)</Button.ToolTip>
+                <Button.ToolTip>Open Profile</Button.ToolTip>
             </Button>
             <Button IsEnabled="{Binding Path=CanWriteSave}" local:TjMessage.Attach="[Event Click] = [Action WriteSave]">
                 
@@ -182,12 +182,12 @@
                 </StackPanel>
                 <Button.ToolTip>Save to the next free slot and remove the old one</Button.ToolTip>
             </Button>
-            <Button IsEnabled="{Binding Path=ProfilePath, Converter={StaticResource NullToBooleanConverter1}, ConverterParameter=true}" local:TjMessage.Attach="[Event Click] = [Action WriteProfile]">
+            <Button IsEnabled="{Binding Path=CanWriteProfile}" local:TjMessage.Attach="[Event Click] = [Action WriteProfile]">
                 
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Save Profile" VerticalAlignment="Center" />
                 </StackPanel>
-                <Button.ToolTip>Save profile.bin</Button.ToolTip>
+                <Button.ToolTip>Save Profile</Button.ToolTip>
             </Button>
             <!-- Added 2026-11-29: section picker in the top bar. Picks the
                  section to show; replaces the crowded tab strip. Always
@@ -297,6 +297,7 @@
                 <ComboBoxItem Content="Borderlands 1" />
                 <ComboBoxItem Content="Borderlands 2" />
                 <ComboBoxItem Content="The Pre-Sequel" />
+                <ComboBoxItem Content="Borderlands 3" />
             </ComboBox>
             <!-- Borderlands 1 edition picker (Terry, Dec 6, 2026):
                  beside the game picker, visible only while
@@ -600,7 +601,7 @@
                         Visibility="{Binding Path=IsProfileSectionActive, Converter={StaticResource BooleanToVisibilityConverter1}}">
                 <TextBlock VerticalAlignment="Center"
                            Margin="0,0,8,0"
-                           Text="{Binding Path=ProfilePath, TargetNullValue='choose profile bin here'}" />
+                           Text="{Binding Path=ProfileHeaderText}" />
                 <Button local:TjMessage.Attach="[Event Click] = [Action ReadProfile]">
                     
                     <TextBlock Text="Browse" VerticalAlignment="Center" />

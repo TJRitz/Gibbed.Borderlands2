@@ -1,8 +1,10 @@
 // Phase 1 (unified editor, TJRitz fork): item-code prefixes per
-// game. BL2(...) codes are Borderlands 2, BLOZ(...) codes are The
-// Pre-Sequel. Encoding always writes the active game's prefix;
-// decoding accepts only the active game's prefix and can name the
-// other game when a foreign code is pasted, instead of a bare
+// game. BL1(...) codes are Borderlands 1, BL2(...) codes are
+// Borderlands 2, BLOZ(...) codes are The Pre-Sequel and BL3(...)
+// codes are Borderlands 3 (the community interchange format).
+// Encoding always writes the active game's prefix; decoding
+// accepts only the active game's prefix and can name the other
+// game when a foreign code is pasted, instead of a bare
 // "no codes found".
 
 using System.Text.RegularExpressions;
@@ -11,19 +13,31 @@ namespace TJ.Borderlands.SaveEdit.Games
 {
     internal static class GameCodes
     {
-        private static readonly Regex _Bl2Signature =
-            new Regex(@"BL2\((?<data>(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?)\)",
-                      RegexOptions.CultureInvariant);
+        private static Regex Signature(string prefix)
+        {
+            return new Regex(
+                Regex.Escape(prefix) +
+                @"(?<data>(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?)\)",
+                RegexOptions.CultureInvariant);
+        }
 
-        private static readonly Regex _BlozSignature =
-            new Regex(@"BLOZ\((?<data>(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?)\)",
-                      RegexOptions.CultureInvariant);
+        private static readonly System.Collections.Generic.Dictionary<
+            TJ.Borderlands.GameInfo.GameKind, Regex> _Signatures =
+            new System.Collections.Generic.Dictionary<
+                TJ.Borderlands.GameInfo.GameKind, Regex>
+            {
+                { TJ.Borderlands.GameInfo.GameKind.Borderlands1, Signature("BL1(") },
+                { TJ.Borderlands.GameInfo.GameKind.Borderlands2, Signature("BL2(") },
+                { TJ.Borderlands.GameInfo.GameKind.PreSequel, Signature("BLOZ(") },
+                { TJ.Borderlands.GameInfo.GameKind.Borderlands3, Signature("BL3(") },
+            };
 
         public static Regex SignatureForCurrent()
         {
-            return GameModules.Current.Kind == TJ.Borderlands.GameInfo.GameKind.PreSequel
-                       ? _BlozSignature
-                       : _Bl2Signature;
+            Regex signature;
+            return _Signatures.TryGetValue(GameModules.Current.Kind, out signature) == true
+                       ? signature
+                       : _Signatures[TJ.Borderlands.GameInfo.GameKind.Borderlands2];
         }
 
         // Returns the display name of the other game when the text
@@ -44,10 +58,9 @@ namespace TJ.Borderlands.SaveEdit.Games
                     continue;
                 }
 
-                var signature = module.Kind == TJ.Borderlands.GameInfo.GameKind.PreSequel
-                                    ? _BlozSignature
-                                    : _Bl2Signature;
-                if (signature.IsMatch(text) == true)
+                Regex signature;
+                if (_Signatures.TryGetValue(module.Kind, out signature) == true &&
+                    signature.IsMatch(text) == true)
                 {
                     return module.DisplayName;
                 }

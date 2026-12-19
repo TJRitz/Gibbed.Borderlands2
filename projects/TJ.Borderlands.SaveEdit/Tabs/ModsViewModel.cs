@@ -34,6 +34,11 @@ namespace TJ.Borderlands.SaveEdit
         {
             get
             {
+                if (this.GamePatchGame == GameKind.Borderlands3)
+                {
+                    return "Borderlands 3 Game Patches, Text Mods and SDK Mods do not apply in this editor yet. Nothing on this page will touch Borderlands3.exe while Borderlands 3 is the active game.";
+                }
+
                 if (this.GamePatchGame == GameKind.Borderlands1)
                 {
                     if (this._Bl1ConsoleIniFound == false)
@@ -94,7 +99,8 @@ namespace TJ.Borderlands.SaveEdit
 
         // Which game this card is showing, in release order
         // (0 = Borderlands 1, 1 = Borderlands 2, 2 = The
-        // Pre-Sequel). Defaults to the game of the open save.
+        // Pre-Sequel, 3 = Borderlands 3). Defaults to the game
+        // of the open save.
         // Borderlands 1 patches are INI-only (console key,
         // startup movies, Enhanced launcher); the byte-patch
         // rows below belong to Borderlands 2 / The Pre-Sequel.
@@ -110,7 +116,8 @@ namespace TJ.Borderlands.SaveEdit
         private static int ToolbarGameIndex()
         {
             return GameModules.Current.Kind == GameKind.Borderlands1 ? 0 :
-                GameModules.Current.Kind == GameKind.PreSequel ? 2 : 1;
+                GameModules.Current.Kind == GameKind.PreSequel ? 2 :
+                GameModules.Current.Kind == GameKind.Borderlands3 ? 3 : 1;
         }
 
         public int GamePatchGameIndex
@@ -146,6 +153,8 @@ namespace TJ.Borderlands.SaveEdit
                             (string.IsNullOrEmpty(this.GameExePath) == false
                                 ? " — " + this.GameExePath
                                 : " — exe not found yet");
+                    case GameKind.Borderlands3:
+                        return "Borderlands 3: Game Patches, Text Mods and SDK Mods do not apply in this editor yet — nothing here patches Borderlands3.exe.";
                     default:
                         return "Patching: Borderlands 2" +
                             (string.IsNullOrEmpty(this.GameExePath) == false
@@ -168,6 +177,8 @@ namespace TJ.Borderlands.SaveEdit
             this.NotifyOfPropertyChange(nameof(TextModsBl1Visibility));
             this.NotifyOfPropertyChange(nameof(SdkNormalVisibility));
             this.NotifyOfPropertyChange(nameof(SdkBl1Visibility));
+            this.NotifyOfPropertyChange(nameof(OakModsVisibility));
+            this.NotifyOfPropertyChange(nameof(ModsCardsVisibility));
             this.InitializeGamePatch();
             this.EnsureTextModsLoaded();
             this.EnsureSdkModsLoaded();
@@ -202,6 +213,8 @@ namespace TJ.Borderlands.SaveEdit
                         return GameKind.Borderlands1;
                     case 2:
                         return GameKind.PreSequel;
+                    case 3:
+                        return GameKind.Borderlands3;
                     default:
                         return GameKind.Borderlands2;
                 }
@@ -220,6 +233,8 @@ namespace TJ.Borderlands.SaveEdit
                             : "Borderlands.exe";
                     case GameKind.PreSequel:
                         return "BorderlandsPreSequel.exe";
+                    case GameKind.Borderlands3:
+                        return "Borderlands3.exe";
                     default:
                         return "Borderlands2.exe";
                 }
@@ -230,7 +245,33 @@ namespace TJ.Borderlands.SaveEdit
         {
             get
             {
-                return this.GamePatchGame == GameKind.Borderlands1
+                return this.GamePatchGame == GameKind.Borderlands1 ||
+                       this.GamePatchGame == GameKind.Borderlands3
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
+        }
+
+        // Borderlands 3 (2026-12-18): the Mods cards below
+        // are Borderlands 1 / 2 / Pre-Sequel systems. While
+        // Borderlands 3 is active they hide entirely and one
+        // plain card says so, instead of showing Borderlands 2
+        // patches under a Borderlands 3 toolbar selection.
+        public Visibility OakModsVisibility
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.Borderlands3
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
+        public Visibility ModsCardsVisibility
+        {
+            get
+            {
+                return this.GamePatchGame == GameKind.Borderlands3
                     ? Visibility.Collapsed
                     : Visibility.Visible;
             }
@@ -1011,6 +1052,11 @@ namespace TJ.Borderlands.SaveEdit
         // current patch state.
         private void InitializeGamePatch()
         {
+            if (this.GamePatchGame == GameKind.Borderlands3)
+            {
+                return;
+            }
+
             if (this.GamePatchGame == GameKind.Borderlands1)
             {
                 this.RefreshBl1StateInternal();
@@ -1053,12 +1099,18 @@ namespace TJ.Borderlands.SaveEdit
                     return this._Bl1ExePath ?? "";
                 }
 
+                if (this.GamePatchGame == GameKind.Borderlands3)
+                {
+                    return "";
+                }
+
                 return SettingsViewModel.CurrentGameExePath(this.GamePatchGame);
             }
 
             set
             {
-                if (this.GamePatchGame == GameKind.Borderlands1)
+                if (this.GamePatchGame == GameKind.Borderlands1 ||
+                    this.GamePatchGame == GameKind.Borderlands3)
                 {
                     return;
                 }
@@ -1698,7 +1750,8 @@ namespace TJ.Borderlands.SaveEdit
 
         public void BrowseForGameExe()
         {
-            if (this.GamePatchGame == GameKind.Borderlands1)
+            if (this.GamePatchGame == GameKind.Borderlands1 ||
+                this.GamePatchGame == GameKind.Borderlands3)
             {
                 return;
             }
@@ -1734,6 +1787,11 @@ namespace TJ.Borderlands.SaveEdit
 
         public void RefreshGamePatchState()
         {
+            if (this.GamePatchGame == GameKind.Borderlands3)
+            {
+                return;
+            }
+
             if (this.GamePatchGame == GameKind.Borderlands1)
             {
                 this.RefreshBl1StateInternal();
@@ -1764,6 +1822,11 @@ namespace TJ.Borderlands.SaveEdit
 
         private void RefreshGamePatchStateInternal()
         {
+            if (this.GamePatchGame == GameKind.Borderlands3)
+            {
+                return;
+            }
+
             // Borderlands 1 never reaches the byte-patch state
             // reads below; its rows refresh from the INI state.
             if (this.GamePatchGame == GameKind.Borderlands1)
@@ -3020,7 +3083,8 @@ namespace TJ.Borderlands.SaveEdit
         {
             get
             {
-                return this.GamePatchGame == GameKind.Borderlands1
+                return this.GamePatchGame == GameKind.Borderlands1 ||
+                       this.GamePatchGame == GameKind.Borderlands3
                     ? Visibility.Collapsed
                     : Visibility.Visible;
             }
@@ -3185,6 +3249,11 @@ namespace TJ.Borderlands.SaveEdit
         private void EnsureTextModsLoaded()
         {
             this._TextModsLoaded = true;
+            if (this.GamePatchGame == GameKind.Borderlands3)
+            {
+                return;
+            }
+
             if (this.GamePatchGame == GameKind.Borderlands1)
             {
                 this.ShowBl1TextModsCard();
@@ -3925,7 +3994,12 @@ namespace TJ.Borderlands.SaveEdit
         // format); BL1 adds its install/manage block above.
         public Visibility SdkNormalVisibility
         {
-            get { return Visibility.Visible; }
+            get
+            {
+                return this.GamePatchGame == GameKind.Borderlands3
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
         }
 
         public Visibility SdkBl1Visibility
@@ -4452,7 +4526,8 @@ namespace TJ.Borderlands.SaveEdit
         {
             get
             {
-                return this.GamePatchGame == GameKind.Borderlands1
+                return this.GamePatchGame == GameKind.Borderlands1 ||
+                       this.GamePatchGame == GameKind.Borderlands3
                     ? Visibility.Collapsed
                     : Visibility.Visible;
             }
@@ -4938,6 +5013,11 @@ namespace TJ.Borderlands.SaveEdit
         private void EnsureSdkModsLoaded()
         {
             this._SdkLoaded = true;
+            if (this.GamePatchGame == GameKind.Borderlands3)
+            {
+                return;
+            }
+
             var root = this.ResolveSdkRoot(this.GamePatchGame);
             List<SdkModInfo> cached;
             if (root != null && this._SdkModsCache.TryGetValue(root, out cached) == true)

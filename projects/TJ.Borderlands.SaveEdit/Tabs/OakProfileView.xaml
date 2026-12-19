@@ -1,0 +1,83 @@
+<UserControl x:Class="TJ.Borderlands.SaveEdit.OakProfileView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:TJ.Borderlands.SaveEdit"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="480">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background" Value="#121212" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <StackPanel Margin="4">
+        <TextBlock Text="{Binding Path=ProfileStatus}" TextWrapping="Wrap" Margin="0,0,0,6" />
+        <TextBlock Text="{Binding Path=ProfilePath}" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TjTextMuted}" />
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Open Borderlands 3 Profile" Padding="8,4" local:TjMessage.Attach="[Event Click] = [Action OpenOakProfile]" />
+            <Button Content="Save Profile" Padding="8,4" Margin="8,0,0,0" IsEnabled="{Binding Path=CanEditProfile}" local:TjMessage.Attach="[Event Click] = [Action SaveOakProfile]" />
+        </StackPanel>
+        <Expander Header="Keys" IsExpanded="True" Margin="0,2,0,2">
+            <Grid Margin="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="180" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Label Grid.Row="0" Grid.Column="0" Content="Golden Keys" />
+                <local:TjIntegerUpDown Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="2147483647" IsEnabled="{Binding Path=CanEditProfile}" Value="{Binding Path=GoldenKeys, UpdateSourceTrigger=PropertyChanged}" />
+                <Label Grid.Row="0" Grid.Column="2" Content="Diamond Keys" />
+                <local:TjIntegerUpDown Grid.Row="0" Grid.Column="3" Minimum="0" Maximum="2147483647" IsEnabled="{Binding Path=CanEditProfile}" Value="{Binding Path=DiamondKeys, UpdateSourceTrigger=PropertyChanged}" />
+                <Label Grid.Row="1" Grid.Column="0" Content="Vault Card 1 Keys" />
+                <local:TjIntegerUpDown Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="2147483647" IsEnabled="{Binding Path=CanEditProfile}" Value="{Binding Path=VaultCard1Keys, UpdateSourceTrigger=PropertyChanged}" />
+                <Label Grid.Row="1" Grid.Column="2" Content="Vault Card 2 Keys" />
+                <local:TjIntegerUpDown Grid.Row="1" Grid.Column="3" Minimum="0" Maximum="2147483647" IsEnabled="{Binding Path=CanEditProfile}" Value="{Binding Path=VaultCard2Keys, UpdateSourceTrigger=PropertyChanged}" />
+                <Label Grid.Row="2" Grid.Column="0" Content="Vault Card 3 Keys" />
+                <local:TjIntegerUpDown Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="2147483647" IsEnabled="{Binding Path=CanEditProfile}" Value="{Binding Path=VaultCard3Keys, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+        </Expander>
+        <Expander Header="Guardian Rank" IsExpanded="True" Margin="0,2,0,2">
+            <StackPanel Margin="4">
+                <TextBlock Text="{Binding Path=GuardianText}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Available Tokens" Width="220" />
+                    <local:TjIntegerUpDown Width="180" Minimum="0" Maximum="2147483647" IsEnabled="{Binding Path=CanEditProfile}" Value="{Binding Path=GuardianAvailableTokens, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Content="Fix Guardian Rank" Padding="8,4" Margin="8,0,0,0" IsEnabled="{Binding Path=CanEditProfile}" local:TjMessage.Attach="[Event Click] = [Action FixGuardianRank]" />
+                </StackPanel>
+                <TextBlock Text="Borderlands 3 copies Guardian Rank between your profile and each character. If one side is zeroed, the game can copy the other side back over it, so check the character you play after changing rank here."
+                           TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource TjTextMuted}" />
+            </StackPanel>
+        </Expander>
+        <Expander Header="Vault Card Chests" IsExpanded="True" Margin="0,2,0,2">
+            <DataGrid ItemsSource="{Binding Path=VaultCardRows}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" MaxHeight="220">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Vault Card" Binding="{Binding Path=DisplayName}" IsReadOnly="True" Width="260" />
+                    <DataGridTextColumn Header="Unopened Chests" Binding="{Binding Path=Chests, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource TjGridEditingTextBoxStyle}" Width="160" />
+                    <DataGridTextColumn Header="Progress" Binding="{Binding Path=ExperienceText}" IsReadOnly="True" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Expander>
+        <Expander Header="Bank And Lost Loot" IsExpanded="True" Margin="0,2,0,2">
+            <StackPanel Margin="4">
+                <TextBlock Text="{Binding Path=BankText}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <DataGrid ItemsSource="{Binding Path=SduRows}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" MaxHeight="240">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Profile SDU" Binding="{Binding Path=DisplayName}" IsReadOnly="True" Width="260" />
+                        <DataGridTextColumn Header="Level" Binding="{Binding Path=Level, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource TjGridEditingTextBoxStyle}" Width="110" />
+                        <DataGridTextColumn Header="Stock Limit" Binding="{Binding Path=StockMaxText}" IsReadOnly="True" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Expander>
+        <TextBlock Text="Saving backs the original profile up automatically before it writes. You do not have to copy profile.sav yourself first."
+                   TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource TjTextMuted}" />
+    </StackPanel>
+</UserControl>

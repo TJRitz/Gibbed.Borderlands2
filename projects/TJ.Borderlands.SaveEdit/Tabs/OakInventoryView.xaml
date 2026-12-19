@@ -1,0 +1,39 @@
+<UserControl x:Class="TJ.Borderlands.SaveEdit.OakInventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:TJ.Borderlands.SaveEdit"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="480">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background" Value="#121212" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <StackPanel Margin="4">
+        <TextBlock Text="{Binding Path=SummaryText}" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <Expander Header="Equipped Slots" IsExpanded="True" Margin="0,2,0,2">
+            <DataGrid ItemsSource="{Binding Path=EquippedSlots}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" MaxHeight="280">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Slot" Binding="{Binding Path=SlotName}" IsReadOnly="True" Width="220" />
+                    <DataGridTextColumn Header="Equipped Item" Binding="{Binding Path=ItemText}" IsReadOnly="True" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Expander>
+        <Expander Header="Character SDUs" IsExpanded="True" Margin="0,2,0,2">
+            <StackPanel>
+                <TextBlock Text="Levels past the stock max are modded. I show them as stored and never clamp them down behind your back."
+                           TextWrapping="Wrap" Margin="0,0,0,6" Foreground="{DynamicResource TjTextMuted}" />
+                <DataGrid ItemsSource="{Binding Path=SduRows}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" MaxHeight="340">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="SDU" Binding="{Binding Path=DisplayName}" IsReadOnly="True" Width="260" />
+                        <DataGridTextColumn Header="Level" Binding="{Binding Path=Level, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource TjGridEditingTextBoxStyle}" Width="110" />
+                        <DataGridTextColumn Header="Stock Limit" Binding="{Binding Path=StockMaxText}" IsReadOnly="True" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+</UserControl>

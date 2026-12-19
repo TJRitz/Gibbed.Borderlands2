@@ -1218,9 +1218,18 @@ namespace TJ.Borderlands.SaveEdit
         public static string CurrentGameExePath(GameKind game)
         {
             EnsureLoaded();
-            return game == GameKind.PreSequel
-                ? _PreSequelExePath
-                : _Borderlands2ExePath;
+            // Only Borderlands 2 and The Pre-Sequel remember an
+            // exe path for Game Patches. Borderlands 1 and
+            // Borderlands 3 must never read the Borderlands 2
+            // path back as if it were theirs.
+            if (game == GameKind.PreSequel)
+            {
+                return _PreSequelExePath;
+            }
+
+            return game == GameKind.Borderlands2
+                ? _Borderlands2ExePath
+                : "";
         }
 
         public static void SetGameExePath(GameKind game, string path)
@@ -1229,6 +1238,12 @@ namespace TJ.Borderlands.SaveEdit
             if (path == null)
             {
                 path = "";
+            }
+
+            if (game != GameKind.Borderlands2 &&
+                game != GameKind.PreSequel)
+            {
+                return;
             }
 
             if (game == GameKind.PreSequel)

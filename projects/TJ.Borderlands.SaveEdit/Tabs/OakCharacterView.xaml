@@ -1,0 +1,61 @@
+<UserControl x:Class="TJ.Borderlands.SaveEdit.OakCharacterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:TJ.Borderlands.SaveEdit"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="480">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background" Value="#121212" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <StackPanel Margin="4">
+        <TextBlock Text="{Binding Path=ClassText}" FontWeight="Bold" Margin="0,0,0,2" />
+        <TextBlock Text="{Binding Path=SaveIdentityText}" Margin="0,0,0,8" TextWrapping="Wrap" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="190" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="190" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Label Grid.Row="0" Grid.Column="0" Content="Character Name" />
+            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Path=CharacterName, UpdateSourceTrigger=PropertyChanged}" />
+            <Label Grid.Row="0" Grid.Column="2" Content="Level" />
+            <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding Path=LevelText}" VerticalAlignment="Center" />
+            <Label Grid.Row="1" Grid.Column="0" Content="Experience Points" />
+            <local:TjIntegerUpDown Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="2147483647" Value="{Binding Path=Experience, UpdateSourceTrigger=PropertyChanged}" />
+            <Label Grid.Row="1" Grid.Column="2" Content="Unspent Skill Points" />
+            <local:TjIntegerUpDown Grid.Row="1" Grid.Column="3" Minimum="0" Maximum="100000" Value="{Binding Path=AbilityPoints, UpdateSourceTrigger=PropertyChanged}" />
+            <Label Grid.Row="2" Grid.Column="0" Content="Spent Skill Points" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding Path=SpentAbilityPointsText}" VerticalAlignment="Center" />
+        </Grid>
+        <Expander Header="Currency" IsExpanded="True" Margin="0,10,0,2">
+            <StackPanel Margin="4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Money" />
+                    <local:TjIntegerUpDown Grid.Column="1" Minimum="0" Maximum="2147483647" Value="{Binding Path=Money, UpdateSourceTrigger=PropertyChanged}" />
+                    <Label Grid.Column="2" Content="Eridium" />
+                    <local:TjIntegerUpDown Grid.Column="3" Minimum="0" Maximum="2147483647" Value="{Binding Path=Eridium, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+                <TextBlock Text="Very large balances are shown and kept exactly as stored. Saving backs your original save up automatically before it writes, so you do not have to copy the save folder yourself."
+                           Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TjTextMuted}" />
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+</UserControl>

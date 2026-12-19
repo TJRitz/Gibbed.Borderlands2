@@ -90,6 +90,16 @@
                            FontWeight="Bold"
                            Foreground="{DynamicResource TjText}" />
             </Border>
+            <Border Style="{StaticResource ModsCardStyle}"
+                    Visibility="{Binding Path=OakModsVisibility}">
+                <StackPanel>
+                    <TextBlock Text="Borderlands 3 Mods"
+                               Style="{StaticResource ModsCardHeadingStyle}" />
+                    <TextBlock Text="Game Patches, Text Mods and SDK Mods for Borderlands 3 do not apply in this editor yet. I will not show you Borderlands 2 patches under a Borderlands 3 selection, and nothing on this page touches Borderlands3.exe. Your Borderlands 3 saves, currency and profile edit in the Character, Inventory, Progress and Profile sections."
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TjText}" />
+                </StackPanel>
+            </Border>
             <!-- Added 2026-12-01 (TJRitz fork): Game Patches. The
                  editor patches the game exe itself (the sanity
                  check first, the in-game console below it), so
@@ -97,7 +107,8 @@
                  and text mods run without OpenBLCMM or the Hex
                  Multitool. A timestamped backup is always made
                  before patching, and Restore puts it back. -->
-            <Border Style="{StaticResource ModsCardStyle}">
+            <Border Style="{StaticResource ModsCardStyle}"
+                    Visibility="{Binding Path=ModsCardsVisibility}">
                 <StackPanel>
                     <TextBlock Text="Game Patches"
                                Style="{StaticResource ModsCardHeadingStyle}" />
@@ -629,7 +640,8 @@
                  deploys; exec/say lines always deploy, exactly like
                  BLCMM. The built-in editor backs the file up before
                  saving and re-reads it after. -->
-            <Border Style="{StaticResource ModsCardStyle}">
+            <Border Style="{StaticResource ModsCardStyle}"
+                    Visibility="{Binding Path=ModsCardsVisibility}">
                 <StackPanel>
                     <TextBlock Text="Text Mods"
                                Style="{StaticResource ModsCardHeadingStyle}" />
@@ -933,7 +945,8 @@
                  their settings JSON (merge-only-changed, .tjbak
                  backup, raw fallback for options that only exist
                  at runtime). -->
-            <Border Style="{StaticResource ModsCardStyle}">
+            <Border Style="{StaticResource ModsCardStyle}"
+                    Visibility="{Binding Path=ModsCardsVisibility}">
                 <StackPanel>
                     <TextBlock Text="SDK Mods"
                                Style="{StaticResource ModsCardHeadingStyle}" />

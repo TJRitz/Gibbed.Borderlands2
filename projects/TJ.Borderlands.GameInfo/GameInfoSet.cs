@@ -44,11 +44,14 @@ namespace TJ.Borderlands.GameInfo
             }
         }
 
-        // Borderlands 1 does not use the BL2-shaped definition
-        // system at all (its parts are string paths resolved
-        // against the BL1 manifest tables). Its set is empty on
-        // purpose: any BL2-shaped read while BL1 is active gets
-        // nothing instead of silently wrong BL2 data.
+        // Borderlands 1 and Borderlands 3 do not use the
+        // BL2-shaped definition system at all (BL1 parts are
+        // string paths resolved against the BL1 manifest
+        // tables; BL3 gear lives in item serials whose decode
+        // tables are a later stream). Their sets are empty on
+        // purpose: any BL2-shaped read while one of them is
+        // active gets nothing instead of silently wrong BL2
+        // data.
         public static GameInfoSet LoadEmpty(GameKind game)
         {
             return new GameInfoSet
@@ -79,7 +82,7 @@ namespace TJ.Borderlands.GameInfo
 
         public static GameInfoSet Load(GameKind game)
         {
-            if (game == GameKind.Borderlands1)
+            if (game == GameKind.Borderlands1 || game == GameKind.Borderlands3)
             {
                 return LoadEmpty(game);
             }

@@ -273,5 +273,453 @@ namespace TJ.Borderlands.SaveFormats
             newEntry.SetInt32(2, quantity);
             this.Payload.Fields.Add(ProtoField.CreateMessage(fieldNumber, newEntry));
         }
+        // ---- Currency / key category hashes (format facts) ----
+        // Currencies and keys are inventory-category quantities
+        // keyed by a hash of the category asset path. The values
+        // below are verified present in preserved real saves
+        // (an absent entry reads as quantity 0).
+
+        public const uint MoneyCategoryHash = 618814354u;
+        public const uint EridiumCategoryHash = 3679636065u;
+        public const uint GoldenKeyCategoryHash = 4031389239u;
+        public const uint DiamondKeyCategoryHash = 2268671775u;
+        public const uint VaultCard1KeyCategoryHash = 3707609395u;
+        public const uint VaultCard2KeyCategoryHash = 182401352u;
+        public const uint VaultCard3KeyCategoryHash = 3896398502u;
+
+        // ---- Character fields ----
+
+        // Preferred character name (field 43): the name the
+        // game and the Save Library show.
+        public string CharacterName
+        {
+            get { return this.Payload.GetString(43, string.Empty); }
+            set { this.Payload.SetString(43, value ?? string.Empty); }
+        }
+
+        // Player class path (field 4, subfield 1), read-only:
+        // changing class is not a safe single-field edit.
+        public string PlayerClassPath
+        {
+            get
+            {
+                var data = this.Payload.GetMessage(4);
+                return data == null ? string.Empty : data.GetString(1, string.Empty);
+            }
+        }
+
+        public int TimePlayedSeconds
+        {
+            get { return this.Payload.GetInt32(3, 0); }
+        }
+
+        public int LastPlaythroughIndex
+        {
+            get { return this.Payload.GetInt32(14, 0); }
+            set { this.Payload.SetInt32(14, value); }
+        }
+
+        public int PlaythroughsCompleted
+        {
+            get { return this.Payload.GetInt32(15, 0); }
+            set { this.Payload.SetInt32(15, value); }
+        }
+
+        // Unspent skill points (ability data field 13,
+        // subfield 1). The tree itself is preserved untouched
+        // until the skills surface lands.
+        public int AbilityPoints
+        {
+            get
+            {
+                var data = this.Payload.GetMessage(13);
+                return data == null ? 0 : data.GetInt32(1, 0);
+            }
+            set
+            {
+                var data = this.Payload.GetMessage(13) ?? new ProtoMessage();
+                data.SetInt32(1, value);
+                this.Payload.SetMessage(13, data);
+            }
+        }
+
+        // Points already spent in the skill trees (field 13,
+        // repeated subfield 2, points at subfield 2).
+        public int SpentAbilityPoints
+        {
+            get
+            {
+                var data = this.Payload.GetMessage(13);
+                if (data == null)
+                {
+                    return 0;
+                }
+
+                int spent = 0;
+                foreach (var field in data.GetFields(2))
+                {
+                    var entry = field.GetMessage();
+                    if (entry != null)
+                    {
+                        spent += entry.GetInt32(2, 0);
+                    }
+                }
+
+                return spent;
+            }
+        }
+
+        // Mission counts across every playthrough (field 17):
+        // status 2 is completed.
+        public int MissionCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (var field in this.Payload.GetFields(17))
+                {
+                    var playthrough = field.GetMessage();
+                    if (playthrough != null)
+                    {
+                        count += playthrough.GetFields(1).Count;
+                    }
+                }
+
+                return count;
+            }
+        }
+
+        public int CompletedMissionCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (var field in this.Payload.GetFields(17))
+                {
+                    var playthrough = field.GetMessage();
+                    if (playthrough == null)
+                    {
+                        continue;
+                    }
+
+                    foreach (var missionField in playthrough.GetFields(1))
+                    {
+                        var mission = missionField.GetMessage();
+                        if (mission != null && mission.GetInt32(1, 0) == 2)
+                        {
+                            count++;
+                        }
+                    }
+                }
+
+                return count;
+            }
+        }
+
+        public int ChallengeCount
+        {
+            get { return this.Payload.GetFields(28).Count; }
+        }
+
+        // Equipped slots (field 11): slot path, the inventory
+        // index it points at (negative = empty slot; an absent
+        // index is item 0, the proto3 default), and whether
+        // the slot is unlocked yet.
+        public List<OakEquippedSlot> EquippedSlots
+        {
+            get
+            {
+                var slots = new List<OakEquippedSlot>();
+                foreach (var field in this.Payload.GetFields(11))
+                {
+                    var entry = field.GetMessage();
+                    if (entry == null)
+                    {
+                        continue;
+                    }
+
+                    slots.Add(new OakEquippedSlot
+                    {
+                        SlotPath = entry.GetString(3, string.Empty),
+                        InventoryIndex = entry.GetInt32(1, 0),
+                        Enabled = entry.GetBool(2, false),
+                    });
+                }
+
+                return slots;
+            }
+        }
+
+        // Character SDUs (field 29) and profile SDUs (field
+        // 143) share the {level, path} shape.
+        public List<OakSdu> SduList
+        {
+            get { return ReadSduList(this.IsProfile == true ? 143 : 29); }
+        }
+
+        public void SetSduLevel(string sduPath, int level)
+        {
+            int fieldNumber = this.IsProfile == true ? 143 : 29;
+            foreach (var field in this.Payload.GetFields(fieldNumber))
+            {
+                var entry = field.GetMessage();
+                if (entry != null && entry.GetString(2, string.Empty) == sduPath)
+                {
+                    entry.SetInt32(1, level);
+                    field.SetMessage(entry);
+                    return;
+                }
+            }
+
+            var newEntry = new ProtoMessage();
+            newEntry.SetInt32(1, level);
+            newEntry.SetString(2, sduPath);
+            this.Payload.Fields.Add(ProtoField.CreateMessage(fieldNumber, newEntry));
+        }
+
+        private List<OakSdu> ReadSduList(int fieldNumber)
+        {
+            var list = new List<OakSdu>();
+            foreach (var field in this.Payload.GetFields(fieldNumber))
+            {
+                var entry = field.GetMessage();
+                if (entry == null)
+                {
+                    continue;
+                }
+
+                list.Add(new OakSdu
+                {
+                    Level = entry.GetInt32(1, 0),
+                    Path = entry.GetString(2, string.Empty),
+                });
+            }
+
+            return list;
+        }
+
+        // Mayhem lives per playthrough in the game-state list
+        // (field 53, subfield 2; the seed is subfield 3). The
+        // top-level legacy field is absent in real saves and
+        // is never written.
+        public int GameStateCount
+        {
+            get { return this.Payload.GetFields(53).Count; }
+        }
+
+        public int GetMayhemLevel(int playthroughIndex)
+        {
+            var fields = this.Payload.GetFields(53);
+            if (playthroughIndex < 0 || playthroughIndex >= fields.Count)
+            {
+                return 0;
+            }
+
+            var entry = fields[playthroughIndex].GetMessage();
+            return entry == null ? 0 : entry.GetInt32(2, 0);
+        }
+
+        public int GetMayhemSeed(int playthroughIndex)
+        {
+            var fields = this.Payload.GetFields(53);
+            if (playthroughIndex < 0 || playthroughIndex >= fields.Count)
+            {
+                return 0;
+            }
+
+            var entry = fields[playthroughIndex].GetMessage();
+            return entry == null ? 0 : entry.GetInt32(3, 0);
+        }
+
+        // Sets Mayhem on one playthrough, appending game-state
+        // entries when the save has fewer than the index needs
+        // (a Normal-only save has one entry; True Vault Hunter
+        // Mode is the second). The seed is preserved.
+        public void SetMayhemLevel(int playthroughIndex, int level)
+        {
+            if (playthroughIndex < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(playthroughIndex));
+            }
+
+            while (this.Payload.GetFields(53).Count <= playthroughIndex)
+            {
+                this.Payload.Fields.Add(
+                    ProtoField.CreateMessage(53, new ProtoMessage()));
+            }
+
+            var field = this.Payload.GetFields(53)[playthroughIndex];
+            var entry = field.GetMessage() ?? new ProtoMessage();
+            entry.SetInt32(2, level);
+            field.SetMessage(entry);
+        }
+
+        // ---- Profile fields ----
+
+        // Bank items: raw serial bytes in field 137.
+        public int BankItemCount
+        {
+            get { return this.Payload.GetFields(137).Count; }
+        }
+
+        // Lost Loot items: raw serial bytes in field 138.
+        public int LostLootItemCount
+        {
+            get { return this.Payload.GetFields(138).Count; }
+        }
+
+        public int UnlockedCustomizationCount
+        {
+            get { return this.Payload.GetFields(144).Count; }
+        }
+
+        // Guardian Rank (profile field 146): available tokens
+        // (1), reward entries (2, tokens at subfield 1), the
+        // stored rank (3). The consistent rank is the reward
+        // tokens plus the available tokens; real profiles can
+        // disagree with their own stored rank, so both numbers
+        // are surfaced and the fixup is explicit, never silent.
+        public int GuardianAvailableTokens
+        {
+            get
+            {
+                var data = this.Payload.GetMessage(146);
+                return data == null ? 0 : data.GetInt32(1, 0);
+            }
+            set
+            {
+                var data = this.Payload.GetMessage(146) ?? new ProtoMessage();
+                data.SetInt32(1, value);
+                this.Payload.SetMessage(146, data);
+            }
+        }
+
+        public int GuardianRewardTokens
+        {
+            get
+            {
+                var data = this.Payload.GetMessage(146);
+                if (data == null)
+                {
+                    return 0;
+                }
+
+                int tokens = 0;
+                foreach (var field in data.GetFields(2))
+                {
+                    var entry = field.GetMessage();
+                    if (entry != null)
+                    {
+                        tokens += entry.GetInt32(1, 0);
+                    }
+                }
+
+                return tokens;
+            }
+        }
+
+        public int GuardianStoredRank
+        {
+            get
+            {
+                var data = this.Payload.GetMessage(146);
+                return data == null ? 0 : data.GetInt32(3, 0);
+            }
+        }
+
+        public int GuardianComputedRank
+        {
+            get { return this.GuardianRewardTokens + this.GuardianAvailableTokens; }
+        }
+
+        // Writes the consistent rank into the stored field.
+        // Reward entries and tokens are untouched.
+        public void FixGuardianRank()
+        {
+            var data = this.Payload.GetMessage(146) ?? new ProtoMessage();
+            data.SetInt32(3, this.GuardianComputedRank);
+            this.Payload.SetMessage(146, data);
+        }
+
+        // Vault Card chests (profile field 231): the reward
+        // lists at subfield 6 carry card id (1), XP (2) and
+        // unopened chests (7).
+        public List<OakVaultCard> VaultCards
+        {
+            get
+            {
+                var cards = new List<OakVaultCard>();
+                var data = this.Payload.GetMessage(231);
+                if (data == null)
+                {
+                    return cards;
+                }
+
+                foreach (var field in data.GetFields(6))
+                {
+                    var entry = field.GetMessage();
+                    if (entry == null)
+                    {
+                        continue;
+                    }
+
+                    cards.Add(new OakVaultCard
+                    {
+                        CardId = entry.GetInt32(1, 0),
+                        Experience = entry.GetInt32(2, 0),
+                        Chests = entry.GetInt32(7, 0),
+                    });
+                }
+
+                return cards;
+            }
+        }
+
+        public void SetVaultCardChests(int cardId, int chests)
+        {
+            var data = this.Payload.GetMessage(231) ?? new ProtoMessage();
+            foreach (var field in data.GetFields(6))
+            {
+                var entry = field.GetMessage();
+                if (entry != null && entry.GetInt32(1, 0) == cardId)
+                {
+                    entry.SetInt32(7, chests);
+                    field.SetMessage(entry);
+                    this.Payload.SetMessage(231, data);
+                    return;
+                }
+            }
+
+            var newEntry = new ProtoMessage();
+            newEntry.SetInt32(1, cardId);
+            newEntry.SetInt32(7, chests);
+            data.Fields.Add(ProtoField.CreateMessage(6, newEntry));
+            if (data.GetInt32(2, 0) == 0)
+            {
+                data.SetInt32(2, cardId);
+            }
+
+            this.Payload.SetMessage(231, data);
+        }
+    }
+
+    public sealed class OakEquippedSlot
+    {
+        public string SlotPath { get; set; }
+        public int InventoryIndex { get; set; }
+        public bool Enabled { get; set; }
+    }
+
+    public sealed class OakSdu
+    {
+        public string Path { get; set; }
+        public int Level { get; set; }
+    }
+
+    public sealed class OakVaultCard
+    {
+        public int CardId { get; set; }
+        public int Experience { get; set; }
+        public int Chests { get; set; }
     }
 }

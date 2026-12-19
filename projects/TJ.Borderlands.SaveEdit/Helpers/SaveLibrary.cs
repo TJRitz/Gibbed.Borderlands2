@@ -42,8 +42,9 @@
 // model, grouping and UI never change per game. Borderlands 2
 // and The Pre-Sequel share the WillowTwo format, so one
 // describer covers both and reports each save's real game.
-// Borderlands 1, 3 and Wonderlands describers slot into
-// SaveDescribers.All when their editor phases land — their rows
+// Borderlands 1 joined with its editor phase, Borderlands 3
+// on 2026-12-18; the Wonderlands describer slots into
+// SaveDescribers.All when its editor phase lands — its rows
 // arrive then, with no sidebar rework.
 //
 // Dedupe: describing reuses Search Saves' engine —
@@ -101,6 +102,11 @@ namespace TJ.Borderlands.SaveEdit
         public string CharacterName { get; set; }
         public string CharacterClass { get; set; }
         public int Level { get; set; }
+        // Profile files (Borderlands 3 profile.sav) are not
+        // characters: the row names the profile and summarizes
+        // keys/bank instead of inventing a Level 0 character.
+        public bool IsProfile { get; set; }
+        public string ProfileSummary { get; set; }
         // "UVHM", "TVHM · OP5", ... — empty when unknown.
         public string PlaythroughText { get; set; }
 
@@ -144,6 +150,11 @@ namespace TJ.Borderlands.SaveEdit
                     return this.FileName;
                 }
 
+                if (this.IsProfile == true)
+                {
+                    return (this.GameName ?? "Borderlands") + " Profile";
+                }
+
                 var title = string.Format(
                     "{0} · {1} · Level {2}",
                     this.CharacterName, this.CharacterClass, this.Level);
@@ -162,6 +173,10 @@ namespace TJ.Borderlands.SaveEdit
                 if (this.IsReadable == false)
                 {
                     return string.Empty;
+                }
+                if (this.IsProfile == true)
+                {
+                    return this.ProfileSummary ?? string.Empty;
                 }
                 if (this.EquippedWeapons == null || this.EquippedWeapons.Count == 0)
                 {
@@ -248,15 +263,163 @@ namespace TJ.Borderlands.SaveEdit
 
     internal static class SaveDescribers
     {
-        // Order matters only when formats could overlap; today
-        // the WillowTwo describer is the whole list. BL1, BL3
-        // and Wonderlands describers join here with their
-        // editor phases.
+        // Order matters only when formats could overlap. The
+        // Oak describer claims GVAS files first so a
+        // Borderlands 3 save can never fall into the WillowTwo
+        // loader; Wonderlands joins here with its own phase.
         public static readonly ISaveDescriber[] All = new ISaveDescriber[]
         {
+            new OakSaveDescriber(),
             new Bl1SaveDescriber(),
             new WillowTwoSaveDescriber(),
         };
+    }
+
+
+    // Borderlands 3 (GVAS/Oak format, 2026-12-18). Claims
+    // GVAS files only: a Borderlands 3 character or profile is
+    // described from the Oak engine; a Wonderlands or unknown
+    // GVAS file is claimed as plainly unreadable here rather
+    // than guessed at or handed to another game's loader.
+    // Item serials are not decoded yet, so equipped rows name
+    // the filled slots honestly instead of inventing gear
+    // names.
+    internal sealed class OakSaveDescriber : ISaveDescriber
+    {
+        public bool TryDescribe(string path, out SaveLibraryEntry entry)
+        {
+            entry = null;
+            byte[] bytes;
+            try
+            {
+                bytes = File.ReadAllBytes(path);
+            }
+            catch
+            {
+                return false;
+            }
+
+            if (TJ.Borderlands.SaveFormats.OakSaveFile.IsOakSave(bytes) == false)
+            {
+                return false;
+            }
+
+            entry = new SaveLibraryEntry()
+            {
+                FilePath = path,
+                FileName = Path.GetFileName(path),
+                PlatformName = "PC",
+                EquippedWeapons = new List<string>(),
+                EquippedGear = new List<string>(),
+            };
+            try
+            {
+                entry.LastModified = File.GetLastWriteTime(path);
+            }
+            catch
+            {
+                entry.LastModified = DateTime.MinValue;
+            }
+
+            try
+            {
+                var save = TJ.Borderlands.SaveFormats.OakSaveFile.Deserialize(bytes);
+                if (save.Game == TJ.Borderlands.SaveFormats.OakGame.Wonderlands)
+                {
+                    entry.IsReadable = false;
+                    entry.UnreadableReason =
+                        "this is a Tiny Tina's Wonderlands save; Wonderlands editing has not landed in this build yet";
+                    return true;
+                }
+
+                if (save.Game != TJ.Borderlands.SaveFormats.OakGame.Borderlands3)
+                {
+                    entry.IsReadable = false;
+                    entry.UnreadableReason =
+                        "this GVAS save class (" + save.SaveClassName +
+                        ") is not a Borderlands 3 character or profile I recognize";
+                    return true;
+                }
+
+                entry.Game = GameKind.Borderlands3;
+                entry.GameName = GameModules.For(GameKind.Borderlands3).DisplayName;
+
+                if (save.IsHeaderOnly == true)
+                {
+                    entry.IsReadable = false;
+                    entry.UnreadableReason =
+                        "this Borderlands 3 file is only a header stub with no character data in it";
+                    return true;
+                }
+
+                if (save.IsProfile == true)
+                {
+                    entry.IsProfile = true;
+                    entry.CharacterName = "Borderlands 3 Profile";
+                    entry.CharacterClass = "Profile";
+                    entry.Level = 0;
+                    entry.ProfileSummary = string.Format(
+                        "{0} Golden Key(s) · {1} Diamond Key(s) · Vault Card Keys {2}/{3}/{4} · {5} Bank Item(s) · {6} Lost Loot Item(s)",
+                        save.GetCategoryQuantity(TJ.Borderlands.SaveFormats.OakSaveFile.GoldenKeyCategoryHash),
+                        save.GetCategoryQuantity(TJ.Borderlands.SaveFormats.OakSaveFile.DiamondKeyCategoryHash),
+                        save.GetCategoryQuantity(TJ.Borderlands.SaveFormats.OakSaveFile.VaultCard1KeyCategoryHash),
+                        save.GetCategoryQuantity(TJ.Borderlands.SaveFormats.OakSaveFile.VaultCard2KeyCategoryHash),
+                        save.GetCategoryQuantity(TJ.Borderlands.SaveFormats.OakSaveFile.VaultCard3KeyCategoryHash),
+                        save.BankItemCount,
+                        save.LostLootItemCount);
+                    entry.IsReadable = true;
+                    return true;
+                }
+
+                entry.CharacterName = string.IsNullOrEmpty(save.CharacterName) == true
+                    ? "Unnamed Vault Hunter"
+                    : save.CharacterName;
+                entry.CharacterClass =
+                    TJ.Borderlands.GameInfo.Oak.OakData.Borderlands3ClassDisplayName(save.PlayerClassPath);
+                entry.Level =
+                    TJ.Borderlands.GameInfo.Oak.OakData.Borderlands3LevelForExperience(save.ExperiencePoints);
+                var playthrough =
+                    TJ.Borderlands.GameInfo.Oak.OakData.PlaythroughDisplayName(save.LastPlaythroughIndex);
+                int mayhem = save.GetMayhemLevel(save.LastPlaythroughIndex);
+                entry.PlaythroughText = mayhem > 0
+                    ? playthrough + " · Mayhem " + mayhem
+                    : playthrough;
+
+                int weaponSlotsFilled = 0;
+                foreach (var slot in save.EquippedSlots)
+                {
+                    var slotName =
+                        TJ.Borderlands.GameInfo.Oak.OakData.SlotDisplayName(slot.SlotPath);
+                    bool filled = slot.Enabled == true && slot.InventoryIndex >= 0;
+                    if (slotName.StartsWith("Weapon ", StringComparison.Ordinal) == true)
+                    {
+                        if (filled == true)
+                        {
+                            weaponSlotsFilled++;
+                        }
+                    }
+                    else if (filled == true)
+                    {
+                        entry.EquippedGear.Add(slotName + ": Equipped");
+                    }
+                }
+
+                if (weaponSlotsFilled > 0)
+                {
+                    entry.EquippedWeapons.Add(
+                        weaponSlotsFilled + " Weapon Slot(s) Filled");
+                }
+
+                entry.IsReadable = true;
+            }
+            catch (Exception ex)
+            {
+                entry.IsReadable = false;
+                entry.UnreadableReason = ex.Message;
+            }
+
+            return true;
+        }
     }
 
     // Borderlands 1 (WSG format, both editions). Claims only
@@ -577,8 +740,8 @@ namespace TJ.Borderlands.SaveEdit
     {
         // Steam AppIDs whose userdata folders hold save copies.
         // Borderlands 2's is the same id SteamCloudCheck uses.
-        // BL2, TPS, BL1 GOTY, BL1 GOTY Enhanced.
-        private static readonly int[] _SteamAppIds = new[] { 49520, 261640, 8980, 729040 };
+        // BL2, TPS, BL1 GOTY, BL1 GOTY Enhanced, BL3.
+        private static readonly int[] _SteamAppIds = new[] { 49520, 261640, 8980, 729040, 397540 };
 
         private sealed class CacheSlot
         {
@@ -674,8 +837,8 @@ namespace TJ.Borderlands.SaveEdit
                 }
             }
 
-            int appId = kind == GameKind.Borderlands2 ? 49520 :
-                        kind == GameKind.PreSequel ? 261640 : 0;
+            int appId = 0;
+            int.TryParse(GameModules.For(kind).SteamAppId, out appId);
             if (appId != 0)
             {
                 try

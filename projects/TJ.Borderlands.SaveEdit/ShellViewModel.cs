@@ -442,6 +442,42 @@ namespace TJ.Borderlands.SaveEdit
             set { this._Bl1ProfileSection = value; }
         }
 
+        // Borderlands 3 sections (2026-12-18): same section
+        // slots, Oak-shaped contents. SectionViewModelForIndex
+        // returns these while Borderlands 3 is the active game.
+        private OakCharacterSectionViewModel _OakCharacterSection;
+        private OakInventorySectionViewModel _OakInventorySection;
+        private OakProgressSectionViewModel _OakProgressSection;
+        private OakProfileSectionViewModel _OakProfileSection;
+
+        [TjImport(typeof(OakCharacterSectionViewModel))]
+        public OakCharacterSectionViewModel OakCharacterSection
+        {
+            get { return this._OakCharacterSection; }
+            set { this._OakCharacterSection = value; }
+        }
+
+        [TjImport(typeof(OakInventorySectionViewModel))]
+        public OakInventorySectionViewModel OakInventorySection
+        {
+            get { return this._OakInventorySection; }
+            set { this._OakInventorySection = value; }
+        }
+
+        [TjImport(typeof(OakProgressSectionViewModel))]
+        public OakProgressSectionViewModel OakProgressSection
+        {
+            get { return this._OakProgressSection; }
+            set { this._OakProgressSection = value; }
+        }
+
+        [TjImport(typeof(OakProfileSectionViewModel))]
+        public OakProfileSectionViewModel OakProfileSection
+        {
+            get { return this._OakProfileSection; }
+            set { this._OakProfileSection = value; }
+        }
+
         [TjImport(typeof(CharacterDetailsViewModel))]
         public CharacterDetailsViewModel CharacterDetails
         {
@@ -494,6 +530,8 @@ namespace TJ.Borderlands.SaveEdit
         private SaveFile _SaveFile;
         private string _Bl1SavePath;
         private TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveGame _Bl1SaveGame;
+        private string _OakSavePath;
+        private TJ.Borderlands.SaveFormats.OakSaveFile _OakSaveFile;
         private string _ProfilePath;
         private ProfileFile _ProfileFile;
         private readonly ICommand _NewSaveFromPlayerClass;
@@ -649,9 +687,59 @@ namespace TJ.Borderlands.SaveEdit
             get { return this._Bl1SaveGame != null; }
         }
 
+        // Borderlands 3 open state (2026-12-18): parallel to
+        // SaveFile/SavePath and Bl1SaveGame/Bl1SavePath —
+        // exactly one game's character save is open at a time,
+        // and CloseSave clears all three.
+        public TJ.Borderlands.SaveFormats.OakSaveFile OakSaveFile
+        {
+            get { return this._OakSaveFile; }
+            private set
+            {
+                if (this._OakSaveFile != value)
+                {
+                    this._OakSaveFile = value;
+                    this.NotifyOfPropertyChange(nameof(OakSaveFile));
+                    this.NotifyOfPropertyChange(nameof(IsOakSaveOpen));
+                    this.NotifyOfPropertyChange(nameof(IsSectionPickerVisible));
+                    this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
+                    this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
+                    this.NotifyOfPropertyChange(nameof(CanWriteSaveAs));
+                }
+            }
+        }
+
+        public string OakSavePath
+        {
+            get { return this._OakSavePath; }
+            private set
+            {
+                if (this._OakSavePath != value)
+                {
+                    this._OakSavePath = value;
+                    this.NotifyOfPropertyChange(nameof(OakSavePath));
+                    this.NotifyOfPropertyChange(nameof(CanWriteSave));
+                    if (this._SaveLibrary != null)
+                    {
+                        this._SaveLibrary.SetCurrentlyOpen(value);
+                    }
+                }
+            }
+        }
+
+        public bool IsOakSaveOpen
+        {
+            get { return this._OakSaveFile != null; }
+        }
+
         public bool IsAnySaveOpen
         {
-            get { return this._SaveFile != null || this._Bl1SaveGame != null; }
+            get
+            {
+                return this._SaveFile != null ||
+                       this._Bl1SaveGame != null ||
+                       this._OakSaveFile != null;
+            }
         }
 
         // Toolbar Save enablement across both save pipelines.
@@ -660,7 +748,8 @@ namespace TJ.Borderlands.SaveEdit
             get
             {
                 return string.IsNullOrEmpty(this._SavePath) == false ||
-                       string.IsNullOrEmpty(this._Bl1SavePath) == false;
+                       string.IsNullOrEmpty(this._Bl1SavePath) == false ||
+                       string.IsNullOrEmpty(this._OakSavePath) == false;
             }
         }
 
@@ -675,6 +764,28 @@ namespace TJ.Borderlands.SaveEdit
             this.SavePath = null;
             this.Bl1SaveGame = null;
             this.Bl1SavePath = null;
+            this.OakSaveFile = null;
+            this.OakSavePath = null;
+            if (this._OakCharacterSection != null)
+            {
+                this._OakCharacterSection.ClearData();
+            }
+
+            if (this._OakInventorySection != null)
+            {
+                this._OakInventorySection.ClearData();
+            }
+
+            if (this._OakProgressSection != null)
+            {
+                this._OakProgressSection.ClearData();
+            }
+
+            if (this._OakProfileSection != null)
+            {
+                this._OakProfileSection.ClearData();
+            }
+
             if (this._Bl1CharacterSection != null)
             {
                 this._Bl1CharacterSection.ClearData();
@@ -739,6 +850,11 @@ namespace TJ.Borderlands.SaveEdit
 
         private byte[] SerializeCurrentSaveBytes()
         {
+            if (this._OakSaveFile != null)
+            {
+                return this.SerializeOakBytes();
+            }
+
             if (this._Bl1SaveGame != null)
             {
                 return this.SerializeBl1Bytes();
@@ -828,7 +944,9 @@ namespace TJ.Borderlands.SaveEdit
                 return true;
             }
 
-            var path = this._Bl1SaveGame != null ? this._Bl1SavePath : this.SavePath;
+            var path = this._OakSaveFile != null
+                ? this._OakSavePath
+                : this._Bl1SaveGame != null ? this._Bl1SavePath : this.SavePath;
             var name = string.IsNullOrEmpty(path) == true
                 ? "this save"
                 : Path.GetFileName(path);
@@ -859,6 +977,37 @@ namespace TJ.Borderlands.SaveEdit
         {
             try
             {
+                if (this._OakSaveFile != null)
+                {
+                    var path = this._OakSavePath;
+                    if (string.IsNullOrEmpty(path) == true)
+                    {
+                        path = this.PickSavePathSync();
+                        if (path == null)
+                        {
+                            return false;
+                        }
+                    }
+
+                    if (GameRunningCheck.IsGameExeRunning(
+                            Path.GetFileNameWithoutExtension(
+                                GameModules.Current.ExeFileName)) == true &&
+                        ThemedMessageBox.Show(
+                            GameRunningCheck.SaveWarning(
+                                GameModules.Current.DisplayName, path),
+                            GameModules.Current.DisplayName + " Is Running",
+                            MessageBoxButton.YesNo,
+                            MessageBoxImage.Warning,
+                            MessageBoxResult.No) != MessageBoxResult.Yes)
+                    {
+                        return false;
+                    }
+
+                    this.WriteOakSave(path);
+                    this.OakSavePath = path;
+                    return true;
+                }
+
                 if (this._Bl1SaveGame != null)
                 {
                     var path = this._Bl1SavePath;
@@ -998,7 +1147,8 @@ namespace TJ.Borderlands.SaveEdit
                     return;
                 }
 
-                if (this._SaveFile != null || this._Bl1SaveGame != null)
+                if (this._SaveFile != null || this._Bl1SaveGame != null ||
+                    this._OakSaveFile != null)
                 {
                     // Switching closes the open save. With
                     // unsaved changes the guard offers
@@ -1034,6 +1184,10 @@ namespace TJ.Borderlands.SaveEdit
                 this.NotifyOfPropertyChange(nameof(ActiveSectionView));
                 this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
                 this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
+                this.NotifyOfPropertyChange(nameof(ShowProfileEmptyState));
+                this.NotifyOfPropertyChange(nameof(CanWriteProfile));
+                this.NotifyOfPropertyChange(nameof(ProfileHeaderText));
+                this.NotifyOfPropertyChange(nameof(ShowInventoryViewPicker));
                 // DLC Unlocks cards are per-game; rebuild them for
                 // the newly picked game.
                 if (this._DlcUnlocks != null)
@@ -1279,6 +1433,7 @@ namespace TJ.Borderlands.SaveEdit
             get
             {
                 return this._SelectedSectionIndex == SectionInventory &&
+                       GameModules.Current.Kind != GameKind.Borderlands3 &&
                        this._InventorySection != null &&
                        this._InventorySection.IsLayoutA == true;
             }
@@ -1491,6 +1646,14 @@ namespace TJ.Borderlands.SaveEdit
                 switch (this._SelectedSectionIndex)
                 {
                     case SectionProfile:
+                        // Borderlands 3's profile panel opens
+                        // profile.sav itself, so it is usable
+                        // with nothing else open.
+                        if (GameModules.Current.Kind == GameKind.Borderlands3)
+                        {
+                            return true;
+                        }
+
                         // Profile tools need profile.bin; the Black
                         // Market needs a save. Either one makes the
                         // section usable.
@@ -1537,8 +1700,56 @@ namespace TJ.Borderlands.SaveEdit
         {
             get
             {
+                // Borderlands 1 and Borderlands 3 profile panels
+                // carry their own Open button, so the profile.bin
+                // empty-state card must never cover them.
+                if (GameModules.Current.Kind == GameKind.Borderlands1 ||
+                    GameModules.Current.Kind == GameKind.Borderlands3)
+                {
+                    return false;
+                }
+
                 return this._SelectedSectionIndex == SectionProfile &&
                        string.IsNullOrEmpty(this._ProfilePath) == true;
+            }
+        }
+
+        // Toolbar Save Profile enablement across profile
+        // formats: profile.bin for Borderlands 2 / The
+        // Pre-Sequel, profile.sav for Borderlands 3.
+        public bool CanWriteProfile
+        {
+            get
+            {
+                if (GameModules.Current.Kind == GameKind.Borderlands3)
+                {
+                    return this._OakProfileSection != null &&
+                           this._OakProfileSection.Profile != null &&
+                           this._OakProfileSection.Profile.CanEditProfile;
+                }
+
+                return string.IsNullOrEmpty(this._ProfilePath) == false;
+            }
+        }
+
+        public string ProfileHeaderText
+        {
+            get
+            {
+                if (GameModules.Current.Kind == GameKind.Borderlands3)
+                {
+                    var oakPath = this._OakProfileSection == null ||
+                                  this._OakProfileSection.Profile == null
+                        ? null
+                        : this._OakProfileSection.Profile.ProfilePath;
+                    return string.IsNullOrEmpty(oakPath) == true
+                        ? "Choose Borderlands 3 profile.sav here"
+                        : oakPath;
+                }
+
+                return string.IsNullOrEmpty(this._ProfilePath) == true
+                    ? "choose profile bin here"
+                    : this._ProfilePath;
             }
         }
 
@@ -1561,6 +1772,20 @@ namespace TJ.Borderlands.SaveEdit
                     case SectionInventory: return this._Bl1InventorySection;
                     case SectionProgress: return this._Bl1ProgressSection;
                     case SectionProfile: return this._Bl1ProfileSection;
+                }
+            }
+
+            // Borderlands 3 (2026-12-18): same slots, Oak
+            // contents. Mods/Updates/Settings/Error Log stay
+            // shared below.
+            if (GameModules.Current.Kind == GameKind.Borderlands3)
+            {
+                switch (index)
+                {
+                    case SectionCharacter: return this._OakCharacterSection;
+                    case SectionInventory: return this._OakInventorySection;
+                    case SectionProgress: return this._OakProgressSection;
+                    case SectionProfile: return this._OakProfileSection;
                 }
             }
 
@@ -1703,6 +1928,19 @@ namespace TJ.Borderlands.SaveEdit
             // here so a class pick can never silently discard edits.
             if (this.ConfirmDiscardChanges("starting a new save") == false)
             {
+                return;
+            }
+
+            if (GameModules.Current.Kind == GameKind.Borderlands3)
+            {
+                // Creating a Borderlands 3 character from
+                // scratch is not in this stream; start the
+                // Vault Hunter in game, then open the save here.
+                ThemedMessageBox.Show(
+                    "New Borderlands 3 characters start in game. Create your Vault Hunter there, then open the save here to edit it.",
+                    "Borderlands 3",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
                 return;
             }
 
@@ -1987,7 +2225,11 @@ namespace TJ.Borderlands.SaveEdit
             }
 
             string openPath = null;
-            if (this._Bl1SaveGame != null)
+            if (this._OakSaveFile != null)
+            {
+                openPath = this._OakSavePath;
+            }
+            else if (this._Bl1SaveGame != null)
             {
                 openPath = this._Bl1SavePath;
             }
@@ -2120,6 +2362,12 @@ namespace TJ.Borderlands.SaveEdit
                     // codec, own sections) instead of the
                     // WillowTwo pipeline below.
                     var probe = File.ReadAllBytes(fileName);
+                    if (TJ.Borderlands.SaveFormats.OakSaveFile.IsOakSave(probe) == true)
+                    {
+                        this.OpenOakSave(fileName, probe);
+                        return;
+                    }
+
                     if (TJ.Borderlands.SaveFormats.WillowOne.Bl1SaveFile.IsBl1Save(probe) == true)
                     {
                         this.OpenBl1Save(fileName, probe);
@@ -2302,6 +2550,16 @@ namespace TJ.Borderlands.SaveEdit
         // already has open instead of wiping it.
         public IEnumerable<TjResult> ReloadSave()
         {
+            if (this._OakSaveFile != null)
+            {
+                foreach (var result in this.ReloadOakSave())
+                {
+                    yield return result;
+                }
+
+                yield break;
+            }
+
             if (this.SaveFile == null || string.IsNullOrEmpty(this.SavePath) == true)
             {
                 yield return new ThemedMessageBoxResult("No save file is open to reload.", "Reload")
@@ -2447,6 +2705,323 @@ namespace TJ.Borderlands.SaveEdit
             }
         }
 
+
+        // ---- Borderlands 3 open/write (2026-12-18) ----
+
+        private void OpenOakSave(string fileName, byte[] probe)
+        {
+            var oakSave = TJ.Borderlands.SaveFormats.OakSaveFile.Deserialize(probe);
+            if (oakSave.Game == TJ.Borderlands.SaveFormats.OakGame.Wonderlands)
+            {
+                throw new InvalidOperationException(
+                    "This is a Tiny Tina's Wonderlands save. Wonderlands editing has not landed in this build yet, so I will not open it through the Borderlands 3 surfaces.");
+            }
+
+            if (oakSave.Game != TJ.Borderlands.SaveFormats.OakGame.Borderlands3)
+            {
+                throw new InvalidOperationException(
+                    "This GVAS save class (" + oakSave.SaveClassName +
+                    ") is not a Borderlands 3 character or profile I recognize, so I will not guess at it.");
+            }
+
+            if (oakSave.IsHeaderOnly == true)
+            {
+                throw new InvalidOperationException(
+                    "This Borderlands 3 file is only a header stub with no character data in it. Start that Vault Hunter in game first, then open the save it writes.");
+            }
+
+            if (SettingsViewModel.CurrentAutoBackupOnOpen == true)
+            {
+                BackupSaveFile(fileName);
+            }
+
+            if (oakSave.IsProfile == true)
+            {
+                // A profile is not a character: importing it
+                // must not silently replace an open character
+                // from another game. The unsaved-changes guard
+                // already ran before this loader; a clean
+                // non-Oak character closes so the game switch
+                // cannot strand it, while an open Borderlands 3
+                // character stays open beside its profile.
+                if (this._OakSaveFile == null &&
+                    (this._SaveFile != null || this._Bl1SaveGame != null))
+                {
+                    this.CloseSave();
+                }
+
+                GameModules.SetCurrent(GameKind.Borderlands3);
+                if (this._Mods != null)
+                {
+                    this._Mods.FollowCurrentGame();
+                }
+
+                this._OakProfileSection.Profile.ImportProfile(oakSave, fileName);
+                this.NotifyOfPropertyChange(nameof(GameIndex));
+                this.NotifyOfPropertyChange(nameof(CurrentGameName));
+                this.NotifyOfPropertyChange(nameof(PlayerClasses));
+                this.NotifyOfPropertyChange(nameof(CanWriteProfile));
+                this.NotifyOfPropertyChange(nameof(ProfileHeaderText));
+                this.NotifyOfPropertyChange(nameof(ShowInventoryViewPicker));
+                this.SelectedSectionIndex = SectionProfile;
+                this.RefreshActiveSectionView();
+                this.NotifyOfPropertyChange(nameof(ActiveSectionView));
+                this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
+                this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
+                this.NotifyOfPropertyChange(nameof(ShowProfileEmptyState));
+                return;
+            }
+
+            try
+            {
+                // Exactly one game's character save open at a
+                // time. The guard already offered save/discard
+                // for whatever was open before this loader ran.
+                this.CloseSave();
+                GameModules.SetCurrent(GameKind.Borderlands3);
+                if (this._Mods != null)
+                {
+                    this._Mods.FollowCurrentGame();
+                }
+
+                this.NotifyOfPropertyChange(nameof(GameIndex));
+                this.NotifyOfPropertyChange(nameof(CurrentGameName));
+                this.NotifyOfPropertyChange(nameof(PlayerClasses));
+                this.NotifyOfPropertyChange(nameof(CanWriteProfile));
+                this.NotifyOfPropertyChange(nameof(ProfileHeaderText));
+                this.NotifyOfPropertyChange(nameof(ShowInventoryViewPicker));
+
+                this._OakCharacterSection.ImportData(oakSave);
+                this._OakInventorySection.ImportData(oakSave);
+                this._OakProgressSection.ImportData(oakSave);
+                this._OakProfileSection.ImportData(oakSave);
+
+                this.OakSavePath = fileName;
+                this.OakSaveFile = oakSave;
+                this.CaptureSaveBaseline();
+                this.RefreshActiveSectionView();
+                this.NotifyOfPropertyChange(nameof(ActiveSectionView));
+                this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
+                this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
+                this.MaybeSwitchToGeneral();
+            }
+            catch (Exception)
+            {
+                this.CloseSave();
+                throw;
+            }
+        }
+
+        private IEnumerable<TjResult> ReloadOakSave()
+        {
+            if (string.IsNullOrEmpty(this._OakSavePath) == true)
+            {
+                yield return new ThemedMessageBoxResult(
+                    "No Borderlands 3 save file is open to reload.", "Reload")
+                    .WithIcon(MessageBoxImage.Information);
+                yield break;
+            }
+
+            var result = MessageBoxResult.No;
+            yield return new ThemedMessageBoxResult(
+                    "Reload the save from disk? Any unsaved changes will be lost.",
+                    "Reload")
+                .WithButton(MessageBoxButton.YesNo)
+                .WithDefaultResult(MessageBoxResult.No)
+                .WithResultDo(r => result = r)
+                .WithIcon(MessageBoxImage.Question);
+            if (result != MessageBoxResult.Yes)
+            {
+                yield break;
+            }
+
+            var savePath = this._OakSavePath;
+            var reloaded = false;
+            yield return new TjDelegateResult(
+                () =>
+                {
+                    var probe = File.ReadAllBytes(savePath);
+                    var oakSave = TJ.Borderlands.SaveFormats.OakSaveFile.Deserialize(probe);
+                    if (oakSave.Game != TJ.Borderlands.SaveFormats.OakGame.Borderlands3 ||
+                        oakSave.IsProfile == true ||
+                        oakSave.IsHeaderOnly == true)
+                    {
+                        throw new InvalidOperationException(
+                            "The file on disk is no longer a Borderlands 3 character save; keeping the save already open.");
+                    }
+
+                    this._OakCharacterSection.ImportData(oakSave);
+                    this._OakInventorySection.ImportData(oakSave);
+                    this._OakProgressSection.ImportData(oakSave);
+                    this._OakProfileSection.ImportData(oakSave);
+                    this.OakSavePath = savePath;
+                    this.OakSaveFile = oakSave;
+                    this.CaptureSaveBaseline();
+                    this.RefreshActiveSectionView();
+                    this.NotifyOfPropertyChange(nameof(ActiveSectionView));
+                    reloaded = true;
+                })
+                .Rescue()
+                .Execute(
+                    x => new ThemedMessageBoxResult(
+                        "Failed to reload save: " + x.Message, "Error")
+                        .WithIcon(MessageBoxImage.Error).AsCoroutine());
+
+            if (reloaded == true)
+            {
+                yield return new ThemedMessageBoxResult("Save reloaded from disk.", "Reload")
+                    .WithIcon(MessageBoxImage.Information);
+            }
+        }
+
+        private void ExportOakSave()
+        {
+            this._OakCharacterSection.ExportData(this._OakSaveFile);
+            this._OakInventorySection.ExportData(this._OakSaveFile);
+            this._OakProgressSection.ExportData(this._OakSaveFile);
+            this._OakProfileSection.ExportData(this._OakSaveFile);
+        }
+
+        private byte[] SerializeOakBytes()
+        {
+            this.ExportOakSave();
+            return this._OakSaveFile.Serialize();
+        }
+
+        private void WriteOakSave(string savePath)
+        {
+            CommitPendingGridEdits();
+            var bytes = this.SerializeOakBytes();
+
+            // Same verified temp-file path as Borderlands 2:
+            // the bytes must parse back as the same Borderlands
+            // 3 character in memory and from the temp file on
+            // disk, the original is backed up automatically
+            // first, and only then is the file replaced.
+            WriteBytesVerified(
+                savePath,
+                bytes,
+                candidate =>
+                {
+                    var check = TJ.Borderlands.SaveFormats.OakSaveFile.Deserialize(candidate);
+                    if (check.Game != TJ.Borderlands.SaveFormats.OakGame.Borderlands3 ||
+                        check.IsProfile == true ||
+                        check.IsHeaderOnly == true)
+                    {
+                        throw new InvalidOperationException(
+                            "Written bytes do not parse back as a Borderlands 3 character save.");
+                    }
+                },
+                "Borderlands 3 Save");
+
+            this._SavedBaselineHash = HashBytes(bytes);
+            if (this._SaveLibrary != null)
+            {
+                this._SaveLibrary.RefreshEntry(savePath);
+            }
+        }
+
+        private IEnumerable<TjResult> WriteOakSaveFlow(string savePath, bool isSaveAs)
+        {
+            if (SettingsViewModel.CurrentConfirmBeforeOverwrite == true &&
+                (isSaveAs == false || File.Exists(savePath) == true))
+            {
+                var result = MessageBoxResult.No;
+                yield return
+                    new ThemedMessageBoxResult(
+                        "Save over this file?\n\n" + savePath,
+                        "Save")
+                        .WithButton(MessageBoxButton.YesNo)
+                        .WithDefaultResult(MessageBoxResult.No)
+                        .WithResultDo(r => result = r)
+                        .WithIcon(MessageBoxImage.Question);
+                if (result != MessageBoxResult.Yes)
+                {
+                    yield break;
+                }
+            }
+
+            if (GameRunningCheck.IsGameExeRunning(
+                    Path.GetFileNameWithoutExtension(
+                        GameModules.Current.ExeFileName)) == true &&
+                (isSaveAs == false || File.Exists(savePath) == true))
+            {
+                var saveAnyway = MessageBoxResult.No;
+                yield return
+                    new ThemedMessageBoxResult(
+                        GameRunningCheck.SaveWarning(
+                            GameModules.Current.DisplayName, savePath),
+                        GameModules.Current.DisplayName + " Is Running")
+                        .WithButton(MessageBoxButton.YesNo)
+                        .WithDefaultResult(MessageBoxResult.No)
+                        .WithResultDo(r => saveAnyway = r)
+                        .WithIcon(MessageBoxImage.Warning);
+                if (saveAnyway != MessageBoxResult.Yes)
+                {
+                    yield break;
+                }
+            }
+
+            yield return new TjDelegateResult(
+                () =>
+                {
+                    this.WriteOakSave(savePath);
+                    this.OakSavePath = savePath;
+                })
+                .Rescue()
+                .Execute(
+                    x =>
+                    new ThemedMessageBoxResult(
+                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
+                        "Error")
+                        .WithIcon(MessageBoxImage.Error).AsCoroutine());
+        }
+
+        // Borderlands 3 slots are numbered files (1.sav,
+        // 2.sav, ...) in the account folder, not Save0001.sav.
+        private static string GetNextFreeOakSaveSlotPath(string savePath, out int slot)
+        {
+            slot = 0;
+            var folder = Path.GetDirectoryName(savePath);
+            if (string.IsNullOrEmpty(folder) == true ||
+                Directory.Exists(folder) == false)
+            {
+                return null;
+            }
+
+            int current;
+            if (int.TryParse(
+                    Path.GetFileNameWithoutExtension(savePath), out current) == false ||
+                current <= 0)
+            {
+                return null;
+            }
+
+            var maxNumber = current;
+            foreach (var existingPath in Directory.GetFiles(folder, "*.sav"))
+            {
+                int existing;
+                if (int.TryParse(
+                        Path.GetFileNameWithoutExtension(existingPath), out existing) == true &&
+                    existing > maxNumber)
+                {
+                    maxNumber = existing;
+                }
+            }
+
+            string newPath;
+            var newNumber = maxNumber + 1;
+            do
+            {
+                newPath = Path.Combine(folder, newNumber + ".sav");
+                newNumber++;
+            }
+            while (File.Exists(newPath) == true);
+
+            slot = newNumber - 1;
+            return newPath;
+        }
+
         // ---- Borderlands 1 open/write (BL1 phase 1) ----
 
         private void OpenBl1Save(string fileName, byte[] probe)
@@ -2585,6 +3160,21 @@ namespace TJ.Borderlands.SaveEdit
 
         public IEnumerable<TjResult> WriteSave()
         {
+            if (this._OakSaveFile != null)
+            {
+                if (string.IsNullOrEmpty(this._OakSavePath) == true)
+                {
+                    yield break;
+                }
+
+                foreach (var result in this.WriteOakSaveFlow(this._OakSavePath, false))
+                {
+                    yield return result;
+                }
+
+                yield break;
+            }
+
             if (this._Bl1SaveGame != null)
             {
                 if (string.IsNullOrEmpty(this._Bl1SavePath) == true)
@@ -2669,6 +3259,27 @@ namespace TJ.Borderlands.SaveEdit
 
         public IEnumerable<TjResult> WriteSaveAs()
         {
+            if (this._OakSaveFile != null)
+            {
+                string oakPath = null;
+                foreach (var result in this.SaveLoad.SaveFile(s => oakPath = s))
+                {
+                    yield return result;
+                }
+
+                if (oakPath == null)
+                {
+                    yield break;
+                }
+
+                foreach (var result in this.WriteOakSaveFlow(oakPath, true))
+                {
+                    yield return result;
+                }
+
+                yield break;
+            }
+
             if (this._Bl1SaveGame != null)
             {
                 string bl1Path = null;
@@ -2791,6 +3402,87 @@ namespace TJ.Borderlands.SaveEdit
         // so nothing is truly lost.
         public IEnumerable<TjResult> WriteSaveToNewSlot()
         {
+            if (this._OakSaveFile != null)
+            {
+                if (string.IsNullOrEmpty(this._OakSavePath) == true)
+                {
+                    yield break;
+                }
+
+                var oakOldPath = this._OakSavePath;
+                int oakNewSlot;
+                string oakNewPath = null;
+                try
+                {
+                    oakNewPath = GetNextFreeOakSaveSlotPath(oakOldPath, out oakNewSlot);
+                }
+                catch
+                {
+                    oakNewPath = null;
+                    oakNewSlot = 0;
+                }
+
+                if (oakNewPath == null || oakNewSlot <= 0)
+                {
+                    foreach (var result in this.WriteSaveAs())
+                    {
+                        yield return result;
+                    }
+
+                    yield break;
+                }
+
+                yield return new TjDelegateResult(
+                    () =>
+                    {
+                        // The save carries its slot number; a
+                        // new slot carries its own number. The
+                        // old file is removed only after the new
+                        // file verifies, and a failed write
+                        // restores the original slot number.
+                        var previousSlot = this._OakSaveFile.SaveGameId;
+                        this._OakSaveFile.SaveGameId = oakNewSlot;
+                        try
+                        {
+                            this.WriteOakSave(oakNewPath);
+                        }
+                        catch
+                        {
+                            this._OakSaveFile.SaveGameId = previousSlot;
+                            throw;
+                        }
+
+                        this.OakSavePath = oakNewPath;
+                        try
+                        {
+                            File.Delete(oakOldPath);
+                        }
+                        catch
+                        {
+                        }
+
+                        var oldBackupPath = oakOldPath + ".bak";
+                        if (File.Exists(oldBackupPath) == true)
+                        {
+                            try
+                            {
+                                File.Delete(oldBackupPath);
+                            }
+                            catch
+                            {
+                            }
+                        }
+                    })
+                    .Rescue()
+                    .Execute(
+                        x =>
+                        new ThemedMessageBoxResult(
+                            $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
+                            "Error")
+                            .WithIcon(MessageBoxImage.Error).AsCoroutine());
+                yield break;
+            }
+
             if (this._Bl1SaveGame != null)
             {
                 if (string.IsNullOrEmpty(this._Bl1SavePath) == true)
@@ -3029,7 +3721,8 @@ namespace TJ.Borderlands.SaveEdit
             // BL1's profile.bin is a different format with its
             // own open button in the BL1 Profile panel; the
             // BL2 profile prompt must not fire for BL1.
-            if (GameModules.Current.Kind == GameKind.Borderlands1)
+            if (GameModules.Current.Kind == GameKind.Borderlands1 ||
+                GameModules.Current.Kind == GameKind.Borderlands3)
             {
                 yield break;
             }
@@ -3047,6 +3740,18 @@ namespace TJ.Borderlands.SaveEdit
 
         public IEnumerable<TjResult> ReadProfile()
         {
+            if (GameModules.Current.Kind == GameKind.Borderlands3)
+            {
+                foreach (var result in this._OakProfileSection.Profile.OpenOakProfile())
+                {
+                    yield return result;
+                }
+
+                this.NotifyOfPropertyChange(nameof(CanWriteProfile));
+                this.NotifyOfPropertyChange(nameof(ProfileHeaderText));
+                yield break;
+            }
+
             string fileName = null;
 
             var ofr = new ProfileOpenFileResult("Open Profile", "profile.bin")
@@ -3125,6 +3830,18 @@ namespace TJ.Borderlands.SaveEdit
         // Added 2026-11-29: profile.bin save (Badass Rank / Tokens tab).
         public IEnumerable<TjResult> WriteProfile()
         {
+            if (GameModules.Current.Kind == GameKind.Borderlands3)
+            {
+                foreach (var result in this._OakProfileSection.Profile.SaveOakProfile())
+                {
+                    yield return result;
+                }
+
+                this.NotifyOfPropertyChange(nameof(CanWriteProfile));
+                this.NotifyOfPropertyChange(nameof(ProfileHeaderText));
+                yield break;
+            }
+
             if (this.ProfileFile == null || string.IsNullOrEmpty(this.ProfilePath) == true)
             {
                 yield break;
