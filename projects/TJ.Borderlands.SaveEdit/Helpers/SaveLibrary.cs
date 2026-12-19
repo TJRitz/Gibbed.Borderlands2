@@ -44,7 +44,8 @@
 // describer covers both and reports each save's real game.
 // Borderlands 1 joined with its editor phase, Borderlands 3
 // and Wonderlands on 2026-12-18 through the shared Oak
-// describer, with no sidebar rework.
+// describer, and Borderlands 4 on 2026-12-19 through its
+// own describer, with no sidebar rework.
 //
 // Dedupe: describing reuses Search Saves' engine —
 // SaveSearchIndexer.TryLoadSaveDetected (the platform-detecting
@@ -268,12 +269,166 @@ namespace TJ.Borderlands.SaveEdit
         // into the WillowTwo loader.
         public static readonly ISaveDescriber[] All = new ISaveDescriber[]
         {
+            new Bl4SaveDescriber(),
             new OakSaveDescriber(),
             new Bl1SaveDescriber(),
             new WillowTwoSaveDescriber(),
         };
     }
 
+
+
+    // Borderlands 4 (Oak2 format, 2026-12-19). The account
+    // folder in the path names the encryption key
+    // (SaveGames\<account id>\Profiles\); the describer
+    // derives it from the path, decrypts locally, and
+    // describes the character or profile. The id is never
+    // logged, shown in a row or sent anywhere. A file whose
+    // path carries no account folder is not claimed here —
+    // opening it by hand asks for the id instead.
+    internal sealed class Bl4SaveDescriber : ISaveDescriber
+    {
+        public bool TryDescribe(string path, out SaveLibraryEntry entry)
+        {
+            entry = null;
+            TJ.Borderlands.SaveFormats.Oak2Account account;
+            if (TJ.Borderlands.SaveFormats.Oak2Account.TryFromPath(path, out account) == false)
+            {
+                return false;
+            }
+            bool bl4Path = path.IndexOf(
+                "Borderlands 4", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (bl4Path == false &&
+                path.IndexOf("SaveGames", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                return false;
+            }
+
+            byte[] bytes;
+            try
+            {
+                bytes = File.ReadAllBytes(path);
+            }
+            catch
+            {
+                return false;
+            }
+            if (bytes.Length == 0 || bytes.Length % 16 != 0)
+            {
+                return false;
+            }
+
+            TJ.Borderlands.SaveFormats.Oak2SaveFile save;
+            try
+            {
+                save = account.Open(bytes);
+            }
+            catch
+            {
+                // Not decryptable under the folder account:
+                // another game's SaveGames tree, or a corrupt
+                // file. Only claim it when the path names
+                // Borderlands 4, with the plain reason.
+                if (bl4Path == false)
+                {
+                    return false;
+                }
+                entry = new SaveLibraryEntry()
+                {
+                    FilePath = path,
+                    FileName = Path.GetFileName(path),
+                    PlatformName = "PC",
+                    Game = GameKind.Borderlands4,
+                    GameName = GameModules.For(GameKind.Borderlands4).DisplayName,
+                    EquippedWeapons = new List<string>(),
+                    EquippedGear = new List<string>(),
+                    IsReadable = false,
+                    UnreadableReason =
+                        "this Borderlands 4 save could not be decrypted with the account id in its folder name",
+                };
+                try
+                {
+                    entry.LastModified = File.GetLastWriteTime(path);
+                }
+                catch
+                {
+                    entry.LastModified = DateTime.MinValue;
+                }
+                return true;
+            }
+
+            if (save.Kind == TJ.Borderlands.SaveFormats.Oak2SaveKind.Unknown)
+            {
+                return false;
+            }
+
+            entry = new SaveLibraryEntry()
+            {
+                FilePath = path,
+                FileName = Path.GetFileName(path),
+                PlatformName = "PC",
+                Game = GameKind.Borderlands4,
+                GameName = GameModules.For(GameKind.Borderlands4).DisplayName,
+                EquippedWeapons = new List<string>(),
+                EquippedGear = new List<string>(),
+            };
+            try
+            {
+                entry.LastModified = File.GetLastWriteTime(path);
+            }
+            catch
+            {
+                entry.LastModified = DateTime.MinValue;
+            }
+
+            var yaml = save.YamlText;
+            if (save.IsProfile == true)
+            {
+                entry.IsProfile = true;
+                entry.CharacterName = entry.GameName + " Profile";
+                entry.CharacterClass = "Profile";
+                entry.Level = 0;
+                long tokens = 0;
+                for (int cardId = 1; cardId <= 5; cardId++)
+                {
+                    tokens += Bl4SaveFields.GetLong(
+                        yaml, 0, "domains", "local", "shared", "currencies",
+                        "vaultcard0" + cardId + "_tokens");
+                }
+                entry.ProfileSummary = string.Format(
+                    "{0} Vault Card Token(s) · {1} Bank Item(s)",
+                    tokens,
+                    Bl4SaveFields.CountSerials(yaml, "Bank"));
+                entry.IsReadable = true;
+                return true;
+            }
+
+            var name = TJ.Borderlands.SaveFormats.Oak2Yaml.GetScalar(
+                yaml, "state", "char_name");
+            entry.CharacterName = string.IsNullOrEmpty(name) == true
+                ? "Unnamed Vault Hunter"
+                : name;
+            entry.CharacterClass = Bl4SaveFields.ClassDisplayName(
+                TJ.Borderlands.SaveFormats.Oak2Yaml.GetScalar(yaml, "state", "class"));
+            entry.Level = Bl4SaveFields.ClampToBox(
+                Bl4SaveFields.GetListEntryLong(
+                    yaml, "Character", "level", 0, "state", "experience"));
+            var difficulty = TJ.Borderlands.SaveFormats.Oak2Yaml.GetScalar(
+                yaml, "state", "player_difficulty");
+            long mayhem = Bl4SaveFields.GetLong(
+                yaml, 0, "state", "highest_unlocked_mayhem_level");
+            entry.PlaythroughText =
+                (string.IsNullOrEmpty(difficulty) == true ? string.Empty : difficulty) +
+                (mayhem > 0 ? " · Mayhem " + mayhem : string.Empty);
+            int equipped = Bl4SaveFields.CountSerials(yaml, "Equipped");
+            if (equipped > 0)
+            {
+                entry.EquippedWeapons.Add(equipped + " Equipped Item(s)");
+            }
+            entry.IsReadable = true;
+            return true;
+        }
+    }
 
     // Borderlands 3 / Wonderlands (GVAS/Oak format,
     // 2026-12-18). Claims GVAS files only: a character or
@@ -771,8 +926,9 @@ namespace TJ.Borderlands.SaveEdit
     {
         // Steam AppIDs whose userdata folders hold save copies.
         // Borderlands 2's is the same id SteamCloudCheck uses.
-        // BL2, TPS, BL1 GOTY, BL1 GOTY Enhanced, BL3, Wonderlands.
-        private static readonly int[] _SteamAppIds = new[] { 49520, 261640, 8980, 729040, 397540, 1769870 };
+        // BL2, TPS, BL1 GOTY, BL1 GOTY Enhanced, BL3,
+        // Wonderlands, Borderlands 4.
+        private static readonly int[] _SteamAppIds = new[] { 49520, 261640, 8980, 729040, 397540, 1769870, 1285190 };
 
         private sealed class CacheSlot
         {
@@ -975,9 +1131,12 @@ namespace TJ.Borderlands.SaveEdit
                     // one more level), so Borderlands 3 and
                     // Wonderlands scan recursively; a flat scan
                     // found the Wonderlands profile and missed
-                    // the Fate Makers beside it.
+                    // the Fate Makers beside it. Borderlands 4
+                    // nests Profiles\client under its account
+                    // folder, so it scans recursively too.
                     bool oak = module.Kind == TJ.Borderlands.GameInfo.GameKind.Borderlands3 ||
-                               module.Kind == TJ.Borderlands.GameInfo.GameKind.Wonderlands;
+                               module.Kind == TJ.Borderlands.GameInfo.GameKind.Wonderlands ||
+                               module.Kind == TJ.Borderlands.GameInfo.GameKind.Borderlands4;
                     AddFolderFiles(saveData, recursive: oak, found, seen);
                     if (oak == false)
                     {

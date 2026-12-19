@@ -1,8 +1,9 @@
 // Phase 1 (unified editor, TJRitz fork): item-code prefixes per
 // game. BL1(...) codes are Borderlands 1, BL2(...) codes are
 // Borderlands 2, BLOZ(...) codes are The Pre-Sequel and BL3(...)
-// codes are Borderlands 3 and WL(...) codes are Wonderlands
-// (the community interchange formats).
+// codes are Borderlands 3, WL(...) codes are Wonderlands
+// and BL4(...) codes are Borderlands 4 (the community
+// interchange formats).
 // Encoding always writes the active game's prefix; decoding
 // accepts only the active game's prefix and can name the other
 // game when a foreign code is pasted, instead of a bare
@@ -32,6 +33,7 @@ namespace TJ.Borderlands.SaveEdit.Games
                 { TJ.Borderlands.GameInfo.GameKind.PreSequel, Signature("BLOZ(") },
                 { TJ.Borderlands.GameInfo.GameKind.Borderlands3, Signature("BL3(") },
                 { TJ.Borderlands.GameInfo.GameKind.Wonderlands, Signature("WL(") },
+                { TJ.Borderlands.GameInfo.GameKind.Borderlands4, Signature("BL4(") },
             };
 
         public static Regex SignatureForCurrent()

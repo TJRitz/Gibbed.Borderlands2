@@ -30,12 +30,18 @@ namespace TJ.Borderlands.SaveEdit
         // Console status up top: text mods and several game
         // patches need the in-game console, so its state is
         // the first thing the Mods section shows.
+        // Borderlands 3, Wonderlands and Borderlands 4 have
+        // no Game Patches / Text Mods / SDK Mods in this
+        // editor: the Mods section shows one plain card for
+        // them and nothing here touches their exe. The name
+        // predates Borderlands 4 joining the same exclusion.
         private bool IsOakModsGame
         {
             get
             {
                 return this.GamePatchGame == GameKind.Borderlands3 ||
-                       this.GamePatchGame == GameKind.Wonderlands;
+                       this.GamePatchGame == GameKind.Wonderlands ||
+                       this.GamePatchGame == GameKind.Borderlands4;
             }
         }
 
@@ -109,7 +115,8 @@ namespace TJ.Borderlands.SaveEdit
 
         // Which game this card is showing, in release order
         // (0 = Borderlands 1, 1 = Borderlands 2, 2 = The
-        // Pre-Sequel, 3 = Borderlands 3, 4 = Wonderlands). Defaults to the game
+        // Pre-Sequel, 3 = Borderlands 3, 4 = Wonderlands,
+        // 5 = Borderlands 4). Defaults to the game
         // of the open save.
         // Borderlands 1 patches are INI-only (console key,
         // startup movies, Enhanced launcher); the byte-patch
@@ -128,7 +135,8 @@ namespace TJ.Borderlands.SaveEdit
             return GameModules.Current.Kind == GameKind.Borderlands1 ? 0 :
                 GameModules.Current.Kind == GameKind.PreSequel ? 2 :
                 GameModules.Current.Kind == GameKind.Borderlands3 ? 3 :
-                GameModules.Current.Kind == GameKind.Wonderlands ? 4 : 1;
+                GameModules.Current.Kind == GameKind.Wonderlands ? 4 :
+                GameModules.Current.Kind == GameKind.Borderlands4 ? 5 : 1;
         }
 
         public int GamePatchGameIndex
@@ -166,6 +174,7 @@ namespace TJ.Borderlands.SaveEdit
                                 : " — exe not found yet");
                     case GameKind.Borderlands3:
                     case GameKind.Wonderlands:
+                    case GameKind.Borderlands4:
                         var oakModule = GameModules.For(this.GamePatchGame);
                         return oakModule.DisplayName + ": Game Patches, Text Mods and SDK Mods do not apply in this editor yet — nothing here patches " + oakModule.ExeFileName + ".";
                     default:
@@ -230,6 +239,8 @@ namespace TJ.Borderlands.SaveEdit
                         return GameKind.Borderlands3;
                     case 4:
                         return GameKind.Wonderlands;
+                    case 5:
+                        return GameKind.Borderlands4;
                     default:
                         return GameKind.Borderlands2;
                 }
@@ -252,6 +263,8 @@ namespace TJ.Borderlands.SaveEdit
                         return "Borderlands3.exe";
                     case GameKind.Wonderlands:
                         return "Wonderlands.exe";
+                    case GameKind.Borderlands4:
+                        return "Borderlands4.exe";
                     default:
                         return "Borderlands2.exe";
                 }

@@ -44,6 +44,7 @@
     <Compile Include="Stubs.cs" />
     <Compile Include="LayoutLint.cs" />
     <Compile Include="AuditFixTests.cs" />
+    <Compile Include="Bl4Tests.cs" />
     <!-- TJ's engine (synthetic subset runs here; the full
          84-save corpus run stays in the Gate1 harness). -->
     <Compile Include="../TJ.Borderlands.SaveFormats/**/*.cs" Exclude="../TJ.Borderlands.SaveFormats/obj/**/*.cs;../TJ.Borderlands.SaveFormats/bin/**/*.cs" LinkBase="SaveFormats" />
@@ -74,6 +75,10 @@
     <Compile Include="../TJ.Borderlands.SaveEdit/Tabs/Bl1CharacterViewModel.cs" Link="SaveEdit/Bl1CharacterViewModel.cs" />
     <Compile Include="../TJ.Borderlands.SaveEdit/Tabs/Bl1InventoryViewModel.cs" Link="SaveEdit/Bl1InventoryViewModel.cs" />
     <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/Bl1PickerBuilder.cs" Link="SaveEdit/Bl1PickerBuilder.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/Bl4SaveFields.cs" Link="SaveEdit/Bl4SaveFields.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Tabs/Bl4CharacterViewModel.cs" Link="SaveEdit/Bl4CharacterViewModel.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Tabs/Bl4InventoryViewModel.cs" Link="SaveEdit/Bl4InventoryViewModel.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Tabs/Bl4ProgressViewModel.cs" Link="SaveEdit/Bl4ProgressViewModel.cs" />
     <!-- Parts Guide sources land with their own stream;
          until then they compile only where present (local
          worktree), and CI builds without them. -->

@@ -93,9 +93,9 @@
             <Border Style="{StaticResource ModsCardStyle}"
                     Visibility="{Binding Path=OakModsVisibility}">
                 <StackPanel>
-                    <TextBlock Text="Borderlands 3 / Wonderlands Mods"
+                    <TextBlock Text="Borderlands 3 / Wonderlands / Borderlands 4 Mods"
                                Style="{StaticResource ModsCardHeadingStyle}" />
-                    <TextBlock Text="Game Patches, Text Mods and SDK Mods for Borderlands 3 and Tiny Tina's Wonderlands do not apply in this editor yet. I will not show you Borderlands 2 patches under a Borderlands 3 or Wonderlands selection, and nothing on this page touches Borderlands3.exe or Wonderlands.exe. Your Borderlands 3 and Wonderlands saves, currency and profiles edit in the Character, Inventory, Progress and Profile sections."
+                    <TextBlock Text="Game Patches, Text Mods and SDK Mods for Borderlands 3, Tiny Tina's Wonderlands and Borderlands 4 do not apply in this editor yet. I will not show you Borderlands 2 patches under a Borderlands 3, Wonderlands or Borderlands 4 selection, and nothing on this page touches Borderlands3.exe, Wonderlands.exe or Borderlands4.exe. Your Borderlands 3, Wonderlands and Borderlands 4 saves, currency and profiles edit in the Character, Inventory, Progress and Profile sections."
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TjText}" />
                 </StackPanel>

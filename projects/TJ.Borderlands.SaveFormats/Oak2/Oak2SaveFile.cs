@@ -16,9 +16,9 @@
  * The YAML text is preserved verbatim: this class never
  * parses, reorders or reformats it. An untouched save
  * serializes to its original file bytes exactly; only an
- * edited YAML is re-encrypted. No editor UI is wired to this
- * yet — this is the engine foundation the Borderlands 4
- * screens will sit on.
+ * edited YAML is re-encrypted. The Borderlands 4 screens
+ * (2026-12-19) edit through Oak2Yaml text-splices on top
+ * of this container.
  */
 
 using System;

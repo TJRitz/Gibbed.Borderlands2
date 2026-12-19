@@ -332,7 +332,7 @@ internal static partial class Program
             "BL3: shell/library wiring (picker order, Oak loader, verified writer, numbered slots, describer, Steam AppID, save folder)");
         Check(modsSrc.Contains("GameKind.Borderlands3 ? 3") &&
               modsSrc.Contains("OakModsVisibility") &&
-              modsXaml.Contains("Borderlands 3 / Wonderlands Mods") &&
+              modsXaml.Contains("Borderlands 3 / Wonderlands / Borderlands 4 Mods") &&
               modsXaml.Contains("ModsCardsVisibility"),
             "BL3: Mods section names Borderlands 3 and hides Borderlands 2 cards under it");
         string readme = File.ReadAllText(root + "/README.md");
@@ -535,8 +535,9 @@ internal static partial class Program
     private static void RunOakWonderlandsTests()
     {
         var kinds = GameModules.All.Select(m => m.Kind).ToArray();
-        Check(kinds.Length == 5 && kinds[4] == GameKind.Wonderlands,
-            "WL: module joins in release-date order after Borderlands 3");
+        Check(kinds.Length == 6 && kinds[4] == GameKind.Wonderlands &&
+              kinds[5] == GameKind.Borderlands4,
+            "WL: module joins in release-date order after Borderlands 3, Borderlands 4 last");
         var module = GameModules.For(GameKind.Wonderlands);
         Check(module.DisplayName == "Tiny Tina's Wonderlands" &&
               module.LevelCap == 40 &&

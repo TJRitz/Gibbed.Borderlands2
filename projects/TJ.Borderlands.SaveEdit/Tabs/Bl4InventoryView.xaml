@@ -1,0 +1,33 @@
+<UserControl x:Class="TJ.Borderlands.SaveEdit.Bl4InventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:TJ.Borderlands.SaveEdit"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="480">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background" Value="#121212" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <StackPanel Margin="4">
+        <TextBlock Text="{Binding Path=SummaryText}" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+            <Label Content="Active Weapon Slot" Width="190" />
+            <local:TjIntegerUpDown Width="180" Minimum="0" Maximum="100" Value="{Binding Path=ActiveSlot, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+        <Expander Header="Item Serials" IsExpanded="True" Margin="0,2,0,2">
+            <DataGrid ItemsSource="{Binding Path=SerialRows}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" MaxHeight="520">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Slot" Binding="{Binding Path=SlotText}" IsReadOnly="True" Width="170" />
+                    <DataGridTextColumn Header="Serial" Binding="{Binding Path=Serial, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource TjGridEditingTextBoxStyle}" Width="*" />
+                    <DataGridTextColumn Header="Decoded" Binding="{Binding Path=DecodedText}" IsReadOnly="True" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Expander>
+        <TextBlock Text="Decoded Shows The Serial Token Text As Stored — Part Indices, Not Invented Part Names. Part Names And Part Editing Arrive In A Later Stream."
+                   Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TjTextMuted}" />
+    </StackPanel>
+</UserControl>

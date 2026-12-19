@@ -1,0 +1,44 @@
+<UserControl x:Class="TJ.Borderlands.SaveEdit.Bl4ProgressView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:TJ.Borderlands.SaveEdit"
+             mc:Ignorable="d"
+             d:DesignWidth="800"
+             d:DesignHeight="480">
+    <d:DesignerProperties.DesignStyle>
+        <Style TargetType="UserControl">
+            <Setter Property="Background" Value="#121212" />
+        </Style>
+    </d:DesignerProperties.DesignStyle>
+    <StackPanel Margin="4">
+        <TextBlock Text="{Binding Path=SummaryText}" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="180" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Label Grid.Row="0" Grid.Column="0" Content="Player Difficulty" />
+            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Path=Difficulty, UpdateSourceTrigger=PropertyChanged}" />
+            <Label Grid.Row="1" Grid.Column="0" Content="True Mode" />
+            <CheckBox Grid.Row="1" Grid.Column="1" IsChecked="{Binding Path=TrueMode, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+            <Label Grid.Row="2" Grid.Column="0" Content="Highest Unlocked Mayhem Level" />
+            <local:TjIntegerUpDown Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Path=MayhemLevel, UpdateSourceTrigger=PropertyChanged}" />
+            <Label Grid.Row="3" Grid.Column="0" Content="Vault Hunter Level" />
+            <local:TjIntegerUpDown Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Path=VaultHunterLevel, UpdateSourceTrigger=PropertyChanged}" />
+            <Label Grid.Row="4" Grid.Column="0" Content="Location" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Path=LocationText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </Grid>
+        <TextBlock Text="Difficulty Is Stored Text (Normal Is What Real Saves Carry). Levels Past What I Know About Are Kept As Stored — I Warn, I Do Not Block."
+                   Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TjTextMuted}" />
+    </StackPanel>
+</UserControl>

@@ -44,7 +44,8 @@ namespace TJ.Borderlands.GameInfo
             }
         }
 
-        // Borderlands 1, Borderlands 3 and Wonderlands do not use the
+        // Borderlands 1, Borderlands 3, Wonderlands and
+        // Borderlands 4 do not use the
         // BL2-shaped definition system at all (BL1 parts are
         // string paths resolved against the BL1 manifest
         // tables; BL3/Wonderlands gear lives in item serials whose decode
@@ -83,7 +84,7 @@ namespace TJ.Borderlands.GameInfo
         public static GameInfoSet Load(GameKind game)
         {
             if (game == GameKind.Borderlands1 || game == GameKind.Borderlands3 ||
-                game == GameKind.Wonderlands)
+                game == GameKind.Wonderlands || game == GameKind.Borderlands4)
             {
                 return LoadEmpty(game);
             }

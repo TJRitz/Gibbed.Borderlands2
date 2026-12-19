@@ -5060,7 +5060,7 @@ private static void RunTpsStatTests()
                 pickerBlock, "<ComboBoxItem").Count;
             Check(
                 shellXaml.Contains("\">>") == false &&
-                itemCount == 5 &&
+                itemCount == 6 &&
                 pickerBlock.Contains("Content=\"Borderlands 1\"") &&
                 pickerBlock.Contains("Content=\"Borderlands 2\"") &&
                 pickerBlock.Contains("Content=\"The Pre-Sequel\"") &&
@@ -5069,8 +5069,10 @@ private static void RunTpsStatTests()
                 pickerBlock.IndexOf("Borderlands 1") < pickerBlock.IndexOf("Borderlands 2") &&
                 pickerBlock.IndexOf("Borderlands 2") < pickerBlock.IndexOf("The Pre-Sequel") &&
                 pickerBlock.IndexOf("The Pre-Sequel") < pickerBlock.IndexOf("Borderlands 3") &&
-                pickerBlock.IndexOf("Borderlands 3") < pickerBlock.IndexOf("Tiny Tina"),
-                "1.0.9+BL1+BL3+WL: game picker holds exactly BL1, BL2, TPS, BL3, Wonderlands in release order (no stray text item)");
+                pickerBlock.IndexOf("Borderlands 3") < pickerBlock.IndexOf("Tiny Tina") &&
+                pickerBlock.Contains("Content=\"Borderlands 4\"") &&
+                pickerBlock.IndexOf("Tiny Tina") < pickerBlock.IndexOf("Borderlands 4"),
+                "1.0.9+BL1+BL3+WL+BL4: game picker holds exactly BL1, BL2, TPS, BL3, Wonderlands, Borderlands 4 in release order (no stray text item)");
         }
 
         // Inventory layout prototypes + heads/skins coverage
@@ -5471,6 +5473,7 @@ private static void RunTpsStatTests()
         RunAuditFixTests();
         RunOakBl3Tests();
         RunOakWonderlandsTests();
+        RunBl4Tests();
 
         Console.WriteLine(
             string.Format("=== TOTAL: {0}/{1} checks passed, {2} skipped, {3} pending ===", _Checks - _Failures - _Pendings, _Checks, _Skips, _Pendings));

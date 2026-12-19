@@ -1956,15 +1956,27 @@ namespace TJ.Borderlands.SaveEdit
         // Pre-Sequel only. Borderlands 1 is INI-only in Game
         // Patches (see the Bl1* APIs further down): it has no
         // byte-patch profile, and byte-patch APIs must never
-        // act on it. Asking for one is a programming error,
-        // refused loudly instead of silently patching the
-        // wrong game's exe.
+        // act on it. Borderlands 3, Wonderlands and
+        // Borderlands 4 have no Game Patches in this editor
+        // at all. Asking for a profile for any of them is a
+        // programming error, refused loudly instead of
+        // silently patching the wrong game's exe — a
+        // Borderlands 4 selection must never fall through to
+        // the Borderlands 2 profile.
         private static PatchProfile ProfileFor(GameKind game)
         {
             if (game == GameKind.Borderlands1)
             {
                 throw new InvalidOperationException(
                     "Borderlands 1 has no byte-patch profile; use the Bl1* INI APIs.");
+            }
+
+            if (game == GameKind.Borderlands3 ||
+                game == GameKind.Wonderlands ||
+                game == GameKind.Borderlands4)
+            {
+                throw new InvalidOperationException(
+                    "Game Patches do not apply to this game in this editor; no exe will be touched.");
             }
 
             return game == GameKind.PreSequel ? _TpsProfile : _Bl2Profile;

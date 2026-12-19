@@ -8,8 +8,9 @@
 // cap, save folder, exe patch profile, theme pack — comes from
 // here. Borderlands 2 is the first module; The Pre-Sequel is the
 // second, Borderlands 1 the third, Borderlands 3 the
-// fourth and Wonderlands the fifth (2026-12-18).
-// BL4/Tales join in later phases behind this same seam.
+// fourth, Wonderlands the fifth (2026-12-18) and
+// Borderlands 4 the sixth (2026-12-19). Tales joins in a
+// later phase behind this same seam.
 
 using System.Collections.Generic;
 using TJ.Borderlands.GameInfo;
@@ -152,11 +153,43 @@ namespace TJ.Borderlands.SaveEdit.Games
         public bool HasGearStats { get { return false; } }
     }
 
+    internal sealed class Borderlands4Module : IGameModule
+    {
+        public GameKind Kind { get { return GameKind.Borderlands4; } }
+        public string DisplayName { get { return "Borderlands 4"; } }
+        public string CodePrefix { get { return "BL4("; } }
+
+        // The launch cap. Donated saves already carry
+        // characters past it, so every surface warns about
+        // levels above the cap and keeps them as stored —
+        // warn, never block, never clamp.
+        public int LevelCap { get { return 50; } }
+        public bool SupportsOverpower { get { return false; } }
+
+        // Saves live under Borderlands 4\Saved\SaveGames\
+        // <account id>\Profiles\ (profile.sav there,
+        // numbered characters in client\ under it). The
+        // account folder names the encryption key; see
+        // Oak2Account. SaveLoad.GameSavePath knows the
+        // layout, and the id is never logged or shown.
+        public string SaveFolderName { get { return "Borderlands 4"; } }
+        public string ExeFileName { get { return "Borderlands4.exe"; } }
+        public string SteamAppId { get { return "1285190"; } }
+        public string ThemePackCategory { get { return "Borderlands 4"; } }
+        public string ArtifactLabel { get { return "Enhancements"; } }
+
+        // Gear stat cards need the part tables, a later
+        // stream; serials decode to tokens meanwhile and
+        // the browser says so plainly.
+        public bool HasGearStats { get { return false; } }
+    }
+
     internal static class GameModules
     {
         // Release-date order (Terry's continuity rule): the
         // picker lists games as they shipped — BL1 (2009),
-        // BL2 (2012), TPS (2014), BL3 (2019), Wonderlands (2022).
+        // BL2 (2012), TPS (2014), BL3 (2019), Wonderlands
+        // (2022), Borderlands 4 (2025) last.
         private static readonly IGameModule[] _All =
         {
             new Borderlands1Module(),
@@ -164,6 +197,7 @@ namespace TJ.Borderlands.SaveEdit.Games
             new PreSequelModule(),
             new Borderlands3Module(),
             new WonderlandsModule(),
+            new Borderlands4Module(),
         };
 
         // Startup default stays Borderlands 2 (the editor's home
