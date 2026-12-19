@@ -89,7 +89,7 @@
                 <StackPanel Margin="4,2,0,0">
                     <TextBlock Text="Themes Fixed" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
-                        <Run Text="— My themes actually load again. Every palette now merges my shared styles by relative path instead of the old assembly name, so Borderlands Orange is orange again instead of plain white, and a bad theme can never crash my editor." />
+                        <Run Text="— My themes actually load again. Every palette now merges my shared styles by relative path instead of the old assembly name, so Borderlands Orange is orange again instead of plain white, and a bad theme can never crash my editor. The buttons across the top have real spacing now too, so they read as separate buttons instead of one overlapping strip." />
                     </TextBlock>
                     <TextBlock Text="Borderlands 3 Character, Currency And Profile" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">

@@ -92,11 +92,16 @@
             <ToolBar Name="ButtonBar">
             <ToolBar.Resources>
                 <!-- One button uniform everywhere (Terry, Dec 4 2026):
-                     the main toolbar matches the panel toolbars. -->
+                     the main toolbar matches the panel toolbars.
+                     Spacing (Terry, Dec 19 2026): every toolbar
+                     control carries a right margin so the buttons
+                     read as separate rounded buttons instead of one
+                     overlapping strip sharing edges. -->
                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                     <Setter Property="Height" Value="32" />
                     <Setter Property="MinWidth" Value="100" />
                     <Setter Property="Padding" Value="6,3" />
+                    <Setter Property="Margin" Value="0,0,6,0" />
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
@@ -104,11 +109,13 @@
                     <Setter Property="Height" Value="32" />
                     <Setter Property="MinWidth" Value="122" />
                     <Setter Property="Padding" Value="6,3" />
+                    <Setter Property="Margin" Value="0,0,6,0" />
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
                 <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
                     <Setter Property="Height" Value="32" />
+                    <Setter Property="Margin" Value="0,0,6,0" />
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
