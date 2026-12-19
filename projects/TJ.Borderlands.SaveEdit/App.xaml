@@ -36,6 +36,56 @@
                 <ResourceDictionary Source="Icons.xaml" />
                 <ResourceDictionary Source="TjPropertyGrid.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!-- Inner text box of the TJ number boxes. Defined
+                 BEFORE the number-box templates that reference it:
+                 a StaticResource inside a ControlTemplate cannot
+                 forward-reference a key defined later in the same
+                 dictionary, which is exactly how this threw
+                 "Cannot find resource named 'TjUpDownTextBoxStyle'"
+                 on the Borderlands 3 Character panel (Dec 19
+                 2026) even after the key existed. Borderless: the
+                 number box itself carries the border and face. -->
+            <Style x:Key="TjUpDownTextBoxStyle"
+                   TargetType="{x:Type local:TjWatermarkTextBox}">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TjText}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Padding" Value="6,3" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="CaretBrush"
+                        Value="{DynamicResource TjAccent}" />
+                <Setter Property="SelectionBrush"
+                        Value="{DynamicResource TjSelection}" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type local:TjWatermarkTextBox}">
+                            <Grid SnapsToDevicePixels="True">
+                                <ScrollViewer x:Name="PART_ContentHost"
+                                              Margin="{TemplateBinding Padding}"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                <ContentControl x:Name="PART_WatermarkHost"
+                                                Content="{TemplateBinding Watermark}"
+                                                ContentTemplate="{TemplateBinding WatermarkTemplate}"
+                                                Foreground="{DynamicResource TjTextMuted}"
+                                                Margin="{TemplateBinding Padding}"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                IsHitTestVisible="False"
+                                                Focusable="False" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Foreground"
+                                            Value="{DynamicResource TjDisabledText}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
             <!-- TJ IntegerUpDown (2026-12-17): Terry's own number
                  box replacing Xceed's IntegerUpDown. Same themed
                  look the Xceed box wore: TjControlBackground face,
@@ -638,23 +688,6 @@
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
-            </Style>
-            <!-- Inner text box of the TJ number boxes: the
-                 up/down templates reference this key, but it was
-                 never defined, so the first number box to lay out
-                 threw "Cannot find resource named
-                 'TjUpDownTextBoxStyle'" and took the editor down
-                 through the unhandled-exception box (Borderlands 3
-                 Character panel, Dec 19 2026). Borderless: the
-                 number box itself carries the border and face. -->
-            <Style x:Key="TjUpDownTextBoxStyle"
-                   TargetType="{x:Type local:TjWatermarkTextBox}"
-                   BasedOn="{StaticResource {x:Type local:TjWatermarkTextBox}}">
-                <Setter Property="Background" Value="Transparent" />
-                <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="MinHeight" Value="0" />
-                <Setter Property="Padding" Value="6,3" />
-                <Setter Property="VerticalContentAlignment" Value="Center" />
             </Style>
             <!-- TJ ColorPicker (2026-12-17): Terry's own colour
                  picker replacing Xceed's on the Settings tab (the
