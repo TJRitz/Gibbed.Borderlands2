@@ -34,7 +34,7 @@ namespace TJ.Borderlands.SaveEdit
         {
             get
             {
-                return this.IsOakModsGame ||
+                return this.GamePatchGame == GameKind.Borderlands3 ||
                        this.GamePatchGame == GameKind.Wonderlands;
             }
         }

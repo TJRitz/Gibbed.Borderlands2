@@ -75,12 +75,10 @@ namespace TJ.Borderlands.SaveEdit
             {
                 var attr = (TjExportAttribute)type
                     .GetCustomAttributes(typeof(TjExportAttribute), false)[0];
-                ErrorLog.LogAction("STARTUP export " + type.Name);
                 this._Instances[attr.Contract] = Activator.CreateInstance(type);
             }
             foreach (var instance in this._Instances.Values.ToList())
             {
-                ErrorLog.LogAction("STARTUP wire " + instance.GetType().Name);
                 this.Wire(instance);
             }
         }

@@ -5770,6 +5770,10 @@ private static void RunTpsStatTests()
             Check(badThemeMerge == false &&
                   themeManagerSrc.Contains("_applying"),
                 "theme palettes merge shared styles relatively (no assembly-name URI), apply guarded");
+            var modsVmSrc = File.ReadAllText(shellRoot + "/Tabs/ModsViewModel.cs");
+            Check(modsVmSrc.Contains("return this.IsOakModsGame") == false &&
+                  modsVmSrc.Contains("GamePatchGame == GameKind.Borderlands3"),
+                "Mods Oak-game check is not self-recursive (launch StackOverflow guard)");
             var textModsSrc = File.ReadAllText(shellRoot + "/Helpers/TextMods.cs");
             var modsViewSrc = File.ReadAllText(shellRoot + "/Tabs/ModsView.xaml");
             var settingsViewSrc2 = File.ReadAllText(shellRoot + "/Tabs/SettingsView.xaml");
