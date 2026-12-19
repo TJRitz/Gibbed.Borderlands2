@@ -4344,7 +4344,7 @@ private static void RunTpsStatTests()
 
         Check(normal.Missions.Count == 2, "normal playthrough loads 2 missions");
         Check(uvhm.Missions.Count == 3, "uvhm playthrough loads 3 missions");
-        Check(uvhm.Name == "uvhm", "playthrough index 2 names itself uvhm");
+        Check(uvhm.Name == "UVHM", "playthrough index 2 names itself UVHM");
 
         // Tick through the group-wrapped row, the way the UI checkbox
         // binds (Groups -> Missions -> IsTicked TwoWay).
@@ -4931,6 +4931,11 @@ private static void RunTpsStatTests()
                 File.ReadAllText(root + "/Tabs/CharacterDetailsViewModel.cs").Contains("TotalPlayTime") &&
                 File.ReadAllText(root + "/Tabs/ProgressExtrasViewModel.cs").Contains("DoClearLockouts"),
                 "restructure: Raw fields have readable homes");
+            Check(
+                File.ReadAllText(root + "/Tabs/CharacterDetailsViewModel.cs").Contains("saveGame.SaveGameId =") == false &&
+                File.ReadAllText(root + "/Tabs/CharacterDetailsView.xaml").Contains("SaveGameId") == false &&
+                File.ReadAllText(root + "/Tabs/GeneralViewModel.cs").Contains("saveGame.SaveGameId = this.SaveGameId"),
+                "759 matrix: Save Slot/GUID owned by General only, no duplicate export overwriting edits");
             Check(
                 File.ReadAllText(root + "/Tabs/InventoryExtrasViewModel.cs").Contains("EnsureMissionRewardOwed") &&
                 File.ReadAllText(root + "/Tabs/MissionViewModel.cs").Contains("EnsureMissionRewardOwed"),
@@ -6166,7 +6171,7 @@ private static void RunTpsStatTests()
         var normal = parent.Playthroughs[0];
         var tvhm = parent.Playthroughs[1];
         var uvhm = parent.Playthroughs[2];
-        Check(uvhm.Name == "uvhm", "real save: playthrough index 2 is UVHM");
+        Check(uvhm.Name == "UVHM", "real save: playthrough index 2 is UVHM");
         Console.WriteLine(string.Format(
             "INFO: mission counts — normal {0}, tvhm {1}, uvhm {2}",
             normal.Missions.Count, tvhm.Missions.Count, uvhm.Missions.Count));

@@ -347,13 +347,12 @@ namespace TJ.Borderlands.SaveEdit
             saveGame.IsBadassModeSaveGame = this.IsBadassModeSaveGame;
             saveGame.AwesomeSkillDisabled = this.AwesomeSkillDisabled;
             saveGame.ReceivedDefaultWeapon = this.ReceivedDefaultWeapon;
-            saveGame.SaveGameId = this.SaveGameId;
-
-            System.Guid guid;
-            if (System.Guid.TryParse(this.SaveGuid, out guid) == true)
-            {
-                saveGame.SaveGuid = (TJ.Borderlands.SaveFormats.WillowTwo.Models.Guid)guid;
-            }
+            // Save Slot and Save GUID are owned by the General
+            // panel at the top of the Character section. They
+            // used to be duplicated here, and this export ran
+            // after General's, silently overwriting slot and
+            // GUID edits made there (found in the 759 matrix:
+            // slot 7 saved, reopened as slot 1).
 
             saveGame.NumGoldenKeysNotified = this.NumGoldenKeysNotified;
             saveGame.PlayerHasPlayedInPlaythroughThree =

@@ -56,16 +56,14 @@
             <local:TjIntegerUpDown Grid.Row="0" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=PlaythroughsCompleted, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
             <TextBlock Grid.Row="1" Grid.Column="0" Text="Last Playthrough Number" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
             <local:TjIntegerUpDown Grid.Row="1" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=LastPlaythroughNumber, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
-            <TextBlock Grid.Row="2" Grid.Column="0" Text="Save Game ID" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <local:TjIntegerUpDown Grid.Row="2" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=SaveGameId, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
-            <TextBlock Grid.Row="3" Grid.Column="0" Text="Golden Key Notifications Seen" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <local:TjIntegerUpDown Grid.Row="3" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=NumGoldenKeysNotified, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
-            <TextBlock Grid.Row="4" Grid.Column="0" Text="Has played in playthrough three (-1 = not set)" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <local:TjIntegerUpDown Grid.Row="4" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=PlayerHasPlayedInPlaythroughThree, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
-            <TextBlock Grid.Row="5" Grid.Column="0" Text="Last Overpower Choice (-1 = Not Set)" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <local:TjIntegerUpDown Grid.Row="5" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=LastOverpowerChoice, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
-            <TextBlock Grid.Row="6" Grid.Column="0" Text="Vehicle Steering Mode (-1 = Not Set)" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
-            <local:TjIntegerUpDown Grid.Row="6" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=VehicleSteeringMode, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Golden Key Notifications Seen" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
+            <local:TjIntegerUpDown Grid.Row="2" Grid.Column="1" Width="120" Minimum="0" Value="{Binding Path=NumGoldenKeysNotified, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Has played in playthrough three (-1 = not set)" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
+            <local:TjIntegerUpDown Grid.Row="3" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=PlayerHasPlayedInPlaythroughThree, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Last Overpower Choice (-1 = Not Set)" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
+            <local:TjIntegerUpDown Grid.Row="4" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=LastOverpowerChoice, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="Vehicle Steering Mode (-1 = Not Set)" Foreground="{DynamicResource TjText}" VerticalAlignment="Center" />
+            <local:TjIntegerUpDown Grid.Row="5" Grid.Column="1" Width="120" Minimum="-1" Value="{Binding Path=VehicleSteeringMode, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource TjControlBackground}" Foreground="{DynamicResource TjText}" />
         </Grid>
 
         <CheckBox Content="Show the New-Playthrough Notification"
@@ -84,22 +82,6 @@
                   Margin="0,2,0,8"
                   Foreground="{DynamicResource TjText}"
                   IsChecked="{Binding Path=ReceivedDefaultWeapon, Mode=TwoWay}" />
-
-        <TextBlock Text="Save GUID — the save's unique id. Regenerating makes the game treat it as a different save (useful for duplicates)."
-                   TextWrapping="Wrap"
-                   Foreground="{DynamicResource TjTextMuted}"
-                   Margin="0,4,0,2" />
-        <StackPanel Orientation="Horizontal">
-            <TextBox Width="300"
-                     Text="{Binding Path=SaveGuid, UpdateSourceTrigger=PropertyChanged}"
-                     Background="{DynamicResource TjControlBackground}"
-                     Foreground="{DynamicResource TjText}" />
-            <Button Content="Regenerate"
-                    Margin="6,0,0,0"
-                    Padding="10,4" local:TjMessage.Attach="[Event Click] = [Action DoRegenerateGuid]">
-                
-            </Button>
-        </StackPanel>
 
         <TextBlock Text="Player stats (read-only — the game tracks these; the block itself is preserved exactly as stored)"
                    TextWrapping="Wrap"

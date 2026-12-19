@@ -1346,13 +1346,13 @@ namespace TJ.Borderlands.SaveEdit
                 switch (this.Index)
                 {
                     case 0:
-                        return "normal";
+                        return "Normal";
                     case 1:
-                        return "tvhm";
+                        return "TVHM";
                     case 2:
-                        return "uvhm";
+                        return "UVHM";
                     default:
-                        return string.Format("playthrough {0}", this.Index + 1);
+                        return string.Format("Playthrough {0}", this.Index + 1);
                 }
             }
         }

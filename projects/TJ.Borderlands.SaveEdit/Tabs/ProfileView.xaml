@@ -63,7 +63,7 @@
                            Text="Profile.bin is shared across ALL characters on this account. Editing it affects every character, not just the one currently open." />
                 <TextBlock Margin="3"
                            TextWrapping="Wrap"
-                           Text="Back up profile.bin before saving. Deleting profile.bin wipes Badass Rank, Badass Tokens, golden keys, unlocked heads/skins, and Claptrap's stash." />
+                           Text="My editor backs profile.bin up automatically before it writes. Deleting profile.bin wipes Badass Rank, Badass Tokens, golden keys, unlocked heads/skins, and Claptrap's stash." />
                 <TextBlock Margin="3"
                            Text="{Binding Path=ProfileGameName, StringFormat='Game: {0}'}" />
                 <TextBlock Margin="3"

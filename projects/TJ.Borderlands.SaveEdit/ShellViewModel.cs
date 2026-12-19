@@ -587,6 +587,7 @@ namespace TJ.Borderlands.SaveEdit
 
         private bool _IsGeneralSelected;
         private bool _IsFirstAboutSelection;
+        private bool _ProfilePromptShown;
         private bool _IsAboutSelected;
         // Added 2026-12-01 (TJRitz fork): the one source of truth for
         // which section is showing. The section dropdown and the tab
@@ -2256,9 +2257,15 @@ namespace TJ.Borderlands.SaveEdit
             this.NotifyOfPropertyChange(nameof(IsProfileSectionActive));
 
             // Picking Profile asks for profile.bin the first time
-            // (the old TabItem Selected event did this).
-            if (this._SelectedSectionIndex == SectionProfile)
+            // (the old TabItem Selected event did this). Once
+            // per session only: cancelling used to re-prompt on
+            // every visit to the section (759 matrix), and the
+            // empty Profile page already has its own Open
+            // Profile button for when you are ready.
+            if (this._SelectedSectionIndex == SectionProfile &&
+                this._ProfilePromptShown == false)
             {
+                this._ProfilePromptShown = true;
                 var context = new TjActionExecutionContext { Target = this };
                 TjCoroutine.BeginExecute(this.OpenProfileIfNeeded().GetEnumerator(), context, null);
             }

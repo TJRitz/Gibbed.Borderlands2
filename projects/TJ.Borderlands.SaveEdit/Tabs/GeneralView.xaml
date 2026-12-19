@@ -37,7 +37,7 @@
         </Style>
     </d:DesignerProperties.DesignStyle>
     <ScrollViewer ScrollViewer.VerticalScrollBarVisibility="Auto"
-                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                   Background="{DynamicResource TjBackground}">
     <StackPanel Background="{DynamicResource TjBackground}" Orientation="Vertical">
         <Expander Header="Save"
