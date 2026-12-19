@@ -5937,8 +5937,9 @@ private static void RunTpsStatTests()
                 if (Path.GetFileName(themeFile) == "TjThemeStyles.xaml")
                     continue;
                 paletteThemes++;
-                if (File.ReadAllText(themeFile).Contains(
-                        "/TJ.Borderlands.SaveEdit;component/Themes/TjThemeStyles.xaml") == false)
+                string paletteText = File.ReadAllText(themeFile);
+                if (paletteText.Contains("Source=\"TjThemeStyles.xaml\"") == false &&
+                    paletteText.Contains("Source=\"../TjThemeStyles.xaml\"") == false)
                     allPalettesMergeShared = false;
             }
             Check(allThemesClampable && themeTemplates == 1 &&
