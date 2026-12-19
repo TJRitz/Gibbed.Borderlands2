@@ -44,10 +44,14 @@ namespace TJ.Borderlands.SaveEdit
 
         private void DisplayShell()
         {
+            ErrorLog.LogAction("STARTUP container");
             this._Container = new TjContainer();
             var shell = this._Container.Get<ShellViewModel>();
+            ErrorLog.LogAction("STARTUP locate view");
             var view = TjViewLocator.LocateForModel(shell);
+            ErrorLog.LogAction("STARTUP bind view");
             TjViewBinder.Bind(shell, view);
+            ErrorLog.LogAction("STARTUP show window");
             new AppWindowManager().ShowWindow(shell, view);
         }
 
