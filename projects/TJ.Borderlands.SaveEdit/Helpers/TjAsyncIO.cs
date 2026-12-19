@@ -112,6 +112,96 @@ namespace TJ.Borderlands.SaveEdit
             }
         }
 
+        // The synchronous twin for settings-shaped files: write
+        // a temp file beside the target, flush it, then swap
+        // it in with File.Replace, keeping the replaced bytes
+        // as path + ".bak". A crash or failure mid-write can
+        // never leave a half-written settings file at the real
+        // path, and the previous good copy survives as the
+        // backup. Throws on failure — the caller logs it; a
+        // settings write must never fail silently again.
+        internal static void WriteAllTextAtomicWithBackup(
+            string path, string text, System.Text.Encoding encoding)
+        {
+            var directory = Path.GetDirectoryName(path);
+            if (string.IsNullOrEmpty(directory) == false)
+            {
+                Directory.CreateDirectory(directory);
+            }
+            var tempPath = path + ".tjtmp-" + Guid.NewGuid().ToString("N");
+            try
+            {
+                using (var stream = new FileStream(
+                    tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                    81920, FileOptions.WriteThrough))
+                using (var writer = new StreamWriter(stream, encoding))
+                {
+                    writer.Write(text);
+                    writer.Flush();
+                    stream.Flush();
+                }
+
+                if (File.Exists(path) == true)
+                {
+                    var backupPath = path + ".bak";
+                    try
+                    {
+                        if (File.Exists(backupPath) == true)
+                        {
+                            File.Delete(backupPath);
+                        }
+                    }
+                    catch
+                    {
+                        // A stuck old backup must not block the
+                        // write; the swap below picks a fresh
+                        // backup name instead.
+                    }
+                    if (File.Exists(backupPath) == true)
+                    {
+                        backupPath = path + ".bak-" + Guid.NewGuid().ToString("N");
+                    }
+                    File.Replace(tempPath, path, backupPath);
+                }
+                else
+                {
+                    File.Move(tempPath, path);
+                }
+                tempPath = null;
+            }
+            finally
+            {
+                try
+                {
+                    if (tempPath != null && File.Exists(tempPath) == true)
+                    {
+                        File.Delete(tempPath);
+                    }
+                }
+                catch
+                {
+                    // A stranded temp file is litter, never fatal.
+                }
+            }
+        }
+
+        // Keeps a copy of a file that failed to load, beside
+        // the original, so a corrupt settings file is evidence
+        // instead of something the next save silently writes
+        // over. Returns the preserved copy's path. Throws on
+        // failure — the caller logs it.
+        internal static string PreserveCorruptCopy(string path)
+        {
+            var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+            var copyPath = path + ".corrupt-" + stamp;
+            for (int i = 1; File.Exists(copyPath) == true; i++)
+            {
+                copyPath = path + ".corrupt-" + stamp + "-" + i;
+            }
+            File.Copy(path, copyPath);
+            return copyPath;
+        }
+
         internal static Task<T> RunBackgroundAsync<T>(
             Func<T> work, CancellationToken cancellationToken)
         {

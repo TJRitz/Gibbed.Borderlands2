@@ -153,19 +153,19 @@ namespace TJ.Borderlands.SaveEdit
                 saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)),
+                        "Could Not Open Save")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
 
             if (saveFile != null)
@@ -201,19 +201,19 @@ namespace TJ.Borderlands.SaveEdit
                 saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)),
+                        "Could Not Open Save")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
 
             if (saveFile != null)
@@ -249,19 +249,19 @@ namespace TJ.Borderlands.SaveEdit
                 saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)),
+                        "Could Not Open Save")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
 
             if (saveFile != null)
@@ -299,19 +299,19 @@ namespace TJ.Borderlands.SaveEdit
                 saveFile = SaveOpenHelper.OpenSaveFile(fileName, platform);
             })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)),
+                        "Could Not Open Save")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
 
             if (saveFile != null)
@@ -545,8 +545,8 @@ namespace TJ.Borderlands.SaveEdit
                 .Rescue().Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyError.LoggedMessage("open that save", x, (message, error) => ErrorLog.Log(message, error)),
+                        "Could Not Open Save")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
 
             if (succeeded == false || (importResult == null && jsonResult == null))

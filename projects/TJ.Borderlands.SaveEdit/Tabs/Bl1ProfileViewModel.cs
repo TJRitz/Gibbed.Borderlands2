@@ -23,6 +23,11 @@ namespace TJ.Borderlands.SaveEdit
         private string _ProfilePath;
         private Bl1ProfileFile _Profile;
         private int _GoldenKeys;
+        // Unsaved-changes guard state: the key count as opened
+        // / last written. The key count is the one editable
+        // profile value, so dirty is exactly "the count on
+        // screen differs from the count on disk".
+        private int? _GoldenKeysLoaded;
         private string _ProfileStatus = "No BL1 profile opened yet.";
         private string _BankText = string.Empty;
         private string _DlcText = string.Empty;
@@ -118,12 +123,87 @@ namespace TJ.Borderlands.SaveEdit
             this.DlcText = string.Empty;
         }
 
+        public bool IsProfileDirty
+        {
+            get
+            {
+                return this._Profile != null &&
+                       this._GoldenKeysLoaded.HasValue == true &&
+                       this._GoldenKeys != this._GoldenKeysLoaded.Value;
+            }
+        }
+
+        private void DiscardProfileEdits()
+        {
+            if (this._GoldenKeysLoaded.HasValue == true)
+            {
+                this.GoldenKeys = this._GoldenKeysLoaded.Value;
+            }
+        }
+
+        // The Save Profile write, synchronously, for the
+        // guard's Yes path and the Save button alike: verify
+        // the new bytes first, back the original up, then
+        // write. Throws on failure; the caller shows the plain
+        // reason. Returns false only when no profile is open.
+        public bool SaveProfileSync()
+        {
+            if (this._Profile == null ||
+                string.IsNullOrEmpty(this._ProfilePath) == true)
+            {
+                return false;
+            }
+
+            var keys = this._GoldenKeys;
+            var path = this._ProfilePath;
+            var bytes = this._Profile.WithGoldenKeys(keys);
+
+            var check = Bl1ProfileFile.Parse(bytes);
+            if (check.Sha1Valid == false || check.GoldenKeys != keys)
+            {
+                throw new InvalidOperationException(
+                    "The edited profile did not verify, so nothing was written. " +
+                    "Your original profile is untouched.");
+            }
+
+            var backup = path + ".bak";
+            File.Copy(path, backup, true);
+            File.WriteAllBytes(path, bytes);
+            this._Profile = check;
+            this._GoldenKeysLoaded = keys;
+            this.ProfileStatus = "Golden Keys set to " + keys + " (backup at profile.bin.bak).";
+            return true;
+        }
+
+        // Asks before profile edits are thrown away (close,
+        // game switch, opening another profile). See
+        // ProfileDirtyPrompt for the shared wording.
+        public bool ConfirmDiscardProfileChanges(string action)
+        {
+            return ProfileDirtyPrompt.Confirm(
+                string.IsNullOrEmpty(this._ProfilePath) == true
+                    ? null
+                    : Path.GetFileName(this._ProfilePath),
+                action,
+                () => this.IsProfileDirty,
+                () => this.SaveProfileSync(),
+                () => this.DiscardProfileEdits());
+        }
+
         public IEnumerable<TjResult> OpenBl1Profile()
         {
+            // Opening another profile replaces this one, so
+            // unsaved profile edits get their save / discard /
+            // cancel first.
+            if (this.ConfirmDiscardProfileChanges("opening another profile") == false)
+            {
+                yield break;
+            }
+
             var dialog = new OpenFileDialog
             {
                 Title = "Open Borderlands 1 profile.bin",
-                Filter = "BL1 profile (profile.bin)|profile.bin|All files (*.*)|*.*",
+                Filter = "BL1 Profile (profile.bin)|profile.bin|All Files (*.*)|*.*",
             };
             if (dialog.ShowDialog() != true)
             {
@@ -138,6 +218,7 @@ namespace TJ.Borderlands.SaveEdit
                     this._Profile = profile;
                     this.ProfilePath = dialog.FileName;
                     this.GoldenKeys = profile.GoldenKeys ?? 0;
+                    this._GoldenKeysLoaded = profile.GoldenKeys;
                     this.NotifyOfPropertyChange(nameof(CanEditKeys));
                     this.ProfileStatus =
                         (profile.IsEnhanced == true ? "Enhanced profile" : "Original-edition profile") +
@@ -152,8 +233,10 @@ namespace TJ.Borderlands.SaveEdit
                 .Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        "Failed to open profile: " + x.Message,
-                        "Error")
+                        FriendlyError.LoggedMessage(
+                            "open that profile", x,
+                            (message, error) => ErrorLog.Log(message, error)),
+                        "Could Not Open Profile")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
@@ -164,34 +247,16 @@ namespace TJ.Borderlands.SaveEdit
                 yield break;
             }
 
-            var keys = this._GoldenKeys;
-            var path = this._ProfilePath;
-            var profile = this._Profile;
-
             yield return new TjDelegateResult(
-                () =>
-                {
-                    var bytes = profile.WithGoldenKeys(keys);
-
-                    // Verify before touching the file.
-                    var check = Bl1ProfileFile.Parse(bytes);
-                    if (check.Sha1Valid == false || check.GoldenKeys != keys)
-                    {
-                        throw new InvalidOperationException("profile verification failed; nothing was written");
-                    }
-
-                    var backup = path + ".bak";
-                    File.Copy(path, backup, true);
-                    File.WriteAllBytes(path, bytes);
-                    this._Profile = check;
-                    this.ProfileStatus = "Golden Keys set to " + keys + " (backup at profile.bin.bak).";
-                })
+                () => { this.SaveProfileSync(); })
                 .Rescue()
                 .Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        "Failed to save profile: " + x.Message,
-                        "Error")
+                        FriendlyError.LoggedMessage(
+                            "save your profile", x,
+                            (message, error) => ErrorLog.Log(message, error)),
+                        "Could Not Save Profile")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
     }

@@ -5468,6 +5468,7 @@ private static void RunTpsStatTests()
         RunBl1AmmoGridTests();
         RunBl1CapacityTests();
         RunPhase0Tests();
+        RunAuditFixTests();
         RunOakBl3Tests();
         RunOakWonderlandsTests();
 

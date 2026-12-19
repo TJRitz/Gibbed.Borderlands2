@@ -438,6 +438,10 @@ namespace TJ.Borderlands.SaveEdit
                 var root = TjJson.Parse(text) as JObject;
                 if (root == null)
                 {
+                    // Corrupt settings: keep the defaults, keep
+                    // the corrupt file as evidence, and say so
+                    // in the log instead of failing silently.
+                    PreserveCorruptSettings(path, null);
                     return;
                 }
 
@@ -652,9 +656,22 @@ namespace TJ.Borderlands.SaveEdit
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // Corrupt or unreadable file: keep the defaults.
+                // Corrupt or unreadable file: keep the defaults
+                // (and whatever already loaded cleanly), preserve
+                // the corrupt copy, and log the real reason. A
+                // settings failure must never crash the editor
+                // or vanish without a trace.
+                string settingsPath = null;
+                try
+                {
+                    settingsPath = SettingsPath;
+                }
+                catch
+                {
+                }
+                PreserveCorruptSettings(settingsPath, ex);
             }
 
         }
@@ -713,16 +730,56 @@ namespace TJ.Borderlands.SaveEdit
                 }
                 root.Add("saveLibraryFolders", libraryFolders);
 
-                File.WriteAllText(
+                // Atomic: temp file beside the settings, then
+                // swap, keeping the previous copy as .bak. A
+                // crash mid-write can no longer leave a
+                // half-written settings file behind.
+                TjAsyncIO.WriteAllTextAtomicWithBackup(
                     SettingsPath,
                     TjJson.Write(root),
                     new UTF8Encoding(false));
             }
-            catch
+            catch (Exception ex)
             {
-                // A failed save just means the setting won't persist;
-                // never break the editor over it.
+                // A failed save means the setting won't persist;
+                // never break the editor over it, but never
+                // swallow it silently either.
+                ErrorLog.Log(
+                    "Settings could not be saved; the change will not persist.",
+                    ex);
             }
+        }
+
+        // A corrupt settings file is preserved beside the
+        // original (SaveEdit.settings.json.corrupt-<stamp>) and
+        // the failure logged with its real reason, so the next
+        // settings save cannot silently write over the evidence
+        // and a sent-in log names what actually broke.
+        private static void PreserveCorruptSettings(string path, Exception ex)
+        {
+            string preserved = null;
+            if (string.IsNullOrEmpty(path) == false)
+            {
+                try
+                {
+                    if (File.Exists(path) == true)
+                    {
+                        preserved = TjAsyncIO.PreserveCorruptCopy(path);
+                    }
+                }
+                catch (Exception preserveEx)
+                {
+                    ErrorLog.Log(
+                        "Corrupt settings file could not be preserved: " + path,
+                        preserveEx);
+                }
+            }
+            ErrorLog.Log(
+                "Settings file could not be loaded; defaults are in use." +
+                (preserved == null
+                    ? string.Empty
+                    : " The corrupt copy was kept at: " + preserved),
+                ex);
         }
 
         // Static accessors for the shell / window manager, which read the

@@ -68,6 +68,14 @@ namespace TJ.Borderlands.SaveEdit
     {
         private OakSaveFile _Profile;
         private string _ProfilePath;
+        // Unsaved-changes guard state: the hash of the bytes a
+        // save would write, captured when the profile opens and
+        // after every successful write, plus the opened bytes
+        // themselves so a discard restores exactly what was
+        // opened (Fix Guardian Rank mutates the profile in
+        // place, so the fields alone cannot undo it).
+        private string _ProfileBaselineHash;
+        private byte[] _ProfileSnapshotBytes;
         private string _ProfileStatus = "No Borderlands 3 Profile Opened Yet.";
         private string _BankText = string.Empty;
         private string _GuardianText = string.Empty;
@@ -409,6 +417,218 @@ namespace TJ.Borderlands.SaveEdit
                     ? "Tiny Tina's Wonderlands Profile Open. "
                     : "Borderlands 3 Profile Open. ") +
                 "Saving Backs The Original Up Automatically First.";
+            this._ProfileSnapshotBytes = profile.Serialize();
+            this.CaptureProfileBaseline();
+        }
+
+        // ---- Unsaved profile changes guard ----
+        // The panel fields only export on save, so "dirty" is
+        // judged the same way the character guard judges it:
+        // hash the exact bytes a save would write and compare
+        // with the baseline from open / last write. The export
+        // runs on a cloned profile, so checking never mutates
+        // the open one.
+
+        private void ApplyEditsTo(OakSaveFile profile)
+        {
+            profile.SetCategoryQuantity(
+                OakSaveFile.GoldenKeyCategoryHash, this._GoldenKeys);
+            if (profile.Game == OakGame.Borderlands3)
+            {
+                profile.SetCategoryQuantity(
+                    OakSaveFile.DiamondKeyCategoryHash, this._DiamondKeys);
+                profile.SetCategoryQuantity(
+                    OakSaveFile.VaultCard1KeyCategoryHash, this._VaultCard1Keys);
+                profile.SetCategoryQuantity(
+                    OakSaveFile.VaultCard2KeyCategoryHash, this._VaultCard2Keys);
+                profile.SetCategoryQuantity(
+                    OakSaveFile.VaultCard3KeyCategoryHash, this._VaultCard3Keys);
+            }
+
+            if (profile.Game == OakGame.Wonderlands)
+            {
+                profile.MythPrestigeExperience = this._MythPrestigeExperience;
+                var mythPoints = new List<int>();
+                foreach (var row in this.MythPointRows)
+                {
+                    mythPoints.Add(row.Points);
+                }
+                profile.SetMythPoints(mythPoints);
+            }
+            else
+            {
+                profile.GuardianAvailableTokens = this._GuardianAvailableTokens;
+            }
+
+            if (profile.Game == OakGame.Borderlands3)
+            {
+                foreach (var row in this.VaultCardRows)
+                {
+                    var existing = profile.VaultCards.Find(
+                        c => c.CardId == row.CardId);
+                    int current = existing == null ? 0 : existing.Chests;
+                    if (current != row.Chests)
+                    {
+                        profile.SetVaultCardChests(row.CardId, row.Chests);
+                    }
+                }
+            }
+
+            foreach (var row in this.SduRows)
+            {
+                profile.SetSduLevel(row.Path, row.Level);
+            }
+        }
+
+        private byte[] SerializeWithEdits()
+        {
+            var clone = OakSaveFile.Deserialize(this._Profile.Serialize());
+            this.ApplyEditsTo(clone);
+            return clone.Serialize();
+        }
+
+        private static string HashBytes(byte[] bytes)
+        {
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                return Convert.ToBase64String(sha.ComputeHash(bytes));
+            }
+        }
+
+        private void CaptureProfileBaseline()
+        {
+            try
+            {
+                this._ProfileBaselineHash = this._Profile == null
+                    ? null
+                    : HashBytes(this.SerializeWithEdits());
+            }
+            catch
+            {
+                // No baseline, no prompt: a profile whose state
+                // cannot serialize at open time must not nag on
+                // every close. Saving itself still surfaces the
+                // real error.
+                this._ProfileBaselineHash = null;
+            }
+        }
+
+        public bool IsProfileDirty
+        {
+            get
+            {
+                if (this._Profile == null || this._ProfileBaselineHash == null)
+                {
+                    return false;
+                }
+                try
+                {
+                    return HashBytes(this.SerializeWithEdits()) !=
+                           this._ProfileBaselineHash;
+                }
+                catch
+                {
+                    return true;
+                }
+            }
+        }
+
+        private void DiscardProfileEdits()
+        {
+            if (this._ProfileSnapshotBytes == null)
+            {
+                return;
+            }
+            var restored = OakSaveFile.Deserialize(this._ProfileSnapshotBytes);
+            this.ImportProfile(restored, this._ProfilePath);
+        }
+
+        // The Save Profile write, synchronously, for the
+        // guard's Yes path and the Save Profile button alike:
+        // export, verify the new bytes parse back as the same
+        // profile with the values just set, back the original
+        // up, then replace atomically. Throws on failure with
+        // the original untouched; the caller shows the plain
+        // reason. Returns false only when no profile is open.
+        public bool SaveProfileSync()
+        {
+            if (this._Profile == null ||
+                string.IsNullOrEmpty(this._ProfilePath) == true)
+            {
+                return false;
+            }
+
+            var profile = this._Profile;
+            var path = this._ProfilePath;
+            this.ApplyEditsTo(profile);
+            var bytes = profile.Serialize();
+
+            var check = OakSaveFile.Deserialize(bytes);
+            if (check.Game != profile.Game ||
+                check.IsProfile == false ||
+                check.GetCategoryQuantity(OakSaveFile.GoldenKeyCategoryHash) !=
+                    this._GoldenKeys ||
+                (profile.Game == OakGame.Borderlands3 &&
+                 check.GetCategoryQuantity(OakSaveFile.DiamondKeyCategoryHash) !=
+                    this._DiamondKeys))
+            {
+                throw new InvalidOperationException(
+                    "The edited profile did not verify, so nothing was written. " +
+                    "Your original profile is untouched.");
+            }
+
+            BackupProfileCopy(path);
+            var tempPath = path + ".tmp-" + Guid.NewGuid().ToString("N");
+            try
+            {
+                File.WriteAllBytes(tempPath, bytes);
+                if (File.Exists(path) == true)
+                {
+                    File.Replace(tempPath, path, path + ".bak");
+                }
+                else
+                {
+                    File.Move(tempPath, path);
+                }
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(tempPath) == true)
+                    {
+                        File.Delete(tempPath);
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            this._Profile = check;
+            this._ProfileSnapshotBytes = bytes;
+            this.CaptureProfileBaseline();
+            this.RefreshGuardianText();
+            this.RefreshMythText();
+            this.ProfileStatus =
+                "Profile Saved. The Original Was Backed Up " +
+                "Automatically Before Writing.";
+            return true;
+        }
+
+        // Asks before profile edits are thrown away (close,
+        // game switch, opening another profile). See
+        // ProfileDirtyPrompt for the shared wording.
+        public bool ConfirmDiscardProfileChanges(string action)
+        {
+            return ProfileDirtyPrompt.Confirm(
+                string.IsNullOrEmpty(this._ProfilePath) == true
+                    ? null
+                    : Path.GetFileName(this._ProfilePath),
+                action,
+                () => this.IsProfileDirty,
+                () => this.SaveProfileSync(),
+                () => this.DiscardProfileEdits());
         }
 
         private void RefreshGuardianText()
@@ -473,10 +693,22 @@ namespace TJ.Borderlands.SaveEdit
 
         public IEnumerable<TjResult> OpenOakProfile()
         {
+            // Opening another profile replaces this one, so
+            // unsaved profile edits get their save / discard /
+            // cancel first.
+            if (this.ConfirmDiscardProfileChanges("opening another profile") == false)
+            {
+                yield break;
+            }
+
             var dialog = new OpenFileDialog
             {
-                Title = "Open Borderlands 3 / Wonderlands profile.sav",
-                Filter = "Oak Profile (profile.sav)|profile.sav|Save Files (*.sav)|*.sav|All Files (*.*)|*.*",
+                Title = "Open Borderlands 3 / Wonderlands Profile",
+                // *.sav first so a renamed profile (profile
+                // copies people keep beside the real one) is
+                // visible without switching filters; the
+                // profile.sav entry stays listed under it.
+                Filter = "Save Files (*.sav)|*.sav|Oak Profile (profile.sav)|profile.sav|All Files (*.*)|*.*",
             };
             if (dialog.ShowDialog() != true)
             {
@@ -494,7 +726,8 @@ namespace TJ.Borderlands.SaveEdit
                         profile.IsHeaderOnly == true)
                     {
                         throw new InvalidOperationException(
-                            "That file is not a Borderlands 3 or Wonderlands profile.sav.");
+                            "That file is not a Borderlands 3 or Wonderlands profile. " +
+                            "Pick profile.sav, or a renamed copy of it, from beside your character saves.");
                     }
 
                     if (SettingsViewModel.CurrentAutoBackupOnOpen == true)
@@ -507,8 +740,10 @@ namespace TJ.Borderlands.SaveEdit
                 .Rescue()
                 .Execute(
                     x => new ThemedMessageBoxResult(
-                        "Failed To Open Profile: " + x.Message,
-                        "Error")
+                        FriendlyError.LoggedMessage(
+                            "open that profile", x,
+                            (message, error) => ErrorLog.Log(message, error)),
+                        "Could Not Open Profile")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
@@ -519,123 +754,15 @@ namespace TJ.Borderlands.SaveEdit
                 yield break;
             }
 
-            var profile = this._Profile;
-            var path = this._ProfilePath;
-            int golden = this._GoldenKeys;
-            int diamond = this._DiamondKeys;
-            int vault1 = this._VaultCard1Keys;
-            int vault2 = this._VaultCard2Keys;
-            int vault3 = this._VaultCard3Keys;
-            int tokens = this._GuardianAvailableTokens;
-            var chestRows = new List<OakVaultCardRow>(this.VaultCardRows);
-            var sduRows = new List<OakSduRow>(this.SduRows);
-            long mythExperience = this._MythPrestigeExperience;
-            var mythRows = new List<OakMythPointRow>(this.MythPointRows);
-
             yield return new TjDelegateResult(
-                () =>
-                {
-                    profile.SetCategoryQuantity(OakSaveFile.GoldenKeyCategoryHash, golden);
-                    if (profile.Game == OakGame.Borderlands3)
-                    {
-                        profile.SetCategoryQuantity(OakSaveFile.DiamondKeyCategoryHash, diamond);
-                        profile.SetCategoryQuantity(OakSaveFile.VaultCard1KeyCategoryHash, vault1);
-                        profile.SetCategoryQuantity(OakSaveFile.VaultCard2KeyCategoryHash, vault2);
-                        profile.SetCategoryQuantity(OakSaveFile.VaultCard3KeyCategoryHash, vault3);
-                    }
-
-                    if (profile.Game == OakGame.Wonderlands)
-                    {
-                        profile.MythPrestigeExperience = mythExperience;
-                        var mythPoints = new List<int>();
-                        foreach (var row in mythRows)
-                        {
-                            mythPoints.Add(row.Points);
-                        }
-
-                        profile.SetMythPoints(mythPoints);
-                    }
-                    else
-                    {
-                        profile.GuardianAvailableTokens = tokens;
-                    }
-                    foreach (var row in profile.Game == OakGame.Borderlands3
-                                 ? chestRows
-                                 : new List<OakVaultCardRow>())
-                    {
-                        var existing = profile.VaultCards.Find(c => c.CardId == row.CardId);
-                        int current = existing == null ? 0 : existing.Chests;
-                        if (current != row.Chests)
-                        {
-                            profile.SetVaultCardChests(row.CardId, row.Chests);
-                        }
-                    }
-
-                    foreach (var row in sduRows)
-                    {
-                        profile.SetSduLevel(row.Path, row.Level);
-                    }
-
-                    var bytes = profile.Serialize();
-
-                    // Verify before touching the file: the new
-                    // bytes must parse back as the same profile
-                    // with the values just set.
-                    var check = OakSaveFile.Deserialize(bytes);
-                    if (check.Game != profile.Game ||
-                        check.IsProfile == false ||
-                        check.GetCategoryQuantity(OakSaveFile.GoldenKeyCategoryHash) != golden ||
-                        (profile.Game == OakGame.Borderlands3 &&
-                         check.GetCategoryQuantity(OakSaveFile.DiamondKeyCategoryHash) != diamond))
-                    {
-                        throw new InvalidOperationException(
-                            "Profile verification failed; nothing was written.");
-                    }
-
-                    // Automatic backup first, then an atomic
-                    // replace from a temp file in the same
-                    // folder, so a failed write can never leave
-                    // a half-written profile behind.
-                    BackupProfileCopy(path);
-                    var tempPath = path + ".tmp-" + Guid.NewGuid().ToString("N");
-                    try
-                    {
-                        File.WriteAllBytes(tempPath, bytes);
-                        if (File.Exists(path) == true)
-                        {
-                            File.Replace(tempPath, path, path + ".bak");
-                        }
-                        else
-                        {
-                            File.Move(tempPath, path);
-                        }
-                    }
-                    finally
-                    {
-                        try
-                        {
-                            if (File.Exists(tempPath) == true)
-                            {
-                                File.Delete(tempPath);
-                            }
-                        }
-                        catch
-                        {
-                        }
-                    }
-
-                    this._Profile = check;
-                    this.RefreshGuardianText();
-                    this.RefreshMythText();
-                    this.ProfileStatus =
-                        "Profile Saved. The Original Was Backed Up " +
-                        "Automatically Before Writing.";
-                })
+                () => { this.SaveProfileSync(); })
                 .Rescue()
                 .Execute(
                     x => new ThemedMessageBoxResult(
-                        "Failed To Save Profile: " + x.Message,
-                        "Error")
+                        FriendlyError.LoggedMessage(
+                            "save your profile", x,
+                            (message, error) => ErrorLog.Log(message, error)),
+                        "Could Not Save Profile")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 

@@ -809,7 +809,7 @@
                                        FontSize="18"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource TjAccent}" />
-                            <TextBlock Text="This section edits profile.bin (Badass Rank and tokens). Open it to get started."
+                            <TextBlock Text="{Binding Path=ProfileEmptyStateText}"
                                        Foreground="{DynamicResource TjTextMuted}"
                                        TextWrapping="Wrap"
                                        MaxWidth="440"

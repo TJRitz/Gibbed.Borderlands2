@@ -43,6 +43,7 @@
     <Compile Include="RepoPaths.cs" />
     <Compile Include="Stubs.cs" />
     <Compile Include="LayoutLint.cs" />
+    <Compile Include="AuditFixTests.cs" />
     <!-- TJ's engine (synthetic subset runs here; the full
          84-save corpus run stays in the Gate1 harness). -->
     <Compile Include="../TJ.Borderlands.SaveFormats/**/*.cs" Exclude="../TJ.Borderlands.SaveFormats/obj/**/*.cs;../TJ.Borderlands.SaveFormats/bin/**/*.cs" LinkBase="SaveFormats" />
@@ -58,6 +59,7 @@
     <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/SdkCatalog.cs" Link="SaveEdit/SdkCatalog.cs" />
     <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/TjHttp.cs" Link="SaveEdit/TjHttp.cs" />
     <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/TjAsyncIO.cs" Link="SaveEdit/TjAsyncIO.cs" />
+    <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/FriendlyError.cs" Link="SaveEdit/FriendlyError.cs" />
     <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/SdkCatalogInstall.cs" Link="SaveEdit/SdkCatalogInstall.cs" />
     <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/GearStats.cs" Link="SaveEdit/GearStats.cs" />
     <Compile Include="../TJ.Borderlands.SaveEdit/Helpers/GodRollAnalyzer.cs" Link="SaveEdit/GodRollAnalyzer.cs" />

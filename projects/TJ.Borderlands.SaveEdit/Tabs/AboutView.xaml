@@ -87,6 +87,18 @@
                                                 
                                                 <Expander Header="Unreleased" IsExpanded="True" Margin="0,4,0,4">
                 <StackPanel Margin="4,2,0,0">
+                    <TextBlock Text="Profile Edits Ask Before They Are Thrown Away" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— Closing my editor, switching games, or opening another profile used to discard unsaved profile changes without a word. Now every open profile — Borderlands 2 and Pre-Sequel profile.bin, Borderlands 3 and Wonderlands profile.sav, and the Borderlands 1 profile — gets the same save / discard / cancel prompt as your character. Yes writes through the same verified, backed-up profile save as the Save Profile button, No puts the profile back exactly as you opened it, and Cancel stops what you were doing. A profile you opened and did not touch never prompts." />
+                    </TextBlock>
+                    <TextBlock Text="Settings And Error Messages You Can Read" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— My settings file saves atomically now, temp file first and the previous copy kept as a .bak, so a crash mid-save cannot leave it half-written; a corrupt settings file is kept beside the original with the real reason in the Error Log instead of failing silently. And when a save or profile cannot open or save, the box tells you plainly what I was doing and the real reason, with the full details in the Error Log — no more raw stack traces. The Borderlands 3 and Wonderlands Open Profile dialog also shows every .sav by default now, so renamed profile copies are visible, and the empty Profile section names profile.sav for those games, never profile.bin." />
+                    </TextBlock>
+                    <TextBlock Text="Borderlands 4 Engine Foundation" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                        <Run Text="— TJ's SaveFormats now carries my Borderlands 4 save container: AES-256-ECB under a key derived from your SteamID64 or Epic account id, zlib level 6 YAML with the game's own length trailer, and the YAML preserved exactly as stored. An untouched save writes back byte-identical, an edited one re-encrypts the way the game writes it, and a wrong account id fails plainly instead of half-opening. This is the foundation only — no Borderlands 4 screens are wired to it yet, so there is nothing new to click in this build. The editing sections land on top of it next." />
+                    </TextBlock>
                     <TextBlock Text="Themes Fixed" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TjAccent}" Margin="0,8,0,2" />
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
                         <Run Text="— My themes actually load again. Every palette now merges my shared styles by relative path instead of the old assembly name, so Borderlands Orange is orange again instead of plain white, and a bad theme can never crash my editor. The buttons across the top have real spacing now too, so they read as separate buttons instead of one overlapping strip." />

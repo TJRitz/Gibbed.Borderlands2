@@ -534,6 +534,15 @@ namespace TJ.Borderlands.SaveEdit
         private TJ.Borderlands.SaveFormats.OakSaveFile _OakSaveFile;
         private string _ProfilePath;
         private ProfileFile _ProfileFile;
+        // Unsaved profile changes guard state for the
+        // Borderlands 2 / Pre-Sequel profile.bin: baseline hash
+        // of the bytes a profile save would write (captured on
+        // open and after every successful write) and the opened
+        // payload, so a discard restores exactly what was
+        // opened. The Borderlands 3 / Wonderlands and
+        // Borderlands 1 profile panels carry their own.
+        private string _ProfileBaselineHash;
+        private byte[] _ProfileSnapshotPayload;
         private readonly ICommand _NewSaveFromPlayerClass;
 
         private bool _IsGeneralSelected;
@@ -949,37 +958,222 @@ namespace TJ.Borderlands.SaveEdit
 
         // True when the caller may proceed (nothing to lose,
         // changes discarded, or changes saved). False means
-        // the user cancelled or the save failed — the caller
-        // must stop what it was doing.
+        // the user cancelled or a save failed — the caller
+        // must stop what it was doing. Covers the character
+        // save first, then every open profile: closing,
+        // switching games or opening another save/profile must
+        // never throw profile edits away silently either.
         public bool ConfirmDiscardChanges(string action)
         {
-            if (this.IsSaveDirty == false)
+            if (this.IsSaveDirty == true)
             {
-                return true;
+                var path = this._OakSaveFile != null
+                    ? this._OakSavePath
+                    : this._Bl1SaveGame != null ? this._Bl1SavePath : this.SavePath;
+                var name = string.IsNullOrEmpty(path) == true
+                    ? "this save"
+                    : Path.GetFileName(path);
+                var result = ThemedMessageBox.Show(
+                    "You have unsaved changes to " + name + ".\n\nSave them before " + action + "?",
+                    "Unsaved Changes",
+                    MessageBoxButton.YesNoCancel,
+                    MessageBoxImage.Question);
+                if (result == MessageBoxResult.Cancel)
+                {
+                    return false;
+                }
+
+                if (result == MessageBoxResult.Yes &&
+                    this.SaveCurrentSaveSync() == false)
+                {
+                    return false;
+                }
             }
 
-            var path = this._OakSaveFile != null
-                ? this._OakSavePath
-                : this._Bl1SaveGame != null ? this._Bl1SavePath : this.SavePath;
-            var name = string.IsNullOrEmpty(path) == true
-                ? "this save"
-                : Path.GetFileName(path);
-            var result = ThemedMessageBox.Show(
-                "You have unsaved changes to " + name + ".\n\nSave them before " + action + "?",
-                "Unsaved changes",
-                MessageBoxButton.YesNoCancel,
-                MessageBoxImage.Question);
-            if (result == MessageBoxResult.Cancel)
+            return this.ConfirmDiscardProfileChanges(action);
+        }
+
+        // Every open profile gets its own save / discard /
+        // cancel when it is dirty. A profile that is clean (or
+        // not open) never prompts.
+        private bool ConfirmDiscardProfileChanges(string action)
+        {
+            if (this.ConfirmDiscardWillowTwoProfile(action) == false)
             {
                 return false;
             }
 
-            if (result == MessageBoxResult.No)
+            if (this._OakProfileSection != null &&
+                this._OakProfileSection.Profile != null &&
+                this._OakProfileSection.Profile.ConfirmDiscardProfileChanges(action) == false)
             {
-                return true;
+                return false;
             }
 
-            return this.SaveCurrentSaveSync();
+            if (this._Bl1ProfileSection != null &&
+                this._Bl1ProfileSection.Profile != null &&
+                this._Bl1ProfileSection.Profile.ConfirmDiscardProfileChanges(action) == false)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        // Plain-words failure for a message box, with the full
+        // exception in the Error Log. See FriendlyError.
+        private static string FriendlyLogged(string what, Exception ex)
+        {
+            return FriendlyError.LoggedMessage(
+                what, ex,
+                (message, error) =>
+                    global::TJ.Borderlands.SaveEdit.ErrorLog.Log(message, error));
+        }
+
+        // ---- Borderlands 2 / Pre-Sequel profile guard ----
+        // The Profile panel exports into ProfileFile only on
+        // save, and that export mutates the profile records.
+        // Hashing therefore snapshots the payload first and
+        // restores it after serializing, so checking for
+        // unsaved changes never changes the open profile.
+
+        private byte[] SerializeProfileBytesForHash()
+        {
+            var snapshot = this._ProfileFile.Profile.Serialize();
+            try
+            {
+                this.Profile.ExportData(this._ProfileFile.Profile);
+                using (var buffer = new MemoryStream())
+                {
+                    this._ProfileFile.Serialize(buffer);
+                    return buffer.ToArray();
+                }
+            }
+            finally
+            {
+                this._ProfileFile.Profile =
+                    TJ.Borderlands.SaveFormats.WillowTwo.ProfileData.Deserialize(snapshot);
+            }
+        }
+
+        private void CaptureProfileBaseline()
+        {
+            try
+            {
+                this._ProfileBaselineHash = this._ProfileFile == null
+                    ? null
+                    : HashBytes(this.SerializeProfileBytesForHash());
+            }
+            catch
+            {
+                this._ProfileBaselineHash = null;
+            }
+        }
+
+        private bool IsWillowTwoProfileDirty
+        {
+            get
+            {
+                if (this._ProfileFile == null || this._ProfileBaselineHash == null)
+                {
+                    return false;
+                }
+                try
+                {
+                    return HashBytes(this.SerializeProfileBytesForHash()) !=
+                           this._ProfileBaselineHash;
+                }
+                catch
+                {
+                    return true;
+                }
+            }
+        }
+
+        private void DiscardWillowTwoProfileEdits()
+        {
+            if (this._ProfileFile == null || this._ProfileSnapshotPayload == null)
+            {
+                return;
+            }
+            this._ProfileFile.Profile =
+                TJ.Borderlands.SaveFormats.WillowTwo.ProfileData.Deserialize(
+                    this._ProfileSnapshotPayload);
+            this.Profile.ImportData(this._ProfileFile.Profile, this.Profile.GameKind);
+            this.CaptureProfileBaseline();
+        }
+
+        private bool ConfirmDiscardWillowTwoProfile(string action)
+        {
+            return ProfileDirtyPrompt.Confirm(
+                string.IsNullOrEmpty(this._ProfilePath) == true
+                    ? null
+                    : Path.GetFileName(this._ProfilePath),
+                action,
+                () => this.IsWillowTwoProfileDirty,
+                () => this.SaveWillowTwoProfileSync(),
+                () => this.DiscardWillowTwoProfileEdits());
+        }
+
+        // The profile write itself, shared by the Save Profile
+        // button and the guard's Yes path: export, serialize
+        // into memory, then the verified temp-file replace
+        // with the pre-save backup. On success the baseline
+        // and discard snapshot move to the written state.
+        private void WriteWillowTwoProfileCore(string profilePath, ProfileFile profileFile)
+        {
+            this.Profile.ExportData(profileFile.Profile);
+
+            byte[] writtenBytes;
+            using (var buffer = new MemoryStream())
+            {
+                profileFile.Serialize(buffer);
+                writtenBytes = buffer.ToArray();
+            }
+
+            WriteBytesVerified(
+                profilePath,
+                writtenBytes,
+                bytes => ProfileFile.VerifySerialized(bytes),
+                "Profile");
+
+            this._ProfileSnapshotPayload = profileFile.Profile.Serialize();
+            // Recapture through the same serialize-for-hash the
+            // dirty check uses, so the baseline can never drift
+            // from what the check computes.
+            this.CaptureProfileBaseline();
+            this.ShowSteamCloudWarningIfNeeded();
+        }
+
+        // Guard Yes path: the running-game trap applies here
+        // exactly as on the Save Profile button. Returns false
+        // when the user declines that warning; throws on a
+        // failed write (the prompt shows the plain reason).
+        private bool SaveWillowTwoProfileSync()
+        {
+            if (this.ProfileFile == null ||
+                string.IsNullOrEmpty(this.ProfilePath) == true)
+            {
+                return false;
+            }
+
+            var profileModule = GameModules.For(this.Profile.GameKind);
+            if (GameRunningCheck.IsGameExeRunning(
+                    Path.GetFileNameWithoutExtension(
+                        profileModule.ExeFileName)) == true &&
+                ThemedMessageBox.Show(
+                    GameRunningCheck.ProfileWarning(
+                        profileModule.DisplayName, this.ProfilePath),
+                    profileModule.DisplayName + " Is Running",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning,
+                    MessageBoxResult.No) != MessageBoxResult.Yes)
+            {
+                return false;
+            }
+
+            this.WriteWillowTwoProfileCore(this.ProfilePath, this.ProfileFile);
+            return true;
         }
 
         // The Save button's write, synchronously, for the
@@ -1094,8 +1288,8 @@ namespace TJ.Borderlands.SaveEdit
             catch (Exception e)
             {
                 ThemedMessageBox.Show(
-                    $"An exception was thrown (press Ctrl+C to copy):\n\n{e}",
-                    "Error",
+                    FriendlyLogged("save your changes", e),
+                    "Could Not Save",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
                 return false;
@@ -1161,21 +1355,22 @@ namespace TJ.Borderlands.SaveEdit
                     return;
                 }
 
+                // Switching closes the open save, and a dirty
+                // profile prompts even when no character is
+                // open. With unsaved changes the guard offers
+                // save/discard/cancel; clean state just closes
+                // (the old always-ask prompt fired even when
+                // nothing was edited).
+                if (this.ConfirmDiscardChanges("switching games") == false)
+                {
+                    // Snap the picker back to the game still open.
+                    this.NotifyOfPropertyChange(nameof(GameIndex));
+                    return;
+                }
+
                 if (this._SaveFile != null || this._Bl1SaveGame != null ||
                     this._OakSaveFile != null)
                 {
-                    // Switching closes the open save. With
-                    // unsaved changes the guard offers
-                    // save/discard/cancel; a clean save just
-                    // closes (the old always-ask prompt fired
-                    // even when nothing was edited).
-                    if (this.ConfirmDiscardChanges("switching games") == false)
-                    {
-                        // Snap the picker back to the game still open.
-                        this.NotifyOfPropertyChange(nameof(GameIndex));
-                        return;
-                    }
-
                     this.CloseSave();
                 }
 
@@ -1199,6 +1394,7 @@ namespace TJ.Borderlands.SaveEdit
                 this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
                 this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
                 this.NotifyOfPropertyChange(nameof(ShowProfileEmptyState));
+                this.NotifyOfPropertyChange(nameof(ProfileEmptyStateText));
                 this.NotifyOfPropertyChange(nameof(CanWriteProfile));
                 this.NotifyOfPropertyChange(nameof(ProfileHeaderText));
                 this.NotifyOfPropertyChange(nameof(ShowInventoryViewPicker));
@@ -1759,13 +1955,36 @@ namespace TJ.Borderlands.SaveEdit
                         ? null
                         : this._OakProfileSection.Profile.ProfilePath;
                     return string.IsNullOrEmpty(oakPath) == true
-                        ? "Choose " + GameModules.Current.DisplayName + " profile.sav here"
+                        ? "Choose " + GameModules.Current.DisplayName + " profile.sav Here"
                         : oakPath;
                 }
 
                 return string.IsNullOrEmpty(this._ProfilePath) == true
-                    ? "choose profile bin here"
+                    ? "Choose profile.bin Here"
                     : this._ProfilePath;
+            }
+        }
+
+        // Empty Profile section wording, per game: Borderlands
+        // 3 / Wonderlands profiles are profile.sav, never
+        // profile.bin. (Their panels carry their own Open
+        // button and the card stays hidden there; the wording
+        // is still right if it ever shows.)
+        public string ProfileEmptyStateText
+        {
+            get
+            {
+                if (IsOakKind(GameModules.Current.Kind))
+                {
+                    return "This section edits your " +
+                           GameModules.Current.DisplayName +
+                           " profile.sav. Open it to get started.";
+                }
+                if (GameModules.Current.Kind == GameKind.Borderlands1)
+                {
+                    return "This section edits your Borderlands 1 profile.bin. Open it to get started.";
+                }
+                return "This section edits profile.bin (Badass Rank and tokens). Open it to get started.";
             }
         }
 
@@ -2437,19 +2656,19 @@ namespace TJ.Borderlands.SaveEdit
                     }
                 })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyLogged("open that save", x), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyLogged("open that save", x), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyLogged("open that save", x), "Could Not Open Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyLogged("open that save", x),
+                        "Could Not Open Save")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
 
 
@@ -2635,19 +2854,19 @@ namespace TJ.Borderlands.SaveEdit
                     reloaded = true;
                 })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to reload save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyLogged("reload that save", x), "Could Not Reload Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to reload save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyLogged("reload that save", x), "Could Not Reload Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to reload save: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyLogged("reload that save", x), "Could Not Reload Save")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyLogged("reload that save", x),
+                        "Could Not Reload Save")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
 
             if (reloaded == true)
@@ -2715,8 +2934,8 @@ namespace TJ.Borderlands.SaveEdit
             catch (Exception e)
             {
                 ThemedMessageBox.Show(
-                    $"An exception was thrown (press Ctrl+C to copy):\n\n{e}",
-                    "Error",
+                    FriendlyLogged("save your save", e),
+                    "Could Not Save",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
@@ -2901,7 +3120,7 @@ namespace TJ.Borderlands.SaveEdit
                 .Rescue()
                 .Execute(
                     x => new ThemedMessageBoxResult(
-                        "Failed to reload save: " + x.Message, "Error")
+                        FriendlyLogged("reload that save", x), "Could Not Reload Save")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
 
             if (reloaded == true)
@@ -3009,8 +3228,8 @@ namespace TJ.Borderlands.SaveEdit
                 .Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyLogged("save your save", x),
+                        "Could Not Save")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
@@ -3190,8 +3409,8 @@ namespace TJ.Borderlands.SaveEdit
                 .Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyLogged("save your save", x),
+                        "Could Not Save")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
@@ -3289,8 +3508,8 @@ namespace TJ.Borderlands.SaveEdit
                 .Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyLogged("save your save", x),
+                        "Could Not Save")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
@@ -3419,8 +3638,8 @@ namespace TJ.Borderlands.SaveEdit
                 .Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyLogged("save your save to that file", x),
+                        "Could Not Save")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
@@ -3521,8 +3740,8 @@ namespace TJ.Borderlands.SaveEdit
                     .Execute(
                         x =>
                         new ThemedMessageBoxResult(
-                            $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                            "Error")
+                            FriendlyLogged("save to a new slot", x),
+                            "Could Not Save")
                             .WithIcon(MessageBoxImage.Error).AsCoroutine());
                 yield break;
             }
@@ -3588,8 +3807,8 @@ namespace TJ.Borderlands.SaveEdit
                     .Execute(
                         x =>
                         new ThemedMessageBoxResult(
-                            $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                            "Error")
+                            FriendlyLogged("save to a new slot", x),
+                            "Could Not Save")
                             .WithIcon(MessageBoxImage.Error).AsCoroutine());
                 yield break;
             }
@@ -3679,8 +3898,8 @@ namespace TJ.Borderlands.SaveEdit
                 .Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyLogged("save to a new slot", x),
+                        "Could Not Save")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
@@ -3796,6 +4015,14 @@ namespace TJ.Borderlands.SaveEdit
                 yield break;
             }
 
+            // Opening another profile replaces this one, so
+            // unsaved profile edits get their save / discard /
+            // cancel first.
+            if (this.ConfirmDiscardWillowTwoProfile("opening another profile") == false)
+            {
+                yield break;
+            }
+
             string fileName = null;
 
             var ofr = new ProfileOpenFileResult("Open Profile", "profile.bin")
@@ -3853,21 +4080,23 @@ namespace TJ.Borderlands.SaveEdit
                     this.Profile.ImportData(profileFile.Profile, profileKind);
                     this.ProfilePath = fileName;
                     this.ProfileFile = profileFile;
+                    this._ProfileSnapshotPayload = profileFile.Profile.Serialize();
+                    this.CaptureProfileBaseline();
                 })
                 .Rescue<DllNotFoundException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load profile: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyLogged("open that profile", x), "Could Not Open Profile")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveFormatException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load profile: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyLogged("open that profile", x), "Could Not Open Profile")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue<TJ.Borderlands.SaveFormats.SaveCorruptionException>().Execute(
-                    x => new ThemedMessageBoxResult($"Failed to load profile: {x.Message}", "Error")
+                    x => new ThemedMessageBoxResult(FriendlyLogged("open that profile", x), "Could Not Open Profile")
                              .WithIcon(MessageBoxImage.Error).AsCoroutine())
                 .Rescue().Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyLogged("open that profile", x),
+                        "Could Not Open Profile")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
@@ -3929,42 +4158,13 @@ namespace TJ.Borderlands.SaveEdit
             }
 
             yield return new TjDelegateResult(
-                () =>
-                {
-                    this.Profile.ExportData(profileFile.Profile);
-
-                    // Added 2026-11-30 (TJRitz fork): serialize into
-                    // memory first, then write the bytes in one go — the
-                    // old File.Create-then-Serialize left a truncated
-                    // profile.bin on disk if Serialize threw halfway.
-                    byte[] writtenBytes;
-                    using (var buffer = new MemoryStream())
-                    {
-                        profileFile.Serialize(buffer);
-                        writtenBytes = buffer.ToArray();
-                    }
-
-                    // Same verified temp-file path as saves:
-                    // ProfileFile.VerifySerialized (SHA1 + block
-                    // table + full load) must pass in memory and
-                    // from the temp file on disk before profile.bin
-                    // is replaced, with the pre-save profile backed
-                    // up first. A failure leaves the original
-                    // profile untouched and throws.
-                    WriteBytesVerified(
-                        profilePath,
-                        writtenBytes,
-                        bytes => ProfileFile.VerifySerialized(bytes),
-                        "Profile");
-
-                    this.ShowSteamCloudWarningIfNeeded();
-                })
+                () => this.WriteWillowTwoProfileCore(profilePath, profileFile))
                 .Rescue()
                 .Execute(
                     x =>
                     new ThemedMessageBoxResult(
-                        $"An exception was thrown (press Ctrl+C to copy):\n\n{x.ToString()}",
-                        "Error")
+                        FriendlyLogged("save your profile", x),
+                        "Could Not Save Profile")
                         .WithIcon(MessageBoxImage.Error).AsCoroutine());
         }
 
