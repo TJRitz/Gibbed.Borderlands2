@@ -4366,7 +4366,7 @@ private static void RunTpsStatTests()
         parent.DoDeleteTicked(uvhm);
         Check(
             System.Windows.MessageBox.LastText != null &&
-            System.Windows.MessageBox.LastText.Contains("Delete 1 ticked mission from uvhm?"),
+            System.Windows.MessageBox.LastText.Contains("Delete 1 ticked mission from UVHM?"),
             "delete from uvhm reaches the confirmation branch naming uvhm");
         Check(
             System.Windows.MessageBox.LastText == null ||
@@ -4399,7 +4399,7 @@ private static void RunTpsStatTests()
         parent.DoDeleteTicked(uvhm);
         Check(
             System.Windows.MessageBox.LastText != null &&
-            System.Windows.MessageBox.LastText.Contains("Delete 2 ticked missions from uvhm?"),
+            System.Windows.MessageBox.LastText.Contains("Delete 2 ticked missions from UVHM?"),
             "multi-delete confirmation counts both ticked uvhm missions");
         Check(uvhm.Missions.Count == 0, "both ticked uvhm missions deleted");
         Check(normal.Missions.Count == 2, "normal still untouched after multi-delete");
@@ -4441,7 +4441,7 @@ private static void RunTpsStatTests()
         fallbackParent.DoDeleteTicked(null);
         Check(
             System.Windows.MessageBox.LastText != null &&
-            System.Windows.MessageBox.LastText.Contains("Delete 1 ticked mission from uvhm?"),
+            System.Windows.MessageBox.LastText.Contains("Delete 1 ticked mission from UVHM?"),
             "null playthrough falls back to the selected (on-screen) playthrough");
         Check(
             fallbackUvhm.Missions.Count == 1,
@@ -6214,7 +6214,7 @@ private static void RunTpsStatTests()
         parent.DoDeleteTicked(uvhm);
         Check(
             System.Windows.MessageBox.LastText != null &&
-            System.Windows.MessageBox.LastText.Contains("Delete 2 ticked missions from uvhm?"),
+            System.Windows.MessageBox.LastText.Contains("Delete 2 ticked missions from UVHM?"),
             "real save: delete reaches 'Delete 2 ticked missions from uvhm?'");
         Check(
             uvhm.Missions.Count == uvhmBefore - 2,
