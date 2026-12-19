@@ -1172,6 +1172,7 @@ namespace TJ.Borderlands.SaveEdit
 
         private static SaveLibraryEntry DescribeUncached(string path)
         {
+            ErrorLog.LogAction("LIBRARY describe " + path);
             foreach (var describer in SaveDescribers.All)
             {
                 SaveLibraryEntry entry;

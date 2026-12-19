@@ -73,9 +73,12 @@ namespace TJ.Borderlands.SaveEdit
                 // Added 2026-11-29 (TJRitz fork): apply the saved theme
                 // before the shell window is created, so the first paint
                 // already has the TJ look instead of the old grey.
+                ErrorLog.LogAction("STARTUP theme");
                 ThemeManager.ApplyCurrentTheme();
+                ErrorLog.LogAction("STARTUP shell");
 
                 this.DisplayShell();
+                ErrorLog.LogAction("STARTUP shell shown");
                 TJ.Borderlands.GameInfo.InfoManager.Touch();
 
                 // Added 2026-12-06 (1.4.1): scan the mod
