@@ -14,7 +14,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="4">
-            <Expander Header="Character — Borderlands 3"
+            <Expander Header="Character — Borderlands 3 / Wonderlands"
                       IsExpanded="True"
                       Margin="0,2,0,2">
                 <ContentControl x:Name="CharacterHost" />

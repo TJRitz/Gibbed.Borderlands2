@@ -1,4 +1,4 @@
-// Borderlands 3 Inventory panel (2026-12-18): the backpack
+// Borderlands 3 / Wonderlands Inventory panel (2026-12-18): the backpack
 // summary, the equipped slots, and the character SDU levels.
 // Item names and part editing need the serial decode tables
 // (a later stream), so gear itself is preserved exactly as
@@ -86,9 +86,15 @@ namespace TJ.Borderlands.SaveEdit
                     equipped++;
                 }
 
+                var slotName = OakData.SlotDisplayName(slot.SlotPath);
+                if (save.Game == OakGame.Wonderlands && slotName == "Shield")
+                {
+                    slotName = "Ward";
+                }
+
                 this.EquippedSlots.Add(new OakEquippedSlotRow
                 {
-                    SlotName = OakData.SlotDisplayName(slot.SlotPath),
+                    SlotName = slotName,
                     ItemText = itemText,
                 });
             }
@@ -96,7 +102,11 @@ namespace TJ.Borderlands.SaveEdit
             this.SduRows.Clear();
             foreach (var sdu in save.SduList)
             {
-                int stockMax = OakData.SduStockMaxLevel(sdu.Path);
+                int stockMax = OakData.SduStockMaxLevel(
+                    save.Game == OakGame.Wonderlands
+                        ? TJ.Borderlands.GameInfo.GameKind.Wonderlands
+                        : TJ.Borderlands.GameInfo.GameKind.Borderlands3,
+                    sdu.Path);
                 this.SduRows.Add(new OakSduRow
                 {
                     Path = sdu.Path,

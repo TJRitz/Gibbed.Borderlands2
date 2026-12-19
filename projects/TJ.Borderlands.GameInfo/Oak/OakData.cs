@@ -1,4 +1,4 @@
-// Borderlands 3 display data (2026-12-18): the level curve,
+// Borderlands 3 / Wonderlands display data (2026-12-18): level curves,
 // Vault Hunter class names, equipped-slot names and SDU names
 // the editor surfaces need. Format facts only (field paths and
 // the XP curve), verified against preserved real saves: the
@@ -39,6 +39,52 @@ namespace TJ.Borderlands.GameInfo.Oak
             }
 
             return level;
+        }
+
+        public const int WonderlandsLevelCap = 40;
+
+        // XP needed to reach a level: ceil(65 * level^2.8 - 65),
+        // float like the game. Anchors from preserved saves:
+        // 90,694 XP is Level 13 and 1,989,148 XP is Level 40.
+        public static int WonderlandsExperienceForLevel(int level)
+        {
+            if (level <= 1)
+            {
+                return 0;
+            }
+
+            float needed = 65f * (float)Math.Pow((float)level, 2.8f) - 65f;
+            return (int)Math.Ceiling(needed);
+        }
+
+        public static int WonderlandsLevelForExperience(int experience)
+        {
+            int level = 1;
+            while (level < WonderlandsLevelCap &&
+                   WonderlandsExperienceForLevel(level + 1) <= experience)
+            {
+                level++;
+            }
+
+            return level;
+        }
+
+        // Wonderlands dual-class branch path -> class name.
+        public static string WonderlandsClassDisplayName(string branchPath)
+        {
+            if (string.IsNullOrEmpty(branchPath) == true)
+            {
+                return "Unknown Class";
+            }
+
+            if (branchPath.IndexOf("Barbarian", StringComparison.Ordinal) >= 0) return "Brr-Zerker";
+            if (branchPath.IndexOf("DragonCleric", StringComparison.Ordinal) >= 0) return "Clawbringer";
+            if (branchPath.IndexOf("Necromancer", StringComparison.Ordinal) >= 0) return "Graveborn";
+            if (branchPath.IndexOf("GunMage", StringComparison.Ordinal) >= 0) return "Spellshot";
+            if (branchPath.IndexOf("Ranger", StringComparison.Ordinal) >= 0) return "Spore Warden";
+            if (branchPath.IndexOf("Rogue", StringComparison.Ordinal) >= 0) return "Stabbomancer";
+            if (branchPath.IndexOf("Shaman", StringComparison.Ordinal) >= 0) return "Blightcaller";
+            return LastPathSegment(branchPath);
         }
 
         // PlayerClassId path -> the name players use. An unknown
@@ -90,6 +136,14 @@ namespace TJ.Borderlands.GameInfo.Oak
             if (slotPath.IndexOf("BPInvSlot_GrenadeMod", StringComparison.Ordinal) >= 0) return "Grenade Mod";
             if (slotPath.IndexOf("BPInvSlot_ClassMod", StringComparison.Ordinal) >= 0) return "Class Mod";
             if (slotPath.IndexOf("BPInvSlot_Artifact", StringComparison.Ordinal) >= 0) return "Artifact";
+            if (slotPath.IndexOf("BPInvSlot_Spell2", StringComparison.Ordinal) >= 0) return "Second Spell";
+            if (slotPath.IndexOf("BPInvSlot_Spell", StringComparison.Ordinal) >= 0) return "Spell";
+            if (slotPath.IndexOf("BPInvSlot_Melee", StringComparison.Ordinal) >= 0) return "Melee";
+            if (slotPath.IndexOf("BPInvSlot_Armor", StringComparison.Ordinal) >= 0) return "Armor";
+            if (slotPath.IndexOf("BPInvSlot_Pauldron", StringComparison.Ordinal) >= 0) return "Armor";
+            if (slotPath.IndexOf("BPInvSlot_Amulet", StringComparison.Ordinal) >= 0) return "Amulet";
+            if (slotPath.IndexOf("BPInvSlot_Ring1", StringComparison.Ordinal) >= 0) return "Ring 1";
+            if (slotPath.IndexOf("BPInvSlot_Ring2", StringComparison.Ordinal) >= 0) return "Ring 2";
 
             return LastPathSegment(slotPath);
         }
@@ -114,11 +168,18 @@ namespace TJ.Borderlands.GameInfo.Oak
             if (sduPath.IndexOf("SDU_SniperRifle", StringComparison.Ordinal) >= 0) return "Sniper Rifle Ammo SDU";
             if (sduPath.IndexOf("SDU_Heavy", StringComparison.Ordinal) >= 0) return "Heavy Ammo SDU";
             if (sduPath.IndexOf("SDU_Grenade", StringComparison.Ordinal) >= 0) return "Grenade Ammo SDU";
+            if (sduPath.IndexOf("SDU_Spell", StringComparison.Ordinal) >= 0) return "Spell SDU";
+            if (sduPath.IndexOf("SDU_Melee", StringComparison.Ordinal) >= 0) return "Melee SDU";
 
             return LastPathSegment(sduPath);
         }
 
         public static int SduStockMaxLevel(string sduPath)
+        {
+            return SduStockMaxLevel(GameKind.Borderlands3, sduPath);
+        }
+
+        public static int SduStockMaxLevel(GameKind game, string sduPath)
         {
             if (string.IsNullOrEmpty(sduPath) == true)
             {
@@ -126,8 +187,15 @@ namespace TJ.Borderlands.GameInfo.Oak
             }
 
             if (sduPath.IndexOf("SDU_Backpack", StringComparison.Ordinal) >= 0) return 13;
-            if (sduPath.IndexOf("SDU_Bank", StringComparison.Ordinal) >= 0) return 28;
-            if (sduPath.IndexOf("SDU_LostLoot", StringComparison.Ordinal) >= 0) return 10;
+            if (sduPath.IndexOf("SDU_Bank", StringComparison.Ordinal) >= 0)
+            {
+                return game == GameKind.Wonderlands ? 23 : 28;
+            }
+
+            if (sduPath.IndexOf("SDU_LostLoot", StringComparison.Ordinal) >= 0)
+            {
+                return game == GameKind.Wonderlands ? 8 : 10;
+            }
             if (sduPath.IndexOf("SDU_SniperRifle", StringComparison.Ordinal) >= 0) return 13;
             if (sduPath.IndexOf("SDU_Heavy", StringComparison.Ordinal) >= 0) return 13;
             if (sduPath.IndexOf("SDU_", StringComparison.Ordinal) >= 0) return 10;
@@ -138,6 +206,16 @@ namespace TJ.Borderlands.GameInfo.Oak
         // Playthrough index -> the name the game uses.
         public static string PlaythroughDisplayName(int index)
         {
+            return PlaythroughDisplayName(GameKind.Borderlands3, index);
+        }
+
+        public static string PlaythroughDisplayName(GameKind game, int index)
+        {
+            if (game == GameKind.Wonderlands)
+            {
+                return index <= 0 ? "Normal" : "Playthrough " + (index + 1);
+            }
+
             switch (index)
             {
                 case 0: return "Normal";

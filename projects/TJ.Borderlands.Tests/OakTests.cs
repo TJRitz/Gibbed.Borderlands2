@@ -162,7 +162,7 @@ internal static partial class Program
     {
         // Module, order, startup default, empty data set.
         var kinds = GameModules.All.Select(m => m.Kind).ToArray();
-        Check(kinds.Length == 4 &&
+        Check(kinds.Length >= 4 &&
               kinds[0] == GameKind.Borderlands1 &&
               kinds[1] == GameKind.Borderlands2 &&
               kinds[2] == GameKind.PreSequel &&
@@ -332,7 +332,7 @@ internal static partial class Program
             "BL3: shell/library wiring (picker order, Oak loader, verified writer, numbered slots, describer, Steam AppID, save folder)");
         Check(modsSrc.Contains("GameKind.Borderlands3 ? 3") &&
               modsSrc.Contains("OakModsVisibility") &&
-              modsXaml.Contains("Borderlands 3 Mods") &&
+              modsXaml.Contains("Borderlands 3 / Wonderlands Mods") &&
               modsXaml.Contains("ModsCardsVisibility"),
             "BL3: Mods section names Borderlands 3 and hides Borderlands 2 cards under it");
         string readme = File.ReadAllText(root + "/README.md");
@@ -424,5 +424,296 @@ internal static partial class Program
               profile.GuardianComputedRank == 2240 &&
               profile.UnlockedCustomizationCount == 592,
             "BL3 preserved profile: keys zero, bank 17, Guardian stored 0 vs computed 2240");
+    }
+}
+
+internal static partial class Program
+{
+    private static ProtoMessage SyntheticWonderlandsCharacter()
+    {
+        var payload = new ProtoMessage();
+        payload.SetInt32(1, 3);
+        payload.SetInt32(3, 7200);
+        payload.SetInt32(7, 90694);
+        payload.SetString(43, "Synthetic Fate Maker");
+        payload.SetInt32(15, 0);
+        payload.SetBytes(23, new byte[16]);
+
+        var money = new ProtoMessage();
+        money.SetVarint(1, OakSaveFile.MoneyCategoryHash);
+        money.SetInt32(2, 250323);
+        payload.Fields.Add(ProtoField.CreateMessage(9, money));
+        var unknown = new ProtoMessage();
+        unknown.SetVarint(1, 424242u);
+        unknown.SetInt32(2, 99);
+        payload.Fields.Add(ProtoField.CreateMessage(9, unknown));
+
+        payload.Fields.Add(ProtoField.CreateMessage(10, new ProtoMessage()));
+        var ring = new ProtoMessage();
+        ring.SetBool(2, true);
+        ring.SetString(3, "/Game/Inventory/BPInvSlot_Ring1.BPInvSlot_Ring1");
+        payload.Fields.Add(ProtoField.CreateMessage(11, ring));
+        var ward = new ProtoMessage();
+        ward.SetInt32(1, -1);
+        ward.SetBool(2, true);
+        ward.SetString(3, "/Game/Inventory/BPInvSlot_Shield.BPInvSlot_Shield");
+        payload.Fields.Add(ProtoField.CreateMessage(11, ward));
+
+        var ability = new ProtoMessage();
+        ability.SetInt32(1, 2);
+        var tree = new ProtoMessage();
+        tree.SetInt32(2, 10);
+        ability.Fields.Add(ProtoField.CreateMessage(2, tree));
+        var dual = new ProtoMessage();
+        dual.SetString(1, "/Game/PlayerCharacters/Ranger/Branch_Ranger.Branch_Ranger");
+        dual.SetString(3, "/Game/PlayerCharacters/Shaman/Branch_Shaman.Branch_Shaman");
+        ability.SetMessage(7, dual);
+        payload.SetMessage(13, ability);
+
+        var chaos = new ProtoMessage();
+        chaos.SetInt32(2, 5);
+        chaos.SetInt32(3, 31002);
+        chaos.SetInt32(4, 10);
+        payload.Fields.Add(ProtoField.CreateMessage(19, chaos));
+        // Legacy BL3-shaped field must not be read as Chaos.
+        var legacy = new ProtoMessage();
+        legacy.SetInt32(2, 99);
+        payload.Fields.Add(ProtoField.CreateMessage(53, legacy));
+
+        var hero = new ProtoMessage();
+        for (int i = 1; i <= 6; i++)
+        {
+            hero.SetInt32(i, 30);
+        }
+
+        hero.SetString(7, "/Game/Aspects/Aspect_Test.Aspect_Test");
+        payload.SetMessage(50, hero);
+        payload.SetInt32(999, 555);
+        return payload;
+    }
+
+    private static ProtoMessage SyntheticWonderlandsProfile()
+    {
+        var payload = new ProtoMessage();
+        var keys = new ProtoMessage();
+        keys.SetVarint(1, OakSaveFile.SkeletonKeyCategoryHash);
+        keys.SetInt32(2, 123);
+        payload.Fields.Add(ProtoField.CreateMessage(136, keys));
+        payload.Fields.Add(ProtoField.CreateBytes(137, new byte[] { 1 }));
+        for (int i = 0; i < 3; i++)
+        {
+            payload.Fields.Add(ProtoField.CreateMessage(212, new ProtoMessage()));
+        }
+
+        payload.Fields.Add(ProtoField.CreateBytes(138, new byte[] { 9 }));
+        payload.Fields.Add(ProtoField.CreateBytes(138, new byte[] { 8 }));
+
+        var bankSdu = new ProtoMessage();
+        bankSdu.SetInt32(1, 23);
+        bankSdu.SetString(2, "/Game/SDUs/SDU_Bank.SDU_Bank");
+        payload.Fields.Add(ProtoField.CreateMessage(143, bankSdu));
+        var lootSdu = new ProtoMessage();
+        lootSdu.SetInt32(1, 8);
+        lootSdu.SetString(2, "/Game/SDUs/SDU_LostLoot.SDU_LostLoot");
+        payload.Fields.Add(ProtoField.CreateMessage(143, lootSdu));
+
+        var myth = new ProtoMessage();
+        myth.SetVarint(1, 132607904UL);
+        myth.SetInt32(2, -1);
+        var points = new System.Collections.Generic.List<ulong>();
+        for (int i = 0; i < 28; i++)
+        {
+            points.Add(20UL);
+        }
+
+        myth.SetPackedVarints(3, points);
+        payload.SetMessage(208, myth);
+        payload.SetInt32(999, 666);
+        return payload;
+    }
+
+    private static void RunOakWonderlandsTests()
+    {
+        var kinds = GameModules.All.Select(m => m.Kind).ToArray();
+        Check(kinds.Length == 5 && kinds[4] == GameKind.Wonderlands,
+            "WL: module joins in release-date order after Borderlands 3");
+        var module = GameModules.For(GameKind.Wonderlands);
+        Check(module.DisplayName == "Tiny Tina's Wonderlands" &&
+              module.LevelCap == 40 &&
+              module.SaveFolderName == "Tiny Tina's Wonderlands" &&
+              module.ExeFileName == "Wonderlands.exe" &&
+              module.SteamAppId == "1286680" &&
+              module.HasGearStats == false,
+            "WL: module facts (name, cap, folder, exe, Steam AppID)");
+        Check(GameInfoSet.Load(GameKind.Wonderlands).PlayerClasses.Items.Count() == 0,
+            "WL: empty GameInfo set never leaks Borderlands 2 classes");
+        Check(OakData.WonderlandsLevelForExperience(0) == 1 &&
+              OakData.WonderlandsLevelForExperience(388) == 2 &&
+              OakData.WonderlandsLevelForExperience(90694) == 13 &&
+              OakData.WonderlandsLevelForExperience(1989148) == 40 &&
+              OakData.WonderlandsExperienceForLevel(40) == 1989148,
+            "WL: XP curve anchors (90694=Level 13, 1989148=Level 40 cap)");
+        Check(OakData.WonderlandsClassDisplayName("/Game/Branch_Barbarian") == "Brr-Zerker" &&
+              OakData.WonderlandsClassDisplayName("/Game/Branch_DragonCleric") == "Clawbringer" &&
+              OakData.WonderlandsClassDisplayName("/Game/Branch_Necromancer") == "Graveborn" &&
+              OakData.WonderlandsClassDisplayName("/Game/Branch_GunMage") == "Spellshot" &&
+              OakData.WonderlandsClassDisplayName("/Game/Branch_Ranger") == "Spore Warden" &&
+              OakData.WonderlandsClassDisplayName("/Game/Branch_Rogue") == "Stabbomancer" &&
+              OakData.WonderlandsClassDisplayName("/Game/Branch_Shaman") == "Blightcaller" &&
+              OakData.SlotDisplayName("/Game/BPInvSlot_Spell2") == "Second Spell" &&
+              OakData.SlotDisplayName("/Game/BPInvSlot_Ring1") == "Ring 1" &&
+              OakData.SduStockMaxLevel(GameKind.Wonderlands, "/Game/SDU_Bank") == 23 &&
+              OakData.SduStockMaxLevel(GameKind.Wonderlands, "/Game/SDU_LostLoot") == 8 &&
+              OakData.SduStockMaxLevel(GameKind.Borderlands3, "/Game/SDU_Bank") == 28,
+            "WL: class, slot and game-aware SDU display data");
+
+        var charBytes = BuildSyntheticOakSave(
+            "DAFFODIL-PATCHWIN64-84", "BPSaveGame_Default_C",
+            SyntheticWonderlandsCharacter(), false);
+        var save = OakSaveFile.Deserialize(charBytes);
+        Check(save.Game == OakGame.Wonderlands && save.IsProfile == false &&
+              save.CharacterName == "Synthetic Fate Maker" &&
+              OakData.WonderlandsClassDisplayName(save.WonderlandsPrimaryClassPath) == "Spore Warden" &&
+              OakData.WonderlandsClassDisplayName(save.WonderlandsSecondaryClassPath) == "Blightcaller" &&
+              OakData.WonderlandsLevelForExperience(save.ExperiencePoints) == 13 &&
+              save.GetChaosLevel(0) == 5 && save.GetChaosUnlocked(0) == 10 &&
+              save.GetChaosSeed(0) == 31002 &&
+              save.GetHeroStat(0) == 30 && save.GetHeroStat(5) == 30 &&
+              save.EquippedSlots[0].InventoryIndex == 0,
+            "WL synthetic character parses (dual class, Chaos not legacy field, hero stats)");
+        Check(save.Serialize().SequenceEqual(charBytes),
+            "WL synthetic character round-trips byte-identically untouched");
+
+        save.CharacterName = "Edited Fate Maker";
+        save.SetCategoryQuantity(OakSaveFile.MoonOrbCategoryHash, 16000);
+        save.SetCategoryQuantity(OakSaveFile.LostSoulCategoryHash, 777);
+        save.SetChaosLevel(0, 100, 100);
+        save.SetHeroStat(0, 31);
+        save.RandomizeWonderlandsGuid();
+        var edited = OakSaveFile.Deserialize(save.Serialize());
+        Check(edited.CharacterName == "Edited Fate Maker" &&
+              edited.GetCategoryQuantity(OakSaveFile.MoonOrbCategoryHash) == 16000 &&
+              edited.GetCategoryQuantity(OakSaveFile.LostSoulCategoryHash) == 777 &&
+              edited.GetCategoryQuantity(424242u) == 99 &&
+              edited.GetChaosLevel(0) == 100 &&
+              edited.GetChaosUnlocked(0) == 100 &&
+              edited.GetChaosSeed(0) == 31002 &&
+              edited.PlaythroughsCompleted >= 1 &&
+              edited.GetHeroStat(0) == 31 &&
+              edited.Payload.GetBytes(23).Any(b => b != 0) &&
+              edited.Payload.GetInt32(999, 0) == 555,
+            "WL synthetic edits reparse (currencies append, Chaos unlock, hero, GUID, unknown preserved)");
+
+        var profileBytes = BuildSyntheticOakSave(
+            "DAFFODIL-PATCHWIN64-84", "OakProfile",
+            SyntheticWonderlandsProfile(), true);
+        var profile = OakSaveFile.Deserialize(profileBytes);
+        Check(profile.Game == OakGame.Wonderlands && profile.IsProfile &&
+              profile.GetCategoryQuantity(OakSaveFile.SkeletonKeyCategoryHash) == 123 &&
+              profile.BankItemCount == 3 &&
+              profile.LostLootItemCount == 2 &&
+              profile.MythPrestigeExperience == 132607904L &&
+              profile.MythRank == 533 &&
+              profile.MythPoints.Count == 28 &&
+              profile.MythPointsSpent == 560,
+            "WL synthetic profile parses (Skeleton Keys, bank field 212, Myth Rank 533 over-allocated)");
+        Check(profile.Serialize().SequenceEqual(profileBytes),
+            "WL synthetic profile round-trips byte-identically untouched");
+        profile.SetCategoryQuantity(OakSaveFile.SkeletonKeyCategoryHash, 999);
+        profile.MythPrestigeExperience = OakSaveFile.MythExperienceForRank(100);
+        var mythPoints = profile.MythPoints;
+        mythPoints[0] = 7;
+        profile.SetMythPoints(mythPoints);
+        var editedProfile = OakSaveFile.Deserialize(profile.Serialize());
+        Check(editedProfile.GetCategoryQuantity(OakSaveFile.SkeletonKeyCategoryHash) == 999 &&
+              editedProfile.MythRank == 100 &&
+              editedProfile.MythPoints[0] == 7 &&
+              editedProfile.MythPointsSpent == 547 &&
+              editedProfile.Payload.GetInt32(999, 0) == 666,
+            "WL synthetic profile edits reparse (keys, Myth XP/rank, packed points)");
+
+        RunOakWonderlandsPreservedTests();
+
+        string root = RepoPaths.Root;
+        string shellSrc = File.ReadAllText(root + "/projects/TJ.Borderlands.SaveEdit/ShellViewModel.cs");
+        string shellXaml = File.ReadAllText(root + "/projects/TJ.Borderlands.SaveEdit/ShellView.xaml");
+        string librarySrc = File.ReadAllText(root + "/projects/TJ.Borderlands.SaveEdit/Helpers/SaveLibrary.cs");
+        string modsSrc = File.ReadAllText(root + "/projects/TJ.Borderlands.SaveEdit/Tabs/ModsViewModel.cs");
+        Check(shellXaml.Contains("Tiny Tina") &&
+              shellSrc.Contains("RandomizeWonderlandsGuid") &&
+              shellSrc.Contains("OakKindFor") &&
+              librarySrc.Contains("1286680") &&
+              librarySrc.Contains("Skeleton Key") &&
+              modsSrc.Contains("GameKind.Wonderlands ? 4"),
+            "WL: shell/library wiring (picker, GUID, describer, Steam AppID, Mods index)");
+        string readme = File.ReadAllText(root + "/README.md");
+        string changelog = File.ReadAllText(root + "/CHANGELOG.md");
+        string about = File.ReadAllText(root + "/projects/TJ.Borderlands.SaveEdit/Tabs/AboutView.xaml");
+        Check(readme.Contains("Tiny Tina's Wonderlands is here too") &&
+              changelog.Contains("Tiny Tina's Wonderlands is here too") &&
+              about.Contains("Tiny Tina's Wonderlands is here too") &&
+              readme.Contains("sample-verified") &&
+              changelog.Contains("sample-verified") &&
+              about.Contains("sample-verified"),
+            "WL: README, CHANGELOG and Updates carry the same first-person scope");
+    }
+
+    private static void RunOakWonderlandsPreservedTests()
+    {
+        string dir = RepoPaths.LocalFixture("bl3-samples/dell/wl");
+        if (Directory.Exists(dir) == false)
+        {
+            Skip("WL preserved saves", "local fixtures absent (CI)");
+            return;
+        }
+
+        var stub = OakSaveFile.Deserialize(File.ReadAllBytes(Path.Combine(dir, "1.sav")));
+        Check(stub.Game == OakGame.Wonderlands && stub.IsHeaderOnly,
+            "WL preserved 1.sav: header-only stub classified plainly");
+
+        bool allRoundTrip = true;
+        foreach (var name in new[] { "2.sav", "3.sav", "4.sav", "profile.sav" })
+        {
+            var bytes = File.ReadAllBytes(Path.Combine(dir, name));
+            var parsed = OakSaveFile.Deserialize(bytes);
+            if (parsed.Game != OakGame.Wonderlands ||
+                parsed.Serialize().SequenceEqual(bytes) == false)
+            {
+                allRoundTrip = false;
+            }
+        }
+
+        Check(allRoundTrip,
+            "WL preserved: three Fate Makers and profile parse and round-trip byte-identically");
+
+        var rosie = OakSaveFile.Deserialize(File.ReadAllBytes(Path.Combine(dir, "2.sav")));
+        Check(rosie.CharacterName == "Rosie" &&
+              OakData.WonderlandsClassDisplayName(rosie.WonderlandsPrimaryClassPath) == "Stabbomancer" &&
+              rosie.ExperiencePoints == 1989148 &&
+              OakData.WonderlandsLevelForExperience(rosie.ExperiencePoints) == 40 &&
+              rosie.ItemCount == 25 &&
+              rosie.GetCategoryQuantity(OakSaveFile.MoneyCategoryHash) == 250323,
+            "WL preserved 2.sav: Rosie, Stabbomancer, Level 40");
+
+        var toots = OakSaveFile.Deserialize(File.ReadAllBytes(Path.Combine(dir, "3.sav")));
+        Check(toots.CharacterName == "Toots Mcgee" &&
+              OakData.WonderlandsClassDisplayName(toots.WonderlandsPrimaryClassPath) == "Spore Warden" &&
+              OakData.WonderlandsClassDisplayName(toots.WonderlandsSecondaryClassPath) == "Blightcaller" &&
+              toots.GetChaosLevel(0) == 100 &&
+              toots.GetChaosUnlocked(0) == 100 &&
+              toots.GetCategoryQuantity(OakSaveFile.MoonOrbCategoryHash) == 16000 &&
+              toots.SpentAbilityPoints == 132,
+            "WL preserved 3.sav: dual class, Chaos 100, over-allocated points preserved");
+
+        var profile = OakSaveFile.Deserialize(
+            File.ReadAllBytes(Path.Combine(dir, "profile.sav")));
+        Check(profile.IsProfile &&
+              profile.GetCategoryQuantity(OakSaveFile.SkeletonKeyCategoryHash) == 999999980 &&
+              profile.BankItemCount == 426 &&
+              profile.LostLootItemCount == 18 &&
+              profile.MythPrestigeExperience == 132607904L &&
+              profile.MythRank == 533 &&
+              profile.MythPointsSpent == 560,
+            "WL preserved profile: Skeleton Keys, bank 426, Myth Rank 533 over-allocated");
     }
 }

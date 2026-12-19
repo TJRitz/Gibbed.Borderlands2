@@ -13,6 +13,9 @@
         </Style>
     </d:DesignerProperties.DesignStyle>
     <StackPanel Margin="4">
+        <StackPanel.Resources>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        </StackPanel.Resources>
         <TextBlock Text="{Binding Path=ClassText}" FontWeight="Bold" Margin="0,0,0,2" />
         <TextBlock Text="{Binding Path=SaveIdentityText}" Margin="0,0,0,8" TextWrapping="Wrap" />
         <Grid>
@@ -50,10 +53,55 @@
                     </Grid.ColumnDefinitions>
                     <Label Grid.Column="0" Content="Money" />
                     <local:TjIntegerUpDown Grid.Column="1" Minimum="0" Maximum="2147483647" Value="{Binding Path=Money, UpdateSourceTrigger=PropertyChanged}" />
-                    <Label Grid.Column="2" Content="Eridium" />
+                    <Label Grid.Column="2" Content="{Binding Path=Currency2Label}" />
                     <local:TjIntegerUpDown Grid.Column="3" Minimum="0" Maximum="2147483647" Value="{Binding Path=Eridium, UpdateSourceTrigger=PropertyChanged}" />
                 </Grid>
+                <Grid Margin="0,6,0,0" Visibility="{Binding Path=IsWonderlands, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Content="Lost Souls" />
+                    <local:TjIntegerUpDown Grid.Column="1" Minimum="0" Maximum="2147483647" Value="{Binding Path=LostSouls, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Column="2" Grid.ColumnSpan="2" Text="Moon Orbs Past The Stock Cap Are Kept As Stored" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </Grid>
+                <TextBlock Text="{Binding Path=SkillPointsNoteText}" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TjTextMuted}" />
                 <TextBlock Text="Very large balances are shown and kept exactly as stored. Saving backs your original save up automatically before it writes, so you do not have to copy the save folder yourself."
+                           Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TjTextMuted}" />
+            </StackPanel>
+        </Expander>
+        <Expander Header="Hero Stats" IsExpanded="True" Margin="0,10,0,2"
+                  Visibility="{Binding Path=IsWonderlands, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <StackPanel Margin="4">
+                <TextBlock Text="{Binding Path=AspectText}" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TjTextMuted}" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Label Grid.Row="0" Grid.Column="0" Content="Strength" />
+                    <local:TjIntegerUpDown Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="100000" Value="{Binding Path=HeroStrength, UpdateSourceTrigger=PropertyChanged}" />
+                    <Label Grid.Row="0" Grid.Column="2" Content="Dexterity" />
+                    <local:TjIntegerUpDown Grid.Row="0" Grid.Column="3" Minimum="0" Maximum="100000" Value="{Binding Path=HeroDexterity, UpdateSourceTrigger=PropertyChanged}" />
+                    <Label Grid.Row="1" Grid.Column="0" Content="Intelligence" />
+                    <local:TjIntegerUpDown Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="100000" Value="{Binding Path=HeroIntelligence, UpdateSourceTrigger=PropertyChanged}" />
+                    <Label Grid.Row="1" Grid.Column="2" Content="Wisdom" />
+                    <local:TjIntegerUpDown Grid.Row="1" Grid.Column="3" Minimum="0" Maximum="100000" Value="{Binding Path=HeroWisdom, UpdateSourceTrigger=PropertyChanged}" />
+                    <Label Grid.Row="2" Grid.Column="0" Content="Constitution" />
+                    <local:TjIntegerUpDown Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="100000" Value="{Binding Path=HeroConstitution, UpdateSourceTrigger=PropertyChanged}" />
+                    <Label Grid.Row="2" Grid.Column="2" Content="Attunement" />
+                    <local:TjIntegerUpDown Grid.Row="2" Grid.Column="3" Minimum="0" Maximum="100000" Value="{Binding Path=HeroAttunement, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+                <TextBlock Text="These Are Raw Hero Points. The Game Applies Backstory And Myth Adjustments On Top."
                            Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TjTextMuted}" />
             </StackPanel>
         </Expander>

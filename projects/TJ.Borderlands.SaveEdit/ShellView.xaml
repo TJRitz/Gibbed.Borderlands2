@@ -298,6 +298,7 @@
                 <ComboBoxItem Content="Borderlands 2" />
                 <ComboBoxItem Content="The Pre-Sequel" />
                 <ComboBoxItem Content="Borderlands 3" />
+                <ComboBoxItem Content="Tiny Tina's Wonderlands" />
             </ComboBox>
             <!-- Borderlands 1 edition picker (Terry, Dec 6, 2026):
                  beside the game picker, visible only while

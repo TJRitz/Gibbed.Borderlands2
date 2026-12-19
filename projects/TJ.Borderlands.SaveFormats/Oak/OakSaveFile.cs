@@ -286,6 +286,10 @@ namespace TJ.Borderlands.SaveFormats
         public const uint VaultCard1KeyCategoryHash = 3707609395u;
         public const uint VaultCard2KeyCategoryHash = 182401352u;
         public const uint VaultCard3KeyCategoryHash = 3896398502u;
+        // Wonderlands names for shared hashes, plus Lost Souls.
+        public const uint MoonOrbCategoryHash = EridiumCategoryHash;
+        public const uint SkeletonKeyCategoryHash = GoldenKeyCategoryHash;
+        public const uint LostSoulCategoryHash = 3866544553u;
 
         // ---- Character fields ----
 
@@ -554,12 +558,267 @@ namespace TJ.Borderlands.SaveFormats
             field.SetMessage(entry);
         }
 
+
+        // ---- Wonderlands character fields ----
+
+        // Dual-class data lives in ability data field 13,
+        // subfield 7: primary branch path (1) and slotted
+        // secondary branch path (3). The generic player class
+        // path does not name the Fate Maker's classes.
+        public string WonderlandsPrimaryClassPath
+        {
+            get
+            {
+                var dual = GetDualClassData();
+                return dual == null ? string.Empty : dual.GetString(1, string.Empty);
+            }
+        }
+
+        public string WonderlandsSecondaryClassPath
+        {
+            get
+            {
+                var dual = GetDualClassData();
+                return dual == null ? string.Empty : dual.GetString(3, string.Empty);
+            }
+        }
+
+        private ProtoMessage GetDualClassData()
+        {
+            var ability = this.Payload.GetMessage(13);
+            return ability == null ? null : ability.GetMessage(7);
+        }
+
+        // Chaos lives per playthrough in field 19: current
+        // Chaos (2), seed (3), highest unlocked Chaos (4).
+        // Field 53 is Borderlands 3 Mayhem and is never read
+        // for Wonderlands Chaos.
+        public int GetChaosLevel(int playthroughIndex)
+        {
+            var entry = GetChaosEntry(playthroughIndex);
+            return entry == null ? 0 : entry.GetInt32(2, 0);
+        }
+
+        public int GetChaosUnlocked(int playthroughIndex)
+        {
+            var entry = GetChaosEntry(playthroughIndex);
+            return entry == null ? 0 : entry.GetInt32(4, 0);
+        }
+
+        public int GetChaosSeed(int playthroughIndex)
+        {
+            var entry = GetChaosEntry(playthroughIndex);
+            return entry == null ? 0 : entry.GetInt32(3, 0);
+        }
+
+        private ProtoMessage GetChaosEntry(int playthroughIndex)
+        {
+            var fields = this.Payload.GetFields(19);
+            if (playthroughIndex < 0 || playthroughIndex >= fields.Count)
+            {
+                return null;
+            }
+
+            return fields[playthroughIndex].GetMessage();
+        }
+
+        // Sets current and unlocked Chaos together so current
+        // can never sit above unlocked. Unlocking Chaos also
+        // needs a completed playthrough, so that flag is
+        // raised with it instead of leaving an inconsistent
+        // save behind. The seed is preserved.
+        public void SetChaosLevel(int playthroughIndex, int level, int unlocked)
+        {
+            if (playthroughIndex < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(playthroughIndex));
+            }
+
+            level = Math.Max(0, Math.Min(100, level));
+            unlocked = Math.Max(level, Math.Min(100, unlocked));
+            while (this.Payload.GetFields(19).Count <= playthroughIndex)
+            {
+                this.Payload.Fields.Add(
+                    ProtoField.CreateMessage(19, new ProtoMessage()));
+            }
+
+            var field = this.Payload.GetFields(19)[playthroughIndex];
+            var entry = field.GetMessage() ?? new ProtoMessage();
+            entry.SetInt32(2, level);
+            entry.SetInt32(4, unlocked);
+            field.SetMessage(entry);
+            if (unlocked > 0 && this.PlaythroughsCompleted < 1)
+            {
+                this.PlaythroughsCompleted = 1;
+            }
+        }
+
+        // Hero points (field 50): Strength, Dexterity,
+        // Intelligence, Wisdom, Constitution, Attunement at
+        // subfields 1-6; aspect/backstory path at 7. Stored
+        // values are raw points; the game applies backstory
+        // and Myth adjustments on top.
+        public int GetHeroStat(int index)
+        {
+            var data = this.Payload.GetMessage(50);
+            return data == null || index < 0 || index > 5
+                ? 0
+                : data.GetInt32(index + 1, 0);
+        }
+
+        public void SetHeroStat(int index, int value)
+        {
+            if (index < 0 || index > 5)
+            {
+                throw new ArgumentOutOfRangeException(nameof(index));
+            }
+
+            var data = this.Payload.GetMessage(50) ?? new ProtoMessage();
+            data.SetInt32(index + 1, Math.Max(0, value));
+            this.Payload.SetMessage(50, data);
+        }
+
+        public string HeroAspectPath
+        {
+            get
+            {
+                var data = this.Payload.GetMessage(50);
+                return data == null ? string.Empty : data.GetString(7, string.Empty);
+            }
+        }
+
+        // Wonderlands rejects duplicate save GUIDs (field 23)
+        // where Borderlands 3 tolerates them, so a duplicated
+        // or new-slot Wonderlands save gets a fresh GUID.
+        public void RandomizeWonderlandsGuid()
+        {
+            var guid = Guid.NewGuid().ToByteArray();
+            this.Payload.SetBytes(23, guid);
+        }
+
+        // ---- Wonderlands profile fields ----
+
+        // Myth Rank (profile field 208): prestige XP (1,
+        // int64), last upgrade tree (2), packed points spent
+        // by index (3, 28 entries), tutorial flag (4). Rank
+        // is derived from XP; points can be over-allocated on
+        // modded profiles and are never clamped silently.
+        public long MythPrestigeExperience
+        {
+            get
+            {
+                var data = this.Payload.GetMessage(208);
+                return data == null ? 0 : data.GetVarint(1, 0);
+            }
+            set
+            {
+                var data = this.Payload.GetMessage(208) ?? new ProtoMessage();
+                data.SetVarint(1, (ulong)Math.Max(0L, value));
+                this.Payload.SetMessage(208, data);
+            }
+        }
+
+        public int MythRank
+        {
+            get { return MythRankForExperience(this.MythPrestigeExperience); }
+        }
+
+        public static long MythExperienceForRank(int rank)
+        {
+            if (rank <= 0)
+            {
+                return 0;
+            }
+
+            double needed = Math.Ceiling(60.0 * Math.Pow(40.0 + rank, 2.3)) -
+                            Math.Ceiling(60.0 * Math.Pow(41.0, 2.3));
+            return Math.Max(1L, (long)needed);
+        }
+
+        public static int MythRankForExperience(long experience)
+        {
+            if (experience <= 0)
+            {
+                return 0;
+            }
+
+            int rank = 1;
+            while (MythExperienceForRank(rank + 1) <= experience)
+            {
+                rank++;
+                if (rank > 100000)
+                {
+                    break;
+                }
+            }
+
+            return rank;
+        }
+
+        public List<int> MythPoints
+        {
+            get
+            {
+                var points = new List<int>();
+                var data = this.Payload.GetMessage(208);
+                if (data != null)
+                {
+                    foreach (var value in data.GetPackedVarints(3))
+                    {
+                        points.Add((int)value);
+                    }
+                }
+
+                while (points.Count < 28)
+                {
+                    points.Add(0);
+                }
+
+                return points;
+            }
+        }
+
+        public int MythPointsSpent
+        {
+            get
+            {
+                int total = 0;
+                foreach (var points in this.MythPoints)
+                {
+                    total += points;
+                }
+
+                return total;
+            }
+        }
+
+        public void SetMythPoints(IList<int> points)
+        {
+            var values = new List<ulong>();
+            for (int i = 0; i < 28; i++)
+            {
+                int value = points != null && i < points.Count ? points[i] : 0;
+                values.Add((ulong)Math.Max(0, value));
+            }
+
+            var data = this.Payload.GetMessage(208) ?? new ProtoMessage();
+            data.SetPackedVarints(3, values);
+            this.Payload.SetMessage(208, data);
+        }
+
         // ---- Profile fields ----
 
-        // Bank items: raw serial bytes in field 137.
+        // Bank items: Borderlands 3 stores raw serial bytes
+        // in field 137; Wonderlands stores item messages in
+        // field 212. Reading the other game's field would
+        // invent a count, so this follows the detected game.
         public int BankItemCount
         {
-            get { return this.Payload.GetFields(137).Count; }
+            get
+            {
+                return this.Payload.GetFields(
+                    this.Game == OakGame.Wonderlands ? 212 : 137).Count;
+            }
         }
 
         // Lost Loot items: raw serial bytes in field 138.

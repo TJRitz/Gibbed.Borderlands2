@@ -87,11 +87,11 @@ namespace TJ.Borderlands.SaveEdit
                 return Directory.Exists(original) == true ? original : null;
             }
 
-            // Borderlands 3 (Oak) keeps saves under
-            // Saved\SaveGames with one account subfolder
+            // Borderlands 3 and Wonderlands (Oak) keep saves
+            // under Saved\SaveGames with one account subfolder
             // inside; the library scanner and the Open dialog
             // look one level down from here.
-            if (game == GameKind.Borderlands3)
+            if (game == GameKind.Borderlands3 || game == GameKind.Wonderlands)
             {
                 savePath = Path.Combine(
                     savePath, GameModules.For(game).SaveFolderName, "Saved", "SaveGames");

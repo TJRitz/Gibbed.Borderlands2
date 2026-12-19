@@ -7,9 +7,9 @@
 // and everything game-shaped the UI needs — code prefix, level
 // cap, save folder, exe patch profile, theme pack — comes from
 // here. Borderlands 2 is the first module; The Pre-Sequel is the
-// second, Borderlands 1 the third and Borderlands 3 the
-// fourth (2026-12-18). Wonderlands/BL4/Tales join in later
-// phases behind this same seam.
+// second, Borderlands 1 the third, Borderlands 3 the
+// fourth and Wonderlands the fifth (2026-12-18).
+// BL4/Tales join in later phases behind this same seam.
 
 using System.Collections.Generic;
 using TJ.Borderlands.GameInfo;
@@ -130,17 +130,40 @@ namespace TJ.Borderlands.SaveEdit.Games
         public bool HasGearStats { get { return false; } }
     }
 
+    internal sealed class WonderlandsModule : IGameModule
+    {
+        public GameKind Kind { get { return GameKind.Wonderlands; } }
+        public string DisplayName { get { return "Tiny Tina's Wonderlands"; } }
+        public string CodePrefix { get { return "WL("; } }
+        public int LevelCap { get { return 40; } }
+        public bool SupportsOverpower { get { return false; } }
+
+        // Saves live under Tiny Tina's Wonderlands\Saved\
+        // SaveGames with one account subfolder inside
+        // (SaveLoad.GameSavePath knows the Oak layout).
+        public string SaveFolderName { get { return "Tiny Tina's Wonderlands"; } }
+        public string ExeFileName { get { return "Wonderlands.exe"; } }
+        public string SteamAppId { get { return "1286680"; } }
+        public string ThemePackCategory { get { return "Wonderlands"; } }
+        public string ArtifactLabel { get { return "Amulets"; } }
+
+        // Gear stat cards need the serial decode tables, a
+        // later stream; the browser says so plainly.
+        public bool HasGearStats { get { return false; } }
+    }
+
     internal static class GameModules
     {
         // Release-date order (Terry's continuity rule): the
         // picker lists games as they shipped — BL1 (2009),
-        // BL2 (2012), TPS (2014), BL3 (2019).
+        // BL2 (2012), TPS (2014), BL3 (2019), Wonderlands (2022).
         private static readonly IGameModule[] _All =
         {
             new Borderlands1Module(),
             new Borderlands2Module(),
             new PreSequelModule(),
             new Borderlands3Module(),
+            new WonderlandsModule(),
         };
 
         // Startup default stays Borderlands 2 (the editor's home

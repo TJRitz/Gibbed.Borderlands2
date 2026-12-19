@@ -30,13 +30,23 @@ namespace TJ.Borderlands.SaveEdit
         // Console status up top: text mods and several game
         // patches need the in-game console, so its state is
         // the first thing the Mods section shows.
+        private bool IsOakModsGame
+        {
+            get
+            {
+                return this.IsOakModsGame ||
+                       this.GamePatchGame == GameKind.Wonderlands;
+            }
+        }
+
         public string ModsConsoleStatusText
         {
             get
             {
-                if (this.GamePatchGame == GameKind.Borderlands3)
+                if (this.IsOakModsGame == true)
                 {
-                    return "Borderlands 3 Game Patches, Text Mods and SDK Mods do not apply in this editor yet. Nothing on this page will touch Borderlands3.exe while Borderlands 3 is the active game.";
+                    var module = GameModules.For(this.GamePatchGame);
+                    return module.DisplayName + " Game Patches, Text Mods and SDK Mods do not apply in this editor yet. Nothing on this page will touch " + module.ExeFileName + " while " + module.DisplayName + " is the active game.";
                 }
 
                 if (this.GamePatchGame == GameKind.Borderlands1)
@@ -99,7 +109,7 @@ namespace TJ.Borderlands.SaveEdit
 
         // Which game this card is showing, in release order
         // (0 = Borderlands 1, 1 = Borderlands 2, 2 = The
-        // Pre-Sequel, 3 = Borderlands 3). Defaults to the game
+        // Pre-Sequel, 3 = Borderlands 3, 4 = Wonderlands). Defaults to the game
         // of the open save.
         // Borderlands 1 patches are INI-only (console key,
         // startup movies, Enhanced launcher); the byte-patch
@@ -117,7 +127,8 @@ namespace TJ.Borderlands.SaveEdit
         {
             return GameModules.Current.Kind == GameKind.Borderlands1 ? 0 :
                 GameModules.Current.Kind == GameKind.PreSequel ? 2 :
-                GameModules.Current.Kind == GameKind.Borderlands3 ? 3 : 1;
+                GameModules.Current.Kind == GameKind.Borderlands3 ? 3 :
+                GameModules.Current.Kind == GameKind.Wonderlands ? 4 : 1;
         }
 
         public int GamePatchGameIndex
@@ -154,7 +165,9 @@ namespace TJ.Borderlands.SaveEdit
                                 ? " — " + this.GameExePath
                                 : " — exe not found yet");
                     case GameKind.Borderlands3:
-                        return "Borderlands 3: Game Patches, Text Mods and SDK Mods do not apply in this editor yet — nothing here patches Borderlands3.exe.";
+                    case GameKind.Wonderlands:
+                        var oakModule = GameModules.For(this.GamePatchGame);
+                        return oakModule.DisplayName + ": Game Patches, Text Mods and SDK Mods do not apply in this editor yet — nothing here patches " + oakModule.ExeFileName + ".";
                     default:
                         return "Patching: Borderlands 2" +
                             (string.IsNullOrEmpty(this.GameExePath) == false
@@ -215,6 +228,8 @@ namespace TJ.Borderlands.SaveEdit
                         return GameKind.PreSequel;
                     case 3:
                         return GameKind.Borderlands3;
+                    case 4:
+                        return GameKind.Wonderlands;
                     default:
                         return GameKind.Borderlands2;
                 }
@@ -235,6 +250,8 @@ namespace TJ.Borderlands.SaveEdit
                         return "BorderlandsPreSequel.exe";
                     case GameKind.Borderlands3:
                         return "Borderlands3.exe";
+                    case GameKind.Wonderlands:
+                        return "Wonderlands.exe";
                     default:
                         return "Borderlands2.exe";
                 }
@@ -246,13 +263,13 @@ namespace TJ.Borderlands.SaveEdit
             get
             {
                 return this.GamePatchGame == GameKind.Borderlands1 ||
-                       this.GamePatchGame == GameKind.Borderlands3
+                       this.IsOakModsGame
                     ? Visibility.Collapsed
                     : Visibility.Visible;
             }
         }
 
-        // Borderlands 3 (2026-12-18): the Mods cards below
+        // Borderlands 3 / Wonderlands (2026-12-18): the Mods cards below
         // are Borderlands 1 / 2 / Pre-Sequel systems. While
         // Borderlands 3 is active they hide entirely and one
         // plain card says so, instead of showing Borderlands 2
@@ -261,7 +278,7 @@ namespace TJ.Borderlands.SaveEdit
         {
             get
             {
-                return this.GamePatchGame == GameKind.Borderlands3
+                return this.IsOakModsGame
                     ? Visibility.Visible
                     : Visibility.Collapsed;
             }
@@ -271,7 +288,7 @@ namespace TJ.Borderlands.SaveEdit
         {
             get
             {
-                return this.GamePatchGame == GameKind.Borderlands3
+                return this.IsOakModsGame
                     ? Visibility.Collapsed
                     : Visibility.Visible;
             }
@@ -1052,7 +1069,7 @@ namespace TJ.Borderlands.SaveEdit
         // current patch state.
         private void InitializeGamePatch()
         {
-            if (this.GamePatchGame == GameKind.Borderlands3)
+            if (this.IsOakModsGame)
             {
                 return;
             }
@@ -1099,7 +1116,7 @@ namespace TJ.Borderlands.SaveEdit
                     return this._Bl1ExePath ?? "";
                 }
 
-                if (this.GamePatchGame == GameKind.Borderlands3)
+                if (this.IsOakModsGame)
                 {
                     return "";
                 }
@@ -1110,7 +1127,7 @@ namespace TJ.Borderlands.SaveEdit
             set
             {
                 if (this.GamePatchGame == GameKind.Borderlands1 ||
-                    this.GamePatchGame == GameKind.Borderlands3)
+                    this.IsOakModsGame)
                 {
                     return;
                 }
@@ -1751,7 +1768,7 @@ namespace TJ.Borderlands.SaveEdit
         public void BrowseForGameExe()
         {
             if (this.GamePatchGame == GameKind.Borderlands1 ||
-                this.GamePatchGame == GameKind.Borderlands3)
+                this.IsOakModsGame)
             {
                 return;
             }
@@ -1787,7 +1804,7 @@ namespace TJ.Borderlands.SaveEdit
 
         public void RefreshGamePatchState()
         {
-            if (this.GamePatchGame == GameKind.Borderlands3)
+            if (this.IsOakModsGame)
             {
                 return;
             }
@@ -1822,7 +1839,7 @@ namespace TJ.Borderlands.SaveEdit
 
         private void RefreshGamePatchStateInternal()
         {
-            if (this.GamePatchGame == GameKind.Borderlands3)
+            if (this.IsOakModsGame)
             {
                 return;
             }
@@ -3084,7 +3101,7 @@ namespace TJ.Borderlands.SaveEdit
             get
             {
                 return this.GamePatchGame == GameKind.Borderlands1 ||
-                       this.GamePatchGame == GameKind.Borderlands3
+                       this.IsOakModsGame
                     ? Visibility.Collapsed
                     : Visibility.Visible;
             }
@@ -3249,7 +3266,7 @@ namespace TJ.Borderlands.SaveEdit
         private void EnsureTextModsLoaded()
         {
             this._TextModsLoaded = true;
-            if (this.GamePatchGame == GameKind.Borderlands3)
+            if (this.IsOakModsGame)
             {
                 return;
             }
@@ -3996,7 +4013,7 @@ namespace TJ.Borderlands.SaveEdit
         {
             get
             {
-                return this.GamePatchGame == GameKind.Borderlands3
+                return this.IsOakModsGame
                     ? Visibility.Collapsed
                     : Visibility.Visible;
             }
@@ -4527,7 +4544,7 @@ namespace TJ.Borderlands.SaveEdit
             get
             {
                 return this.GamePatchGame == GameKind.Borderlands1 ||
-                       this.GamePatchGame == GameKind.Borderlands3
+                       this.IsOakModsGame
                     ? Visibility.Collapsed
                     : Visibility.Visible;
             }
@@ -5013,7 +5030,7 @@ namespace TJ.Borderlands.SaveEdit
         private void EnsureSdkModsLoaded()
         {
             this._SdkLoaded = true;
-            if (this.GamePatchGame == GameKind.Borderlands3)
+            if (this.IsOakModsGame)
             {
                 return;
             }

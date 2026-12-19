@@ -1,4 +1,4 @@
-// Borderlands 3 Profile panel (2026-12-18): Golden, Diamond
+// Borderlands 3 / Wonderlands Profile panel (2026-12-18): Golden/Skeleton, Diamond
 // and Vault Card keys, Guardian Rank, Vault Card chests, and
 // the bank / Lost Loot / profile SDU summary. Keys live in
 // profile.sav beside the character saves, so this panel opens
@@ -41,6 +41,28 @@ namespace TJ.Borderlands.SaveEdit
         }
     }
 
+    internal sealed class OakMythPointRow : TjPropertyChangedBase
+    {
+        private int _Points;
+
+        public int Index { get; set; }
+        public string DisplayName { get; set; }
+
+        public int Points
+        {
+            get { return this._Points; }
+            set
+            {
+                var clamped = Math.Max(0, value);
+                if (this._Points != clamped)
+                {
+                    this._Points = clamped;
+                    this.NotifyOfPropertyChange(nameof(Points));
+                }
+            }
+        }
+    }
+
     [TjExport(typeof(OakProfileViewModel))]
     internal class OakProfileViewModel : TjPropertyChangedBase
     {
@@ -55,12 +77,81 @@ namespace TJ.Borderlands.SaveEdit
         private int _VaultCard2Keys;
         private int _VaultCard3Keys;
         private int _GuardianAvailableTokens;
+        private bool _IsWonderlands;
+        private int _MythPrestigeExperience;
+        private string _MythText = string.Empty;
 
         public ObservableCollection<OakVaultCardRow> VaultCardRows { get; } =
             new ObservableCollection<OakVaultCardRow>();
 
         public ObservableCollection<OakSduRow> SduRows { get; } =
             new ObservableCollection<OakSduRow>();
+
+        public ObservableCollection<OakMythPointRow> MythPointRows { get; } =
+            new ObservableCollection<OakMythPointRow>();
+
+        public bool IsWonderlands
+        {
+            get { return this._IsWonderlands; }
+        }
+
+        public bool IsBorderlands3
+        {
+            get { return this._IsWonderlands == false; }
+        }
+
+        public string PrimaryKeyLabel
+        {
+            get { return this._IsWonderlands == true ? "Skeleton Keys" : "Golden Keys"; }
+        }
+
+        public string OpenProfileButtonText
+        {
+            get
+            {
+                return this._IsWonderlands == true
+                    ? "Open Wonderlands Profile"
+                    : "Open Borderlands 3 Profile";
+            }
+        }
+
+        public int MythPrestigeExperience
+        {
+            get { return this._MythPrestigeExperience; }
+            set
+            {
+                var clamped = Math.Max(0, value);
+                if (this._MythPrestigeExperience != clamped)
+                {
+                    this._MythPrestigeExperience = clamped;
+                    this.NotifyOfPropertyChange(nameof(MythPrestigeExperience));
+                    this.NotifyOfPropertyChange(nameof(MythRankText));
+                    this.RefreshMythText();
+                }
+            }
+        }
+
+        public string MythRankText
+        {
+            get
+            {
+                return "Myth Rank " +
+                       OakSaveFile.MythRankForExperience(this._MythPrestigeExperience);
+            }
+        }
+
+        public string MythText
+        {
+            get { return this._MythText; }
+            private set
+            {
+                if (this._MythText != value)
+                {
+                    this._MythText = value;
+                    this.NotifyOfPropertyChange(nameof(MythText));
+                }
+            }
+        }
 
         public string ProfilePath
         {
@@ -117,6 +208,18 @@ namespace TJ.Borderlands.SaveEdit
         public bool CanEditProfile
         {
             get { return this._Profile != null; }
+        }
+
+        public bool ProfileMatchesGame(TJ.Borderlands.GameInfo.GameKind kind)
+        {
+            if (this._Profile == null)
+            {
+                return false;
+            }
+
+            return this._Profile.Game == OakGame.Wonderlands
+                ? kind == TJ.Borderlands.GameInfo.GameKind.Wonderlands
+                : kind == TJ.Borderlands.GameInfo.GameKind.Borderlands3;
         }
 
         public int GoldenKeys
@@ -178,12 +281,23 @@ namespace TJ.Borderlands.SaveEdit
         // when no profile is open yet.
         public void ImportData(OakSaveFile save)
         {
-            if (this._Profile == null)
+            this._IsWonderlands = save.Game == OakGame.Wonderlands;
+            this.NotifyProfileGameChanged();
+            if (this._Profile == null ||
+                this._Profile.Game != save.Game)
             {
-                this.ProfileStatus =
-                    "Keys, Guardian Rank And The Bank Live In profile.sav " +
-                    "Beside Your Character Saves. Open It To View Or Change Them.";
+                this.ProfileStatus = this._IsWonderlands == true
+                    ? "Skeleton Keys, Myth Rank And The Bank Live In profile.sav Beside Your Fate Maker Saves. Open It To View Or Change Them."
+                    : "Keys, Guardian Rank And The Bank Live In profile.sav Beside Your Character Saves. Open It To View Or Change Them.";
             }
+        }
+
+        private void NotifyProfileGameChanged()
+        {
+            this.NotifyOfPropertyChange(nameof(IsWonderlands));
+            this.NotifyOfPropertyChange(nameof(IsBorderlands3));
+            this.NotifyOfPropertyChange(nameof(PrimaryKeyLabel));
+            this.NotifyOfPropertyChange(nameof(OpenProfileButtonText));
         }
 
         public void ExportData(OakSaveFile save)
@@ -202,6 +316,8 @@ namespace TJ.Borderlands.SaveEdit
         public void ImportProfile(OakSaveFile profile, string path)
         {
             this._Profile = profile;
+            this._IsWonderlands = profile.Game == OakGame.Wonderlands;
+            this.NotifyProfileGameChanged();
             this.ProfilePath = path;
             this.GoldenKeys = profile.GetCategoryQuantity(OakSaveFile.GoldenKeyCategoryHash);
             this.DiamondKeys = profile.GetCategoryQuantity(OakSaveFile.DiamondKeyCategoryHash);
@@ -237,7 +353,11 @@ namespace TJ.Borderlands.SaveEdit
             this.SduRows.Clear();
             foreach (var sdu in profile.SduList)
             {
-                int stockMax = OakData.SduStockMaxLevel(sdu.Path);
+                int stockMax = OakData.SduStockMaxLevel(
+                    profile.Game == OakGame.Wonderlands
+                        ? TJ.Borderlands.GameInfo.GameKind.Wonderlands
+                        : TJ.Borderlands.GameInfo.GameKind.Borderlands3,
+                    sdu.Path);
                 this.SduRows.Add(new OakSduRow
                 {
                     Path = sdu.Path,
@@ -249,6 +369,34 @@ namespace TJ.Borderlands.SaveEdit
                 });
             }
 
+            this.MythPointRows.Clear();
+            this._MythPrestigeExperience = (int)Math.Min(int.MaxValue, profile.MythPrestigeExperience);
+            this.NotifyOfPropertyChange(nameof(MythPrestigeExperience));
+            this.NotifyOfPropertyChange(nameof(MythRankText));
+            if (this._IsWonderlands == true)
+            {
+                var groups = new[] { "Archmage", "Blademaster", "Deadeye", "Druid" };
+                var points = profile.MythPoints;
+                for (int i = 0; i < 28; i++)
+                {
+                    var row = new OakMythPointRow
+                    {
+                        Index = i,
+                        DisplayName = groups[i / 7] + " " + (i % 7 + 1),
+                        Points = points[i],
+                    };
+                    row.PropertyChanged += (sender, args) =>
+                    {
+                        if (args.PropertyName == nameof(OakMythPointRow.Points))
+                        {
+                            this.RefreshMythText();
+                        }
+                    };
+                    this.MythPointRows.Add(row);
+                }
+            }
+
+            this.RefreshMythText();
             this.BankText =
                 profile.BankItemCount + " Item(s) In The Bank · " +
                 profile.LostLootItemCount + " Item(s) In Lost Loot · " +
@@ -256,7 +404,10 @@ namespace TJ.Borderlands.SaveEdit
                 " Customization(s) Unlocked. Bank Gear Is Preserved " +
                 "Exactly As Stored Until The Serial Decode Stream Lands.";
             this.NotifyOfPropertyChange(nameof(CanEditProfile));
-            this.ProfileStatus = "Borderlands 3 Profile Open. " +
+            this.ProfileStatus =
+                (this._IsWonderlands == true
+                    ? "Tiny Tina's Wonderlands Profile Open. "
+                    : "Borderlands 3 Profile Open. ") +
                 "Saving Backs The Original Up Automatically First.";
         }
 
@@ -281,6 +432,29 @@ namespace TJ.Borderlands.SaveEdit
                       "Consistent Number; Nothing Else Changes.");
         }
 
+        private void RefreshMythText()
+        {
+            if (this._Profile == null || this._IsWonderlands == false)
+            {
+                this.MythText = string.Empty;
+                return;
+            }
+
+            int spent = 0;
+            foreach (var row in this.MythPointRows)
+            {
+                spent += row.Points;
+            }
+
+            int rank = OakSaveFile.MythRankForExperience(this._MythPrestigeExperience);
+            this.MythText =
+                "Myth Rank " + rank + " From " + this._MythPrestigeExperience +
+                " Prestige Experience · " + spent + " Point(s) Spent. " +
+                (spent > rank
+                    ? "Spent Points Exceed Rank — This Profile Is Over-Allocated Or Modded. I Show It As Stored And Never Clamp It Behind Your Back."
+                    : "Spent Points Fit Inside Rank.");
+        }
+
         public void FixGuardianRank()
         {
             if (this._Profile == null)
@@ -301,8 +475,8 @@ namespace TJ.Borderlands.SaveEdit
         {
             var dialog = new OpenFileDialog
             {
-                Title = "Open Borderlands 3 profile.sav",
-                Filter = "Borderlands 3 Profile (profile.sav)|profile.sav|Save Files (*.sav)|*.sav|All Files (*.*)|*.*",
+                Title = "Open Borderlands 3 / Wonderlands profile.sav",
+                Filter = "Oak Profile (profile.sav)|profile.sav|Save Files (*.sav)|*.sav|All Files (*.*)|*.*",
             };
             if (dialog.ShowDialog() != true)
             {
@@ -314,10 +488,13 @@ namespace TJ.Borderlands.SaveEdit
                 () =>
                 {
                     var profile = OakSaveFile.Deserialize(File.ReadAllBytes(path));
-                    if (profile.Game != OakGame.Borderlands3 || profile.IsProfile == false)
+                    if ((profile.Game != OakGame.Borderlands3 &&
+                         profile.Game != OakGame.Wonderlands) ||
+                        profile.IsProfile == false ||
+                        profile.IsHeaderOnly == true)
                     {
                         throw new InvalidOperationException(
-                            "That file is not a Borderlands 3 profile.sav.");
+                            "That file is not a Borderlands 3 or Wonderlands profile.sav.");
                     }
 
                     if (SettingsViewModel.CurrentAutoBackupOnOpen == true)
@@ -352,17 +529,39 @@ namespace TJ.Borderlands.SaveEdit
             int tokens = this._GuardianAvailableTokens;
             var chestRows = new List<OakVaultCardRow>(this.VaultCardRows);
             var sduRows = new List<OakSduRow>(this.SduRows);
+            long mythExperience = this._MythPrestigeExperience;
+            var mythRows = new List<OakMythPointRow>(this.MythPointRows);
 
             yield return new TjDelegateResult(
                 () =>
                 {
                     profile.SetCategoryQuantity(OakSaveFile.GoldenKeyCategoryHash, golden);
-                    profile.SetCategoryQuantity(OakSaveFile.DiamondKeyCategoryHash, diamond);
-                    profile.SetCategoryQuantity(OakSaveFile.VaultCard1KeyCategoryHash, vault1);
-                    profile.SetCategoryQuantity(OakSaveFile.VaultCard2KeyCategoryHash, vault2);
-                    profile.SetCategoryQuantity(OakSaveFile.VaultCard3KeyCategoryHash, vault3);
-                    profile.GuardianAvailableTokens = tokens;
-                    foreach (var row in chestRows)
+                    if (profile.Game == OakGame.Borderlands3)
+                    {
+                        profile.SetCategoryQuantity(OakSaveFile.DiamondKeyCategoryHash, diamond);
+                        profile.SetCategoryQuantity(OakSaveFile.VaultCard1KeyCategoryHash, vault1);
+                        profile.SetCategoryQuantity(OakSaveFile.VaultCard2KeyCategoryHash, vault2);
+                        profile.SetCategoryQuantity(OakSaveFile.VaultCard3KeyCategoryHash, vault3);
+                    }
+
+                    if (profile.Game == OakGame.Wonderlands)
+                    {
+                        profile.MythPrestigeExperience = mythExperience;
+                        var mythPoints = new List<int>();
+                        foreach (var row in mythRows)
+                        {
+                            mythPoints.Add(row.Points);
+                        }
+
+                        profile.SetMythPoints(mythPoints);
+                    }
+                    else
+                    {
+                        profile.GuardianAvailableTokens = tokens;
+                    }
+                    foreach (var row in profile.Game == OakGame.Borderlands3
+                                 ? chestRows
+                                 : new List<OakVaultCardRow>())
                     {
                         var existing = profile.VaultCards.Find(c => c.CardId == row.CardId);
                         int current = existing == null ? 0 : existing.Chests;
@@ -383,10 +582,11 @@ namespace TJ.Borderlands.SaveEdit
                     // bytes must parse back as the same profile
                     // with the values just set.
                     var check = OakSaveFile.Deserialize(bytes);
-                    if (check.Game != OakGame.Borderlands3 ||
+                    if (check.Game != profile.Game ||
                         check.IsProfile == false ||
                         check.GetCategoryQuantity(OakSaveFile.GoldenKeyCategoryHash) != golden ||
-                        check.GetCategoryQuantity(OakSaveFile.DiamondKeyCategoryHash) != diamond)
+                        (profile.Game == OakGame.Borderlands3 &&
+                         check.GetCategoryQuantity(OakSaveFile.DiamondKeyCategoryHash) != diamond))
                     {
                         throw new InvalidOperationException(
                             "Profile verification failed; nothing was written.");
@@ -426,6 +626,7 @@ namespace TJ.Borderlands.SaveEdit
 
                     this._Profile = check;
                     this.RefreshGuardianText();
+                    this.RefreshMythText();
                     this.ProfileStatus =
                         "Profile Saved. The Original Was Backed Up " +
                         "Automatically Before Writing.";

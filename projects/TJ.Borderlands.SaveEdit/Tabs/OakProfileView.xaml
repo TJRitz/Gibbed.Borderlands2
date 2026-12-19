@@ -13,10 +13,13 @@
         </Style>
     </d:DesignerProperties.DesignStyle>
     <StackPanel Margin="4">
+        <StackPanel.Resources>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        </StackPanel.Resources>
         <TextBlock Text="{Binding Path=ProfileStatus}" TextWrapping="Wrap" Margin="0,0,0,6" />
         <TextBlock Text="{Binding Path=ProfilePath}" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TjTextMuted}" />
         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-            <Button Content="Open Borderlands 3 Profile" Padding="8,4" local:TjMessage.Attach="[Event Click] = [Action OpenOakProfile]" />
+            <Button Content="{Binding Path=OpenProfileButtonText}" Padding="8,4" local:TjMessage.Attach="[Event Click] = [Action OpenOakProfile]" />
             <Button Content="Save Profile" Padding="8,4" Margin="8,0,0,0" IsEnabled="{Binding Path=CanEditProfile}" local:TjMessage.Attach="[Event Click] = [Action SaveOakProfile]" />
         </StackPanel>
         <Expander Header="Keys" IsExpanded="True" Margin="0,2,0,2">
@@ -32,7 +35,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Label Grid.Row="0" Grid.Column="0" Content="Golden Keys" />
+                <Label Grid.Row="0" Grid.Column="0" Content="{Binding Path=PrimaryKeyLabel}" />
                 <local:TjIntegerUpDown Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="2147483647" IsEnabled="{Binding Path=CanEditProfile}" Value="{Binding Path=GoldenKeys, UpdateSourceTrigger=PropertyChanged}" />
                 <Label Grid.Row="0" Grid.Column="2" Content="Diamond Keys" />
                 <local:TjIntegerUpDown Grid.Row="0" Grid.Column="3" Minimum="0" Maximum="2147483647" IsEnabled="{Binding Path=CanEditProfile}" Value="{Binding Path=DiamondKeys, UpdateSourceTrigger=PropertyChanged}" />
@@ -44,7 +47,7 @@
                 <local:TjIntegerUpDown Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="2147483647" IsEnabled="{Binding Path=CanEditProfile}" Value="{Binding Path=VaultCard3Keys, UpdateSourceTrigger=PropertyChanged}" />
             </Grid>
         </Expander>
-        <Expander Header="Guardian Rank" IsExpanded="True" Margin="0,2,0,2">
+        <Expander Header="Guardian Rank" IsExpanded="True" Margin="0,2,0,2" Visibility="{Binding Path=IsBorderlands3, Converter={StaticResource BooleanToVisibilityConverter}}">
             <StackPanel Margin="4">
                 <TextBlock Text="{Binding Path=GuardianText}" TextWrapping="Wrap" Margin="0,0,0,6" />
                 <StackPanel Orientation="Horizontal">
@@ -56,7 +59,7 @@
                            TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource TjTextMuted}" />
             </StackPanel>
         </Expander>
-        <Expander Header="Vault Card Chests" IsExpanded="True" Margin="0,2,0,2">
+        <Expander Header="Vault Card Chests" IsExpanded="True" Margin="0,2,0,2" Visibility="{Binding Path=IsBorderlands3, Converter={StaticResource BooleanToVisibilityConverter}}">
             <DataGrid ItemsSource="{Binding Path=VaultCardRows}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" MaxHeight="220">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Vault Card" Binding="{Binding Path=DisplayName}" IsReadOnly="True" Width="260" />
@@ -64,6 +67,23 @@
                     <DataGridTextColumn Header="Progress" Binding="{Binding Path=ExperienceText}" IsReadOnly="True" Width="*" />
                 </DataGrid.Columns>
             </DataGrid>
+        </Expander>
+        <Expander Header="Myth Rank" IsExpanded="True" Margin="0,2,0,2"
+                  Visibility="{Binding Path=IsWonderlands, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <StackPanel Margin="4">
+                <TextBlock Text="{Binding Path=MythText}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                <StackPanel Orientation="Horizontal">
+                    <Label Content="Prestige Experience" Width="220" />
+                    <local:TjIntegerUpDown Width="220" Minimum="0" Maximum="2147483647" IsEnabled="{Binding Path=CanEditProfile}" Value="{Binding Path=MythPrestigeExperience, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="{Binding Path=MythRankText}" Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="Bold" />
+                </StackPanel>
+                <DataGrid ItemsSource="{Binding Path=MythPointRows}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" MaxHeight="360" Margin="0,8,0,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Myth Stat" Binding="{Binding Path=DisplayName}" IsReadOnly="True" Width="260" />
+                        <DataGridTextColumn Header="Points Spent" Binding="{Binding Path=Points, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource TjGridEditingTextBoxStyle}" Width="160" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
         </Expander>
         <Expander Header="Bank And Lost Loot" IsExpanded="True" Margin="0,2,0,2">
             <StackPanel Margin="4">
