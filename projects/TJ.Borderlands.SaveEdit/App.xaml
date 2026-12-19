@@ -639,6 +639,23 @@
                     </Setter.Value>
                 </Setter>
             </Style>
+            <!-- Inner text box of the TJ number boxes: the
+                 up/down templates reference this key, but it was
+                 never defined, so the first number box to lay out
+                 threw "Cannot find resource named
+                 'TjUpDownTextBoxStyle'" and took the editor down
+                 through the unhandled-exception box (Borderlands 3
+                 Character panel, Dec 19 2026). Borderless: the
+                 number box itself carries the border and face. -->
+            <Style x:Key="TjUpDownTextBoxStyle"
+                   TargetType="{x:Type local:TjWatermarkTextBox}"
+                   BasedOn="{StaticResource {x:Type local:TjWatermarkTextBox}}">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Padding" Value="6,3" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+            </Style>
             <!-- TJ ColorPicker (2026-12-17): Terry's own colour
                  picker replacing Xceed's on the Settings tab (the
                  fifteen custom theme colours). The popup is

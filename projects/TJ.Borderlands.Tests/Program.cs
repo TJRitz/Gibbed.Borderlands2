@@ -5778,6 +5778,9 @@ private static void RunTpsStatTests()
             Check(chromeSrc.Contains("cy -= border + 2") &&
                   chromeSrc.Contains("int maxBottom = info.Work.Bottom - 2;"),
                 "maximized window leaves the auto-hide taskbar strip uncovered");
+            var appXamlSrc = File.ReadAllText(shellRoot + "/App.xaml");
+            Check(appXamlSrc.Contains("x:Key=\"TjUpDownTextBoxStyle\""),
+                "TjUpDownTextBoxStyle resource is defined (number-box layout crash guard)");
             var textModsSrc = File.ReadAllText(shellRoot + "/Helpers/TextMods.cs");
             var modsViewSrc = File.ReadAllText(shellRoot + "/Tabs/ModsView.xaml");
             var settingsViewSrc2 = File.ReadAllText(shellRoot + "/Tabs/SettingsView.xaml");
