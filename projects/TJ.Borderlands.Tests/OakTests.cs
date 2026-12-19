@@ -542,7 +542,7 @@ internal static partial class Program
               module.LevelCap == 40 &&
               module.SaveFolderName == "Tiny Tina's Wonderlands" &&
               module.ExeFileName == "Wonderlands.exe" &&
-              module.SteamAppId == "1286680" &&
+              module.SteamAppId == "1769870" &&
               module.HasGearStats == false,
             "WL: module facts (name, cap, folder, exe, Steam AppID)");
         Check(GameInfoSet.Load(GameKind.Wonderlands).PlayerClasses.Items.Count() == 0,
@@ -647,7 +647,7 @@ internal static partial class Program
         Check(shellXaml.Contains("Tiny Tina") &&
               shellSrc.Contains("RandomizeWonderlandsGuid") &&
               shellSrc.Contains("OakKindFor") &&
-              librarySrc.Contains("1286680") &&
+              librarySrc.Contains("1769870") &&
               librarySrc.Contains("Skeleton Key") &&
               modsSrc.Contains("GameKind.Wonderlands ? 4"),
             "WL: shell/library wiring (picker, GUID, describer, Steam AppID, Mods index)");

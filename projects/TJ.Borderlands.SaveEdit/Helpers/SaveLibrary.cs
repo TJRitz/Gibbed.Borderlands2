@@ -772,7 +772,7 @@ namespace TJ.Borderlands.SaveEdit
         // Steam AppIDs whose userdata folders hold save copies.
         // Borderlands 2's is the same id SteamCloudCheck uses.
         // BL2, TPS, BL1 GOTY, BL1 GOTY Enhanced, BL3, Wonderlands.
-        private static readonly int[] _SteamAppIds = new[] { 49520, 261640, 8980, 729040, 397540, 1286680 };
+        private static readonly int[] _SteamAppIds = new[] { 49520, 261640, 8980, 729040, 397540, 1769870 };
 
         private sealed class CacheSlot
         {
@@ -970,10 +970,21 @@ namespace TJ.Borderlands.SaveEdit
                 var saveData = SaveLoad.GameSavePath(module.Kind);
                 if (string.IsNullOrEmpty(saveData) == false)
                 {
-                    AddFolderFiles(saveData, recursive: false, found, seen);
-                    foreach (var sub in SafeSubdirectories(saveData))
+                    // Oak account folders nest differently per
+                    // store (SteamID, Epic account id, sometimes
+                    // one more level), so Borderlands 3 and
+                    // Wonderlands scan recursively; a flat scan
+                    // found the Wonderlands profile and missed
+                    // the Fate Makers beside it.
+                    bool oak = module.Kind == TJ.Borderlands.GameInfo.GameKind.Borderlands3 ||
+                               module.Kind == TJ.Borderlands.GameInfo.GameKind.Wonderlands;
+                    AddFolderFiles(saveData, recursive: oak, found, seen);
+                    if (oak == false)
                     {
-                        AddFolderFiles(sub, recursive: false, found, seen);
+                        foreach (var sub in SafeSubdirectories(saveData))
+                        {
+                            AddFolderFiles(sub, recursive: false, found, seen);
+                        }
                     }
                 }
             }
@@ -996,6 +1007,21 @@ namespace TJ.Borderlands.SaveEdit
                         {
                             AddFolderFiles(folder, recursive: true, found, seen);
                         }
+                    }
+                }
+            }
+
+            // Store variants of the Oak folder names: some
+            // installs keep Wonderlands under plain
+            // "Wonderlands" and Borderlands 3 under "Borderlands3".
+            if (string.IsNullOrEmpty(documents) == false)
+            {
+                foreach (var variant in new[] { "Wonderlands", "Borderlands3" })
+                {
+                    var folder = Path.Combine(documents, "My Games", variant, "Saved", "SaveGames");
+                    if (Directory.Exists(folder) == true)
+                    {
+                        AddFolderFiles(folder, recursive: true, found, seen);
                     }
                 }
             }

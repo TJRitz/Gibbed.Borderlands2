@@ -143,7 +143,7 @@ namespace TJ.Borderlands.SaveEdit.Games
         // (SaveLoad.GameSavePath knows the Oak layout).
         public string SaveFolderName { get { return "Tiny Tina's Wonderlands"; } }
         public string ExeFileName { get { return "Wonderlands.exe"; } }
-        public string SteamAppId { get { return "1286680"; } }
+        public string SteamAppId { get { return "1769870"; } }
         public string ThemePackCategory { get { return "Wonderlands"; } }
         public string ArtifactLabel { get { return "Amulets"; } }
 
