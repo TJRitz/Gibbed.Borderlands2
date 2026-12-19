@@ -48,6 +48,12 @@ namespace TJ.Borderlands.SaveEdit
 {
     internal static class ThemeManager
     {
+        // Re-entry guard: applying a theme can raise settings change
+        // notifications that ask for the theme again. One apply at a
+        // time, ever — a nested call is dropped instead of recursing
+        // until the stack blows.
+        private static bool _applying;
+
         private static string FileNameForTheme(string theme)
         {
             switch (theme)
@@ -365,6 +371,11 @@ namespace TJ.Borderlands.SaveEdit
 
         public static void ApplyTheme(string theme)
         {
+            if (_applying)
+            {
+                return;
+            }
+            _applying = true;
             try
             {
                 var app = Application.Current;
@@ -407,6 +418,10 @@ namespace TJ.Borderlands.SaveEdit
                 // (2026-12-01) instead of swallowed silently, so a broken
                 // theme file shows up in the Error Log tab.
                 ErrorLog.Log("Theme failed to load: " + theme, ex);
+            }
+            finally
+            {
+                _applying = false;
             }
         }
 

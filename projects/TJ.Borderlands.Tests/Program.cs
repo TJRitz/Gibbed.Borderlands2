@@ -5756,6 +5756,20 @@ private static void RunTpsStatTests()
                   settingsThemeSrc.Contains("\"Pre-Sequel\"") &&
                   settingsThemeSrc.Contains("\"Deck 13½\""),
                 "full Pre-Sequel theme pack registered (39 themes, own category)");
+            var themeFiles = Directory.GetFiles(shellRoot + "/Themes", "*.xaml",
+                SearchOption.AllDirectories);
+            var badThemeMerge = false;
+            foreach (var themeFile in themeFiles)
+            {
+                var themeSrc = File.ReadAllText(themeFile);
+                if (themeSrc.Contains(";component/Themes/TjThemeStyles.xaml"))
+                {
+                    badThemeMerge = true;
+                }
+            }
+            Check(badThemeMerge == false &&
+                  themeManagerSrc.Contains("_applying"),
+                "theme palettes merge shared styles relatively (no assembly-name URI), apply guarded");
             var textModsSrc = File.ReadAllText(shellRoot + "/Helpers/TextMods.cs");
             var modsViewSrc = File.ReadAllText(shellRoot + "/Tabs/ModsView.xaml");
             var settingsViewSrc2 = File.ReadAllText(shellRoot + "/Tabs/SettingsView.xaml");

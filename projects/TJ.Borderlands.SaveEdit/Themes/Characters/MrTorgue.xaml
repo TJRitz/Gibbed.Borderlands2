@@ -121,6 +121,6 @@
                      Color="#161C28" />
 
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/TJ.Borderlands.SaveEdit;component/Themes/TjThemeStyles.xaml" />
+        <ResourceDictionary Source="../TjThemeStyles.xaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>
