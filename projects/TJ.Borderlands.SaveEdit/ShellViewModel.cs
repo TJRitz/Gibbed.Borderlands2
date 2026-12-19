@@ -2727,7 +2727,9 @@ namespace TJ.Borderlands.SaveEdit
 
         private void OpenOakSave(string fileName, byte[] probe)
         {
+            global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN deserialize");
             var oakSave = TJ.Borderlands.SaveFormats.OakSaveFile.Deserialize(probe);
+            global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN deserialized profile=" + oakSave.IsProfile);
             if (oakSave.Game != TJ.Borderlands.SaveFormats.OakGame.Borderlands3 &&
                 oakSave.Game != TJ.Borderlands.SaveFormats.OakGame.Wonderlands)
             {
@@ -2795,13 +2797,17 @@ namespace TJ.Borderlands.SaveEdit
                 // Exactly one game's character save open at a
                 // time. The guard already offered save/discard
                 // for whatever was open before this loader ran.
+                global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN close");
                 this.CloseSave();
+                global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN setcurrent");
                 GameModules.SetCurrent(OakKindFor(oakSave.Game));
                 if (this._Mods != null)
                 {
+                    global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN mods follow");
                     this._Mods.FollowCurrentGame();
                 }
 
+                global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN notify");
                 this.NotifyOfPropertyChange(nameof(GameIndex));
                 this.NotifyOfPropertyChange(nameof(CurrentGameName));
                 this.NotifyOfPropertyChange(nameof(PlayerClasses));
@@ -2809,19 +2815,28 @@ namespace TJ.Borderlands.SaveEdit
                 this.NotifyOfPropertyChange(nameof(ProfileHeaderText));
                 this.NotifyOfPropertyChange(nameof(ShowInventoryViewPicker));
 
+                global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN import character");
                 this._OakCharacterSection.ImportData(oakSave);
+                global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN import inventory");
                 this._OakInventorySection.ImportData(oakSave);
+                global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN import progress");
                 this._OakProgressSection.ImportData(oakSave);
+                global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN import profile");
                 this._OakProfileSection.ImportData(oakSave);
+                global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN imported");
 
                 this.OakSavePath = fileName;
                 this.OakSaveFile = oakSave;
+                global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN baseline");
                 this.CaptureSaveBaseline();
+                global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN refresh view");
                 this.RefreshActiveSectionView();
                 this.NotifyOfPropertyChange(nameof(ActiveSectionView));
                 this.NotifyOfPropertyChange(nameof(IsActiveSectionEnabled));
                 this.NotifyOfPropertyChange(nameof(ShowSaveEmptyState));
+                global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN maybe general");
                 this.MaybeSwitchToGeneral();
+                global::TJ.Borderlands.SaveEdit.ErrorLog.LogAction("OAKOPEN done");
             }
             catch (Exception)
             {
