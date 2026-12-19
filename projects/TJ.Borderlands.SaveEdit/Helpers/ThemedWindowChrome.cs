@@ -345,9 +345,31 @@ namespace TJ.Borderlands.SaveEdit
                 Action applyState = () =>
                 {
                     bool maximized = _FakeMaximized || window.WindowState == WindowState.Maximized;
-                    root.Margin = maximized == true && chrome != null
-                        ? new Thickness(_ResizeBorder)
-                        : new Thickness(0.0);
+                    if (maximized == true && chrome != null)
+                    {
+                        // The maximized window extends a resize
+                        // border past the screen edges, except on
+                        // an auto-hide taskbar edge, where it stops
+                        // 2px short instead — so that edge needs no
+                        // margin compensation, or a blank strip
+                        // shows along it.
+                        double left = _ResizeBorder;
+                        double top = _ResizeBorder;
+                        double right = _ResizeBorder;
+                        double bottom = _ResizeBorder;
+                        switch (AutohideTaskbarEdge())
+                        {
+                            case _AbeBottom: bottom = 0.0; break;
+                            case _AbeTop: top = 0.0; break;
+                            case _AbeLeft: left = 0.0; break;
+                            case _AbeRight: right = 0.0; break;
+                        }
+                        root.Margin = new Thickness(left, top, right, bottom);
+                    }
+                    else
+                    {
+                        root.Margin = new Thickness(0.0);
+                    }
                     maximizePath.Data = Geometry.Parse(maximized ? _RestoreGlyph : _MaximizeGlyph);
                     maximizeButton.ToolTip = maximized ? "Restore" : "Maximize";
                 };
@@ -626,6 +648,28 @@ namespace TJ.Borderlands.SaveEdit
         [System.Runtime.InteropServices.DllImport("shell32.dll")]
         private static extern IntPtr SHAppBarMessage(uint message, ref AppBarData data);
 
+        // Edge the auto-hide taskbar lives on, or -1 when the
+        // taskbar does not auto-hide.
+        private static int AutohideTaskbarEdge()
+        {
+            try
+            {
+                var bar = new AppBarData();
+                bar.Size = (uint)System.Runtime.InteropServices.Marshal.SizeOf(typeof(AppBarData));
+                int state = SHAppBarMessage(_AbmGetState, ref bar).ToInt32();
+                if ((state & _AbsAutohide) == 0)
+                {
+                    return -1;
+                }
+                SHAppBarMessage(_AbmGetTaskbarPos, ref bar);
+                return (int)bar.Edge;
+            }
+            catch
+            {
+                return -1;
+            }
+        }
+
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern uint GetDpiForWindow(IntPtr hwnd);
 
@@ -705,6 +749,19 @@ namespace TJ.Borderlands.SaveEdit
                             if (_PreviousWndProc == IntPtr.Zero)
                             {
                                 source.AddHook(WorkAreaHook);
+                            }
+
+                            // Auto-maximize sets WindowState
+                            // before this hook exists, so the
+                            // WM_SIZE conversion never sees it
+                            // and the window stays on
+                            // WindowChrome's full-screen rect,
+                            // covering the auto-hide strip.
+                            // Convert it now that the hook is in.
+                            if (window.WindowState == WindowState.Maximized)
+                            {
+                                window.WindowState = WindowState.Normal;
+                                FakeMaximize(hwnd);
                             }
 
                         }
@@ -1198,7 +1255,7 @@ namespace TJ.Borderlands.SaveEdit
                                     switch ((int)bar.Edge)
                                     {
                                         case _AbeBottom:
-                                            int maxBottom = info.Work.Bottom + border - reserve;
+                                            int maxBottom = info.Work.Bottom - reserve;
                                             if (pos.Y + pos.Height > maxBottom)
                                             {
                                                 pos.Height = maxBottom - pos.Y;
@@ -1206,7 +1263,7 @@ namespace TJ.Borderlands.SaveEdit
 
                                             break;
                                         case _AbeTop:
-                                            int minTop = info.Work.Top - border + reserve;
+                                            int minTop = info.Work.Top + reserve;
                                             if (pos.Y < minTop)
                                             {
                                                 pos.Height -= minTop - pos.Y;
@@ -1215,7 +1272,7 @@ namespace TJ.Borderlands.SaveEdit
 
                                             break;
                                         case _AbeLeft:
-                                            int minLeft = info.Work.Left - border + reserve;
+                                            int minLeft = info.Work.Left + reserve;
                                             if (pos.X < minLeft)
                                             {
                                                 pos.Width -= minLeft - pos.X;
@@ -1224,7 +1281,7 @@ namespace TJ.Borderlands.SaveEdit
 
                                             break;
                                         case _AbeRight:
-                                            int maxRight = info.Work.Right + border - reserve;
+                                            int maxRight = info.Work.Right - reserve;
                                             if (pos.X + pos.Width > maxRight)
                                             {
                                                 pos.Width = maxRight - pos.X;
@@ -1303,18 +1360,18 @@ namespace TJ.Borderlands.SaveEdit
                     switch ((int)bar.Edge)
                     {
                         case _AbeBottom:
-                            mmi.MaxSize.Y -= 2;
+                            mmi.MaxSize.Y -= border + 2;
                             break;
                         case _AbeTop:
-                            mmi.MaxPosition.Y += 2;
-                            mmi.MaxSize.Y -= 2;
+                            mmi.MaxPosition.Y += border + 2;
+                            mmi.MaxSize.Y -= border + 2;
                             break;
                         case _AbeLeft:
-                            mmi.MaxPosition.X += 2;
-                            mmi.MaxSize.X -= 2;
+                            mmi.MaxPosition.X += border + 2;
+                            mmi.MaxSize.X -= border + 2;
                             break;
                         case _AbeRight:
-                            mmi.MaxSize.X -= 2;
+                            mmi.MaxSize.X -= border + 2;
                             break;
                     }
                 }
